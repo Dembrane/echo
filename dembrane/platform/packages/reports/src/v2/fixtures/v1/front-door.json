@@ -1,0 +1,2734 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Where could collective intelligence actually help you?",
+    "language": "en",
+    "generatedAt": "2026-12-01T12:00:00.000Z",
+    "counts": {
+      "popcorns": 42,
+      "conversations": 12,
+      "themes": 4
+    },
+    "capped": false,
+    "vectorSource": "lexical",
+    "ai": {
+      "themes": true,
+      "tensions": true,
+      "story": true
+    },
+    "rootId": "kbLt9bHKskLL",
+    "conversationRootId": "w22-1KXqPV-X"
+  },
+  "popcorns": [
+    {
+      "id": "GRfQt-SyaQBf",
+      "code": "01.1",
+      "conversationId": "zGS5109aNPC6",
+      "kind": "observation",
+      "phrase": "The same twenty people show up to every consultation evening",
+      "quote": "Every time we run a consultation, the same twenty people come to the town hall evening.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "PAhJIHwiVXUW",
+          "distance": 0.4702
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.4835
+        },
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.5331
+        }
+      ],
+      "echoes": [
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.8767
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.8959
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.8964
+        },
+        {
+          "id": "s5cOh_2TUPCH",
+          "distance": 0.9229
+        }
+      ]
+    },
+    {
+      "id": "PAhJIHwiVXUW",
+      "code": "01.2",
+      "conversationId": "zGS5109aNPC6",
+      "kind": "need",
+      "phrase": "Hear early-shift riders who never have an evening free for a meeting",
+      "quote": "They never have an evening free for a meeting.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "GRfQt-SyaQBf",
+          "distance": 0.4702
+        }
+      ],
+      "echoes": [
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.8558
+        },
+        {
+          "id": "lO7NNbTGkYOP",
+          "distance": 0.8911
+        },
+        {
+          "id": "ovwqD4kfwe7E",
+          "distance": 0.9007
+        },
+        {
+          "id": "MAIjPr8MzA0L",
+          "distance": 0.9135
+        }
+      ]
+    },
+    {
+      "id": "LmuJ9G12elAj",
+      "code": "01.3",
+      "conversationId": "zGS5109aNPC6",
+      "kind": "practice",
+      "phrase": "Go where people already are, like the bus stop and the school gate",
+      "quote": "go to where people already are, the bus stop, the school gate, and let them just talk for five minutes.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "GRfQt-SyaQBf",
+          "distance": 0.5331
+        },
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.8462
+        },
+        {
+          "id": "s5cOh_2TUPCH",
+          "distance": 0.8522
+        }
+      ],
+      "echoes": [
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.8462
+        },
+        {
+          "id": "s5cOh_2TUPCH",
+          "distance": 0.8522
+        },
+        {
+          "id": "lO7NNbTGkYOP",
+          "distance": 0.8841
+        },
+        {
+          "id": "c6xhYJzwb_zu",
+          "distance": 0.8886
+        }
+      ]
+    },
+    {
+      "id": "CBIAZaIgaluY",
+      "code": "01.4",
+      "conversationId": "zGS5109aNPC6",
+      "kind": "todo",
+      "phrase": "Show the council what was said without paraphrasing it into my own opinion",
+      "quote": "show the council what was said without me paraphrasing it into something that sounds like my own opinion.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 4,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "GRfQt-SyaQBf",
+          "distance": 0.4835
+        }
+      ],
+      "echoes": [
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.8543
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.8775
+        },
+        {
+          "id": "gvWBBt3JcEdN",
+          "distance": 0.8783
+        },
+        {
+          "id": "Vtko6CcDIHZi",
+          "distance": 0.8913
+        }
+      ]
+    },
+    {
+      "id": "5Bb2Q6BXmAt5",
+      "code": "02.1",
+      "conversationId": "OHxvFU_-km4a",
+      "kind": "distinction",
+      "phrase": "Saying yes for childcare is different from feeling safe in hour eleven",
+      "quote": "someone says yes because they need the extra day off for childcare, but also says they are scared of making mistakes in hour eleven.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "s5cOh_2TUPCH",
+          "distance": 0.6682
+        }
+      ],
+      "echoes": [
+        {
+          "id": "-xvYSL1D8JKx",
+          "distance": 0.9455
+        },
+        {
+          "id": "lO7NNbTGkYOP",
+          "distance": 0.9482
+        },
+        {
+          "id": "PAhJIHwiVXUW",
+          "distance": 0.9495
+        },
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.9549
+        }
+      ]
+    },
+    {
+      "id": "EqIKazRhGRGi",
+      "code": "02.2",
+      "conversationId": "OHxvFU_-km4a",
+      "kind": "objection",
+      "phrase": "A survey forces people to pick one answer when both are true",
+      "quote": "Those two things are both true for the same person. A survey forces you to pick one.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "s5cOh_2TUPCH",
+          "distance": 0.5988
+        }
+      ],
+      "echoes": [
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.9028
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.9171
+        },
+        {
+          "id": "MAIjPr8MzA0L",
+          "distance": 0.9177
+        },
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.9234
+        }
+      ]
+    },
+    {
+      "id": "s5cOh_2TUPCH",
+      "code": "02.3",
+      "conversationId": "OHxvFU_-km4a",
+      "kind": "question",
+      "phrase": "Where are people quietly afraid, since that is where patient safety lives?",
+      "quote": "I would want to know first where people are quietly afraid, because that is where patient safety lives.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "EqIKazRhGRGi",
+          "distance": 0.5988
+        },
+        {
+          "id": "5Bb2Q6BXmAt5",
+          "distance": 0.6682
+        },
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.8522
+        }
+      ],
+      "echoes": [
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.8522
+        },
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.9181
+        },
+        {
+          "id": "GRfQt-SyaQBf",
+          "distance": 0.9229
+        },
+        {
+          "id": "ovwqD4kfwe7E",
+          "distance": 0.9242
+        }
+      ]
+    },
+    {
+      "id": "v8otAyhIQZzr",
+      "code": "03.1",
+      "conversationId": "iWRgRc6Sly5U",
+      "kind": "objection",
+      "phrase": "The loudest customer wins, whoever emails the founder late at night",
+      "quote": "Right now the loudest customer wins.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "dgotCpym-d01",
+          "distance": 0.5633
+        },
+        {
+          "id": "c6xhYJzwb_zu",
+          "distance": 0.6435
+        }
+      ],
+      "echoes": [
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.9428
+        },
+        {
+          "id": "5Bb2Q6BXmAt5",
+          "distance": 0.9611
+        },
+        {
+          "id": "5SWBeZVQ4LPD",
+          "distance": 0.9634
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.9636
+        }
+      ]
+    },
+    {
+      "id": "dgotCpym-d01",
+      "code": "03.2",
+      "conversationId": "iWRgRc6Sly5U",
+      "kind": "need",
+      "phrase": "Insights should not live only in whoever happened to be on the call",
+      "quote": "the insights live in whoever happened to be on the call.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "v8otAyhIQZzr",
+          "distance": 0.5633
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.6232
+        }
+      ],
+      "echoes": [
+        {
+          "id": "5DzPWszRTbQP",
+          "distance": 0.8731
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.9197
+        },
+        {
+          "id": "5SWBeZVQ4LPD",
+          "distance": 0.9216
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.9399
+        }
+      ]
+    },
+    {
+      "id": "lMqTOlmdXhTy",
+      "code": "03.3",
+      "conversationId": "iWRgRc6Sly5U",
+      "kind": "idea",
+      "phrase": "Ask fifty farmers the same open question and compare their own words",
+      "quote": "ask fifty farmers the same open question and actually compare what they say, in their words",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "dgotCpym-d01",
+          "distance": 0.6232
+        },
+        {
+          "id": "5SWBeZVQ4LPD",
+          "distance": 0.8498
+        }
+      ],
+      "echoes": [
+        {
+          "id": "5SWBeZVQ4LPD",
+          "distance": 0.8498
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.8514
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.8775
+        },
+        {
+          "id": "IYceUuPMbGLP",
+          "distance": 0.886
+        }
+      ]
+    },
+    {
+      "id": "c6xhYJzwb_zu",
+      "code": "03.4",
+      "conversationId": "iWRgRc6Sly5U",
+      "kind": "decision",
+      "phrase": "Stop building features one customer asked for unless five others share the need",
+      "quote": "We decided to stop building anything that only one customer asked for, unless we can hear the same need from at least five others.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 4,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "v8otAyhIQZzr",
+          "distance": 0.6435
+        }
+      ],
+      "echoes": [
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.8886
+        },
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.901
+        },
+        {
+          "id": "-xvYSL1D8JKx",
+          "distance": 0.936
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.9386
+        }
+      ]
+    },
+    {
+      "id": "kbLt9bHKskLL",
+      "code": "04.1",
+      "conversationId": "NpoyXsudxFf9",
+      "kind": "objection",
+      "phrase": "Students do not answer surveys from the principal honestly",
+      "quote": "Students do not answer surveys from the principal honestly.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "r66t85Av-IjG",
+          "distance": 0.4311
+        },
+        {
+          "id": "gvWBBt3JcEdN",
+          "distance": 0.4452
+        },
+        {
+          "id": "ovwqD4kfwe7E",
+          "distance": 0.8236
+        },
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.8391
+        },
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.8589
+        }
+      ],
+      "echoes": [
+        {
+          "id": "ovwqD4kfwe7E",
+          "distance": 0.8236
+        },
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.8391
+        },
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.8589
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.8897
+        }
+      ]
+    },
+    {
+      "id": "r66t85Av-IjG",
+      "code": "04.2",
+      "conversationId": "NpoyXsudxFf9",
+      "kind": "practice",
+      "phrase": "Listen to students talk among themselves instead of surveying them",
+      "quote": "when I listened to a group of fifteen year olds talk among themselves, they had more nuanced ideas than our whole staff meeting.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.4311
+        }
+      ],
+      "echoes": [
+        {
+          "id": "ovwqD4kfwe7E",
+          "distance": 0.8403
+        },
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.8863
+        },
+        {
+          "id": "_i-Irwgm_Oqp",
+          "distance": 0.9041
+        },
+        {
+          "id": "TLZ5vkheGNNX",
+          "distance": 0.9093
+        }
+      ]
+    },
+    {
+      "id": "gvWBBt3JcEdN",
+      "code": "04.3",
+      "conversationId": "NpoyXsudxFf9",
+      "kind": "need",
+      "phrase": "Click through from any summary to what a student actually said",
+      "quote": "I want to be able to click through to what a student actually said.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.4452
+        },
+        {
+          "id": "t95FClBCPRhd",
+          "distance": 0.8635
+        }
+      ],
+      "echoes": [
+        {
+          "id": "t95FClBCPRhd",
+          "distance": 0.8635
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.8783
+        },
+        {
+          "id": "WFW7xhMFxQlB",
+          "distance": 0.8965
+        },
+        {
+          "id": "VIe7YAEZv7dj",
+          "distance": 0.9079
+        }
+      ]
+    },
+    {
+      "id": "Yala7TJ4y8ho",
+      "code": "05.1",
+      "conversationId": "fLFM_kzl_-Kg",
+      "kind": "observation",
+      "phrase": "The most confident speaker frames the issue and everyone else reacts",
+      "quote": "In a room, the most confident speaker frames the issue and everyone else reacts to that frame.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.6228
+        }
+      ],
+      "echoes": [
+        {
+          "id": "lO7NNbTGkYOP",
+          "distance": 0.9423
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.9622
+        },
+        {
+          "id": "r66t85Av-IjG",
+          "distance": 0.9658
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.9668
+        }
+      ]
+    },
+    {
+      "id": "Yx5_h5SZ3X_Q",
+      "code": "05.2",
+      "conversationId": "fLFM_kzl_-Kg",
+      "kind": "practice",
+      "phrase": "Small kitchen table conversations of six, recorded with consent, then read across",
+      "quote": "small kitchen table conversations, six people each, all recorded with consent, and then we read across them.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.6019
+        }
+      ],
+      "echoes": [
+        {
+          "id": "_i-Irwgm_Oqp",
+          "distance": 0.916
+        },
+        {
+          "id": "jHwxqsiuNzob",
+          "distance": 0.9305
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.9583
+        },
+        {
+          "id": "WFW7xhMFxQlB",
+          "distance": 0.9652
+        }
+      ]
+    },
+    {
+      "id": "pYtnFndvQMx7",
+      "code": "05.3",
+      "conversationId": "fLFM_kzl_-Kg",
+      "kind": "distinction",
+      "phrase": "Farmers and students share a fear of blame, not a position",
+      "quote": "the farmers and the students both named the same fear: being blamed for something they cannot control.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "Yx5_h5SZ3X_Q",
+          "distance": 0.6019
+        },
+        {
+          "id": "c5R1lMSfLHmS",
+          "distance": 0.6177
+        },
+        {
+          "id": "Yala7TJ4y8ho",
+          "distance": 0.6228
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.8391
+        }
+      ],
+      "echoes": [
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.8391
+        },
+        {
+          "id": "ovwqD4kfwe7E",
+          "distance": 0.8829
+        },
+        {
+          "id": "r66t85Av-IjG",
+          "distance": 0.8863
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.8982
+        }
+      ]
+    },
+    {
+      "id": "c5R1lMSfLHmS",
+      "code": "05.4",
+      "conversationId": "fLFM_kzl_-Kg",
+      "kind": "question",
+      "phrase": "Can we see hidden overlap before walking into the big assembly?",
+      "quote": "Could a tool like dembrane show us that kind of hidden overlap before we walk into the big assembly?",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 4,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.6177
+        }
+      ],
+      "echoes": [
+        {
+          "id": "VIe7YAEZv7dj",
+          "distance": 0.875
+        },
+        {
+          "id": "WFW7xhMFxQlB",
+          "distance": 0.8948
+        },
+        {
+          "id": "Vtko6CcDIHZi",
+          "distance": 0.8961
+        },
+        {
+          "id": "-xvYSL1D8JKx",
+          "distance": 0.9039
+        }
+      ]
+    },
+    {
+      "id": "t95FClBCPRhd",
+      "code": "06.1",
+      "conversationId": "sCaDmEvZtrqr",
+      "kind": "distinction",
+      "phrase": "What people say they want differs from what they describe doing",
+      "quote": "There is a difference between what people say they want and what they describe themselves doing.",
+      "rev": 1,
+      "themeId": "t3",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "5DzPWszRTbQP",
+          "distance": 0.5423
+        },
+        {
+          "id": "WFW7xhMFxQlB",
+          "distance": 0.5792
+        },
+        {
+          "id": "gvWBBt3JcEdN",
+          "distance": 0.8635
+        }
+      ],
+      "echoes": [
+        {
+          "id": "WFW7xhMFxQlB",
+          "distance": 0.5792
+        },
+        {
+          "id": "gvWBBt3JcEdN",
+          "distance": 0.8635
+        },
+        {
+          "id": "MAIjPr8MzA0L",
+          "distance": 0.9004
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.9016
+        }
+      ]
+    },
+    {
+      "id": "KQ6xq8PQTn7b",
+      "code": "06.2",
+      "conversationId": "sCaDmEvZtrqr",
+      "kind": "objection",
+      "phrase": "A chatbot confidently invented a quote, which ended the experiment",
+      "quote": "I tried pasting transcripts into a chatbot and it confidently invented a quote.",
+      "rev": 1,
+      "themeId": "t3",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "5DzPWszRTbQP",
+          "distance": 0.5295
+        }
+      ],
+      "echoes": [
+        {
+          "id": "WFW7xhMFxQlB",
+          "distance": 0.9181
+        },
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.9518
+        },
+        {
+          "id": "c6xhYJzwb_zu",
+          "distance": 0.9621
+        },
+        {
+          "id": "gvWBBt3JcEdN",
+          "distance": 0.9659
+        }
+      ]
+    },
+    {
+      "id": "5DzPWszRTbQP",
+      "code": "06.3",
+      "conversationId": "sCaDmEvZtrqr",
+      "kind": "need",
+      "phrase": "Every insight should come with the exact sentence it came from",
+      "quote": "If every insight came with the exact sentence it came from, I could defend it in a room full of sceptical directors.",
+      "rev": 1,
+      "themeId": "t3",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "KQ6xq8PQTn7b",
+          "distance": 0.5295
+        },
+        {
+          "id": "t95FClBCPRhd",
+          "distance": 0.5423
+        },
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.8734
+        }
+      ],
+      "echoes": [
+        {
+          "id": "dgotCpym-d01",
+          "distance": 0.8731
+        },
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.8734
+        },
+        {
+          "id": "WFW7xhMFxQlB",
+          "distance": 0.8833
+        },
+        {
+          "id": "NBEzG_FGOhPZ",
+          "distance": 0.9158
+        }
+      ]
+    },
+    {
+      "id": "0lWOsdeXvCmr",
+      "code": "07.1",
+      "conversationId": "w22-1KXqPV-X",
+      "kind": "objection",
+      "phrase": "Written surveys quietly exclude members who do not speak Dutch first",
+      "quote": "Written surveys quietly exclude them.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "5SWBeZVQ4LPD",
+          "distance": 0.4691
+        },
+        {
+          "id": "VIe7YAEZv7dj",
+          "distance": 0.5442
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.548
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.8589
+        }
+      ],
+      "echoes": [
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.8589
+        },
+        {
+          "id": "-xvYSL1D8JKx",
+          "distance": 0.8863
+        },
+        {
+          "id": "ovwqD4kfwe7E",
+          "distance": 0.8892
+        },
+        {
+          "id": "s5cOh_2TUPCH",
+          "distance": 0.9181
+        }
+      ]
+    },
+    {
+      "id": "5SWBeZVQ4LPD",
+      "code": "07.2",
+      "conversationId": "w22-1KXqPV-X",
+      "kind": "idea",
+      "phrase": "Let people speak in their own language to get stories, not checkboxes",
+      "quote": "When people can just speak in their own language, you get stories instead of checkboxes.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.4691
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.8498
+        }
+      ],
+      "echoes": [
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.8498
+        },
+        {
+          "id": "_i-Irwgm_Oqp",
+          "distance": 0.9038
+        },
+        {
+          "id": "dgotCpym-d01",
+          "distance": 0.9216
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.9241
+        }
+      ]
+    },
+    {
+      "id": "VIe7YAEZv7dj",
+      "code": "07.3",
+      "conversationId": "w22-1KXqPV-X",
+      "kind": "practice",
+      "phrase": "Every assembly opens with ten minutes of members recording their views before any plan",
+      "quote": "every general assembly starts with ten minutes of members recording what they think, before anyone presents a plan.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.5442
+        },
+        {
+          "id": "NBEzG_FGOhPZ",
+          "distance": 0.8699
+        }
+      ],
+      "echoes": [
+        {
+          "id": "NBEzG_FGOhPZ",
+          "distance": 0.8699
+        },
+        {
+          "id": "c5R1lMSfLHmS",
+          "distance": 0.875
+        },
+        {
+          "id": "-xvYSL1D8JKx",
+          "distance": 0.881
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.9022
+        }
+      ]
+    },
+    {
+      "id": "d4oHtS3jVe2U",
+      "code": "07.4",
+      "conversationId": "w22-1KXqPV-X",
+      "kind": "question",
+      "phrase": "How do we give people their words back so they feel heard, not counted?",
+      "quote": "how we give people their words back afterwards, so they can see they were heard and not just counted.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 4,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.548
+        },
+        {
+          "id": "ethj_JSI_P2F",
+          "distance": 0.8499
+        }
+      ],
+      "echoes": [
+        {
+          "id": "ethj_JSI_P2F",
+          "distance": 0.8499
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.8514
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.8897
+        },
+        {
+          "id": "GRfQt-SyaQBf",
+          "distance": 0.8959
+        }
+      ]
+    },
+    {
+      "id": "WFW7xhMFxQlB",
+      "code": "08.1",
+      "conversationId": "wPpuOWxu3Dgr",
+      "kind": "distinction",
+      "phrase": "What workers say in the break room differs from what they say before a manager",
+      "quote": "What they say in the break room is completely different from what they say in front of a manager.",
+      "rev": 1,
+      "themeId": "t3",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "-xvYSL1D8JKx",
+          "distance": 0.5246
+        },
+        {
+          "id": "t95FClBCPRhd",
+          "distance": 0.5792
+        }
+      ],
+      "echoes": [
+        {
+          "id": "t95FClBCPRhd",
+          "distance": 0.5792
+        },
+        {
+          "id": "5DzPWszRTbQP",
+          "distance": 0.8833
+        },
+        {
+          "id": "c5R1lMSfLHmS",
+          "distance": 0.8948
+        },
+        {
+          "id": "gvWBBt3JcEdN",
+          "distance": 0.8965
+        }
+      ]
+    },
+    {
+      "id": "Vtko6CcDIHZi",
+      "code": "08.2",
+      "conversationId": "wPpuOWxu3Dgr",
+      "kind": "need",
+      "phrase": "Walk into negotiations knowing what really matters beyond the wage number",
+      "quote": "I need to walk in knowing what really matters, not just the wage number",
+      "rev": 1,
+      "themeId": "t3",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "-xvYSL1D8JKx",
+          "distance": 0.5456
+        }
+      ],
+      "echoes": [
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.8913
+        },
+        {
+          "id": "c5R1lMSfLHmS",
+          "distance": 0.8961
+        },
+        {
+          "id": "t95FClBCPRhd",
+          "distance": 0.9176
+        },
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.9487
+        }
+      ]
+    },
+    {
+      "id": "-xvYSL1D8JKx",
+      "code": "08.3",
+      "conversationId": "wPpuOWxu3Dgr",
+      "kind": "decision",
+      "phrase": "Collect voice notes at every site for two weeks before the first round",
+      "quote": "We will collect voice notes at every site for two weeks before the first negotiation round.",
+      "rev": 1,
+      "themeId": "t3",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "WFW7xhMFxQlB",
+          "distance": 0.5246
+        },
+        {
+          "id": "Vtko6CcDIHZi",
+          "distance": 0.5456
+        }
+      ],
+      "echoes": [
+        {
+          "id": "VIe7YAEZv7dj",
+          "distance": 0.881
+        },
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.8863
+        },
+        {
+          "id": "TLZ5vkheGNNX",
+          "distance": 0.898
+        },
+        {
+          "id": "c5R1lMSfLHmS",
+          "distance": 0.9039
+        }
+      ]
+    },
+    {
+      "id": "iyXlcf-iF7Gi",
+      "code": "09.1",
+      "conversationId": "tsoqRgBrJ7FD",
+      "kind": "observation",
+      "phrase": "The archive holds shipping companies and council minutes, not the residents",
+      "quote": "The people who actually lived there are almost absent.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "jHwxqsiuNzob",
+          "distance": 0.507
+        }
+      ],
+      "echoes": [
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.905
+        },
+        {
+          "id": "VIe7YAEZv7dj",
+          "distance": 0.9078
+        },
+        {
+          "id": "5SWBeZVQ4LPD",
+          "distance": 0.9324
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.9444
+        }
+      ]
+    },
+    {
+      "id": "jHwxqsiuNzob",
+      "code": "09.2",
+      "conversationId": "tsoqRgBrJ7FD",
+      "kind": "idea",
+      "phrase": "Invite former residents to record a story at a listening table in the lobby",
+      "quote": "invite former residents to record a story at a listening table in the museum lobby.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "iyXlcf-iF7Gi",
+          "distance": 0.507
+        },
+        {
+          "id": "_i-Irwgm_Oqp",
+          "distance": 0.5256
+        }
+      ],
+      "echoes": [
+        {
+          "id": "Yx5_h5SZ3X_Q",
+          "distance": 0.9305
+        },
+        {
+          "id": "NBEzG_FGOhPZ",
+          "distance": 0.9568
+        },
+        {
+          "id": "yRyotNuUb-Gl",
+          "distance": 0.9673
+        },
+        {
+          "id": "c5R1lMSfLHmS",
+          "distance": 0.9694
+        }
+      ]
+    },
+    {
+      "id": "_i-Irwgm_Oqp",
+      "code": "09.3",
+      "conversationId": "tsoqRgBrJ7FD",
+      "kind": "decision",
+      "phrase": "Visitors see patterns across all stories instead of the museum choosing",
+      "quote": "Visitors should see the patterns across all of them.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "jHwxqsiuNzob",
+          "distance": 0.5256
+        },
+        {
+          "id": "ethj_JSI_P2F",
+          "distance": 0.6231
+        }
+      ],
+      "echoes": [
+        {
+          "id": "5SWBeZVQ4LPD",
+          "distance": 0.9038
+        },
+        {
+          "id": "r66t85Av-IjG",
+          "distance": 0.9041
+        },
+        {
+          "id": "Yx5_h5SZ3X_Q",
+          "distance": 0.916
+        },
+        {
+          "id": "c5R1lMSfLHmS",
+          "distance": 0.92
+        }
+      ]
+    },
+    {
+      "id": "ethj_JSI_P2F",
+      "code": "09.4",
+      "conversationId": "tsoqRgBrJ7FD",
+      "kind": "todo",
+      "phrase": "Check with legal how long recordings may be kept and how people withdraw",
+      "quote": "I need to check with our legal team how long we may keep recordings and how people can withdraw their story.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 4,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "_i-Irwgm_Oqp",
+          "distance": 0.6231
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.8499
+        }
+      ],
+      "echoes": [
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.8499
+        },
+        {
+          "id": "PgAYL5hzdvge",
+          "distance": 0.9
+        },
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.9308
+        },
+        {
+          "id": "TLZ5vkheGNNX",
+          "distance": 0.9466
+        }
+      ]
+    },
+    {
+      "id": "yRyotNuUb-Gl",
+      "code": "10.1",
+      "conversationId": "3GwOyvwP_pXG",
+      "kind": "observation",
+      "phrase": "Young families are invisible on the tenant board",
+      "quote": "Young families are invisible in it.",
+      "rev": 1,
+      "themeId": "t4",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "NBEzG_FGOhPZ",
+          "distance": 0.3454
+        }
+      ],
+      "echoes": [
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.9438
+        },
+        {
+          "id": "GRfQt-SyaQBf",
+          "distance": 0.9461
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.9514
+        },
+        {
+          "id": "VIe7YAEZv7dj",
+          "distance": 0.9581
+        }
+      ]
+    },
+    {
+      "id": "NBEzG_FGOhPZ",
+      "code": "10.2",
+      "conversationId": "3GwOyvwP_pXG",
+      "kind": "decision",
+      "phrase": "No renovation plan goes to the board without input from every district",
+      "quote": "no renovation plan goes to the board without input from at least one building per district.",
+      "rev": 1,
+      "themeId": "t4",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "yRyotNuUb-Gl",
+          "distance": 0.3454
+        },
+        {
+          "id": "MAIjPr8MzA0L",
+          "distance": 0.5173
+        },
+        {
+          "id": "VIe7YAEZv7dj",
+          "distance": 0.8699
+        }
+      ],
+      "echoes": [
+        {
+          "id": "VIe7YAEZv7dj",
+          "distance": 0.8699
+        },
+        {
+          "id": "5DzPWszRTbQP",
+          "distance": 0.9158
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.9245
+        },
+        {
+          "id": "GRfQt-SyaQBf",
+          "distance": 0.9282
+        }
+      ]
+    },
+    {
+      "id": "MAIjPr8MzA0L",
+      "code": "10.3",
+      "conversationId": "3GwOyvwP_pXG",
+      "kind": "question",
+      "phrase": "What makes a home feel unsafe, when it never shows in maintenance tickets?",
+      "quote": "what makes a home feel unsafe, because that is never in the maintenance tickets.",
+      "rev": 1,
+      "themeId": "t4",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "NBEzG_FGOhPZ",
+          "distance": 0.5173
+        }
+      ],
+      "echoes": [
+        {
+          "id": "t95FClBCPRhd",
+          "distance": 0.9004
+        },
+        {
+          "id": "d4oHtS3jVe2U",
+          "distance": 0.9016
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.9088
+        },
+        {
+          "id": "PAhJIHwiVXUW",
+          "distance": 0.9135
+        }
+      ]
+    },
+    {
+      "id": "ovwqD4kfwe7E",
+      "code": "11.1",
+      "conversationId": "qbUnQ127mCui",
+      "kind": "need",
+      "phrase": "Hear quietly struggling students before they drop out",
+      "quote": "the students who are quietly struggling, we never hear from them until they drop out.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "TLZ5vkheGNNX",
+          "distance": 0.4815
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.8236
+        }
+      ],
+      "echoes": [
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.8236
+        },
+        {
+          "id": "r66t85Av-IjG",
+          "distance": 0.8403
+        },
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.8829
+        },
+        {
+          "id": "0lWOsdeXvCmr",
+          "distance": 0.8892
+        }
+      ]
+    },
+    {
+      "id": "PgAYL5hzdvge",
+      "code": "11.2",
+      "conversationId": "qbUnQ127mCui",
+      "kind": "idea",
+      "phrase": "Replace end of term evaluations with three short spoken check ins",
+      "quote": "replace the end of term evaluation with three short spoken check ins during the semester.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "TLZ5vkheGNNX",
+          "distance": 0.4972
+        }
+      ],
+      "echoes": [
+        {
+          "id": "ethj_JSI_P2F",
+          "distance": 0.9
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.9147
+        },
+        {
+          "id": "r66t85Av-IjG",
+          "distance": 0.9228
+        },
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.9426
+        }
+      ]
+    },
+    {
+      "id": "TLZ5vkheGNNX",
+      "code": "11.3",
+      "conversationId": "qbUnQ127mCui",
+      "kind": "todo",
+      "phrase": "Set up a pilot with two programmes this term",
+      "quote": "I need to set up a pilot with two programmes this term.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "ovwqD4kfwe7E",
+          "distance": 0.4815
+        },
+        {
+          "id": "PgAYL5hzdvge",
+          "distance": 0.4972
+        }
+      ],
+      "echoes": [
+        {
+          "id": "-xvYSL1D8JKx",
+          "distance": 0.898
+        },
+        {
+          "id": "kbLt9bHKskLL",
+          "distance": 0.8998
+        },
+        {
+          "id": "r66t85Av-IjG",
+          "distance": 0.9093
+        },
+        {
+          "id": "pYtnFndvQMx7",
+          "distance": 0.9326
+        }
+      ]
+    },
+    {
+      "id": "lO7NNbTGkYOP",
+      "code": "12.1",
+      "conversationId": "ggf3XjSl92I_",
+      "kind": "observation",
+      "phrase": "Those who lose most from a cut are least likely to fill in online forms",
+      "quote": "the people who lose the most are the ones least likely to fill in an online form",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.4676
+        }
+      ],
+      "echoes": [
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.8841
+        },
+        {
+          "id": "PAhJIHwiVXUW",
+          "distance": 0.8911
+        },
+        {
+          "id": "EqIKazRhGRGi",
+          "distance": 0.9286
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.9316
+        }
+      ]
+    },
+    {
+      "id": "9uKYwdotfCpA",
+      "code": "12.2",
+      "conversationId": "ggf3XjSl92I_",
+      "kind": "idea",
+      "phrase": "A shared map with your words next to your neighbours' makes trade offs visible",
+      "quote": "A shared map of what everyone said, where you can see your own words next to your neighbours', would make the trade offs visible.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.5691
+        }
+      ],
+      "echoes": [
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.9215
+        },
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.9302
+        },
+        {
+          "id": "PAhJIHwiVXUW",
+          "distance": 0.9323
+        },
+        {
+          "id": "MAIjPr8MzA0L",
+          "distance": 0.9339
+        }
+      ]
+    },
+    {
+      "id": "jkbf3M9Hau5Z",
+      "code": "12.3",
+      "conversationId": "ggf3XjSl92I_",
+      "kind": "question",
+      "phrase": "Can we keep people's exact words while protecting who said them?",
+      "quote": "Is it possible to keep people's exact words while still protecting who said them?",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 3,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "lO7NNbTGkYOP",
+          "distance": 0.4676
+        },
+        {
+          "id": "9uKYwdotfCpA",
+          "distance": 0.5691
+        },
+        {
+          "id": "IYceUuPMbGLP",
+          "distance": 0.6304
+        },
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.8462
+        },
+        {
+          "id": "5DzPWszRTbQP",
+          "distance": 0.8734
+        }
+      ],
+      "echoes": [
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.8462
+        },
+        {
+          "id": "CBIAZaIgaluY",
+          "distance": 0.8543
+        },
+        {
+          "id": "PAhJIHwiVXUW",
+          "distance": 0.8558
+        },
+        {
+          "id": "5DzPWszRTbQP",
+          "distance": 0.8734
+        }
+      ]
+    },
+    {
+      "id": "IYceUuPMbGLP",
+      "code": "12.4",
+      "conversationId": "ggf3XjSl92I_",
+      "kind": "todo",
+      "phrase": "Ask the village councils whether they would host a recording afternoon",
+      "quote": "This week I will ask the village councils whether they would host a recording afternoon.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 4,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "jkbf3M9Hau5Z",
+          "distance": 0.6304
+        }
+      ],
+      "echoes": [
+        {
+          "id": "lMqTOlmdXhTy",
+          "distance": 0.886
+        },
+        {
+          "id": "LmuJ9G12elAj",
+          "distance": 0.9087
+        },
+        {
+          "id": "t95FClBCPRhd",
+          "distance": 0.9184
+        },
+        {
+          "id": "PAhJIHwiVXUW",
+          "distance": 0.9213
+        }
+      ]
+    }
+  ],
+  "conversations": [
+    {
+      "id": "zGS5109aNPC6",
+      "code": "01",
+      "title": "Bus routes: hearing riders who never come to meetings",
+      "summary": "Marisol leads engagement for a municipality redesigning bus routes through three neighbourhoods. Consultation evenings draw the same small group, while early-shift riders are never heard. She wants to meet people where they already are and show the council their words without paraphrasing them.",
+      "provenance": "verified",
+      "textKey": "5O27kzBOhBfV",
+      "popcornIds": ["GRfQt-SyaQBf", "PAhJIHwiVXUW", "LmuJ9G12elAj", "CBIAZaIgaluY"],
+      "themeIds": ["t2"],
+      "primaryThemeId": "t2",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-18T09:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "ggf3XjSl92I_",
+          "distance": 0.8396
+        },
+        {
+          "id": "OHxvFU_-km4a",
+          "distance": 0.8983
+        },
+        {
+          "id": "iWRgRc6Sly5U",
+          "distance": 0.9034
+        },
+        {
+          "id": "3GwOyvwP_pXG",
+          "distance": 0.9112
+        }
+      ],
+      "similar": [
+        {
+          "id": "ggf3XjSl92I_",
+          "distance": 0.8396
+        },
+        {
+          "id": "OHxvFU_-km4a",
+          "distance": 0.8983
+        },
+        {
+          "id": "iWRgRc6Sly5U",
+          "distance": 0.9034
+        }
+      ]
+    },
+    {
+      "id": "OHxvFU_-km4a",
+      "code": "02",
+      "title": "Twelve-hour shifts and the fears a survey hides",
+      "summary": "Tobias coordinates nursing on two wards that are deciding on twelve-hour shifts. A staff survey showed broad support, but it could not hold mixed feelings: wanting a day off and fearing mistakes late in a shift. He wants to find where people are quietly afraid.",
+      "provenance": "verified",
+      "textKey": "6qz5i5psrxJN",
+      "popcornIds": ["5Bb2Q6BXmAt5", "EqIKazRhGRGi", "s5cOh_2TUPCH"],
+      "themeIds": ["t2"],
+      "primaryThemeId": "t2",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-19T14:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.8983
+        }
+      ],
+      "similar": [
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.8983
+        },
+        {
+          "id": "ggf3XjSl92I_",
+          "distance": 0.9161
+        },
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9471
+        }
+      ]
+    },
+    {
+      "id": "iWRgRc6Sly5U",
+      "code": "03",
+      "title": "Choosing the next feature without the loudest voice",
+      "summary": "Amara runs a twelve-person startup building software for small farms. Today the loudest customer decides the roadmap and insights stay with whoever was on the call. She wants to compare many farmers' answers in their own words and has decided to build only for needs shared by several customers.",
+      "provenance": "verified",
+      "textKey": "KDGYe8AwM5_X",
+      "popcornIds": ["v8otAyhIQZzr", "dgotCpym-d01", "lMqTOlmdXhTy", "c6xhYJzwb_zu"],
+      "themeIds": ["t1"],
+      "primaryThemeId": "t1",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-20T16:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.8931
+        },
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.9034
+        }
+      ],
+      "similar": [
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.8931
+        },
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.9034
+        },
+        {
+          "id": "ggf3XjSl92I_",
+          "distance": 0.9335
+        }
+      ]
+    },
+    {
+      "id": "NpoyXsudxFf9",
+      "code": "04",
+      "title": "A phone policy the students actually shaped",
+      "summary": "Hendrik is principal of a secondary school rewriting its phone policy. Students are most affected but asked last, and they do not answer the principal's surveys honestly. Listening to students talk among themselves gave richer ideas, and he wants every summary to link back to what a student said.",
+      "provenance": "verified",
+      "textKey": "F1J1i2peBBPb",
+      "popcornIds": ["kbLt9bHKskLL", "r66t85Av-IjG", "gvWBBt3JcEdN"],
+      "themeIds": ["t1"],
+      "primaryThemeId": "t1",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-21T10:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "qbUnQ127mCui",
+          "distance": 0.8582
+        },
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9124
+        },
+        {
+          "id": "fLFM_kzl_-Kg",
+          "distance": 0.9197
+        }
+      ],
+      "similar": [
+        {
+          "id": "qbUnQ127mCui",
+          "distance": 0.8582
+        },
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9124
+        },
+        {
+          "id": "fLFM_kzl_-Kg",
+          "distance": 0.9197
+        }
+      ]
+    },
+    {
+      "id": "fLFM_kzl_-Kg",
+      "code": "05",
+      "title": "Finding hidden overlap in a climate coalition",
+      "summary": "Priya facilitates a coalition of about thirty climate groups that agree on much but stall on the rest. In a room the most confident speaker sets the frame. Small recorded kitchen-table conversations revealed that farmers and students share the same fear of being blamed.",
+      "provenance": "verified",
+      "textKey": "-AWa0LuWJLtm",
+      "popcornIds": ["Yala7TJ4y8ho", "Yx5_h5SZ3X_Q", "pYtnFndvQMx7", "c5R1lMSfLHmS"],
+      "themeIds": ["t1"],
+      "primaryThemeId": "t1",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-22T19:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "NpoyXsudxFf9",
+          "distance": 0.9197
+        }
+      ],
+      "similar": [
+        {
+          "id": "NpoyXsudxFf9",
+          "distance": 0.9197
+        },
+        {
+          "id": "qbUnQ127mCui",
+          "distance": 0.9324
+        },
+        {
+          "id": "wPpuOWxu3Dgr",
+          "distance": 0.9348
+        }
+      ]
+    },
+    {
+      "id": "sCaDmEvZtrqr",
+      "code": "06",
+      "title": "Research insights you can defend with a quote",
+      "summary": "Jonas runs about thirty customer interviews a month at an insurance company. The most valuable insight sits in the gap between what people say they want and what they do. A chatbot that invented a quote ended one experiment; he needs every insight tied to its exact sentence.",
+      "provenance": "verified",
+      "textKey": "hSHNxtb5F_D-",
+      "popcornIds": ["t95FClBCPRhd", "KQ6xq8PQTn7b", "5DzPWszRTbQP"],
+      "themeIds": ["t3"],
+      "primaryThemeId": "t3",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-23T11:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "wPpuOWxu3Dgr",
+          "distance": 0.8527
+        }
+      ],
+      "similar": [
+        {
+          "id": "wPpuOWxu3Dgr",
+          "distance": 0.8527
+        },
+        {
+          "id": "ggf3XjSl92I_",
+          "distance": 0.9137
+        },
+        {
+          "id": "NpoyXsudxFf9",
+          "distance": 0.9204
+        }
+      ]
+    },
+    {
+      "id": "w22-1KXqPV-X",
+      "code": "07",
+      "title": "Every member's voice in the energy cooperative",
+      "summary": "Fatima organises a neighbourhood energy cooperative of 240 households choosing where the next solar roof goes. Written surveys exclude members who do not read Dutch well, while speaking in their own language brings out stories. Assemblies now open with members recording their views first.",
+      "provenance": "verified",
+      "textKey": "oTUlf6fZpL7l",
+      "popcornIds": ["0lWOsdeXvCmr", "5SWBeZVQ4LPD", "VIe7YAEZv7dj", "d4oHtS3jVe2U"],
+      "themeIds": ["t1"],
+      "primaryThemeId": "t1",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-24T20:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "iWRgRc6Sly5U",
+          "distance": 0.8931
+        },
+        {
+          "id": "wPpuOWxu3Dgr",
+          "distance": 0.9087
+        },
+        {
+          "id": "NpoyXsudxFf9",
+          "distance": 0.9124
+        },
+        {
+          "id": "tsoqRgBrJ7FD",
+          "distance": 0.9199
+        }
+      ],
+      "similar": [
+        {
+          "id": "iWRgRc6Sly5U",
+          "distance": 0.8931
+        },
+        {
+          "id": "wPpuOWxu3Dgr",
+          "distance": 0.9087
+        },
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.9095
+        }
+      ]
+    },
+    {
+      "id": "wPpuOWxu3Dgr",
+      "code": "08",
+      "title": "Walking into wage talks knowing what matters",
+      "summary": "Dariusz represents about six hundred warehouse workers preparing for wage negotiations. Members skip meetings after long shifts and speak differently in the break room than in front of a manager. The union will collect voice notes at every site for two weeks before the first round.",
+      "provenance": "verified",
+      "textKey": "mgeHphiuBpiP",
+      "popcornIds": ["WFW7xhMFxQlB", "Vtko6CcDIHZi", "-xvYSL1D8JKx"],
+      "themeIds": ["t3"],
+      "primaryThemeId": "t3",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-25T07:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "sCaDmEvZtrqr",
+          "distance": 0.8527
+        },
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9087
+        }
+      ],
+      "similar": [
+        {
+          "id": "sCaDmEvZtrqr",
+          "distance": 0.8527
+        },
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9087
+        },
+        {
+          "id": "qbUnQ127mCui",
+          "distance": 0.9212
+        }
+      ]
+    },
+    {
+      "id": "tsoqRgBrJ7FD",
+      "code": "09",
+      "title": "A harbour exhibition in residents' own words",
+      "summary": "Ingrid curates a city history museum planning an exhibition on the old harbour district, where residents are missing from the archive. Former residents will record stories at a listening table, and visitors will see patterns across all of them. Retention and withdrawal still need checking with legal.",
+      "provenance": "verified",
+      "textKey": "Ja8BUbHltBBc",
+      "popcornIds": ["iyXlcf-iF7Gi", "jHwxqsiuNzob", "_i-Irwgm_Oqp", "ethj_JSI_P2F"],
+      "themeIds": ["t1"],
+      "primaryThemeId": "t1",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-26T13:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9199
+        }
+      ],
+      "similar": [
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9199
+        },
+        {
+          "id": "fLFM_kzl_-Kg",
+          "distance": 0.9492
+        },
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.953
+        }
+      ]
+    },
+    {
+      "id": "3GwOyvwP_pXG",
+      "code": "10",
+      "title": "Renovation choices with every district at the table",
+      "summary": "Kwame directs a housing association with about four thousand homes, planning five years of renovation. Tenant evenings draw few people and the tenant board misses young families. No plan now goes to the board without input from every district, and he wants to learn what makes a home feel unsafe.",
+      "provenance": "verified",
+      "textKey": "NMqLBo-ReaKU",
+      "popcornIds": ["yRyotNuUb-Gl", "NBEzG_FGOhPZ", "MAIjPr8MzA0L"],
+      "themeIds": ["t4"],
+      "primaryThemeId": "t4",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-27T15:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.9112
+        }
+      ],
+      "similar": [
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.9112
+        },
+        {
+          "id": "sCaDmEvZtrqr",
+          "distance": 0.9277
+        },
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9294
+        }
+      ]
+    },
+    {
+      "id": "qbUnQ127mCui",
+      "code": "11",
+      "title": "Hearing first-year students before they drop out",
+      "summary": "Elena is dean of a faculty revising how it assesses first-year students. Course evaluations mostly reach the students at the extremes, while quietly struggling students go unheard until they leave. She wants spoken check-ins during the semester and a pilot this term.",
+      "provenance": "verified",
+      "textKey": "r7-zZI-Y7qMM",
+      "popcornIds": ["ovwqD4kfwe7E", "PgAYL5hzdvge", "TLZ5vkheGNNX"],
+      "themeIds": ["t1"],
+      "primaryThemeId": "t1",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-28T12:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "NpoyXsudxFf9",
+          "distance": 0.8582
+        }
+      ],
+      "similar": [
+        {
+          "id": "NpoyXsudxFf9",
+          "distance": 0.8582
+        },
+        {
+          "id": "wPpuOWxu3Dgr",
+          "distance": 0.9212
+        },
+        {
+          "id": "w22-1KXqPV-X",
+          "distance": 0.9245
+        }
+      ]
+    },
+    {
+      "id": "ggf3XjSl92I_",
+      "code": "12",
+      "title": "Rural bus cuts and the people forms miss",
+      "summary": "Rosa plans public transport for a rural region where some villages have one bus a day. Those who lose most from a cut are least likely to answer online. A shared map of everyone's words could make trade-offs visible, if exact words can be kept while protecting who said them.",
+      "provenance": "verified",
+      "textKey": "S_CPqHEWi3dD",
+      "popcornIds": ["lO7NNbTGkYOP", "9uKYwdotfCpA", "jkbf3M9Hau5Z", "IYceUuPMbGLP"],
+      "themeIds": ["t2"],
+      "primaryThemeId": "t2",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-30T10:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.8396
+        }
+      ],
+      "similar": [
+        {
+          "id": "zGS5109aNPC6",
+          "distance": 0.8396
+        },
+        {
+          "id": "sCaDmEvZtrqr",
+          "distance": 0.9137
+        },
+        {
+          "id": "OHxvFU_-km4a",
+          "distance": 0.9161
+        }
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "id": "t1",
+      "title": "Spoken formats that outgrow surveys",
+      "lead": "Six hosts want open spoken conversations in place of surveys and rooms dominated by the loudest voice.",
+      "synthesis": "Across schools, startups, climate coalitions, cooperatives, museums and universities, hosts describe the same failure: standard surveys and open meetings skew toward the loudest or most comfortable voices. [[04.1|Students do not answer surveys from the principal honestly]], while [[07.1|written surveys quietly exclude members who do not speak Dutch first]] and [[03.1|the loudest customer wins]] in product planning.\n\nInstead of another form, these hosts are testing small spoken rituals: [[05.2|kitchen table conversations of six]], [[07.3|ten minutes of recording before any assembly plan]], [[09.2|a listening table in the museum lobby]] and [[11.2|short spoken check-ins during the term]]. Every group wants people to see patterns across everyone's words, grounded in [[04.3|clicking through to what someone actually said]] and clear rules on [[09.4|how people withdraw their story]].",
+      "colorToken": "blue",
+      "popcornIds": [
+        "v8otAyhIQZzr",
+        "dgotCpym-d01",
+        "lMqTOlmdXhTy",
+        "c6xhYJzwb_zu",
+        "kbLt9bHKskLL",
+        "r66t85Av-IjG",
+        "gvWBBt3JcEdN",
+        "Yala7TJ4y8ho",
+        "Yx5_h5SZ3X_Q",
+        "pYtnFndvQMx7",
+        "c5R1lMSfLHmS",
+        "0lWOsdeXvCmr",
+        "5SWBeZVQ4LPD",
+        "VIe7YAEZv7dj",
+        "d4oHtS3jVe2U",
+        "iyXlcf-iF7Gi",
+        "jHwxqsiuNzob",
+        "_i-Irwgm_Oqp",
+        "ethj_JSI_P2F",
+        "ovwqD4kfwe7E",
+        "PgAYL5hzdvge",
+        "TLZ5vkheGNNX"
+      ],
+      "conversationIds": [
+        "iWRgRc6Sly5U",
+        "NpoyXsudxFf9",
+        "fLFM_kzl_-Kg",
+        "w22-1KXqPV-X",
+        "tsoqRgBrJ7FD",
+        "qbUnQ127mCui"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Reaching people meetings and forms miss",
+      "lead": "Public transport and hospital teams struggle to hear shift workers and older residents who never make evening consultations.",
+      "synthesis": "Three conversations focus on people structurally absent from consultations. In [[01|the municipal bus redesign]], [[01.1|the same twenty people show up to every consultation evening]] while [[01.2|early-shift riders never have an evening free]]. In [[12|rural bus planning]], [[12.1|those who lose most from a cut are least likely to fill in online forms]].\n\nEven when staff do fill in a survey, tick boxes flatten reality: in [[02|the hospital shift debate]], [[02.2|a survey forces people to pick one answer when both are true]], hiding [[02.3|where people are quietly afraid]]. Hosts want to [[01.3|go where people already are]] and return [[12.2|a shared map of everyone's words]] while [[12.3|protecting who said them]].",
+      "colorToken": "green",
+      "popcornIds": [
+        "GRfQt-SyaQBf",
+        "PAhJIHwiVXUW",
+        "LmuJ9G12elAj",
+        "CBIAZaIgaluY",
+        "5Bb2Q6BXmAt5",
+        "EqIKazRhGRGi",
+        "s5cOh_2TUPCH",
+        "lO7NNbTGkYOP",
+        "9uKYwdotfCpA",
+        "jkbf3M9Hau5Z",
+        "IYceUuPMbGLP"
+      ],
+      "conversationIds": ["zGS5109aNPC6", "OHxvFU_-km4a", "ggf3XjSl92I_"]
+    },
+    {
+      "id": "t3",
+      "title": "Defending insights with exact words",
+      "lead": "Researchers and union reps need evidence tied to exact sentences because summaries and hierarchy distort what people say.",
+      "synthesis": "In [[06|insurance product research]] and [[08|warehouse wage talks]], the core risk is losing fidelity between what people live through and what reaches decision makers. [[06.1|What people say they want differs from what they describe doing]], and [[08.1|what workers say in the break room differs from what they say before a manager]].\n\nTrust breaks fast when wording is fabricated or softened. After [[06.2|a chatbot confidently invented a quote]], the legal team stopped the trial. Both hosts want [[06.3|every insight tied to the exact sentence it came from]] and structured listening across sites, such as [[08.3|collecting voice notes at every site for two weeks]].",
+      "colorToken": "mauve",
+      "popcornIds": [
+        "t95FClBCPRhd",
+        "KQ6xq8PQTn7b",
+        "5DzPWszRTbQP",
+        "WFW7xhMFxQlB",
+        "Vtko6CcDIHZi",
+        "-xvYSL1D8JKx"
+      ],
+      "conversationIds": ["sCaDmEvZtrqr", "wPpuOWxu3Dgr"]
+    },
+    {
+      "id": "t4",
+      "title": "Every district at the renovation table",
+      "lead": "A housing director wants input from young families and every building before renovation budgets reach the board.",
+      "synthesis": "In [[10|the housing association renovation plan]], tenant participation currently leans on long-term residents while [[10.1|young families are invisible on the tenant board]]. The association has set a clear rule: [[10.2|no renovation plan goes to the board without input from every district]].\n\nBeyond budgets and repairs, the host wants to surface [[10.3|what makes a home feel unsafe]], an issue that never appears in routine maintenance tickets.",
+      "colorToken": "amber",
+      "popcornIds": ["yRyotNuUb-Gl", "NBEzG_FGOhPZ", "MAIjPr8MzA0L"],
+      "conversationIds": ["3GwOyvwP_pXG"]
+    }
+  ],
+  "layouts": [
+    {
+      "id": "mst",
+      "showEdges": true,
+      "entityModes": ["popcorns", "conversations"]
+    },
+    {
+      "id": "themes",
+      "showEdges": false,
+      "entityModes": ["popcorns", "conversations"],
+      "order": ["t1", "t2", "t3", "t4"]
+    },
+    {
+      "id": "kinds",
+      "showEdges": false,
+      "entityModes": ["popcorns"],
+      "order": [
+        "need",
+        "observation",
+        "distinction",
+        "practice",
+        "idea",
+        "objection",
+        "question",
+        "decision",
+        "todo"
+      ]
+    },
+    {
+      "id": "conversations",
+      "showEdges": false,
+      "entityModes": ["popcorns", "conversations"],
+      "order": [
+        "zGS5109aNPC6",
+        "OHxvFU_-km4a",
+        "iWRgRc6Sly5U",
+        "NpoyXsudxFf9",
+        "fLFM_kzl_-Kg",
+        "sCaDmEvZtrqr",
+        "w22-1KXqPV-X",
+        "wPpuOWxu3Dgr",
+        "tsoqRgBrJ7FD",
+        "3GwOyvwP_pXG",
+        "qbUnQ127mCui",
+        "ggf3XjSl92I_"
+      ]
+    },
+    {
+      "id": "tension_1d",
+      "showEdges": false,
+      "entityModes": ["popcorns", "conversations"],
+      "axis": {
+        "left": "What breaks today",
+        "right": "How to listen differently",
+        "horizon": "Open questions and mixed stakes"
+      },
+      "scores": {
+        "GRfQt-SyaQBf": {
+          "x": -1
+        },
+        "PAhJIHwiVXUW": {
+          "x": 0.5
+        },
+        "LmuJ9G12elAj": {
+          "x": 1
+        },
+        "CBIAZaIgaluY": {
+          "x": 1
+        },
+        "5Bb2Q6BXmAt5": {
+          "x": -0.5
+        },
+        "EqIKazRhGRGi": {
+          "x": -1
+        },
+        "s5cOh_2TUPCH": null,
+        "v8otAyhIQZzr": {
+          "x": -1
+        },
+        "dgotCpym-d01": {
+          "x": -0.5
+        },
+        "lMqTOlmdXhTy": {
+          "x": 1
+        },
+        "c6xhYJzwb_zu": {
+          "x": 1
+        },
+        "kbLt9bHKskLL": {
+          "x": -1
+        },
+        "r66t85Av-IjG": {
+          "x": 1
+        },
+        "gvWBBt3JcEdN": {
+          "x": 0.5
+        },
+        "Yala7TJ4y8ho": {
+          "x": -1
+        },
+        "Yx5_h5SZ3X_Q": {
+          "x": 1
+        },
+        "pYtnFndvQMx7": null,
+        "c5R1lMSfLHmS": null,
+        "t95FClBCPRhd": {
+          "x": -0.5
+        },
+        "KQ6xq8PQTn7b": {
+          "x": -1
+        },
+        "5DzPWszRTbQP": {
+          "x": 1
+        },
+        "0lWOsdeXvCmr": {
+          "x": -1
+        },
+        "5SWBeZVQ4LPD": {
+          "x": 1
+        },
+        "VIe7YAEZv7dj": {
+          "x": 1
+        },
+        "d4oHtS3jVe2U": null,
+        "WFW7xhMFxQlB": {
+          "x": -1
+        },
+        "Vtko6CcDIHZi": {
+          "x": 0.5
+        },
+        "-xvYSL1D8JKx": {
+          "x": 1
+        },
+        "iyXlcf-iF7Gi": {
+          "x": -1
+        },
+        "jHwxqsiuNzob": {
+          "x": 1
+        },
+        "_i-Irwgm_Oqp": {
+          "x": 0.5
+        },
+        "ethj_JSI_P2F": null,
+        "yRyotNuUb-Gl": {
+          "x": -1
+        },
+        "NBEzG_FGOhPZ": {
+          "x": 1
+        },
+        "MAIjPr8MzA0L": null,
+        "ovwqD4kfwe7E": {
+          "x": 0.5
+        },
+        "PgAYL5hzdvge": {
+          "x": 1
+        },
+        "TLZ5vkheGNNX": {
+          "x": 1
+        },
+        "lO7NNbTGkYOP": {
+          "x": -1
+        },
+        "9uKYwdotfCpA": {
+          "x": 1
+        },
+        "jkbf3M9Hau5Z": null,
+        "IYceUuPMbGLP": {
+          "x": 0.5
+        },
+        "zGS5109aNPC6": {
+          "x": 0.375
+        },
+        "OHxvFU_-km4a": {
+          "x": -0.75
+        },
+        "iWRgRc6Sly5U": {
+          "x": 0.125
+        },
+        "NpoyXsudxFf9": {
+          "x": 0.1667
+        },
+        "fLFM_kzl_-Kg": {
+          "x": 0
+        },
+        "sCaDmEvZtrqr": {
+          "x": -0.1667
+        },
+        "w22-1KXqPV-X": {
+          "x": 0.3333
+        },
+        "wPpuOWxu3Dgr": {
+          "x": 0.1667
+        },
+        "tsoqRgBrJ7FD": {
+          "x": 0.1667
+        },
+        "3GwOyvwP_pXG": {
+          "x": 0
+        },
+        "qbUnQ127mCui": {
+          "x": 0.8333
+        },
+        "ggf3XjSl92I_": {
+          "x": 0.1667
+        }
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "intro",
+      "template": "intro",
+      "facts": {
+        "popcorns": 42,
+        "conversations": 12,
+        "themes": 4
+      },
+      "title": "Twelve hosts, forty-two Popcorns",
+      "body": "Twelve people working across municipalities, hospitals, schools, startups, cooperatives, unions, museums, housing, universities and rural transit talked about where collective intelligence could help them. Their forty-two approved Popcorns form one connected map of four themes.",
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    },
+    {
+      "id": "hub",
+      "template": "hub",
+      "facts": {
+        "code": "04.1",
+        "neighbors": 5,
+        "conversations": 4
+      },
+      "title": "Why surveys miss the truth sits at the centre",
+      "body": "At the centre of the map sits [[04.1|students do not answer surveys from the principal honestly]]. It links directly to five Popcorns across four conversations, connecting [[07.1|written surveys excluding non-native speakers]], [[11.1|hearing quietly struggling students]] and [[05.3|shared fears across climate groups]].",
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": [
+        "kbLt9bHKskLL",
+        "r66t85Av-IjG",
+        "gvWBBt3JcEdN",
+        "ovwqD4kfwe7E",
+        "pYtnFndvQMx7",
+        "0lWOsdeXvCmr"
+      ],
+      "highlightThemeId": null,
+      "callouts": [
+        {
+          "id": "kbLt9bHKskLL",
+          "label": "04.1 Students do not answer surveys"
+        }
+      ],
+      "camera": {
+        "type": "fit_focus"
+      }
+    },
+    {
+      "id": "branch-t1",
+      "template": "branch",
+      "facts": {
+        "theme": "Spoken formats that outgrow surveys",
+        "themeId": "t1",
+        "popcorns": 22,
+        "conversations": 6,
+        "code": "07.1"
+      },
+      "title": "Spoken formats that outgrow surveys",
+      "body": "The largest branch, [[t1|Spoken formats that outgrow surveys]], holds twenty-two Popcorns from six conversations. Centred on [[07.1|written surveys excluding members]], it gathers concrete ways hosts want to replace forms with spoken conversations whose summaries always trace back to exact words.",
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": ["0lWOsdeXvCmr"],
+      "highlightThemeId": "t1",
+      "callouts": [
+        {
+          "id": "0lWOsdeXvCmr",
+          "label": "07.1 Written surveys quietly exclude members"
+        }
+      ],
+      "camera": {
+        "type": "fit_focus"
+      }
+    },
+    {
+      "id": "branch-t2",
+      "template": "branch",
+      "facts": {
+        "theme": "Reaching people meetings and forms miss",
+        "themeId": "t2",
+        "popcorns": 11,
+        "conversations": 3,
+        "code": "01.3"
+      },
+      "title": "Reaching people meetings and forms miss",
+      "body": "The second branch, [[t2|Reaching people meetings and forms miss]], brings eleven Popcorns from three public-service conversations together. Around [[01.3|going where people already are]], bus planners and a nurse coordinator describe how evening meetings and tick boxes leave shift workers and older riders unseen.",
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": ["LmuJ9G12elAj"],
+      "highlightThemeId": "t2",
+      "callouts": [
+        {
+          "id": "LmuJ9G12elAj",
+          "label": "01.3 Go where people already are"
+        }
+      ],
+      "camera": {
+        "type": "fit_focus"
+      }
+    },
+    {
+      "id": "outliers",
+      "template": "outliers",
+      "facts": {
+        "count": 5,
+        "conversations": 5
+      },
+      "title": "Five edges of the conversation",
+      "body": "At the outer leaves of the tree sit five distinct moments from five conversations: [[02.1|holding childcare and late-shift safety together]], [[03.4|refusing to build for a single customer]], [[12.4|hosting village recording afternoons]], [[05.1|how the most confident speaker frames a room]] and [[08.2|knowing what matters beyond the wage number]].",
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": ["5Bb2Q6BXmAt5", "c6xhYJzwb_zu", "IYceUuPMbGLP", "Yala7TJ4y8ho", "Vtko6CcDIHZi"],
+      "highlightThemeId": null,
+      "callouts": [
+        {
+          "id": "5Bb2Q6BXmAt5",
+          "label": "02.1 Saying yes for childcare is"
+        },
+        {
+          "id": "c6xhYJzwb_zu",
+          "label": "03.4 Stop building features one customer"
+        },
+        {
+          "id": "IYceUuPMbGLP",
+          "label": "12.4 Ask the village councils whether"
+        },
+        {
+          "id": "Yala7TJ4y8ho",
+          "label": "05.1 The most confident speaker frames"
+        },
+        {
+          "id": "Vtko6CcDIHZi",
+          "label": "08.2 Walk into negotiations knowing what"
+        }
+      ],
+      "camera": {
+        "type": "fit_focus"
+      }
+    },
+    {
+      "id": "themes",
+      "template": "themes",
+      "facts": {
+        "themes": 4,
+        "popcorns": 42
+      },
+      "title": "Four themes side by side",
+      "body": "Standing the tree into four columns shows where energy concentrates: twenty-two Popcorns in [[t1|Spoken formats that outgrow surveys]], eleven in [[t2|Reaching people meetings and forms miss]], six in [[t3|Defending insights with exact words]] and three in [[t4|Every district at the renovation table]].",
+      "entityMode": "popcorns",
+      "layoutId": "themes",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    },
+    {
+      "id": "kinds",
+      "template": "kinds",
+      "facts": {
+        "kinds": 9,
+        "topKind": "need",
+        "topCount": 6
+      },
+      "title": "Every kind of Popcorn is present",
+      "body": "All nine Popcorn kinds appear in these twelve conversations. Needs lead with six entries, closely followed by objections, observations, ideas, practices, questions, decisions, distinctions and next-step to-dos.",
+      "entityMode": "popcorns",
+      "layoutId": "kinds",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    },
+    {
+      "id": "conversations",
+      "template": "conversations",
+      "facts": {
+        "conversations": 12,
+        "popcorns": 42
+      },
+      "title": "Twelve sectors over two weeks",
+      "body": "Switching from Popcorns to conversations lays out all twelve talks in chronological order, from [[01|municipal bus routes]] to [[12|rural bus cuts]]. Each card summarises one host's decision and links straight into their Popcorns.",
+      "entityMode": "conversations",
+      "layoutId": "conversations",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    },
+    {
+      "id": "tension-1d",
+      "template": "tension_1d",
+      "facts": {
+        "left": "What breaks today",
+        "right": "How to listen differently",
+        "onAxis": 35
+      },
+      "title": "Diagnosis on the left, new habits on the right",
+      "body": "Thirty-five of the forty-two Popcorns line up between what breaks in current consultations on the left and how hosts want to listen differently on the right. Seven open questions and mixed-feeling observations sit below the horizon, including [[02.3|finding where staff are quietly afraid]] and [[12.3|keeping exact words while protecting speakers]].",
+      "entityMode": "popcorns",
+      "layoutId": "tension_1d",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    },
+    {
+      "id": "finale",
+      "template": "finale",
+      "facts": {
+        "popcorns": 42,
+        "conversations": 12
+      },
+      "title": "Explore the whole front door map",
+      "body": "All forty-two Popcorns and twelve conversations are now open to explore. Click any card to inspect its neighbours and echoes across sectors, or filter by theme, kind or keyword in dembrane.",
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    }
+  ],
+  "host": {
+    "conversationIds": {
+      "zGS5109aNPC6": "892c85a2-b564-50b0-9007-0d592380bd6e",
+      "OHxvFU_-km4a": "14d82593-ffa4-5684-ae4c-6f1262f1ac47",
+      "iWRgRc6Sly5U": "8246b573-151c-5d79-9b03-bc2e2992811d",
+      "NpoyXsudxFf9": "e81bf3f6-fa4a-5e1b-a602-c9e77e11d601",
+      "fLFM_kzl_-Kg": "b3aea8e4-e361-50a2-ae3c-0396f09dbac3",
+      "sCaDmEvZtrqr": "0d945852-5d5b-5db8-b26c-99bbf3523009",
+      "w22-1KXqPV-X": "ebd482a2-fc12-5028-998a-f9c657dbdd63",
+      "wPpuOWxu3Dgr": "4594cd5a-265e-5647-a172-2b3a20a7d19a",
+      "tsoqRgBrJ7FD": "0a7ff2cc-7f20-5608-8b78-91db271817a6",
+      "3GwOyvwP_pXG": "73bfe214-ea77-5cd3-92e1-bb7bac87aa1d",
+      "qbUnQ127mCui": "a7937836-6c1b-50a0-8f2d-3a205793bdef",
+      "ggf3XjSl92I_": "84491c56-e939-5613-af54-9a4033e4c307"
+    }
+  }
+}

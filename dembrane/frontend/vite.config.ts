@@ -43,6 +43,17 @@ const injectJsxSource = (babel: any) => {
 							? callee.property.name
 							: null;
 				if (!name || !JSX_CALLEES.has(name)) return;
+				// React accepts only key and children on a Fragment and logs an error for
+				// __source, so fragments carry no source.
+				const typeArg = node.arguments[0];
+				const typeName =
+					typeArg?.type === "Identifier"
+						? typeArg.name
+						: typeArg?.type === "MemberExpression" &&
+								typeArg.property.type === "Identifier"
+							? typeArg.property.name
+							: null;
+				if (typeName === "Fragment" || typeName === "_Fragment") return;
 				const propsArg = node.arguments[1];
 				if (!propsArg || propsArg.type !== "ObjectExpression") return;
 				const loc = node.loc;

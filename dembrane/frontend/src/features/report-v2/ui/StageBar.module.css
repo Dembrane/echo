@@ -1,0 +1,124 @@
+/* The bar under the map: every control for the stage in one place, never over the canvas.
+ * Every control is the same box: 30px high, the control rule around a group, the rule
+ * between its buttons, blue tint when on. */
+.bar {
+	align-items: center;
+	background: var(--app-surface);
+	border-top: 1px solid var(--app-rule-color);
+	display: flex;
+	flex-shrink: 0;
+	flex-wrap: wrap;
+	gap: 8px;
+	min-height: 48px;
+	padding: 8px 16px;
+}
+
+/* Zoom keeps the right-hand end, also when the bar wraps. */
+.bar > :last-child {
+	margin-left: auto;
+}
+
+.group {
+	border: 1px solid var(--app-control-rule);
+	border-radius: 0;
+	display: inline-flex;
+	flex-shrink: 0;
+}
+
+.btn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	border-right: 1px solid var(--app-control-rule);
+	color: var(--app-text);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 4px;
+	height: 30px;
+	justify-content: center;
+	min-width: 30px;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+
+.btn:last-child {
+	border-right: 0;
+}
+
+.btn:hover {
+	background: var(--app-quiet);
+}
+
+.btn[aria-disabled="true"] {
+	color: var(--app-muted);
+	cursor: help;
+}
+
+/* Why the map shows fewer cards than the reader asked for: a line above the bar, so it also
+ * shows on a phone, where the bar scrolls sideways. */
+.note {
+	background: var(--app-surface);
+	border-top: 1px solid var(--app-rule-color);
+	color: var(--app-muted);
+	flex-shrink: 0;
+	font-size: var(--app-font-size-xs);
+	margin: 0;
+	padding: 6px 16px;
+}
+
+.btn[data-active="true"] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
+}
+
+.btn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.count {
+	color: var(--app-muted);
+	font-variant-numeric: tabular-nums;
+	font-weight: 240;
+}
+
+.btn[data-active="true"] .count {
+	color: var(--app-action);
+}
+
+.readout {
+	border-right: 1px solid var(--app-control-rule);
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-variant-numeric: tabular-nums;
+	font-weight: 240;
+	line-height: 30px;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+
+.readoutPlain {
+	color: var(--app-text);
+	flex-shrink: 0;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	white-space: nowrap;
+}
+
+/* On a phone the map needs the height: one row that scrolls sideways. */
+@media (max-width: 760px) {
+	.bar {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		padding: 8px;
+		scrollbar-width: none;
+	}
+
+	.bar::-webkit-scrollbar {
+		display: none;
+	}
+}

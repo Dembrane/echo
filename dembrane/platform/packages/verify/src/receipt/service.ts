@@ -334,6 +334,7 @@ export function receiptBlockSystem(i: BlockPromptInput): string {
     locked: i.locked.map((p) => ({ id: p.id, phrase: p.phrase })),
     open: i.open.map((p) => ({ id: p.id, phrase: p.phrase })),
     popcorn_max: FAST_POPCORN_MAX,
+    pro_max: POPCORN_MAX,
   });
 }
 

@@ -33,7 +33,7 @@ Task: popcorns from the conversation. A popcorn is one point someone made, as a 
 {% endfor %}- "quote": the exact words from the transcript the popcorn rests on, copied character for character, or null.
 - "importance": 1 to 5, where 5 matters most to this conversation.
 - "replaces": the id of a draft below that this item improves, or null.
-{% if tier == "fast" %}Return at most {{ popcorn_max }} items, the strongest first.{% else %}Return the popcorns that matter, the strongest first. Look again at the drafts: improve a draft's wording, kind or quote when the conversation supports it, and add what the drafts missed.{% endif %}
+{% if tier == "fast" %}Return at most {{ popcorn_max }} items, the strongest first.{% else %}The drafts came from a quick first pass and cover only part of the conversation. Go through the whole transcript from start to end and return one popcorn for every distinct point made, up to {{ pro_max }}, the strongest first. A long conversation has many points. Keep or improve each draft (set "replaces"), and add every point the drafts missed ("replaces": null).{% endif %}
 {% if prompt %}
 The host asks for these popcorns:
 {{ prompt }}

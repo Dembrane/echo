@@ -65,6 +65,7 @@ const SCREENS: readonly (readonly [string, Leaf?])[] = [
   [`${P}/present/:presentation/edit`],
   [`${P}/analysis/*`, page("Analysis")],
   [`${P}/report`, { kind: "report", name: "Report" }],
+  [`${P}/report/map`, { kind: "report", name: "Report map" }],
   [`${P}/portal/*`, page("Portal settings")],
   [`${P}/brief`, page("Project brief")],
   [`${P}/access`, page("Access")],

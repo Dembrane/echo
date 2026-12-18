@@ -2,7 +2,7 @@
 // with a fake model, generating one report.
 import { Writable } from "node:stream";
 import { createDb } from "@dembrane/db";
-import { FakeCompleter } from "@dembrane/llm";
+import { FakeCompleter, FakeEmbedder } from "@dembrane/llm";
 import { createLogger, initTracing } from "@dembrane/observability";
 import { generateReport, notifyReportSubscribers } from "@dembrane/projects";
 import { Queue } from "@dembrane/queue";
@@ -25,6 +25,7 @@ const worker = reportsWorker({
   db: createDb({ url, poolMax: 4 }).db,
   logger,
   completer,
+  embedder: new FakeEmbedder(8),
   dashboardUrl: "http://localhost:5173",
   portalUrl: "http://localhost:5174",
   config: {

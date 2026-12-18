@@ -15,6 +15,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
 				"<rootDir>/src/portal/components/map/**",
+				"<rootDir>/src/features/report-v2/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -54,6 +55,12 @@ const config: LinguiConfig = {
 			// button, loaded when the map opens (src/portal/components/map/i18n.ts).
 			include: ["<rootDir>/src/portal/components/map"],
 			path: "<rootDir>/src/portal/components/map/locales/{locale}",
+		},
+		{
+			// Report v2, the report map: viewer, story copy and the dashboard and public routes,
+			// loaded when one of them opens (src/features/report-v2/i18n.ts).
+			include: ["<rootDir>/src/features/report-v2"],
+			path: "<rootDir>/src/features/report-v2/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

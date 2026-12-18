@@ -1,3 +1,9 @@
 # Review the Drizzle schema and SQL migration, and the .po sources for translations.
 dembrane/platform/packages/db/migrations/meta/*_snapshot.json linguist-generated=true
 dembrane/frontend/src/**/locales/??-??.ts linguist-generated=true
+
+# The report generator and its input examples stay visible in review.
+dembrane/platform/packages/reports/src/v2/fixtures/front-door.ts linguist-generated=true
+dembrane/platform/packages/reports/src/v2/fixtures/large.ts linguist-generated=true
+dembrane/platform/packages/reports/src/v2/fixtures/multi.ts linguist-generated=true
+dembrane/frontend/src/features/report-v2/contract/*.gen.ts linguist-generated=true

@@ -68,6 +68,13 @@ const switches = [
     prod: "on",
     staging: "off",
   },
+  {
+    path: "reports.enableReportV2",
+    env: "ENABLE_REPORT_V2",
+    default: false,
+    prod: false,
+    staging: true,
+  },
   { path: "samples.enabled", env: "ENABLE_SAMPLES", default: false, prod: false, staging: true },
   {
     path: "popcorn.showFlow",

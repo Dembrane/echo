@@ -17,6 +17,7 @@ import {
 } from "./generation";
 import type { ReportsStorage } from "./storage";
 import type { Summarizer } from "./summarize";
+import { extendReportV2, generateReportV2 } from "./v2/jobs";
 
 /** Five minutes per model call, as REPORT_GENERATION_TIMEOUT was. */
 const MODEL_TIMEOUT_MS = 5 * 60_000;
@@ -58,7 +59,10 @@ export interface GenerateDeps {
 type Payload = Parsed<typeof generateReport>;
 
 // A failed read lets the run go on; the host started it, and started work finishes.
-async function budgetLeft(d: GenerateDeps, p: Payload): Promise<boolean> {
+export async function budgetLeft(
+  d: Pick<GenerateDeps, "budgetLeft" | "logger">,
+  p: { readonly projectId: string; readonly reportId: number },
+): Promise<boolean> {
   try {
     return await d.budgetLeft(p.projectId);
   } catch (err) {
@@ -68,7 +72,7 @@ async function budgetLeft(d: GenerateDeps, p: Payload): Promise<boolean> {
 }
 
 /** Progress for the report page's stream, delivered on commit of nothing: a nudge, best effort. */
-async function progress(
+export async function progress(
   d: Pick<GenerateDeps, "store" | "logger">,
   reportId: number,
   type: string,
@@ -114,8 +118,13 @@ function analytics(d: GenerateDeps, event: string, props: Record<string, unknown
 
 /** Ends the run's report in error; false when another run had already saved it, or the write failed. */
 export async function markError(
-  d: GenerateDeps,
-  p: Payload,
+  d: Pick<GenerateDeps, "store" | "logger" | "now">,
+  p: {
+    readonly reportId: number;
+    readonly projectId?: string;
+    readonly language?: string;
+    readonly userInstructions?: string;
+  },
   code: string,
   message: string,
 ): Promise<boolean> {
@@ -568,8 +577,12 @@ export async function backfillScheduled(d: { store: ReportsStorage; now?: () => 
   return n;
 }
 
+export const reportApiJobs: readonly JobDefinition[] = [generateReportV2, extendReportV2];
+
 export const reportWorkerJobs: readonly JobDefinition[] = [
   generateReport,
+  generateReportV2,
+  extendReportV2,
   notifyReportSubscribers,
   scheduledReports,
   backfillScheduledReports,

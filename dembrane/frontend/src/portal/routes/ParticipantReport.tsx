@@ -1,17 +1,26 @@
 import { Trans } from "@lingui/react/macro";
 import { Stack, Text } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 import posthog from "posthog-js";
-import { useCallback, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { Logo } from "@/components/common/Logo";
-import {
-	usePublicLatestProjectReport,
-	usePublicProjectReportViews,
-} from "@/components/report/hooks";
+import { usePublicProjectReportViews } from "@/components/report/hooks";
 import { ReportRenderer } from "@/components/report/ReportRenderer";
-import { createPublicReportMetric } from "@/lib/api";
+import { apiNoAuth, createPublicReportMetric } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
+
+type PublicLatestReport = Pick<
+	ProjectReport,
+	"id" | "status" | "project_id" | "show_portal_link"
+> & {
+	kind?: string | null;
+};
+
+const PublicReportV2 = lazy(
+	() => import("@/features/report-v2/routes/PublicReportV2"),
+);
 
 export const ParticipantReport = () => {
 	const [searchParams] = useSearchParams();
@@ -19,9 +28,15 @@ export const ParticipantReport = () => {
 
 	const { language, projectId } = useParams();
 
-	const { data: report, isLoading } = usePublicLatestProjectReport(
-		projectId ?? "",
-	);
+	const { data: report, isLoading } = useQuery({
+		enabled: Boolean(projectId),
+		queryFn: () =>
+			apiNoAuth.get<unknown, PublicLatestReport | null>(
+				`/participant/${projectId}/report/latest`,
+				{ params: { kinds: "report,report_v2" } },
+			),
+		queryKey: ["public-report-latest", projectId, "report,report_v2"],
+	});
 	const { data: views, refetch: refetchViews } = usePublicProjectReportViews(
 		projectId ?? "",
 	);
@@ -97,6 +112,20 @@ export const ParticipantReport = () => {
 					</Trans>
 				</Text>
 			</Stack>
+		);
+	}
+
+	if (report.kind === "report_v2") {
+		return (
+			<div {...testId("public-report-view")}>
+				<Suspense fallback={<BeautifulLoading quiet className="min-h-dvh" />}>
+					<PublicReportV2
+						projectId={projectId ?? ""}
+						reportId={Number(report.id)}
+						language={language}
+					/>
+				</Suspense>
+			</div>
 		);
 	}
 

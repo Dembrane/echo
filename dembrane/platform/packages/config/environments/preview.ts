@@ -26,4 +26,6 @@ export default {
   accounts: { offerMessages: true },
   // A preview seeds the sample project, so a pull request that touches it can be walked.
   samples: { enabled: true },
+  // Report v2 (the report map) is tried here before production turns it on.
+  reports: { enableReportV2: true },
 } satisfies Environment;

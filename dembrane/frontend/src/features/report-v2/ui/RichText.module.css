@@ -1,0 +1,34 @@
+.paragraph {
+	color: var(--app-text);
+	font-size: var(--app-font-size-sm);
+	font-weight: 320;
+	line-height: var(--app-line-height-md);
+	margin: 0 0 16px;
+}
+
+.paragraph:last-child {
+	margin-bottom: 0;
+}
+
+.refButton {
+	background: var(--app-action-tint);
+	border-bottom: 1px solid var(--app-action);
+	box-decoration-break: clone;
+	border-radius: 0;
+	color: var(--app-text);
+	cursor: pointer;
+	padding: 0 4px;
+	text-decoration: none;
+	transition:
+		background-color 120ms ease,
+		color 120ms ease;
+}
+
+.refButton:hover {
+	background: var(--app-quiet);
+}
+
+.refButton:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: 2px;
+}
