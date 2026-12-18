@@ -75,6 +75,10 @@ export const SECTION_FIELDS: Record<SectionKey, readonly PortalField[]> = {
 		"receipt_template",
 		"is_project_invite_enabled",
 		"is_receipt_map_shared",
+		"verification_topics",
+		"default_conversation_finish_text",
+		"is_project_notification_subscription_allowed",
+		"is_dembrane_event_cta_enabled",
 	],
 	finish: [
 		"default_conversation_finish_text",

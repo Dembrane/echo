@@ -65,7 +65,10 @@ const WRAP = {
 	h: "auto",
 	mih: 44,
 	py: "xs",
-	styles: { label: { whiteSpace: "normal" as const } },
+	styles: {
+		inner: { height: "auto" },
+		label: { height: "auto", lineHeight: 1.35, whiteSpace: "normal" as const },
+	},
 } as const;
 
 /** The map's controls that lead elsewhere. Buttons, never links: the receipt's address holds its token. */
@@ -83,7 +86,7 @@ const BackToReceipt = ({ onClick }: { onClick: () => void }) => (
 		variant="subtle"
 		color="gray"
 		size="sm"
-		px="xs"
+		px="sm"
 		className="shrink-0"
 		{...WRAP}
 		onClick={onClick}
@@ -114,6 +117,7 @@ const FinishPill = ({
 		return (
 			<Button
 				variant="filled"
+				px={24}
 				size="md"
 				rightSection={arrow}
 				{...WRAP}
@@ -130,10 +134,15 @@ const FinishPill = ({
 				<Trans id="portal.map.start_own_project">Start your own project</Trans>
 			</Button>
 		);
-	if (project.data.is_conversation_allowed === false) return null;
+	if (
+		project.data.is_conversation_allowed === false ||
+		project.data.portal_card_plan?.journey?.recordAnother === false
+	)
+		return null;
 	return (
 		<Button
 			variant="filled"
+			px={24}
 			size="md"
 			rightSection={arrow}
 			{...WRAP}
@@ -660,6 +669,7 @@ const MapView = ({
 				) : step === "overview" ? (
 					<Button
 						variant="filled"
+						px={24}
 						size="md"
 						rightSection={<ArrowRightIcon size={16} weight="light" />}
 						{...WRAP}
@@ -677,6 +687,7 @@ const MapView = ({
 				) : step === "focus" && !onlyMine ? (
 					<Button
 						variant="filled"
+						px={24}
 						size="md"
 						rightSection={<ArrowRightIcon size={16} weight="light" />}
 						{...WRAP}

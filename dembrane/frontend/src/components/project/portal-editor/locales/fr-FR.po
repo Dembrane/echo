@@ -55,9 +55,19 @@ msgstr "{0, plural, one {Pendant # minute} other {Pendant # minutes}}"
 msgid "{n, plural, one {# card} other {# cards}}"
 msgstr "{n, plural, one {# carte} other {# cartes}}"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "A direct answer in one or two sentences."
+msgstr "Une réponse directe en une ou deux phrases."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
 msgstr "Un champ doit avoir un nom."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "A list that keeps different views separate."
+msgstr "Une liste qui distingue les différents points de vue."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "A question from dembrane, when a group asks for one, to go deeper."
@@ -94,6 +104,10 @@ msgstr "Ajoutez au moins un champ pour afficher cette carte."
 #: src/components/project/portal-editor/sections/cards.tsx
 #~ msgid "Add card"
 #~ msgstr "Ajouter une carte"
+
+#: src/components/project/portal-editor/sections/CardImageField.tsx
+msgid "Add description"
+msgstr "Ajouter une description"
 
 #: src/components/project/portal-editor/sections/cards.tsx
 #~ msgid "Add Explore"
@@ -149,8 +163,8 @@ msgid "All groups"
 msgstr "Tous les groupes"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "All types"
-msgstr "Tous les types"
+#~ msgid "All types"
+#~ msgstr "Tous les types"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Allow this card to draw on other groups’ conversations in this project."
@@ -168,9 +182,17 @@ msgstr "Tous les types"
 msgid "Answer"
 msgstr "Réponse"
 
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Answer format"
+msgstr "Format de réponse"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
 msgstr "Êtes-vous sûr de vouloir supprimer ce sujet personnalisé ? Cette action ne peut pas être annulée."
+
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
+msgid "Arrange the questions, what participants review and what they see at the end."
+msgstr "Ordonnez les questions et choisissez ce que les participants vérifient et ce qu’ils voient à la fin."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "Arrange your cards and Explore questions in the order groups will see them."
@@ -356,8 +378,11 @@ msgstr "Choisissez la langue, le tutoriel, le libellé de la conversation et les
 #~ msgid "Choose the language, welcome, conversation label and tags."
 #~ msgstr "Choisissez la langue, le message de bienvenue, le libellé de la conversation et les étiquettes."
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Closing message and actions"
+msgstr "Message de fin et actions"
+
 #: src/components/project/portal-editor/sectionLabels.ts
-#: src/components/project/portal-editor/sections/cards.tsx
 msgid "Conversation cards"
 msgstr "Cartes de conversation"
 
@@ -374,8 +399,8 @@ msgid "Could not upgrade this project. Please try again."
 msgstr "Impossible de mettre à jour ce projet. Réessayez."
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Counts show how many conversations included an explicit comment about a question. Silence is never counted. A group can mention more than one issue."
-msgstr "Les chiffres indiquent dans combien de conversations une question a fait l’objet d’un commentaire explicite. Le silence ne compte jamais. Un groupe peut soulever plusieurs points."
+#~ msgid "Counts show how many conversations included an explicit comment about a question. Silence is never counted. A group can mention more than one issue."
+#~ msgstr "Les chiffres indiquent dans combien de conversations une question a fait l’objet d’un commentaire explicite. Le silence ne compte jamais. Un groupe peut soulever plusieurs points."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Create your own project"
@@ -481,6 +506,10 @@ msgstr "Décrivez les éléments importants pour une personne qui ne peut pas vo
 #~ msgid "Distinction"
 #~ msgstr "Distinction"
 
+#: src/components/project/portal-editor/sections/CardImageField.tsx
+msgid "Done"
+msgstr "Terminé"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 #~ msgid "Draft to approve"
 #~ msgstr "Brouillon à approuver"
@@ -502,8 +531,12 @@ msgid "Each card asks one short question in the group’s language. The prompt s
 msgstr "Chaque carte pose une question courte dans la langue du groupe. La consigne en précise le sujet."
 
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "Each Popcorn captures one point from the conversation. Choose which types participants can review. A quote appears when the transcript supports it."
-msgstr "Chaque popcorn reprend un point de la conversation. Choisissez les types que les participants peuvent vérifier. Une citation apparaît si la transcription contient un passage qui l’illustre."
+msgid "Each popcorn captures one idea from the whole conversation. Choose the types participants can review."
+msgstr "Chaque popcorn reprend une idée de l’ensemble de la conversation. Choisissez les types que les participants peuvent vérifier."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#~ msgid "Each Popcorn captures one point from the conversation. Choose which types participants can review. A quote appears when the transcript supports it."
+#~ msgstr "Chaque popcorn reprend un point de la conversation. Choisissez les types que les participants peuvent vérifier. Une citation apparaît si la transcription contient un passage qui l’illustre."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Each round gives the group a new follow-up."
@@ -516,6 +549,10 @@ msgstr "Chaque popcorn reprend un point de la conversation. Choisissez les types
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Edit card {n}"
 msgstr "Modifier la carte {n}"
+
+#: src/components/project/portal-editor/sections/CardImageField.tsx
+msgid "Edit description"
+msgstr "Modifier la description"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Edit group defaults"
@@ -578,13 +615,12 @@ msgstr "Exemple : une conversation inventée, pour montrer la forme. Les vraies 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
-#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
 msgid "Explore"
 msgstr "Explorer"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Explore {index}, round {round}"
-msgstr "Explore {index}, tour {round}"
+#~ msgid "Explore {index}, round {round}"
+#~ msgstr "Explore {index}, tour {round}"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "Explore can draw on a sample of other conversations in this project. Turn it off to use only this conversation."
@@ -689,8 +725,8 @@ msgstr "Les groupes verront les consignes d’enregistrement, puis ces cartes da
 #~ msgstr "Oriente la façon dont dembrane formule chaque question de relance générée. Personnalisez-le pour encourager la profondeur ou l'angle souhaité."
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Helpful"
-msgstr "Utile"
+#~ msgid "Helpful"
+#~ msgstr "Utile"
 
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
@@ -744,11 +780,11 @@ msgid "Image"
 msgstr "Image"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
+#: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Image description"
 msgstr "Description de l’image"
 
 #: src/components/project/portal-editor/sections/finish.tsx
-#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Include other groups’ approved points"
 msgstr "Inclure les points validés par les autres groupes"
 
@@ -796,8 +832,7 @@ msgstr "Conserver le portail actuel"
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "{NAME_LABEL_MAX} caractères au maximum."
 
-#: src/components/project/portal-editor/sections/JourneyEnd.tsx
-#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Key points"
 msgstr "Points clés"
@@ -831,9 +866,13 @@ msgstr "Langue"
 msgid "Legal basis"
 msgstr "Base juridique"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Let others join this project on their own device."
+msgstr "Permettez à d’autres personnes de participer à ce projet depuis leur appareil."
+
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Loading feedback…"
-msgstr "Chargement des avis…"
+#~ msgid "Loading feedback…"
+#~ msgstr "Chargement des avis…"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Loading image…"
@@ -853,6 +892,7 @@ msgid "Made by dembrane from a sample conversation, with your settings."
 msgstr "Fait par dembrane à partir d'une conversation d'exemple, avec vos réglages."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Map"
 msgstr "Carte"
 
@@ -946,9 +986,12 @@ msgstr "Suivant"
 
 #. placeholder {0}: sectionTitle(after)
 #: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
-#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
 msgid "Next: {0}"
 msgstr "Suivant : {0}"
+
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
+msgid "Next: Playlist"
+msgstr "Suivant : Liste de lecture"
 
 #: src/components/project/portal-editor/sections/cards.tsx
 msgid "No cards yet"
@@ -972,8 +1015,8 @@ msgstr "L’organisateur n’a défini aucune question."
 #~ msgstr "Pas encore de termes clés."
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "No question feedback yet."
-msgstr "Aucun avis sur les questions pour le moment."
+#~ msgid "No question feedback yet."
+#~ msgstr "Aucun avis sur les questions pour le moment."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "No topics of your own yet. Add one to ask participants to check something the built-in topics do not cover."
@@ -1030,12 +1073,12 @@ msgid "Off"
 msgstr "Désactivé"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Off topic"
-msgstr "Hors sujet"
+#~ msgid "Off topic"
+#~ msgstr "Hors sujet"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Offer the map when the group has approved key points."
-msgstr "Proposez la carte une fois que le groupe a approuvé des points clés."
+#~ msgid "Offer the map when the group has approved key points."
+#~ msgstr "Proposez la carte une fois que le groupe a approuvé des points clés."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1115,6 +1158,10 @@ msgstr "Les participants peuvent vérifier, corriger et approuver chaque partie 
 msgid "Participants can request a follow-up while recording."
 msgstr "Les participants peuvent demander une relance pendant l’enregistrement."
 
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Participants check this answer at the end."
+msgstr "Les participants vérifient cette réponse à la fin."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Participants choose a topic to check."
 msgstr "Les participants choisissent un sujet à vérifier."
@@ -1131,8 +1178,14 @@ msgstr "Les participants lisent ceci au-dessus du champ, par exemple « Nom ou n
 msgid "Pick what the summary should pay attention to. Everything you pick shapes one summary."
 msgstr "Choisissez les éléments clés pour le résumé. Chaque choix contribue à former un seul résumé."
 
+#: src/components/project/portal-editor/sections/cards.tsx
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
+msgid "Playlist"
+msgstr "Liste de lecture"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Popcorns"
 msgstr "Popcorns"
 
@@ -1179,8 +1232,8 @@ msgstr "Dans les transcriptions pseudonymisées, les noms, adresses e-mail, num�
 #~ msgstr "Question"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Question feedback"
-msgstr "Avis sur les questions"
+#~ msgid "Question feedback"
+#~ msgstr "Avis sur les questions"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
@@ -1190,6 +1243,10 @@ msgstr "Reçu"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Receipt map"
 msgstr "Carte du reçu"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Record another"
+msgstr "Enregistrer une autre conversation"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Recording ends here"
@@ -1220,12 +1277,13 @@ msgid "Remove field"
 msgstr "Supprimer le champ"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
+#: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Remove image"
 msgstr "Retirer l’image"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Repetitive"
-msgstr "Répétitive"
+#~ msgid "Repetitive"
+#~ msgstr "Répétitive"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Replace host question image"
@@ -1254,8 +1312,12 @@ msgid "Requires \"Ask for email?\" to be enabled"
 msgstr "Nécessite que « Demander l'e-mail ? » soit activé"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Requires a receipt and key points in Verify."
-msgstr "Nécessite un récapitulatif et des points clés dans Verify."
+#~ msgid "Requires a receipt and key points in Verify."
+#~ msgstr "Nécessite un récapitulatif et des points clés dans Verify."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Requires a receipt and popcorns in Verify."
+msgstr "Nécessite un reçu et des popcorns dans Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Requires a receipt."
@@ -1322,11 +1384,15 @@ msgstr "Sélectionner le tutoriel"
 msgid "Session name"
 msgstr "Nom de la séance"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Session QR"
+msgstr "Code QR de la session"
+
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Settings for generated cards"
 msgstr "Paramètres des cartes générées"
 
-#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Short answer"
 msgstr "Réponse courte"
@@ -1338,6 +1404,10 @@ msgstr "Réponse courte"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
 msgstr "Afficher un lien dans le menu de partage et à la fin de la carte. Les fiches validées fournissent le contexte du nouveau projet."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved popcorns on a map."
+msgstr "Affichez les popcorns approuvés sur une carte."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
@@ -1418,6 +1488,10 @@ msgstr "Indiquez à dembrane ce qu’il faut approfondir. Demandez par exemple q
 msgid "Tell dembrane which popcorns matter most to you."
 msgstr "Indiquez à dembrane quels Popcorns comptent le plus pour vous."
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you"
+msgstr "Merci"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Thank you page"
 msgstr "Page de remerciement"
@@ -1428,8 +1502,8 @@ msgid "Thank you page content"
 msgstr "Contenu de la page de remerciement"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "The defaults work for most conversations. Linked answers appear here when you select them on a question."
-msgstr "Les réglages par défaut conviennent à la plupart des conversations. Les réponses que vous choisissez de vérifier pour chaque question apparaissent ici."
+#~ msgid "The defaults work for most conversations. Linked answers appear here when you select them on a question."
+#~ msgstr "Les réglages par défaut conviennent à la plupart des conversations. Les réponses que vous choisissez de vérifier pour chaque question apparaissent ici."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "The drafts participants check spell names and terms the way your key terms do."
@@ -1468,8 +1542,8 @@ msgstr "La page de remerciement que les participants voient à la fin."
 #~ msgstr ""
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "This also applies to shared receipts."
-msgstr "Cela s’applique aussi aux récapitulatifs partagés."
+#~ msgid "This also applies to shared receipts."
+#~ msgstr "Cela s’applique aussi aux récapitulatifs partagés."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "This also applies to shared receipts. Turn it off to show only the group’s own points. Explore cards have their own settings."
@@ -1531,8 +1605,8 @@ msgstr "Titre"
 #~ msgstr "À faire"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Too personal"
-msgstr "Trop personnelle"
+#~ msgid "Too personal"
+#~ msgstr "Trop personnelle"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1544,7 +1618,6 @@ msgid "Transport mode"
 msgstr "Mode de transport"
 
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
-#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
 msgid "Try again"
 msgstr "Réessayer"
 
@@ -1583,16 +1656,16 @@ msgid "Ukrainian (only ECHO features, transcription and summaries)"
 msgstr "Ukrainien (fonctionnalités ECHO uniquement, transcription et résumés)"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Unclear"
-msgstr "Peu claire"
+#~ msgid "Unclear"
+#~ msgstr "Peu claire"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Undo suggestion"
 msgstr "Annuler la suggestion"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Unhelpful"
-msgstr "Inutile"
+#~ msgid "Unhelpful"
+#~ msgstr "Inutile"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Until {when}"
@@ -1629,6 +1702,7 @@ msgid "dashboard.dembrane.verify.title"
 msgstr "Vérifier"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Verify"
 msgstr "Verify"
 

@@ -40,6 +40,13 @@ export type Outcome = {
 	versions: Version[];
 	current?: Wording;
 };
+export type QuestionSignal =
+	| "positive"
+	| "negative"
+	| "repetitive"
+	| "unclear"
+	| "intrusive"
+	| "off_topic";
 export type FlowEvent = {
 	at: string;
 	discussion?: { text: string; until: string; approximate: boolean };
@@ -49,6 +56,7 @@ export type FlowEvent = {
 			source: "host" | "ai";
 			text: string | null;
 			rating: "good" | "bad" | null;
+			feedback?: QuestionSignal[];
 	  }
 	| {
 			type: "format_feedback";

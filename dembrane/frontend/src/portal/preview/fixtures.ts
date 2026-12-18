@@ -63,6 +63,8 @@ export function previewEntry(
 			return `${conversation}/verify`;
 		case "finish":
 			return `${conversation}/finish`;
+		case "map":
+			return `${base}/receipt?k=${PREVIEW_SHARE_TOKEN}&view=map`;
 		case "receipt":
 			return `${conversation}/finish?step=receipt`;
 	}
@@ -293,7 +295,8 @@ const MAP_KINDS = Object.keys(EXAMPLE_POPCORNS) as ReceiptKind[];
  * the map, its quote stands in as the next phrase of that kind.
  */
 export function previewMap({ project }: PreviewMessage): PopcornMapView {
-	const kinds = project.receipt_template.popcorns.kinds;
+	const selected = project.receipt_template.popcorns.kinds;
+	const kinds = selected.length ? selected : MAP_KINDS;
 	const date = new Date().toISOString().slice(0, 10);
 	const used = new Set<string>();
 	const node = (n: number, kind: ReceiptKind, mine: boolean) => {
@@ -416,8 +419,9 @@ export function seedPreview(
 	// With Popcorns on, the receipt screen offers "See the map": its read-only receipt and
 	// its map are the made-up receipt's.
 	if (
-		project.is_verify_enabled &&
-		previewPlan(message).some((p) => p.block === "popcorns")
+		message.screen === "map" ||
+		(project.is_verify_enabled &&
+			previewPlan(message).some((p) => p.block === "popcorns"))
 	) {
 		client.setQueryData(sharedKey(projectId), previewSharedReceipt(message));
 		client.setQueryData(mapKey(projectId), previewMap(message));

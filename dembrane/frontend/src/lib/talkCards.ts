@@ -14,6 +14,8 @@ export type HostSettings = { id: string; index: number } & (
 	  }
 );
 export interface JourneySettings {
+	recordAnother?: boolean;
+	sessionQr?: boolean;
 	receipt: boolean;
 	map: boolean;
 	/** Review blocks, identified by built-in name or persistent host ID. */

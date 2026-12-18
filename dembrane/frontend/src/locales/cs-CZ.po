@@ -4507,6 +4507,7 @@ msgid "Conversation {name}"
 msgstr "Rozhovor {name}"
 
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Conversation activity"
 msgstr "Průběh rozhovoru"
 
@@ -5861,6 +5862,10 @@ msgstr "e.g. Weekly stakeholder digest"
 msgid "e.g., Slack notifications, Make workflow"
 msgstr "např. upozornění ve Slacku, workflow v Make"
 
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Each count shows how many conversations included that comment. A conversation can include several kinds of feedback. Silence is never counted."
+msgstr "Každé číslo udává, v kolika rozhovorech se daná poznámka objevila. Jeden rozhovor může obsahovat více druhů zpětné vazby. Mlčení se nikdy nepočítá."
+
 #: src/components/popcorn/PopcornOpeningSettings.tsx
 msgid "Each line becomes a paragraph."
 msgstr "Z každého řádku se stane odstavec."
@@ -6396,6 +6401,7 @@ msgstr "Brzy vyprší"
 #: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 #: src/components/project/PortalSettingsOverview.tsx
+#: src/components/conversation/QuestionFeedback.tsx
 msgid "Explore"
 msgstr "Explore"
 
@@ -6412,6 +6418,14 @@ msgstr "Explore"
 #: src/portal/components/conversation/audio/RoundProgress.tsx
 #~ msgid "Explore · Card {round} of {0}"
 #~ msgstr ""
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Explore · round {round}"
+msgstr "Explore · kolo {round}"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Explore {index}, round {round}"
+msgstr "Explore {index}, kolo {round}"
 
 #: src/portal/components/conversation/audio/RoundProgress.tsx
 #~ msgid "Explore {round} · Until {when}"
@@ -7375,8 +7389,8 @@ msgid "Group by"
 msgstr "Seskupit podle"
 
 #: src/components/conversation/ConversationTurn.tsx
-msgid "Group discussion"
-msgstr "Skupinová diskuse"
+#~ msgid "Group discussion"
+#~ msgstr "Skupinová diskuse"
 
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
@@ -7415,6 +7429,10 @@ msgstr "Pomoc s nastavením projektu."
 #: src/features/sidebar/blocks/HelpBlock.tsx
 #~ msgid "Help, {waiting} waiting on you"
 #~ msgstr "Nápověda, {waiting} čeká na vás"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Helpful"
+msgstr "Užitečné"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx
 msgid "Hi"
@@ -7999,6 +8017,10 @@ msgstr "Invite sent."
 #: src/components/project/ProjectSharingModal.tsx
 msgid "Invite sent. The project is shared once they join."
 msgstr "Pozvánka odeslána. Projekt se nasdílí, jakmile se připojí."
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Invite someone else to join this project."
+msgstr "Pozvěte do projektu další osobu."
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Invite to a workspace, or just the organisation."
@@ -8787,6 +8809,10 @@ msgstr "Načítání průběhu rozhovoru…"
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Loading draft"
 msgstr "Načítá se koncept"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Loading feedback…"
+msgstr "Načítání zpětné vazby…"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Loading host guide"
@@ -10219,6 +10245,10 @@ msgstr "No projects found for search term"
 msgid "No projects match."
 msgstr "No projects match."
 
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "No question feedback yet."
+msgstr "K otázkám zatím není žádná zpětná vazba."
+
 #: src/components/map/panels/DetailsSheet.tsx
 msgid "No quotes for this argument."
 msgstr "K tomuto argumentu nejsou žádné citace."
@@ -10722,6 +10752,10 @@ msgstr "Off"
 #: src/components/popcorn/PopcornScreenSettings.tsx
 msgid "Off numbers the conversations. On shows the name typed on the phone, which may be a person's."
 msgstr "Při vypnutí se rozhovory číslují. Při zapnutí se zobrazí jméno zadané v telefonu, což může být konkrétní osoba."
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Off topic"
+msgstr "Mimo téma"
 
 #: src/components/results/ResultRow.tsx
 msgid "off topic for this room"
@@ -11828,6 +11862,11 @@ msgstr "Plánuje, shromažďuje a kontroluje svou práci napříč mnoha rozhovo
 msgid "Playback and fullscreen"
 msgstr "Přehrávání a celá obrazovka"
 
+#: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Playlist"
+msgstr "Seznam kroků"
+
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx
 msgid "participant.alert.microphone.access"
@@ -12531,6 +12570,12 @@ msgstr "QR kód"
 msgid "Question"
 msgstr "Otázka"
 
+#: src/components/conversation/QuestionFeedback.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Question feedback"
+msgstr "Zpětná vazba k otázkám"
+
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Question no longer available"
 msgstr "Otázka již není k dispozici"
@@ -13168,6 +13213,10 @@ msgstr "Remove member"
 msgid "Remove override"
 msgstr "Odebrat přepsání"
 
+#: src/portal/components/verify/ReceiptItem.tsx
+msgid "Remove popcorn"
+msgstr "Odebrat popcorn"
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Remove the custom logo? The dembrane default will be used instead."
 msgstr "Remove the custom logo? The dembrane default will be used instead."
@@ -13217,6 +13266,10 @@ msgstr "Znovu otevřeno"
 #: src/components/results/ResultRow.tsx
 msgid "repeats another finding"
 msgstr "opakuje jiné zjištění"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Repetitive"
+msgstr "Opakující se"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Replaced"
@@ -13545,6 +13598,10 @@ msgstr "Vyřešeno {when}"
 #: src/features/support/staff/TicketPanes.tsx
 #~ msgid "Resolved. Replying reopens it."
 #~ msgstr "Vyřešeno. Odesláním odpovědi požadavek znovu otevřete."
+
+#: src/components/conversation/ConversationTurn.tsx
+msgid "Response"
+msgstr "Odpověď"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Response feedback"
@@ -15059,13 +15116,17 @@ msgstr "Zobrazuje se v horní části obrazovky."
 msgid "Shown at the top of the screen. Change it any time."
 msgstr "Zobrazuje se v horní části obrazovky. Kdykoli to můžete změnit."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Shown for review"
+msgstr "Zobrazeno ke kontrole"
+
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Shown in the organisation header and in email subject lines."
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "Shown to the group"
-msgstr "Zobrazeno skupině"
+#~ msgid "Shown to the group"
+#~ msgstr "Zobrazeno skupině"
 
 #: src/components/map/panels/MapToolbar.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -16366,8 +16427,8 @@ msgid "The goal guides reports, canvases, and assistant suggestions for this pro
 msgstr "Cíl určuje podobu zpráv, pláten a návrhů asistenta pro tento projekt."
 
 #: src/components/conversation/ConversationTurn.tsx
-msgid "The group"
-msgstr "Skupina"
+#~ msgid "The group"
+#~ msgstr "Skupina"
 
 #: src/components/results/ResultItem.tsx
 msgid "The history could not be loaded."
@@ -17550,6 +17611,10 @@ msgstr "Příliš mnoho pokusů. Chvíli počkejte a pak požádejte o nový kó
 msgid "Too much feedback at once. Wait a few minutes and try again"
 msgstr "Příliš mnoho zpětné vazby najednou. Počkejte pár minut a zkuste to znovu"
 
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Too personal"
+msgstr "Příliš osobní"
+
 #: src/components/chat/agenticToolActivity.ts
 #: src/components/chat/agenticToolActivity.ts
 #: src/components/agent-access/OrgAgentAccessPanel.tsx
@@ -17844,6 +17909,7 @@ msgstr "Trouble logging in? Contact support@dembrane.com."
 #: src/components/map/panels/SpotlightPanel.tsx
 #: src/components/map/panels/HistoryPanel.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
+#: src/components/conversation/QuestionFeedback.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 #: src/components/common/FetchErrorPanel.tsx
 #: src/components/common/FetchErrorPanel.tsx
@@ -17993,6 +18059,10 @@ msgstr "Nepřiřazeno"
 msgid "Unattributed"
 msgstr "Nepřiřazeno"
 
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Unclear"
+msgstr "Nejasné"
+
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Undecided"
 msgstr "Nerozhodnuto"
@@ -18030,6 +18100,10 @@ msgstr "Vrácení zpět se neuložilo. Zkuste to znovu."
 #: src/components/results/ResultItem.tsx
 msgid "Undo withdrawal"
 msgstr "Zrušit stažení"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Unhelpful"
+msgstr "Neužitečné"
 
 #: src/routes/admin/aiCostBreakdown.ts
 #: src/components/settings/AuditLogsCard.tsx
@@ -19806,6 +19880,10 @@ msgstr "You can change this later in workspace settings."
 msgid "You can close this page. We'll notify you when it's done."
 msgstr "Tuto stránku můžete zavřít. Až bude hotovo, dáme vám vědět."
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "You can close this tab."
+msgstr "Tuto kartu můžete zavřít."
+
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "You can navigate away and come back later. Your report will continue generating in the background."
 msgstr "You can navigate away and come back later. Your report will continue generating in the background."
@@ -20255,12 +20333,16 @@ msgid "Your free plan includes a monthly AI allowance"
 msgstr "Váš tarif Free zahrnuje měsíční příděl AI"
 
 #: src/portal/components/verify/ReceiptSection.tsx
-msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
-msgstr "Organizátor vidí předchozí verze, vaši zpětnou vazbu i karty, které přeskočíte nebo vynecháte."
+#~ msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
+#~ msgstr "Organizátor vidí předchozí verze, vaši zpětnou vazbu i karty, které přeskočíte nebo vynecháte."
 
 #: src/portal/components/conversation/audio/QuestionDisclosure.tsx
-msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about the questions are counted separately and stay in the transcript."
-msgstr "Pořadatel vidí, které otázky otevíráte, přepis a vaše změny při kontrole. Poznámky k otázkám se počítají zvlášť a zůstávají v přepisu."
+msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about a question stay in the transcript. Your host also sees the type of feedback on that question and counts across conversations."
+msgstr "Moderátor vidí otázky, které otevřete, přepis a změny provedené při kontrole. Poznámky k otázce zůstávají v přepisu. Moderátor také vidí druh zpětné vazby u každé otázky a souhrnné počty za všechny rozhovory."
+
+#: src/portal/components/conversation/audio/QuestionDisclosure.tsx
+#~ msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about the questions are counted separately and stay in the transcript."
+#~ msgstr "Pořadatel vidí, které otázky otevíráte, přepis a vaše změny při kontrole. Poznámky k otázkám se počítají zvlášť a zůstávají v přepisu."
 
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."
@@ -20424,7 +20506,6 @@ msgstr "Vaše nahrávky bude zpracovávat {provider} v EU."
 msgid "participant.finish.recorded"
 msgstr "Vaše odpověď byla zaznamenána."
 
-#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Vaše odpověď byla zaznamenána. Tuto kartu můžete zavřít. Můžete také sdílet QR kód, aby mohli přispět i ostatní, nebo nahrát další rozhovor."

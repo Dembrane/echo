@@ -4507,6 +4507,7 @@ msgid "Conversation {name}"
 msgstr "Gespräch {name}"
 
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Conversation activity"
 msgstr "Gesprächsverlauf"
 
@@ -5861,6 +5862,10 @@ msgstr "z.B. Wöchentliche Stakeholder-Zusammenfassung"
 msgid "e.g., Slack notifications, Make workflow"
 msgstr "z. B. Slack-Benachrichtigungen, Make-Workflow"
 
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Each count shows how many conversations included that comment. A conversation can include several kinds of feedback. Silence is never counted."
+msgstr "Jede Zahl zeigt, in wie vielen Gesprächen diese Rückmeldung vorkam. Ein Gespräch kann mehrere Arten von Rückmeldungen enthalten. Schweigen zählt nie mit."
+
 #: src/components/popcorn/PopcornOpeningSettings.tsx
 msgid "Each line becomes a paragraph."
 msgstr "Jede Zeile wird zu einem Absatz."
@@ -6396,6 +6401,7 @@ msgstr "Läuft bald ab"
 #: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 #: src/components/project/PortalSettingsOverview.tsx
+#: src/components/conversation/QuestionFeedback.tsx
 msgid "Explore"
 msgstr "Explore"
 
@@ -6412,6 +6418,14 @@ msgstr "Erkunden"
 #: src/portal/components/conversation/audio/RoundProgress.tsx
 #~ msgid "Explore · Card {round} of {0}"
 #~ msgstr ""
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Explore · round {round}"
+msgstr "Explore · Runde {round}"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Explore {index}, round {round}"
+msgstr "Explore {index}, Runde {round}"
 
 #: src/portal/components/conversation/audio/RoundProgress.tsx
 #~ msgid "Explore {round} · Until {when}"
@@ -7375,8 +7389,8 @@ msgid "Group by"
 msgstr "Gruppieren nach"
 
 #: src/components/conversation/ConversationTurn.tsx
-msgid "Group discussion"
-msgstr "Gruppendiskussion"
+#~ msgid "Group discussion"
+#~ msgstr "Gruppendiskussion"
 
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
@@ -7415,6 +7429,10 @@ msgstr "Hilfe beim Einrichten deines Projekts."
 #: src/features/sidebar/blocks/HelpBlock.tsx
 #~ msgid "Help, {waiting} waiting on you"
 #~ msgstr "Hilfe, {waiting} wartet auf Sie"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Helpful"
+msgstr "Hilfreich"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx
 msgid "Hi"
@@ -7999,6 +8017,10 @@ msgstr "Einladung gesendet."
 #: src/components/project/ProjectSharingModal.tsx
 msgid "Invite sent. The project is shared once they join."
 msgstr "Einladung gesendet. Das Projekt wird beim Beitritt geteilt."
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Invite someone else to join this project."
+msgstr "Lade eine weitere Person zu diesem Projekt ein."
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Invite to a workspace, or just the organisation."
@@ -8787,6 +8809,10 @@ msgstr "Gesprächsverlauf wird geladen…"
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Loading draft"
 msgstr "Entwurf wird geladen"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Loading feedback…"
+msgstr "Feedback wird geladen…"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Loading host guide"
@@ -10219,6 +10245,10 @@ msgstr "Keine Projekte für den Suchbegriff gefunden"
 msgid "No projects match."
 msgstr "Keine passenden Projekte."
 
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "No question feedback yet."
+msgstr "Noch kein Feedback zu den Fragen."
+
 #: src/components/map/panels/DetailsSheet.tsx
 msgid "No quotes for this argument."
 msgstr "Keine Zitate zu diesem Argument."
@@ -10722,6 +10752,10 @@ msgstr "Aus"
 #: src/components/popcorn/PopcornScreenSettings.tsx
 msgid "Off numbers the conversations. On shows the name typed on the phone, which may be a person's."
 msgstr "Bei „Aus“ werden die Gespräche nummeriert. Bei „Ein“ wird der auf dem Smartphone eingegebene Name angezeigt (evtl. ein Personenname)."
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Off topic"
+msgstr "Am Thema vorbei"
 
 #: src/components/results/ResultRow.tsx
 msgid "off topic for this room"
@@ -11828,6 +11862,11 @@ msgstr "Plant, sammelt und überprüft die Arbeit über viele Gespräche hinweg.
 msgid "Playback and fullscreen"
 msgstr "Wiedergabe und Vollbild"
 
+#: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Playlist"
+msgstr "Playlist"
+
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx
 msgid "participant.alert.microphone.access"
@@ -12531,6 +12570,12 @@ msgstr "QR-Code"
 msgid "Question"
 msgstr "Frage"
 
+#: src/components/conversation/QuestionFeedback.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Question feedback"
+msgstr "Feedback zu den Fragen"
+
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Question no longer available"
 msgstr "Frage nicht mehr verfügbar"
@@ -13168,6 +13213,10 @@ msgstr "Mitglied entfernen"
 msgid "Remove override"
 msgstr "Überschreibung entfernen"
 
+#: src/portal/components/verify/ReceiptItem.tsx
+msgid "Remove popcorn"
+msgstr "Popcorn entfernen"
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Remove the custom logo? The dembrane default will be used instead."
 msgstr "Individuelles Logo entfernen? Stattdessen wird der Standard von dembrane verwendet."
@@ -13217,6 +13266,10 @@ msgstr "Wieder geöffnet"
 #: src/components/results/ResultRow.tsx
 msgid "repeats another finding"
 msgstr "wiederholt eine andere Erkenntnis"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Repetitive"
+msgstr "Wiederholung"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Replaced"
@@ -13545,6 +13598,10 @@ msgstr "Gelöst {when}"
 #: src/features/support/staff/TicketPanes.tsx
 #~ msgid "Resolved. Replying reopens it."
 #~ msgstr "Gelöst. Eine Antwort öffnet es wieder."
+
+#: src/components/conversation/ConversationTurn.tsx
+msgid "Response"
+msgstr "Antwort"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Response feedback"
@@ -15059,13 +15116,17 @@ msgstr "Wird oben auf dem Bildschirm angezeigt."
 msgid "Shown at the top of the screen. Change it any time."
 msgstr "Wird oben auf dem Bildschirm angezeigt. Jederzeit änderbar."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Shown for review"
+msgstr "Zur Prüfung angezeigt"
+
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Wird in der Kopfzeile der Organisation und in E-Mail-Betreffzeilen angezeigt."
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "Shown to the group"
-msgstr "Der Gruppe gezeigt"
+#~ msgid "Shown to the group"
+#~ msgstr "Der Gruppe gezeigt"
 
 #: src/components/map/panels/MapToolbar.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -16366,8 +16427,8 @@ msgid "The goal guides reports, canvases, and assistant suggestions for this pro
 msgstr "Das Ziel steuert Berichte, Canvases und Vorschläge des Assistenten für dieses Projekt."
 
 #: src/components/conversation/ConversationTurn.tsx
-msgid "The group"
-msgstr "Die Gruppe"
+#~ msgid "The group"
+#~ msgstr "Die Gruppe"
 
 #: src/components/results/ResultItem.tsx
 msgid "The history could not be loaded."
@@ -17550,6 +17611,10 @@ msgstr "Zu viele Versuche. Warte einen Moment und fordere dann einen neuen Code 
 msgid "Too much feedback at once. Wait a few minutes and try again"
 msgstr "Zu viel Feedback auf einmal. Warte ein paar Minuten und versuche es erneut"
 
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Too personal"
+msgstr "Zu persönlich"
+
 #: src/components/chat/agenticToolActivity.ts
 #: src/components/chat/agenticToolActivity.ts
 #: src/components/agent-access/OrgAgentAccessPanel.tsx
@@ -17842,6 +17907,7 @@ msgstr "Probleme bei der Anmeldung? Wende dich an support@dembrane.com."
 #: src/components/map/panels/SpotlightPanel.tsx
 #: src/components/map/panels/HistoryPanel.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
+#: src/components/conversation/QuestionFeedback.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 #: src/components/common/FetchErrorPanel.tsx
 #: src/components/common/FetchErrorPanel.tsx
@@ -17991,6 +18057,10 @@ msgstr "Nicht zugewiesen"
 msgid "Unattributed"
 msgstr "Nicht zugeordnet"
 
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Unclear"
+msgstr "Unklar"
+
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Undecided"
 msgstr "Noch offen"
@@ -18028,6 +18098,10 @@ msgstr "Rückgängig machen fehlgeschlagen. Versuchen Sie es erneut."
 #: src/components/results/ResultItem.tsx
 msgid "Undo withdrawal"
 msgstr "Zurückziehen rückgängig machen"
+
+#: src/components/conversation/QuestionFeedback.tsx
+msgid "Unhelpful"
+msgstr "Nicht hilfreich"
 
 #: src/routes/admin/aiCostBreakdown.ts
 #: src/components/settings/AuditLogsCard.tsx
@@ -19804,6 +19878,10 @@ msgstr "Du kannst das später in den Arbeitsbereich-Einstellungen ändern."
 msgid "You can close this page. We'll notify you when it's done."
 msgstr "Du kannst diese Seite schließen. Wir benachrichtigen dich, sobald alles fertig ist."
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "You can close this tab."
+msgstr "Du kannst diesen Tab schließen."
+
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "You can navigate away and come back later. Your report will continue generating in the background."
 msgstr "Du kannst die Seite verlassen und später zurückkommen. Dein Bericht wird im Hintergrund weiter erstellt."
@@ -20253,12 +20331,16 @@ msgid "Your free plan includes a monthly AI allowance"
 msgstr "Dein Free-Tarif enthält ein monatliches KI-Kontingent"
 
 #: src/portal/components/verify/ReceiptSection.tsx
-msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
-msgstr "Die Gesprächsleitung sieht frühere Versionen, dein Feedback und Karten, die du überspringst oder weglässt."
+#~ msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
+#~ msgstr "Die Gesprächsleitung sieht frühere Versionen, dein Feedback und Karten, die du überspringst oder weglässt."
 
 #: src/portal/components/conversation/audio/QuestionDisclosure.tsx
-msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about the questions are counted separately and stay in the transcript."
-msgstr "Die Gesprächsleitung sieht, welche Fragen ihr öffnet, das Transkript und eure Änderungen bei der Überprüfung. Kommentare zu den Fragen werden separat gezählt und bleiben im Transkript erhalten."
+msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about a question stay in the transcript. Your host also sees the type of feedback on that question and counts across conversations."
+msgstr "Der Host sieht die Fragen, die du öffnest, das Transkript und deine Änderungen bei der Prüfung. Kommentare zu einer Frage bleiben im Transkript. Der Host sieht auch die Art der Rückmeldung zur jeweiligen Frage und die Häufigkeit in allen Gesprächen."
+
+#: src/portal/components/conversation/audio/QuestionDisclosure.tsx
+#~ msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about the questions are counted separately and stay in the transcript."
+#~ msgstr "Die Gesprächsleitung sieht, welche Fragen ihr öffnet, das Transkript und eure Änderungen bei der Überprüfung. Kommentare zu den Fragen werden separat gezählt und bleiben im Transkript erhalten."
 
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."
@@ -20422,7 +20504,6 @@ msgstr "Ihre Aufnahmen werden von {provider} in der EU verarbeitet."
 msgid "participant.finish.recorded"
 msgstr "Ihre Antwort wurde aufgezeichnet."
 
-#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Deine Antwort wurde aufgezeichnet. Du kannst diesen Tab jetzt schließen. Du kannst auch den QR-Code teilen, damit andere beitragen können, oder ein weiteres Gespräch aufnehmen."

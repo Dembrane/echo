@@ -98,6 +98,7 @@ const blocksOn = (r: ReceiptTemplate) =>
  * the reminder at finish. The key terms the cards spell by are set in the project brief.
  */
 export const useVerifyOptions = ({
+	cardPreview,
 	project,
 	page,
 	verificationTopics,
@@ -239,7 +240,12 @@ export const useVerifyOptions = ({
 										key={topic.key}
 										value={topic.key}
 										label={
-											<Group gap="xs" wrap="nowrap" component="span">
+											<Group
+												gap="xs"
+												wrap="nowrap"
+												align="flex-start"
+												component="span"
+											>
 												<TopicIcon topicKey={topic.key} size={20} />
 												<span>{topic.label}</span>
 											</Group>
@@ -278,26 +284,28 @@ export const useVerifyOptions = ({
 		label: string,
 		id: string,
 	) =>
-		receiptControl((r, change) => (
-			<Switch
-				label={
-					<FormLabel
-						label={label}
-						isDirty={!!formState.dirtyFields.receipt_template}
+		cardPreview
+			? null
+			: receiptControl((r, change) => (
+					<Switch
+						label={
+							<FormLabel
+								label={label}
+								isDirty={!!formState.dirtyFields.receipt_template}
+							/>
+						}
+						checked={r[block].on}
+						onChange={(e) => {
+							const on = e.currentTarget.checked;
+							if (!on && blocksOn(r) <= 1) {
+								toast.error(t`Keep at least one card on the receipt.`);
+								return;
+							}
+							change({ ...r, [block]: { ...r[block], on } });
+						}}
+						{...testId(id)}
 					/>
-				}
-				checked={r[block].on}
-				onChange={(e) => {
-					const on = e.currentTarget.checked;
-					if (!on && blocksOn(r) <= 1) {
-						toast.error(t`Keep at least one card on the receipt.`);
-						return;
-					}
-					change({ ...r, [block]: { ...r[block], on } });
-				}}
-				{...testId(id)}
-			/>
-		));
+				));
 
 	const promptBox = (
 		block: "title" | "popcorns",
@@ -586,9 +594,8 @@ export const useVerifyOptions = ({
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
 							<Trans>
-								Each Popcorn captures one point from the conversation. Choose
-								which types participants can review. A quote appears when the
-								transcript supports it.
+								Each popcorn captures one idea from the whole conversation.
+								Choose the types participants can review.
 							</Trans>
 						</Text>
 						{blockSwitch(

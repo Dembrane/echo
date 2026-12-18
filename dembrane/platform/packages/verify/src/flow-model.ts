@@ -1,3 +1,4 @@
+import { type QuestionReaction, REACTIONS } from "@dembrane/conversations";
 import {
   type ItemStatus,
   type ItemVersion,
@@ -15,7 +16,7 @@ type Rating = "good" | "bad";
 type FormatReaction = { type: "format_feedback"; outcome_id: string; rating: "up" | "down" | null };
 export type FlowEntry =
   | FormatReaction
-  | { type: "question_feedback"; visit: string; signal: string }
+  | { type: "question_feedback"; visit: string; signal: QuestionReaction }
   | {
       type: "explore";
       source: "host";
@@ -34,7 +35,13 @@ export type FlowEntry =
 type Timed = { at: string; discussion?: { until: string; text: string; approximate: boolean } };
 type TimelineEntry = Timed &
   (
-    | { type: "explore"; source: "host" | "ai"; text: string | null; rating: Rating | null }
+    | {
+        type: "explore";
+        source: "host" | "ai";
+        text: string | null;
+        rating: Rating | null;
+        feedback?: QuestionReaction[];
+      }
     | FormatReaction
     | { type: "verify_started" }
     | ({ type: "shown" | "skipped" | "version" } & Ref)
@@ -86,6 +93,7 @@ export function conversationHistory(
   const parts = speech.flatMap(spokenParts);
   const closed = new Map<string, string>();
   const ratings = new Map<string, Rating>();
+  const feedback = new Map<string, Set<QuestionReaction>>();
   const decisions = new Set<string>();
   const histories = new Map<string, { block: Kind; label: string | null; versions: Version[] }>();
   const key = (id: string, rev: number, status: ItemStatus) => `${id}/${rev}/${status}`;
@@ -94,6 +102,11 @@ export function conversationHistory(
   for (const row of log) {
     const p = row.payload;
     if (p.type === "rating") ratings.set(p.visit, p.rating);
+    if (p.type === "question_feedback" && REACTIONS.includes(p.signal)) {
+      const signals = feedback.get(p.visit) ?? new Set<QuestionReaction>();
+      signals.add(p.signal);
+      feedback.set(p.visit, signals);
+    }
     if (p.type === "left" && !closed.has(p.visit)) closed.set(p.visit, row.occurred_at);
     if (p.type === "archived") {
       const history = histories.get(p.item_id) ?? { block: p.block, label: p.label, versions: [] };
@@ -166,12 +179,15 @@ export function conversationHistory(
   for (const { payload: p, occurred_at: at, event_id } of log) {
     const discussion = discussions.get(event_id);
     if (p.type === "explore") {
+      // A repeated question can have a different response on every visit.
+      const signals = p.feedback_disclosed ? feedback.get(event_id) : undefined;
       events.push({
         type: p.type,
         source: p.source,
         text: p.source === "host" ? p.text : (replies.get(p.reply_id) ?? null),
         at,
         rating: ratings.get(event_id) ?? null,
+        ...(signals && { feedback: [...signals] }),
         ...(discussion && { discussion }),
       });
     } else if (p.type === "format_feedback") {

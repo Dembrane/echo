@@ -1,0 +1,37 @@
+.host {
+	container-type: inline-size;
+}
+.attachment {
+	min-width: 0;
+}
+.attachment :global(.mantine-Button-root) {
+	height: auto;
+	min-height: 36px;
+	min-width: 0;
+}
+.attachment :global(.mantine-Button-label) {
+	white-space: normal;
+	line-height: 1.35;
+	text-align: start;
+}
+@container (max-width: 410px) {
+	.toolbar [data-verify-control] :global(.mantine-Button-label),
+	.toolbar
+		[data-verify-control]
+		:global(.mantine-Button-section[data-position="right"]) {
+		display: none;
+	}
+	.toolbar [data-verify-control] :global(.mantine-Button-section) {
+		margin: 0;
+	}
+	.toolbar :global(.mantine-ActionIcon-root) {
+		width: 32px;
+	}
+	.attachment[data-editing] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.attachment[data-editing] > img {
+		grid-column: 1 / -1;
+	}
+}

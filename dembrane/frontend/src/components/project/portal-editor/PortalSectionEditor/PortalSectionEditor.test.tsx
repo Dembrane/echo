@@ -1235,3 +1235,104 @@ it("persists an explicit change to the original portal’s topics without creati
 		payload: { selected_verification_key_list: "actions,heard" },
 	});
 });
+
+describe("Playlist", () => {
+	const open = (name: string) =>
+		fireEvent.click(
+			within(screen.getByTestId(`portal-editor-journey-${name}`)).getAllByRole(
+				"button",
+			)[0],
+		);
+	const save = async () => {
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2000);
+		});
+		return (
+			updateMutateAsync.mock.lastCall as unknown as [
+				{ payload: Partial<Project> },
+			]
+		)[0].payload;
+	};
+	it("opens the map without enabling it or changing the project", () => {
+		renderPage("explore", "description");
+		expect(screen.getByRole("heading", { name: "Playlist" })).toBeTruthy();
+		expect(screen.queryByTestId("portal-question-feedback")).toBeNull();
+		open("map");
+		expect((lastMessage.current as PreviewMessage).screen).toBe("map");
+		expect(updateMutateAsync).not.toHaveBeenCalled();
+	});
+	it("saves the finish actions without touching the review template", async () => {
+		vi.useFakeTimers();
+		renderPage("explore", "description", { is_verify_enabled: true });
+		open("finish");
+		fireEvent.click(screen.getByLabelText("Record another"));
+		fireEvent.click(screen.getByRole("switch", { name: /Session QR/ }));
+		fireEvent.click(screen.getByTestId("mdx-type"));
+		const payload = await save();
+		expect(payload.default_conversation_finish_text).toBe("typed");
+		expect(payload.receipt_template).toBeUndefined();
+		expect(payload.portal_card_settings?.journey).toMatchObject({
+			receipt: true,
+			recordAnother: false,
+			sessionQr: false,
+		});
+		expect(
+			parsePreviewMessage(lastMessage.current)?.project.portal_card_plan
+				?.journey,
+		).toMatchObject({ recordAnother: false, sessionQr: false });
+	});
+	it("keeps the summary focus, prompt and selected popcorn types on the same form", async () => {
+		vi.useFakeTimers();
+		renderPage(
+			"explore",
+			"description",
+			{
+				is_verify_enabled: true,
+				receipt_template: {
+					...DEFAULT_RECEIPT_TEMPLATE,
+					popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+				},
+			},
+			{
+				available_topics: [
+					topic("agreements", "Agreements"),
+					topic("actions", "Actions"),
+				],
+				selected_topics: ["agreements"],
+			},
+		);
+		open("verify");
+		const show = (label: string) =>
+			fireEvent.click(screen.getByRole("button", { name: label }));
+		show("Summary");
+		fireEvent.click(screen.getByTestId("portal-editor-verify-topic-actions"));
+		show("Title");
+		fireEvent.change(screen.getByTestId("portal-editor-receipt-title-prompt"), {
+			target: { value: "Use street names." },
+		});
+		show("Popcorns");
+		fireEvent.click(screen.getByTestId("portal-editor-receipt-kind-decision"));
+		const payload = await save();
+		expect(payload.selected_verification_key_list).toContain("actions");
+		expect(payload.receipt_template).toMatchObject({
+			popcorns: { kinds: RECEIPT_KINDS.filter((k) => k !== "decision") },
+			title: { prompt: "Use street names." },
+		});
+		expect((lastMessage.current as PreviewMessage).highlight).toBe(
+			"verify-moments",
+		);
+	});
+	it("explains answer formats in the toolbar and links the answer to Verify", async () => {
+		renderPage("explore", "description");
+		fireEvent.click(
+			screen.getByRole("button", { name: "Verify this answer?" }),
+		);
+		fireEvent.click(
+			await screen.findByRole("switch", { name: /Verify this answer/ }),
+		);
+		fireEvent.click(screen.getByRole("radio", { name: /Short answer/ }));
+		const plan = (lastMessage.current as PreviewMessage).project;
+		expect(plan.is_verify_enabled).toBe(true);
+		expect(plan.portal_card_plan?.hosts?.[0]?.verify).toBe("answer");
+	});
+});

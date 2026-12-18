@@ -62,6 +62,17 @@ export const PortalEditorRoute = () => {
 				: "explore/description";
 		return <Navigate to={`../${path}`} replace />;
 	}
+	if (
+		project &&
+		project.is_card_portal_enabled !== false &&
+		(section === "verify" || section === "finish")
+	) {
+		const part =
+			section === "finish" && (option === "map" || option === "invite")
+				? option
+				: section;
+		return <Navigate to={`../explore/description#${part}`} replace />;
+	}
 	if (!isSectionKey(section)) return <Navigate to="../welcome" replace />;
 
 	const loading =

@@ -26,7 +26,7 @@ interface Options {
 	project: Project;
 	section: SectionKey;
 	readOnly: boolean;
-	/** Only the Verify page reads the topics. */
+	/** Available to both the playlist and the classic Verify page. */
 	verificationTopics?: VerificationTopicsResponse;
 	isVerificationTopicsLoading?: boolean;
 }

@@ -78,7 +78,7 @@ export function PortalUpgrade({
 					))}
 					{values.is_get_reply_enabled && (
 						<Stack gap="xs">
-							<Text fw={600}>
+							<Text>
 								<Trans>Explore</Trans>
 							</Text>
 							<Text>

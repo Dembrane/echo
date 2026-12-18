@@ -1,7 +1,12 @@
 import { i18n } from "@lingui/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
+import {
+	createMemoryRouter,
+	Outlet,
+	parsePath,
+	RouterProvider,
+} from "react-router";
 import { ADMIN_BASE_URL } from "@/config";
 import {
 	originOf,
@@ -153,7 +158,14 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 					path: "/:language/:projectId",
 				},
 			],
-			{ initialEntries: [previewEntry(screen, language, projectId)] },
+			{
+				initialEntries: [
+					{
+						...parsePath(previewEntry(screen, language, projectId)),
+						state: screen === "map" ? { own: true } : null,
+					},
+				],
+			},
 		);
 	}, [screen, language, projectId, run]);
 	// A new router is an untouched screen. Before the reset below, so a message that both

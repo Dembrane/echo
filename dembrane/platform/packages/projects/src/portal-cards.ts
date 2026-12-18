@@ -63,6 +63,8 @@ const journey = z
   .strictObject({
     receipt: z.boolean(),
     map: z.boolean(),
+    recordAnother: z.boolean().optional(),
+    sessionQr: z.boolean().optional(),
     order: z
       .array(z.union([z.enum(["title", "summary", "popcorns", "demographics"]), z.uuid()]))
       .max(16)

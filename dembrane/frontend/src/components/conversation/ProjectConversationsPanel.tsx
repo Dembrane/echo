@@ -68,6 +68,7 @@ import {
 	useSelectAllContextMutation,
 } from "./hooks";
 import { LockedTranscriptOverlay } from "./LockedTranscriptOverlay";
+import { QuestionFeedback } from "./QuestionFeedback";
 import {
 	type ConversationSort,
 	formatStartedAt,
@@ -677,6 +678,12 @@ export const ProjectConversationsPanel = ({
 					)}
 				</Group>
 
+				{!selectionMode && projectQuery.data?.is_card_portal_enabled && (
+					<QuestionFeedback
+						projectId={projectId}
+						steps={projectQuery.data.portal_card_settings?.explore}
+					/>
+				)}
 				{showAudioNotice && resolvedWorkspaceId && (
 					<AudioUsedUpNotice
 						projectId={projectId}

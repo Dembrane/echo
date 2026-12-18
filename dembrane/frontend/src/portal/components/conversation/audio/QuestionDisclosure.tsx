@@ -6,8 +6,9 @@ export function QuestionDisclosure() {
 		<Text size="sm" c="dimmed">
 			<Trans>
 				Your host can see the questions you open, your transcript and your
-				changes during review. Comments about the questions are counted
-				separately and stay in the transcript.
+				changes during review. Comments about a question stay in the transcript.
+				Your host also sees the type of feedback on that question and counts
+				across conversations.
 			</Trans>
 		</Text>
 	);

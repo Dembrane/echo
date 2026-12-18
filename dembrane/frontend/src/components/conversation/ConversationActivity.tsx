@@ -3,11 +3,13 @@ import { Trans } from "@lingui/react/macro";
 import {
 	Button,
 	Group,
+	NativeSelect,
 	SegmentedControl,
 	Stack,
 	Text,
 	Title,
 } from "@mantine/core";
+import { ChatTextIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
 import { kindLabel } from "@/lib/receiptKind";
@@ -26,6 +28,7 @@ import type {
 	Snapshot,
 	Version,
 } from "./flow";
+import { feedbackLabel as questionFeedbackLabel } from "./QuestionFeedback";
 import {
 	type ItemEvent,
 	isSpokenFeedback,
@@ -124,9 +127,9 @@ function Wording({ snapshot }: { snapshot: Snapshot }) {
 			{snapshot.left_out?.length ? (
 				<div>
 					<Text size="sm">
-						<strong>
+						<span>
 							<Trans>Left out of this summary</Trans>
-						</strong>
+						</span>
 					</Text>
 					<ul>
 						{snapshot.left_out.map((point) => (
@@ -172,7 +175,7 @@ function Speech({
 	return (
 		<div className={styles.speech}>
 			<Text size="sm">
-				<strong>{feedbackLabel(feedback.about_rev)}</strong>
+				<span>{feedbackLabel(feedback.about_rev)}</span>
 			</Text>
 			<Text size="xs" c="dimmed">
 				{clock(feedback.from)} – {clock(feedback.until)}
@@ -206,6 +209,15 @@ function Question({
 					{event.text || t`Question no longer available`}
 				</Text>
 			</Turn>
+			{!!event.feedback?.length && (
+				<div className={styles.questionFeedback} data-event="question-feedback">
+					<ChatTextIcon size={17} aria-hidden />
+					<Text size="sm">
+						<Trans>Question feedback</Trans> ·{" "}
+						{event.feedback.map(questionFeedbackLabel).join(" · ")}
+					</Text>
+				</div>
+			)}
 			{event.discussion && (
 				<Turn
 					speaker="discussion"
@@ -237,8 +249,7 @@ function CardDetails({
 	const rev = event.rev;
 	const heading = (
 		<>
-			<strong>{name}</strong> · {actionName(event, version)} ·{" "}
-			{t`Version ${rev}`}
+			<span>{name}</span> · {actionName(event, version)} · {t`Version ${rev}`}
 		</>
 	);
 	if (!snapshot)
@@ -298,7 +309,7 @@ function ReviewTurn({
 				approved={first.type === "decision" && first.status === "approved"}
 			>
 				<Text size="sm">
-					<strong>{kind}</strong> · {t`Version ${rev}`}
+					<span>{kind}</span> · {t`Version ${rev}`}
 				</Text>
 				{snapshot && <Wording snapshot={snapshot} />}
 			</Turn>
@@ -338,12 +349,12 @@ function ReviewTurn({
 				clock={clock}
 				detail={
 					first.type === "shown"
-						? t`Shown to the group`
+						? t`Shown for review`
 						: actionName(first, version)
 				}
 			>
 				<Text size="sm" className={styles.cardLabel}>
-					<strong>{kind}</strong> · {t`Version ${rev}`}
+					<span>{kind}</span> · {t`Version ${rev}`}
 				</Text>
 				{snapshot && <Wording snapshot={snapshot} />}
 				{shown && (
@@ -392,9 +403,9 @@ function TimelineRow({
 		case "verify_started":
 			return (
 				<div className={styles.phase}>
-					<strong>
+					<span>
 						<Trans>Verification started</Trans>
-					</strong>
+					</span>
 					<Timestamp at={row.at} clock={clock} />
 				</div>
 			);
@@ -460,7 +471,7 @@ function OutcomeRow({
 		<details className={styles.entry}>
 			<summary>
 				<span>
-					<strong>{label(outcome, snapshot)}</strong> ·{" "}
+					<span>{label(outcome, snapshot)}</span> ·{" "}
 					{statusLabel(outcome.status)}
 					{rev !== undefined ? ` · ${t`Version ${rev}`}` : ""}
 				</span>
@@ -480,9 +491,9 @@ function OutcomeRow({
 						<Stack gap="xs" key={v.rev} className={styles.version}>
 							<Group gap="xs">
 								<Text size="sm">
-									<strong>
+									<span>
 										<Trans>Version {rev}</Trans>
-									</strong>
+									</span>
 								</Text>
 								{"kind" in v.snapshot && (
 									<Text size="sm">{kindLabel(v.snapshot.kind)}</Text>
@@ -529,19 +540,35 @@ export function ConversationActivity({ events, outcomes }: Props) {
 			list.push(e);
 			actions.set(e.item_id, list);
 		}
+	const withFeedback = questions.filter((e) => e.feedback?.length);
 	const mode =
 		!events.length && outcomes.length
 			? "outcomes"
-			: (selected === "questions" && !questions.length) ||
+			: (selected === "feedback" && !withFeedback.length) ||
+					(selected === "questions" && !questions.length) ||
 					(selected === "outcomes" && !outcomes.length)
 				? "all"
 				: selected;
 	const entries =
-		mode === "questions"
-			? questions
-			: mode === "outcomes"
-				? []
-				: timelineEntries(events, items);
+		mode === "feedback"
+			? withFeedback
+			: mode === "questions"
+				? questions
+				: mode === "outcomes"
+					? []
+					: timelineEntries(events, items);
+	const options = [
+		{ label: t`Timeline`, value: "all" },
+		...(questions.length ? [{ label: t`Questions`, value: "questions" }] : []),
+		...(withFeedback.length
+			? [{ label: t`Question feedback`, value: "feedback" }]
+			: []),
+		...(outcomes.length ? [{ label: t`Outcomes`, value: "outcomes" }] : []),
+	];
+	const chooseMode = (value: string) => {
+		setMode(value);
+		setLimit(pageSize);
+	};
 	const reviewed = outcomes.filter((o) => o.status !== null);
 	const approved = reviewed.filter((o) => o.status === "approved").length;
 	const total = reviewed.length;
@@ -554,24 +581,22 @@ export function ConversationActivity({ events, outcomes }: Props) {
 					<Trans>Conversation activity</Trans>
 				</Title>
 				{!!events.length && !!(questions.length || outcomes.length) && (
-					<SegmentedControl
-						size="sm"
-						className={styles.filter}
-						value={mode}
-						onChange={(v) => {
-							setMode(v);
-							setLimit(pageSize);
-						}}
-						data={[
-							{ label: t`Timeline`, value: "all" },
-							...(questions.length
-								? [{ label: t`Questions`, value: "questions" }]
-								: []),
-							...(outcomes.length
-								? [{ label: t`Outcomes`, value: "outcomes" }]
-								: []),
-						]}
-					/>
+					<>
+						<SegmentedControl
+							size="sm"
+							className={styles.filter}
+							value={mode}
+							onChange={chooseMode}
+							data={options}
+						/>
+						<NativeSelect
+							className={styles.mobileFilter}
+							aria-label={t`Conversation activity`}
+							value={mode}
+							onChange={(e) => chooseMode(e.currentTarget.value)}
+							data={options}
+						/>
+					</>
 				)}
 			</Group>
 			{empty ? (
@@ -582,11 +607,11 @@ export function ConversationActivity({ events, outcomes }: Props) {
 				<>
 					{total > 0 && (
 						<Text size="sm">
-							<strong>
+							<span>
 								<Trans>
 									Approved outcomes · {approved} of {total}
 								</Trans>
-							</strong>
+							</span>
 						</Text>
 					)}
 					{mode === "outcomes" && (

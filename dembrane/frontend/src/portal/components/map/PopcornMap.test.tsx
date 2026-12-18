@@ -139,6 +139,7 @@ const renderMap = (
 		status?: number;
 		own?: boolean;
 		offer?: boolean;
+		recordAnother?: boolean;
 	} = {},
 ) => {
 	answer = { data: opts.view ?? mixed, status: opts.status ?? 200 };
@@ -146,6 +147,7 @@ const renderMap = (
 		id: PROJECT,
 		is_conversation_allowed: true,
 		is_project_invite_enabled: opts.offer ?? true,
+		portal_card_plan: { journey: { recordAnother: opts.recordAnother } },
 	};
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
@@ -477,6 +479,14 @@ describe("PopcornMap", () => {
 		expect(screen.getByTestId("portal-map-record").textContent).toContain(
 			"Record another",
 		);
+	});
+
+	it("respects the host's recording setting at the end of the map", async () => {
+		renderMap({ offer: false, own: true, recordAnother: false });
+		fireEvent.click(await screen.findByTestId("portal-map-next"));
+		fireEvent.click(screen.getByTestId("portal-map-see-everyone"));
+		expect(screen.queryByTestId("portal-map-record")).toBeNull();
+		expect(screen.getByTestId("portal-map-back-to-receipt")).toBeTruthy();
 	});
 
 	it("never puts the token in an href", async () => {

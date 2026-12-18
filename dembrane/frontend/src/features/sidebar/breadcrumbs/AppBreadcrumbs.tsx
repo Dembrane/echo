@@ -149,7 +149,12 @@ export const AppBreadcrumbs = () => {
 	const { workspaces } = useWorkspace();
 	const projectQuery = useProjectById({
 		projectId: params.projectId ?? "",
-		query: { fields: ["id", "name"] },
+		query: {
+			fields:
+				view === "project-portal"
+					? ["id", "name", "is_card_portal_enabled"]
+					: ["id", "name"],
+		},
 	});
 	// Same default args as the detail page, so this reads its cached entry
 	// instead of issuing a second request.
@@ -381,7 +386,13 @@ export const AppBreadcrumbs = () => {
 					label: "Portal editor",
 				});
 				if (isSectionKey(params.section))
-					out.push({ label: PORTAL_PAGE_LABELS[params.section] });
+					out.push({
+						label:
+							params.section === "explore" &&
+							projectQuery.data?.is_card_portal_enabled !== false
+								? t`Playlist`
+								: PORTAL_PAGE_LABELS[params.section],
+					});
 				return out;
 			}
 		}
@@ -392,6 +403,7 @@ export const AppBreadcrumbs = () => {
 		workspace,
 		orgNameForId,
 		projectQuery.data?.name,
+		projectQuery.data?.is_card_portal_enabled,
 		conversationQuery.data,
 		chatQuery.data,
 		canvasQuery.data?.name,

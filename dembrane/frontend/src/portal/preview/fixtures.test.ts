@@ -291,6 +291,9 @@ describe("the map in the preview", () => {
 
 describe("previewEntry", () => {
 	it("opens each screen at the portal's own address", () => {
+		expect(previewEntry("map", "en", "p1")).toBe(
+			`/en-US/p1/receipt?k=${PREVIEW_SHARE_TOKEN}&view=map`,
+		);
 		expect(previewEntry("explore", "nl", "p1")).toBe(
 			`/nl-NL/p1/conversation/${PREVIEW_CONVERSATION_ID}?echo=1`,
 		);

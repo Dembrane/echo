@@ -26,6 +26,7 @@ import {
 import posthog from "posthog-js";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
+import PaulineUnderstandArt from "@/assets/pauline-understand.webp";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -33,12 +34,12 @@ import type { ReceiptView } from "@/lib/api";
 import { eventEnquiryUrl } from "@/lib/links";
 import { clearParticipantToken } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
-import { DembraneEventCta } from "@/portal/components/finish/DembraneEventCta";
 import { mapPath } from "@/portal/components/map/paths";
 import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal";
 import { useReceipt } from "@/portal/components/verify/hooks/receipt";
 import { useReceiptEditor } from "@/portal/components/verify/hooks/useReceiptEditor";
 import { ReceiptSection } from "@/portal/components/verify/ReceiptSection";
+import classes from "@/portal/components/verify/ReceiptSection.module.css";
 import { ReceiptShareTray } from "@/portal/components/verify/ReceiptShareTray";
 import { useResumeVisits } from "@/portal/hooks/useCardVisit";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
@@ -57,8 +58,7 @@ const EventLink = ({ projectId }: { projectId: string }) => {
 			target="_blank"
 			rel="noopener noreferrer"
 			size="sm"
-			c="dimmed"
-			className="inline-flex items-center gap-1"
+			className={classes.event}
 			onClick={() =>
 				posthog.capture("portal_event_cta_clicked", {
 					project_id: projectId,
@@ -66,8 +66,17 @@ const EventLink = ({ projectId }: { projectId: string }) => {
 			}
 			{...testId("portal-finish-event-cta")}
 		>
-			<Trans>dembrane at your event?</Trans>
-			<ArrowRightIcon size={16} weight="light" aria-hidden />
+			<img
+				src={PaulineUnderstandArt}
+				alt=""
+				width={64}
+				height={56}
+				loading="lazy"
+			/>
+			<span>
+				<Trans>dembrane at your event?</Trans>
+			</span>
+			<ArrowRightIcon size={18} weight="light" aria-hidden />
 		</Anchor>
 	);
 };
@@ -122,6 +131,8 @@ const Finish = () => {
 		projectId ?? "",
 		journey?.map === false ? null : receipt,
 	);
+	const showRecord = journey?.recordAnother !== false;
+	const showQr = journey?.sessionQr !== false;
 	const recordTo = `/${projectId}/start`;
 	const eventCta =
 		!!project.data && project.data.is_dembrane_event_cta_enabled !== false;
@@ -217,33 +228,27 @@ const Finish = () => {
 		setEmails(emails.filter((e) => e !== email));
 	};
 
-	const recordAnother = (
-		variant: "filled" | "subtle",
-		h?: "auto",
-		className?: string,
-	) => (
-		<Button
-			component={I18nLink}
-			to={recordTo}
-			variant={variant}
-			color={variant === "subtle" ? "gray" : undefined}
-			size="md"
-			h={h}
-			mih="max(44px, var(--button-height))"
-			px={variant === "subtle" ? 0 : undefined}
-			className={className}
-			rightSection={
-				variant === "filled" && <ArrowRightIcon size={16} weight="light" />
-			}
-			{...testId("portal-finish-record-another-button")}
-		>
-			<Trans id="participant.finish.record_another">Record another</Trans>
-		</Button>
-	);
+	const recordAnother = (variant: "filled" | "subtle") =>
+		showRecord && (
+			<Button
+				component={I18nLink}
+				to={recordTo}
+				variant={variant}
+				color={variant === "subtle" ? "gray" : undefined}
+				size="md"
+				fullWidth={variant === "filled"}
+				rightSection={
+					variant === "filled" && <ArrowRightIcon size={16} weight="light" />
+				}
+				{...testId("portal-finish-record-another-button")}
+			>
+				<Trans id="participant.finish.record_another">Record another</Trans>
+			</Button>
+		);
 
 	return (
 		<div
-			className="container mx-auto flex min-h-full max-w-2xl flex-col"
+			className={`container mx-auto flex min-h-full max-w-2xl flex-col ${classes.page}`}
 			{...testId("portal-finish-container")}
 		>
 			<ParticipantShareModal
@@ -259,10 +264,14 @@ const Finish = () => {
 					shareToken={receipt.share_token}
 					title={receiptTitle}
 					markdown={download}
-					onSessionQr={() => {
-						closeTray();
-						openShare();
-					}}
+					onSessionQr={
+						showQr
+							? () => {
+									closeTray();
+									openShare();
+								}
+							: undefined
+					}
 				/>
 			)}
 			<Stack gap="sm" className="px-4 py-4">
@@ -279,21 +288,19 @@ const Finish = () => {
 						<Trans>Thank you for participating!</Trans>
 					</Title>
 				)}
-				{hasReceipt || receiptLoading || receiptError ? (
-					<Text size="sm" c="dimmed" {...testId("portal-finish-recorded")}>
-						<Trans id="participant.finish.recorded">
-							Your response has been recorded.
-						</Trans>
-					</Text>
-				) : (
-					<Text size="lg">
-						<Trans>
-							Your response has been recorded. You may now close this tab. You
-							may also share the QR code so others can contribute, or record
-							another conversation.
-						</Trans>
-					</Text>
-				)}
+				<Text size="sm" c="dimmed" {...testId("portal-finish-recorded")}>
+					<Trans id="participant.finish.recorded">
+						Your response has been recorded.
+					</Trans>
+				</Text>
+				{!hasReceipt &&
+					!receiptLoading &&
+					!receiptError &&
+					!project.isLoading && (
+						<Text size="sm">
+							<Trans>You can close this tab.</Trans>
+						</Text>
+					)}
 				{(project.isLoading || receiptLoading) && <Loader size="sm" />}
 				{receiptError && !receipt && (
 					<Stack role="alert" gap="xs">
@@ -312,10 +319,9 @@ const Finish = () => {
 						editor={editor}
 						actions={
 							!editor.editing && (
-								<Group gap="xs" mb="sm">
+								<Group gap="sm" mb="md">
 									<Button
 										size="md"
-										px="xs"
 										mih={44}
 										variant="default"
 										disabled={editor.busy}
@@ -328,7 +334,6 @@ const Finish = () => {
 									{canShare && (
 										<Button
 											size="md"
-											px="xs"
 											mih={44}
 											variant="light"
 											disabled={editor.busy}
@@ -471,87 +476,94 @@ const Finish = () => {
 							/>
 						</Group>
 					)}
-				{hasReceipt && eventCta && !editor.editing && (
-					<Group justify="center" py="lg">
-						<EventLink projectId={projectId ?? ""} />
-					</Group>
-				)}
-			</Stack>
-			{!hasReceipt && eventCta && !receiptLoading && (
-				<DembraneEventCta projectId={projectId ?? ""} />
-			)}
-			{!receiptLoading && !project.isLoading && (
-				<Box
-					bg="var(--app-background)"
-					className="sticky bottom-0 z-10 mt-auto border-t px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-					style={{ borderColor: "var(--app-rule-color)" }}
-					{...testId("portal-finish-bar")}
-				>
-					{editor.editing && hasReceipt ? (
-						<Stack gap="xs">
-							{(editor.stale || editor.invalid || editor.failed) && (
-								<Text size="sm" role="alert" c="red">
-									{editor.stale ? (
-										<Trans>Review the changed cards before saving.</Trans>
-									) : editor.invalid ? (
-										<Trans>Fill in the empty fields before saving.</Trans>
-									) : (
-										<Trans>Your change was not saved. Try again.</Trans>
-									)}
-								</Text>
-							)}
-							<Group data-steps gap="sm" justify="space-between">
-								<Button
-									size="md"
-									variant="subtle"
-									color="gray"
-									disabled={editor.busy}
-									onClick={editor.cancel}
-									{...testId("portal-finish-cancel-button")}
-								>
-									<Trans id="participant.receipt.action.cancel">Cancel</Trans>
-								</Button>
-								<Button
-									size="md"
-									variant="filled"
-									rightSection={<CheckIcon size={16} />}
-									disabled={editor.invalid || editor.stale}
-									loading={editor.busy}
-									onClick={() => void editor.done()}
-									{...testId("portal-finish-done-button")}
-								>
-									<Trans>Done</Trans>
-								</Button>
-							</Group>
-						</Stack>
-					) : (
-						<Group data-steps gap="sm" justify="space-between">
-							{!canShare && (
-								<Button
-									variant="subtle"
-									color="gray"
-									size="md"
-									leftSection={<QrCodeIcon size={16} weight="light" />}
-									onClick={openShare}
-									{...testId("portal-finish-show-qr-button")}
-								>
-									<Trans id="participant.receipt.share.session_qr">
-										Session QR
-									</Trans>
-								</Button>
-							)}
-							{next.kind === "map" ? (
-								<>
-									{recordAnother("subtle")}
-									<MapEntryButton to={next.to} own />
-								</>
-							) : (
-								recordAnother("filled", "auto", canShare ? "flex-1" : undefined)
-							)}
+				{showQr &&
+					!canShare &&
+					!receiptLoading &&
+					!project.isLoading &&
+					!editor.editing && (
+						<Group gap="xs" align="center" justify="space-between" py="sm">
+							<Text size="sm" className="min-w-40 flex-1">
+								<Trans>Invite someone else to join this project.</Trans>
+							</Text>
+							<Button
+								variant="default"
+								size="md"
+								leftSection={<QrCodeIcon size={18} weight="light" />}
+								onClick={openShare}
+								{...testId("portal-finish-show-qr-button")}
+							>
+								<Trans id="participant.receipt.share.session_qr">
+									Session QR
+								</Trans>
+							</Button>
 						</Group>
 					)}
+			</Stack>
+			{eventCta && !editor.editing && !receiptLoading && (
+				<Box mt="auto" p="md">
+					<EventLink projectId={projectId ?? ""} />
 				</Box>
 			)}
+			{!receiptLoading &&
+				!project.isLoading &&
+				(editor.editing || showRecord || next.kind === "map") && (
+					<Box
+						bg="var(--app-background)"
+						className={`sticky bottom-0 z-10 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${!eventCta || editor.editing ? "mt-auto" : ""}`}
+						style={{ borderColor: "var(--app-rule-color)" }}
+						{...testId("portal-finish-bar")}
+					>
+						{editor.editing && hasReceipt ? (
+							<Stack gap="xs">
+								{(editor.stale || editor.invalid || editor.failed) && (
+									<Text size="sm" role="alert" c="red">
+										{editor.stale ? (
+											<Trans>Review the changed cards before saving.</Trans>
+										) : editor.invalid ? (
+											<Trans>Fill in the empty fields before saving.</Trans>
+										) : (
+											<Trans>Your change was not saved. Try again.</Trans>
+										)}
+									</Text>
+								)}
+								<Group data-steps gap="sm" justify="space-between">
+									<Button
+										size="md"
+										variant="subtle"
+										color="gray"
+										disabled={editor.busy}
+										onClick={editor.cancel}
+										{...testId("portal-finish-cancel-button")}
+									>
+										<Trans id="participant.receipt.action.cancel">Cancel</Trans>
+									</Button>
+									<Button
+										size="md"
+										variant="filled"
+										rightSection={<CheckIcon size={16} />}
+										disabled={editor.invalid || editor.stale}
+										loading={editor.busy}
+										onClick={() => void editor.done()}
+										{...testId("portal-finish-done-button")}
+									>
+										<Trans>Done</Trans>
+									</Button>
+								</Group>
+							</Stack>
+						) : (
+							<Group data-steps gap="sm" justify="space-between">
+								{next.kind === "map" ? (
+									<>
+										{recordAnother("subtle")}
+										<MapEntryButton to={next.to} own />
+									</>
+								) : (
+									recordAnother("filled")
+								)}
+							</Group>
+						)}
+					</Box>
+				)}
 		</div>
 	);
 };

@@ -7,15 +7,21 @@ import {
 	Group,
 	Stack,
 	Text,
-	TextInput,
+	Textarea,
 	Tooltip,
 } from "@mantine/core";
-import { ImageIcon } from "@phosphor-icons/react";
+import {
+	CheckIcon,
+	ImageIcon,
+	PencilSimpleIcon,
+	XIcon,
+} from "@phosphor-icons/react";
 import { useQueries } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { apiJson } from "@/lib/apiJson";
 import type { CardImage, PortalCardSettings } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
+import styles from "./CardImageField.module.css";
 
 // The preview has no network access. Fetch only the editor's saved images,
 // with the host's session, and pass their pixels to the phone.
@@ -89,6 +95,7 @@ async function readImage(file: File) {
 export function CardImageField({
 	image,
 	children,
+	verification,
 	actions,
 	source,
 	cardNumber,
@@ -97,6 +104,7 @@ export function CardImageField({
 	onChange,
 }: {
 	children: React.ReactNode;
+	verification?: React.ReactNode;
 	actions?: React.ReactNode;
 	image?: CardImage;
 	source?: string | null;
@@ -105,6 +113,7 @@ export function CardImageField({
 	readOnly: boolean;
 	onChange: (image: CardImage | undefined) => void;
 }) {
+	const [editing, setEditing] = useState(false);
 	const [error, setError] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const reset = useRef<() => void>(null);
@@ -125,8 +134,10 @@ export function CardImageField({
 		setError(false);
 		try {
 			const data = await readImage(file);
-			if (attempt === selection.current)
+			if (attempt === selection.current) {
 				current.current({ alt: "", data, id: crypto.randomUUID() });
+				setEditing(true);
+			}
 		} catch {
 			if (attempt === selection.current) setError(true);
 		} finally {
@@ -139,13 +150,12 @@ export function CardImageField({
 		? t`Replace host question image`
 		: t`Add image to host question`;
 	return (
-		<Stack gap={5} miw={0}>
-			<Group justify="space-between" wrap="nowrap" gap="xs">
-				<Text size="sm" fw={500}>
-					{title ?? t`Host question`}
-				</Text>
-				{!readOnly && (
-					<Group gap={2} wrap="nowrap">
+		<Stack gap={5} miw={0} className={styles.host}>
+			<Group justify="space-between" gap={4}>
+				<Text size="sm">{title ?? t`Host question`}</Text>
+				<Group gap={2} ml="auto" className={styles.toolbar} wrap="nowrap">
+					{verification}
+					{!readOnly && (
 						<FileButton
 							onChange={upload}
 							accept={accepted.join(",")}
@@ -170,50 +180,111 @@ export function CardImageField({
 								</Tooltip>
 							)}
 						</FileButton>
-						{actions}
-					</Group>
-				)}
+					)}
+					{actions}
+				</Group>
 			</Group>
 			{children}
 			{image && (
-				<>
+				<Group
+					align="flex-start"
+					gap="xs"
+					wrap="nowrap"
+					mt={2}
+					className={styles.attachment}
+					data-editing={editing || undefined}
+				>
 					{src ? (
 						<img
 							src={src}
 							alt={image.alt}
-							className="max-h-48 w-full rounded-md object-contain"
+							style={{
+								flexShrink: 0,
+								height: 56,
+								objectFit: "cover",
+								width: 84,
+							}}
 						/>
 					) : (
-						<Text size="sm" c="dimmed" role="status">
+						<Text size="xs" c="dimmed" role="status">
 							{src === null ? t`Could not load this image.` : t`Loading image…`}
 						</Text>
 					)}
-					<TextInput
-						label={t`Image description`}
-						description={t`Describe what matters for someone who cannot see the image.`}
-						readOnly={readOnly}
-						maxLength={500}
-						value={image.alt}
-						onChange={(e) => onChange({ ...image, alt: e.currentTarget.value })}
-						{...testId(`portal-editor-image-alt-${cardNumber}`)}
-					/>
-					{!readOnly && image && (
-						<Button
-							size="compact-sm"
-							type="button"
-							color="red"
-							variant="subtle"
-							disabled={busy}
-							onClick={() => {
-								setError(false);
-								onChange(undefined);
-							}}
-							{...testId(`portal-editor-image-remove-${cardNumber}`)}
-						>
-							<Trans>Remove image</Trans>
-						</Button>
+					{editing && !readOnly ? (
+						<Group flex={1} miw={0} gap={4} wrap="nowrap" align="flex-start">
+							<Textarea
+								autosize
+								autoFocus
+								flex={1}
+								miw={0}
+								aria-label={t`Image description`}
+								placeholder={t`Image description`}
+								description={t`Describe what matters for someone who cannot see the image.`}
+								inputWrapperOrder={["input", "description"]}
+								maxLength={500}
+								value={image.alt}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" || e.key === "Escape") {
+										e.preventDefault();
+										setEditing(false);
+									}
+								}}
+								onChange={(e) =>
+									onChange({
+										...image,
+										alt: e.currentTarget.value.replace(/\n/g, " "),
+									})
+								}
+								{...testId(`portal-editor-image-alt-${cardNumber}`)}
+							/>
+							<ActionIcon
+								type="button"
+								size="lg"
+								variant="subtle"
+								aria-label={t`Done`}
+								onClick={() => setEditing(false)}
+							>
+								<CheckIcon size={18} />
+							</ActionIcon>
+						</Group>
+					) : (
+						!readOnly && (
+							<Button
+								size="compact-sm"
+								type="button"
+								variant="subtle"
+								color={image.alt ? "gray" : undefined}
+								my="auto"
+								leftSection={<PencilSimpleIcon size={15} />}
+								onClick={() => setEditing(true)}
+							>
+								{image.alt ? t`Edit description` : t`Add description`}
+							</Button>
+						)
 					)}
-				</>
+					{!readOnly && (
+						<Tooltip label={t`Remove image`}>
+							<ActionIcon
+								type="button"
+								color="gray"
+								ml={0}
+								my={editing ? 0 : "auto"}
+								aria-label={t`Remove image`}
+								size="lg"
+								variant="subtle"
+								disabled={busy}
+								onClick={() => {
+									setError(false);
+									setEditing(false);
+									onChange(undefined);
+								}}
+								{...testId(`portal-editor-image-remove-${cardNumber}`)}
+							>
+								<XIcon size={17} />
+							</ActionIcon>
+						</Tooltip>
+					)}
+				</Group>
 			)}
 			{error && (
 				<Text size="sm" c="red" role="alert">

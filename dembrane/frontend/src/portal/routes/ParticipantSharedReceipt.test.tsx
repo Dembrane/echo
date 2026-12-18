@@ -151,19 +151,19 @@ it("renders the approved items with the read-only badge", async () => {
 	expect(screen.getByText("We spoke about the market.")).toBeTruthy();
 	expect(screen.getByText("Popcorns")).toBeTruthy();
 	expect(screen.getByText("More benches")).toBeTruthy();
-	expect(screen.getByText("“We need somewhere to sit”")).toBeTruthy();
+	expect(screen.queryByText(/somewhere to sit/)).toBeNull();
 	expect(screen.getByText("Checked by table · Read-only")).toBeTruthy();
 });
 
-it("names a popcorn by its kind, and starts its quote where the phrase's text starts", async () => {
+it("gives the popcorn icon its accessible kind without repeating a quote", async () => {
 	renderShared();
 	const phrase = await screen.findByText("More benches");
 	expect(screen.getByText("Need")).toBeTruthy();
 	expect(screen.queryByText(/Popcorn ·/)).toBeNull();
 	expect(phrase.className).toContain("px-2");
-	expect(screen.getByText("“We need somewhere to sit”").className).toContain(
-		"ps-2",
-	);
+	expect(
+		screen.getByText("Need").parentElement?.querySelector("svg"),
+	).toBeTruthy();
 });
 
 it("offers no control that changes the receipt", async () => {

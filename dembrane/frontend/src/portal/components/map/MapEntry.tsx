@@ -39,7 +39,7 @@ export function MapEntryButton({
 			<Button
 				variant="filled"
 				size="md"
-				px="sm"
+				px={24}
 				mih={44}
 				aria-describedby={own ? noticeId : undefined}
 				rightSection={<ArrowRightIcon size={16} weight="light" />}
@@ -75,8 +75,8 @@ export function StartProjectLink({
 			component="button"
 			type="button"
 			size="sm"
-			c="dimmed"
-			className="inline-flex items-center gap-1"
+			underline="always"
+			className="inline-flex items-center gap-1 py-2"
 			onClick={() =>
 				startProjectFromReceipt({
 					language,

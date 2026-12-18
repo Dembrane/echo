@@ -75,6 +75,9 @@
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
+.mobileFilter {
+	display: none;
+}
 .filter {
 	max-width: 100%;
 }
@@ -141,11 +144,24 @@
 .turn[data-side="group"] .byline {
 	justify-content: flex-end;
 }
+.questionFeedback {
+	display: flex;
+	gap: 0.4rem;
+	align-items: flex-start;
+	align-self: flex-end;
+	max-width: min(92%, 42rem);
+	color: var(--app-muted);
+}
+.questionFeedback svg {
+	flex: none;
+	margin-top: 2px;
+}
 .speaker,
 .detail {
+	align-items: flex-start;
 	gap: 0.35rem;
 }
-.detail:not([data-approved])::before {
+.speaker + .detail:not([data-approved])::before {
 	content: "·";
 }
 .mark,
@@ -266,7 +282,7 @@
 .entry[open] > summary::after {
 	content: "−";
 }
-.entry > summary:hover strong {
+.entry > summary:hover span:first-child {
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
 }
@@ -297,7 +313,16 @@
 	margin: 0;
 }
 .values dt {
-	font-weight: 600;
+	font-weight: inherit;
+}
+@container (max-width: 38rem) {
+	.activity .filter {
+		display: none;
+	}
+	.activity .mobileFilter {
+		display: block;
+		width: 100%;
+	}
 }
 @container (max-width: 32rem) {
 	.turn {
@@ -314,15 +339,6 @@
 	}
 	.phase {
 		gap: 0.4rem;
-	}
-	.filter {
-		width: 100%;
-	}
-	.filter :global(.mantine-SegmentedControl-label) {
-		font-size: clamp(0.8125rem, 4.7cqi, 0.9375rem);
-		padding-inline: 0.25rem;
-		overflow-wrap: anywhere;
-		hyphens: auto;
 	}
 	.jump a {
 		padding-block: 0.25rem;

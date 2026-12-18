@@ -162,6 +162,7 @@ export const PortalSectionEditor = ({
 						selectCard(selection);
 						showScreen(
 							selection.screen ?? (selection.mode ? "explore" : "recording"),
+							selection.highlight,
 						);
 					},
 					startTry: () => {
@@ -204,7 +205,7 @@ export const PortalSectionEditor = ({
 		navigate(`${base}/${section}/${key}`, { replace: true });
 	};
 
-	const after = nextSection(section);
+	const after = cardEditor ? null : nextSection(section);
 
 	// The screen follows the open option until the host picks another one. Each time the
 	// host opens an option, edits one, picks a screen or tries a setting, the phone goes back
@@ -238,6 +239,7 @@ export const PortalSectionEditor = ({
 				cardEditor
 					? (selection?.screen ?? (selection?.mode ? "explore" : null))
 					: null,
+				selection?.highlight,
 			),
 		[
 			open?.key,
@@ -245,6 +247,7 @@ export const PortalSectionEditor = ({
 			cardEditor,
 			selection?.mode,
 			selection?.screen,
+			selection?.highlight,
 			showScreen,
 		],
 	);
@@ -252,13 +255,14 @@ export const PortalSectionEditor = ({
 	const screens = useMemo(() => {
 		const list = [...SECTIONS[section].screens];
 		if (open && !list.includes(open.screen)) list.unshift(open.screen);
-		if (cardEditor) list.push("verify-deck", "receipt", "finish");
+		if (cardEditor) list.push("verify-deck", "receipt", "map", "finish");
 		return list;
 	}, [section, open, cardEditor]);
 
 	// "Try it" on Explore and Verify (ECHO-1061): the real result replaces the example.
-	const trySection: TrySection | null =
-		(section === "explore" && !cardEditor) || section === "verify"
+	const trySection: TrySection | null = cardEditor
+		? "verify"
+		: section === "explore" || section === "verify"
 			? section
 			: null;
 	const { language, get_reply_mode, get_reply_prompt, verification_topics } =
@@ -296,7 +300,11 @@ export const PortalSectionEditor = ({
 		section: trySection ?? "explore",
 	});
 	const tried =
-		cardEditor && selection?.mode ? results[selection.id] : tryIt.result;
+		cardEditor && selection?.mode
+			? results[selection.id]
+			: !cardEditor || selection?.highlight === "verify-summary"
+				? tryIt.result
+				: null;
 	// A new result is shown on the screen it belongs to.
 	useEffect(() => {
 		if (!tried) return;
@@ -338,9 +346,8 @@ export const PortalSectionEditor = ({
 				tried: tried
 					? { kind: tried.kind, result: previewResultOf(tried) }
 					: null,
-				// Only the Verify page holds the chosen topics; the others show the saved ones.
 				values:
-					section === "verify"
+					cardEditor || section === "verify"
 						? page.values
 						: {
 								...page.values,
@@ -396,23 +403,35 @@ export const PortalSectionEditor = ({
 				crossPollination={page.values.is_get_reply_cross_pollination_enabled}
 				onTry={() => {
 					if (!wide) preview.open();
+					if (cardEditor)
+						props.cardPreview?.select({
+							highlight: "verify-summary",
+							id: "summary",
+							screen: "verify-deck",
+							step: 0,
+						});
 					tryIt.run();
 				}}
 			/>
 		) : null;
 
 	return (
-		<Options props={props}>
+		<Options props={cardEditor ? { ...props, verifyTry: tryAction } : props}>
 			{(content) => (
 				<>
 					<div
 						className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(420px,1fr)_auto] lg:items-start"
 						{...testId(`portal-editor-page-${section}`)}
 					>
-						<Stack gap="xl" className="min-w-0 max-w-[720px]">
-							<Stack gap="xs">
-								<Group gap="sm">
-									<Title order={2}>{sectionTitle(section)}</Title>
+						<Stack
+							gap={cardEditor ? "lg" : "xl"}
+							className="min-w-0 max-w-[720px]"
+						>
+							<Stack gap={5}>
+								<Group gap="xs" justify="space-between" align="center">
+									<Title order={2}>
+										{cardEditor ? t`Playlist` : sectionTitle(section)}
+									</Title>
 									{!readOnly && (
 										<SaveStatus
 											formErrors={page.form.formState.errors}
@@ -423,7 +442,11 @@ export const PortalSectionEditor = ({
 										/>
 									)}
 								</Group>
-								<Text size="sm">{sectionDescription(section)}</Text>
+								<Text size="sm" c="dimmed">
+									{cardEditor
+										? t`Arrange the questions, what participants review and what they see at the end.`
+										: sectionDescription(section)}
+								</Text>
 							</Stack>
 							{flags.classic && (
 								<PortalUpgrade
@@ -447,13 +470,6 @@ export const PortalSectionEditor = ({
 								{cardEditor ? (
 									<Stack gap="lg" {...testId("portal-option-description-body")}>
 										{content.options.description?.body}
-										{after && (
-											<Group justify="flex-end">
-												<Button
-													onClick={() => navigate(`${base}/${after}`)}
-												>{t`Next: ${sectionTitle(after)}`}</Button>
-											</Group>
-										)}
 									</Stack>
 								) : (
 									<OptionStepper
@@ -467,7 +483,11 @@ export const PortalSectionEditor = ({
 										openKey={open?.key ?? null}
 										onOpen={onOpen}
 										nextLabel={
-											after ? t`Next: ${sectionTitle(after)}` : undefined
+											after === "explore" && !flags.classic
+												? t`Next: Playlist`
+												: after
+													? t`Next: ${sectionTitle(after)}`
+													: undefined
 										}
 										onNextPage={
 											after ? () => navigate(`${base}/${after}`) : undefined
@@ -475,7 +495,7 @@ export const PortalSectionEditor = ({
 									/>
 								)}
 							</fieldset>
-							{tryAction}
+							{!cardEditor && tryAction}
 						</Stack>
 
 						{wide ? (

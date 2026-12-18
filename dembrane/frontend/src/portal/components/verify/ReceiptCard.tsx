@@ -306,7 +306,20 @@ export const EditFields = (props: EditProps) => (
 	</Stack>
 );
 
-const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
+// Match the input's native length limit, including pasted text.
+function countNearLimit(value: string, limit: number) {
+	return value.length >= Math.ceil(limit * 0.9)
+		? `${value.length} / ${limit}`
+		: undefined;
+}
+
+const Inputs = ({
+	item,
+	draft,
+	onChange,
+	startedOn,
+	kinds = [],
+}: EditProps) => {
 	if ("rows" in draft && item.block === "demographics")
 		return (
 			<Stack gap="sm">
@@ -335,6 +348,8 @@ const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 						rightSectionWidth={64}
 						placeholder={t`Leave blank to skip`}
 						maxLength={500}
+						description={countNearLimit(draft.rows[index]?.value ?? "", 500)}
+						inputWrapperOrder={["label", "input", "description"]}
 						value={draft.rows[index]?.value ?? ""}
 						onChange={(e) => {
 							const value = e.currentTarget.value.replace(/\n/g, " ");
@@ -352,23 +367,16 @@ const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 	if ("phrase" in draft && item.block === "popcorn") {
 		const selected = draft.kind ?? item.kind;
 		const choices = kinds.includes(item.kind) ? kinds : [item.kind, ...kinds];
+		const KindIcon = popcornIcon(selected);
 		return (
-			<Stack gap="sm">
-				<TextInput
-					aria-label={t`Popcorn`}
-					value={draft.phrase}
-					maxLength={POPCORN_MAX}
-					description={`${[...draft.phrase].length} / ${POPCORN_MAX}`}
-					inputWrapperOrder={["label", "input", "description"]}
-					onChange={(e) =>
-						onChange({ ...draft, phrase: e.currentTarget.value })
-					}
-					{...testId("portal-receipt-edit-field")}
-				/>
-				{choices.length > 1 && (
+			<Stack gap="xs">
+				{choices.length > 1 ? (
 					<NativeSelect
-						label={t`Popcorn type`}
-						description={kindDescription(selected)}
+						aria-label={t`Popcorn type`}
+						description={
+							startedOn !== undefined ? kindDescription(selected) : undefined
+						}
+						leftSection={<KindIcon size={20} weight="light" aria-hidden />}
 						value={selected}
 						data={choices.map((kind) => ({
 							label: kindLabel(kind),
@@ -380,7 +388,28 @@ const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 						}}
 						{...testId("portal-receipt-edit-kind")}
 					/>
+				) : (
+					<Group gap={6} align="flex-start">
+						<KindIcon size={20} weight="light" aria-hidden />
+						<Text size="sm">{kindLabel(selected)}</Text>
+					</Group>
 				)}
+				<Textarea
+					autosize
+					minRows={1}
+					aria-label={t`Popcorn`}
+					value={draft.phrase}
+					maxLength={POPCORN_MAX}
+					description={countNearLimit(draft.phrase, POPCORN_MAX)}
+					inputWrapperOrder={["label", "input", "description"]}
+					onChange={(e) =>
+						onChange({
+							...draft,
+							phrase: e.currentTarget.value.replace(/\n/g, " "),
+						})
+					}
+					{...testId("portal-receipt-edit-field")}
+				/>
 			</Stack>
 		);
 	}
@@ -390,7 +419,7 @@ const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 				aria-label={receiptItemLabel(item)}
 				value={draft.text}
 				maxLength={TITLE_MAX}
-				description={`${[...draft.text].length} / ${TITLE_MAX}`}
+				description={countNearLimit(draft.text, TITLE_MAX)}
 				inputWrapperOrder={["label", "input", "description"]}
 				onChange={(e) => onChange({ text: e.currentTarget.value })}
 				{...testId("portal-receipt-edit-field")}
@@ -404,6 +433,8 @@ const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 				autosize
 				minRows={4}
 				maxLength={4000}
+				description={countNearLimit(draft.text, 4000)}
+				inputWrapperOrder={["label", "input", "description"]}
 				onChange={(e) => onChange({ text: e.currentTarget.value })}
 				{...testId("portal-receipt-edit-field")}
 			/>

@@ -9,6 +9,7 @@ import { testId } from "@/lib/testUtils";
 import type { ReceiptEditor } from "./hooks/useReceiptEditor";
 import { PrivateAbridgement } from "./PrivateAbridgement";
 import { ReceiptItem } from "./ReceiptItem";
+import classes from "./ReceiptSection.module.css";
 
 const RULE = { borderColor: "var(--app-rule-color)" };
 
@@ -50,6 +51,9 @@ export const ReceiptSection = ({
 	);
 
 	const decided = view.items.filter((i) => i.status !== "pending");
+	const title = decided.find(
+		(i) => i.block === "title" && i.status === "approved",
+	);
 	const popcorns = decided.filter((i) => i.block === "popcorn");
 	const pending = view.items.filter((i) => i.status === "pending");
 
@@ -65,21 +69,30 @@ export const ReceiptSection = ({
 			style={RULE}
 			{...testId("portal-receipt-section")}
 		>
-			<Group
-				justify="space-between"
-				align="center"
-				gap="xs"
-				className="border-t-2 border-dashed py-4"
-				style={RULE}
-			>
-				<Title order={2}>
-					<Trans id="participant.receipt.section.title">Your receipt</Trans>
-				</Title>
+			<div
+				className={classes.tear}
+				aria-hidden="true"
+				{...testId("portal-receipt-tear")}
+			/>
+			<Stack gap={6} py="md">
+				{title?.block === "title" ? (
+					editor.editing ? (
+						render(title)
+					) : (
+						<Title order={2} {...testId(`portal-receipt-item-${title.id}`)}>
+							{title.text}
+						</Title>
+					)
+				) : (
+					<Title order={2}>
+						<Trans id="participant.receipt.section.title">Your receipt</Trans>
+					</Title>
+				)}
 				{checkedAt && (
 					<Group
-						gap="xs"
+						gap={6}
 						wrap="nowrap"
-						align="center"
+						align="flex-start"
 						{...testId("portal-receipt-checked")}
 					>
 						<SealCheckIcon size={16} weight="light" aria-hidden />
@@ -92,22 +105,16 @@ export const ReceiptSection = ({
 						</Text>
 					</Group>
 				)}
-			</Group>
+			</Stack>
 			{actions}
-			<Text size="sm" c="dimmed" mb="md">
-				<Trans>
-					Your host can see earlier versions, your feedback and cards you skip
-					or leave out.
-				</Trans>
-			</Text>
 			{decided
-				.filter((i) => i.block !== "popcorn")
+				.filter((i) => i.block !== "popcorn" && i !== title)
 				.map((item) => (
 					<Part key={item.id}>{render(item)}</Part>
 				))}
 			{popcorns.length > 0 && (
 				<Part id="portal-receipt-popcorns">
-					<Stack gap="lg">
+					<Stack gap="md">
 						<Title order={5}>{t`Popcorns`}</Title>
 						{popcorns.map(render)}
 					</Stack>

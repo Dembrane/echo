@@ -16,18 +16,21 @@ import {
 	CaretDownIcon,
 	CaretRightIcon,
 	ChecksIcon,
+	FlagCheckeredIcon,
 	MapTrifoldIcon,
 	PlusCircleIcon,
 	ReceiptIcon,
 } from "@phosphor-icons/react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { RECEIPT_KINDS, type ReceiptTemplate } from "@/lib/receiptTemplate";
 import type { JourneySettings } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import type { PortalFormValues } from "../portalForm";
 import type { CardRow } from "./cardRows";
 import styles from "./ExploreCardSettings.module.css";
-import type { CardPreview } from "./types";
+import { useFinishOptions } from "./finish";
+import type { CardSelection, SectionProps } from "./types";
+import { useVerifyOptions } from "./verify";
 
 export type JourneyChange = Partial<
 	Pick<
@@ -62,24 +65,16 @@ export function reviewRows(
 			label: t`Summary`,
 			on: template.summary.on,
 		},
-		...(template.demographics.on
-			? [
-					{
-						block: "demographics" as const,
-						id: "demographics",
-						label: t`Who took part`,
-						on: true,
-					},
-				]
-			: []),
+		{
+			block: "demographics",
+			id: "demographics",
+			label: t`Who took part`,
+			on: template.demographics.on,
+		},
 		{
 			block: "popcorns",
-			hint:
-				template.popcorns.kinds.length === RECEIPT_KINDS.length
-					? t`All types`
-					: template.popcorns.kinds.join(", "),
 			id: "popcorns",
-			label: t`Key points`,
+			label: t`Popcorns`,
 			on: template.popcorns.on,
 		},
 	];
@@ -90,8 +85,8 @@ export function reviewRows(
 				host.kind === "demographics"
 					? host.fields.map((f) => f.label).join(" · ")
 					: host.verify === "points"
-						? t`Key points`
-						: t`Short answer`,
+						? t`A list that keeps different views separate.`
+						: t`A direct answer in one or two sentences.`,
 			id,
 			label: body,
 			on: true,
@@ -104,6 +99,15 @@ export function reviewRows(
 	return items.sort((a, b) => rank(a.id) - rank(b.id));
 }
 
+const reviewOptions = {
+	demographics: { highlight: "verify-who", key: "who" },
+	popcorns: { highlight: "verify-moments", key: "moments" },
+	summary: { highlight: "verify-summary", key: "topics" },
+	title: { highlight: "verify-title", key: "title" },
+} as const;
+
+type EndScreen = NonNullable<CardSelection["screen"]>;
+
 function EndStep({
 	label,
 	icon,
@@ -114,66 +118,111 @@ function EndStep({
 	description,
 	select,
 	name,
+	open,
+	onExpand,
 }: {
 	label: string;
 	icon: ReactNode;
-	checked: boolean;
-	disabled: boolean;
-	onChange: (on: boolean) => void;
+	checked?: boolean;
+	disabled?: boolean;
+	onChange?: (on: boolean) => void;
 	children?: ReactNode;
 	description: string;
 	select: () => void;
 	name: string;
+	open?: boolean;
+	onExpand?: () => void;
 }) {
+	const expandable = !!onExpand && checked !== false;
+	const Caret = open ? CaretDownIcon : CaretRightIcon;
 	return (
-		<Box className={styles.module} {...testId(`portal-editor-journey-${name}`)}>
-			<Group gap="xs" pr="sm" wrap="nowrap">
+		<Box
+			id={name}
+			data-open={(expandable && open) || undefined}
+			className={styles.module}
+			{...testId(`portal-editor-journey-${name}`)}
+		>
+			<Group gap="xs" pr="sm" wrap="nowrap" align="flex-start">
 				<UnstyledButton
 					className={styles.summary}
 					data-journey
-					onClick={select}
+					aria-expanded={expandable ? !!open : undefined}
+					onClick={() => {
+						select();
+						if (expandable) onExpand?.();
+					}}
 				>
 					{icon}
-					<Stack gap={2} miw={0}>
-						<Text fw={600} size="sm">
-							{label}
-						</Text>
+					<Stack gap={2} miw={0} flex={1}>
+						<Text size="sm">{label}</Text>
 						<Text size="xs" c="dimmed">
 							{description}
 						</Text>
 					</Stack>
+					{expandable && <Caret size={16} aria-hidden />}
 				</UnstyledButton>
-				<Switch
-					checked={checked}
-					aria-label={label}
-					disabled={disabled}
-					onChange={(event) => {
-						onChange(event.currentTarget.checked);
-						select();
-					}}
-				/>
+				{onChange && (
+					<Switch
+						mt={12}
+						checked={checked}
+						aria-label={label}
+						disabled={disabled}
+						onChange={(event) => {
+							const on = event.currentTarget.checked;
+							onChange(on);
+							if (on && !open) onExpand?.();
+							select();
+						}}
+					/>
+				)}
 			</Group>
-			{checked && children && <Box className={styles.content}>{children}</Box>}
+			{expandable && open && <Box className={styles.content}>{children}</Box>}
 		</Box>
+	);
+}
+
+// Setting the disabled attribute on a fieldset covers the classic controls that
+// now live inside a step. Its disclosure and preview remain usable by observers.
+function Settings({
+	readOnly,
+	children,
+}: {
+	readOnly: boolean;
+	children: ReactNode;
+}) {
+	return (
+		<fieldset
+			disabled={readOnly}
+			inert={readOnly}
+			className="m-0 min-w-0 border-0 p-0"
+		>
+			<Stack gap="md">{children}</Stack>
+		</fieldset>
 	);
 }
 
 export function JourneyEnd({
 	rows,
-	v,
-	readOnly,
+	props,
 	onChange,
 	onUnlink,
-	preview,
 }: {
 	rows: CardRow[];
-	v: PortalFormValues;
-	readOnly: boolean;
+	props: SectionProps;
 	onChange: (diff: JourneyChange) => void;
 	onUnlink: (id: string) => void;
-	preview?: CardPreview;
 }) {
-	const [expanded, setExpanded] = useState(false);
+	const {
+		readOnly,
+		cardPreview: preview,
+		page: { values: v },
+	} = props;
+	const review = useVerifyOptions(props);
+	const finish = useFinishOptions(props);
+	const [open, setOpen] = useState<string | null>(null);
+	const [details, setDetails] = useState<BuiltIn | null>(null);
+	const expand = (name: string) => () =>
+		setOpen((previous) => (previous === name ? null : name));
 	const template = v.receipt_template;
 	const verify = v.is_verify_enabled;
 	const journey = v.portal_card_settings?.journey ?? {
@@ -197,19 +246,43 @@ export function JourneyEnd({
 		const next = { ...template, [block]: { ...template[block], on: !item.on } };
 		if (block === "popcorns" && !next.popcorns.kinds.length)
 			next.popcorns.kinds = [...RECEIPT_KINDS];
+		setDetails(item.on ? null : block);
 		onChange({
 			receipt_template: next,
 			...(block === "popcorns" &&
 				item.on && { journey: { ...journey, map: false } }),
 		});
 	};
-	const select = (screen: "verify-deck" | "finish" | "receipt") =>
-		preview?.select({ id: screen, screen, step: 0 });
+	const select = (screen: EndScreen, highlight?: CardSelection["highlight"]) =>
+		preview?.select({ highlight, id: screen, screen, step: 0 });
 	const active = items.filter((i) => i.on);
-	const linked = active.filter((i) => !i.block).length;
-	const selection = active.filter((i) => i.block).map((i) => i.label);
+	const builtins = active.filter((i) => i.block);
+	const linked = active.length - builtins.length;
+	const selection = builtins.map((i) => i.label);
 	if (linked) selection.push(`+${linked}`);
 	const mapAllowed = receipt && template.popcorns.on;
+
+	// Old editor bookmarks arrive at the matching playlist step.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: open the bookmarked step only on arrival.
+	useEffect(() => {
+		const name = window.location.hash.slice(1);
+		if (!["verify", "finish", "map", "invite"].includes(name)) return;
+		setOpen(name);
+		select(
+			name === "verify"
+				? "verify-deck"
+				: name === "map"
+					? "map"
+					: name === "invite"
+						? "receipt"
+						: "finish",
+		);
+		const frame = requestAnimationFrame(() =>
+			document.getElementById(name)?.scrollIntoView?.({ block: "start" }),
+		);
+		return () => cancelAnimationFrame(frame);
+	}, []);
+
 	return (
 		<Stack gap="xs">
 			<EndStep
@@ -219,6 +292,8 @@ export function JourneyEnd({
 				checked={verify}
 				disabled={readOnly}
 				select={() => select("verify-deck")}
+				open={open === "verify"}
+				onExpand={expand("verify")}
 				description={
 					verify
 						? selection.join(" · ")
@@ -228,87 +303,158 @@ export function JourneyEnd({
 					onChange({ is_verify_enabled: on, is_verify_on_finish_enabled: on })
 				}
 			>
-				<Stack gap="sm">
-					<UnstyledButton
-						onClick={() => {
-							setExpanded(!expanded);
-							select("verify-deck");
-						}}
-						aria-expanded={expanded}
-					>
-						<Group gap={6} wrap="nowrap">
-							{expanded ? (
-								<CaretDownIcon size={14} />
-							) : (
-								<CaretRightIcon size={14} />
-							)}
-							<Text size="sm" fw={500}>
-								<Trans>Choose and order review cards</Trans>
-							</Text>
-						</Group>
-					</UnstyledButton>
-					{expanded && (
-						<Stack gap="xs" className={styles.panel}>
-							<Text size="xs" c="dimmed">
-								<Trans>
-									The defaults work for most conversations. Linked answers
-									appear here when you select them on a question.
-								</Trans>
-							</Text>
-							{items.map((item, index) => (
-								<Group
+				<Stack gap="sm" className={styles.panel}>
+					<Text size="sm">
+						<Trans>Choose and order review cards</Trans>
+					</Text>
+					<Stack gap={0}>
+						{items.map((item, index) => {
+							const block = item.block;
+							const option = block ? reviewOptions[block] : null;
+							const expanded = !!block && block === details && item.on;
+							const Caret = expanded ? CaretDownIcon : CaretRightIcon;
+							return (
+								<Box
 									key={item.id}
-									wrap="nowrap"
-									gap={4}
+									className={styles.review}
 									{...testId(`portal-editor-review-${item.id}`)}
 								>
-									<Checkbox
-										style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}
-										label={item.label}
-										checked={item.on}
-										description={item.hint}
-										disabled={
-											readOnly ||
-											(item.on &&
-												item.block &&
-												active.filter((i) => i.block).length === 1)
-										}
-										onChange={() => {
-											toggle(item);
-											select("verify-deck");
-										}}
-									/>
-									{!readOnly && (
-										<>
-											<ActionIcon
-												variant="subtle"
-												color="gray"
-												aria-label={t`Move ${item.label} up`}
-												disabled={index === 0}
-												onClick={() => move(index, -1)}
+									<Group gap={6} wrap="nowrap" align="flex-start">
+										<Checkbox
+											mt={7}
+											aria-label={item.label}
+											checked={item.on}
+											disabled={
+												readOnly ||
+												(item.on && !!block && builtins.length === 1)
+											}
+											onChange={() => {
+												toggle(item);
+												select(
+													"verify-deck",
+													!item.on ? option?.highlight : undefined,
+												);
+											}}
+										/>
+										{block && option && item.on ? (
+											<UnstyledButton
+												className={styles.reviewLabel}
+												aria-expanded={expanded}
+												onClick={() => {
+													setDetails(expanded ? null : block);
+													select("verify-deck", option.highlight);
+												}}
 											>
-												<ArrowUpIcon size={15} />
-											</ActionIcon>
-											<ActionIcon
-												variant="subtle"
-												color="gray"
-												aria-label={t`Move ${item.label} down`}
-												disabled={index === items.length - 1}
-												onClick={() => move(index, 1)}
-											>
-												<ArrowDownIcon size={15} />
-											</ActionIcon>
-										</>
+												<Text size="sm" component="span">
+													{item.label}
+												</Text>
+												<Caret size={15} />
+											</UnstyledButton>
+										) : (
+											<Stack flex={1} miw={0} gap={1} py={6}>
+												<Text size="sm" c={item.on ? undefined : "dimmed"}>
+													{item.label}
+												</Text>
+												{item.hint && (
+													<Text size="xs" c="dimmed">
+														{item.hint}
+													</Text>
+												)}
+											</Stack>
+										)}
+										{!readOnly && (
+											<>
+												<ActionIcon
+													size={34}
+													variant="subtle"
+													color="gray"
+													aria-label={t`Move ${item.label} up`}
+													disabled={index === 0}
+													onClick={() => move(index, -1)}
+												>
+													<ArrowUpIcon size={15} />
+												</ActionIcon>
+												<ActionIcon
+													size={34}
+													variant="subtle"
+													color="gray"
+													aria-label={t`Move ${item.label} down`}
+													disabled={index === items.length - 1}
+													onClick={() => move(index, 1)}
+												>
+													<ArrowDownIcon size={15} />
+												</ActionIcon>
+											</>
+										)}
+									</Group>
+									{expanded && option && (
+										<Box py="sm">
+											<Settings readOnly={readOnly}>
+												{review.options[option.key].body}
+												{block === "summary" && (
+													<>
+														{review.options["custom-topics"].body}
+														{props.verifyTry}
+													</>
+												)}
+											</Settings>
+										</Box>
 									)}
-								</Group>
-							))}
-						</Stack>
-					)}
+								</Box>
+							);
+						})}
+					</Stack>
+					<Settings readOnly={readOnly}>{review.options.remind.body}</Settings>
 				</Stack>
 			</EndStep>
 			<Text c="dimmed" size="xs" ta="center" my={4}>
 				<Trans>Recording ends here</Trans>
 			</Text>
+			<EndStep
+				name="finish"
+				label={t`Thank you`}
+				icon={<FlagCheckeredIcon size={20} />}
+				description={t`Closing message and actions`}
+				select={() => select("finish")}
+				open={open === "finish"}
+				onExpand={expand("finish")}
+			>
+				<Box className={styles.panel}>
+					<Settings readOnly={readOnly}>
+						{finish.options.text.body}
+						<Switch
+							label={t`Record another`}
+							checked={journey.recordAnother !== false}
+							disabled={readOnly}
+							onChange={(event) =>
+								onChange({
+									journey: {
+										...journey,
+										recordAnother: event.currentTarget.checked,
+									},
+								})
+							}
+						/>
+						<Switch
+							label={t`Session QR`}
+							description={t`Let others join this project on their own device.`}
+							checked={journey.sessionQr !== false}
+							disabled={readOnly}
+							onChange={(event) =>
+								onChange({
+									journey: {
+										...journey,
+										sessionQr: event.currentTarget.checked,
+									},
+								})
+							}
+						/>
+						{props.flags.showReportNotifications &&
+							finish.options.notifications.body}
+						{finish.options.event.body}
+					</Settings>
+				</Box>
+			</EndStep>
 			<EndStep
 				name="receipt"
 				label={t`Receipt`}
@@ -326,7 +472,7 @@ export function JourneyEnd({
 						...(!on && { is_project_invite_enabled: false }),
 					})
 				}
-				select={() => select(receipt ? "receipt" : "finish")}
+				select={() => select("receipt")}
 			/>
 			<EndStep
 				name="map"
@@ -334,23 +480,17 @@ export function JourneyEnd({
 				icon={<MapTrifoldIcon size={20} />}
 				checked={mapAllowed && journey.map}
 				disabled={readOnly || !mapAllowed}
+				open={open === "map"}
+				onExpand={expand("map")}
 				description={
 					mapAllowed
-						? t`Offer the map when the group has approved key points.`
-						: t`Requires a receipt and key points in Verify.`
+						? t`Show approved popcorns on a map.`
+						: t`Requires a receipt and popcorns in Verify.`
 				}
 				onChange={(on) => onChange({ journey: { ...journey, map: on } })}
-				select={() => select("receipt")}
+				select={() => select("map")}
 			>
-				<Checkbox
-					checked={v.is_receipt_map_shared}
-					label={t`Include other groups’ approved points`}
-					description={t`This also applies to shared receipts.`}
-					disabled={readOnly}
-					onChange={(event) =>
-						onChange({ is_receipt_map_shared: event.currentTarget.checked })
-					}
-				/>
+				{finish.options.map.body}
 			</EndStep>
 			<EndStep
 				name="invite"
@@ -366,6 +506,8 @@ export function JourneyEnd({
 				onChange={(on) => onChange({ is_project_invite_enabled: on })}
 				select={() => select("receipt")}
 			/>
+			{open === "finish" && finish.extra}
+			{open === "verify" && review.extra}
 		</Stack>
 	);
 }

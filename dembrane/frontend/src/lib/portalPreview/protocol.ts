@@ -38,6 +38,7 @@ export const PREVIEW_SCREENS = [
 	"verify-deck",
 	"finish",
 	"receipt",
+	"map",
 ] as const;
 export type PreviewScreen = (typeof PREVIEW_SCREENS)[number];
 
@@ -325,6 +326,8 @@ const cardPlan = z
 				map: z.boolean(),
 				order: z.array(z.string().max(36)).max(16),
 				receipt: z.boolean(),
+				recordAnother: z.boolean().optional(),
+				sessionQr: z.boolean().optional(),
 			})
 			.strict()
 			.optional(),

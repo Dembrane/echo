@@ -1,0 +1,68 @@
+.tear {
+	height: 16px;
+	margin-block: 10px 4px;
+	background-color: var(--app-control-rule);
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16' viewBox='0 0 28 16'%3E%3Cpath d='M-14 1 0 15 14 1 28 15 42 1' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E")
+		center / 28px 16px repeat-x;
+}
+
+.popcornEditor {
+	background: var(--app-surface);
+	padding: 14px 16px 10px;
+	border-block: 1px solid var(--app-rule-color);
+}
+
+.popcornEditor :global(.mantine-Input-input) {
+	background-color: var(--app-background);
+}
+.popcorn {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+.popcorn svg {
+	flex: none;
+	margin-top: 3px;
+}
+
+/* Keep the label in the straight part of the pill, even with a trailing icon.
+   Let long translations move to another line without clipping. */
+.page :global(.mantine-Button-root) {
+	height: auto;
+	min-height: 44px;
+	max-width: 100%;
+	padding: 9px 16px;
+}
+.page :global(.mantine-Button-root[data-variant="filled"]) {
+	padding-inline: 24px;
+}
+.page :global(.mantine-Button-inner) {
+	height: auto;
+	align-items: center;
+}
+.page :global(.mantine-Button-label) {
+	height: auto;
+	white-space: normal;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+.page .event {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+	color: var(--app-action);
+	border-block: 1px solid var(--app-rule-color);
+	padding: 12px 16px;
+	background-color: var(--app-surface);
+}
+.event img {
+	width: 64px;
+	height: 56px;
+	object-fit: contain;
+}
+.event svg {
+	flex: none;
+	margin-inline-start: auto;
+}

@@ -166,7 +166,7 @@ export function ExploreCardSettings({
 			data-open={open || undefined}
 			{...testId(`portal-editor-explore-settings-${cardNumber}`)}
 		>
-			<Group gap={4} wrap="nowrap" pr={6}>
+			<Group gap={4} wrap="nowrap" pr={6} align="flex-start">
 				<UnstyledButton
 					type="button"
 					className={classes.summary}
@@ -180,7 +180,7 @@ export function ExploreCardSettings({
 				>
 					<Caret size={14} aria-hidden />
 					<SparkleIcon size={18} weight="duotone" aria-hidden />
-					<Text component="span" fw={600} size="sm">
+					<Text component="span" size="sm">
 						Explore
 					</Text>
 					{!open && (
@@ -202,7 +202,7 @@ export function ExploreCardSettings({
 						</Text>
 					)}
 				</UnstyledButton>
-				{actions}
+				{actions && <Box mt={5}>{actions}</Box>}
 			</Group>
 			<section
 				hidden={!open}
@@ -403,12 +403,7 @@ export function ExploreCardSettings({
 						>
 							<Group gap={6} justify="space-between">
 								<Group gap={4}>
-									<Text
-										component="label"
-										size="sm"
-										fw={500}
-										htmlFor={`${id}-prompt`}
-									>
+									<Text component="label" size="sm" htmlFor={`${id}-prompt`}>
 										<Trans>Prompt</Trans>
 									</Text>
 									<InfoTip label={t`How Explore asks questions`}>

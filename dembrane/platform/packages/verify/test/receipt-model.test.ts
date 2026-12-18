@@ -1105,3 +1105,41 @@ test("discussion is attached to a visit, never inferred after an open card or co
   expect(result.events[2]?.discussion).toBeUndefined();
   expect(JSON.stringify(result)).not.toContain("Hidden");
 });
+
+test("explicit comments follow the disclosed visit, even when a question repeats", () => {
+  const at = "2026-01-05T05:30:00.000Z";
+  const visit = (id: string, disclosed = true) => ({
+    event_id: id,
+    occurred_at: at,
+    payload: {
+      type: "explore" as const,
+      source: "host" as const,
+      text: "What would you change?",
+      feedback_disclosed: disclosed,
+    },
+  });
+  const note = (id: string, signal: "positive" | "unclear") => ({
+    event_id: id + signal,
+    occurred_at: at,
+    payload: { type: "question_feedback" as const, visit: id, signal },
+  });
+  const { events } = conversationHistory(
+    null,
+    [
+      visit("first"),
+      visit("second"),
+      visit("old", false),
+      note("first", "positive"),
+      note("first", "positive"),
+      note("first", "unclear"),
+      note("old", "unclear"),
+      note("unknown", "positive"),
+    ],
+    [],
+    new Map(),
+  );
+  expect(events).toHaveLength(3);
+  expect(events[0]).toMatchObject({ type: "explore", feedback: ["positive", "unclear"] });
+  expect(events[1]).not.toHaveProperty("feedback");
+  expect(events[2]).not.toHaveProperty("feedback");
+});

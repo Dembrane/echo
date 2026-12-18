@@ -5,27 +5,9 @@ import type { ReceiptItemView, ReceiptKind } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import { PopcornBody } from "@/portal/routes/ParticipantSharedReceipt";
 import type { ReceiptEditor } from "./hooks/useReceiptEditor";
-import { EditFields, emptyDraft, headingItem, KindInfo } from "./ReceiptCard";
-import { popcornIcon, receiptItemLabel } from "./receiptLabels";
-
-const Heading = ({
-	item,
-	label = receiptItemLabel(item),
-}: {
-	item: ReceiptItemView;
-	label?: string;
-}) => {
-	const KindIcon = item.block === "popcorn" ? popcornIcon(item.kind) : null;
-	return (
-		<Group gap="xs" wrap="nowrap" align="center">
-			{KindIcon && <KindIcon size={20} weight="light" aria-hidden />}
-			<Text size="sm" c="dimmed">
-				{label}
-			</Text>
-			{item.block === "popcorn" && <KindInfo kind={item.kind} />}
-		</Group>
-	);
-};
+import { EditFields, emptyDraft } from "./ReceiptCard";
+import classes from "./ReceiptSection.module.css";
+import { receiptItemLabel } from "./receiptLabels";
 
 /** The item's wording as it reads. */
 const Wording = ({
@@ -79,11 +61,7 @@ const Wording = ({
 				</Stack>
 			);
 		case "popcorn":
-			return (
-				<Stack gap="xs">
-					<PopcornBody phrase={item.phrase} quote={item.quote} td={td} />
-				</Stack>
-			);
+			return <PopcornBody kind={item.kind} phrase={item.phrase} td={td} />;
 	}
 };
 
@@ -99,11 +77,20 @@ export const ReceiptItem = ({
 }) => {
 	const { draft, disabled, status, choose } = field;
 	const dropped = status === "dropped";
-	const heading = headingItem(item, draft);
 	const pending = status === "pending";
 	return (
-		<Stack gap="xs" {...testId(`portal-receipt-item-${item.id}`)}>
-			<Heading item={heading} />
+		<Stack
+			gap="xs"
+			className={
+				item.block === "popcorn" && draft ? classes.popcornEditor : undefined
+			}
+			{...testId(`portal-receipt-item-${item.id}`)}
+		>
+			{item.block !== "popcorn" && (
+				<Text size="sm" c="dimmed">
+					{receiptItemLabel(item)}
+				</Text>
+			)}
 			{draft && !dropped ? (
 				<>
 					<EditFields
@@ -195,9 +182,13 @@ export const ReceiptItem = ({
 									disabled={disabled}
 									{...testId("portal-receipt-leave-out-button")}
 								>
-									<Trans id="participant.receipt.action.leave_out">
-										Leave out
-									</Trans>
+									{item.block === "popcorn" ? (
+										<Trans>Remove popcorn</Trans>
+									) : (
+										<Trans id="participant.receipt.action.leave_out">
+											Leave out
+										</Trans>
+									)}
 								</Button>
 							)
 						))}

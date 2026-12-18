@@ -48,7 +48,7 @@ export const ReceiptShareTray = ({
 	/** The approved title, when there is one. */
 	title: string | null;
 	/** Closes the tray and opens the session QR, for a new recording. */
-	onSessionQr: () => void;
+	onSessionQr?: () => void;
 }) => {
 	const startLink = useProjectSharingLink(project, "portal");
 	const link = startLink ? receiptShareLink(startLink, shareToken) : null;
@@ -211,22 +211,26 @@ export const ReceiptShareTray = ({
 						</Stack>
 					</>
 				)}
-				<Group gap="xs" justify="center" className="w-full border-t pt-3">
-					<Text size="sm" c="dimmed">
-						<Trans id="participant.receipt.share.blank_table">
-							Need a blank table to record?
-						</Trans>
-					</Text>
-					<Button
-						variant="subtle"
-						size="sm"
-						leftSection={<QrCodeIcon size={16} />}
-						onClick={onSessionQr}
-						{...testId("portal-receipt-share-session-qr-button")}
-					>
-						<Trans id="participant.receipt.share.session_qr">Session QR</Trans>
-					</Button>
-				</Group>
+				{onSessionQr && (
+					<Group gap="xs" justify="center" className="w-full border-t pt-3">
+						<Text size="sm" c="dimmed">
+							<Trans id="participant.receipt.share.blank_table">
+								Need a blank table to record?
+							</Trans>
+						</Text>
+						<Button
+							variant="subtle"
+							size="sm"
+							leftSection={<QrCodeIcon size={16} />}
+							onClick={onSessionQr}
+							{...testId("portal-receipt-share-session-qr-button")}
+						>
+							<Trans id="participant.receipt.share.session_qr">
+								Session QR
+							</Trans>
+						</Button>
+					</Group>
+				)}
 				{project?.is_project_invite_enabled && (
 					<StartProjectLink projectId={project.id} token={shareToken} own />
 				)}

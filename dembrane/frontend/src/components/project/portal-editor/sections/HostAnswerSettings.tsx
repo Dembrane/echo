@@ -3,14 +3,20 @@ import { Trans } from "@lingui/react/macro";
 import {
 	ActionIcon,
 	Button,
-	Checkbox,
 	Group,
-	SegmentedControl,
+	Popover,
+	Radio,
 	Stack,
+	Switch,
 	Text,
 	TextInput,
 } from "@mantine/core";
-import { PlusIcon, XIcon } from "@phosphor-icons/react";
+import {
+	CaretDownIcon,
+	ChecksIcon,
+	PlusIcon,
+	XIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import {
 	RECEIPT_FIELD_LABEL_MAX,
@@ -41,7 +47,7 @@ export function demographicsRow(): CardRow {
 
 type Demographics = Extract<HostSettings, { kind: "demographics" }>;
 
-function FieldList({
+export function FieldList({
 	host,
 	onChange,
 	readOnly,
@@ -61,7 +67,7 @@ function FieldList({
 	};
 	return (
 		<Stack gap={5}>
-			<Text size="sm" fw={500}>
+			<Text size="sm">
 				<Trans>Fields to collect</Trans>
 			</Text>
 			<Group gap="xs">
@@ -156,12 +162,14 @@ function FieldList({
 }
 
 export function HostAnswerSettings({
+	onSelect,
 	row,
 	readOnly,
 	onChange,
 	verifyOn,
 }: {
 	row: CardRow;
+	onSelect: () => void;
 	readOnly: boolean;
 	onChange: (host: HostSettings, enableVerify?: boolean) => void;
 	verifyOn: boolean;
@@ -174,52 +182,89 @@ export function HostAnswerSettings({
 	};
 	const structured = host.kind === "demographics";
 	const checked = verifyOn && !!host.verify;
+	const label = structured ? t`Verify these answers` : t`Verify this answer?`;
 	return (
-		<Stack gap="xs" mt={4}>
-			{structured && (
-				<FieldList host={host} onChange={onChange} readOnly={readOnly} />
-			)}
-			<Group justify="space-between" gap="xs">
-				<Checkbox
-					size="sm"
-					label={structured ? t`Verify these answers` : t`Verify this answer?`}
-					disabled={readOnly || !row.body?.trim()}
-					checked={checked}
-					onChange={({ currentTarget: { checked } }) =>
-						onChange(
-							structured
-								? { ...host, verify: checked ? "fields" : null }
-								: {
-										...host,
-										verify: checked ? (host.verify ?? "points") : null,
-									},
-							checked,
-						)
-					}
-				/>
-				{checked && !structured && (
-					<SegmentedControl
-						size="xs"
-						disabled={readOnly}
-						value={host.verify ?? "points"}
-						onChange={(v) =>
-							onChange({
-								...host,
-								verify: v === "points" ? "points" : "answer",
-							})
+		<Popover
+			onOpen={onSelect}
+			width="min(310px, calc(100vw - 32px))"
+			position="bottom-end"
+			shadow="md"
+			trapFocus
+			returnFocus
+		>
+			<Popover.Target>
+				<Button
+					type="button"
+					data-verify-control
+					title={label}
+					size="compact-sm"
+					h={34}
+					px={8}
+					variant={checked ? "light" : "subtle"}
+					color={checked ? undefined : "gray"}
+					aria-label={label}
+					leftSection={<ChecksIcon size={17} />}
+					rightSection={<CaretDownIcon size={12} />}
+				>
+					{checked && !structured
+						? host.verify === "points"
+							? t`Key points`
+							: t`Short answer`
+						: t`Verify`}
+				</Button>
+			</Popover.Target>
+			<Popover.Dropdown>
+				<Stack gap="sm">
+					<Switch
+						label={label}
+						disabled={readOnly || !row.body?.trim()}
+						checked={checked}
+						description={
+							verifyOn
+								? t`Participants check this answer at the end.`
+								: t`Checking this adds Verify at the end.`
 						}
-						data={[
-							{ label: t`Key points`, value: "points" },
-							{ label: t`Short answer`, value: "answer" },
-						]}
+						onChange={({ currentTarget: { checked } }) =>
+							onChange(
+								structured
+									? { ...host, verify: checked ? "fields" : null }
+									: {
+											...host,
+											verify: checked ? (host.verify ?? "points") : null,
+										},
+								checked,
+							)
+						}
 					/>
-				)}
-			</Group>
-			{!verifyOn && (
-				<Text c="dimmed" size="xs">
-					<Trans>Checking this adds Verify at the end.</Trans>
-				</Text>
-			)}
-		</Stack>
+					{checked && !structured && (
+						<Radio.Group
+							aria-label={t`Answer format`}
+							value={host.verify ?? "points"}
+							onChange={(v) =>
+								onChange({
+									...host,
+									verify: v === "points" ? "points" : "answer",
+								})
+							}
+						>
+							<Stack gap="sm">
+								<Radio
+									disabled={readOnly}
+									value="points"
+									label={t`Key points`}
+									description={t`A list that keeps different views separate.`}
+								/>
+								<Radio
+									disabled={readOnly}
+									value="answer"
+									label={t`Short answer`}
+									description={t`A direct answer in one or two sentences.`}
+								/>
+							</Stack>
+						</Radio.Group>
+					)}
+				</Stack>
+			</Popover.Dropdown>
+		</Popover>
 	);
 }

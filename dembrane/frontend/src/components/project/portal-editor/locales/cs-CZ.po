@@ -55,9 +55,19 @@ msgstr "{0, plural, one {Po dobu # minuty} other {Po dobu # minut}}"
 msgid "{n, plural, one {# card} other {# cards}}"
 msgstr "{n, plural, one {# karta} few {# karty} other {# karet}}"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "A direct answer in one or two sentences."
+msgstr "Přímá odpověď v jedné nebo dvou větách."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
 msgstr "Pole musí mít název."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "A list that keeps different views separate."
+msgstr "Seznam, který rozlišuje jednotlivé názory."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "A question from dembrane, when a group asks for one, to go deeper."
@@ -94,6 +104,10 @@ msgstr "Chcete-li tuto kartu zobrazit, přidejte alespoň jedno pole."
 #: src/components/project/portal-editor/sections/cards.tsx
 #~ msgid "Add card"
 #~ msgstr "Přidat kartu"
+
+#: src/components/project/portal-editor/sections/CardImageField.tsx
+msgid "Add description"
+msgstr "Přidat popis"
 
 #: src/components/project/portal-editor/sections/cards.tsx
 #~ msgid "Add Explore"
@@ -149,8 +163,8 @@ msgid "All groups"
 msgstr "Všechny skupiny"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "All types"
-msgstr "Všechny typy"
+#~ msgid "All types"
+#~ msgstr "Všechny typy"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Allow this card to draw on other groups’ conversations in this project."
@@ -168,9 +182,17 @@ msgstr "Všechny typy"
 msgid "Answer"
 msgstr "Odpověď"
 
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Answer format"
+msgstr "Formát odpovědi"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
 msgstr "Chcete toto vlastní téma odstranit? Tuto akci nelze vrátit zpět."
+
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
+msgid "Arrange the questions, what participants review and what they see at the end."
+msgstr "Seřaďte otázky a vyberte, co účastníci zkontrolují a co uvidí na konci."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "Arrange your cards and Explore questions in the order groups will see them."
@@ -356,8 +378,11 @@ msgstr "Vyberte jazyk, návod, označení rozhovoru a štítky."
 #~ msgid "Choose the language, welcome, conversation label and tags."
 #~ msgstr "Vyberte jazyk, uvítání, označení konverzace a štítky."
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Closing message and actions"
+msgstr "Závěrečná zpráva a akce"
+
 #: src/components/project/portal-editor/sectionLabels.ts
-#: src/components/project/portal-editor/sections/cards.tsx
 msgid "Conversation cards"
 msgstr "Karty pro rozhovor"
 
@@ -374,8 +399,8 @@ msgid "Could not upgrade this project. Please try again."
 msgstr "Projekt se nepodařilo aktualizovat. Zkuste to znovu."
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Counts show how many conversations included an explicit comment about a question. Silence is never counted. A group can mention more than one issue."
-msgstr "Čísla udávají, v kolika rozhovorech někdo výslovně komentoval otázku. Mlčení se nepočítá. Skupina může zmínit více věcí."
+#~ msgid "Counts show how many conversations included an explicit comment about a question. Silence is never counted. A group can mention more than one issue."
+#~ msgstr "Čísla udávají, v kolika rozhovorech někdo výslovně komentoval otázku. Mlčení se nepočítá. Skupina může zmínit více věcí."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Create your own project"
@@ -481,6 +506,10 @@ msgstr "Popište to podstatné pro někoho, kdo obrázek nevidí."
 #~ msgid "Distinction"
 #~ msgstr "Rozlišení"
 
+#: src/components/project/portal-editor/sections/CardImageField.tsx
+msgid "Done"
+msgstr "Hotovo"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 #~ msgid "Draft to approve"
 #~ msgstr "Koncept ke schválení"
@@ -502,8 +531,12 @@ msgid "Each card asks one short question in the group’s language. The prompt s
 msgstr "Na každé kartě je jedna krátká otázka v jazyce skupiny. Její zaměření určuje zadání."
 
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "Each Popcorn captures one point from the conversation. Choose which types participants can review. A quote appears when the transcript supports it."
-msgstr "Každý popcorn zachycuje jeden bod z rozhovoru. Vyberte typy, které mohou účastníci zkontrolovat. Pokud je v přepisu vhodná pasáž, zobrazí se jako citace."
+msgid "Each popcorn captures one idea from the whole conversation. Choose the types participants can review."
+msgstr "Každý popcorn zachycuje jednu myšlenku z celého rozhovoru. Vyberte, které typy mohou účastníci zkontrolovat."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#~ msgid "Each Popcorn captures one point from the conversation. Choose which types participants can review. A quote appears when the transcript supports it."
+#~ msgstr "Každý popcorn zachycuje jeden bod z rozhovoru. Vyberte typy, které mohou účastníci zkontrolovat. Pokud je v přepisu vhodná pasáž, zobrazí se jako citace."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Each round gives the group a new follow-up."
@@ -516,6 +549,10 @@ msgstr "Každý popcorn zachycuje jeden bod z rozhovoru. Vyberte typy, které mo
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Edit card {n}"
 msgstr "Upravit kartu {n}"
+
+#: src/components/project/portal-editor/sections/CardImageField.tsx
+msgid "Edit description"
+msgstr "Upravit popis"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Edit group defaults"
@@ -578,13 +615,12 @@ msgstr "Příklad: vymyšlený rozhovor, aby byl vidět tvar. Skutečné odpově
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
-#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
 msgid "Explore"
 msgstr "Explore"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Explore {index}, round {round}"
-msgstr "Explore {index}, kolo {round}"
+#~ msgid "Explore {index}, round {round}"
+#~ msgstr "Explore {index}, kolo {round}"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "Explore can draw on a sample of other conversations in this project. Turn it off to use only this conversation."
@@ -689,8 +725,8 @@ msgstr "Skupiny nejdřív uvidí pokyny k nahrávání a potom tyto karty v uved
 #~ msgstr "Určuje, jak dembrane formuluje každou vygenerovanou doplňující otázku. Upravte si ho, abyste podpořili požadovanou hloubku nebo úhel pohledu."
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Helpful"
-msgstr "Užitečné"
+#~ msgid "Helpful"
+#~ msgstr "Užitečné"
 
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
@@ -744,11 +780,11 @@ msgid "Image"
 msgstr "Obrázek"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
+#: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Image description"
 msgstr "Popis obrázku"
 
 #: src/components/project/portal-editor/sections/finish.tsx
-#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Include other groups’ approved points"
 msgstr "Zahrnout body schválené ostatními skupinami"
 
@@ -796,8 +832,7 @@ msgstr "Ponechat stávající portál"
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "Nejvýše {NAME_LABEL_MAX} znaků."
 
-#: src/components/project/portal-editor/sections/JourneyEnd.tsx
-#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Key points"
 msgstr "Hlavní body"
@@ -831,9 +866,13 @@ msgstr "Language"
 msgid "Legal basis"
 msgstr "Právní základ"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Let others join this project on their own device."
+msgstr "Umožněte ostatním zapojit se do projektu z vlastního zařízení."
+
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Loading feedback…"
-msgstr "Načítání zpětné vazby…"
+#~ msgid "Loading feedback…"
+#~ msgstr "Načítání zpětné vazby…"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Loading image…"
@@ -853,6 +892,7 @@ msgid "Made by dembrane from a sample conversation, with your settings."
 msgstr "Vytvořeno dembrane z ukázkového rozhovoru, s vaším nastavením."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Map"
 msgstr "Mapa"
 
@@ -946,9 +986,12 @@ msgstr "Next"
 
 #. placeholder {0}: sectionTitle(after)
 #: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
-#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
 msgid "Next: {0}"
 msgstr "Dále: {0}"
+
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
+msgid "Next: Playlist"
+msgstr "Další: Seznam kroků"
 
 #: src/components/project/portal-editor/sections/cards.tsx
 msgid "No cards yet"
@@ -972,8 +1015,8 @@ msgstr "Pořadatel nezadal žádné otázky."
 #~ msgstr "Zatím žádné klíčové pojmy."
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "No question feedback yet."
-msgstr "K otázkám zatím není žádná zpětná vazba."
+#~ msgid "No question feedback yet."
+#~ msgstr "K otázkám zatím není žádná zpětná vazba."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "No topics of your own yet. Add one to ask participants to check something the built-in topics do not cover."
@@ -1030,12 +1073,12 @@ msgid "Off"
 msgstr "Vypnuto"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Off topic"
-msgstr "Mimo téma"
+#~ msgid "Off topic"
+#~ msgstr "Mimo téma"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Offer the map when the group has approved key points."
-msgstr "Nabídněte mapu, jakmile skupina schválí hlavní body."
+#~ msgid "Offer the map when the group has approved key points."
+#~ msgstr "Nabídněte mapu, jakmile skupina schválí hlavní body."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1115,6 +1158,10 @@ msgstr "Účastníci mohou každou část svého potvrzení zkontrolovat, opravi
 msgid "Participants can request a follow-up while recording."
 msgstr "Účastníci mohou během nahrávání požádat o doplňující otázku."
 
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Participants check this answer at the end."
+msgstr "Účastníci tuto odpověď na konci zkontrolují."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Participants choose a topic to check."
 msgstr "Účastníci si vyberou téma ke kontrole."
@@ -1131,8 +1178,14 @@ msgstr "Účastníci to čtou nad polem, například „Název nebo číslo stol
 msgid "Pick what the summary should pay attention to. Everything you pick shapes one summary."
 msgstr "Vyberte, na co by se mělo shrnutí zaměřit. Vše, co vyberete, ovlivní jedno shrnutí."
 
+#: src/components/project/portal-editor/sections/cards.tsx
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
+msgid "Playlist"
+msgstr "Seznam kroků"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Popcorns"
 msgstr "Popcorns"
 
@@ -1179,8 +1232,8 @@ msgstr "V pseudonymizovaných přepisech jsou rozpoznaná jména, e-mailové adr
 #~ msgstr "Otázka"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Question feedback"
-msgstr "Zpětná vazba k otázkám"
+#~ msgid "Question feedback"
+#~ msgstr "Zpětná vazba k otázkám"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
@@ -1190,6 +1243,10 @@ msgstr "Stvrzenka"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Receipt map"
 msgstr "Mapa na potvrzení"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Record another"
+msgstr "Nahrát další rozhovor"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Recording ends here"
@@ -1220,12 +1277,13 @@ msgid "Remove field"
 msgstr "Odebrat pole"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
+#: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Remove image"
 msgstr "Odebrat obrázek"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Repetitive"
-msgstr "Opakující se"
+#~ msgid "Repetitive"
+#~ msgstr "Opakující se"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Replace host question image"
@@ -1254,8 +1312,12 @@ msgid "Requires \"Ask for email?\" to be enabled"
 msgstr "Vyžaduje zapnutou možnost „Požádat o e-mail?“"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Requires a receipt and key points in Verify."
-msgstr "Vyžaduje přehled a hlavní body ve Verify."
+#~ msgid "Requires a receipt and key points in Verify."
+#~ msgstr "Vyžaduje přehled a hlavní body ve Verify."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Requires a receipt and popcorns in Verify."
+msgstr "Vyžaduje stvrzenku a popcorny ve Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Requires a receipt."
@@ -1322,11 +1384,15 @@ msgstr "Select tutorial"
 msgid "Session name"
 msgstr "Název setkání"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Session QR"
+msgstr "QR kód relace"
+
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Settings for generated cards"
 msgstr "Nastavení vygenerovaných karet"
 
-#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Short answer"
 msgstr "Krátká odpověď"
@@ -1338,6 +1404,10 @@ msgstr "Krátká odpověď"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
 msgstr "Zobrazit odkaz v nabídce sdílení a na konci mapy. Schválené karty poskytnou kontext novému projektu."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved popcorns on a map."
+msgstr "Zobrazte schválené popcorny na mapě."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
@@ -1418,6 +1488,10 @@ msgstr "Řekněte dembrane, čemu se má věnovat. Ptejte se třeba, koho by se 
 msgid "Tell dembrane which popcorns matter most to you."
 msgstr "Řekněte dembrane, které Popcorns jsou pro vás nejdůležitější."
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you"
+msgstr "Děkujeme"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Thank you page"
 msgstr "Děkovná stránka"
@@ -1428,8 +1502,8 @@ msgid "Thank you page content"
 msgstr "Obsah děkovací stránky"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "The defaults work for most conversations. Linked answers appear here when you select them on a question."
-msgstr "Výchozí nastavení vyhovuje většině rozhovorů. Pokud u otázky zvolíte ověření odpovědi, zobrazí se tady."
+#~ msgid "The defaults work for most conversations. Linked answers appear here when you select them on a question."
+#~ msgstr "Výchozí nastavení vyhovuje většině rozhovorů. Pokud u otázky zvolíte ověření odpovědi, zobrazí se tady."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "The drafts participants check spell names and terms the way your key terms do."
@@ -1468,8 +1542,8 @@ msgstr "Děkovná stránka, kterou účastníci uvidí na konci."
 #~ msgstr ""
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "This also applies to shared receipts."
-msgstr "Platí to i pro sdílené přehledy."
+#~ msgid "This also applies to shared receipts."
+#~ msgstr "Platí to i pro sdílené přehledy."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "This also applies to shared receipts. Turn it off to show only the group’s own points. Explore cards have their own settings."
@@ -1531,8 +1605,8 @@ msgstr "Název"
 #~ msgstr "K vyřízení"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Too personal"
-msgstr "Příliš osobní"
+#~ msgid "Too personal"
+#~ msgstr "Příliš osobní"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1544,7 +1618,6 @@ msgid "Transport mode"
 msgstr "Způsob dopravy"
 
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
-#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
 msgid "Try again"
 msgstr "Zkusit znovu"
 
@@ -1583,16 +1656,16 @@ msgid "Ukrainian (only ECHO features, transcription and summaries)"
 msgstr "Ukrajinština (pouze funkce ECHO, přepis a shrnutí)"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Unclear"
-msgstr "Nejasné"
+#~ msgid "Unclear"
+#~ msgstr "Nejasné"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Undo suggestion"
 msgstr "Vrátit návrh zpět"
 
 #: src/components/project/portal-editor/sections/QuestionFeedback.tsx
-msgid "Unhelpful"
-msgstr "Neužitečné"
+#~ msgid "Unhelpful"
+#~ msgstr "Neužitečné"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Until {when}"
@@ -1629,6 +1702,7 @@ msgid "dashboard.dembrane.verify.title"
 msgstr "Verify"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Verify"
 msgstr "Verify"
 

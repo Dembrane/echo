@@ -5,7 +5,7 @@ import {
 	CheckCircleIcon,
 	NoteIcon,
 	UserIcon,
-	UsersThreeIcon,
+	WaveformIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useId, useState } from "react";
 import logomark from "@/assets/logomark-no-bg.svg";
@@ -50,17 +50,12 @@ function SpeakerLabel({ speaker }: { speaker: Speaker }) {
 		case "discussion":
 			return (
 				<>
-					<UsersThreeIcon size={19} aria-hidden="true" />
-					<Trans>Group discussion</Trans>
+					<WaveformIcon size={18} aria-hidden="true" />
+					<Trans>Response</Trans>
 				</>
 			);
 		case "group":
-			return (
-				<>
-					<UsersThreeIcon size={19} aria-hidden="true" />
-					<Trans>The group</Trans>
-				</>
-			);
+			return null;
 		case "record":
 			return (
 				<>
@@ -92,9 +87,11 @@ export function Turn({
 	return (
 		<div className={styles.turn} data-side={group ? "group" : "prompt"}>
 			<div className={styles.byline}>
-				<strong className={styles.speaker}>
-					<SpeakerLabel speaker={speaker} />
-				</strong>
+				{speaker !== "group" && (
+					<span className={styles.speaker}>
+						<SpeakerLabel speaker={speaker} />
+					</span>
+				)}
 				{detail && (
 					<span className={styles.detail} data-approved={approved || undefined}>
 						{approved && <CheckCircleIcon size={17} aria-hidden="true" />}

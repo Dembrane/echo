@@ -5,29 +5,35 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { apiJson } from "@/lib/apiJson";
 import { testId } from "@/lib/testUtils";
-import type { CardRow } from "./cardRows";
+import type { QuestionSignal } from "./flow";
 
 interface FeedbackCount {
 	source: "ai" | "host";
 	label: string | null;
 	step: string | null;
 	round: number | null;
-	signal:
-		| "positive"
-		| "negative"
-		| "repetitive"
-		| "unclear"
-		| "intrusive"
-		| "off_topic";
+	signal: QuestionSignal;
 	count: number;
+}
+
+export function feedbackLabel(signal: QuestionSignal) {
+	const labels: Record<QuestionSignal, string> = {
+		intrusive: t`Too personal`,
+		negative: t`Unhelpful`,
+		off_topic: t`Off topic`,
+		positive: t`Helpful`,
+		repetitive: t`Repetitive`,
+		unclear: t`Unclear`,
+	};
+	return labels[signal];
 }
 
 export function QuestionFeedback({
 	projectId,
-	rows,
+	steps = [],
 }: {
 	projectId: string;
-	rows: CardRow[];
+	steps?: readonly { id: string }[];
 }) {
 	const [open, setOpen] = useState(false);
 	const feedback = useQuery({
@@ -39,15 +45,6 @@ export function QuestionFeedback({
 			),
 		queryKey: ["project-question-feedback", projectId],
 	});
-	const types = {
-		intrusive: t`Too personal`,
-		negative: t`Unhelpful`,
-		off_topic: t`Off topic`,
-		positive: t`Helpful`,
-		repetitive: t`Repetitive`,
-		unclear: t`Unclear`,
-	};
-	const steps = rows.filter((row) => row.explore);
 	const groups = new Map<string, FeedbackCount[]>();
 	for (const item of feedback.data?.rows ?? []) {
 		const key = JSON.stringify([item.step, item.label, item.round]);
@@ -55,6 +52,7 @@ export function QuestionFeedback({
 	}
 	return (
 		<details
+			className="ph-no-capture"
 			onToggle={(event) => setOpen(event.currentTarget.open)}
 			{...testId("portal-question-feedback")}
 		>
@@ -66,9 +64,9 @@ export function QuestionFeedback({
 			<Stack gap="sm" mt="xs">
 				<Text size="xs" c="dimmed">
 					<Trans>
-						Counts show how many conversations included an explicit comment
-						about a question. Silence is never counted. A group can mention more
-						than one issue.
+						Each count shows how many conversations included that comment. A
+						conversation can include several kinds of feedback. Silence is never
+						counted.
 					</Trans>
 				</Text>
 				{feedback.isError ? (
@@ -91,16 +89,18 @@ export function QuestionFeedback({
 							label ??
 							(index && round
 								? t`Explore ${index}, round ${round}`
-								: t`Explore`);
+								: round
+									? t`Explore · round ${round}`
+									: t`Explore`);
 						return (
 							<Stack key={key} gap={3}>
-								<Text size="sm" fw={500} style={{ overflowWrap: "anywhere" }}>
+								<Text size="sm" style={{ overflowWrap: "anywhere" }}>
 									{question}
 								</Text>
 								<Group gap="sm">
 									{counts.map((item) => (
 										<Text key={item.signal} size="sm">
-											{types[item.signal]} <strong>{item.count}</strong>
+											{feedbackLabel(item.signal)} · {item.count}
 										</Text>
 									))}
 								</Group>

@@ -46,20 +46,20 @@ import {
 } from "./cardRows";
 import { ExploreCardSettings } from "./ExploreCardSettings";
 import { ExploreCardTry } from "./ExploreCardTry";
-import { demographicsRow, HostAnswerSettings } from "./HostAnswerSettings";
+import {
+	demographicsRow,
+	FieldList,
+	HostAnswerSettings,
+} from "./HostAnswerSettings";
 import { type JourneyChange, JourneyEnd } from "./JourneyEnd";
-import { QuestionFeedback } from "./QuestionFeedback";
+
 import { SplitCard } from "./SplitCard";
 import { type OptionContent, plainLine, type SectionProps } from "./types";
 
 const MemoizedMarkdownWYSIWYG = memo(MarkdownWYSIWYG);
 
-const TalkCardsBuilder = ({
-	page,
-	project,
-	readOnly,
-	cardPreview,
-}: Pick<SectionProps, "page" | "project" | "readOnly" | "cardPreview">) => {
+const TalkCardsBuilder = (props: SectionProps) => {
+	const { page, project, readOnly, cardPreview } = props;
 	const v = page.values;
 	const focusNew = useRef<string | null>(null);
 	const [rows, setRows] = useState(() => editorRows(v, cardPreview?.openFirst));
@@ -217,6 +217,29 @@ const TalkCardsBuilder = ({
 							</Box>
 						) : (
 							<CardImageField
+								verification={
+									<HostAnswerSettings
+										onSelect={() => choose()}
+										readOnly={readOnly}
+										row={row}
+										verifyOn={v.is_verify_enabled}
+										onChange={(host, enableVerify) =>
+											update(
+												rows.map((r) =>
+													r.id === row.id ? { ...row, host } : r,
+												),
+												i,
+												0,
+												enableVerify && !v.is_verify_enabled
+													? {
+															is_verify_enabled: true,
+															is_verify_on_finish_enabled: true,
+														}
+													: {},
+											)
+										}
+									/>
+								}
 								cardNumber={n}
 								title={
 									row.host?.kind === "demographics"
@@ -256,24 +279,13 @@ const TalkCardsBuilder = ({
 									}
 									{...testId(`portal-editor-talk-card-input-${i}`)}
 								/>
-								<HostAnswerSettings
-									readOnly={readOnly}
-									row={row}
-									verifyOn={v.is_verify_enabled}
-									onChange={(host, enableVerify) =>
-										update(
-											rows.map((r) => (r.id === row.id ? { ...row, host } : r)),
-											i,
-											0,
-											enableVerify && !v.is_verify_enabled
-												? {
-														is_verify_enabled: true,
-														is_verify_on_finish_enabled: true,
-													}
-												: {},
-										)
-									}
-								/>
+								{row.host?.kind === "demographics" && (
+									<FieldList
+										host={row.host}
+										readOnly={readOnly}
+										onChange={(host) => patch({ ...row, host })}
+									/>
+								)}
 							</CardImageField>
 						)}
 						{!readOnly && row.body && row.host?.kind !== "demographics" && (
@@ -319,7 +331,16 @@ const TalkCardsBuilder = ({
 				(rows.length - followUps < MAX_TALK_CARDS ||
 					followUps < MAX_EXPLORE_STEPS) && (
 					<Group>
-						<Menu position="bottom-start" width={276} shadow="md" withinPortal>
+						<Menu
+							styles={{
+								item: { alignItems: "flex-start" },
+								itemSection: { marginTop: 1 },
+							}}
+							position="bottom-start"
+							width={276}
+							shadow="md"
+							withinPortal
+						>
 							<Menu.Target>
 								<Button
 									variant="light"
@@ -341,7 +362,7 @@ const TalkCardsBuilder = ({
 										}}
 										{...testId("portal-editor-talk-card-add")}
 									>
-										<Text size="sm" fw={500}>
+										<Text size="sm">
 											<Trans>Host question</Trans>
 										</Text>
 										<Text size="xs" c="dimmed">
@@ -357,7 +378,7 @@ const TalkCardsBuilder = ({
 										}
 										{...testId("portal-editor-demographics-add")}
 									>
-										<Text size="sm" fw={500}>
+										<Text size="sm">
 											<Trans>Demographics</Trans>
 										</Text>
 										<Text size="xs" c="dimmed">
@@ -383,9 +404,7 @@ const TalkCardsBuilder = ({
 										}
 										{...testId("portal-editor-explore-add")}
 									>
-										<Text size="sm" fw={500}>
-											Explore
-										</Text>
+										<Text size="sm">Explore</Text>
 										<Text size="xs" c="dimmed">
 											<Trans>Generate follow-up questions.</Trans>
 										</Text>
@@ -396,10 +415,8 @@ const TalkCardsBuilder = ({
 					</Group>
 				)}
 			<JourneyEnd
+				props={props}
 				rows={rows}
-				v={v}
-				readOnly={readOnly}
-				preview={cardPreview}
 				onChange={(diff) => update(rows, -1, 0, diff)}
 				onUnlink={(id) =>
 					update(
@@ -412,7 +429,6 @@ const TalkCardsBuilder = ({
 					)
 				}
 			/>
-			<QuestionFeedback projectId={project.id} rows={rows} />
 		</Stack>
 	);
 };
@@ -432,12 +448,8 @@ const cardsSummary = (v: SectionProps["page"]["values"]) => {
 	return plural(cards.length, { one: "# step", other: "# steps" });
 };
 
-export const cardsOption = ({
-	cardPreview,
-	project,
-	page,
-	readOnly,
-}: SectionProps): OptionContent => {
+export const cardsOption = (props: SectionProps): OptionContent => {
+	const { project, page, readOnly } = props;
 	const { control, formState } = page.form;
 	const v = page.values;
 	const nothing = t`Nothing yet`;
@@ -472,15 +484,8 @@ export const cardsOption = ({
 				title: t`Page content`,
 			}
 		: {
-				body: (
-					<TalkCardsBuilder
-						project={project}
-						page={page}
-						readOnly={readOnly}
-						cardPreview={cardPreview}
-					/>
-				),
+				body: <TalkCardsBuilder {...props} />,
 				summary: cardsSummary(v),
-				title: t`Conversation cards`,
+				title: t`Playlist`,
 			};
 };

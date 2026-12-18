@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { VerificationTopicsResponse } from "@/lib/api";
+import type { PreviewHighlight } from "@/lib/portalPreview/protocol";
 import type { StepperOption } from "../OptionStepper/OptionStepper";
 import type { OptionFlags } from "../sections";
 import type { TryResponse } from "../try-it/tryIt";
@@ -8,7 +9,8 @@ import type { PortalPageForm } from "../usePortalPageForm";
 export interface CardSelection {
 	id: string;
 	step: number;
-	screen?: "verify-deck" | "receipt" | "finish";
+	screen?: "verify-deck" | "receipt" | "finish" | "map";
+	highlight?: PreviewHighlight;
 	round?: number;
 	mode?: string;
 }
@@ -22,6 +24,7 @@ export interface CardPreview {
 
 export interface SectionProps {
 	cardPreview?: CardPreview;
+	verifyTry?: ReactNode;
 	project: Project;
 	page: PortalPageForm;
 	readOnly: boolean;

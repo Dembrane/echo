@@ -493,6 +493,16 @@ run("the receipt routes", () => {
     });
     expect((await call("GET", route, undefined, outsider)).ok).toBeFalse();
     expect((await call("GET", route, undefined, headers)).ok).toBeFalse();
+    const history = await call("GET", `/api/v2/conversations/${c}/flow`, undefined, owner);
+    const visits = (
+      (await history.json()) as { events: { type: string; feedback?: string[]; text?: string }[] }
+    ).events.filter((e) => e.type === "explore" && e.text === question);
+    expect(visits.map((v) => v.feedback)).toEqual([
+      ["positive"],
+      undefined,
+      ["positive"],
+      undefined,
+    ]);
     const transcript =
       await sql`select transcript from conversation_chunk where conversation_id=${c} order by timestamp`;
     expect(transcript[0]?.transcript).toBe("That's a really good question. Keep the last bus.");

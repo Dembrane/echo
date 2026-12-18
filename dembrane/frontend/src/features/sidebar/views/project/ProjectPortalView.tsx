@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import {
+	CardsThreeIcon,
 	ChatCircleDotsIcon,
 	FlagCheckeredIcon,
 	HandWavingIcon,
@@ -9,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useParams } from "react-router";
+import { useProjectById } from "@/components/project/hooks";
 import {
 	SECTION_KEYS,
 	type SectionKey,
@@ -40,6 +42,11 @@ export const ProjectPortalView = () => {
 		projectId: string;
 	}>();
 
+	const project = useProjectById({
+		projectId: projectId ?? "",
+		query: { fields: ["id", "name", "is_card_portal_enabled"] },
+	});
+	const playlist = project.data?.is_card_portal_enabled !== false;
 	if (!workspaceId || !projectId) return null;
 	const base = `/w/${workspaceId}/projects/${projectId}/portal`;
 
@@ -53,12 +60,25 @@ export const ProjectPortalView = () => {
 				label={<Trans>Portal editor</Trans>}
 				center
 			/>
-			{SECTION_KEYS.map((section) => (
+			{SECTION_KEYS.filter(
+				(section) =>
+					!playlist || (section !== "verify" && section !== "finish"),
+			).map((section) => (
 				<NavItem
 					key={section}
 					to={`${base}/${section}`}
-					label={PAGES[section].label}
-					icon={PAGES[section].icon}
+					label={
+						playlist && section === "explore" ? (
+							<Trans>Playlist</Trans>
+						) : (
+							PAGES[section].label
+						)
+					}
+					icon={
+						playlist && section === "explore"
+							? CardsThreeIcon
+							: PAGES[section].icon
+					}
 				/>
 			))}
 		</nav>
