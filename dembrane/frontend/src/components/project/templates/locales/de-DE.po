@@ -258,16 +258,16 @@ msgid "One recording at a time"
 msgstr "Jeweils eine Aufnahme"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Open the receipt"
-#~ msgstr "Beleg öffnen"
+msgid "Open the receipt"
+msgstr "Beleg öffnen"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Parallel sessions"
 msgstr "Parallele Sessions"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Pick a template; the receipt goes into the project context."
-#~ msgstr "Wählen Sie eine Vorlage; der Beleg wird in den Projektkontext übernommen."
+msgid "Pick a template; the receipt goes into the project context."
+msgstr "Wählen Sie eine Vorlage; der Beleg wird in den Projektkontext übernommen."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
@@ -322,20 +322,20 @@ msgid "Start from a template"
 msgstr "Starte mit einer Vorlage"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Start without it"
-#~ msgstr "Ohne Beleg starten"
+msgid "Start without it"
+msgstr "Ohne Beleg starten"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Started from this receipt"
-#~ msgstr "Von diesem Beleg gestartet"
+msgid "Started from this receipt"
+msgstr "Von diesem Beleg gestartet"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Starting from your receipt: {title}."
-#~ msgstr "Start mit Ihrem Beleg: {title}."
+msgid "Starting from your receipt: {title}."
+msgstr "Start mit Ihrem Beleg: {title}."
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Starting from your receipt."
-#~ msgstr "Start mit Ihrem Beleg."
+msgid "Starting from your receipt."
+msgstr "Start mit Ihrem Beleg."
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Strategy session"
@@ -358,12 +358,12 @@ msgid "The essentials"
 msgstr "Das Wichtigste"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "The receipt could not be loaded. You can still create the project."
-#~ msgstr "Der Beleg konnte nicht geladen werden. Sie können das Projekt trotzdem erstellen."
+msgid "The receipt could not be loaded. You can still create the project."
+msgstr "Der Beleg konnte nicht geladen werden. Sie können das Projekt trotzdem erstellen."
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "The receipt is in the project context."
-#~ msgstr "Der Beleg befindet sich im Projektkontext."
+msgid "The receipt is in the project context."
+msgstr "Der Beleg befindet sich im Projektkontext."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "The templates did not load. You can still use Quick start and set the project up yourself."

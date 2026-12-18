@@ -469,6 +469,10 @@ run("security holes (critical and high) against the whole API", () => {
       ).toBe(404);
   });
 
+  test("popcorn map share: the project map opens only with a share token", async () => {
+    expect((await h.req("anonymous", "GET", "/api/verify/receipt/shared/map")).status).toBe(404);
+  });
+
   test("H-12: a workspace admin cannot demote or remove an owner", async () => {
     const owner = await one<{ id: string }>(
       "select id from workspace_membership where workspace_id = $1 and user_id = $2",

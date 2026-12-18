@@ -39,6 +39,7 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { track } from "@/lib/analytics/events";
 import { ApiRequestError } from "@/lib/errors/read";
 import { toastForEmail } from "@/lib/errors/toastForEmail";
+import { takeReceiptRedirect } from "@/lib/receiptHandoff";
 import { isOutsiderRole } from "@/lib/roles";
 import { postOnboardingPath } from "./landing";
 
@@ -206,6 +207,7 @@ export const OnboardingRoute = () => {
 				createdWorkspaceId: workspaceId,
 				hasLegacyProjects: meV2?.has_legacy_projects === true,
 				isInvited: meV2?.is_invited === true,
+				receiptPending: takeReceiptRedirect(),
 				startedWithInvites: startedWithInvites === true,
 			}),
 		);
@@ -308,6 +310,15 @@ export const OnboardingRoute = () => {
 				setWorkspace(data.workspace_id);
 				if (!hasInvites)
 					writeVisit({ step: "invite", workspaceId: data.workspace_id });
+			}
+
+			// A receipt handed over from the portal: the person came to start a project from
+			// it, so the visit ends here, in Create project. Invites can be sent from the
+			// workspace, and the questions come on a later sign-in (Login.tsx).
+			if (!hasInvites && data.workspace_id && takeReceiptRedirect()) {
+				writeVisit(null);
+				navigate(`/w/${data.workspace_id}/projects/new`);
+				return;
 			}
 
 			// Invited users skip the invite step — they don't have a organisation

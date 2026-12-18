@@ -43,6 +43,7 @@ export type PreviewScreen = (typeof PREVIEW_SCREENS)[number];
 export const PREVIEW_HIGHLIGHTS = [
 	"title",
 	"description",
+	"instructions",
 	"tutorial",
 	"privacy",
 	"name",

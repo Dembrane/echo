@@ -35,11 +35,9 @@ export const useExploreOptions = ({ page }: SectionProps): SectionContent => {
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
 							<Trans>
-								Enable this feature to allow participants to request AI-powered
-								responses during their conversation. Participants can click
-								"Explore" after recording their thoughts to receive contextual
-								feedback, encouraging deeper reflection and engagement. A
-								cooldown period applies between requests.
+								After participants move through your own cards, dembrane
+								generates tailored follow-up questions from what they just said.
+								A short cooldown applies between generated questions.
 							</Trans>
 						</Text>
 						<Controller
@@ -172,9 +170,9 @@ export const useExploreOptions = ({ page }: SectionProps): SectionContent => {
 								description={
 									<Box pb="sm">
 										<Trans>
-											This prompt guides how the AI responds to participants.
-											Customize it to shape the type of feedback or engagement
-											you want to encourage.
+											Guides how dembrane writes each generated follow-up
+											question. Customize it to shape the depth or angle you
+											want to encourage.
 										</Trans>
 									</Box>
 								}

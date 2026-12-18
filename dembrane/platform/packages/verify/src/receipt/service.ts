@@ -4,6 +4,7 @@
  * and changes the receipt only through verifyStorage.mutateReceipt. Model calls, budget
  * and limit checks run before that transaction, never inside it.
  */
+import { aiBudgetForProject } from "@dembrane/allowance";
 import { popcornShared } from "@dembrane/analysis";
 import { requirePortalAi } from "@dembrane/conversations";
 import {
@@ -42,12 +43,22 @@ import {
 } from "../service";
 import type { ArtifactRow, ReceiptChange, VerifyStorage } from "../storage";
 import {
+  MAP_EMBED_MAX_NEW,
+  MAP_EMBED_WAIT_MS,
+  MAP_NODE_MAX,
+  mapEntries,
+  memoTree,
+  type PopcornMapView,
+  toMapView,
+} from "./map";
+import {
   applyVersion,
   cutAtWord,
   FAST_POPCORN_MAX,
   isTouched,
   keptQuote,
   kindWithin,
+  LEFT_OUT_MARK,
   mergePopcorns,
   newDemographicsItem,
   newSummaryItem,
@@ -55,6 +66,7 @@ import {
   type PlanEntry,
   POPCORN_MAX,
   type PopcornItem,
+  parseSummaryOutput,
   REFRESH_MIN_NEW_MS,
   type Receipt,
   type ReceiptItem,
@@ -70,7 +82,6 @@ import {
   shapeReceiptPopcorns,
   shapeTitle,
   snapshotOf,
-  stripFence,
   TEXT_MIN_CHARS,
   TITLE_MAX,
   toSharedView,
@@ -91,6 +102,12 @@ export const RECEIPT_UPGRADE_LIMIT = perConversation("verify.receipt_upgrade", 4
 export const RECEIPT_REVISE_LIMIT = perConversation("verify.receipt_revise", 40);
 export const RECEIPT_EDIT_REDACTION_LIMIT = perConversation("verify.receipt_edit_redaction", 40);
 export const RECEIPT_SHARED_READ_LIMIT = perConversation("verify.receipt_shared_read", 120);
+export const RECEIPT_MAP_READ_LIMIT = perConversation("verify.receipt_map_read", 60);
+export const RECEIPT_MAP_PROJECT_LIMIT: Limit = {
+  name: "verify.receipt_map_project",
+  capacity: 1200,
+  windowSeconds: 600,
+};
 
 /** Audio parts are the newest chunks with a path and no transcript, at most this many. */
 const AUDIO_CHUNKS_MAX = 6;
@@ -353,8 +370,11 @@ export interface RevisePromptInput {
 export function wordingOf(item: ReceiptItem): string {
   switch (item.block) {
     case "title":
-    case "summary":
       return item.text;
+    case "summary":
+      return item.left_out?.length
+        ? `${item.text}\n${LEFT_OUT_MARK}\n${item.left_out.map((p) => `- ${p}`).join("\n")}`
+        : item.text;
     case "popcorn":
       return `${item.kind}: ${item.phrase}`;
     case "demographics":
@@ -415,6 +435,14 @@ const newestAudio = (chunks: Chunk[]) => audioChunks(chunks, null).slice(-AUDIO_
  * editor's "Try it" both write theirs here, so a host sees what the summary will say.
  */
 export async function writeSummaryCard(
+  ctx: Parameters<typeof writeSummaryParts>[0],
+  i: Parameters<typeof writeSummaryParts>[1],
+): Promise<string> {
+  return (await writeSummaryParts(ctx, i)).text;
+}
+
+/** writeSummaryCard with the points the model left out of the summary. */
+async function writeSummaryParts(
   ctx: { readonly d: Pick<VerifyDeps, "models" | "logger" | "audio" | "audioUrls" | "speech"> },
   i: {
     project: VerifyProject;
@@ -422,9 +450,9 @@ export async function writeSummaryCard(
     transcript: string;
     live?: { conversationId: string; audio: Chunk[] };
   },
-): Promise<string> {
+): Promise<{ text: string; leftOut: string[] }> {
   const audio = i.live?.audio ?? [];
-  const text = stripFence(
+  const parts = parseSummaryOutput(
     await complete(ctx, {
       system: receiptBlockSystem({
         project: i.project,
@@ -447,8 +475,8 @@ export async function writeSummaryCard(
       thinking: 0,
     }),
   );
-  if (!text) throw generationFailed();
-  return text;
+  if (!parts.text) throw generationFailed();
+  return parts;
 }
 
 // ── start and read ───────────────────────────────────────────────────
@@ -533,6 +561,155 @@ export async function getSharedReceipt(
   return view;
 }
 
+// ── the map ──────────────────────────────────────────────────────────
+
+/** What the map routes use (portal map spec, section 2). */
+export interface MapCtx {
+  readonly d: Pick<VerifyDeps, "db" | "tokens" | "limiter" | "logger" | "now" | "vectors">;
+  readonly store: Pick<VerifyStorage, "conversation" | "projectPopcorns">;
+}
+
+/** GET map with a participant token: the project's map as `conversationId` sees it. */
+export async function getPopcornMap(
+  ctx: MapCtx,
+  conversationId: string,
+  token: string | undefined,
+): Promise<PopcornMapView> {
+  const { conversation, project } = await verifiableConversation(ctx, conversationId, token);
+  await ctx.d.limiter.check(RECEIPT_MAP_READ_LIMIT, conversation.id);
+  await ctx.d.limiter.check(RECEIPT_MAP_PROJECT_LIMIT, project.id);
+  return popcornMap(ctx, conversation, project);
+}
+
+/**
+ * GET shared map: the map a share token opens, refused exactly as getSharedReceipt refuses
+ * (one 404 for every bad token, project or conversation; 403 with Verify off). A receipt
+ * with nothing approved still answers, with the others' Popcorns or an empty map.
+ */
+export async function getSharedPopcornMap(
+  ctx: MapCtx,
+  token: string | undefined,
+  projectId: string | undefined,
+): Promise<PopcornMapView> {
+  const notFound = () => new NotFoundError("verify.receipt_not_found");
+  const conversationId = token ? ctx.d.tokens.readShare(token) : null;
+  if (!conversationId) throw notFound();
+  await ctx.d.limiter.check(RECEIPT_MAP_READ_LIMIT, conversationId);
+  const found = await ctx.store.conversation(conversationId);
+  const project = found?.project;
+  if (
+    !found ||
+    found.conversation.deleted_at ||
+    !project ||
+    project.deleted_at ||
+    !projectId ||
+    found.conversation.project_id !== projectId
+  )
+    throw notFound();
+  if (!project.is_verify_enabled) throw new ForbiddenError("verify.not_enabled");
+  // On the conversation's own project, never the query's, so a token drains only its project.
+  await ctx.d.limiter.check(RECEIPT_MAP_PROJECT_LIMIT, project.id);
+  return popcornMap(ctx, found.conversation, project);
+}
+
+/** `p`, or `fallback` once it fails or `ms` pass; a later failure of `p` is still caught. */
+async function within<T>(
+  ctx: Pick<MapCtx, "d">,
+  p: Promise<T>,
+  fallback: T,
+  ms: number,
+): Promise<T> {
+  const settled = p.catch((err) => {
+    ctx.d.logger.warn({ err: String(err) }, "popcorn map vectors failed");
+    return fallback;
+  });
+  if (ms <= 0) return fallback;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<T>((r) => {
+    timer = setTimeout(() => r(fallback), ms);
+  });
+  try {
+    return await Promise.race([settled, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The embed batch running per project; one process-wide entry per project at most. */
+const embedding = new Map<string, Promise<void>>();
+
+/**
+ * One embed batch per project at a time: readers arriving while one runs wait on it
+ * instead of starting their own, so a table opening the map together embeds once.
+ * ponytail: a waiter's phrases outside the running batch are embedded on a later read.
+ */
+function embedOnce(
+  vectors: NonNullable<MapCtx["d"]["vectors"]>,
+  projectId: string,
+  phrases: readonly string[],
+): Promise<void> {
+  const running = embedding.get(projectId);
+  if (running) return running;
+  const batch = vectors.embed(projectId, phrases).finally(() => embedding.delete(projectId));
+  embedding.set(projectId, batch);
+  return batch;
+}
+
+/**
+ * Stored vectors for these phrases, plus up to MAP_EMBED_MAX_NEW new ones while the AI
+ * budget lasts, all within MAP_EMBED_WAIT_MS. Never throws: a failure or a slow model
+ * leaves phrases without a vector, and a slow embed keeps running for the next read.
+ */
+async function vectorsFor(
+  ctx: Pick<MapCtx, "d">,
+  projectId: string,
+  conversationId: string,
+  phrases: readonly string[],
+): Promise<Map<string, number[]>> {
+  const vectors = ctx.d.vectors;
+  if (!vectors || !phrases.length) return new Map();
+  const started = performance.now();
+  const left = () => MAP_EMBED_WAIT_MS - (performance.now() - started);
+  return withPayer(payer(conversationId), async () => {
+    const have = await within(ctx, vectors.cached(projectId, phrases), new Map(), left());
+    const missing = phrases.filter((p) => !have.has(p)).slice(0, MAP_EMBED_MAX_NEW);
+    if (!missing.length) return have;
+    // Null is a paid plan; a budget that cannot be read counts as spent.
+    const budget = await aiBudgetForProject(ctx.d.db, projectId, ctx.d.now()).catch(
+      () => "unread" as const,
+    );
+    if (budget === "unread" || budget?.exhausted) return have;
+    await within(ctx, embedOnce(vectors, projectId, missing), undefined, left());
+    const fresh = await within(ctx, vectors.cached(projectId, missing), new Map(), left());
+    for (const [p, v] of fresh) have.set(p, v);
+    return have;
+  });
+}
+
+async function popcornMap(
+  ctx: MapCtx,
+  conversation: { readonly id: string },
+  project: { readonly id: string; readonly is_get_reply_cross_pollination_enabled: boolean },
+): Promise<PopcornMapView> {
+  const scope = project.is_get_reply_cross_pollination_enabled ? "project" : "own";
+  const rows = await ctx.store.projectPopcorns(
+    project.id,
+    conversation.id,
+    MAP_NODE_MAX + 1,
+    scope === "project",
+  );
+  const { entries, capped } = mapEntries(rows, project.id);
+  if (!entries.length) return { nodes: [], edges: [], focus: null, capped: false, scope };
+  const phrases = [...new Set(entries.map((e) => e.row.phrase))];
+  const have = await vectorsFor(ctx, project.id, conversation.id, phrases);
+  const edges = memoTree(
+    project.id,
+    entries,
+    entries.map((e) => have.get(e.row.phrase) ?? null),
+  );
+  return toMapView(entries, { conversationId: conversation.id, capped, scope, edges });
+}
+
 // ── the fast pass ────────────────────────────────────────────────────
 
 type Merge = (receipt: Receipt, now: Date) => Receipt;
@@ -613,7 +790,7 @@ async function writeBlock(
     }
     case "summary": {
       const key = entry.topic_key ?? "";
-      const text = await writeSummaryCard(ctx, {
+      const { text, leftOut } = await writeSummaryParts(ctx, {
         project,
         focus: await summaryFocus(ctx, project, key || undefined),
         transcript,
@@ -623,7 +800,7 @@ async function writeBlock(
       return (r, now) =>
         mergeSingle(
           r,
-          newSummaryItem(entry.id, key, label, text, "ai_fast", now.toISOString()),
+          newSummaryItem(entry.id, key, label, text, "ai_fast", now.toISOString(), leftOut),
           now,
         );
     }
@@ -998,7 +1175,8 @@ async function editedSnapshot(
       if (!body.text?.trim()) throw fieldRequired("text");
       let text = body.text.trim();
       if (anonymised && text !== item.text) text = (await redact(text)).trim();
-      return { text };
+      // A typed edit keeps the left-out points; only a voice rewrite moves them.
+      return item.left_out?.length ? { text, left_out: item.left_out } : { text };
     }
     case "popcorn": {
       if (!body.phrase?.trim()) throw fieldRequired("phrase");
@@ -1144,9 +1322,9 @@ async function rewrite(
       return { text };
     }
     case "summary": {
-      const text = stripFence(await complete(ctx, request));
+      const { text, leftOut } = parseSummaryOutput(await complete(ctx, request));
       if (!text) throw generationFailed("Failed to revise verification artifact");
-      return { text };
+      return leftOut.length ? { text, left_out: leftOut } : { text };
     }
     case "popcorn": {
       const answer = await complete(ctx, { ...request, schema: popcornSchema });

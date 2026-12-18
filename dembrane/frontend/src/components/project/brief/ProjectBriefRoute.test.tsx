@@ -3,14 +3,16 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { PARTICIPANT_BASE_URL } from "@/config";
 import { ProjectAdvancedRoute } from "../advanced/ProjectAdvancedRoute";
 import { ProjectBriefRoute } from "./ProjectBriefRoute";
 
 const role = vi.hoisted(() => ({ current: "owner" }));
+const projectContext = vi.hoisted(() => ({ current: "ctx" }));
 const usageCalls = vi.hoisted(
 	() => [] as { id: unknown; opts?: { enabled?: boolean } }[],
 );
@@ -42,7 +44,7 @@ vi.mock("@/hooks/useWorkspaceUsage", () => ({
 vi.mock("@/components/project/hooks", () => ({
 	useProjectById: () => ({
 		data: {
-			context: "ctx",
+			context: projectContext.current,
 			id: "p1",
 			is_canvas_enabled: false,
 			name: "Alpha project",
@@ -125,6 +127,7 @@ i18n.activate("en-US");
 afterEach(() => {
 	cleanup();
 	role.current = "owner";
+	projectContext.current = "ctx";
 	usageCalls.length = 0;
 	panelProps.showUpload = undefined;
 	panelProps.showAudioNotice = undefined;
@@ -238,5 +241,43 @@ describe("Brief and Advanced role gating", () => {
 				) as HTMLInputElement
 			).disabled,
 		).toBe(false);
+	});
+});
+
+// A project started from a portal receipt keeps its link as the last line of the context.
+describe("Brief: the receipt a project started from", () => {
+	const PATH =
+		"0b6f2c1e-6d3a-4c8e-9a1b-2f4d5e6a7b8c/receipt?k=r1.A1b2-C3d4_A1b2-C3d4_A1b2";
+
+	it("shows a button that opens the receipt", () => {
+		const open = vi.fn();
+		vi.stubGlobal("open", open);
+		projectContext.current = `What we said.\n\nStarted from this receipt: ${PARTICIPANT_BASE_URL}/${PATH}`;
+		renderAt(<ProjectBriefRoute />);
+		const button = screen.getByTestId("project-brief-receipt-open");
+		expect(button.tagName).toBe("BUTTON");
+		expect(button.textContent).toBe("Open the receipt");
+		fireEvent.click(button);
+		expect(open).toHaveBeenCalledWith(
+			`${PARTICIPANT_BASE_URL}/${PATH}`,
+			"_blank",
+			"noopener",
+		);
+		vi.unstubAllGlobals();
+	});
+
+	it("finds the link under any label and with a language in the address", () => {
+		projectContext.current = `Begonnen vanuit: ${PARTICIPANT_BASE_URL}/nl-NL/${PATH}`;
+		renderAt(<ProjectBriefRoute />);
+		expect(screen.getByTestId("project-brief-receipt-open")).toBeTruthy();
+	});
+
+	it.each([
+		["no link", "ctx"],
+		["a link on another host", `https://elsewhere.example/${PATH}`],
+	])("shows nothing with %s", (_, context) => {
+		projectContext.current = context;
+		renderAt(<ProjectBriefRoute />);
+		expect(screen.queryByTestId("project-brief-receipt")).toBeNull();
 	});
 });

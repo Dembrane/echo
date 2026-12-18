@@ -5,21 +5,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useCardGestures } from "./useCardGestures";
 
 const handlers = () => ({
-	onDown: vi.fn(),
 	onLeft: vi.fn(),
 	onRight: vi.fn(),
-	onUp: vi.fn(),
 });
 
-const Card = ({
-	canVertical,
-	on,
-}: {
-	canVertical: boolean;
-	on: ReturnType<typeof handlers>;
-}) => {
+const Card = ({ on }: { on: ReturnType<typeof handlers> }) => {
 	const ref = useRef<HTMLDivElement>(null);
-	useCardGestures(ref, { canVertical, enabled: true, ...on });
+	useCardGestures(ref, { enabled: true, ...on });
 	return (
 		<div ref={ref} data-testid="card">
 			<button type="button">Keep</button>
@@ -45,15 +37,9 @@ const pointer = (
 		target.dispatchEvent(event);
 	});
 
-const drag = (
-	canVertical: boolean,
-	to: [number, number],
-	from: "card" | "button" = "card",
-) => {
+const drag = (to: [number, number], from: "card" | "button" = "card") => {
 	const on = handlers();
-	const { getByTestId, getByRole } = render(
-		<Card canVertical={canVertical} on={on} />,
-	);
+	const { getByTestId, getByRole } = render(<Card on={on} />);
 	const card = getByTestId("card");
 	const target = from === "card" ? card : getByRole("button");
 	pointer(target, "pointerdown", 100, 100);
@@ -71,32 +57,45 @@ const fired = (on: ReturnType<typeof handlers>) =>
 		.filter(([, fn]) => fn.mock.calls.length > 0)
 		.map(([name, fn]) => `${name}:${fn.mock.calls.length}`);
 
-it("fires each direction once past 68 px", () => {
-	expect(fired(drag(true, [80, 0]))).toEqual(["onRight:1"]);
-	expect(fired(drag(true, [-80, 0]))).toEqual(["onLeft:1"]);
-	expect(fired(drag(true, [0, -80]))).toEqual(["onUp:1"]);
-	expect(fired(drag(true, [0, 80]))).toEqual(["onDown:1"]);
+it("fires left and right once past 68 px", () => {
+	expect(fired(drag([80, 0]))).toEqual(["onRight:1"]);
+	expect(fired(drag([-80, 0]))).toEqual(["onLeft:1"]);
 });
 
 it("fires nothing under 68 px", () => {
-	expect(fired(drag(true, [60, 0]))).toEqual([]);
+	expect(fired(drag([60, 0]))).toEqual([]);
 });
 
 it("fires nothing on a diagonal drag", () => {
-	expect(fired(drag(true, [90, 80]))).toEqual([]);
+	expect(fired(drag([90, 80]))).toEqual([]);
 });
 
-it("fires nothing on a vertical drag while the stage scrolls", () => {
-	expect(fired(drag(false, [0, -90]))).toEqual([]);
+it("leaves a vertical drag to the scroll, up or down", () => {
+	expect(fired(drag([0, -120]))).toEqual([]);
+	expect(fired(drag([0, 120]))).toEqual([]);
+});
+
+it("does not lock or tint the card on a vertical drag", () => {
+	const on = handlers();
+	const { getByTestId } = render(<Card on={on} />);
+	const card = getByTestId("card");
+	pointer(card, "pointerdown", 100, 100);
+	pointer(card, "pointermove", 100, 200);
+	// A sideways turn after the drag went vertical still does nothing.
+	pointer(card, "pointermove", 250, 200);
+	expect(card.dataset.dragging).toBeUndefined();
+	expect(card.dataset.intent).toBeUndefined();
+	pointer(card, "pointerup", 250, 200);
+	expect(fired(on)).toEqual([]);
 });
 
 it("fires nothing on a drag that starts on a button", () => {
-	expect(fired(drag(true, [90, 0], "button"))).toEqual([]);
+	expect(fired(drag([90, 0], "button"))).toEqual([]);
 });
 
 it("follows only the finger that started the drag", () => {
 	const on = handlers();
-	const { getByTestId } = render(<Card canVertical on={on} />);
+	const { getByTestId } = render(<Card on={on} />);
 	const card = getByTestId("card");
 	pointer(card, "pointerdown", 100, 100, 1);
 	// A second finger lands and lifts far to the left: nothing fires, the drag goes on.
@@ -112,7 +111,7 @@ it("follows only the finger that started the drag", () => {
 
 it("springs back when the browser takes the pointer away", () => {
 	const on = handlers();
-	const { getByTestId } = render(<Card canVertical on={on} />);
+	const { getByTestId } = render(<Card on={on} />);
 	const card = getByTestId("card");
 	pointer(card, "pointerdown", 100, 100);
 	pointer(card, "pointermove", 190, 100);

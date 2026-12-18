@@ -258,16 +258,16 @@ msgid "One recording at a time"
 msgstr "One recording at a time"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Open the receipt"
-#~ msgstr "Open the receipt"
+msgid "Open the receipt"
+msgstr "Open the receipt"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Parallel sessions"
 msgstr "Parallel sessions"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Pick a template; the receipt goes into the project context."
-#~ msgstr "Pick a template; the receipt goes into the project context."
+msgid "Pick a template; the receipt goes into the project context."
+msgstr "Pick a template; the receipt goes into the project context."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
@@ -322,20 +322,20 @@ msgid "Start from a template"
 msgstr "Start from a template"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Start without it"
-#~ msgstr "Start without it"
+msgid "Start without it"
+msgstr "Start without it"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Started from this receipt"
-#~ msgstr "Started from this receipt"
+msgid "Started from this receipt"
+msgstr "Started from this receipt"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Starting from your receipt: {title}."
-#~ msgstr "Starting from your receipt: {title}."
+msgid "Starting from your receipt: {title}."
+msgstr "Starting from your receipt: {title}."
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "Starting from your receipt."
-#~ msgstr "Starting from your receipt."
+msgid "Starting from your receipt."
+msgstr "Starting from your receipt."
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Strategy session"
@@ -358,12 +358,12 @@ msgid "The essentials"
 msgstr "The essentials"
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "The receipt could not be loaded. You can still create the project."
-#~ msgstr "The receipt could not be loaded. You can still create the project."
+msgid "The receipt could not be loaded. You can still create the project."
+msgstr "The receipt could not be loaded. You can still create the project."
 
 #: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
-#~ msgid "The receipt is in the project context."
-#~ msgstr "The receipt is in the project context."
+msgid "The receipt is in the project context."
+msgstr "The receipt is in the project context."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "The templates did not load. You can still use Quick start and set the project up yourself."

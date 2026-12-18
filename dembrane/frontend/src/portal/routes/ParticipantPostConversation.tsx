@@ -44,16 +44,22 @@ import PaulineUnderstandArt from "@/assets/pauline-understand.webp";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
 import { useLanguage } from "@/hooks/useLanguage";
+import type { ReceiptView } from "@/lib/api";
 import { eventEnquiryUrl } from "@/lib/links";
 import { clearParticipantToken } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
 import { DembraneEventCta } from "@/portal/components/finish/DembraneEventCta";
+import { mapPath } from "@/portal/components/map/paths";
 import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal";
 import { useReceipt } from "@/portal/components/verify/hooks/receipt";
 import { ReceiptSection } from "@/portal/components/verify/ReceiptSection";
 import { ReceiptShareTray } from "@/portal/components/verify/ReceiptShareTray";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
-import { saveReceipt } from "@/portal/routes/ParticipantSharedReceipt";
+import {
+	MapEntryButton,
+	StartProjectLink,
+	saveReceipt,
+} from "@/portal/routes/ParticipantSharedReceipt";
 import { useSubmitNotificationParticipant } from "@/portal/routes/useSubmitNotificationParticipant";
 
 /** A receipt dock button: icon over its short label on a phone, beside it from sm up. */
@@ -91,35 +97,35 @@ const DOCK_BUTTON = {
 const EventLink = ({ projectId }: { projectId: string }) => {
 	const { language } = useLanguage();
 	return (
-		<Group justify="center" mt="xs">
-			<Anchor
-				href={eventEnquiryUrl({ language, projectId })}
-				target="_blank"
-				rel="noopener noreferrer"
-				size="sm"
-				c="dimmed"
-				className="inline-flex items-center gap-1"
-				onClick={() =>
-					posthog.capture("portal_event_cta_clicked", {
-						project_id: projectId,
-					})
-				}
-				{...testId("portal-finish-event-cta")}
-			>
-				<Trans>dembrane at your event?</Trans>
-				<ArrowRightIcon size={16} weight="light" aria-hidden />
-			</Anchor>
-		</Group>
+		<Anchor
+			href={eventEnquiryUrl({ language, projectId })}
+			target="_blank"
+			rel="noopener noreferrer"
+			size="sm"
+			c="dimmed"
+			className="inline-flex items-center gap-1"
+			onClick={() =>
+				posthog.capture("portal_event_cta_clicked", {
+					project_id: projectId,
+				})
+			}
+			{...testId("portal-finish-event-cta")}
+		>
+			<Trans>dembrane at your event?</Trans>
+			<ArrowRightIcon size={16} weight="light" aria-hidden />
+		</Anchor>
 	);
 };
 
-/** What comes after the receipt. Only "record another" exists today; a map is next. */
+/** What comes after the receipt: the project's map when it has an approved Popcorn. */
 export const receiptNextStep = (
 	projectId: string,
-): { kind: "record_another"; to: string } => ({
-	kind: "record_another",
-	to: `/${projectId}/start`,
-});
+	receipt?: Pick<ReceiptView, "items" | "share_token"> | null,
+): { kind: "map"; to: string } | { kind: "record_another"; to: string } =>
+	receipt?.share_token &&
+	receipt.items.some((i) => i.block === "popcorn" && i.status === "approved")
+		? { kind: "map", to: mapPath(projectId, receipt.share_token) }
+		: { kind: "record_another", to: `/${projectId}/start` };
 
 // Pending token clears per conversation, so a remount of the same one cancels only its own.
 const leaving = new Map<string, ReturnType<typeof setTimeout>>();
@@ -147,7 +153,8 @@ export const ParticipantPostConversation = () => {
 	const approved = receipt?.items.filter((i) => i.status === "approved") ?? [];
 	const titleItem = approved.find((i) => i.block === "title");
 	const receiptTitle = titleItem?.block === "title" ? titleItem.text : null;
-	const next = receiptNextStep(projectId ?? "");
+	const next = receiptNextStep(projectId ?? "", receipt);
+	const recordTo = `/${projectId}/start`;
 	const eventCta =
 		!!project.data && project.data.is_dembrane_event_cta_enabled !== false;
 
@@ -262,12 +269,12 @@ export const ParticipantPostConversation = () => {
 	) => (
 		<Button
 			component={I18nLink}
-			to={next.to}
+			to={recordTo}
 			variant={variant}
 			color={variant === "subtle" ? "gray" : undefined}
 			size="md"
 			h={h}
-			className={variant === "subtle" ? "app-flush" : className}
+			className={className ?? (variant === "subtle" ? "app-flush" : undefined)}
 			rightSection={
 				variant === "filled" && <ArrowRightIcon size={16} weight="light" />
 			}
@@ -582,7 +589,23 @@ export const ParticipantPostConversation = () => {
 								</DockLabel>
 							</Button>
 						</Button.Group>
-						{recordAnother("filled", "auto", "max-sm:flex-1")}
+						{next.kind === "map" ? (
+							<>
+								{/* Opens the phone's second row, so flush there only. */}
+								{recordAnother(
+									"subtle",
+									"auto",
+									"max-sm:ms-[calc(-1*var(--button-padding-x)-var(--app-stroke))]",
+								)}
+								<MapEntryButton
+									to={next.to}
+									own
+									fallback={recordAnother("filled", "auto", "max-sm:flex-1")}
+								/>
+							</>
+						) : (
+							recordAnother("filled", "auto", "max-sm:flex-1")
+						)}
 					</Group>
 				) : (
 					<Group data-steps gap="sm">
@@ -600,7 +623,20 @@ export const ParticipantPostConversation = () => {
 						</Button>
 					</Group>
 				)}
-				{hasReceipt && eventCta && <EventLink projectId={projectId ?? ""} />}
+				{hasReceipt && eventCta && (
+					<Group justify="center" gap="md" mt="xs">
+						{onReceipt &&
+							next.kind === "record_another" &&
+							approved.length > 0 && (
+								<StartProjectLink
+									projectId={projectId ?? ""}
+									token={receipt?.share_token ?? ""}
+									own
+								/>
+							)}
+						<EventLink projectId={projectId ?? ""} />
+					</Group>
+				)}
 			</Box>
 		</div>
 	);

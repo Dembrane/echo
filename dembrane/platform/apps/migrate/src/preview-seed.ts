@@ -1,17 +1,18 @@
 import { administratorRole, ensureUser, seedAccountsDemoFromEnv } from "@dembrane/accounts";
 import { assetPath } from "@dembrane/core";
 import { createDb, PREVIEW_DATABASE, schema } from "@dembrane/db";
-import { seedMillbrook } from "@dembrane/samples";
+import { seedFrontDoor, seedMillbrook } from "@dembrane/samples";
 import { and, eq, isNull } from "drizzle-orm";
 
 /**
  * What every PR preview holds after its migrations: a staff Administrator who signs in with
  * email and password, the Millbrook sample project (generated conversations, a report, a
- * chat) in the fictional org Acme Civic (sample) that admin owns, and the accounts demo for
- * the fictional customer Example Town Council (sample), whose two logins get the same
- * password. Every organisation, person and conversation in it is invented. It
- * runs only on a PR preview's own database (APP_ENV preview, DATABASE_NAME echo_pr_<n>), so
- * a mistaken switch on staging or prod refuses before touching anything.
+ * chat) in the fictional org Acme Civic (sample) that admin owns, the front door to dembrane
+ * project beside it (a live portal whose map already holds invented approved Popcorns), and
+ * the accounts demo for the fictional customer Example Town Council (sample), whose two
+ * logins get the same password. Every organisation, person and conversation in it is
+ * invented. It runs only on a PR preview's own database (APP_ENV preview, DATABASE_NAME
+ * echo_pr_<n>), so a mistaken switch on staging or prod refuses before touching anything.
  */
 
 export const PREVIEW_ADMIN_EMAIL = "sameer+admin@dembrane.com";
@@ -63,6 +64,8 @@ export async function seedPreview(url: string, env: Env, now = new Date()) {
         ),
       );
     const sample = await seedMillbrook(db, admin, now);
+    // In Millbrook's workspace, so it needs that workspace first.
+    const frontDoor = await seedFrontDoor(db, admin, now);
     const demo = await seedAccountsDemoFromEnv(db, {
       password,
       language: "en",
@@ -72,6 +75,7 @@ export async function seedPreview(url: string, env: Env, now = new Date()) {
     return {
       admin: PREVIEW_ADMIN_EMAIL,
       sample,
+      front_door: frontDoor,
       accounts_demo: { org_id: demo.org_id, logins: [demo.customer_email, demo.staff_email] },
     };
   } finally {

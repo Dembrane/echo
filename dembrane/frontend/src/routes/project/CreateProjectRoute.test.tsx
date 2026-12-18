@@ -10,9 +10,16 @@ import {
 	screen,
 	waitFor,
 } from "@testing-library/react";
+import { AxiosError, type AxiosResponse } from "axios";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { CONTEXT_BUDGET } from "@/components/project/digest/limits";
 import { TEMPLATE_SUMMARIES } from "@/components/project/templates/projectTemplates.fixture";
+import {
+	readReceiptHandoff,
+	receiptLinkOf,
+	saveReceiptHandoff,
+} from "@/lib/receiptHandoff";
 import { CreateProjectRoute } from "./CreateProjectRoute";
 
 const role = vi.hoisted(() => ({ current: "owner" }));
@@ -23,6 +30,7 @@ const me = vi.hoisted(() => ({ current: { is_staff: false } as unknown }));
 const updateMutate = vi.hoisted(() => vi.fn());
 const tracked = vi.hoisted(() => vi.fn());
 const locale = vi.hoisted(() => ({ current: "en-US" }));
+const sharedReceipt = vi.hoisted(() => vi.fn());
 const allowance = vi.hoisted(() => ({
 	calls: [] as Array<string | null | undefined>,
 	data: undefined as unknown,
@@ -121,6 +129,14 @@ vi.mock("@/components/project/digest/lazy", () => ({
 	),
 	LazyNameStepDigest: () => <div data-testid="name-step-digest-stub" />,
 }));
+// The confirm dialog needs Mantine's modals provider; here Discard is pressed at once.
+vi.mock("@/lib/openConfirm", () => ({
+	openConfirm: (o: { onConfirm: () => void }) => o.onConfirm(),
+}));
+vi.mock("@/lib/api", async (orig) => ({
+	...(await orig<typeof import("@/lib/api")>()),
+	getSharedReceipt: sharedReceipt,
+}));
 vi.mock("@/lib/analytics/events", async (orig) => ({
 	...(await orig<typeof import("@/lib/analytics/events")>()),
 	track: tracked,
@@ -141,6 +157,8 @@ afterEach(() => {
 	createMutate.mockReset();
 	updateMutate.mockReset();
 	tracked.mockReset();
+	sharedReceipt.mockReset();
+	localStorage.clear();
 	vi.unstubAllGlobals();
 });
 
@@ -778,5 +796,182 @@ describe("CreateProjectRoute: setup suggestions", () => {
 			).toBe("Agenda text");
 			expect(screen.getByTestId("name-step-digest-stub")).toBeTruthy();
 		});
+	});
+});
+
+// A receipt handed over from the portal (/start/receipt) fills the name and the context.
+describe("CreateProjectRoute: from a receipt", () => {
+	const PROJECT = "0b6f2c1e-6d3a-4c8e-9a1b-2f4d5e6a7b8c";
+	const TOKEN = `r1.${"A1b2-C3d4_".repeat(5)}`;
+	const LINK = receiptLinkOf({ projectId: PROJECT, token: TOKEN });
+	const LINE = `Started from this receipt: ${LINK}`;
+	const receipt = (body = "## What we said\n\nMore trees in the square.") => ({
+		checked_at: null,
+		items: [{ block: "title", id: "t", text: "Our square" }],
+		language: "en",
+		markdown: `# Our square\n\n${body}`,
+	});
+	const contextField = () =>
+		screen.getByLabelText("Project context") as HTMLTextAreaElement;
+	const nameField = () =>
+		screen.getByLabelText("Project name") as HTMLInputElement;
+
+	const arrive = async (
+		read: () => Promise<unknown> = async () => receipt(),
+	) => {
+		saveReceiptHandoff(PROJECT, TOKEN);
+		sharedReceipt.mockImplementation(read);
+		renderCreate();
+		return screen.findByTestId("receipt-seed-notice");
+	};
+
+	it("reads the receipt with its share token and names it above the templates", async () => {
+		const notice = await arrive();
+		expect(sharedReceipt).toHaveBeenCalledWith(TOKEN, PROJECT);
+		expect(notice.textContent).toContain(
+			"Starting from your receipt: Our square.",
+		);
+		expect(screen.getByTestId("create-project-start")).toBeTruthy();
+	});
+
+	it("fills the name and a context that ends with the receipt link", async () => {
+		await arrive();
+		await chooseTemplate("resident_evening");
+		expect(nameField().value).toBe("Our square");
+		expect(contextField().value).toBe(
+			`## What we said\n\nMore trees in the square.\n\n${LINE}`,
+		);
+		expect(screen.getByTestId("receipt-seed-notice")).toBeTruthy();
+	});
+
+	it("keeps a long receipt within the context budget, the link line intact", async () => {
+		await arrive(async () =>
+			receipt("A sentence about the square. ".repeat(400)),
+		);
+		await chooseTemplate("resident_evening");
+		const value = contextField().value;
+		expect(value.length).toBeLessThanOrEqual(CONTEXT_BUDGET);
+		expect(value.endsWith(`\n\n${LINE}`)).toBe(true);
+	});
+
+	it("opens the receipt from a button, never a link", async () => {
+		const open = vi.fn();
+		vi.stubGlobal("open", open);
+		await arrive();
+		const button = screen.getByTestId("receipt-seed-open");
+		expect(button.tagName).toBe("BUTTON");
+		fireEvent.click(button);
+		expect(open).toHaveBeenCalledWith(LINK, "_blank", "noopener");
+	});
+
+	it("'Start without it' empties the filled fields and clears the handoff", async () => {
+		await arrive();
+		await chooseTemplate("resident_evening");
+		fireEvent.click(screen.getByTestId("receipt-seed-dismiss"));
+		expect(nameField().value).toBe("");
+		expect(contextField().value).toBe("");
+		expect(screen.queryByTestId("receipt-seed-notice")).toBeNull();
+		expect(readReceiptHandoff()).toBeNull();
+	});
+
+	it("'Start without it' keeps a name the host changed", async () => {
+		await arrive();
+		await chooseTemplate("resident_evening");
+		nameIt("Town hall");
+		fireEvent.click(screen.getByTestId("receipt-seed-dismiss"));
+		expect(nameField().value).toBe("Town hall");
+		expect(contextField().value).toBe("");
+	});
+
+	it("a receipt that cannot be read says so, clears the handoff and leaves the fields empty", async () => {
+		await arrive(async () => {
+			throw new AxiosError("Not found", "ERR_BAD_REQUEST", undefined, null, {
+				status: 404,
+			} as AxiosResponse);
+		});
+		expect(
+			(await screen.findByTestId("receipt-seed-notice-failed")).textContent,
+		).toBe(
+			"The receipt could not be loaded. You can still create the project.",
+		);
+		expect(readReceiptHandoff()).toBeNull();
+		await chooseTemplate("resident_evening");
+		expect(nameField().value).toBe("");
+	});
+
+	it("a network failure keeps the handoff for the next visit", async () => {
+		await arrive(async () => {
+			throw new AxiosError("Network Error", "ERR_NETWORK");
+		});
+		await screen.findByTestId("receipt-seed-notice-failed");
+		expect(readReceiptHandoff()).not.toBeNull();
+	});
+
+	it("creating saves the context with the link, clears the handoff and counts it as from a receipt", async () => {
+		createMutate.mockResolvedValue({ id: "p1" });
+		await arrive();
+		await chooseTemplate("resident_evening");
+		create();
+		await waitFor(() =>
+			expect(navigate).toHaveBeenCalledWith("/w/w1/projects/p1/home"),
+		);
+		expect(updateMutate).toHaveBeenCalledWith({
+			id: "p1",
+			payload: {
+				context: `## What we said\n\nMore trees in the square.\n\n${LINE}`,
+			},
+		});
+		expect(readReceiptHandoff()).toBeNull();
+		expect(tracked).toHaveBeenCalledWith("project_created", {
+			project_id: "p1",
+			started_from: "receipt",
+			template_key: "resident_evening",
+		});
+		expect(JSON.stringify(tracked.mock.calls)).not.toContain("r1.");
+	});
+
+	it("the digest path ends its context with the link too", async () => {
+		createMutate.mockResolvedValue({ id: "p7" });
+		await arrive();
+		fireEvent.click(screen.getByText("digest create"));
+		await waitFor(() => expect(createMutate).toHaveBeenCalled());
+		expect(createMutate.mock.calls[0][0].digest).toEqual({
+			context: LINE,
+			goal: "Learn",
+			key_terms: ["Klokgebouw"],
+		});
+		await waitFor(() => expect(readReceiptHandoff()).toBeNull());
+		expect(tracked).toHaveBeenCalledWith("project_created", {
+			project_id: "p7",
+			started_from: "receipt",
+			template_key: "world_cafe",
+		});
+	});
+
+	it("Cancel clears the handoff", async () => {
+		await arrive();
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(navigate).toHaveBeenCalledWith("/w/w1/home"));
+		expect(readReceiptHandoff()).toBeNull();
+	});
+
+	it("a filled-in name does not hold back the cap wall", async () => {
+		saveReceiptHandoff(PROJECT, TOKEN);
+		sharedReceipt.mockImplementation(async () => receipt());
+		const client = new QueryClient();
+		const view = render(tree(client));
+		await screen.findByTestId("receipt-seed-notice");
+		allowance.data = projectsMeter(1, 1);
+		view.rerender(tree(client));
+		expect(screen.getByTestId("upgrade-modal").dataset.wall).toBe(
+			"project_cap",
+		);
+	});
+
+	it("without a handoff nothing is read and no notice shows", async () => {
+		renderCreate();
+		await screen.findByTestId("create-project-start");
+		expect(sharedReceipt).not.toHaveBeenCalled();
+		expect(screen.queryByTestId("receipt-seed-notice")).toBeNull();
 	});
 });

@@ -1,42 +1,38 @@
 import { Trans } from "@lingui/react/macro";
-import { Group, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Box, Group, Stack, Text } from "@mantine/core";
 import {
-	ArrowDownIcon,
 	ArrowLeftIcon,
 	ArrowRightIcon,
-	ArrowUpIcon,
 	type Icon,
+	MicrophoneIcon,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { testId } from "@/lib/testUtils";
 
-const Tile = ({
-	icon: TileIcon,
-	heading,
-	line,
+const RULE = { borderColor: "var(--app-rule-color)" };
+
+const Row = ({
+	icon: RowIcon,
+	children,
 }: {
 	icon: Icon;
-	heading: ReactNode;
-	line: ReactNode;
+	children: ReactNode;
 }) => (
-	<Stack
-		gap="xs"
+	<Group
+		gap="sm"
+		wrap="nowrap"
+		align="center"
 		py="sm"
-		className="border-y"
-		style={{ borderColor: "var(--app-rule-color)" }}
+		className="border-b"
+		style={RULE}
 	>
-		<Group gap="xs" wrap="nowrap" align="center">
-			<TileIcon size={20} weight="light" aria-hidden />
-			<Text size="md">{heading}</Text>
-		</Group>
-		<Text size="sm" c="dimmed">
-			{line}
-		</Text>
-	</Stack>
+		<RowIcon size={20} weight="light" aria-hidden className="flex-none" />
+		<Text size="md">{children}</Text>
+	</Group>
 );
 
 /**
- * The gesture card, shown once per device on entering Verify while card 1 is written.
+ * The how-to card, shown once per device on entering Verify while card 1 is written.
  * Its button ("Start checking") is in the Dock (ReceiptDock.tsx).
  */
 export const ReceiptOnboarding = () => (
@@ -53,8 +49,8 @@ export const ReceiptOnboarding = () => (
 				</Trans>
 			</Text>
 			<Text size="xl">
-				<Trans id="participant.receipt.onboarding.title">
-					Move a card any of four ways
+				<Trans id="participant.receipt.onboarding.title_two_way">
+					Swipe a card right or left
 				</Trans>
 			</Text>
 			<Text size="md" c="dimmed">
@@ -63,49 +59,22 @@ export const ReceiptOnboarding = () => (
 				</Trans>
 			</Text>
 		</Stack>
-		<SimpleGrid cols={2} spacing="md" verticalSpacing="md">
-			<Tile
-				icon={ArrowRightIcon}
-				heading={
-					<Trans id="participant.receipt.onboarding.right">Swipe right</Trans>
-				}
-				line={
-					<Trans id="participant.receipt.onboarding.right_line">
-						Keep it, or say it looks right
-					</Trans>
-				}
-			/>
-			<Tile
-				icon={ArrowLeftIcon}
-				heading={
-					<Trans id="participant.receipt.onboarding.left">Swipe left</Trans>
-				}
-				line={
-					<Trans id="participant.receipt.onboarding.left_line">
-						Leave it out, or skip it
-					</Trans>
-				}
-			/>
-			<Tile
-				icon={ArrowUpIcon}
-				heading={<Trans id="participant.receipt.onboarding.up">Push up</Trans>}
-				line={
-					<Trans id="participant.receipt.onboarding.up_line">
-						Say what should change, then push up. dembrane rewrites it
-					</Trans>
-				}
-			/>
-			<Tile
-				icon={ArrowDownIcon}
-				heading={
-					<Trans id="participant.receipt.onboarding.down">Pull down</Trans>
-				}
-				line={
-					<Trans id="participant.receipt.onboarding.down_line">
-						Type the change yourself
-					</Trans>
-				}
-			/>
-		</SimpleGrid>
+		<Box className="border-t" style={RULE}>
+			<Row icon={ArrowRightIcon}>
+				<Trans id="participant.receipt.onboarding.right_two_way">
+					Swipe right if it looks right (or tap Looks right or Keep).
+				</Trans>
+			</Row>
+			<Row icon={ArrowLeftIcon}>
+				<Trans id="participant.receipt.onboarding.left_two_way">
+					Swipe left to skip or leave it out.
+				</Trans>
+			</Row>
+			<Row icon={MicrophoneIcon}>
+				<Trans id="participant.receipt.onboarding.rewrite">
+					Want something changed? Say it out loud and tap Rewrite this.
+				</Trans>
+			</Row>
+		</Box>
 	</Stack>
 );

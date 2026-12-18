@@ -1,0 +1,28 @@
+/* The Talk Dock's two rows, as Verify's: a button keeps its words on one
+ * line, and a row too narrow for its buttons wraps rather than cutting a
+ * label. The two ratings share their row equally. Tokens only. */
+
+.row {
+	row-gap: var(--mantine-spacing-xs);
+}
+
+.row :global(.mantine-Button-root) {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+.row :global(.mantine-Button-label) {
+	overflow: visible;
+}
+
+.row .rate {
+	flex: 1 0 0;
+}
+
+.bad :global(.mantine-Button-section) {
+	color: var(--app-danger);
+}
+
+.good :global(.mantine-Button-section) {
+	color: var(--app-success);
+}

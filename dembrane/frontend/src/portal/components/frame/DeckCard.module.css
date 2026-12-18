@@ -1,0 +1,480 @@
+/* One card of a deck on the stage (Talk and Verify), and how it moves.
+ *
+ * A card is paper on a table. It follows the finger and tilts from its foot.
+ * Let go early and it slides back. Past the line it leaves the way it was
+ * sent, and the card under it rises into its place. The card after that then
+ * slides out from under the new one. Tokens only; the timings are below. */
+
+.stack,
+.copy {
+	/* How much of the next card shows under the open one. */
+	--deck-peek: var(--mantine-spacing-sm);
+	/* Arriving: a soft landing, 3% past the mark at most. */
+	--deck-settle: cubic-bezier(0.3, 1.3, 0.5, 1);
+	/* Travelling far: slows to a stop and never passes it. */
+	--deck-glide: cubic-bezier(0.2, 0.8, 0.3, 1);
+	/* Leaving from rest: picks up speed. */
+	--deck-off: cubic-bezier(0.4, 0, 0.9, 0.5);
+	/* Leaving from a drag: carries the finger's speed. */
+	--deck-fling: cubic-bezier(0.3, 0.5, 0.6, 1);
+}
+
+.stack {
+	position: relative;
+	/* Above a copy left under it (Back), below a copy flicked off it. */
+	z-index: 1;
+	/* Room under the card for the float shadow at the foot of the stage. */
+	margin-bottom: var(--mantine-spacing-lg);
+}
+
+.stack[data-has-next] {
+	padding-bottom: var(--deck-peek);
+}
+
+/* The next card: the open card's own box, set down by the peek and drawn
+ * smaller from its foot. A new card starts in exactly this pose (deck-rise),
+ * so the card that rises is the one that was showing. --deck-pull (0 to 1,
+ * written by useCardGestures) brings it halfway up during a drag. */
+.next {
+	position: absolute;
+	inset: 0 0 var(--deck-peek);
+	background-color: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-rule-color);
+	opacity: calc(0.72 + 0.2 * var(--deck-pull, 0));
+	transform: translateY(
+			calc(var(--deck-peek) * (1 - 0.5 * var(--deck-pull, 0)))
+		)
+		scale(calc(0.94 + 0.03 * var(--deck-pull, 0)));
+	transform-origin: center bottom;
+	transition:
+		transform 280ms var(--deck-settle),
+		opacity 200ms ease-out;
+}
+
+.card {
+	position: relative;
+	/* The tint (::before) sits over the surface and under the words. */
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-lg);
+	min-height: 220px;
+	padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
+	background-color: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-rule-color);
+	box-shadow: var(--app-float);
+	/* The same foot the next card is drawn from; a drag tilts from it. */
+	transform-origin: center bottom;
+	/* The stage scrolls; only a sideways drag is the card's. */
+	touch-action: pan-y;
+	/* Let go before the line: back to rest, a hair past it. */
+	transition: transform 280ms var(--deck-settle);
+}
+
+/* The tint of where the drag is heading, as strong as the drag is far. */
+.card::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-color: var(--deck-tint, transparent);
+	opacity: var(--deck-pull, 0);
+	pointer-events: none;
+	transition:
+		opacity 160ms ease-out,
+		background-color 160ms ease-out;
+}
+
+.card[data-intent="right"] {
+	--deck-tint: var(--app-success-tint);
+}
+
+.card[data-intent="left"] {
+	--deck-tint: var(--app-danger-tint);
+}
+
+/* Past the line: letting go now sends the card. The leading edge says so. */
+.card[data-ready][data-intent="right"]::before {
+	box-shadow: inset -3px 0 0 var(--app-success);
+}
+
+.card[data-ready][data-intent="left"]::before {
+	box-shadow: inset 3px 0 0 var(--app-danger);
+}
+
+/* A card that is not rated (the welcome, a host's prompt) moves untinted. */
+.card[data-plain]::before {
+	display: none;
+}
+
+/* The card's own buttons share the exact inner margin of the card's text. */
+.footer {
+	margin-top: auto;
+	padding-top: var(--mantine-spacing-md);
+	border-top: var(--app-stroke) solid var(--app-rule-color);
+}
+
+/* ---------- arriving ---------- */
+
+/* Off the stack: the card rises from the next card's pose, its words come up
+ * as it does, and the card after it slides out from under it last. */
+.stack[data-enter="next"] > .card {
+	animation: deck-rise 320ms var(--deck-settle) backwards;
+}
+
+.stack[data-enter="next"] > .card > * {
+	animation: deck-face 200ms ease-out 60ms backwards;
+}
+
+.stack[data-enter] > .next {
+	animation: deck-peek 300ms var(--deck-glide) 200ms backwards;
+}
+
+/* Brought back (Back, Undo): from the side it left on, or set back down. */
+.stack[data-enter="left"] > .card {
+	animation: deck-back-left 340ms var(--deck-glide) backwards;
+}
+
+.stack[data-enter="right"] > .card {
+	animation: deck-back-right 340ms var(--deck-glide) backwards;
+}
+
+.stack[data-enter="up"] > .card {
+	animation: deck-back-up 300ms var(--deck-glide) backwards;
+}
+
+/* The first Verify card shows the two swipes once it has landed. Only a card
+ * that rose off the stack does: one brought back, or drawn again, does not. */
+.stack[data-enter="next"][data-hint] > .card {
+	animation:
+		deck-rise 320ms var(--deck-settle) backwards,
+		deck-hint 1800ms ease-in-out 700ms;
+}
+
+.stack[data-enter="next"][data-hint] > .card::before {
+	animation: deck-hint-tint 1800ms ease-in-out 700ms;
+}
+
+.stack[data-enter="next"][data-hint] > .next {
+	animation:
+		deck-peek 300ms var(--deck-glide) 200ms backwards,
+		deck-hint-next 1800ms ease-in-out 700ms;
+}
+
+/* ---------- dragging ---------- */
+
+/* The drag is the finger's: no easing, and it ends an entrance or the hint. */
+.stack > .card[data-dragging] {
+	animation: none;
+	transform: translateX(var(--deck-x, 0px)) rotate(var(--deck-r, 0deg));
+	transition: none;
+	user-select: none;
+}
+
+.stack > .card[data-dragging]::before {
+	animation: none;
+	transition: box-shadow 120ms ease-out;
+}
+
+.stack:has(> .card[data-dragging]) > .next {
+	animation: none;
+	transition: none;
+}
+
+/* ---------- leaving ---------- */
+
+/* A still copy of the card that left, put on the table by DeckCard.tsx at the
+ * card's place and removed when it has gone. */
+.copy {
+	position: absolute;
+	z-index: 2;
+	margin: 0;
+	pointer-events: none;
+}
+
+/* Sent by a button: it gathers itself, then goes. */
+.copy[data-exit="right"] {
+	animation: deck-flick-right 280ms both;
+}
+
+.copy[data-exit="left"] {
+	animation: deck-flick-left 280ms both;
+}
+
+/* Sent by a swipe: it carries on from where the finger let go. */
+.copy[data-exit="right"][data-flung] {
+	animation: deck-off-right 220ms var(--deck-fling) both;
+}
+
+.copy[data-exit="left"][data-flung] {
+	animation: deck-off-left 220ms var(--deck-fling) both;
+}
+
+/* Next question, Next card: lifted off the stack. */
+.copy[data-exit="up"] {
+	animation: deck-lift 240ms var(--deck-off) both;
+}
+
+/* Back: it stays where it is while the returning card lands on it. */
+.copy[data-exit="under"] {
+	z-index: 0;
+	animation: deck-under 360ms linear both;
+}
+
+@keyframes deck-rise {
+	from {
+		box-shadow: none;
+		opacity: calc(0.72 + 0.2 * var(--deck-from, 0));
+		transform: translateY(
+				calc(var(--deck-peek) * (1 - 0.5 * var(--deck-from, 0)))
+			)
+			scale(calc(0.94 + 0.03 * var(--deck-from, 0)));
+	}
+}
+
+@keyframes deck-face {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes deck-peek {
+	from {
+		opacity: 0;
+		transform: translateY(0) scale(0.94);
+	}
+	70% {
+		opacity: 0.72;
+		transform: translateY(calc(var(--deck-peek) + 2px)) scale(0.94);
+	}
+}
+
+@keyframes deck-back-left {
+	from {
+		opacity: 0;
+		transform: translateX(calc(-60% - 3rem)) rotate(-6deg);
+	}
+	30% {
+		opacity: 1;
+	}
+	80% {
+		transform: translateX(0) rotate(0.5deg);
+	}
+}
+
+@keyframes deck-back-right {
+	from {
+		opacity: 0;
+		transform: translateX(calc(60% + 3rem)) rotate(6deg);
+	}
+	30% {
+		opacity: 1;
+	}
+	80% {
+		transform: translateX(0) rotate(-0.5deg);
+	}
+}
+
+@keyframes deck-back-up {
+	from {
+		opacity: 0;
+		transform: translateY(-1.75rem) scale(1.03);
+	}
+	40% {
+		opacity: 1;
+	}
+}
+
+@keyframes deck-flick-right {
+	0% {
+		animation-timing-function: ease-out;
+		opacity: 1;
+		transform: none;
+	}
+	20% {
+		animation-timing-function: var(--deck-off);
+		opacity: 1;
+		transform: translateX(-0.5rem) rotate(-0.8deg);
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(calc(60% + 5rem)) rotate(7deg);
+	}
+}
+
+@keyframes deck-flick-left {
+	0% {
+		animation-timing-function: ease-out;
+		opacity: 1;
+		transform: none;
+	}
+	20% {
+		animation-timing-function: var(--deck-off);
+		opacity: 1;
+		transform: translateX(0.5rem) rotate(0.8deg);
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(calc(-60% - 5rem)) rotate(-7deg);
+	}
+}
+
+@keyframes deck-off-right {
+	0% {
+		opacity: 1;
+		transform: translateX(var(--deck-x, 0px)) rotate(var(--deck-r, 0deg));
+	}
+	60% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(calc(var(--deck-x, 0px) + 60% + 5rem))
+			rotate(calc(var(--deck-r, 0deg) + 6deg));
+	}
+}
+
+@keyframes deck-off-left {
+	0% {
+		opacity: 1;
+		transform: translateX(var(--deck-x, 0px)) rotate(var(--deck-r, 0deg));
+	}
+	60% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(calc(var(--deck-x, 0px) - 60% - 5rem))
+			rotate(calc(var(--deck-r, 0deg) - 6deg));
+	}
+}
+
+@keyframes deck-lift {
+	from {
+		opacity: 1;
+		transform: none;
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-1.75rem) rotate(1.2deg) scale(1.03);
+	}
+}
+
+@keyframes deck-under {
+	0%,
+	50% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes deck-hint {
+	0%,
+	34%,
+	50%,
+	84%,
+	100% {
+		transform: none;
+	}
+	17% {
+		transform: translateX(1.5rem) rotate(0.72deg);
+	}
+	67% {
+		transform: translateX(-1.5rem) rotate(-0.72deg);
+	}
+}
+
+@keyframes deck-hint-tint {
+	0% {
+		background-color: var(--app-success-tint);
+		opacity: 0;
+	}
+	17% {
+		background-color: var(--app-success-tint);
+		opacity: 0.6;
+	}
+	34% {
+		background-color: var(--app-success-tint);
+		opacity: 0;
+	}
+	50% {
+		background-color: var(--app-danger-tint);
+		opacity: 0;
+	}
+	67% {
+		background-color: var(--app-danger-tint);
+		opacity: 0.6;
+	}
+	84%,
+	100% {
+		background-color: var(--app-danger-tint);
+		opacity: 0;
+	}
+}
+
+@keyframes deck-hint-next {
+	0%,
+	34%,
+	50%,
+	84%,
+	100% {
+		opacity: 0.72;
+		transform: translateY(var(--deck-peek)) scale(0.94);
+	}
+	17%,
+	67% {
+		opacity: 0.84;
+		transform: translateY(calc(var(--deck-peek) * 0.7)) scale(0.958);
+	}
+}
+
+@keyframes deck-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+/* Asked for less motion: nothing moves by itself. A card that comes fades in,
+ * a card that goes fades out where it is, and the next card keeps still. A
+ * drag still follows the finger sideways, without the tilt, and is back at
+ * once when let go early. */
+@media (prefers-reduced-motion: reduce) {
+	.next,
+	.card,
+	.card::before,
+	.stack > .card[data-dragging]::before {
+		transition: none;
+	}
+
+	.next {
+		opacity: 0.72;
+		transform: translateY(var(--deck-peek)) scale(0.94);
+	}
+
+	.stack > .card[data-dragging] {
+		transform: translateX(var(--deck-x, 0px));
+	}
+
+	.stack[data-enter] > .card,
+	.stack[data-enter="next"][data-hint] > .card {
+		animation: deck-fade 120ms linear backwards;
+	}
+
+	.stack[data-enter] > .card > *,
+	.stack[data-enter] > .next,
+	.stack[data-enter="next"][data-hint] > .next,
+	.stack[data-enter="next"][data-hint] > .card::before {
+		animation: none;
+	}
+
+	.copy {
+		transform: translateX(var(--deck-x, 0px));
+	}
+
+	.copy[data-exit],
+	.copy[data-exit][data-flung] {
+		animation: deck-fade 120ms linear reverse both;
+	}
+}

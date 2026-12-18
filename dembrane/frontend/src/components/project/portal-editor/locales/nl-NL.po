@@ -19,17 +19,18 @@ msgstr ""
 #~ msgid "dashboard.dembrane.feature.verify.topic.select"
 #~ msgstr "Selecteer welke onderwerpen deelnemers kunnen gebruiken voor \"Verifiëren\"."
 
+#. placeholder {0}: cards.length
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "{0, plural, one {# card} other {# cards}}"
-#~ msgstr "{0, plural, one {# kaart} other {# kaarten}}"
+msgid "{0, plural, one {# card} other {# cards}}"
+msgstr "{0, plural, one {# kaart} other {# kaarten}}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
 msgstr "Een veld heeft een naam nodig."
 
 #: src/components/project/portal-editor/sectionLabels.ts
-msgid "A question from dembrane, when a group asks for one, to go deeper."
-msgstr "Een vraag van dembrane om dieper te gaan, als een groep erom vraagt."
+#~ msgid "A question from dembrane, when a group asks for one, to go deeper."
+#~ msgstr "Een vraag van dembrane om dieper te gaan, als een groep erom vraagt."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "A short draft participants check and approve before they finish."
@@ -56,8 +57,8 @@ msgid "Add at least one field to show this card."
 msgstr "Voeg minimaal één veld toe om deze kaart te tonen."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Add card"
-#~ msgstr "Kaart toevoegen"
+msgid "Add card"
+msgstr "Kaart toevoegen"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Add field"
@@ -80,16 +81,12 @@ msgid "After"
 msgstr "Na"
 
 #: src/components/project/portal-editor/sections/explore.tsx
-#~ msgid "After participants move through your own cards, dembrane generates tailored follow-up questions from what they just said. A short cooldown applies between generated questions."
-#~ msgstr "Nadat deelnemers door je eigen kaarten zijn gegaan, genereert dembrane passende vervolgvragen op basis van wat ze zojuist hebben gezegd. Tussen gegenereerde vragen geldt een korte pauze."
+msgid "After participants move through your own cards, dembrane generates tailored follow-up questions from what they just said. A short cooldown applies between generated questions."
+msgstr "Nadat deelnemers door je eigen kaarten zijn gegaan, genereert dembrane passende vervolgvragen op basis van wat ze zojuist hebben gezegd. Tussen gegenereerde vragen geldt een korte pauze."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Always shown on Card 1"
-#~ msgstr "Altijd zichtbaar op Kaart 1"
-
-#: src/components/project/portal-editor/sections/welcome.tsx
-msgid "Always shown under the page content"
-msgstr "Altijd zichtbaar onder de inhoud van de pagina"
+msgid "Always shown on Card 1"
+msgstr "Altijd zichtbaar op Kaart 1"
 
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
@@ -160,16 +157,16 @@ msgstr "Ideeën brainstormen"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Card {n}"
-#~ msgstr "Kaart {n}"
+msgid "Card {n}"
+msgstr "Kaart {n}"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Card 1 always shows how to record, including keeping the screen lit so the phone does not pause recording."
-#~ msgstr "Kaart 1 legt altijd uit hoe je opneemt, inclusief het scherm aan laten staan zodat de telefoon de opname niet pauzeert."
+msgid "Card 1 always shows how to record, including keeping the screen lit so the phone does not pause recording."
+msgstr "Kaart 1 legt altijd uit hoe je opneemt, inclusief het scherm aan laten staan zodat de telefoon de opname niet pauzeert."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next."
-#~ msgstr "Kaart 1 bevat altijd je welkom en opname-instructies. Voeg hierna de vragen of prompts toe die groepen vervolgens kunnen bespreken."
+msgid "Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next."
+msgstr "Kaart 1 bevat altijd je welkom en opname-instructies. Voeg hierna de vragen of prompts toe die groepen vervolgens kunnen bespreken."
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Cards to check"
@@ -189,8 +186,8 @@ msgstr "Kies eerst een onderwerp."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Conversation cards"
-#~ msgstr "Gesprekskaarten"
+msgid "Conversation cards"
+msgstr "Gesprekskaarten"
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Conversation label"
@@ -231,8 +228,8 @@ msgid "Delete"
 msgstr "Verwijder"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Delete card {n}"
-#~ msgstr "Kaart {n} verwijderen"
+msgid "Delete card {n}"
+msgstr "Kaart {n} verwijderen"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Delete custom topic"
@@ -276,8 +273,8 @@ msgid "Enable report notifications"
 msgstr "Rapportmeldingen inschakelen"
 
 #: src/components/project/portal-editor/sections/explore.tsx
-msgid "Enable this feature to allow participants to request AI-powered responses during their conversation. Participants can click \"Explore\" after recording their thoughts to receive contextual feedback, encouraging deeper reflection and engagement. A cooldown period applies between requests."
-msgstr "Schakel deze functie in zodat deelnemers AI-antwoorden kunnen vragen tijdens hun gesprek. Na het inspreken van hun gedachten kunnen ze op \"Verkennen\" klikken voor contextuele feedback, zodat ze dieper gaan nadenken en meer betrokken raken. Er zit een wachttijd tussen verzoeken."
+#~ msgid "Enable this feature to allow participants to request AI-powered responses during their conversation. Participants can click \"Explore\" after recording their thoughts to receive contextual feedback, encouraging deeper reflection and engagement. A cooldown period applies between requests."
+#~ msgstr "Schakel deze functie in zodat deelnemers AI-antwoorden kunnen vragen tijdens hun gesprek. Na het inspreken van hun gedachten kunnen ze op \"Verkennen\" klikken voor contextuele feedback, zodat ze dieper gaan nadenken en meer betrokken raken. Er zit een wachttijd tussen verzoeken."
 
 #. js-lingui-explicit-id
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -344,8 +341,8 @@ msgid "French"
 msgstr "Frans"
 
 #: src/components/project/portal-editor/sectionLabels.ts
-#~ msgid "Generated follow-up questions that appear after your own cards, shaped by what the group just said."
-#~ msgstr "Gegenereerde vervolgvragen die na je eigen kaarten verschijnen, gebaseerd op wat de groep zojuist heeft gezegd."
+msgid "Generated follow-up questions that appear after your own cards, shaped by what the group just said."
+msgstr "Gegenereerde vervolgvragen die na je eigen kaarten verschijnen, gebaseerd op wat de groep zojuist heeft gezegd."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "German"
@@ -356,8 +353,8 @@ msgstr "Duits"
 #~ msgstr "Gids hoe titels worden gegenereerd. Titels beschrijven het onderwerp van het gesprek, niet de deelnemer."
 
 #: src/components/project/portal-editor/sections/explore.tsx
-#~ msgid "Guides how dembrane writes each generated follow-up question. Customize it to shape the depth or angle you want to encourage."
-#~ msgstr "Bepaalt hoe dembrane elke gegenereerde vervolgvraag formuleert. Pas dit aan om de diepgang of invalshoek te sturen die je wilt stimuleren."
+msgid "Guides how dembrane writes each generated follow-up question. Customize it to shape the depth or angle you want to encourage."
+msgstr "Bepaalt hoe dembrane elke gegenereerde vervolgvraag formuleert. Pas dit aan om de diepgang of invalshoek te sturen die je wilt stimuleren."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
@@ -438,12 +435,12 @@ msgid "Mode"
 msgstr "Modus"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Move card {n} down"
-#~ msgstr "Kaart {n} omlaag verplaatsen"
+msgid "Move card {n} down"
+msgstr "Kaart {n} omlaag verplaatsen"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Move card {n} up"
-#~ msgstr "Kaart {n} omhoog verplaatsen"
+msgid "Move card {n} up"
+msgstr "Kaart {n} omhoog verplaatsen"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Name and tags"
@@ -467,12 +464,12 @@ msgid "Next: {0}"
 msgstr "Volgende: {0}"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "No cards yet"
-#~ msgstr "Nog geen kaarten"
+msgid "No cards yet"
+msgstr "Nog geen kaarten"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "No cards yet."
-#~ msgstr "Nog geen kaarten."
+msgid "No cards yet."
+msgstr "Nog geen kaarten."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "No fields yet"
@@ -555,8 +552,8 @@ msgid "Only workspace admins can manage project automation."
 msgstr "Alleen werkruimtebeheerders kunnen projectautomatisering beheren."
 
 #: src/components/project/brief/ReceiptOriginLink.tsx
-#~ msgid "Open the receipt"
-#~ msgstr "Open het overzicht"
+msgid "Open the receipt"
+msgstr "Open het overzicht"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Optional field on the start page"
@@ -568,17 +565,13 @@ msgstr "Optioneel veld op de bedankpagina"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
-msgid "Page content"
-msgstr "Pagina-inhoud"
+#~ msgid "Page content"
+#~ msgstr "Pagina-inhoud"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Page title"
 msgstr "Paginatitel"
-
-#: src/components/project/portal-editor/sections/welcome.tsx
-msgid "Participants always see how to record under the page content, including that they keep their screen on: a locked phone stops the recording."
-msgstr "Deelnemers zien onder de inhoud van de pagina altijd hoe ze moeten opnemen, inclusief dat ze hun scherm aan moeten laten: een vergrendelde telefoon stopt de opname."
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants label their conversation on the start page, for example Table 3 or Room B."
@@ -630,10 +623,6 @@ msgstr "Vraag"
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Receipt"
 msgstr "Kassabon"
-
-#: src/components/project/portal-editor/sections/welcome.tsx
-msgid "Recording guidance"
-msgstr "Instructies voor opnemen"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Recording screen"
@@ -786,24 +775,24 @@ msgid "This page is shown after the participant has completed the conversation."
 msgstr "Deze pagina wordt getoond na het voltooien van het gesprek door de deelnemer."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
-msgstr "Deze pagina wordt getoond aan deelnemers wanneer ze een gesprek starten na het voltooien van de tutorial."
+#~ msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
+#~ msgstr "Deze pagina wordt getoond aan deelnemers wanneer ze een gesprek starten na het voltooien van de tutorial."
 
 #: src/components/project/brief/ReceiptOriginLink.tsx
-#~ msgid "This project started from a receipt."
-#~ msgstr "Dit project is gestart vanuit een overzicht."
+msgid "This project started from a receipt."
+msgstr "Dit project is gestart vanuit een overzicht."
 
 #: src/components/project/portal-editor/sections/explore.tsx
-msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
-msgstr "Deze prompt bepaalt hoe de AI reageert op deelnemers. Deze prompt stuurt aan hoe de AI reageert"
+#~ msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
+#~ msgstr "Deze prompt bepaalt hoe de AI reageert op deelnemers. Deze prompt stuurt aan hoe de AI reageert"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #~ msgid "This title is shown to participants when they start a conversation"
 #~ msgstr "Deze titel wordt getoond aan deelnemers wanneer ze een gesprek starten"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Tip: ending with an open question helps the table talk together."
-#~ msgstr "Tip: eindigen met een open vraag helpt de groep om samen in gesprek te gaan."
+msgid "Tip: ending with an open question helps the table talk together."
+msgstr "Tip: eindigen met een open vraag helpt de groep om samen in gesprek te gaan."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx

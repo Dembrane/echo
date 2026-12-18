@@ -8,8 +8,9 @@ import type {
 const TARGETS: Record<Highlight, string> = {
 	description: '[data-testid="portal-conversation-description"]',
 	"event-cta": '[data-testid="portal-finish-event-cta"]',
-	explore: '[data-testid="portal-explore-messages-container"]',
+	explore: '[data-testid="portal-conversation-description"][data-source="ai"]',
 	"finish-text": '[data-testid="portal-finish-custom-message"]',
+	instructions: '[data-testid="portal-talk-instructions"]',
 	name: '[data-testid="portal-initiate-name-input"]',
 	notifications: '[data-testid="portal-finish-notification-section"]',
 	privacy: '[data-testid^="portal-onboarding-slide-"]',

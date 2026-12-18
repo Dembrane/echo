@@ -143,7 +143,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
 			{ highlight: "title", key: "title", screen: "recording" },
 			{ highlight: "description", key: "description", screen: "recording" },
-			{ highlight: "description", key: "instructions", screen: "recording" },
+			{ highlight: "instructions", key: "instructions", screen: "recording" },
 		],
 		screens: ["landing", "tutorial", "recording"],
 	},

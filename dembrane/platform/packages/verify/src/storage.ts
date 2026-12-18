@@ -1,8 +1,9 @@
 import { isUuid } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { inRoomSql, schema } from "@dembrane/db";
 import type { Translate } from "@dembrane/i18n";
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import type { PopcornRow } from "./receipt/map";
 import { applyUnlock, RECEIPT_KEY, type Receipt, renderReceipt } from "./receipt/model";
 
 const {
@@ -314,6 +315,36 @@ export function verifyStorage(db: Db) {
             );
         return { row: written ?? row, changed: true };
       });
+    },
+
+    /**
+     * The project's approved Popcorns from approved receipts, in one statement: the caller's
+     * first, then the newest decided. Others' only with `others` (cross-pollination) and only
+     * from conversations in the landscape room.
+     */
+    async projectPopcorns(
+      projectId: string,
+      ownConversationId: string,
+      limit: number,
+      others: boolean,
+    ): Promise<PopcornRow[]> {
+      if (!isUuid(projectId) || !isUuid(ownConversationId)) return [];
+      const rows = await db.execute<PopcornRow>(sql`
+        SELECT c.id::text AS conversation_id,
+               to_char(c.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS date,
+               i->>'id' AS popcorn_id, i->>'phrase' AS phrase, i->>'kind' AS kind,
+               i->>'quote' AS quote, (i->>'importance_rank')::int AS importance_rank
+          FROM conversation_artifact a
+          JOIN conversation c ON c.id = a.conversation_id
+         CROSS JOIN LATERAL jsonb_array_elements(a.receipt->'items') AS i
+         WHERE c.project_id = ${projectId} AND a.key = ${RECEIPT_KEY}
+           AND a.approved_at IS NOT NULL AND c.deleted_at IS NULL
+           AND i->>'block' = 'popcorn' AND i->>'status' = 'approved'
+           AND (c.id = ${ownConversationId} OR (${others}::boolean AND ${sql.raw(inRoomSql("c"))}))
+         ORDER BY (c.id = ${ownConversationId}) DESC, i->>'decided_at' DESC NULLS LAST,
+                  c.id, i->>'id'
+         LIMIT ${limit}`);
+      return [...rows];
     },
 
     async updateArtifact(id: string, fields: { content?: string; approved_at?: string }) {

@@ -6,9 +6,11 @@ import { portalDefaults } from "@/components/project/portal-editor/portalForm";
 import { buildPreviewMessage } from "@/components/project/portal-editor/preview/buildPreviewMessage";
 import { apiNoAuth, initiateConversation, type ReceiptView } from "@/lib/api";
 import { DEFAULT_RECEIPT_TEMPLATE } from "@/lib/receiptTemplate";
+import type { PopcornMapView } from "@/portal/components/map/types";
 import {
 	answerRequests,
 	PREVIEW_CONVERSATION_ID,
+	PREVIEW_SHARE_TOKEN,
 	previewEntry,
 	seedPreview,
 } from "./fixtures";
@@ -171,6 +173,78 @@ describe("answerRequests", () => {
 		await expect(apiNoAuth.post("/verify/generate", {})).rejects.toThrow(
 			"sends nothing",
 		);
+	});
+});
+
+// The host taps "See the map" on the receipt screen: the read-only receipt and its map.
+describe("the map in the preview", () => {
+	const mapOf = (client: QueryClient) =>
+		client.getQueryData(["verify", "receipt-map", "p1", PREVIEW_SHARE_TOKEN]) as
+			| PopcornMapView
+			| undefined;
+
+	it("seeds a dozen Popcorns, four of them the receipt's, on one tree", () => {
+		const map = mapOf(seeded("finish"));
+		if (!map) throw new Error("no map seeded");
+		expect(map.nodes).toHaveLength(12);
+		expect(map.nodes.filter((n) => n.mine)).toHaveLength(4);
+		const ids = map.nodes.map((n) => n.id);
+		expect(new Set(ids).size).toBe(12);
+		expect([...ids].sort()).toEqual(ids);
+		expect(new Set(map.nodes.map((n) => n.phrase)).size).toBe(12);
+		expect(map.nodes.every((n) => n.mine || n.quote === null)).toBe(true);
+		expect(map.focus && ids.includes(map.focus)).toBe(true);
+		// A spanning tree: n - 1 edges reaching every node from the first.
+		expect(map.edges).toHaveLength(11);
+		const reached = new Set([ids[0]]);
+		for (const e of map.edges) {
+			expect(reached.has(e.source)).toBe(true);
+			expect(e.distance).toBeGreaterThan(0);
+			expect(e.distance).toBeLessThanOrEqual(1);
+			reached.add(e.target);
+		}
+		expect(reached.size).toBe(12);
+	});
+
+	it("answers the share link's receipt and map reads from the cache", async () => {
+		undo = answerRequests(seeded("finish"), "p1");
+		const shared = (await apiNoAuth.get("/verify/receipt/shared")) as {
+			items: { block: string }[];
+		};
+		expect(shared.items.some((i) => i.block === "popcorn")).toBe(true);
+		expect(shared.items.some((i) => i.block === "demographics")).toBe(false);
+		const map = (await apiNoAuth.get(
+			"/verify/receipt/shared/map",
+		)) as PopcornMapView;
+		expect(map.nodes).toHaveLength(12);
+	});
+
+	it("has no map while Popcorns are off", () => {
+		const client = new QueryClient();
+		seedPreview(
+			client,
+			"p1",
+			buildPreviewMessage({
+				highlight: null,
+				legal: null,
+				screen: "finish",
+				tags: [],
+				topics: undefined,
+				values: {
+					...portalDefaults({ id: "p1", language: "en" } as Project),
+					is_verify_enabled: true,
+				},
+			}),
+		);
+		expect(mapOf(client)).toBeUndefined();
+		expect(
+			client.getQueryData([
+				"verify",
+				"receipt-shared",
+				"p1",
+				PREVIEW_SHARE_TOKEN,
+			]),
+		).toBeUndefined();
 	});
 });
 

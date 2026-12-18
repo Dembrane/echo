@@ -64,8 +64,9 @@ export const StageScroll = ({
 	className?: string;
 }) => (
 	<Box
+		data-deck-table
 		className={clsx(
-			"min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4",
+			"relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain px-4 py-4",
 			className,
 		)}
 	>

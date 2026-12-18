@@ -212,9 +212,11 @@ describe("portal editor pages: permissions and saving", () => {
 		expect(screen.getByTestId("portal-editor-form").hasAttribute("inert")).toBe(
 			true,
 		);
-		expect(editorReadOnly.length).toBeGreaterThan(0);
-		expect(editorReadOnly.every((r) => r === true)).toBe(true);
-		fireEvent.click(screen.getAllByTestId("mdx-type")[0]);
+		// The Talk cards read only, with no buttons to add, move or delete one.
+		const card = screen.getByTestId("portal-editor-talk-card-input-0");
+		expect(card.hasAttribute("readonly")).toBe(true);
+		expect(screen.queryByTestId("portal-editor-talk-card-add")).toBeNull();
+		expect(screen.queryByTestId("portal-editor-talk-card-remove-0")).toBeNull();
 		act(() => {
 			vi.advanceTimersByTime(2000);
 		});
@@ -230,7 +232,9 @@ describe("portal editor pages: permissions and saving", () => {
 			expect(
 				screen.getByTestId("portal-editor-form").hasAttribute("inert"),
 			).toBe(false);
-			fireEvent.click(screen.getAllByTestId("mdx-type")[0]);
+			fireEvent.change(screen.getByTestId("portal-editor-talk-card-input-0"), {
+				target: { value: "typed" },
+			});
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(2000);
 			});
@@ -245,8 +249,9 @@ describe("portal editor pages: permissions and saving", () => {
 					"default_conversation_tutorial_slug",
 				].sort(),
 			);
+			// One card ends on `---`, so its lines read back as one card.
 			expect(payload).toMatchObject({
-				default_conversation_description: "typed",
+				default_conversation_description: "typed\n\n---",
 			});
 			expect(tracked).toContainEqual([
 				"portal_settings_saved",
@@ -257,6 +262,28 @@ describe("portal editor pages: permissions and saving", () => {
 			]);
 		},
 	);
+
+	it("an edit to one Talk card keeps every line of an older description", async () => {
+		vi.useFakeTimers();
+		role.current = "owner";
+		renderPage("welcome", "description", {
+			default_conversation_description:
+				"Share your honest experience.\n\n1. What is hard to hear today?\n\n2. What gets lost in workshops?",
+		});
+		fireEvent.change(screen.getByTestId("portal-editor-talk-card-input-2"), {
+			target: { value: "What gets lost in meetings?" },
+		});
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2000);
+		});
+		const { payload } = (
+			updateMutateAsync.mock.calls[0] as unknown as [{ payload: object }]
+		)[0];
+		expect(payload).toMatchObject({
+			default_conversation_description:
+				"Share your honest experience.\n\n---\n\nWhat is hard to hear today?\n\n---\n\nWhat gets lost in meetings?",
+		});
+	});
 
 	// ECHO-1062: opening or editing an option brings the phone back to its screen.
 	it("counts each open and edit, so the phone returns to the option's screen", () => {

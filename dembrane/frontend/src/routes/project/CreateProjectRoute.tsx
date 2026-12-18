@@ -15,7 +15,8 @@ import {
 } from "@mantine/core";
 import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
 import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
@@ -54,6 +55,15 @@ import {
 	templateName,
 	useProjectTemplates,
 } from "@/components/project/templates/projectTemplates";
+import {
+	ReceiptSeedNotice,
+	receiptLinkLabel,
+} from "@/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice";
+import {
+	receiptLinkLine,
+	receiptTitle,
+	seedContext,
+} from "@/components/project/templates/receiptSeed";
 import { TemplateSetupSummary } from "@/components/project/templates/TemplateSetupSummary/TemplateSetupSummary";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
 import { AGENTIC_CHAT_IS_DEFAULT, ENABLE_AGENTIC_CHAT } from "@/config";
@@ -67,9 +77,15 @@ import {
 	type ProjectCreateStep,
 	track,
 } from "@/lib/analytics/events";
+import { getSharedReceipt } from "@/lib/api";
 import { apiJson } from "@/lib/apiJson";
 import { isFreeTierLimitError } from "@/lib/freeTier";
 import { openConfirm } from "@/lib/openConfirm";
+import {
+	clearReceiptHandoff,
+	readReceiptHandoff,
+	receiptLinkOf,
+} from "@/lib/receiptHandoff";
 import { isAdminRole, isOutsiderRole } from "@/lib/roles";
 
 type Access = "workspace" | "private";
@@ -114,6 +130,10 @@ const setVisibility = (projectId: string, visibility: Access) =>
  *
  * After creating: project home, the upload page for a template that lands there, or the
  * assistant chat when its switch is on.
+ *
+ * A receipt handed over from the portal (lib/receiptHandoff.ts) is read with its share token
+ * and fills the name and context, the context ending with the receipt link; a notice names
+ * it and offers "Start without it". Creating, cancelling or starting without it clears it.
  */
 export const CreateProjectRoute = () => {
 	const navigate = useI18nNavigate();
@@ -162,6 +182,53 @@ export const CreateProjectRoute = () => {
 	// What the picker knew when the card was chosen; sent when the host continues.
 	const choiceRef = useRef<TemplateChoiceContext | null>(null);
 
+	// A receipt handed over from the portal. The token stays out of analytics and addresses.
+	const [handoff, setHandoff] = useState(readReceiptHandoff);
+	const seed = useQuery({
+		enabled: !!handoff,
+		queryFn: () =>
+			// biome-ignore lint/style/noNonNullAssertion: enabled only with a handoff
+			getSharedReceipt(handoff!.token, handoff!.projectId),
+		queryKey: ["receipt-handoff", handoff?.projectId, handoff?.token],
+		retry: false,
+		staleTime: Number.POSITIVE_INFINITY,
+	});
+	const receiptLink = handoff ? receiptLinkOf(handoff) : null;
+	const fromReceipt = !!handoff && seed.isSuccess;
+	// What the receipt filled in, so "Start without it" empties only untouched fields.
+	const seededRef = useRef<{ name: string; context: string } | null>(null);
+	useEffect(() => {
+		if (!seed.data || !receiptLink || !catalogReady || seededRef.current)
+			return;
+		const filled = {
+			context: seedContext(seed.data.markdown, receiptLink, receiptLinkLabel()),
+			name: receiptTitle(seed.data) ?? "",
+		};
+		seededRef.current = filled;
+		setName((prev) => prev || filled.name);
+		setContext((prev) => prev || filled.context);
+	}, [seed.data, receiptLink, catalogReady]);
+	// A receipt that is gone or refused (deleted, Verify off) is not tried again; a network
+	// blip or a rate limit keeps the handoff for the next visit.
+	useEffect(() => {
+		const status = axios.isAxiosError(seed.error)
+			? seed.error.response?.status
+			: undefined;
+		if (status === 403 || status === 404) clearReceiptHandoff();
+	}, [seed.error]);
+	const startWithoutReceipt = () => {
+		clearReceiptHandoff();
+		setHandoff(null);
+		const filled = seededRef.current;
+		if (filled) {
+			setName((prev) => (prev === filled.name ? "" : prev));
+			setContext((prev) => (prev === filled.context ? "" : prev));
+		}
+	};
+	const openReceipt = () => {
+		if (receiptLink) window.open(receiptLink, "_blank", "noopener");
+	};
+
 	useDocumentTitle(t`Create project | dembrane`);
 
 	// Funnel: each step shown, and the step a host left on without creating.
@@ -193,10 +260,11 @@ export const CreateProjectRoute = () => {
 	// meets the wall at once, as a plain visit does.
 	const cap = useProjectCapStatus(workspace);
 	const capDecided = useRef(false);
+	// A name the receipt filled in is not the host starting.
 	const wizardStarted =
 		screen !== openedOn.current.screen ||
 		template !== openedOn.current.template ||
-		name.trim() !== "";
+		(name.trim() !== "" && name !== seededRef.current?.name);
 	const [atProjectCap, setAtProjectCap] = useState(false);
 	// Opened after mount: the configurator mounted already open closes itself under StrictMode.
 	useEffect(() => {
@@ -284,9 +352,10 @@ export const CreateProjectRoute = () => {
 			queryClient.invalidateQueries({ queryKey: ["v2", "workspace-projects"] });
 			queryClient.invalidateQueries({ queryKey: ["projects"] });
 			createdRef.current = true;
+			clearReceiptHandoff();
 			track("project_created", {
 				project_id: project.id,
-				started_from: "picker",
+				started_from: fromReceipt ? "receipt" : "picker",
 				template_key: template ?? "blank",
 			});
 			const suggested = suggestedRef.current;
@@ -330,8 +399,21 @@ export const CreateProjectRoute = () => {
 	// request and one transaction. Resolves false when the project was not created.
 	const createFromDigest = useMutation({
 		mutationFn: async (body: DigestCreateBody) => {
+			// The receipt link ends the context on this path too, so the brief can show it.
+			const line =
+				fromReceipt && receiptLink
+					? receiptLinkLine(receiptLinkLabel(), receiptLink)
+					: null;
+			const digest = line
+				? {
+						...body.digest,
+						context: body.digest.context?.trim()
+							? `${body.digest.context.trim()}\n\n${line}`
+							: line,
+					}
+				: body.digest;
 			const project = await createProject.mutateAsync({
-				digest: body.digest,
+				digest,
 				language: projectLanguage,
 				name: body.name,
 				templateKey: body.templateKey,
@@ -349,9 +431,10 @@ export const CreateProjectRoute = () => {
 			queryClient.invalidateQueries({ queryKey: ["v2", "workspace-projects"] });
 			queryClient.invalidateQueries({ queryKey: ["projects"] });
 			createdRef.current = true;
+			clearReceiptHandoff();
 			track("project_created", {
 				project_id: project.id,
-				started_from: "digest",
+				started_from: fromReceipt ? "receipt" : "digest",
 				template_key: body.templateKey,
 			});
 			const terms = body.digest.key_terms?.length ?? 0;
@@ -376,6 +459,7 @@ export const CreateProjectRoute = () => {
 	};
 
 	const backToProjects = () => {
+		clearReceiptHandoff();
 		if (workspaceId) {
 			navigate(`/w/${workspaceId}/home`);
 		} else {
@@ -431,6 +515,16 @@ export const CreateProjectRoute = () => {
 
 	const canCreate = name.trim().length > 0;
 	const templateLabel = templateName(template ?? "blank");
+	const receiptNotice = (step: "start" | "name") =>
+		handoff && (seed.isSuccess || seed.isError) ? (
+			<ReceiptSeedNotice
+				title={seed.data ? receiptTitle(seed.data) : null}
+				failed={seed.isError}
+				step={step}
+				onOpen={openReceipt}
+				onDismiss={startWithoutReceipt}
+			/>
+		) : null;
 
 	return (
 		// The container every page uses (the projects home, settings): one width, one gutter.
@@ -461,6 +555,7 @@ export const CreateProjectRoute = () => {
 					<Stack gap="xl" data-testid="create-project-start">
 						{/* A template first, the drop area under it: most hosts start from a
 						    format. While a drop is read the drop area has the page to itself. */}
+						{!digestActive && receiptNotice("start")}
 						{!digestActive && (
 							<LazyTemplateRow
 								templates={templates.data}
@@ -536,6 +631,7 @@ export const CreateProjectRoute = () => {
 						<Text size="sm" data-testid="create-project-chosen-template">
 							<Trans>Starting from: {templateLabel}</Trans>
 						</Text>
+						{receiptNotice("name")}
 						<FieldWithInfo
 							htmlFor="create-project-name"
 							title={t`Project name`}

@@ -11,6 +11,7 @@ import {
 } from "@/lib/portalPreview/protocol";
 import { ReceiptDeck } from "../components/verify/ReceiptDeck";
 import { ParticipantLayout } from "../layout/ParticipantLayout";
+import { ParticipantSharedReceipt } from "../routes/ParticipantSharedReceipt";
 import {
 	answerRequests,
 	previewEntry,
@@ -22,6 +23,7 @@ import {
 	ExploreReplyContext,
 	FinishScreen,
 	OnboardingScreen,
+	OpenOnWelcomeContext,
 	RecordingScreen,
 	VerifyDeckContext,
 	VerifyDeckScreen,
@@ -136,6 +138,12 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 									element: <FinishScreen />,
 									path: "conversation/:conversationId/finish",
 								},
+								{
+									// The read-only receipt and its map (?view=map), reached from
+									// the receipt screen's "See the map".
+									element: <ParticipantSharedReceipt />,
+									path: "receipt",
+								},
 							],
 							element: <ParticipantLayout />,
 						},
@@ -186,13 +194,20 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 				}}
 			>
 				<ExploreReplyContext.Provider value={message.explore}>
-					<VerifyDeckContext.Provider value={deck}>
-						{/* Keyed: a router provider reads its router's state once. */}
-						<RouterProvider
-							key={`${screen}-${language}-${run}`}
-							router={router}
-						/>
-					</VerifyDeckContext.Provider>
+					<OpenOnWelcomeContext.Provider
+						value={
+							message.highlight === "title" ||
+							message.highlight === "instructions"
+						}
+					>
+						<VerifyDeckContext.Provider value={deck}>
+							{/* Keyed: a router provider reads its router's state once. */}
+							<RouterProvider
+								key={`${screen}-${language}-${run}`}
+								router={router}
+							/>
+						</VerifyDeckContext.Provider>
+					</OpenOnWelcomeContext.Provider>
 				</ExploreReplyContext.Provider>
 			</div>
 			<PreviewHighlight

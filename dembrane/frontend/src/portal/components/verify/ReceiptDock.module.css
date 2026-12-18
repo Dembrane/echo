@@ -1,8 +1,6 @@
-/* The deck's compass row. Labels never shrink or clip: a button keeps its words
- * on one line, and a row too narrow for every button wraps rather than cutting
- * a label. From 360 px the row is one line in en, nl and de (a popcorn's Keep
- * drops its arrow on a phone for it); below 360 px (the host's preview) the
- * pill takes its own line, full width. */
+/* A card's two rows of buttons. Labels never shrink or clip: a button keeps
+ * its words on one line, and a row too narrow for its buttons wraps rather
+ * than cutting a label. */
 
 .row {
 	row-gap: var(--mantine-spacing-xs);
@@ -10,7 +8,6 @@
 
 .row :global(.mantine-Button-root) {
 	flex-shrink: 0;
-	padding-inline: 10px;
 	white-space: nowrap;
 }
 
@@ -18,30 +15,7 @@
 	overflow: visible;
 }
 
-/* A button's direction and its words: side by side, centred on each other. On a
- * phone the arrow sits above the words, so it costs no width. */
-.direction {
-	align-items: center;
-	display: inline-flex;
-	gap: 6px;
-}
-
-@media (max-width: 639px) {
-	.direction {
-		flex-direction: column;
-		gap: 0;
-		line-height: 1.15;
-	}
-}
-
-@media (max-width: 389px) {
-	.row :global(.mantine-Button-root) {
-		padding-inline: 6px;
-	}
-}
-
-@media (max-width: 359px) {
-	.row > :last-child {
-		flex-basis: 100%;
-	}
+/* The card's buttons share their row; one that wraps fills its own line. */
+.grow {
+	flex: 1 0 auto;
 }

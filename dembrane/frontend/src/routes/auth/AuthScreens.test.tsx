@@ -17,9 +17,10 @@ import {
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, Route as Path, Routes } from "react-router";
-import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { TransitionCurtainProvider } from "@/components/layout/TransitionCurtainProvider";
 import { useV2Me } from "@/hooks/useV2Me";
+import { readReceiptHandoff, saveReceiptHandoff } from "@/lib/receiptHandoff";
 import { CheckYourEmailRoute } from "./CheckYourEmail";
 import { LoginRoute } from "./Login";
 import { RegisterRoute } from "./Register";
@@ -62,6 +63,7 @@ beforeAll(() => {
 
 afterEach(() => {
 	cleanup();
+	localStorage.clear();
 	vi.unstubAllGlobals();
 	vi.useRealTimers();
 	tracked.length = 0;
@@ -851,3 +853,64 @@ it("a stale device choice refreshes the list and requires another explicit selec
 	expect((confirm as HTMLButtonElement).disabled).toBe(true);
 	expect(screen.getByTestId("auth-login-elsewhere")).toBeTruthy();
 }, 15_000);
+
+// A receipt handed over from the portal (/start/receipt) steers one sign-in to Create project.
+describe("signing in with a receipt waiting", () => {
+	const PROJECT = "0b6f2c1e-6d3a-4c8e-9a1b-2f4d5e6a7b8c";
+	const TOKEN = `r1.${"A1b2-C3d4_".repeat(5)}`;
+	const signIn = (me: Record<string, unknown>) =>
+		stubFetch((url) => {
+			if (url.endsWith("/auth/sign-in/email")) return json(200, {});
+			if (url.endsWith("/auth/other-sessions"))
+				return json(200, { devices: [], held: false });
+			if (url.endsWith("/v2/me")) return json(200, me);
+			if (url.endsWith("/v2/workspaces"))
+				return json(200, { workspaces: [{ id: "w1", org_id: "o1" }] });
+			return undefined;
+		});
+	const onboarded = {
+		onboarding_answer_json: { q1: [] },
+		onboarding_completed: true,
+	};
+	const screens = (path: string) =>
+		wrap(
+			<Routes>
+				<Path path="/login" element={<LoginRoute />} />
+				<Path path="/:language/projects/new" element={<p>create</p>} />
+				<Path path="/:language/o" element={<p>home</p>} />
+				<Path path="/:language/w/:id/home" element={<p>workspace</p>} />
+				<Path path="/:language/onboarding" element={<p>onboarding</p>} />
+			</Routes>,
+			path,
+		);
+
+	it("lands on Create project once; the next sign-in in this browser lands on /o", async () => {
+		saveReceiptHandoff(PROJECT, TOKEN);
+		signIn(onboarded);
+		screens("/login");
+		logIn("host@example.com");
+		await screen.findByText("create", {}, { timeout: 5000 });
+		cleanup();
+		screens("/login");
+		logIn("host@example.com");
+		await screen.findByText("home", {}, { timeout: 5000 });
+	}, 15_000);
+
+	it("a valid next still wins", async () => {
+		saveReceiptHandoff(PROJECT, TOKEN);
+		signIn(onboarded);
+		screens(`/login?next=${encodeURIComponent("/w/w1/home")}`);
+		logIn("host@example.com");
+		await screen.findByText("workspace", {}, { timeout: 5000 });
+		expect(readReceiptHandoff()?.redirected).toBe(false);
+	}, 15_000);
+
+	it("onboarding still comes first and keeps the redirect for itself", async () => {
+		saveReceiptHandoff(PROJECT, TOKEN);
+		signIn({ onboarding_completed: false });
+		screens("/login");
+		logIn("new@example.com");
+		await screen.findByText("onboarding", {}, { timeout: 5000 });
+		expect(readReceiptHandoff()?.redirected).toBe(false);
+	}, 15_000);
+});

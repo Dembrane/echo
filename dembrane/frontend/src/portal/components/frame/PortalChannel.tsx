@@ -22,7 +22,7 @@ export const formatRecordingTime = (seconds: number): string => {
 };
 
 /**
- * A 44 px tap area around a compact pill. Mantine's Button clips its own overflow, so the
+ * A 44 px tap area around a pill. Mantine's Button clips its own overflow, so the
  * tap is taken here: a click on the pill bubbles up, a tap beside it lands here. The button
  * inside stays the keyboard and screen reader target and has no handler of its own.
  */
@@ -65,7 +65,7 @@ export interface PortalChannelProps {
 
 /**
  * The top band of the recording screen: the logo, and while recording the time, the live
- * line and Stop; the settings gear always. One 48 px row.
+ * line and Stop; the settings gear always. One 56 px row.
  */
 export const PortalChannel = ({
 	state,
@@ -85,12 +85,12 @@ export const PortalChannel = ({
 			gap="sm"
 			wrap="nowrap"
 			align="center"
-			className="h-12 flex-none border-b px-4"
+			className="h-14 flex-none border-b py-2 pr-1 pl-4"
 			style={{ borderColor: "var(--app-rule-color)" }}
 			data-portal-channel
 			data-state={state}
 		>
-			<Logo hideTitle hideEnvBadge h="24px" className="flex-none" />
+			<Logo hideTitle hideEnvBadge h="36px" className="flex-none" />
 			{recording ? (
 				<>
 					<Box
@@ -126,7 +126,8 @@ export const PortalChannel = ({
 			{recording && onStop && (
 				<TouchTarget onTap={onStop} disabled={!!(stopDisabled || stopLoading)}>
 					<Button
-						size="compact-sm"
+						size="sm"
+						px="md"
 						variant="filled"
 						color="red"
 						leftSection={<StopIcon size={16} weight="light" />}
@@ -141,7 +142,8 @@ export const PortalChannel = ({
 			{!recording && onRecord && (
 				<TouchTarget onTap={onRecord} disabled={!!recordLoading}>
 					<Button
-						size="compact-sm"
+						size="sm"
+						px="md"
 						leftSection={<MicrophoneIcon size={16} weight="light" />}
 						loading={recordLoading}
 						{...testId("portal-channel-record-button")}
@@ -154,6 +156,8 @@ export const PortalChannel = ({
 				onClick={onSettings}
 				title={t`Settings`}
 				aria-label={t`Settings`}
+				size={44}
+				ml={4}
 				className="flex-none"
 				{...testId("portal-header-settings-button")}
 			>

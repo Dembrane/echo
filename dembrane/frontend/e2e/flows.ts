@@ -176,6 +176,9 @@ export const flows: Record<string, Flow> = {
 	"/settings/agents/authorize": {
 		skip: "an OAuth consent step: needs a pending agent authorisation request",
 	},
+	"/start/receipt": {
+		skip: "hands a receipt over from the portal: needs a share token in ?k=",
+	},
 	"/support": {
 		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},

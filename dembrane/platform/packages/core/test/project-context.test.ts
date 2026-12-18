@@ -94,6 +94,7 @@ const ALLOWED: readonly { file: string; includes: string; why: string }[] = [
     why: "MapStore.projectContext already applies the budget",
   },
   { file: "samples/src/best-practices.ts", includes: "project.context", why: "seeds the column" },
+  { file: "samples/src/front-door.ts", includes: "project.context", why: "seeds the column" },
   { file: "samples/src/millbrook.ts", includes: "project.context", why: "seeds the column" },
   {
     file: "staff/src/privacy-storage.ts",

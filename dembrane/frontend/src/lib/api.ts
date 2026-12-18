@@ -1856,6 +1856,8 @@ export type ReceiptItemView =
 			topic_key: string;
 			label: string;
 			text: string;
+			/** Points heard but not in the summary; shown on the card only, never approved. */
+			left_out?: string[];
 	  })
 	| (ReceiptItemViewBase & {
 			block: "demographics";

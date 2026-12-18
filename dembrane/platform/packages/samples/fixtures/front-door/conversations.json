@@ -1,0 +1,420 @@
+[
+  {
+    "key": "municipality",
+    "name": "Marisol (municipal engagement lead)",
+    "days_ago": 13,
+    "hour": 9,
+    "title": "Bus routes: hearing riders who never come to meetings",
+    "summary": "Marisol leads engagement for a municipality redesigning bus routes through three neighbourhoods. Consultation evenings draw the same small group, while early-shift riders are never heard. She wants to meet people where they already are and show the council their words without paraphrasing them.",
+    "chunks": [
+      "I lead engagement for a mid-sized municipality, and the decision on my desk right now is how we redesign the bus routes through three neighbourhoods.",
+      "Every time we run a consultation, the same twenty people come to the town hall evening. They are passionate, but they are not the city.",
+      "The people who actually ride the number 14 at six in the morning are cleaners, nurses, students. They never have an evening free for a meeting.",
+      "Our survey last spring had a very low response rate, and half the open answers just said see previous answer.",
+      "What I want is to go to where people already are, the bus stop, the school gate, and let them just talk for five minutes.",
+      "And then I need to show the council what was said without me paraphrasing it into something that sounds like my own opinion."
+    ],
+    "popcorns": [
+      {
+        "kind": "observation",
+        "phrase": "The same twenty people show up to every consultation evening",
+        "quote": "Every time we run a consultation, the same twenty people come to the town hall evening."
+      },
+      {
+        "kind": "need",
+        "phrase": "Hear early-shift riders who never have an evening free for a meeting",
+        "quote": "They never have an evening free for a meeting."
+      },
+      {
+        "kind": "practice",
+        "phrase": "Go where people already are, like the bus stop and the school gate",
+        "quote": "go to where people already are, the bus stop, the school gate, and let them just talk for five minutes."
+      },
+      {
+        "kind": "todo",
+        "phrase": "Show the council what was said without paraphrasing it into my own opinion",
+        "quote": "show the council what was said without me paraphrasing it into something that sounds like my own opinion."
+      }
+    ]
+  },
+  {
+    "key": "nurse",
+    "name": "Tobias (hospital nurse coordinator)",
+    "days_ago": 12,
+    "hour": 14,
+    "title": "Twelve-hour shifts and the fears a survey hides",
+    "summary": "Tobias coordinates nursing on two wards that are deciding on twelve-hour shifts. A staff survey showed broad support, but it could not hold mixed feelings: wanting a day off and fearing mistakes late in a shift. He wants to find where people are quietly afraid.",
+    "chunks": [
+      "I coordinate nursing across two wards, and we are trying to decide whether to move to twelve hour shifts.",
+      "Management ran a staff survey and the result was sixty percent in favour. But on the floor, nobody I talk to believes that number.",
+      "A tick box cannot tell you that someone says yes because they need the extra day off for childcare, but also says they are scared of making mistakes in hour eleven.",
+      "Those two things are both true for the same person. A survey forces you to pick one.",
+      "The night staff especially feel unheard. Every meeting happens at two in the afternoon, which is the middle of their night.",
+      "I would want to know first where people are quietly afraid, because that is where patient safety lives."
+    ],
+    "popcorns": [
+      {
+        "kind": "distinction",
+        "phrase": "Saying yes for childcare is different from feeling safe in hour eleven",
+        "quote": "someone says yes because they need the extra day off for childcare, but also says they are scared of making mistakes in hour eleven."
+      },
+      {
+        "kind": "objection",
+        "phrase": "A survey forces people to pick one answer when both are true",
+        "quote": "Those two things are both true for the same person. A survey forces you to pick one."
+      },
+      {
+        "kind": "question",
+        "phrase": "Where are people quietly afraid, since that is where patient safety lives?",
+        "quote": "I would want to know first where people are quietly afraid, because that is where patient safety lives."
+      }
+    ]
+  },
+  {
+    "key": "startup",
+    "name": "Amara (startup founder)",
+    "days_ago": 11,
+    "hour": 16,
+    "title": "Choosing the next feature without the loudest voice",
+    "summary": "Amara runs a twelve-person startup building software for small farms. Today the loudest customer decides the roadmap and insights stay with whoever was on the call. She wants to compare many farmers' answers in their own words and has decided to build only for needs shared by several customers.",
+    "chunks": [
+      "We are a twelve person startup building software for small farms, and we are about to choose which feature to build next quarter.",
+      "Right now the loudest customer wins. Whoever emails the founder at eleven at night gets their feature.",
+      "Our customer calls are recorded, but nobody has time to rewatch forty hours of calls, so the insights live in whoever happened to be on the call.",
+      "I would love to ask fifty farmers the same open question and actually compare what they say, in their words, not in my sales team's summary.",
+      "We decided to stop building anything that only one customer asked for, unless we can hear the same need from at least five others."
+    ],
+    "popcorns": [
+      {
+        "kind": "objection",
+        "phrase": "The loudest customer wins, whoever emails the founder late at night",
+        "quote": "Right now the loudest customer wins."
+      },
+      {
+        "kind": "need",
+        "phrase": "Insights should not live only in whoever happened to be on the call",
+        "quote": "the insights live in whoever happened to be on the call."
+      },
+      {
+        "kind": "idea",
+        "phrase": "Ask fifty farmers the same open question and compare their own words",
+        "quote": "ask fifty farmers the same open question and actually compare what they say, in their words"
+      },
+      {
+        "kind": "decision",
+        "phrase": "Stop building features one customer asked for unless five others share the need",
+        "quote": "We decided to stop building anything that only one customer asked for, unless we can hear the same need from at least five others."
+      }
+    ]
+  },
+  {
+    "key": "school",
+    "name": "Hendrik (secondary school principal)",
+    "days_ago": 10,
+    "hour": 10,
+    "title": "A phone policy the students actually shaped",
+    "summary": "Hendrik is principal of a secondary school rewriting its phone policy. Students are most affected but asked last, and they do not answer the principal's surveys honestly. Listening to students talk among themselves gave richer ideas, and he wants every summary to link back to what a student said.",
+    "chunks": [
+      "I am the principal of a secondary school with about nine hundred students, and we are rewriting our phone policy.",
+      "When we ask parents, we hear from parents. When we ask teachers, we hear from teachers. The students are the ones it affects most, and they are the ones we ask last.",
+      "Students do not answer surveys from the principal honestly. Why would they? I am the principal.",
+      "But when I listened to a group of fifteen year olds talk among themselves, they had more nuanced ideas than our whole staff meeting.",
+      "I am not sure I trust a summary that a tool writes. I want to be able to click through to what a student actually said."
+    ],
+    "popcorns": [
+      {
+        "kind": "objection",
+        "phrase": "Students do not answer surveys from the principal honestly",
+        "quote": "Students do not answer surveys from the principal honestly."
+      },
+      {
+        "kind": "practice",
+        "phrase": "Listen to students talk among themselves instead of surveying them",
+        "quote": "when I listened to a group of fifteen year olds talk among themselves, they had more nuanced ideas than our whole staff meeting."
+      },
+      {
+        "kind": "need",
+        "phrase": "Click through from any summary to what a student actually said",
+        "quote": "I want to be able to click through to what a student actually said."
+      }
+    ]
+  },
+  {
+    "key": "climate",
+    "name": "Priya (climate coalition facilitator)",
+    "days_ago": 9,
+    "hour": 19,
+    "title": "Finding hidden overlap in a climate coalition",
+    "summary": "Priya facilitates a coalition of about thirty climate groups that agree on much but stall on the rest. In a room the most confident speaker sets the frame. Small recorded kitchen-table conversations revealed that farmers and students share the same fear of being blamed.",
+    "chunks": [
+      "I facilitate a coalition of about thirty climate groups across the region. Some are farmers, some are student activists, some are church groups.",
+      "They agree on maybe sixty percent and the other forty percent is where every meeting goes to die.",
+      "In a room, the most confident speaker frames the issue and everyone else reacts to that frame.",
+      "What we tried last year was small kitchen table conversations, six people each, all recorded with consent, and then we read across them.",
+      "The surprise was that the farmers and the students both named the same fear: being blamed for something they cannot control.",
+      "Could a tool like dembrane show us that kind of hidden overlap before we walk into the big assembly?"
+    ],
+    "popcorns": [
+      {
+        "kind": "observation",
+        "phrase": "The most confident speaker frames the issue and everyone else reacts",
+        "quote": "In a room, the most confident speaker frames the issue and everyone else reacts to that frame."
+      },
+      {
+        "kind": "practice",
+        "phrase": "Small kitchen table conversations of six, recorded with consent, then read across",
+        "quote": "small kitchen table conversations, six people each, all recorded with consent, and then we read across them."
+      },
+      {
+        "kind": "distinction",
+        "phrase": "Farmers and students share a fear of blame, not a position",
+        "quote": "the farmers and the students both named the same fear: being blamed for something they cannot control."
+      },
+      {
+        "kind": "question",
+        "phrase": "Can we see hidden overlap before walking into the big assembly?",
+        "quote": "Could a tool like dembrane show us that kind of hidden overlap before we walk into the big assembly?"
+      }
+    ]
+  },
+  {
+    "key": "product",
+    "name": "Jonas (product researcher)",
+    "days_ago": 8,
+    "hour": 11,
+    "title": "Research insights you can defend with a quote",
+    "summary": "Jonas runs about thirty customer interviews a month at an insurance company. The most valuable insight sits in the gap between what people say they want and what they do. A chatbot that invented a quote ended one experiment; he needs every insight tied to its exact sentence.",
+    "chunks": [
+      "I am a product researcher at a large insurance company. I run maybe thirty interviews a month.",
+      "The hardest part is not the interview. It is the two days after, when I turn transcripts into sticky notes and lose half the nuance.",
+      "There is a difference between what people say they want and what they describe themselves doing. The gold is in the gap.",
+      "I tried pasting transcripts into a chatbot and it confidently invented a quote. That was the end of that experiment for our legal team.",
+      "If every insight came with the exact sentence it came from, I could defend it in a room full of sceptical directors."
+    ],
+    "popcorns": [
+      {
+        "kind": "distinction",
+        "phrase": "What people say they want differs from what they describe doing",
+        "quote": "There is a difference between what people say they want and what they describe themselves doing."
+      },
+      {
+        "kind": "objection",
+        "phrase": "A chatbot confidently invented a quote, which ended the experiment",
+        "quote": "I tried pasting transcripts into a chatbot and it confidently invented a quote."
+      },
+      {
+        "kind": "need",
+        "phrase": "Every insight should come with the exact sentence it came from",
+        "quote": "If every insight came with the exact sentence it came from, I could defend it in a room full of sceptical directors."
+      }
+    ]
+  },
+  {
+    "key": "cooperative",
+    "name": "Fatima (neighbourhood cooperative organiser)",
+    "days_ago": 7,
+    "hour": 20,
+    "title": "Every member's voice in the energy cooperative",
+    "summary": "Fatima organises a neighbourhood energy cooperative of 240 households choosing where the next solar roof goes. Written surveys exclude members who do not read Dutch well, while speaking in their own language brings out stories. Assemblies now open with members recording their views first.",
+    "chunks": [
+      "I organise a neighbourhood energy cooperative. We have two hundred and forty households and we need to decide where the next solar roof goes.",
+      "Half our members do not speak Dutch as their first language. Written surveys quietly exclude them.",
+      "When people can just speak in their own language, you get stories instead of checkboxes.",
+      "Our rule now is that every general assembly starts with ten minutes of members recording what they think, before anyone presents a plan.",
+      "I still wonder how we give people their words back afterwards, so they can see they were heard and not just counted."
+    ],
+    "popcorns": [
+      {
+        "kind": "objection",
+        "phrase": "Written surveys quietly exclude members who do not speak Dutch first",
+        "quote": "Written surveys quietly exclude them."
+      },
+      {
+        "kind": "idea",
+        "phrase": "Let people speak in their own language to get stories, not checkboxes",
+        "quote": "When people can just speak in their own language, you get stories instead of checkboxes."
+      },
+      {
+        "kind": "practice",
+        "phrase": "Every assembly opens with ten minutes of members recording their views before any plan",
+        "quote": "every general assembly starts with ten minutes of members recording what they think, before anyone presents a plan."
+      },
+      {
+        "kind": "question",
+        "phrase": "How do we give people their words back so they feel heard, not counted?",
+        "quote": "how we give people their words back afterwards, so they can see they were heard and not just counted."
+      }
+    ]
+  },
+  {
+    "key": "union",
+    "name": "Dariusz (union representative)",
+    "days_ago": 6,
+    "hour": 7,
+    "title": "Walking into wage talks knowing what matters",
+    "summary": "Dariusz represents about six hundred warehouse workers preparing for wage negotiations. Members skip meetings after long shifts and speak differently in the break room than in front of a manager. The union will collect voice notes at every site for two weeks before the first round.",
+    "chunks": [
+      "I represent warehouse workers, around six hundred people across three sites, and we are preparing for wage negotiations.",
+      "Members do not come to meetings after a ten hour shift. They come when something has already gone wrong.",
+      "What they say in the break room is completely different from what they say in front of a manager.",
+      "Before the negotiation I need to walk in knowing what really matters, not just the wage number but things like the heat in hall C.",
+      "We will collect voice notes at every site for two weeks before the first negotiation round."
+    ],
+    "popcorns": [
+      {
+        "kind": "distinction",
+        "phrase": "What workers say in the break room differs from what they say before a manager",
+        "quote": "What they say in the break room is completely different from what they say in front of a manager."
+      },
+      {
+        "kind": "need",
+        "phrase": "Walk into negotiations knowing what really matters beyond the wage number",
+        "quote": "I need to walk in knowing what really matters, not just the wage number"
+      },
+      {
+        "kind": "decision",
+        "phrase": "Collect voice notes at every site for two weeks before the first round",
+        "quote": "We will collect voice notes at every site for two weeks before the first negotiation round."
+      }
+    ]
+  },
+  {
+    "key": "museum",
+    "name": "Ingrid (museum curator)",
+    "days_ago": 5,
+    "hour": 13,
+    "title": "A harbour exhibition in residents' own words",
+    "summary": "Ingrid curates a city history museum planning an exhibition on the old harbour district, where residents are missing from the archive. Former residents will record stories at a listening table, and visitors will see patterns across all of them. Retention and withdrawal still need checking with legal.",
+    "chunks": [
+      "I am a curator at a city history museum, and we are planning an exhibition about the old harbour district.",
+      "The official archive is all shipping companies and city council minutes. The people who actually lived there are almost absent.",
+      "Our idea is to invite former residents to record a story at a listening table in the museum lobby.",
+      "But I do not want the museum to decide which stories count. Visitors should see the patterns across all of them.",
+      "I need to check with our legal team how long we may keep recordings and how people can withdraw their story."
+    ],
+    "popcorns": [
+      {
+        "kind": "observation",
+        "phrase": "The archive holds shipping companies and council minutes, not the residents",
+        "quote": "The people who actually lived there are almost absent."
+      },
+      {
+        "kind": "idea",
+        "phrase": "Invite former residents to record a story at a listening table in the lobby",
+        "quote": "invite former residents to record a story at a listening table in the museum lobby."
+      },
+      {
+        "kind": "decision",
+        "phrase": "Visitors see patterns across all stories instead of the museum choosing",
+        "quote": "Visitors should see the patterns across all of them."
+      },
+      {
+        "kind": "todo",
+        "phrase": "Check with legal how long recordings may be kept and how people withdraw",
+        "quote": "I need to check with our legal team how long we may keep recordings and how people can withdraw their story."
+      }
+    ]
+  },
+  {
+    "key": "housing",
+    "name": "Kwame (housing association director)",
+    "days_ago": 4,
+    "hour": 15,
+    "title": "Renovation choices with every district at the table",
+    "summary": "Kwame directs a housing association with about four thousand homes, planning five years of renovation. Tenant evenings draw few people and the tenant board misses young families. No plan now goes to the board without input from every district, and he wants to learn what makes a home feel unsafe.",
+    "chunks": [
+      "I run a housing association with about four thousand homes, and we are deciding how to spend a renovation budget over the next five years.",
+      "Tenants tell us they want to be involved, and then twelve people come to the tenant evening.",
+      "The tenant board is committed, but it is mostly people who have lived here for thirty years. Young families are invisible in it.",
+      "We decided that no renovation plan goes to the board without input from at least one building per district.",
+      "What I want to know first is what makes a home feel unsafe, because that is never in the maintenance tickets."
+    ],
+    "popcorns": [
+      {
+        "kind": "observation",
+        "phrase": "Young families are invisible on the tenant board",
+        "quote": "Young families are invisible in it."
+      },
+      {
+        "kind": "decision",
+        "phrase": "No renovation plan goes to the board without input from every district",
+        "quote": "no renovation plan goes to the board without input from at least one building per district."
+      },
+      {
+        "kind": "question",
+        "phrase": "What makes a home feel unsafe, when it never shows in maintenance tickets?",
+        "quote": "what makes a home feel unsafe, because that is never in the maintenance tickets."
+      }
+    ]
+  },
+  {
+    "key": "university",
+    "name": "Elena (university dean)",
+    "days_ago": 3,
+    "hour": 12,
+    "title": "Hearing first-year students before they drop out",
+    "summary": "Elena is dean of a faculty revising how it assesses first-year students. Course evaluations mostly reach the students at the extremes, while quietly struggling students go unheard until they leave. She wants spoken check-ins during the semester and a pilot this term.",
+    "chunks": [
+      "I am dean of a faculty with eleven thousand students, and we are revising how we assess first year students.",
+      "Course evaluations come back with a fifteen percent response rate, mostly from students who either loved or hated the course.",
+      "The middle, the students who are quietly struggling, we never hear from them until they drop out.",
+      "One idea is to replace the end of term evaluation with three short spoken check ins during the semester.",
+      "We have to decide by March, so I need to set up a pilot with two programmes this term."
+    ],
+    "popcorns": [
+      {
+        "kind": "need",
+        "phrase": "Hear quietly struggling students before they drop out",
+        "quote": "the students who are quietly struggling, we never hear from them until they drop out."
+      },
+      {
+        "kind": "idea",
+        "phrase": "Replace end of term evaluations with three short spoken check ins",
+        "quote": "replace the end of term evaluation with three short spoken check ins during the semester."
+      },
+      {
+        "kind": "todo",
+        "phrase": "Set up a pilot with two programmes this term",
+        "quote": "I need to set up a pilot with two programmes this term."
+      }
+    ]
+  },
+  {
+    "key": "transit",
+    "name": "Rosa (rural transit planner)",
+    "days_ago": 1,
+    "hour": 10,
+    "title": "Rural bus cuts and the people forms miss",
+    "summary": "Rosa plans public transport for a rural region where some villages have one bus a day. Those who lose most from a cut are least likely to answer online. A shared map of everyone's words could make trade-offs visible, if exact words can be kept while protecting who said them.",
+    "chunks": [
+      "I plan public transport for a rural region where some villages have one bus a day.",
+      "When we cut a line, the people who lose the most are the ones least likely to fill in an online form: older residents without internet.",
+      "We tried a phone line, but people hung up when the recorded voice asked them to press one for yes.",
+      "A shared map of what everyone said, where you can see your own words next to your neighbours', would make the trade offs visible.",
+      "Is it possible to keep people's exact words while still protecting who said them?",
+      "This week I will ask the village councils whether they would host a recording afternoon."
+    ],
+    "popcorns": [
+      {
+        "kind": "observation",
+        "phrase": "Those who lose most from a cut are least likely to fill in online forms",
+        "quote": "the people who lose the most are the ones least likely to fill in an online form"
+      },
+      {
+        "kind": "idea",
+        "phrase": "A shared map with your words next to your neighbours' makes trade offs visible",
+        "quote": "A shared map of what everyone said, where you can see your own words next to your neighbours', would make the trade offs visible."
+      },
+      {
+        "kind": "question",
+        "phrase": "Can we keep people's exact words while protecting who said them?",
+        "quote": "Is it possible to keep people's exact words while still protecting who said them?"
+      },
+      {
+        "kind": "todo",
+        "phrase": "Ask the village councils whether they would host a recording afternoon",
+        "quote": "This week I will ask the village councils whether they would host a recording afternoon."
+      }
+    ]
+  }
+]

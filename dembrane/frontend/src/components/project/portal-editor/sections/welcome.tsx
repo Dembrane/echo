@@ -1,19 +1,171 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import {
+	ActionIcon,
 	Box,
+	Button,
+	Group,
 	InputDescription,
 	NativeSelect,
 	Stack,
+	Text,
+	Textarea,
 	TextInput,
 } from "@mantine/core";
-import { memo } from "react";
+import {
+	ArrowDownIcon,
+	ArrowUpIcon,
+	LightbulbIcon,
+	PlusIcon,
+	TrashIcon,
+} from "@phosphor-icons/react";
+import { useState } from "react";
 import { Controller } from "react-hook-form";
 import { FormLabel } from "@/components/form/FormLabel";
-import { MarkdownWYSIWYG } from "@/components/form/MarkdownWYSIWYG/MarkdownWYSIWYG";
+import {
+	MAX_TALK_CARDS,
+	parseTalkCards,
+	serializeTalkCards,
+} from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { plainLine, type SectionContent, type SectionProps } from "./types";
 
-const MemoizedMarkdownWYSIWYG = memo(MarkdownWYSIWYG);
+let lastRowId = 0;
+const newRow = (body: string) => ({ body, id: ++lastRowId });
+
+/**
+ * The host's own Talk cards, after Card 1 (how to record), kept in
+ * `default_conversation_description` with `---` between cards. The rows live here, so
+ * an empty card stays on screen while the host types; only the filled ones are saved.
+ */
+const TalkCardsBuilder = ({
+	value,
+	onChange,
+	readOnly,
+}: {
+	value: string;
+	onChange: (value: string) => void;
+	readOnly: boolean;
+}) => {
+	const [rows, setRows] = useState(() =>
+		parseTalkCards(value).map((c) => newRow(c.body)),
+	);
+	const update = (next: typeof rows) => {
+		setRows(next);
+		onChange(serializeTalkCards(next.map((r) => r.body)));
+	};
+	const move = (i: number, by: -1 | 1) => {
+		const next = [...rows];
+		[next[i], next[i + by]] = [next[i + by], next[i]];
+		update(next);
+	};
+	return (
+		<Stack gap="lg" {...testId("portal-editor-page-content-editor")}>
+			{rows.length === 0 && (
+				<Text size="sm" c="dimmed">
+					<Trans>No cards yet.</Trans>
+				</Text>
+			)}
+			{rows.map((row, i) => {
+				const n = i + 2;
+				return (
+					<Stack
+						key={row.id}
+						gap="xs"
+						{...testId(`portal-editor-talk-card-${i}`)}
+					>
+						<Group justify="space-between" wrap="nowrap" gap="sm">
+							<Text size="sm">
+								{t`Card ${n}`}
+							</Text>
+							{!readOnly && (
+								<Group gap={0} wrap="nowrap">
+									<ActionIcon
+										variant="transparent"
+										aria-label={t`Move card ${n} up`}
+										disabled={i === 0}
+										onClick={() => move(i, -1)}
+										{...testId(`portal-editor-talk-card-up-${i}`)}
+									>
+										<ArrowUpIcon size={16} />
+									</ActionIcon>
+									<ActionIcon
+										variant="transparent"
+										aria-label={t`Move card ${n} down`}
+										disabled={i === rows.length - 1}
+										onClick={() => move(i, 1)}
+										{...testId(`portal-editor-talk-card-down-${i}`)}
+									>
+										<ArrowDownIcon size={16} />
+									</ActionIcon>
+									<ActionIcon
+										variant="transparent"
+										aria-label={t`Delete card ${n}`}
+										onClick={() => update(rows.filter((_, j) => j !== i))}
+										{...testId(`portal-editor-talk-card-remove-${i}`)}
+									>
+										<TrashIcon size={16} />
+									</ActionIcon>
+								</Group>
+							)}
+						</Group>
+						<Textarea
+							aria-label={t`Card ${n}`}
+							autosize
+							minRows={2}
+							readOnly={readOnly}
+							value={row.body}
+							onChange={(e) => {
+								const body = e.currentTarget.value;
+								update(rows.map((r, j) => (j === i ? { ...r, body } : r)));
+							}}
+							{...testId(`portal-editor-talk-card-input-${i}`)}
+						/>
+						{row.body.trim() && !row.body.includes("?") && (
+							<Text
+								size="sm"
+								c="dimmed"
+								className="flex items-start gap-1"
+								{...testId(`portal-editor-talk-card-tip-${i}`)}
+							>
+								<LightbulbIcon
+									size={16}
+									weight="light"
+									aria-hidden
+									className="mt-0.5 flex-none"
+								/>
+								<Trans>
+									Tip: ending with an open question helps the table talk
+									together.
+								</Trans>
+							</Text>
+						)}
+					</Stack>
+				);
+			})}
+			{!readOnly && rows.length < MAX_TALK_CARDS && (
+				<Box>
+					<Button
+						variant="outline"
+						leftSection={<PlusIcon size={20} />}
+						onClick={() => setRows([...rows, newRow("")])}
+						{...testId("portal-editor-talk-card-add")}
+					>
+						<Trans>Add card</Trans>
+					</Button>
+				</Box>
+			)}
+		</Stack>
+	);
+};
+
+/** The host's cards in one line: none, the only one, or how many. */
+const cardsSummary = (description: string) => {
+	const cards = parseTalkCards(description);
+	if (cards.length === 0) return t`No cards yet`;
+	if (cards.length === 1) return plainLine(cards[0].body);
+	return plural(cards.length, { one: "# card", other: "# cards" });
+};
 
 export const languageOptions = () => [
 	{ label: t`English`, value: "en" },
@@ -44,7 +196,7 @@ const tutorialOptions = () => [
 	{ label: t`Advanced (tips and best practices)`, value: "advanced" },
 ];
 
-/** Welcome: the portal's language, the tutorial cards, the recording screen's title and text, and its recording instructions. */
+/** Welcome: the portal's language, the tutorial cards, the recording screen's title, the host's Talk cards and the recording instructions. */
 export const useWelcomeOptions = ({
 	page,
 	readOnly,
@@ -59,40 +211,36 @@ export const useWelcomeOptions = ({
 				body: (
 					<Stack gap="xs">
 						<FormLabel
-							label={t`Page content`}
+							label={t`Conversation cards`}
 							isDirty={formState.dirtyFields.default_conversation_description}
 							error={formState.errors.default_conversation_description?.message}
 						/>
 						<InputDescription>
-							{t`This page is shown to participants when they start a conversation after they successfully complete the tutorial.`}
+							{t`Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next.`}
 						</InputDescription>
 						<Controller
 							name="default_conversation_description"
 							control={control}
 							render={({ field }) => (
-								<Box {...testId("portal-editor-page-content-editor")}>
-									<MemoizedMarkdownWYSIWYG
-										markdown={field.value}
-										onChange={field.onChange}
-										readOnly={readOnly}
-									/>
-								</Box>
+								<TalkCardsBuilder
+									value={field.value}
+									onChange={field.onChange}
+									readOnly={readOnly}
+								/>
 							)}
 						/>
 					</Stack>
 				),
-				summary:
-					plainLine(v.default_conversation_description ?? "") ||
-					t`Recording guidance`,
-				title: t`Page content`,
+				summary: cardsSummary(v.default_conversation_description ?? ""),
+				title: t`Conversation cards`,
 			},
 			instructions: {
 				body: (
 					<InputDescription {...testId("portal-editor-instructions-note")}>
-						{t`Participants always see how to record under the page content, including that they keep their screen on: a locked phone stops the recording.`}
+						{t`Card 1 always shows how to record, including keeping the screen lit so the phone does not pause recording.`}
 					</InputDescription>
 				),
-				summary: t`Always shown under the page content`,
+				summary: t`Always shown on Card 1`,
 				title: t`Instructions`,
 			},
 			language: {

@@ -19,17 +19,18 @@ msgstr ""
 #~ msgid "dashboard.dembrane.feature.verify.topic.select"
 #~ msgstr "Sélectionnez les sujets que les participants peuvent utiliser pour \"Vérifier\"."
 
+#. placeholder {0}: cards.length
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "{0, plural, one {# card} other {# cards}}"
-#~ msgstr "{0, plural, one {# carte} other {# cartes}}"
+msgid "{0, plural, one {# card} other {# cards}}"
+msgstr "{0, plural, one {# carte} other {# cartes}}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
 msgstr "Un champ doit avoir un nom."
 
 #: src/components/project/portal-editor/sectionLabels.ts
-msgid "A question from dembrane, when a group asks for one, to go deeper."
-msgstr "Une question de dembrane pour aller plus loin, quand un groupe en demande une."
+#~ msgid "A question from dembrane, when a group asks for one, to go deeper."
+#~ msgstr "Une question de dembrane pour aller plus loin, quand un groupe en demande une."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "A short draft participants check and approve before they finish."
@@ -56,8 +57,8 @@ msgid "Add at least one field to show this card."
 msgstr "Ajoutez au moins un champ pour afficher cette carte."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Add card"
-#~ msgstr "Ajouter une carte"
+msgid "Add card"
+msgstr "Ajouter une carte"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Add field"
@@ -80,16 +81,12 @@ msgid "After"
 msgstr "Après"
 
 #: src/components/project/portal-editor/sections/explore.tsx
-#~ msgid "After participants move through your own cards, dembrane generates tailored follow-up questions from what they just said. A short cooldown applies between generated questions."
-#~ msgstr "Une fois que les participants ont parcouru vos cartes, dembrane génère des questions de relance personnalisées à partir de ce qu'ils viennent de dire. Un court délai s'applique entre chaque question générée."
+msgid "After participants move through your own cards, dembrane generates tailored follow-up questions from what they just said. A short cooldown applies between generated questions."
+msgstr "Une fois que les participants ont parcouru vos cartes, dembrane génère des questions de relance personnalisées à partir de ce qu'ils viennent de dire. Un court délai s'applique entre chaque question générée."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Always shown on Card 1"
-#~ msgstr "Toujours affiché sur la carte 1"
-
-#: src/components/project/portal-editor/sections/welcome.tsx
-msgid "Always shown under the page content"
-msgstr "Toujours affiché sous le contenu de la page"
+msgid "Always shown on Card 1"
+msgstr "Toujours affiché sur la carte 1"
 
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
@@ -160,16 +157,16 @@ msgstr "Brainstorming d'idées"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Card {n}"
-#~ msgstr "Carte {n}"
+msgid "Card {n}"
+msgstr "Carte {n}"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Card 1 always shows how to record, including keeping the screen lit so the phone does not pause recording."
-#~ msgstr "La carte 1 explique toujours comment enregistrer, notamment comment garder l'écran allumé pour que le téléphone n'interrompe pas l'enregistrement."
+msgid "Card 1 always shows how to record, including keeping the screen lit so the phone does not pause recording."
+msgstr "La carte 1 explique toujours comment enregistrer, notamment comment garder l'écran allumé pour que le téléphone n'interrompe pas l'enregistrement."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next."
-#~ msgstr "La carte 1 présente toujours votre message de bienvenue et les instructions d'enregistrement. Ajoutez ensuite les questions ou sujets dont vous souhaitez que les groupes discutent."
+msgid "Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next."
+msgstr "La carte 1 présente toujours votre message de bienvenue et les instructions d'enregistrement. Ajoutez ensuite les questions ou sujets dont vous souhaitez que les groupes discutent."
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Cards to check"
@@ -189,8 +186,8 @@ msgstr "Choisissez d'abord un sujet."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Conversation cards"
-#~ msgstr "Cartes de conversation"
+msgid "Conversation cards"
+msgstr "Cartes de conversation"
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Conversation label"
@@ -231,8 +228,8 @@ msgid "Delete"
 msgstr "Supprimer"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Delete card {n}"
-#~ msgstr "Supprimer la carte {n}"
+msgid "Delete card {n}"
+msgstr "Supprimer la carte {n}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Delete custom topic"
@@ -276,8 +273,8 @@ msgid "Enable report notifications"
 msgstr "Activer les notifications de rapports"
 
 #: src/components/project/portal-editor/sections/explore.tsx
-msgid "Enable this feature to allow participants to request AI-powered responses during their conversation. Participants can click \"Explore\" after recording their thoughts to receive contextual feedback, encouraging deeper reflection and engagement. A cooldown period applies between requests."
-msgstr "Activez cette fonctionnalité pour permettre aux participants de demander des réponses alimentées par l'IA pendant leur conversation. Les participants peuvent cliquer sur \"Explorer\" après avoir enregistré leurs pensées pour recevoir un retour contextuel, encourageant une réflexion plus profonde et un engagement accru. Une période de récupération s'applique entre les demandes."
+#~ msgid "Enable this feature to allow participants to request AI-powered responses during their conversation. Participants can click \"Explore\" after recording their thoughts to receive contextual feedback, encouraging deeper reflection and engagement. A cooldown period applies between requests."
+#~ msgstr "Activez cette fonctionnalité pour permettre aux participants de demander des réponses alimentées par l'IA pendant leur conversation. Les participants peuvent cliquer sur \"Explorer\" après avoir enregistré leurs pensées pour recevoir un retour contextuel, encourageant une réflexion plus profonde et un engagement accru. Une période de récupération s'applique entre les demandes."
 
 #. js-lingui-explicit-id
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -344,8 +341,8 @@ msgid "French"
 msgstr "Français"
 
 #: src/components/project/portal-editor/sectionLabels.ts
-#~ msgid "Generated follow-up questions that appear after your own cards, shaped by what the group just said."
-#~ msgstr "Questions de relance générées qui apparaissent après vos propres cartes, adaptées à ce que le groupe vient de dire."
+msgid "Generated follow-up questions that appear after your own cards, shaped by what the group just said."
+msgstr "Questions de relance générées qui apparaissent après vos propres cartes, adaptées à ce que le groupe vient de dire."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "German"
@@ -356,8 +353,8 @@ msgstr "Allemand"
 #~ msgstr "Guide pour comprendre comment les titres sont générés. Les titres décrivent le sujet de la conversation, pas le participant."
 
 #: src/components/project/portal-editor/sections/explore.tsx
-#~ msgid "Guides how dembrane writes each generated follow-up question. Customize it to shape the depth or angle you want to encourage."
-#~ msgstr "Oriente la façon dont dembrane formule chaque question de relance générée. Personnalisez-le pour encourager la profondeur ou l'angle souhaité."
+msgid "Guides how dembrane writes each generated follow-up question. Customize it to shape the depth or angle you want to encourage."
+msgstr "Oriente la façon dont dembrane formule chaque question de relance générée. Personnalisez-le pour encourager la profondeur ou l'angle souhaité."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
@@ -438,12 +435,12 @@ msgid "Mode"
 msgstr "Mode"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Move card {n} down"
-#~ msgstr "Déplacer la carte {n} vers le bas"
+msgid "Move card {n} down"
+msgstr "Déplacer la carte {n} vers le bas"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Move card {n} up"
-#~ msgstr "Déplacer la carte {n} vers le haut"
+msgid "Move card {n} up"
+msgstr "Déplacer la carte {n} vers le haut"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Name and tags"
@@ -467,12 +464,12 @@ msgid "Next: {0}"
 msgstr "Suivant : {0}"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "No cards yet"
-#~ msgstr "Aucune carte pour l'instant"
+msgid "No cards yet"
+msgstr "Aucune carte pour l'instant"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "No cards yet."
-#~ msgstr "Aucune carte pour l'instant."
+msgid "No cards yet."
+msgstr "Aucune carte pour l'instant."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "No fields yet"
@@ -555,8 +552,8 @@ msgid "Only workspace admins can manage project automation."
 msgstr "Seuls les administrateurs de l'espace de travail peuvent gérer l'automatisation du projet."
 
 #: src/components/project/brief/ReceiptOriginLink.tsx
-#~ msgid "Open the receipt"
-#~ msgstr "Ouvrir le reçu"
+msgid "Open the receipt"
+msgstr "Ouvrir le reçu"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Optional field on the start page"
@@ -568,17 +565,13 @@ msgstr "Champ optionnel sur la page de remerciements"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
-msgid "Page content"
-msgstr "Contenu de la page"
+#~ msgid "Page content"
+#~ msgstr "Contenu de la page"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Page title"
 msgstr "Titre de la page"
-
-#: src/components/project/portal-editor/sections/welcome.tsx
-msgid "Participants always see how to record under the page content, including that they keep their screen on: a locked phone stops the recording."
-msgstr "Les participants voient toujours comment enregistrer sous le contenu de la page, y compris la consigne de garder leur écran allumé : un téléphone verrouillé interrompt l'enregistrement."
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants label their conversation on the start page, for example Table 3 or Room B."
@@ -630,10 +623,6 @@ msgstr "Question"
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Receipt"
 msgstr "Reçu"
-
-#: src/components/project/portal-editor/sections/welcome.tsx
-msgid "Recording guidance"
-msgstr "Conseils pour l'enregistrement"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Recording screen"
@@ -786,24 +775,24 @@ msgid "This page is shown after the participant has completed the conversation."
 msgstr "Cette page est affichée après que le participant ait terminé la conversation."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
-msgstr "Cette page est affichée aux participants lorsqu'ils commencent une conversation après avoir réussi à suivre le tutoriel."
+#~ msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
+#~ msgstr "Cette page est affichée aux participants lorsqu'ils commencent une conversation après avoir réussi à suivre le tutoriel."
 
 #: src/components/project/brief/ReceiptOriginLink.tsx
-#~ msgid "This project started from a receipt."
-#~ msgstr "Ce projet a commencé à partir d'un reçu."
+msgid "This project started from a receipt."
+msgstr "Ce projet a commencé à partir d'un reçu."
 
 #: src/components/project/portal-editor/sections/explore.tsx
-msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
-msgstr "Cette prompt guide comment l'IA répond aux participants. Personnalisez-la pour former le type de feedback ou d'engagement que vous souhaitez encourager."
+#~ msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
+#~ msgstr "Cette prompt guide comment l'IA répond aux participants. Personnalisez-la pour former le type de feedback ou d'engagement que vous souhaitez encourager."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #~ msgid "This title is shown to participants when they start a conversation"
 #~ msgstr "Ce titre est affiché aux participants lorsqu'ils commencent une conversation"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Tip: ending with an open question helps the table talk together."
-#~ msgstr "Conseil : terminer par une question ouverte aide la table à échanger ensemble."
+msgid "Tip: ending with an open question helps the table talk together."
+msgstr "Conseil : terminer par une question ouverte aide la table à échanger ensemble."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx

@@ -68,6 +68,11 @@ const RegisterRoute = createLazyNamedRoute(
 	() => import("./routes/auth/Register"),
 	"RegisterRoute",
 );
+// The portal's "Start a dembrane project" button: public, stores the receipt handoff.
+const StartFromReceiptRoute = createLazyNamedRoute(
+	() => import("./routes/onboarding/StartFromReceiptRoute"),
+	"StartFromReceiptRoute",
+);
 const CheckYourEmailRoute = createLazyNamedRoute(
 	() => import("./routes/auth/CheckYourEmail"),
 	"CheckYourEmailRoute",
@@ -489,6 +494,10 @@ export const mainRouter = createBrowserRouter([
 					</AuthLayout>
 				),
 				path: "register",
+			},
+			{
+				element: <StartFromReceiptRoute />,
+				path: "start/receipt",
 			},
 			{
 				element: (
