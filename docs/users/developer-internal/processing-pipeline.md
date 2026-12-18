@@ -1,12 +1,13 @@
 ---
 title: The processing pipeline
-description: What happens between an uploaded audio chunk and a finished, summarised conversation. Four durable workflows on the Postgres queue, their steps and retries, and the media app that does the audio work.
+description: What happens between an uploaded audio chunk and a finished, summarised conversation. Durable workflows and recovery schedules on the Postgres queue, their steps and retries, and the media app that does the audio work.
 audience: developer-internal
+generated_by: docs generator
 ---
 
 # The processing pipeline
 
-The pipeline is four durable workflows on the Postgres job queue. Each side effect is a step whose result is checkpointed, so a run that crashes resumes at its first unfinished step on any worker. The audio work (convert, split, merge) is done by the `media` app, not by the worker.
+The pipeline is a set of durable workflows and recovery schedules (11 jobs in total) on the Postgres job queue. Each side effect is a step whose result is checkpointed, so a run that crashes resumes at its first unfinished step on any worker. The audio work (convert, split, merge) is done by the `media` app, not by the worker.
 
 The code is in `dembrane/platform/packages/conversations/src/pipeline/`: `defs.ts` (the jobs), `workflows.ts` (the step order and retries), `steps.ts` (what each step does) and `worker.ts` (registration and schedules).
 
@@ -19,18 +20,23 @@ The code is in `dembrane/platform/packages/conversations/src/pipeline/`: `defs.t
 
 Typed text goes in through `POST .../upload-text`. It creates a chunk that already has a transcript, so no audio processing runs.
 
-If audio arrives for a conversation that was already finished and finalized, the conversation is reset: not finished, no summary, no merged audio. The next finish processes everything again.
+In the participant portal, raw audio is persisted locally in an IndexedDB outbox down to 1-second slices for up to 7 days, surviving page refreshes and device restarts. The participant token is saved beside queued chunks so background uploads authenticate cleanly once the device reconnects.
+
+If audio arrives for a conversation that was already finished and finalised, the conversation is reset: not finished, no summary, no merged audio. The next finish processes everything again.
 
 The request and response fields are on the [participant API](../developer-external/participant-api.md) page.
 
-## The four workflows
+## The pipeline workflows
 
-| Job name | Trigger | Steps | Runs at once per worker |
-|---|---|---|---|
-| `conversations.chunk` | A new audio chunk | `load`, `prepare`, `transcribe` for each piece, `hand-over` | 20 |
-| `conversations.finish` | The finish call, or the idle sweep | `claim`, `stamp-over-cap`, `hand-over` | 10 |
-| `conversations.finalize` | Hand-over, when the conversation is finished and nothing is pending | `claim`, `merge`, `summarize`, `summarized-webhook`, `token-count`, `measure` | 10 |
-| `conversations.summarize` | The summary catch-up | `summarize`, `summarized-webhook` | 5 |
+| Job name | Trigger | What it does |
+|---|---|---|
+| `conversations.chunk` | A new audio chunk | `load`, `prepare`, `transcribe` for each piece, `hand-over` (20 at once per worker). |
+| `conversations.chunk-alone` | Partner never arrived, failed pair, or deleted partner | Transcribes a single live piece on its own when the active profile otherwise batches two pieces per call. |
+| `conversations.finish` | The finish call, or the idle sweep | `claim`, `stamp-over-cap`, `hand-over` (10 at once per worker). |
+| `conversations.hand-over` | A chunk was removed | Checks whether the finished conversation has nothing left to wait for and enqueues `conversations.finalize`. |
+| `conversations.finalize` | Hand-over, when the conversation is finished and nothing is pending | `claim`, `merge`, `summarize`, `summarized-webhook`, `token-count`, `measure` (10 at once per worker). |
+| `conversations.final-transcript` | Post-finalise full-recording pass | Re-transcribes the whole recording once the conversation is finalised when a profile uses a final pass. |
+| `conversations.summarize` | The summary catch-up | `summarize`, `summarized-webhook` (5 at once per worker). |
 
 Chunk runs wait on the language model, so many run at once. The ffmpeg work they hand to the media app scales there.
 
@@ -39,7 +45,7 @@ Chunk runs wait on the language model, so many run at once. The ffmpeg work they
 | Step | What it does |
 |---|---|
 | `prepare` | A file that is not mp3 is converted to mp3 by the media app. A file above 15 MB is cut into pieces of equal duration. Bad bytes (too small, too large, or rejected by ffprobe) mark the chunk "Audio not playable" and the run moves on. |
-| `transcribe` | One Gemini call per piece on the `multi_modal_pro` model group, with the audio sent inline. On a retryable error it falls back to `multi_modal_fast`. The project's `language` and its key terms (`default_conversation_transcript_prompt`) are passed in. The result is stored in `conversation_chunk.transcript`, with `diarization.schema` set to `Dembrane-26-07-gemini`. |
+| `transcribe` | Controlled by `TRANSCRIPTION_PROFILE`. The default Vertex profile, `dembrane-26-12-gemini`, batches two 30-second live portal pieces into one Gemini call on `multi_modal_pro` (live text arrives about once a minute); `dembrane-26-10-gemini` reverts to one piece per call. On a retryable error it falls back to `multi_modal_fast`. The project's `language` and its key terms (`default_conversation_transcript_prompt`) are passed in. The result is stored in `conversation_chunk.transcript`, with `diarization.schema` set to `Dembrane-26-07-gemini`. |
 | `hand-over` | The one place that decides a conversation is ready. It locks the conversation row, checks that the conversation is finished and that no chunk is pending, and enqueues `conversations.finalize` in the same transaction. Both the chunk run and the finish run call it, so whichever commits last sees the other's work. |
 | `claim` in finish | Sets `is_finished`. Of two finishes at the same time, exactly one proceeds. |
 | `stamp-over-cap` | A no-op. The lifetime hour lock is retired, and the step stays so durable runs replay by order. It no longer sets `is_over_cap`. |
@@ -76,7 +82,7 @@ Retries belong to the steps, not to the job. `RETRIES` in `workflows.ts` holds t
 | Database | 5 | 2 s | doubling |
 
 - A recoverable transcription failure (no speech, bad audio, truncated output) is saved on the chunk as its `error` and the run moves on. Other failures retry and are saved only on the last attempt.
-- One run is bounded at 6 hours for chunk and finalize, and 1 hour for finish and summarize.
+- One run is bounded at 6 hours for chunk and finalise, and 1 hour for finish and summarise.
 - Every step is written so that it is safe to run twice. Keep that property when you change one.
 - Changing the order or number of steps in a workflow needs a bump of `WORKFLOW_VERSION`. See [background jobs and schedules](./background-jobs-and-scheduler.md).
 
@@ -96,6 +102,8 @@ The media app is an HTTP shell around ffmpeg: `POST /probe`, `/probe-url`, `/con
 |---|---|---|
 | `conversations.finish-idle` | 2 minutes | Finishes conversations nobody added to for 5 minutes. A conversation with no chunks at all waits 30 minutes, and stays open while the portal still pings. |
 | `conversations.summary-catch-up` | 5 minutes | Summarises transcribed conversations that have no summary, whatever their old `is_over_cap` stamp says. |
+| `conversations.stranded-chunks` | 5 minutes | Reruns, or gives up on, chunk runs that ended without a result. |
+| `conversations.stuck-conversations` | 10 minutes | Counts finished conversations that are stuck, and releases them when `RELEASE_STUCK_CONVERSATIONS` is enabled (default `false`). |
 
 ## Reports and chat
 
@@ -104,7 +112,7 @@ The media app is an HTTP shell around ffmpeg: `POST /probe`, `/probe-url`, `/con
 
 ## Models
 
-Features ask for a model group, never a vendor model name. The groups are `text_fast`, `multi_modal_fast` and `multi_modal_pro`, and each is an ordered list of Vertex model ids with fallback in that order. The `llm` package holds the logic. [Configuration and language model providers](../developer-external/configuration-and-llm-providers.md) covers the settings.
+Features ask for a model group, never a vendor model name. The groups are `text_fast`, `multi_modal_fast` and `multi_modal_pro`, and each is an ordered list of Vertex model ids with fallback in that order. Lighter calls such as conversation titles and draft tags run on `text_fast` with thinking off. The `llm` package holds the logic. [Configuration and language model providers](../developer-external/configuration-and-llm-providers.md) covers the settings.
 
 ## Related
 

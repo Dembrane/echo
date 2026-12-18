@@ -54,10 +54,10 @@ The free plan never hides a transcript or a summary. It limits how much audio co
 
 - The header shows the title, the participant's name, the start date and time, and tags.
 - **Overview** shows the automatic summary when available. Regenerating it leaves the
-  group’s approved receipt unchanged. The abridged transcript, when available, uses
+  approved receipt unchanged. The abridged transcript, when available, uses
   passages from the original in order.
 - **Activity** shows the cards in the order participants saw them, including returns to
-  earlier questions. **Timeline** pairs prompts and versions with the group’s words.
+  earlier questions. **Timeline** pairs prompts and versions with participants’ words.
   **Questions** filters to Explore replies. **Outcomes** shows decisions, previous
   versions and feedback. A skipped item can appear here even though it stays off the
   shared receipt. Older recordings may have gaps.

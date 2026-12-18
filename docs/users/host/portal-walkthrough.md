@@ -1,79 +1,77 @@
 ---
 title: A walkthrough of the participant portal
-description: See how two questions and one Explore follow-up turn into a receipt the group can check.
+description: Set up a question, a follow-up and a review. See what participants can share afterwards.
 audience: host
 ---
 
 # A walkthrough of the participant portal
 
-Imagine you are asking bus passengers about their journey home. You have two questions and
-want a follow-up that responds to what the group says. Here is how that session looks on a
-phone, using a fictional group.
+Imagine you are planning a new bus timetable. You want to hear who uses the last bus
+and what would happen if it left later. Open "Portal editor" in your project.
 
 ## Check an existing project
 
-Open **Portal editor**. If the project uses the original portal, choose **Review upgrade**.
-Read the questions in order and check which Explore prompt is active. **Keep current portal**
-closes the review. The live link stays on the original experience.
+If you see "Playlist", you can go straight to the questions. Otherwise, choose "Review
+upgrade". Check the wording, order and active Explore prompt. "Keep current portal"
+closes the preview without changing the live project.
 
-![A host reviews two existing questions and the saved prompt to ask who is affected most.](../../assets/portal-upgrade.png)
+![Two existing questions and the saved instruction to ask who is affected most.](../../assets/portal-upgrade.png)
 
-**Upgrade this project** switches new conversations to cards. The participant link stays the
-same. Choose a quiet moment between sessions. A group already recording can finish in its
-current tab. New projects start with cards, so they skip this step.
+Choose "Upgrade this project" between sessions. The link and QR code stay the same.
+Anyone already recording can finish in their open tab. If Explore was on, check the
+follow-up after your questions. A custom prompt stays active if you used custom mode.
+If Verify was on, the selected topics guide one summary.
 
-## Put a follow-up between two questions
+## Plan the conversation
 
-In **Conversation cards**, check how your questions are grouped. If two prompts share
-a card, put each on its own line. Choose **Split card**, tick the second prompt and
-confirm. Use the up arrow beside **Explore** to move it between the two questions.
-Card 1 always explains how to record. The last line shows how the session ends.
+1. Open "Playlist". Give the session a title, such as “A better bus ride”.
+2. Choose "Add step" and "Host question". Ask “Who relies on the number 14 bus?”.
+   If a longer guide contains several questions, put each on a separate line and use
+   "Split card" to choose where to divide them.
+3. Add "Explore". Choose how many follow-ups to generate or set a time limit.
+   Under "Default", ask about the impact of a later service. A numbered tab changes
+   one follow-up. "Cross-pollination" lets that follow-up draw on other conversations.
+4. Add “What would you change about the timetable?” and use the arrows to put it last.
+   Open "Verify this answer?" and choose "Key points" to keep different views separate.
+   Choose "Short answer" for a direct answer in one or two sentences.
+5. Open "Verify". Choose which cards participants check and put them in order.
+   A question you linked appears here even if it came early in the recording.
 
-![The host puts Explore between two questions about the journey and what passengers would change.](../../assets/portal-order.png)
+![The final review includes a summary, popcorns and an answer about the timetable.](../../assets/portal-review-settings.png)
 
-In **Verify**, turn on the title, summary and popcorns for this example. A popcorn is one
-point people can check separately, such as a need or a proposal.
+For structured answers, add a "Demographics" step. Name the fields you need and select
+"Verify these answers". Participants check them at the end. The shared receipt omits
+the "Who took part" card.
 
-## Try it as a group
+## Check the receipt
 
-The first question is “What makes your journey difficult?” One passenger says the last bus
-leaves before their shift ends. When the group taps **Next question**, Explore asks a
-follow-up. The wording depends on what the group said.
+Open "Receipt" to set the thank-you title and subtitle. Turn on "Record another" for
+a shared device or "Session QR" so the next person can join on their phone.
 
-![The Explore card asks who needs the later bus most.](../../assets/portal-follow-up.png)
+After recording, participants see the items they approved. In this example one passenger
+wants a later departure and another wants to keep the 11 pm bus. Both appear in the summary.
 
-The next card asks “What would you change?” The group can go back to the same follow-up.
-After the final question, **Did we hear you right?** opens Verify. With Verify off,
-**Finish recording** ends the conversation instead.
+![A receipt with a proposed 12:15 departure and a request to keep the 11 pm bus.](../../assets/portal-receipt.png)
 
-## Check the wording
+"Edit" opens the fields together. "Done" saves the changes. Anyone with the link from
+"Share or save" can read the shared copy. Check for names before sharing. The host can see
+the review history in "Activity".
 
-If the instructions appear, tap **Start checking**. Read the cards aloud. In this example, a later bus would help shift
-workers. Someone else wants an earlier morning bus. The summary keeps both positions.
+## Decide who sees the map
 
-![The summary keeps both requests. A separate note mentions the covered stop.](../../assets/portal-summary.png)
+Enable "Map" with Verify and Popcorns on. Choose whether participants can see approved
+points from other conversations. This setting is separate from Explore. Finish editing
+before opening the map. The receipt becomes read-only when you open it.
 
-The covered stop is outside the summary. To include it, say what should change while this
-card is open and tap **Rewrite this**. The group can keep checking other cards while it
-updates. **Edit** lets the group type a correction. In this example the group keeps the
-summary as written and approves two individual points.
+Search for “late train service” in the sample below. The timeline shows only the two days
+with matching points. Green marks your own contributions.
 
-## Leave with a receipt
+![Two days of search results on the timeline.](../../assets/portal-timeline.png)
 
-Tap **Finish recording** after checking the cards. The receipt appears with the thank-you
-message. **Edit** opens the fields together. **Done** saves the changes.
-
-![The receipt lists the title, summary and two approved points with Edit and Share or save.](../../assets/portal-receipt.png)
-
-**Share or save** offers a read-only link and a download. The host can see earlier versions
-and feedback in **Activity**. Those stay off the shared receipt.
-
-Finish any edits before opening **See the map**. Once there, drag, pinch or tap a point.
-Choose **Categories** to read the same points as a list and **Recenter** to fit the map.
-With cross-pollination off, groups see only their own approved points.
+"Create a dembrane portal" is a separate invitation to start a project. It is off by default.
 
 ## Related
 
-- [Setting up the portal](./portal-editor.md)
-- [Checking a conversation as a participant](../participant/refining-and-verifying.md)
-- [Reading the activity timeline](./transcripts-and-conversations.md)
+- [Set up the portal](./portal-editor.md)
+- [Check a conversation as a participant](../participant/refining-and-verifying.md)
+- [Read the activity timeline](./transcripts-and-conversations.md)

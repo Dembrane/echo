@@ -1,59 +1,62 @@
 ---
 title: The portal editor
-description: Every setting a host has for the participant portal, page by page. Check the portal version and set up Welcome, Privacy, Conversation cards, Verify and Finish.
+description: Welcome, privacy, playlist and settings for the original portal.
 audience: host
+generated_by: docs generator
 ---
 
 # The portal editor
 
-Open **Portal editor** in the project sidebar. Choose **Welcome**, **Privacy**,
-**Conversation cards**, **Verify** or **Finish**.
+Open "Portal editor" in your project. The preview shows the participant screen for
+the setting you are changing. Observers can look but cannot change settings. Set key
+terms in [Project brief](./project-brief.md) and find the QR code on "Overview".
 
-New projects start with cards. On a project with the original portal, **Review upgrade**
-shows the existing questions and Explore settings. The preview shows the new experience.
-**Keep current portal** closes the review. **Upgrade this project** switches new
-conversations to cards. The link, saved question text and custom prompt stay the same.
-See [a walkthrough of the participant portal](../users/host/portal-walkthrough.md).
+## Playlist
 
-Each page shows its options as rows, one open at a time. A closed row shows its current
-value in one line. "Next" and "Back" move through them, and clicking a row opens it. Options
-that only matter when another one is on (the name box's label, the custom title prompt, the
-custom reply prompt) appear only then. The open page and option are in the address, so a
-link or a reload opens the same option.
+New projects use [a playlist](../users/host/portal-walkthrough.md). Set the recording
+title here. Use "Add step" to add a question, a demographics step or Explore.
 
-Changes save automatically, a second after you stop typing. Observers can look but not
-change anything.
+| Step | What you can change |
+|---|---|
+| Host question | Add text, an image with a description, or both. Link the answer to Verify as key points or a short answer. |
+| Demographics | Name the fields, then decide whether participants check the answers. |
+| Explore | Set a card count, minutes from the start of the recording or step, or a deadline. Use a shared prompt or override individual rounds. Cross-pollination controls input from other conversations. |
+| Verify | Choose and order the review cards, including linked answers. Select the kinds of popcorns to look for. |
+| Receipt | Set the thank-you title and subtitle, repeat recording, QR code and event invitation. Approved items appear automatically. |
+| Map | With Verify and Popcorns on, choose whether to show the map and whether to include other conversations. |
+| Create a dembrane portal | Offer to start a new project from approved cards. Off by default. |
 
-Next to the options, a phone shows the participant screen the open option changes, with
-your changes before they are saved, and outlines the part that changes. Pick another screen
-of the page above the phone. On a phone, "Preview" opens it under the options. Explore
-replies and Verify drafts in the preview are made-up examples, labelled as such.
-
-The project's key terms are set in "Brief", next to its name, goal and context. The Verify
-page shows them read-only.
-
-The QR code and the link are not in the editor. They are on the project's "Overview", in
-the "Take part" card. See [recording](./recording.md).
+Existing projects keep the original recorder until a host confirms the upgrade.
+The separate Explore controls under "Conversation cards", "Verify" page and "Finish"
+page below apply to the original portal.
 
 ## "Welcome"
 
 | Setting | What it does |
 |---|---|
 | "Language" | The language the portal opens in, the hint given to transcription, and the language of summaries. The list has English, Dutch, German, Spanish, French, Italian, Ukrainian and Czech. |
-| "Page title" | The heading in the recording instructions. |
-| "Conversation label" | Ask for a label and set the wording above the field. |
-| "Tags" | Offer a choice of labels. Drag to reorder them. Deleting a tag removes it from conversations too. |
-| "Ask for email?" | Offer an email sign-up on the thank-you page. |
-| "Auto-generate titles" | In the original portal, give conversations short titles after summarisation. "Custom title prompt" guides the wording. |
+| "Page title" | In the original portal, the heading above the recording. Edit the text below it in "Conversation cards". |
 | "Tutorial cards" | Which cards participants go through before they start: none (the default, privacy card only), "Basic" or "Advanced". |
 
 ## "Privacy"
 
-"Legal basis" sets which privacy card participants get (see below). "Anonymize
-transcripts" (Beta) replaces personal information in new transcripts with placeholders. It
-also switches off audio playback, audio download and retranscription for those
-conversations. Read [transcription](./transcription.md) before you switch it on. While it is
-open, the preview shows a made-up excerpt before and after.
+"Legal basis" sets the privacy card. "Incognito mode" is on for new projects by default.
+It pseudonymises recognised personal details. People can still be recognisable from context.
+Playback, downloading audio and retranscription are unavailable for these conversations.
+See [transcription](./transcription.md).
+
+## Names and tags in "Welcome"
+
+| Setting | What it does |
+|---|---|
+| "Ask for name?" | Adds a name field to the start screen. Participants see it as "Session name" and must fill it in. On for a new project. |
+| "What the name box asks for" | The label above that field, for example "Table name or number". Shown while "Ask for name?" is on. |
+| "Tags" | Labels a participant can pick on the start screen. You can also assign them later, filter the conversation list by them and group the monitor by them. Drag tags to reorder them. |
+| "Auto-generate titles" (Beta) | Gives each conversation a short title about its topic after it is summarised. The title describes what was discussed, not who took part. The participant's own name is kept separately. With this on, a conversation also gets up to three of the project's existing tags. |
+| "Custom title prompt" | Guides those titles. Shown while "Auto-generate titles" is on. |
+| "Ask for email?" | Adds an email sign-up to the thank you page. |
+
+Deleting a tag also removes it from the conversations that have it.
 
 ## Legal basis
 
@@ -78,42 +81,42 @@ How it is set:
 > Only change this setting in consultation with the person responsible for data protection
 > in your organisation. The editor shows the same warning.
 
-## Conversation cards
+## "Explore"
 
-Card 1 explains recording. **Add card** adds a question or instruction. **Add Explore**
-adds a follow-up based on the conversation so far. The arrows move either type. Hosts
-can add twelve written cards and five follow-ups. A longer imported guide keeps all
-its cards. When an existing project has Explore on, it starts with one follow-up
-after the host’s questions.
+"Explore" (Beta) lets participants ask for a reply from a language model during their
+conversation. Switch on "Enable Explore", then choose a "Mode": "One question",
+"Brainstorm ideas" or "Custom". "Custom" adds a "Reply prompt" where you describe the kind
+of reply you want. "Cross-pollination" lets Explore bring in what other groups in the
+project said. It is on by default; switch it off to keep each reply to the participant's own
+conversation.
 
-Explore has three modes, **One question**, **Brainstorm ideas** and **Custom**. The
-custom mode uses the saved **Reply prompt**. **Cross-pollination** allows context from
-other conversations in the project. With it off, both Explore and the participant map
-use this group’s own conversation.
+Use "Try it" ("About Try it") to test Explore on a sample conversation directly in the
+editor.
 
-On the original portal, **Page content** holds the full text. Participants request
-Explore themselves.
+## "Verify"
 
-## Verify
+"Verify" (Beta) lets participants approve an outcome that makes their contribution
+concrete. Switch on "Enable Verify", then:
 
-**Enable Verify** lets the group check the wording of its contribution. On the card
-portal the last step leads to Verify. With Verify off it ends the recording.
-**Remind at finish** also offers review when participants stop early.
+- tick the "Verify topics" participants may use. At least one must stay selected.
+- under "Your own topics", use "Add topic" for a topic of your own, with a label, a prompt
+  and an emoji.
+- switch on "Remind users to verify before finishing" to ask participants who have not
+  verified yet to verify or skip when they finish.
 
-Choose the title, summary, participant details and individual points to check. The
-summary uses the selected topics. **Your own topics** lets the host add a label,
-prompt and emoji. **Key terms** links to **Brief**. The [portal setup guide](../users/host/portal-editor.md)
-explains each option.
+Use "Try it" ("About Try it") to test Verify on a sample conversation directly in the
+editor.
 
-In the original portal, participants can open Explore or Verify after a minute of
-recording. They choose a topic and can approve an outcome.
+"Key terms" shows the project's key terms, which the drafts spell by, with a link to
+"[Project brief](./project-brief.md)" where you change them.
+
+Both features become available to a participant after 60 seconds of recording.
 
 ## "Finish"
 
 | Setting | Where participants see it |
 |---|---|
-| "Thank you page content" | After they finish, above the receipt when one is available. |
-| "Invite participants to start their own project" | In the receipt sharing menu and at the end of the map. Off by default. |
+| "Thank you page content" | After they finish |
 | "Report notifications" | One switch, "Enable report notifications". It appears only when "Ask for email?" is on. With it on, the thank you page tells participants that they will only get a message when you generate a report. |
 | "dembrane event invitation" | A card at the end of the thank you page that invites participants to run their own event with dembrane. The switch "Show the invitation" is on by default. |
 
@@ -130,6 +133,7 @@ comes with a paid plan."
   like to a participant.
 - [Recording](./recording.md): the QR code, the link and the host guide.
 - [Transcription](./transcription.md): language, key terms and anonymisation in detail.
+- [Project brief](./project-brief.md): key terms, project context, goal and methodology.
 - [Projects](./projects.md): the settings that are not in the portal editor.
 - [Data ownership and compliance](./data-ownership-and-compliance.md): the background to
   the legal basis.

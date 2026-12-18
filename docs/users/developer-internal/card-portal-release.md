@@ -12,14 +12,21 @@ until its host has checked the questions and chosen to upgrade.
 
 ## Deploy and roll back
 
-Only promote a staging build that includes migration `0076` and both recorder paths.
-The earlier receipt and map changes alone would switch existing projects to the new
-portal without the host’s approval.
+Promote all seven changes together. The early receipt changes alone would switch existing
+projects to the new recorder before their host has reviewed the upgrade. The API at the
+top of the stack needs the schema through `0079_expand_receipt_map_scope`.
 
-1. Apply migrations through `0076_expand_card_portal` before deploying the new API and
-   workers. Migration 0074 adds receipts. Migration 0075 adds passage references and flow
-   events. Migration 0076 gives existing projects `is_card_portal_enabled = false` before
-   changing the insertion default to true. A new copy counts as a new project.
+| Migration | Check on a copy of the pre-release database |
+|---|---|
+| `0074` | A conversation can have one receipt. Existing outcomes are still readable. |
+| `0075` | Earlier conversations open without a fabricated card history. |
+| `0076` | Existing projects have `is_card_portal_enabled = false`. New inserts default to true. |
+| `0077` | New projects start with Incognito mode on. Existing transcript settings do not change. |
+| `0078` | Card images are scoped to a project. A retried Explore round cannot create a second reply in the same slot. |
+| `0079` | The map audience is independent of Explore. Test a new project with sharing off and an upgraded project with an unset value. |
+
+1. Apply migrations in order before deploying the API and workers. Use the migration runner.
+   The concurrent indexes in `0074` and `0078` must run outside a transaction.
 2. Deploy the dashboard and portal after the API. In a project made before the migration,
    check the original audio, Verify and finish screens. Create a fresh project and check
    the card path. Confirm that an observer can review the upgrade and cannot apply it.
@@ -35,10 +42,28 @@ project update. A flag change governs new conversations. A conversation already 
 same tab stays on its current recorder. With browser storage blocked, this guarantee lasts
 only until the page reloads. Preserve receipt and activity data for a later upgrade.
 
+## Review in order
+
+Start with [receipts](https://github.com/Dembrane/echo/pull/1450), then review the
+[participant map](https://github.com/Dembrane/echo/pull/1451),
+[report map](https://github.com/Dembrane/echo/pull/1507),
+[conversation history](https://github.com/Dembrane/echo/pull/1508),
+[Explore and Verify](https://github.com/Dembrane/echo/pull/1509),
+[report evidence](https://github.com/Dembrane/echo/pull/1510) and
+[playlist and upgrade](https://github.com/Dembrane/echo/pull/1511).
+Each change is based on the previous one. After a squash merge, update the next branch
+against the new main and check that its diff contains only its own changes.
+Use the final branch for end-to-end testing.
+
 ## Recording and review
 
 | Check | Expected behaviour |
 |---|---|
+| Create a blank project and a copy. | A blank project has one opening question, three Explore rounds, Verify and a receipt. The copy keeps the source questions. "Create a dembrane portal" starts off for both. |
+| Change the event invitation on a free plan, then on a paid plan. | Free workspaces always show it. Paid workspaces can hide it. Check the API and the editor. |
+| Put an image on a host question and copy the project. | The description and access to the image survive the copy. A different project cannot fetch it by guessing its ID. |
+| Answer each Explore question before moving on. Change one round's prompt and test a timed step. | Each round uses the latest eligible speech and its own settings. An expired step advances. A retry or a return to a previous question does not consume an extra round. |
+| Collect a short answer and demographic fields, then move between cards. | Each linked review card uses the intended question. Check that unrelated speech and reactions to the question do not become answers. |
 | Upgrade a guide with an introduction, repeated questions and custom Explore instructions. | Review and cancel send no writes. Confirmation changes the flag only. Original wording, order and saved prompt survive. |
 | Split a long guide at two lines in reverse order. | Cancel leaves the guide intact. Saving retains all the words in source order. Explore still follows the same passage after reload. |
 | Put Explore between two host questions. Go back, then forward. | The same follow-up reappears. The next host question still follows it. The final action opens Verify or finishes recording. |
@@ -57,7 +82,7 @@ screen locking and interruptions.
 
 - **Session state.** `PortalVersion` pins the recorder. `talkSteps` reads each Explore
   position as the number of preceding host cards. An enabled project with no saved order
-  gets one final follow-up. Equal positions mean consecutive follow-ups. The limit is five.
+  gets a final follow-up. Check the step ID and round together when replaying a reply.
 - **Timing.** Follow the audio outlet, `useCardVisit`, `ReceiptDeck` and the receipt reducer.
   A return to a card creates a visit. Keep audio upload, displayed card, draft generation
   and approval as distinct events. Recover queued audio independently of screen changes.
@@ -89,6 +114,14 @@ and edit controls are absent. Review the text and quotes for names. Enter the ma
 receipt and from a direct link. In both cases check that the browser sends no share key in
 the referrer. A direct receipt link must also omit the form widget.
 Check that a disabled project invitation stays absent in the sharing menu and on the map.
+
+Turn off the map and try its direct link. Then enable it without other conversations.
+Check that only approved points from this receipt are present, including in the distance
+data. Enable other conversations and repeat the check after withdrawing a point. Search
+across two dates and multiple categories. Only matching dates and categories should remain.
+The map should connect the matching points. Clearing search should restore the full view.
+
+## Report map
 
 Generate a second map. The first public version stays available until the host publishes a
 replacement. Check the returned decimal string ID and simulate losing the response after the

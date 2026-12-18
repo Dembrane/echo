@@ -1,72 +1,84 @@
 ---
-title: Checking your conversation
-description: How to follow the questions, correct what dembrane heard and decide which points to put on a shared receipt.
+title: Refining & verifying
+description: Follow questions, review the words on each card and choose what goes on your receipt.
 audience: participant
+generated_by: docs generator
 ---
 
-# Checking your conversation
+# Refining & verifying
 
-If you see numbered cards while you record, follow the steps below. If you see a button
-labelled **ECHO**, use [the original portal](#the-original-portal).
-
-## Follow the questions
-
-Your host sets the order. The first card explains how to record. Talk through each question
-and tap **Next question** or **Next card** when you are ready. **Back** takes you to the
-previous card.
-
-A card marked **Generated** uses your conversation to suggest a follow-up. If your host
-allows it, dembrane can draw on other groups’ conversations in the project too. You can
-rate a question or move on without rating it.
+If you see "Next question", talk about the question on screen before moving on.
+Your host may include Explore. It uses a language model to suggest follow-ups based on
+what you have said. You can go back to an earlier question.
 
 ## Check the cards together
 
-After the last question, **Did we hear you right?** opens Verify. You can also tap
-**Verify** while recording. If the host left Verify off, tap **Finish recording**.
+1. At the end, tap "Did we hear you right?" if it appears. Keep talking while recording.
+   You may see a title, a summary, individual points called popcorns or answers to earlier questions.
+2. Say what needs changing while the card is open and tap "Rewrite this". You can keep
+   checking other cards while the wording changes. Choose "Edit" to type a correction.
+3. Swipe right or tap "Looks right" to approve. Use "Skip" to leave a card off the receipt.
+   Skipping a card does not delete the recording. Your host can see the review history.
+4. Choose "Finish recording". Wait until your thank-you message appears.
 
-Your microphone stays on while you check. The host can see the cards you saw, earlier
-versions, spoken feedback and what you skipped. Skipping a card keeps it off the shared
-receipt. It does not erase the recording.
+## Before you share
 
-1. If the instructions appear, tap **Start checking**. Read the first card aloud.
-2. If the wording is right, swipe right or press **Looks right** or **Keep**.
-3. To change it, say what should change while that card is open. Tap **Rewrite this**.
-   You can check the next card while the wording updates. To type instead, tap **Edit**.
-4. To leave a card off the receipt, swipe left or tap **Skip** or **Leave out**.
-5. Check the revised cards, then tap **Finish recording**.
+Check the approved items. Use "Edit" and then "Done" to save changes before opening the map.
+Opening the map makes the receipt read-only. "Share or save" lets you share a link. Anyone
+with the link can read the approved title, summary and popcorns. It leaves out the transcript,
+feedback and the "Who took part" card. Check the wording for names and personal details.
 
-The summary may show points it left out. Mention one when you ask for a rewrite if you want
-it included. When **Abridged transcript** is available, open it to compare the summary with
-passages in the group’s own words. An ellipsis (…) marks a gap. If you rate this format,
-your host can see the rating.
+## If you see the ECHO button
 
-## Edit, share or save your receipt
+While you record, you may see a button labelled "ECHO". It gives you up to two ways to sharpen
+what you are saying: "Explore" and "Verify". Your host decides whether you get one, both or
+neither. Both are in Beta.
 
-On the thank-you page, **Edit** opens the fields together. **Done** saves the changes.
-If the page says a card changed, compare the versions and choose which one to keep.
+The button works once you have recorded for 60 seconds. Until then it fills up, and tapping it
+tells you how many seconds are left. Recording goes on while you use it.
 
-Use **Share or save** to copy the link, share it from your device or download the text.
-Anyone with the link can read the approved title, summaries and popcorns, including quotes
-on those points. The link leaves out the transcript, earlier versions, feedback and
-**Who took part**. Check the wording for anything personal before you share it.
+### Explore
 
-Finish your edits before you leave. **See the map** opens a read-only view. Drag to move,
-pinch to zoom or tap a point. Choose **Categories** to read the points as a list.
+The portal describes it as: "Get a question to go deeper".
 
-## The original portal
+A language model writes a reply on your screen. It draws on what you said so far, on how your
+host described the project, and on summaries of other conversations in the same project. Read it,
+then keep talking.
 
-If your host enabled Explore or Verify, tap **ECHO** after a minute of recording.
+### Verify
 
-- **Explore** gives you a reply to think about. Keep talking as you read it.
-- **Verify** lets you choose a topic, read a draft, say what needs changing and tap
-  **Revise**. Tap **Approve** when it says what you mean. Approved outcomes appear on
-  the host’s conversation page.
+The portal describes it as: "Check what we captured together".
 
-After use, each option rests for two minutes. You can revise again after 30 seconds.
-If your host set a reminder, you can choose **Verify** or **Skip** when you finish.
+1. Under "What do you want to verify?", choose a topic. Two examples: "Table check" and
+   "Decisions and actions". Press "Continue". If there is only one topic, the portal skips this
+   choice.
+2. A language model writes a short text from what you said. The portal calls it an outcome.
+3. Read it aloud and say what you want to change. Then press "Revise", and the text is rewritten
+   from what you said since. You can also change the words yourself: tap the pencil icon, "Edit",
+   then "Save".
+4. Press "Approve" when it says what you mean.
+
+Your host sees only the outcomes you approve. A draft you do not approve is not shown to them.
+
+If your host switched on anonymisation for the project, any personal details you type when editing
+an outcome by hand are also redacted before the outcome is saved.
+
+### Waits and reminders
+
+- After you use "Explore" or "Verify", that option rests for 2 minutes. It shows "Cooling down.".
+- "Revise" can be used again after 30 seconds. If you said nothing new, you see: "No new feedback
+  detected yet. Please continue your discussion and try again soon.".
+- Your host can ask the portal to remind you before you finish. Then "Finish" first shows "Before
+  you finish": "Check what we captured together? It takes about a minute." Choose "Verify" or
+  "Skip".
+
+Once you finish, the portal shows the "Thank you for participating!" screen, where you can choose
+"Show QR code" or "Record another conversation".
+
+![Participant finish screen showing Thank you for participating, Show QR code, and Record another conversation](../../assets/screenshots/participant-verify.png)
 
 ## Related
 
 - [Recording your conversation](./recording-your-conversation.md)
-- [Your privacy and your data](./your-privacy-and-data.md)
-- [Your report](./your-report.md)
+- [What to expect](./what-to-expect.md)
+- [Your privacy & your data](./your-privacy-and-data.md)

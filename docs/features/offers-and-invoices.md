@@ -2,6 +2,7 @@
 title: Offers & invoices
 description: How your organisation gets an offer from dembrane, signs it, fills in billing details and receives its invoice, and where tasks and documents live in the dashboard.
 audience: all
+generated_by: docs generator
 ---
 
 # Offers & invoices

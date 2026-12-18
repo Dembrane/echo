@@ -1,19 +1,20 @@
 ---
-title: External-client workspaces
+title: Set up a workspace for a client
 description: How to create a workspace for a client who owns the data, and what that changes for billing, limits and access.
 audience: host-partner
+generated_by: docs generator
 ---
 
-# External-client workspaces
+# Set up a workspace for a client
 
-Create one when the data belongs to a client. The workspace is billed on its own, it names the
-client's data owner, and that person is invited as a free observer.
+Create a client workspace when the data belongs to an external organisation. The workspace is
+billed on its own, it names the client's data owner, and that person is invited as a free observer.
 
 Only admins of your organisation can create a workspace. On the free plan, "Create workspace"
 opens the upgrade form as soon as your organisation has one workspace ("Free plan allows 1
 workspace per organisation"), so your organisation needs a paid plan first.
 
-## Create one
+## Create the workspace
 
 1. Open your organisation's "Overview" and choose "Create workspace".
 2. "Name": name the workspace.
@@ -48,14 +49,14 @@ free limits depends on your organisation's plan:
 - Your organisation is on Free too: the workspace shares your organisation's free allowance. Its
   "Free plan allowance" card reads "Shared across all workspaces in this organisation".
 
-The ones you meet first:
+The limits you meet first:
 
 - 5 hours of recorded audio a month, and at most 1 hour per conversation. Nothing that was
   recorded is ever locked.
 - One project.
-- A monthly AI allowance for chat, reports, maps and the other AI features, shown on the
-  "Free plan allowance" card as a percentage used. When it is used up, AI features and new
-  recordings pause until the 1st.
+- A monthly allowance for chat, reports, maps and other language-model features, shown on the
+  "Free plan allowance" card as a percentage used. When it is used up, language-model features and
+  new recordings pause until the 1st.
 
 To arrange a paid plan, open the workspace's settings and go to "Usage and billing". It reads
 "This workspace is billed separately". Choose "Tell us what you need": a short form, then a call
@@ -87,8 +88,8 @@ workspace settings, "General", "Logo". Participants see it in the portal.
 
 ## Related
 
-- [Observer & external collaborators](./observer-and-external-collaborators.md)
-- [Data ownership & handoff](./data-ownership-and-handoff.md)
+- [Invite clients and outside collaborators](./observer-and-external-collaborators.md)
+- [Manage client data ownership and handoff](./data-ownership-and-handoff.md)
 - [Organisations & workspaces](../../features/organisations-and-workspaces.md)
 - [Tiers & billing](../../features/tiers-and-billing.md)
 - [Visibility & discovery](../../features/visibility-and-discovery.md)

@@ -1,135 +1,119 @@
 ---
-title: Reports for hosts
-description: How a host generates a report from a project's conversations, edits it, schedules it and shares it on a public page.
+title: Generate and publish a report
+description: How to generate a report from your project's conversations, edit or schedule it, publish it on a public link and notify participants by email.
 audience: host
+generated_by: docs generator
 ---
 
-# Reports for hosts
+# Generate and publish a report
 
-**Report** creates an article from the conversations in your project. You can edit it
-and share it with a link. If your sidebar also shows **Report map**, you can [publish a
-map of approved points](#report-map). The project has one public report link.
+A report turns the conversations in your project into one written article: an introduction, a
+set of questions and answers, and a conclusion. Generate it, edit the text if you want, and
+share it with a link. It is the quickest way to hand a session back to the people who took part
+and to those who could not attend.
+
+![The Report screen showing Language, Guide the report checkboxes, Generate now and Schedule](../../assets/screenshots/host-reports.png)
 
 ## Generate a report
 
 1. Open your project and choose "Report" in the sidebar. If the project already has a report,
-   press "Create report" to get the same choices.
+   press "Create report" for the same form.
 2. Pick a "Language": Nederlands, English, Deutsch, Français, Italiano, Español, Ukrainian or
    Czech.
-3. If you want, steer it under "Guide the report". Choose up to 2 focus areas: "Focus on the
-   process", "Focus on outcomes", "Identify key themes", "Extract recommendations", "Summarize
-   sentiment", "Agreements & disagreements", "Or write your own".
+3. Optionally steer the focus under "Guide the report (optional)". Tick up to 2 options:
+   "Focus on the process", "Focus on outcomes", "Identify key themes", "Extract
+   recommendations", "Summarize sentiment", "Agreements & disagreements", or "Or write your
+   own".
 4. Press "Generate now".
-5. Wait for "Generating your report...". You can leave the page. When the report is done you
-   get the "Inbox" notification "Your report is ready". No email is sent to you.
+5. Wait while it generates. You can leave the page; when it finishes you get an "Inbox" notice
+   ("Your report is ready").
 
-What goes into it:
+Good to know:
 
-- Every conversation that has content. The form tells you how many. You cannot pick
-  conversations, a template or a length.
-- A report has a size limit. In a large project it is written from the conversation summaries,
-  and the conversations that were updated longest ago are left out. The report does not say
-  which ones.
-- One report per project is generated at a time. A second request answers "Report already
-  generating".
+- Every conversation with content is included. The form tells you how many. You cannot pick
+  specific conversations or set a word count.
+- In a very large project, dembrane writes from conversation summaries and leaves out the
+  oldest conversations to fit the size limit.
+- One report per project can generate at a time.
 
-## Edit it, and keep earlier ones
+## Edit and keep earlier versions
 
-- "Edit mode" lets you change the text. It saves on its own while you type.
-- Each generation is a new report in the list "Reports". Nothing is regenerated in place, so
-  your earlier reports stay. Badges tell them apart: "Latest", "Published", "Scheduled",
-  "Generating", "Guided", "Archived".
-- When conversations came in after a report was made, "Create report" carries the hint "New
+- Turn on "Edit mode" to revise the text. Changes save automatically as you type.
+- Each run creates a new entry in the "Reports" list rather than overwriting earlier versions.
+  Badges mark each one ("Latest", "Published", "Scheduled", "Generating", "Guided", "Archived").
+- When new conversations arrive after a report was generated, "Create report" shows "New
   conversations added since this report".
-- "Copy report content" copies the text. "Delete report" cannot be undone.
+- Use "Copy report content" to copy the text. "Delete report" is permanent and requires the
+  "Admin" role.
 
 ## Schedule a report
 
-Scheduling is marked Beta and runs one time. Choose "Schedule", then set a "Date" and a "Time".
+Scheduling (Beta) runs once at a chosen date and time:
 
-- The time must be at least 10 minutes ahead. The report starts within 5 minutes of it.
-- You can schedule before any conversation exists. Conversations added before the chosen time
-  are included.
-- A scheduled report shows "Report scheduled" with "Generate now", "Reschedule" and "Cancel
-  schedule". You cannot reschedule within 10 minutes of the scheduled time.
+1. On the report form, choose "Schedule" and pick a "Date" and "Time" at least 10 minutes
+   ahead.
+2. You can schedule before any conversation exists; conversations added before the scheduled
+   time are included.
+3. While waiting, "Report scheduled" lets you "Generate now", "Reschedule" (until 10 minutes
+   before the scheduled time) or "Cancel schedule".
 
-## Share it
+## Publish and share
 
-A report is private until you publish it. Press "Share" and switch on "Public page": "Anyone
-with the link can read it. No login, and no transcripts."
+A report stays private until you publish it.
 
-- A project has one public report at a time. Publishing a report takes the previous one off
-  the public page.
-- The link belongs to the project, not to one report. A link you shared earlier shows
-  whichever report is public now.
-- While the page is public the panel offers a QR code, "Copy link", "Open link", "Download QR
-  code" and "Download as PDF". The PDF is made by your browser's print window.
-- "Include portal link" ends the report with an invitation to add your voice.
-- Switching "Public page" off takes the report back. The link then shows "This report is not
-  yet available."
+1. Press "Share" and switch on "Public page": "Anyone with the link can read it. No login, and
+   no transcripts."
+2. Use the QR code, "Copy link", "Open link", "Download QR code" or "Download as PDF" (uses
+   your browser's print dialog).
+3. Switch on "Include portal link" if you want the report to end with an invitation to add a
+   voice.
 
-Under the report, hosts see "Analytics": how many people opened it, and a chart of
-conversations and views per day.
+A project has one public report at a time, and the link always points to whichever report is
+currently published. Switching "Public page" off unpublishes it immediately. Below the report,
+"Analytics" shows how many people opened it alongside daily conversations and views.
 
-## Tell participants by email
+## Notify participants by email
 
-Participants can leave an email address at the end of their conversation when "Ask for email?"
-is on in the [portal editor](./portal-editor.md).
+If "Ask for email?" was enabled in the [portal editor](./portal-editor.md), participants could
+leave their email address at the end of their conversation.
 
-- The emails go out when a report goes from private to published. Editing a published report
-  sends nothing.
-- You confirm first. "Publish report" shows how many participants will get an email, and
-  nothing is sent until you press "Publish".
-- The email has the subject "A report featuring your input is ready", a "View report" button
-  and a link to unsubscribe.
+- Emails go out only when a report moves from private to published. Editing an already
+  published report sends nothing.
+- Before sending, "Publish report" shows how many participants will receive an email. Nothing
+  goes out until you press "Publish".
+- Each email has the subject "A report featuring your input is ready", a "View report" button
+  and an unsubscribe link.
+
+## Roles and limits
+
+Reports are available on every plan. On the free plan, generating a report draws from your
+monthly allowance; if it is used up, a scheduled report ends with "This month's AI budget is
+used up." (see [check usage, plans and invoices](./tiers-billing-and-usage.md)).
+
+"Admin", "Member" and "External" can generate, schedule and edit reports. Publishing and
+cancelling a schedule require "Admin" or "Member"; deleting requires "Admin". See
+[reports feature reference](../../features/reports.md) for the full matrix.
 
 ## Report map
 
-If **Report map** is available, open it to see the points groups approved. Choose
-**Version history** to open an earlier map. **Generate again** creates a separate
-private version. The current public report stays live while you review the new one.
+If "Report map" is available, open "Version history" to see earlier maps. "Generate again"
+creates a private version. The current public report stays live while you check the new one.
 
-Anyone who can read the map can copy its public link once it has been published.
-With the External role, you can prepare a private version for a member or admin to
-publish. Observers can read the map and its history.
+1. Check the points for names and missing perspectives. The public map omits source quotes,
+   transcripts and participant details. A point can still contain identifying words.
+2. With publication rights, choose "Share" and "Publish". This replaces the public report and
+   may notify subscribers. If the connection drops, check the published version before retrying.
+3. "Copy link" follows the current public report. "Copy embed code" shows only that version
+   on an HTTPS page. When you replace or withdraw it, the frame stops showing it on reload.
 
-1. Check what the map says, including different views and any personal details in the
-   wording. The public map leaves out source quotes, transcripts and participant details.
-2. Choose **Share** and then **Publish**. Publishing replaces the project’s public
-   report and can send subscribers an email.
-3. **Copy link** gives you the address that follows the current public report.
-   **Copy embed code** gives you an iframe to paste into an HTTPS page. It shows this
-   version only.
-4. Choose **Unpublish** to withdraw the map. A withdrawn or replaced version stops
-   appearing in the iframe the next time it loads. Copy fresh embed code when you want
-   to show a different version.
-
-If you lose the connection while publishing, reopen **Version history** and check
-which version is published before trying again.
-
-## Who can do what
-
-| Action | Role |
-|---|---|
-| Read reports | Everyone on the workspace except "Billing" |
-| Generate and schedule | "Admin", "Member", "External" |
-| Edit the text, switch "Include portal link", take a report back | "Admin", "Member", "External" |
-| Publish, cancel a schedule | "Admin", "Member" |
-| Delete | "Admin" |
-
-Reports need no paid plan. On the free plan a report uses your account's monthly AI
-allowance. From 80% the report form shows how much is used. When it is used up, "Generate
-now" or scheduling opens the upgrade popup with the date AI comes back, and a scheduled
-report that is due does not run: it shows "This month's AI budget is used up.". A report
-that has started always finishes. See [tiers, billing and usage](./tiers-billing-and-usage.md).
+Observers can read the map and its history. External editors can prepare a private version.
+Anyone with access to the published map can copy its link.
 
 ## Related
 
-- [Reports feature reference](../../features/reports.md): every detail of generating and
-  publishing.
-- [Setting up the portal](./portal-editor.md): where "Ask for email?" lives.
-- [Chat & Ask](./chat-and-ask.md): ask your own questions before or after you report.
-- [Present and Map](./present-and-map.md): show results live instead of in writing.
-- [Export and data portability](../../features/export-and-data-portability.md): when someone
-  needs the transcripts and not the findings.
-- [Tiers, billing and usage](./tiers-billing-and-usage.md): the free plan's limits.
+- [Reports feature reference](../../features/reports.md): full reference for generating, scheduling and publishing.
+- [Setting up the portal](./portal-editor.md): turn on "Ask for email?" for participant notifications.
+- [Ask questions about your conversations](./chat-and-ask.md): explore specific questions before or after writing a report.
+- [Present live results to a room](./present-results.md): show live findings during a session.
+- [Export and data portability](../../features/export-and-data-portability.md): download raw transcripts instead of a report.
+- [Check usage, plans and invoices](./tiers-billing-and-usage.md): free plan limits and upgrades.

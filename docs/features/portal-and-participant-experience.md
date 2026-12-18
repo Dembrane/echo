@@ -2,6 +2,7 @@
 title: The participant portal
 description: The page people record on, screen by screen. The start cards and privacy card, recording, typing, Explore and Verify, the thank you page and the report page.
 audience: participant
+generated_by: docs generator
 ---
 
 # The participant portal
@@ -11,19 +12,30 @@ in the browser of a phone or laptop. There is no account and nothing to install.
 
 What the portal asks and shows is set by the host in the [portal editor](./portal-editor.md).
 
+## Which portal is open?
+
+If the editor shows "Playlist", [follow the card flow](../users/host/portal-walkthrough.md).
+Participants move through host questions and Explore follow-ups with "Next question".
+They can go back. After the last question, participants can review linked answers, a title,
+a summary and individual points if Verify is on. "Finish recording" opens the receipt.
+The host can add a map and an invitation to start a project.
+
+The recording controls, timed Explore and Verify button and finish options below describe
+the original portal. Existing projects keep it until a host confirms the upgrade.
+
 ## Language
 
 The portal opens in the project's language, because the link and the QR code carry it.
 There is no language picker inside the portal.
 
-The interface exists in English, Dutch, German, French, Spanish, Italian, Ukrainian and
-Czech. The tutorial and privacy cards are written in the first six. A Ukrainian or Czech
-portal shows those cards in English.
+The interface supports eight languages: English, Dutch, German, French, Spanish, Italian,
+Ukrainian and Czech. Tutorial and privacy cards are translated in the first six; Ukrainian
+and Czech portals show those cards in English.
 
 ## 1. Start
 
 The participant first goes through cards, one button press each. The host chooses how many
-with "Select tutorial":
+with "Tutorial cards" in the [portal editor](./portal-editor.md):
 
 | Tutorial | Cards |
 |---|---|
@@ -51,22 +63,6 @@ browser.
 
 ## 2. Record
 
-New projects use cards. Existing projects keep their original portal until the host
-upgrades them. The participant link stays the same.
-
-### With cards
-
-The first card explains recording. The following cards can be questions, instructions
-and Explore follow-ups in the order the host chose. **Back** returns to the previous
-card. At the end, **Did we hear you right?** opens Verify if it is on. Otherwise the
-group sees **Finish recording**.
-
-**Stop** pauses recording. Participants can keep talking, switch to text or finish.
-When a review is offered they can choose **Review what you shared** or **Skip to the
-results**.
-
-### In the original portal
-
 The recording screen shows the host's title and text, a "Record" button and a text icon.
 
 - "Record" starts the recording. A live level meter and a timer show that audio is coming
@@ -89,39 +85,24 @@ What happens on a bad connection is described on [recording](./recording.md).
 
 ## 3. Explore and Verify
 
-### With cards
-
-Explore writes a follow-up when the group reaches an Explore card. Going back and
-forward shows the same reply. In Verify, the group can read a draft, say what should
-change and ask for a rewrite while the microphone is on. The host can see versions,
-feedback and skipped items in **Activity**. See [checking your conversation](../users/participant/refining-and-verifying.md).
-
-### In the original portal
-
-When the host switched on "Explore" or "Verify" (both Beta), a button labelled "ECHO"
-appears while recording. It works after 60 seconds of recording. It opens a choice of two
-cards:
+When the host switches on "Explore" or "Verify" (both Beta), participants can open them
+during a recording after 60 seconds of audio:
 
 - "Explore" gives an immediate reply from dembrane to help the group go deeper. A language
-  model writes it from the conversation so far and the project's context. Recording
-  continues.
-- "Verify" writes an outcome on a topic the participant picks, for example "What we
-  actually agreed on". They read it, talk about what should change, choose "Revise" to have
-  it rewritten from what was said since, and choose "Approve" when it is right. Approved outcomes appear on the host’s conversation page.
+  model writes it from the conversation so far and the project's context in
+  "[Project brief](./project-brief.md)". Recording continues.
+- "Verify" writes an outcome on a topic the participant picks, for example "Table
+  check", using the project's key terms from
+  "[Project brief](./project-brief.md)". They read it, talk about what should change, choose
+  "Revise" to have it rewritten from what was said since, and choose "Approve" when it is
+  right. The host sees approved outcomes only.
 
 After use, each card cools down for 2 minutes.
 
 ## 4. Finish
 
-The last screen shows the host’s thank-you message. Groups that checked cards see their
-receipt here too. **Edit** opens the fields together and **Done** saves the changes.
-**Share or save** offers a read-only link and a download. These include the approved
-title, summary and individual points when available. They omit the full and abridged
-transcripts, feedback, earlier versions and the **Who took part** card. Check the
-wording and any quotes for personal information before sharing.
-
-Participants can also start another conversation or show a QR code for someone else to
-take part.
+The thank you page shows the host's own text, or "Thank you for participating!". It offers
+"Show QR code" and "Record another conversation".
 
 When the host asks for an email, the page has a sign-up, "Do you want to stay in the
 loop?", where the participant can add one or more addresses.
