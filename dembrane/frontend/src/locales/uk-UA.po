@@ -95,6 +95,21 @@ msgstr "З поверненням"
 #~ msgid "participant.receipt.onboarding.rewrite"
 #~ msgstr "Хочете щось змінити? Скажіть це вголос і натисніть «Переписати це»."
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkDock.tsx
+#~ msgid "participant.explore.good_question"
+#~ msgstr "Гарне запитання"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkDock.tsx
+#~ msgid "participant.explore.not_helpful"
+#~ msgstr "Не допомогло"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
+#~ msgid "participant.explore.swipe_hint"
+#~ msgstr "Свайпніть праворуч для гарного запитання, ліворуч: якщо не допомогло."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} затримано"
@@ -102,6 +117,14 @@ msgstr "· {heldBack} затримано"
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · failed"
 msgstr "· не вдалося"
+
+#: src/portal/preview/fixtures.ts
+msgid ""
+"- Keep the last bus running past the end of the night shift.\n"
+"- Make it wait for the last train."
+msgstr ""
+"- Нехай останній автобус відправляється після закінчення нічної зміни.\n"
+"- Нехай він чекає на останній потяг."
 
 #: src/features/support/staff/TicketPanes.tsx
 #~ msgid "· suggested: {suggested}"
@@ -5440,6 +5463,11 @@ msgstr "dembrane v3"
 msgid "dembrane/pilot was our earlier project. Thank you to the hosts, participants and contributors who helped shape it."
 msgstr "dembrane/pilot був нашим попереднім проєктом. Дякуємо організаторам, учасникам і всім, хто допомагав його створювати."
 
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Demographics"
+msgstr "Демографічні дані"
+
 #: src/routes/settings/AgentConsentRoute.tsx
 msgid "Deny"
 msgstr "Відхилити"
@@ -7317,11 +7345,6 @@ msgstr "Ціль збережено"
 msgid "Good finding"
 msgstr "Влучна знахідка"
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkDock.tsx
-msgid "participant.explore.good_question"
-msgstr "Гарне запитання"
-
 #: src/components/feedback/ResponseThumbs.tsx
 msgid "Good response"
 msgstr "Гарна відповідь"
@@ -8471,6 +8494,10 @@ msgstr "Дізнатися більше"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Learn more about webhooks"
 msgstr "Learn more about webhooks"
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Leave blank to skip"
+msgstr "Залиште поле порожнім, щоб пропустити"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Leave empty to keep existing"
@@ -10444,11 +10471,6 @@ msgstr "Ще не перевірено"
 #: src/routes/settings/AgentConsentRoute.tsx
 msgid "Not enabled by an admin of {0}"
 msgstr "Не ввімкнено адміністратором {0}"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkDock.tsx
-msgid "participant.explore.not_helpful"
-msgstr "Не допомогло"
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "Not in a workspace"
@@ -15072,6 +15094,7 @@ msgstr "Шість вихідних протягом семи місяців"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Skip"
@@ -15087,6 +15110,11 @@ msgstr "Пропустити"
 #: src/portal/classic/StopRecordingConfirmationModal.tsx
 msgid "participant.button.verify_prompt.skip"
 msgstr "Skip"
+
+#. placeholder {0}: row.label
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Skip {0}"
+msgstr "Пропустити {0}"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
@@ -15873,11 +15901,6 @@ msgstr "Підтримує полюс A"
 #: src/components/map/panels/shared.tsx
 msgid "Supports pole B"
 msgstr "Підтримує полюс B"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkCardContent.tsx
-msgid "participant.explore.swipe_hint"
-msgstr "Свайпніть праворуч для гарного запитання, ліворуч: якщо не допомогло."
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 msgid "Switch to audio"
@@ -18955,6 +18978,10 @@ msgstr "Ми тримаємо її в моєму сараї та передає�
 msgid "participant.modal.refine.info.reason"
 msgstr "Спершу нам потрібно трохи більше вашої розмови. Продовжуйте запис."
 
+#: src/portal/preview/fixtures.ts
+msgid "We need a bus home after the night shift."
+msgstr "Після нічної зміни нам потрібен автобус додому."
+
 #: src/features/support/labels.ts
 msgid "We replied"
 msgstr "Ми відповіли"
@@ -20231,13 +20258,17 @@ msgstr "Ваш тариф Free включає щомісячний ліміт Ш
 msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
 msgstr "Організатор бачить попередні версії, ваші відгуки та картки, які ви пропускаєте або вилучаєте."
 
+#: src/portal/components/conversation/audio/QuestionDisclosure.tsx
+msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about the questions are counted separately and stay in the transcript."
+msgstr "Організатор бачить, які запитання ви відкриваєте, текст розмови та ваші зміни під час перевірки. Коментарі до запитань підраховуються окремо й залишаються в тексті розмови."
+
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."
 msgstr "Ведучий бачить цю оцінку."
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
-msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
-msgstr "Ведучий бачить, які запитання ви відкриваєте, як їх оцінюєте, що змінюєте та що говорите під час перевірки."
+#~ msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
+#~ msgstr "Ведучий бачить, які запитання ви відкриваєте, як їх оцінюєте, що змінюєте та що говорите під час перевірки."
 
 #: src/components/form/SaveStatus.tsx
 msgid "Your inputs will be saved automatically."

@@ -1,7 +1,9 @@
 import {
 	type CardImage,
 	type ExploreSettings,
+	type HostSettings,
 	hostCardsOf,
+	type JourneySettings,
 	type PortalCardSettings,
 	parseTalkCards,
 	serializeTalkCards,
@@ -12,6 +14,7 @@ import { asCustom } from "./explorePrompts";
 
 interface Row {
 	id: string;
+	host?: HostSettings;
 	image?: CardImage;
 	open?: boolean;
 	inherited?: boolean;
@@ -60,7 +63,10 @@ export function editorRows(v: PortalFormValues, openFirst = false): CardRow[] {
 	const hosts = hostCardsOf(v.default_conversation_description, settings);
 	return talkSteps(hosts, v.is_get_reply_enabled, v.explore_card_positions).map(
 		(step) => {
-			if (step.type === "host") return hostRow(step.card.body, step.card.image);
+			if (step.type === "host") {
+				const { host, image, body } = step.card;
+				return host ? { body, host, id: host.id, image } : hostRow(body, image);
+			}
 			const saved = settings?.explore[step.index];
 			const open = openFirst && step.index === 0;
 			if (!saved) return { ...exploreRow(v, true, open), inherited: true };
@@ -73,7 +79,11 @@ export function editorRows(v: PortalFormValues, openFirst = false): CardRow[] {
 export const hasContent = (row: CardRow) =>
 	row.body === null || !!row.image || !!row.body.trim();
 
-export function cardFields(rows: CardRow[], values: PortalFormValues) {
+export function cardFields(
+	rows: CardRow[],
+	values: PortalFormValues,
+	journey: JourneySettings | undefined = values.portal_card_settings?.journey,
+) {
 	const bodies: string[] = [];
 	const positions: number[] = [];
 	const settings: PortalCardSettings = { explore: [], hostImages: [] };
@@ -87,6 +97,14 @@ export function cardFields(rows: CardRow[], values: PortalFormValues) {
 				...(row.image && { image: row.image }),
 			});
 		} else if (hasContent(row)) {
+			if (row.host) {
+				settings.hosts ??= [];
+				settings.hosts.push({
+					...row.host,
+					id: row.id,
+					index: hostIndex,
+				});
+			}
 			const text = row.body.trim();
 			if (text) bodies.push(text);
 			if (row.image)
@@ -97,6 +115,19 @@ export function cardFields(rows: CardRow[], values: PortalFormValues) {
 				});
 			hostIndex++;
 		}
+	}
+	if (journey) {
+		const retain = new Set([
+			"title",
+			"summary",
+			"popcorns",
+			"demographics",
+			...(settings.hosts ?? []).filter((h) => h.verify).map((h) => h.id),
+		]);
+		settings.journey = {
+			...journey,
+			order: journey.order.filter((id) => retain.has(id)),
+		};
 	}
 	const existing = parseTalkCards(values.default_conversation_description);
 	const description =
@@ -109,6 +140,8 @@ export function cardFields(rows: CardRow[], values: PortalFormValues) {
 		explore_card_positions: positions.length ? positions : null,
 		is_get_reply_enabled: positions.length > 0,
 		portal_card_settings:
+			settings.journey ||
+			settings.hosts?.length ||
 			settings.hostImages.length ||
 			rows.some((row) => row.body === null && (!row.inherited || row.image))
 				? settings
@@ -130,6 +163,7 @@ export function cardImageDelta(
 	const ref = (image: CardImage) =>
 		known.has(image.id) ? { alt: image.alt, id: image.id } : image;
 	return {
+		...next,
 		explore: next.explore.map((c) =>
 			c.image ? { ...c, image: ref(c.image) } : c,
 		),

@@ -21,6 +21,7 @@ import {
 	PlusIcon,
 	SparkleIcon,
 	TrashIcon,
+	UsersIcon,
 } from "@phosphor-icons/react";
 import { memo, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
@@ -45,6 +46,9 @@ import {
 } from "./cardRows";
 import { ExploreCardSettings } from "./ExploreCardSettings";
 import { ExploreCardTry } from "./ExploreCardTry";
+import { demographicsRow, HostAnswerSettings } from "./HostAnswerSettings";
+import { type JourneyChange, JourneyEnd } from "./JourneyEnd";
+import { QuestionFeedback } from "./QuestionFeedback";
 import { SplitCard } from "./SplitCard";
 import { type OptionContent, plainLine, type SectionProps } from "./types";
 
@@ -69,12 +73,28 @@ const TalkCardsBuilder = ({
 			step: list.slice(0, index + 1).filter(hasContent).length,
 		});
 	};
-	const update = (next: CardRow[], focus: number, round = 0) => {
+	const update = (
+		next: CardRow[],
+		focus: number,
+		round = 0,
+		change: JourneyChange = {},
+	) => {
 		if (readOnly) return;
 		setRows(next);
-		select(next, Math.min(focus, next.length - 1), round);
+		if (focus >= 0) select(next, Math.min(focus, next.length - 1), round);
 		const saved = page.form.getValues();
-		const fields = cardFields(next, saved);
+		// Commit source settings, their review order and the matching Explore
+		// positions together. Incomplete field names remain local until valid.
+		if (
+			next.some(
+				(r) =>
+					r.host?.kind === "demographics" &&
+					r.host.fields.some((f) => !f.label.trim()),
+			)
+		)
+			return;
+		const { journey, ...toggles } = change;
+		const fields = { ...cardFields(next, saved, journey), ...toggles };
 		for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
 			page.form.setValue(key, fields[key], { shouldDirty: true });
 		}
@@ -198,6 +218,11 @@ const TalkCardsBuilder = ({
 						) : (
 							<CardImageField
 								cardNumber={n}
+								title={
+									row.host?.kind === "demographics"
+										? t`Demographics`
+										: undefined
+								}
 								actions={actions}
 								image={row.image}
 								readOnly={readOnly}
@@ -215,7 +240,11 @@ const TalkCardsBuilder = ({
 											requestAnimationFrame(() => el.focus());
 										}
 									}}
-									aria-label={t`Host question`}
+									aria-label={
+										row.host?.kind === "demographics"
+											? t`Demographics question`
+											: t`Host question`
+									}
 									placeholder={t`Write a question or add an image`}
 									autosize
 									minRows={1}
@@ -227,9 +256,27 @@ const TalkCardsBuilder = ({
 									}
 									{...testId(`portal-editor-talk-card-input-${i}`)}
 								/>
+								<HostAnswerSettings
+									readOnly={readOnly}
+									row={row}
+									verifyOn={v.is_verify_enabled}
+									onChange={(host, enableVerify) =>
+										update(
+											rows.map((r) => (r.id === row.id ? { ...row, host } : r)),
+											i,
+											0,
+											enableVerify && !v.is_verify_enabled
+												? {
+														is_verify_enabled: true,
+														is_verify_on_finish_enabled: true,
+													}
+												: {},
+										)
+									}
+								/>
 							</CardImageField>
 						)}
-						{!readOnly && row.body && (
+						{!readOnly && row.body && row.host?.kind !== "demographics" && (
 							<SplitCard
 								body={row.body}
 								available={MAX_TALK_CARDS - (rows.length - followUps)}
@@ -302,6 +349,22 @@ const TalkCardsBuilder = ({
 										</Text>
 									</Menu.Item>
 								)}
+								{rows.length - followUps < MAX_TALK_CARDS && (
+									<Menu.Item
+										leftSection={<UsersIcon size={20} />}
+										onClick={() =>
+											update([...rows, demographicsRow()], rows.length)
+										}
+										{...testId("portal-editor-demographics-add")}
+									>
+										<Text size="sm" fw={500}>
+											<Trans>Demographics</Trans>
+										</Text>
+										<Text size="xs" c="dimmed">
+											<Trans>Ask for details the group can check later.</Trans>
+										</Text>
+									</Menu.Item>
+								)}
 								{followUps < MAX_EXPLORE_STEPS && (
 									<Menu.Item
 										leftSection={<SparkleIcon size={20} />}
@@ -332,6 +395,24 @@ const TalkCardsBuilder = ({
 						</Menu>
 					</Group>
 				)}
+			<JourneyEnd
+				rows={rows}
+				v={v}
+				readOnly={readOnly}
+				preview={cardPreview}
+				onChange={(diff) => update(rows, -1, 0, diff)}
+				onUnlink={(id) =>
+					update(
+						rows.map((r) =>
+							r.id === id && r.host
+								? { ...r, host: { ...r.host, verify: null } }
+								: r,
+						),
+						-1,
+					)
+				}
+			/>
+			<QuestionFeedback projectId={project.id} rows={rows} />
 		</Stack>
 	);
 };

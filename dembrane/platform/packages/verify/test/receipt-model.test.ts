@@ -524,6 +524,10 @@ describe("stripFence", () => {
 describe("shapeTitle", () => {
   test("rejects review labels without removing a real conversation about cards", () => {
     expect(shapeTitle("Check card 2: 5.30 for 4 weeks.")).toBe("");
+    expect(shapeTitle("Hospital cleaners propose 00:15 bus; driver cites six-minute detour")).toBe(
+      "Hospital cleaners propose 00:15 bus",
+    );
+    expect(shapeTitle("Later buses; earlier trams")).toBe("Later buses; earlier trams");
     expect(shapeTitle("DEMBRANE feedback")).toBe("dembrane feedback");
     expect(shapeTitle("Card 1: New bus route")).toBe("");
     expect(shapeTitle("Changes to the travel card for students")).toBe(

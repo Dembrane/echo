@@ -314,6 +314,26 @@ const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 					<TextInput
 						key={row.key}
 						label={row.label}
+						rightSection={
+							draft.rows[index]?.value ? (
+								<Button
+									variant="subtle"
+									size="compact-xs"
+									onClick={() =>
+										onChange({
+											rows: draft.rows.map((r, i) =>
+												i === index ? { ...r, value: "" } : r,
+											),
+										})
+									}
+									aria-label={t`Skip ${row.label}`}
+								>
+									<Trans>Skip</Trans>
+								</Button>
+							) : null
+						}
+						rightSectionWidth={64}
+						placeholder={t`Leave blank to skip`}
 						maxLength={500}
 						value={draft.rows[index]?.value ?? ""}
 						onChange={(e) => {
@@ -623,9 +643,10 @@ export const ReceiptCard = ({
 					</Trans>
 				</StageTip>
 			)}
-			{conversationId && item.block === "summary" && !editing && (
-				<PrivateAbridgement conversationId={conversationId} />
-			)}
+			{conversationId &&
+				item.block === "summary" &&
+				(item.id === "summary" || item.id.startsWith("summary:")) &&
+				!editing && <PrivateAbridgement conversationId={conversationId} />}
 			{guide && !leftOut.length && (
 				<StageTip
 					storageKey="dembrane:tip:verify-guide"

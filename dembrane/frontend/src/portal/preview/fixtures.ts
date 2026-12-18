@@ -18,6 +18,7 @@ import type {
 	PreviewMessage,
 	PreviewScreen,
 } from "@/lib/portalPreview/protocol";
+import { hostCardsOf } from "@/lib/talkCards";
 import type { PopcornMapView } from "@/portal/components/map/types";
 
 /** The made-up conversation every preview screen reads. */
@@ -122,7 +123,7 @@ const BLOCK_OF: Partial<Record<PreviewHighlight, ReceiptItemView["block"]>> = {
 /** The receipt's plan: the cards the host switched on, one summary the chosen topics steer. */
 export function previewPlan({ project }: PreviewMessage): ReceiptPlanEntry[] {
 	const r = project.receipt_template;
-	return [
+	const plan: ReceiptPlanEntry[] = [
 		...(r.title.on ? [{ block: "title" as const, id: "title" }] : []),
 		...(r.summary.on ? [{ block: "summary" as const, id: "summary" }] : []),
 		...(r.demographics.on && r.demographics.fields.length
@@ -132,6 +133,26 @@ export function previewPlan({ project }: PreviewMessage): ReceiptPlanEntry[] {
 			? [{ block: "popcorns" as const, id: "popcorns" }]
 			: []),
 	];
+	const settings = project.portal_card_plan;
+	for (const { host, body } of hostCardsOf(
+		project.default_conversation_description,
+		settings,
+	)) {
+		if (!host?.verify) continue;
+		plan.push({
+			block: host.kind === "demographics" ? "demographics" : "summary",
+			id: host.id,
+			label: body,
+			source: host.verify,
+			...(host.kind === "demographics" && { fields: host.fields }),
+		});
+	}
+	const order = settings?.journey?.order ?? [];
+	const rank = (id: string) => {
+		const index = order.indexOf(id);
+		return index < 0 ? order.length : index;
+	};
+	return plan.sort((a, b) => rank(a.id) - rank(b.id));
 }
 
 /**
@@ -171,9 +192,14 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 					{
 						...base,
 						block: "summary",
-						id: "summary",
-						label: t`Summary`,
-						text: verify?.text ?? "",
+						id: entry.id,
+						label: entry.label ?? t`Summary`,
+						text:
+							entry.source === "points"
+								? t`- Keep the last bus running past the end of the night shift.\n- Make it wait for the last train.`
+								: entry.source === "answer"
+									? t`We need a bus home after the night shift.`
+									: (verify?.text ?? ""),
 						topic_key: "",
 					},
 				];
@@ -182,8 +208,9 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 					{
 						...base,
 						block: "demographics",
-						id: "demographics",
-						rows: r.demographics.fields.map((f) => ({
+						id: entry.id,
+						label: entry.label,
+						rows: (entry.fields ?? r.demographics.fields).map((f) => ({
 							key: f.key,
 							label: f.label,
 							value: t`Example answer`,
@@ -252,6 +279,7 @@ export function previewSharedReceipt(
 			}
 		}),
 		language: message.project.language,
+		map_enabled: message.project.portal_card_plan?.journey?.map,
 		markdown: "",
 	};
 }

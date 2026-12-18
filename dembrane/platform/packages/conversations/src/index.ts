@@ -32,6 +32,14 @@ export { type PipelineDeps, pieceId } from "./pipeline/steps";
 export { conversationWorker } from "./pipeline/worker";
 export { pipelineWorkflows, RETRIES, type RetryPolicy } from "./pipeline/workflows";
 export { requirePortalAi } from "./portal-ai";
+export {
+  answerClips,
+  collectQuestionFeedback,
+  type QuestionReaction,
+  questionRemarks,
+  REACTIONS,
+  readQuestionWindows,
+} from "./question-answers";
 export { conversationRoutes } from "./routes";
 export { searchStorage } from "./search/storage";
 export {

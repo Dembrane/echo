@@ -7,6 +7,7 @@ import {
   applyOverrides,
   applyProjectTemplate,
   digestOverrides,
+  newProjectJourney,
   parseDigestApply,
   parseOverrides,
   projectsStorage,
@@ -157,6 +158,7 @@ export function projectService(deps: TenancyDeps) {
         // Templates never preset a legal basis, so the new project inherits its workspace's.
         const gateRows = await store.legalCascade(ctx.workspaceId, ctx.who.directusUserId);
         await insertProject(conn, {
+          ...newProjectJourney(body.language, { ...template?.preset.fields, ...overrides }),
           id,
           name: body.name,
           language: body.language,

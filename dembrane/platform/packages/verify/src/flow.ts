@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { requireAiBudget } from "@dembrane/allowance";
-import { conversationForBff, conversationLock } from "@dembrane/conversations";
+import {
+  collectQuestionFeedback,
+  conversationForBff,
+  conversationLock,
+} from "@dembrane/conversations";
 import {
   ABRIDGE_SYSTEM,
   abridgementInput,
@@ -18,10 +22,11 @@ import {
   saveAbridgement,
   schema,
 } from "@dembrane/db";
-import type { Signed } from "@dembrane/http";
+import { projectFor, type Signed } from "@dembrane/http";
 import { withPayer } from "@dembrane/observability";
-import { publicPortalCards } from "@dembrane/projects";
+import { orderedHostCards, publicPortalCards } from "@dembrane/projects";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { conversationHistory, type FlowEntry } from "./flow-model";
 import { RECEIPT_KEY, type Receipt } from "./receipt/model";
@@ -37,6 +42,8 @@ const event = z.object({
     z.object({
       type: z.literal("explore"),
       source: z.enum(["host", "ai"]),
+      host_id: z.uuid().optional(),
+      feedback_disclosed: z.boolean().optional(),
       text: z.string().trim().min(1).max(10000).optional(),
       fingerprint: z
         .string()
@@ -62,38 +69,6 @@ const event = z.object({
   ]),
 });
 
-/** Check a whole host card, including the legacy bulleted format. Never accept
- * participant-supplied free text as a question in the host's record. */
-export function hostCards(description: string | null) {
-  const text = description?.trim();
-  if (!text) return [];
-  const explicit = text.split(/\r?\n[ \t]*---[ \t]*(?=\r?\n|$)/);
-  const cards: string[] = [];
-  if (explicit.length > 1) cards.push(...explicit.map((s) => s.trim()).filter(Boolean));
-  else {
-    const prose: string[] = [];
-    const flush = () => {
-      if (prose.length) cards.push(prose.splice(0).join("\n\n"));
-    };
-    for (const raw of text.split(/\r?\n+/)) {
-      const line = raw
-        .trim()
-        .replace(/^(?:[-*•]|\d+[.)])\s+/, "")
-        .trim();
-      if (line.length >= 8 && line.endsWith("?")) {
-        flush();
-        cards.push(line);
-      } else if (line) {
-        // Match parseTalkCards: only standalone questions lose the marker in
-        // the saved card body. The browser fingerprints prose before rendering it.
-        prose.push(raw.trim());
-      }
-    }
-    flush();
-  }
-  return cards;
-}
-
 const replyScope = (id: string) =>
   or(
     and(
@@ -108,7 +83,7 @@ const fingerprint = (text: string) => createHash("sha256").update(text.trim()).d
 async function privateOutcome(ctx: Ctx, id: string, projectId: string, enabled: boolean | null) {
   if (!enabled) throw notFound();
   const receipt = (await ctx.store.receipt(id))?.receipt as Receipt | undefined;
-  if (!receipt?.items.some((i) => i.block === "summary")) throw notFound();
+  if (!receipt?.items.some((i) => i.block === "summary" && i.id === "summary")) throw notFound();
   const source = await readAbridgementSource(ctx.d.db, id, [projectId], "host");
   return source?.outcome ?? null;
 }
@@ -168,15 +143,23 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
     const digest = data.fingerprint ?? (data.text && fingerprint(data.text));
     if (!digest) throw invalid();
     if (data.source === "host") {
-      // An image-only visit uses its saved description. As with other cards,
-      // never store text supplied by an unauthenticated participant.
-      const images = publicPortalCards(found.project.portal_card_settings)?.hostImages ?? [];
-      const text = [
-        ...hostCards(found.project.default_conversation_description),
-        ...images.filter((h) => h.imageOnly).map((h) => h.image.alt.trim() || "Image"),
-      ].find((q) => fingerprint(q) === digest);
-      if (!text) throw invalid();
-      payload = { type: "explore", source: "host", text };
+      const cards = publicPortalCards(found.project.portal_card_settings);
+      const candidates = orderedHostCards(found.project.default_conversation_description, cards);
+      const matches = candidates.filter(
+        ({ text, host }) =>
+          fingerprint(text) === digest && (!data.host_id || host?.id === data.host_id),
+      );
+      const match = matches[0];
+      if (!match) throw invalid();
+      // An older portal may send a fingerprint shared by two equal questions.
+      // Keep that visit in history without attributing it to either answer.
+      const host = matches.length === 1 ? match.host : undefined;
+      payload = {
+        type: "explore",
+        source: "host",
+        text: match.text,
+        ...(host && { host_id: host.id, kind: host.kind }),
+      };
     } else {
       const [matched] = await db
         .select({ id: reply.id })
@@ -192,6 +175,7 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
       if (!matched) throw invalid();
       payload = { type: "explore", source: "ai", reply_id: matched.id };
     }
+    if (data.feedback_disclosed) payload.feedback_disclosed = true;
   } else if (data.type === "format_feedback") {
     const outcome = await privateOutcome(
       ctx,
@@ -240,6 +224,57 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
     .onConflictDoNothing({
       target: [events.conversation_id, events.event_id],
     });
+  if (data.type === "left") {
+    // The transcript can arrive first or the worker can finish after this visit.
+    await collectQuestionFeedback(db, id, { visit: data.visit }).catch(() =>
+      ctx.d.logger.warn({ conversationId: id }, "question feedback unavailable"),
+    );
+  }
+}
+
+/** A host sees counts per question. No transcript excerpts, generated
+ * question text, recording identifiers, or individual visitor records. */
+export async function questionFeedback(ctx: Ctx, who: Signed, projectId: string) {
+  await projectFor(ctx.d.access, who, projectId, "conversation:read");
+  const visit = alias(events, "visit");
+  const conv = schema.conversation;
+  const source = sql<string>`${visit.payload}->>'source'`;
+  const label = sql<string | null>`${visit.payload}->>'text'`;
+  const step = sql<
+    string | null
+  >`coalesce(${visit.payload}->>'host_id',${reply.explore_card_id}::text)`;
+  const signal = sql<string>`${events.payload}->>'signal'`;
+  const rows = await ctx.d.db
+    .select({
+      source,
+      label,
+      step,
+      round: reply.explore_round,
+      signal,
+      count: sql<number>`count(distinct ${conv.id})::int`,
+    })
+    .from(events)
+    .innerJoin(conv, eq(events.conversation_id, conv.id))
+    .innerJoin(
+      visit,
+      and(
+        eq(visit.conversation_id, conv.id),
+        sql`${events.payload}->>'visit' = ${visit.event_id}::text`,
+      ),
+    )
+    .leftJoin(reply, sql`${visit.payload}->>'reply_id'=${reply.id}::text`)
+    .where(
+      and(
+        eq(conv.project_id, projectId),
+        isNull(conv.deleted_at),
+        eq(conv.is_over_cap, false),
+        sql`${events.payload}->>'type'='question_feedback' and ${visit.payload}->>'type'='explore'`,
+      ),
+    )
+    .groupBy(source, label, step, reply.explore_round, signal)
+    .orderBy(desc(sql`count(distinct ${conv.id})`), label, step, reply.explore_round, signal)
+    .limit(500);
+  return { rows };
 }
 
 async function authorized(ctx: Ctx, who: Signed, id: string, write = false) {

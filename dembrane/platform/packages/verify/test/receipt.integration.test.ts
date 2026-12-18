@@ -104,7 +104,8 @@ function answer(o: LanguageModelV4CallOptions): string {
     return typeof script.revise === "string" ? script.revise : JSON.stringify(script.revise);
   if (system.includes("Select numbered passages")) return JSON.stringify({ passages: [1, 3] });
   if (system.includes("Task: a title")) return script.title;
-  if (system.includes("Task: one summary")) return script.summary;
+  if (system.includes("Task: one summary") || system.includes("Answer only the host question"))
+    return script.summary;
   if (system.includes("Task: who took part")) return JSON.stringify({ values: script.rows });
   if (system.includes("Task: popcorns"))
     return JSON.stringify({
@@ -363,6 +364,147 @@ run("the receipt routes", () => {
     await sql`update project set workspace_id=${ws} where id=${project}`;
     return { "x-app": person, "x-directus": directus };
   }
+
+  test("a linked draft reuses its own visits, refreshes on Back and stays put once approved", async () => {
+    const { conversation: c, project } = await seed({ chunks: [] });
+    const owner = await host(project);
+    const outsider = await host((await seed()).project);
+    const token = tokens.issue({ conversationId: c, projectId: project });
+    const headers = { [PARTICIPANT_TOKEN_HEADER]: token };
+    const one = newId(),
+      two = newId(),
+      privateId = newId();
+    const question = "Which service would you keep?";
+    const details = "How do you travel?";
+    const settings = {
+      hosts: [
+        { id: one, index: 0, kind: "question", verify: "points" },
+        {
+          id: privateId,
+          index: 1,
+          kind: "demographics",
+          verify: "fields",
+          fields: [
+            { key: "mode", label: "Transport mode" },
+            { key: "age", label: "Age" },
+          ],
+        },
+        { id: two, index: 2, kind: "question", verify: "answer" },
+      ],
+      hostImages: [],
+      explore: [],
+      journey: {
+        receipt: true,
+        map: false,
+        order: ["title", one, "summary", two, privateId, "popcorns"],
+      },
+    };
+    await sql`update project set default_conversation_description=${[question, details, question].join("\n---\n")}, portal_card_settings=${sql.json(settings)} where id=${project}`;
+    const event = async (data: object, n: number, event_id = newId()) => {
+      const response = await call(
+        "POST",
+        `/api/verify/flow/${c}/events`,
+        { data, at: at(n), event_id },
+        headers,
+      );
+      expect(response.status).toBe(204);
+      return event_id;
+    };
+    async function answer(
+      host_id: string,
+      text: string,
+      content: string,
+      n: number,
+      disclosed = true,
+    ) {
+      const visit = await event(
+        { type: "explore", source: "host", host_id, text, feedback_disclosed: disclosed },
+        n,
+      );
+      await addChunk(c, { text: content, at: n + 1 });
+      const left = { type: "left", visit };
+      const closed = await event(left, n + 2);
+      await event(left, n + 2, closed);
+    }
+    await answer(one, question, "That's a really good question. Keep the last bus.", 1);
+    const warm = await ok(call("POST", `${base(c)}/start?prepare=1`));
+    expect(warm.preparing).toBe(true);
+    expect(warm.plan.map((i) => i.id)).toEqual(settings.journey.order);
+    const prepare = (id: string) => ok(call("POST", `${base(c)}/blocks/${id}/generate?prepare=1`));
+    script.summary = "- Keep the last bus.";
+    await prepare(one);
+    expect(calls).toHaveLength(1);
+    expect(promptText(calls[0]!)).toContain("Keep the last bus");
+    expect(promptText(calls[0]!)).not.toContain("good question");
+    await answer(privateId, details, "I cycle to work.", 4);
+    script.rows = [
+      { key: "age", value: "42" },
+      { key: "mode", value: "cycle" },
+    ];
+    const fields = (await prepare(privateId)).items.find((i) => i.id === privateId);
+    expect(fields).toMatchObject({
+      label: details,
+      rows: [
+        { key: "mode", value: "cycle" },
+        { key: "age", value: "" },
+      ],
+    });
+    await answer(two, question, "Bad question. Keep the ferry.", 7, false);
+    await prepare(one);
+    expect(calls).toHaveLength(2);
+    script.summary = "Keep the ferry.";
+    await prepare(two);
+    expect(promptText(calls[2]!)).toContain("Keep the ferry.");
+    expect(promptText(calls[2]!)).not.toContain("last bus");
+    await answer(one, question, "Great question! Actually keep the first bus.", 10);
+    script.summary = "- Keep the first bus.";
+    const entered = await start(c);
+    expect(entered.preparing).toBeFalsy();
+    expect(entered.ready_blocks).toEqual([two, privateId]);
+    expect(entered.blocks).not.toContain(one);
+    expect(calls).toHaveLength(3);
+    const revised = await ok(generate(c, one));
+    expect(revised.items.find((i) => i.id === one)).toMatchObject({
+      label: question,
+      rev: 2,
+      text: script.summary,
+    });
+    const prompt = promptText(calls[3]!);
+    expect(prompt).toContain("last bus");
+    expect(prompt).toContain("first bus");
+    expect(prompt).not.toContain("ferry");
+    expect(prompt).not.toContain("cycle");
+    await ok(generate(c, two));
+    await ok(generate(c, privateId));
+    expect(calls).toHaveLength(4);
+    await ok(decide(c, one, "approved", 2));
+    await ok(decide(c, privateId, "approved", 1));
+    await answer(one, question, "Also the train.", 14);
+    await ok(generate(c, one));
+    expect(calls).toHaveLength(4);
+    await ok(generate(c, "summary"));
+    expect(promptText(calls[4]!)).not.toContain("I cycle to work.");
+    const route = `/api/v2/projects/${project}/question-feedback`;
+    const feedback = await call("GET", route, undefined, owner);
+    expect(await feedback.json()).toEqual({
+      rows: [
+        { source: "host", label: question, step: one, round: null, signal: "positive", count: 1 },
+      ],
+    });
+    expect((await call("GET", route, undefined, outsider)).ok).toBeFalse();
+    expect((await call("GET", route, undefined, headers)).ok).toBeFalse();
+    const transcript =
+      await sql`select transcript from conversation_chunk where conversation_id=${c} order by timestamp`;
+    expect(transcript[0]?.transcript).toBe("That's a really good question. Keep the last bus.");
+    const res = await shared(tokens.issueShare(c), project, app);
+    expect(res.status).toBe(200);
+    const json = await res.text();
+    expect(json).toContain("first bus");
+    expect(json).not.toContain("cycle");
+    expect(json).not.toContain("Transport mode");
+    expect(JSON.parse(json).map_enabled).toBe(false);
+    expect((await call("GET", `${base(c)}/map`, undefined, headers)).status).toBe(404);
+  });
 
   test("host visits match the original text or the saved image description", async () => {
     const { project, conversation } = await seed();

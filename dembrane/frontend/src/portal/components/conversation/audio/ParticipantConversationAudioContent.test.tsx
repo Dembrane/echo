@@ -205,7 +205,7 @@ it("opens idle on Card 1, the welcome and how to record, with the host's cards w
 	expect(document.body.textContent).toContain("Please keep this screen lit up");
 	expect(screen.getByTestId("verified-list")).toBeTruthy();
 	// The welcome and the host's two cards; a follow-up slot shows once one is on its way.
-	expect(count()).toBe("Card 1 of 4");
+	expect(count()).toBe("Title");
 	// Idle, the Dock is Record's (the recording screen's), not the deck's.
 	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
@@ -229,11 +229,15 @@ it("moves on to Card 2 the moment recording starts, and Previous goes back to Ca
 
 	rerender(page(TALK, 0, true));
 	expect(question()).toBe("What brought you here?");
-	expect(count()).toBe("Card 2 of 4");
+	expect(count()).toBe("Host question");
 
-	fireEvent.click(deckButton("previous"));
+	await act(async () => {
+		fireEvent.click(deckButton("previous"));
+	});
 	expect(screen.getByTestId("portal-talk-welcome")).toBeTruthy();
-	fireEvent.click(deckButton("next"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(question()).toBe("What brought you here?");
 });
 
@@ -245,8 +249,10 @@ it("offers the recorder's finish action after the last host prompt with Explore 
 	};
 	await renderTalk();
 	expect(question()).toBe("What brought you here?");
-	expect(deckButton("good").textContent).toBe("Good question");
-	fireEvent.click(deckButton("good"));
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(question()).toBe("Tell us about your street.");
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
 	expect(state.finishRecording).not.toHaveBeenCalled();
@@ -290,7 +296,7 @@ it("goes from Card 1 to the first follow-up with Explore on and no host cards, o
 	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
 });
 
-it("shows a streaming follow-up and enables ratings once the full question arrives", async () => {
+it("keeps ratings and swipe tips off streaming and complete questions", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	state.status = "streaming";
@@ -300,12 +306,11 @@ it("shows a streaming follow-up and enables ratings once the full question arriv
 	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	state.status = "ready";
 	rerender(page(TALK, 1));
-	expect(deckButton("bad").textContent).toBe("Not helpful");
-	expect(deckButton("good").textContent).toBe("Good question");
-	expect(screen.getByText(/Swipe right/)).toBeTruthy();
+	expect(screen.queryByText("Good question")).toBeNull();
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 });
 
-it("records host questions, ratings, revisits and complete AI questions, never the prefetched question", async () => {
+it("records host questions, revisits and complete AI questions, never the prefetched question", async () => {
 	const writes: { event_id: string; data: Record<string, string> }[] = [];
 	const send = vi
 		.spyOn(globalThis, "fetch")
@@ -324,28 +329,30 @@ it("records host questions, ratings, revisits and complete AI questions, never t
 		const { rerender } = await renderTalk();
 		expect(question()).toBe("Who can join?");
 		await waitFor(() => expect(writes).toHaveLength(1));
-		fireEvent.click(deckButton("good"));
-		await waitFor(() => expect(writes).toHaveLength(3));
-		expect(writes[1].data).toEqual({
-			rating: "good",
-			type: "rating",
-			visit: writes[0].event_id,
+		await act(async () => {
+			fireEvent.click(deckButton("next"));
 		});
-		expect(writes[2].data).toEqual({ type: "left", visit: writes[0].event_id });
+		await waitFor(() => expect(writes).toHaveLength(2));
+		expect(writes[1].data).toEqual({ type: "left", visit: writes[0].event_id });
 		state.status = "ready";
 		rerender(page(TALK, 1));
-		await waitFor(() => expect(writes).toHaveLength(4));
-		expect(writes[3].data).toMatchObject({ source: "ai", type: "explore" });
-		expect(writes[3].data.fingerprint ?? writes[3].data.text).toBeTruthy();
-		fireEvent.click(deckButton("previous"));
-		await waitFor(() => expect(writes).toHaveLength(6));
-		expect(writes[4].data).toEqual({ type: "left", visit: writes[3].event_id });
-		expect(writes[5].data).toEqual(writes[0].data);
-		expect(writes[5].event_id).not.toEqual(writes[0].event_id);
-		// Close the last interval before returning to the real fetch.
+		await waitFor(() => expect(writes).toHaveLength(3));
+		expect(writes[2].data).toMatchObject({
+			feedback_disclosed: true,
+			source: "ai",
+			type: "explore",
+		});
+		expect(writes[2].data.fingerprint ?? writes[2].data.text).toBeTruthy();
+		await act(async () => {
+			fireEvent.click(deckButton("previous"));
+		});
+		await waitFor(() => expect(writes).toHaveLength(5));
+		expect(writes[3].data).toEqual({ type: "left", visit: writes[2].event_id });
+		expect(writes[4].data).toEqual(writes[0].data);
+		expect(writes[4].event_id).not.toEqual(writes[0].event_id);
 		cleanup();
-		await waitFor(() => expect(writes).toHaveLength(7));
-		expect(writes[6].data).toEqual({ type: "left", visit: writes[5].event_id });
+		await waitFor(() => expect(writes).toHaveLength(6));
+		expect(writes[5].data).toEqual({ type: "left", visit: writes[4].event_id });
 	} finally {
 		send.mockRestore();
 	}
@@ -358,7 +365,9 @@ it("asks for a new follow-up only after moving past the last generated card and 
 	await renderTalk();
 	// Do not generate prematurely before the participant has answered the current generated card.
 	expect(state.handleSubmit).not.toHaveBeenCalled();
-	fireEvent.click(deckButton("good"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
 		"Finding the next question...",
 	);
@@ -375,10 +384,14 @@ it("includes the answer to the last host card before buying the first follow-up"
 	await renderTalk();
 	expect(question()).toBe("What brought you here?");
 	expect(state.handleSubmit).not.toHaveBeenCalled();
-	fireEvent.click(deckButton("bad"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(question()).toBe("Tell us about your street.");
 	expect(state.handleSubmit).not.toHaveBeenCalled();
-	fireEvent.click(deckButton("next"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
 });
 
@@ -396,7 +409,9 @@ it("queues the next follow-up once the 10-second cooldown is over after advancin
 	state.messages = [aReply];
 	localStorage.setItem("cooldown_c-1_echo", String(Date.now() - 9_000));
 	await renderTalk();
-	fireEvent.click(deckButton("good"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1), {
 		timeout: 3000,
@@ -546,9 +561,13 @@ it("restores past Explore slots after a history refetch without asking again", a
 	};
 	view.rerender(page(TALK, 1));
 	expect(question()).toBe("First saved question?");
-	fireEvent.click(deckButton("next"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(question()).toBe("A host card");
-	fireEvent.click(deckButton("next"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(question()).toBe("Second saved question?");
 	expect(deckButton("finish")).toBeTruthy();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
@@ -579,5 +598,5 @@ it("requests only the card ID and round, then displays the completed reply", asy
 		});
 	});
 	expect(screen.getByText("Which bus do you take?")).toBeTruthy();
-	expect(screen.getByText("Round 1 of 3")).toBeTruthy();
+	expect(count()).toBe("Explore");
 });

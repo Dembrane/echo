@@ -37,6 +37,7 @@ import { getReceipt, type ReceiptItemView, type ReceiptView } from "@/lib/api";
 import { errorCode, readApiError } from "@/lib/errors/read";
 import { testId } from "@/lib/testUtils";
 import { recordVisit } from "@/portal/hooks/useCardVisit";
+import { flushVisits } from "@/portal/hooks/visitQueue";
 import { AiUnavailableText, isAiUnavailableError } from "../AiUnavailable";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { dealOff } from "../frame/DeckCard";
@@ -361,11 +362,9 @@ export const ReceiptDeck = () => {
 							clearTimeout(timer);
 						}
 					};
-					// Setting up a receipt reads the plan, not the answers. Overlap that
-					// round trip with the final upload, but never generate before it lands.
-					if (audio.chunksLanded > 0) {
-						[v] = await Promise.all([start.mutateAsync(), land()]);
-					} else await land();
+					// The server checks prepared drafts against both the last cut
+					// and its visit. Finish those writes before it checks the plan.
+					await Promise.all([land(), flushVisits(conversationId)]);
 				}
 			} else {
 				v = await getReceipt(conversationId).catch((error) => {
@@ -379,10 +378,12 @@ export const ReceiptDeck = () => {
 					);
 				}
 			}
-			if (!v) v = await start.mutateAsync();
+			const prepared = !!v?.preparing;
+			if (!v || prepared) v = await start.mutateAsync();
 			// The receipt is there: "Keep talking" clears even when every block is written.
 			setNeedsAudio(false);
-			const written = fresh.current ? [] : v.blocks;
+			const written =
+				v.ready_blocks ?? (fresh.current || prepared ? [] : v.blocks);
 			dispatch({ ids: written, type: "settled" });
 			setEntered(true);
 			for (const entry of v.plan)

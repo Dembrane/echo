@@ -269,10 +269,7 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 	expect((await screen.findByTestId("portal-talk-question")).textContent).toBe(
 		"What works well?",
 	);
-	expect(screen.getByText(/Swipe right/)).toBeTruthy();
-	expect(screen.getByTestId("portal-talk-card").textContent).not.toContain(
-		"Swipe right",
-	);
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	const lenses = screen
 		.getByTestId("portal-lens-rail")
 		.querySelectorAll('[role="tab"]');
@@ -287,8 +284,7 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 		"From your host",
 	);
 
-	// Rating moves on to the next card; back goes to Card 1, how to record.
-	fireEvent.click(screen.getByTestId("portal-talk-good-button"));
+	fireEvent.click(screen.getByTestId("portal-talk-next-button"));
 	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
 		"Think of a place you like.",
@@ -333,11 +329,10 @@ it("without Verify or host cards: no rail, only Card 1", async () => {
 	expect(screen.getByTestId("portal-talk-finish-button")).toBeTruthy();
 });
 
-it("lets the host rate the last question and preview the finish screen independently", async () => {
+it("lets the host preview the finish screen without rating a question", async () => {
 	renderTalk("5. What would help?\n---", false);
-	const good = await screen.findByTestId("portal-talk-good-button");
-	fireEvent.click(good);
-	expect(good.getAttribute("aria-pressed")).toBe("true");
+	await screen.findByTestId("portal-talk-finish-button");
+	expect(screen.queryByTestId("portal-talk-good-button")).toBeNull();
 	expect(screen.queryByTestId("portal-talk-next-button")).toBeNull();
 	fireEvent.click(screen.getByRole("button", { name: "Finish recording" }));
 	expect(await screen.findByTestId("landed-finish")).toBeTruthy();

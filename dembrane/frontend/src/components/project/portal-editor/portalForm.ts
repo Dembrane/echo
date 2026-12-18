@@ -70,6 +70,11 @@ export const SECTION_FIELDS: Record<SectionKey, readonly PortalField[]> = {
 		"get_reply_mode",
 		"get_reply_prompt",
 		"is_get_reply_cross_pollination_enabled",
+		"is_verify_enabled",
+		"is_verify_on_finish_enabled",
+		"receipt_template",
+		"is_project_invite_enabled",
+		"is_receipt_map_shared",
 	],
 	finish: [
 		"default_conversation_finish_text",

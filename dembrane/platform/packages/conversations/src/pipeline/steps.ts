@@ -27,6 +27,7 @@ import { FREE_LIMIT_SKIPPED, LIVE_CHUNK_BYTES, LIVE_SOURCE, meterLiveChunk } fro
 import { afterResponse, hostEventStore, transcriptReady } from "../host-events";
 import { LIVENESS_TTL_SECONDS } from "../live/presence";
 import { mergeConversationAudio, NoContent, NoMergeableChunks } from "../merge";
+import { collectQuestionFeedback, questionRemarks } from "../question-answers";
 import {
   followingFinal,
   followingTranscriber,
@@ -657,6 +658,10 @@ export async function transcribePiece(
               data: { note: result.note, raw: {}, error: null, models: result.models },
             },
           });
+          if (questionRemarks(result.transcript ?? "").signals.length)
+            await collectQuestionFeedback(d.db, chunk.conversation_id, { chunk: chunkId }).catch(
+              () => d.logger.warn({ chunkId }, "question feedback unavailable"),
+            );
           return { ok: true };
         } catch (err) {
           return failChunk(d, chunkId, chunk.conversation_id, err);
@@ -775,6 +780,10 @@ export async function redactTypedChunk(
             transcript: result.transcript,
             pending_text: null,
           });
+          if (questionRemarks(result.transcript ?? "").signals.length)
+            await collectQuestionFeedback(d.db, chunk.conversation_id, { chunk: chunkId }).catch(
+              () => d.logger.warn({ chunkId }, "question feedback unavailable"),
+            );
           return { ok: true };
         } catch (err) {
           return failChunk(d, chunkId, chunk.conversation_id, err);

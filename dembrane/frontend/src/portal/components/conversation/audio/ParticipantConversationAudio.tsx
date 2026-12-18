@@ -562,8 +562,13 @@ export const ParticipantConversationAudio = () => {
 		}
 	};
 
-	const flushAudio = async () =>
-		(await audioRecorder.flushChunk()) ? lastChunkRef.current : null;
+	const flushAudio = async () => {
+		// Adjacent actions (Next and Explore, or Verify and its deck) can
+		// request the same boundary. Reuse it instead of forcing a silent cut.
+		const last = lastChunkRef.current;
+		if (last && Date.now() - Date.parse(last.until) < 500) return last;
+		return (await audioRecorder.flushChunk()) ? lastChunkRef.current : null;
+	};
 
 	const handleSwitchToText = () => {
 		dispatch({ type: "switchToText" });
@@ -636,13 +641,14 @@ export const ParticipantConversationAudio = () => {
 
 	// Nothing here touches the recorder: it lives on this screen, which stays
 	// mounted across both lenses.
-	const selectLens = (id: string) => {
+	const selectLens = async (id: string) => {
 		if (id === lens) return;
 		// The query string carries the session's own parameters; keep it on every lens.
 		const path = id === "talk" ? conversationUrl : `${conversationUrl}/${id}`;
-		if (id === "verify")
+		if (id === "verify") {
+			if (isRecording) await flushAudio().catch(() => null);
 			navigate(`${path}${location.search}`, { state: { fresh: true } });
-		else navigate(`${path}${location.search}`);
+		} else navigate(`${path}${location.search}`);
 	};
 
 	// Settings and the session QR, for the frame's gear.

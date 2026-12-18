@@ -20,12 +20,13 @@ import type {
 import { hostCardsOf, talkSteps } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
+import { QuestionDisclosure } from "../components/conversation/audio/QuestionDisclosure";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
 import {
 	TalkCardContent,
 	TalkTips,
 } from "../components/conversation/audio/TalkCardContent";
-import { TalkDock, TalkRate } from "../components/conversation/audio/TalkDock";
+import { TalkDock } from "../components/conversation/audio/TalkDock";
 import {
 	hasEnded,
 	useExploreTimers,
@@ -36,10 +37,8 @@ import { DeckRail } from "../components/frame/DeckRail";
 import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
 import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
-import { useSwipeHint } from "../components/frame/useSwipeHint";
 import { ParticipantSettingsModal } from "../components/settings/ParticipantSettingsModal";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
-import { useCardGestures } from "../components/verify/useCardGestures";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
 
@@ -210,6 +209,7 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 		if (step.type === "host")
 			return {
 				body: step.card.body,
+				demographics: step.card.host?.kind === "demographics",
 				image: step.card.image,
 				question: step.card.isQuestion,
 				source: "starter" as const,
@@ -234,7 +234,6 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	const firstExplore = cards.findIndex((c) => c.source === "ai");
 	const onWelcome = useContext(OpenOnWelcomeContext);
 	const [index, setIndex] = useState<number | null>(null);
-	const [rated, setRated] = useState<Record<string, "good" | "bad">>({});
 	const [paused, setPaused] = useState(false);
 	const cardRef = useRef<HTMLDivElement>(null);
 	// Back sets the last card back down; every other move lifts the next one off the stack.
@@ -269,9 +268,7 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	const more =
 		!!config &&
 		(config.endsAt || config.duration ? !ended : round < config.rounds);
-	const toNext = (exit: DeckExit = "up", rating?: "good" | "bad") => {
-		if (rating)
-			setRated((prev) => ({ ...prev, [`${current}/${round}`]: rating }));
+	const toNext = (exit: DeckExit = "up") => {
 		if (!more && current >= slots - 1) return;
 		dealOff(cardRef.current, exit);
 		setEnter("next");
@@ -281,19 +278,6 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 			setRound(1);
 		}
 	};
-	const swipeHint = useSwipeHint(
-		"talk",
-		conversationId,
-		card?.question ? `${current}/${round}` : null,
-	);
-	useCardGestures(cardRef, {
-		card: `${current}/${round}`,
-		enabled: Boolean(
-			project && projectId && (card?.question || current < slots - 1),
-		),
-		onLeft: () => toNext("left", card?.question ? "bad" : undefined),
-		onRight: () => toNext("right", card?.question ? "good" : undefined),
-	});
 	if (!project || !projectId) return null;
 	const anonymized = project.anonymize_transcripts ?? false;
 	const nextCard = cards[current];
@@ -303,18 +287,13 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 				<DeckRail
 					pips={Array.from({ length: slots }, (_, i) => ({
 						id: String(i),
-						state:
-							i === current
-								? "current"
-								: rated[`${i}/1`] === "good"
-									? "approved"
-									: rated[`${i}/1`] === "bad"
-										? "skipped"
-										: "pending",
+						state: i === current ? "current" : "pending",
 					}))}
 					count={
 						current === 0 ? (
 							<Trans>Title</Trans>
+						) : card?.demographics ? (
+							<Trans>Demographics</Trans>
 						) : card?.source === "starter" ? (
 							<Trans>Host question</Trans>
 						) : (
@@ -331,21 +310,9 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 				<Stack gap="sm">
 					<DeckCard
 						key={`${current}/${round}`}
-						hint={swipeHint}
 						ref={cardRef}
 						hasNext={more || current < slots - 1}
 						enter={enter}
-						footer={
-							card?.question && (
-								<TalkRate
-									name="portal-talk"
-									selected={rated[`${current}/${round}`]}
-									onRate={(rating) =>
-										toNext(rating === "good" ? "right" : "left", rating)
-									}
-								/>
-							)
-						}
 						data-source={card?.source}
 						data-plain={card?.question ? undefined : ""}
 						{...testId("portal-conversation-description")}
@@ -379,10 +346,13 @@ Incognito mode replaces detected personal details in the transcript. No one can 
 										}
 									/>
 								</Text>
+								{(cards.length > 0 || project.is_verify_enabled) && (
+									<QuestionDisclosure />
+								)}
 							</Stack>
 						)}
 					</DeckCard>
-					{card && <TalkTips swipe={swipeHint} />}
+					{card && <TalkTips />}
 				</Stack>
 			</StageScroll>
 			<TalkDock
@@ -390,11 +360,8 @@ Incognito mode replaces detected personal details in the transcript. No one can 
 				onBack={
 					current > 0
 						? () => {
-								const prev = rated[`${current - 1}/1`];
 								dealOff(cardRef.current, "under");
-								setEnter(
-									prev === "good" ? "right" : prev === "bad" ? "left" : "up",
-								);
+								setEnter("up");
 								if (round > 1) setRound(round - 1);
 								else {
 									setIndex(current - 1);
@@ -450,13 +417,13 @@ export const VerifyDeckScreen = () => {
 				navigate(`/${projectId}/conversation/${conversationId}/finish`),
 			flushAudio: async () => null,
 			isFinishing: false,
-			isRecording: false,
+			isRecording: !paused,
 			pause: () => setPaused(true),
-			recordingTime: 0,
+			recordingTime: PREVIEW_SECONDS,
 			speechMs: () => null,
 			toTalk: () => navigate(`/${projectId}/conversation/${conversationId}`),
 		}),
-		[navigate, projectId, conversationId],
+		[navigate, projectId, conversationId, paused],
 	);
 	return (
 		<PreviewFrame lens="verify" paused={paused} setPaused={setPaused}>

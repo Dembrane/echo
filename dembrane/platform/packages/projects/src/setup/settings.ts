@@ -39,13 +39,13 @@ export const NEVER_PROPOSED = [
 /** Most proposals shown at once: a short list the host can read in one look. */
 export const MAX_SETTING_PROPOSALS = 4;
 
-/** What a new project holds for a field the preset leaves alone (the database defaults). */
+/** What a new project holds for a field the preset leaves alone at creation. */
 const COLUMN_DEFAULTS: Record<ProposableField, boolean | string> = {
   default_conversation_ask_for_participant_name: true,
   default_conversation_tutorial_slug: "None",
-  is_verify_enabled: false,
-  is_verify_on_finish_enabled: false,
-  is_get_reply_enabled: false,
+  is_verify_enabled: true,
+  is_verify_on_finish_enabled: true,
+  is_get_reply_enabled: true,
   enable_ai_title_and_tags: false,
 };
 

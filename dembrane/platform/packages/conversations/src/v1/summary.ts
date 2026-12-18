@@ -7,6 +7,7 @@ import {
 } from "@dembrane/core";
 import { readAbridgementSource, saveAbridgement } from "@dembrane/db";
 import type { ConversationsDeps } from "../deps";
+import { summaryAnswers } from "../question-answers";
 import { isConversationLocked, resolveProjectTier } from "../tiers";
 import { generateConversationTagIds, generateConversationTitle, generateSummaryParts } from "./llm";
 import { type V1Store, v1Store } from "./storage";
@@ -83,7 +84,10 @@ export async function summarizeAndStore(
     projectContext(store, conv.project_id),
     store.verifiedArtifacts(conversationId),
   ]);
-  const transcript = source?.transcript ?? "";
+  const original = source?.transcript ?? "";
+  const transcript = project?.is_card_portal_enabled
+    ? await summaryAnswers(d.db, conversationId, original)
+    : original;
   const language = project?.language ?? null;
 
   if (transcript === "") {
@@ -99,7 +103,10 @@ export async function summarizeAndStore(
     context,
     artifacts,
     title,
-    summarySelection(source && !source.outcome ? source.plan : null),
+    summarySelection(
+      source && !source.outcome ? source.plan : null,
+      transcript === original ? undefined : transcript,
+    ),
   );
   if (source && passages.length) {
     // An optional selection must never cause a successful summary to be billed again.

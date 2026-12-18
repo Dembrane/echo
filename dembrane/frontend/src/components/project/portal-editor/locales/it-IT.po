@@ -100,6 +100,7 @@ msgstr "Aggiungi almeno un campo per mostrare questa scheda."
 #~ msgstr "Aggiungi esplorazione"
 
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Add field"
 msgstr "Aggiungi campo"
 
@@ -147,6 +148,10 @@ msgstr "Dopo"
 msgid "All groups"
 msgstr "Tutti i gruppi"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "All types"
+msgstr "Tutti i tipi"
+
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Allow this card to draw on other groups’ conversations in this project."
 #~ msgstr ""
@@ -158,6 +163,10 @@ msgstr "Tutti i gruppi"
 #: src/components/project/portal-editor/sections/privacy.tsx
 #~ msgid "Anonymize transcripts"
 #~ msgstr "Anonimizza trascrizioni"
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Answer"
+msgstr "Risposta"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
@@ -182,6 +191,10 @@ msgstr "Approfondisci quello che il gruppo ha appena detto, chiedi nuove idee o 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Ask for a conversation label"
 msgstr "Chiedi un'etichetta per la conversazione"
+
+#: src/components/project/portal-editor/sections/cards.tsx
+msgid "Ask for details the group can check later."
+msgstr "Chiedi informazioni che il gruppo potrà verificare in seguito."
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
@@ -303,6 +316,10 @@ msgstr "Schede da verificare"
 msgid "Change the privacy settings in the portal editor"
 msgstr "Modifica le impostazioni della privacy nell'editor del portale"
 
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Checking this adds Verify at the end."
+msgstr "Seleziona questa opzione per aggiungere Verify alla fine."
+
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Choose a future time. The previous setting still applies."
 msgstr "Scegli un orario futuro. Resta valida l’impostazione precedente."
@@ -326,6 +343,10 @@ msgstr "Scegli prima un argomento."
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Choose a valid time in the future."
 #~ msgstr ""
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Choose and order review cards"
+msgstr "Scegli e ordina le schede di verifica"
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "Choose the language, tutorial, conversation label and tags."
@@ -351,6 +372,14 @@ msgstr "Impossibile caricare l’immagine."
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Could not upgrade this project. Please try again."
 msgstr "Impossibile aggiornare il progetto. Riprova."
+
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Counts show how many conversations included an explicit comment about a question. Silence is never counted. A group can mention more than one issue."
+msgstr "I numeri indicano in quante conversazioni è stata commentata esplicitamente una domanda. Il silenzio non viene mai conteggiato. Un gruppo può segnalare più aspetti."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Create your own project"
+msgstr "Crea il tuo progetto"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
@@ -430,6 +459,15 @@ msgstr "Elimina argomento"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "dembrane event invitation"
 msgstr "invito agli eventi dembrane"
+
+#: src/components/project/portal-editor/sections/cards.tsx
+#: src/components/project/portal-editor/sections/cards.tsx
+msgid "Demographics"
+msgstr "Dati demografici"
+
+#: src/components/project/portal-editor/sections/cards.tsx
+msgid "Demographics question"
+msgstr "Domanda demografica"
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Describe how the title should capture the topic of the conversation."
@@ -540,8 +578,13 @@ msgstr "Esempio: una conversazione inventata, per mostrare la forma. Le risposte
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
 msgid "Explore"
 msgstr "Explore"
+
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Explore {index}, round {round}"
+msgstr "Explore {index}, turno {round}"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "Explore can draw on a sample of other conversations in this project. Turn it off to use only this conversation."
@@ -563,9 +606,19 @@ msgstr "Impostazioni di Explore"
 #~ msgid "Explore settings for card {cardNumber}"
 #~ msgstr ""
 
+#. placeholder {0}: index + 1
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Field {0}"
+msgstr "Campo {0}"
+
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Field name"
 msgstr "Nome del campo"
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Fields to collect"
+msgstr "Dati da raccogliere"
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "Finish"
@@ -635,6 +688,10 @@ msgstr "I gruppi vedranno le istruzioni per la registrazione e poi queste schede
 #~ msgid "Guides how dembrane writes each generated follow-up question. Customize it to shape the depth or angle you want to encourage."
 #~ msgstr "Guida il modo in cui dembrane formula ogni domanda generata. Personalizzalo per impostare la profondità o la prospettiva che preferisci."
 
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Helpful"
+msgstr "Utile"
+
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
@@ -657,6 +714,10 @@ msgstr "Domanda del moderatore"
 #: src/components/project/portal-editor/sections/AnonymiseExample.tsx
 msgid "Hosts see the transcript with placeholders. They cannot play, download or retranscribe these recordings, even if Incognito mode is turned off later."
 msgstr "I moderatori vedono la trascrizione con i segnaposto. Non possono ascoltare, scaricare o trascrivere di nuovo queste registrazioni, anche se la modalità in incognito viene disattivata in seguito."
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "How do you usually get here, and how long does it take?"
+msgstr "Come arrivi qui di solito e quanto tempo ci metti?"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "How Explore asks questions"
@@ -687,6 +748,7 @@ msgid "Image description"
 msgstr "Descrizione dell’immagine"
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Include other groups’ approved points"
 msgstr "Includi i punti approvati dagli altri gruppi"
 
@@ -702,6 +764,10 @@ msgstr "Modalità in incognito"
 msgid "Invite a view that hasn’t been heard yet, without asking anyone to speak for others."
 msgstr "Invita a esprimere un punto di vista che non è ancora emerso, senza chiedere a nessuno di parlare a nome di altri."
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Invite participants to start a project from their approved cards."
+msgstr "Invita i partecipanti ad avviare un progetto a partire dalle schede approvate."
+
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Invite participants to start their own project"
 msgstr "Invita i partecipanti ad avviare un proprio progetto"
@@ -709,6 +775,10 @@ msgstr "Invita i partecipanti ad avviare un proprio progetto"
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Italiano (solo funzionalità ECHO, trascrizione e riepiloghi)"
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Journey duration"
+msgstr "Durata del tragitto"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Keep at least one card on the receipt."
@@ -725,6 +795,12 @@ msgstr "Mantieni il portale attuale"
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "Al massimo {NAME_LABEL_MAX} caratteri."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Key points"
+msgstr "Punti chiave"
 
 #: src/components/project/brief/ProjectKeyTermsSection.tsx
 msgid "Key terms"
@@ -755,6 +831,10 @@ msgstr "Language"
 msgid "Legal basis"
 msgstr "Base giuridica"
 
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Loading feedback…"
+msgstr "Caricamento dei commenti…"
+
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Loading image…"
 msgstr "Caricamento immagine…"
@@ -772,6 +852,10 @@ msgstr "Ora locale a {0}"
 msgid "Made by dembrane from a sample conversation, with your settings."
 msgstr "Fatto da dembrane da una conversazione di esempio, con le tue impostazioni."
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Map"
+msgstr "Mappa"
+
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "min from"
 msgstr "min da"
@@ -788,6 +872,16 @@ msgstr "Impostazioni diverse"
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "Mode"
 msgstr "Modalità"
+
+#. placeholder {0}: item.label
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Move {0} down"
+msgstr "Sposta {0} in basso"
+
+#. placeholder {0}: item.label
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Move {0} up"
+msgstr "Sposta {0} in alto"
 
 #: src/components/project/portal-editor/sections/cards.tsx
 #~ msgid "Move card {n} down"
@@ -830,6 +924,7 @@ msgid "New conversations will use the new portal. Groups already recording in th
 msgstr "Le nuove conversazioni useranno il nuovo portale. I gruppi che stanno già registrando in questa scheda potranno terminare come prima."
 
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "New field"
 msgstr "Nuovo campo"
 
@@ -875,6 +970,10 @@ msgstr "L’organizzatore non ha impostato domande."
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "No key terms yet."
 #~ msgstr "Ancora nessun termine chiave."
+
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "No question feedback yet."
+msgstr "Non ci sono ancora commenti sulle domande."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "No topics of your own yet. Add one to ask participants to check something the built-in topics do not cover."
@@ -930,6 +1029,14 @@ msgstr "Notify participants when a report is published."
 msgid "Off"
 msgstr "Disattivato"
 
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Off topic"
+msgstr "Fuori tema"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Offer the map when the group has approved key points."
+msgstr "Mostra la mappa quando il gruppo ha approvato dei punti chiave."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -961,6 +1068,10 @@ msgstr "Una domanda"
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "One sample cannot show what Explore takes from other conversations."
 msgstr "Un solo esempio non può mostrare cosa Explore prende da altre conversazioni."
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Only spoken answers are used. These fields stay off shared receipts."
+msgstr "Vengono usate solo le risposte orali. Questi campi non compaiono nei riepiloghi condivisi."
 
 #: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Only workspace admins can manage project automation."
@@ -1067,6 +1178,11 @@ msgstr "Nelle trascrizioni pseudonimizzate, nomi, indirizzi email, numeri di tel
 #~ msgid "Question"
 #~ msgstr "Domanda"
 
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Question feedback"
+msgstr "Commenti sulle domande"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Receipt"
 msgstr "Ricevuta"
@@ -1074,6 +1190,10 @@ msgstr "Ricevuta"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Receipt map"
 msgstr "Mappa della ricevuta"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Recording ends here"
+msgstr "La registrazione termina qui"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Recording screen"
@@ -1091,6 +1211,10 @@ msgstr "Ricorda alla fine"
 msgid "Remind users to verify before finishing"
 msgstr "Ricorda ai partecipanti di verificare prima di terminare"
 
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Remove {label}"
+msgstr "Rimuovi {label}"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Remove field"
 msgstr "Rimuovi campo"
@@ -1098,6 +1222,10 @@ msgstr "Rimuovi campo"
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Remove image"
 msgstr "Rimuovi immagine"
+
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Repetitive"
+msgstr "Ripetitiva"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 msgid "Replace host question image"
@@ -1125,6 +1253,18 @@ msgstr "Notifiche dei report"
 msgid "Requires \"Ask for email?\" to be enabled"
 msgstr "Richiede che \"Chiedere l'email?\" sia attivo"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Requires a receipt and key points in Verify."
+msgstr "Richiede un riepilogo e punti chiave in Verify."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Requires a receipt."
+msgstr "Richiede un riepilogo."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Review answers together before recording ends."
+msgstr "Controllate insieme le risposte prima che termini la registrazione."
+
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Review the new portal"
 msgstr "Esamina il nuovo portale"
@@ -1132,6 +1272,10 @@ msgstr "Esamina il nuovo portale"
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Review upgrade"
 msgstr "Esamina l’aggiornamento"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Review, edit and share approved contributions."
+msgstr "Rivedi, modifica e condividi i contributi approvati."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Rounds"
@@ -1181,6 +1325,11 @@ msgstr "Nome della sessione"
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Settings for generated cards"
 msgstr "Impostazioni delle schede generate"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Short answer"
+msgstr "Risposta breve"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "Short phrases from the conversation, each with a quote: needs, ideas, questions and more."
@@ -1245,6 +1394,7 @@ msgstr "Avvia il timer da"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Summary"
 msgstr "Riepilogo"
 
@@ -1276,6 +1426,10 @@ msgstr "Pagina di ringraziamento"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Contenuto della pagina di ringraziamento"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "The defaults work for most conversations. Linked answers appear here when you select them on a question."
+msgstr "Le impostazioni predefinite vanno bene per la maggior parte delle conversazioni. Qui compaiono le risposte che scegli di verificare nelle singole domande."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "The drafts participants check spell names and terms the way your key terms do."
@@ -1312,6 +1466,10 @@ msgstr "La pagina di ringraziamento che i partecipanti vedono alla fine."
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Then review"
 #~ msgstr ""
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "This also applies to shared receipts."
+msgstr "Vale anche per le ricevute condivise."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "This also applies to shared receipts. Turn it off to show only the group’s own points. Explore cards have their own settings."
@@ -1364,6 +1522,7 @@ msgstr "Consiglio: concludere con una domanda aperta aiuta il gruppo a dialogare
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Title"
 msgstr "Titolo"
 
@@ -1371,12 +1530,21 @@ msgstr "Titolo"
 #~ msgid "To do"
 #~ msgstr "Da fare"
 
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Too personal"
+msgstr "Troppo personale"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Topics"
 msgstr "Argomenti"
 
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Transport mode"
+msgstr "Mezzo di trasporto"
+
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
 msgid "Try again"
 msgstr "Riprova"
 
@@ -1401,6 +1569,10 @@ msgstr "Disattivare la modalità in incognito?"
 #~ msgid "Turn on Explore to add a follow-up. Move it among your cards or add more above."
 #~ msgstr "Attiva Esplora per aggiungere una domanda. Puoi spostarla o aggiungerne altre qui sopra."
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Turn on Verify to offer a receipt."
+msgstr "Attiva Verify per offrire un riepilogo."
+
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Tutorial cards"
@@ -1410,9 +1582,17 @@ msgstr "Schede del tutorial"
 msgid "Ukrainian (only ECHO features, transcription and summaries)"
 msgstr "Ucraino (solo funzionalità ECHO, trascrizione e riepiloghi)"
 
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Unclear"
+msgstr "Poco chiara"
+
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Undo suggestion"
 msgstr "Annulla suggerimento"
+
+#: src/components/project/portal-editor/sections/QuestionFeedback.tsx
+msgid "Unhelpful"
+msgstr "Poco utile"
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Until {when}"
@@ -1448,9 +1628,21 @@ msgstr "Usa la modalità in incognito"
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verify"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Verify"
+msgstr "Verify"
+
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Verify stays off. Groups can finish after the last card."
 msgstr "La verifica rimane disattivata. I gruppi potranno concludere dopo l’ultima scheda."
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Verify these answers"
+msgstr "Verifica queste risposte"
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+msgid "Verify this answer?"
+msgstr "Verificare questa risposta?"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1532,6 +1724,7 @@ msgstr "Chi è responsabile dei dati e come la modalità in incognito protegge l
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Who took part"
 msgstr "Chi ha partecipato"
 

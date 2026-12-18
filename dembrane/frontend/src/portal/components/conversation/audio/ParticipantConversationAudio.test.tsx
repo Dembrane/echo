@@ -883,9 +883,11 @@ describe("lens rail", () => {
 		act(() => recorder.setRecordingTime(12));
 
 		fireEvent.click(screen.getByTestId("portal-lens-verify"));
-		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/verify", {
-			state: { fresh: true },
-		});
+		await waitFor(() =>
+			expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/verify", {
+				state: { fresh: true },
+			}),
+		);
 
 		expect(recorder.started).toHaveBeenCalledTimes(1);
 		expect(recorder.stopped).not.toHaveBeenCalled();

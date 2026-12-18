@@ -55,7 +55,7 @@ function label(outcome: Outcome, snapshot?: Snapshot) {
 		case "summary":
 			return outcome.label || t`Summary`;
 		case "demographics":
-			return t`Who took part`;
+			return outcome.label || t`Who took part`;
 		case "popcorn":
 			return snapshot && "kind" in snapshot
 				? kindLabel(snapshot.kind)

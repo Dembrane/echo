@@ -31,7 +31,11 @@ export const ReceiptSection = ({
 	editor: ReceiptEditor;
 	actions: ReactNode;
 }) => {
-	const firstSummary = view.items.find((item) => item.block === "summary");
+	const firstSummary = view.items.find(
+		(item) =>
+			item.block === "summary" &&
+			(item.id === "summary" || item.id.startsWith("summary:")),
+	);
 	const render = (item: ReceiptItemView) => (
 		<Fragment key={item.id}>
 			<ReceiptItem

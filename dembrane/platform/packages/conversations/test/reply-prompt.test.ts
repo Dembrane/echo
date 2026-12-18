@@ -50,6 +50,24 @@ test("the approved default and brainstorm texts replace the old ones in every la
   }
 });
 
+test("card previews and live rounds keep the same default and custom instructions", () => {
+  const draft = (mode: string, prompt: string) =>
+    replyPrompt({
+      project: {
+        ...project(mode),
+        is_card_portal_enabled: true,
+        get_reply_prompt: prompt,
+      },
+      language: "en",
+      current,
+      others: "",
+    });
+  const instruction = "Ask one open question that helps the group go deeper on their last point.";
+  expect(draft("summarize", "")).toBe(draft("custom", instruction));
+  expect(draft("custom", "Ask about the timetable.")).not.toContain(instruction);
+  expect(draft("brainstorm", "")).toContain("what if");
+});
+
 test("long live contexts keep the opening and the latest response, with an explicit gap and no broken characters", () => {
   for (const phrase of [
     "Wait for the bus. ",

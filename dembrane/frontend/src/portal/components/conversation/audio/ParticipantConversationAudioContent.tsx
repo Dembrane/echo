@@ -35,6 +35,7 @@ import { useRefineSelectionCooldown } from "../../refine/hooks/useRefineSelectio
 import { VerifiedArtefactsList } from "../../verify/VerifiedArtefactsList";
 import type { ExploreDeckPosition } from "./ExploreQuestionDeck";
 import type { AudioOutletContext } from "./outletContext";
+import { QuestionDisclosure } from "./QuestionDisclosure";
 import type { ExploreReply } from "./talkRounds";
 
 // The deck is its own chunk, so the recording screen's first load stays small. It is
@@ -61,8 +62,15 @@ export const ParticipantConversationAudioContent = () => {
 	const navigate = useNavigate();
 	const { search } = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const { chunksLanded, finishRecording, flushAudio, isRecording, pause } =
-		useOutletContext<AudioOutletContext>();
+	const {
+		chunksLanded,
+		connectionHealthy,
+		finishRecording,
+		flushAudio,
+		isRecording,
+		pause,
+		speechMs,
+	} = useOutletContext<AudioOutletContext>();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 	const conversationQuery = useConversationQuery(projectId, conversationId);
 	const chunksQuery = useConversationChunksQuery(projectId, conversationId);
@@ -70,7 +78,6 @@ export const ParticipantConversationAudioContent = () => {
 	const cooldown = useRefineSelectionCooldown(conversationId);
 	const [deckPosition, setDeckPosition] = useState<ExploreDeckPosition>({
 		index: 0,
-		rated: {},
 	});
 
 	const project = projectQuery.data;
@@ -120,7 +127,7 @@ export const ParticipantConversationAudioContent = () => {
 		keepLastMessageOnError: false,
 		onError: (error) => {
 			pendingSlot.current = undefined;
-			// An interrupted stream is not a question the participant can rate.
+			// Only display complete follow-ups from earlier requests.
 			if (beforeRequest.current) {
 				setMessages(beforeRequest.current);
 				beforeRequest.current = null;
@@ -213,6 +220,52 @@ export const ParticipantConversationAudioContent = () => {
 			beforeRequest.current = null;
 		}
 	};
+	const preparation = useRef<AbortController | null>(null);
+	useEffect(() => {
+		if (
+			!conversationId ||
+			!verifyOn ||
+			!isRecording ||
+			connectionHealthy === false
+		)
+			return;
+		const active = new AbortController();
+		preparation.current = active;
+		return () => {
+			active.abort();
+			preparation.current = null;
+		};
+	}, [conversationId, verifyOn, isRecording, connectionHealthy]);
+	const prepare = (block: string, landed?: Promise<void>) => {
+		const signal = preparation.current?.signal;
+		if (!signal || !conversationId) return;
+		void Promise.resolve(landed)
+			.then(async () => {
+				if (signal.aborted) return;
+				const { prepareReview } = await import("./prepareReview");
+				await prepareReview(conversationId, block, signal);
+			})
+			.catch(() => {
+				/* The deck will retry with the final audio. */
+			});
+	};
+	const boundary = async (block?: string) => {
+		// Record the cut before changing the displayed question. A stalled
+		// MediaRecorder must not trap someone on the current question.
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		try {
+			const cut = await Promise.race([
+				flushAudio?.(),
+				new Promise<null>((resolve) => {
+					timer = setTimeout(() => resolve(null), 3000);
+				}),
+			]);
+			// Give React a chance to queue the visit's closing time.
+			if (block && cut) setTimeout(() => prepare(block, cut.landed), 0);
+		} finally {
+			clearTimeout(timer);
+		}
+	};
 	const ask = (slot?: ExploreSlot) => {
 		if (request.current || busy || flushing || !isRecording || !exploreOn)
 			return;
@@ -270,15 +323,13 @@ export const ParticipantConversationAudioContent = () => {
 			setDeckPosition((p) => (p.index === 0 ? { ...p, index: 1 } : p));
 	}, [isRecording, hasMore]);
 
-	// The deck asks after the last card, while recording with audio on
-	// the server, once the project (with its
+	// Ask only while recording with audio on the server, once the project (with its
 	// cards) and the stored replies have loaded fresh: coming back from Verify, the cache
 	// can still say none while a reply from before is already saved.
 	const historyFailed = repliesQuery.isError && !repliesQuery.data;
-	const canAsk =
+	const readyToAsk =
 		exploreOn &&
 		isRecording &&
-		hasAudio &&
 		!busy &&
 		!flushing &&
 		!cooldown.echo.isActive &&
@@ -315,14 +366,7 @@ Incognito mode replaces detected personal details in the transcript. No one can 
 					}
 				/>
 			</Text>
-			{(hasMore || verifyOn) && (
-				<Text size="sm" c="dimmed">
-					<Trans>
-						Your host can see which questions you open, your ratings, what you
-						change and what you say while reviewing.
-					</Trans>
-				</Text>
-			)}
+			{(hasMore || verifyOn) && <QuestionDisclosure />}
 			{project && (
 				<VerifiedArtefactsList
 					conversationId={conversationId ?? ""}
@@ -392,6 +436,10 @@ Incognito mode replaces detected personal details in the transcript. No one can 
 					recordingStartedAt={conversationQuery.data?.recording_started_at}
 					savedReplies={repliesQuery.data}
 					onCancelAsk={cancelAsk}
+					onBoundary={isRecording ? boundary : undefined}
+					speechMs={speechMs}
+					canPrepare={verifyOn && !!(plan?.journey || plan?.hosts?.length)}
+					onPrepare={prepare}
 					explorePositions={project?.explore_card_positions}
 					exploreOn={exploreOn}
 					isRecording={isRecording}
@@ -402,7 +450,8 @@ Incognito mode replaces detected personal details in the transcript. No one can 
 					}
 					waiting={!hasAudio}
 					aiUnavailable={getReplyOn && aiUnavailable}
-					canAsk={canAsk}
+					canAsk={readyToAsk && hasAudio}
+					canPrefetch={readyToAsk && connectionHealthy !== false}
 					cooldownTime={
 						cooldown.echo.isActive ? cooldown.echo.formattedTime : null
 					}

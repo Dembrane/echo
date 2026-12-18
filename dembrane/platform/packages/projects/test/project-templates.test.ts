@@ -216,8 +216,13 @@ test("the list says what each template sets up and how it is offered, in the lan
   });
   expect(byKey.world_cafe?.card.method).toBe("World Café");
   expect(byKey.ideation?.summary.explore_mode).toBe("brainstorm");
-  expect(byKey.interviews?.summary.explore_mode).toBeNull();
-  expect(byKey.blank?.summary).toMatchObject({ tutorial: "none", verify: false, tag_count: 0 });
+  expect(byKey.interviews?.summary.explore_mode).toBe("summarize");
+  expect(byKey.blank?.summary).toMatchObject({
+    tutorial: "none",
+    verify: true,
+    explore: true,
+    tag_count: 0,
+  });
   expect(
     listProjectTemplates(null).templates.find((t) => t.key === "strategy_day")?.summary.tags,
   ).toEqual(["Morning", "Afternoon"]);

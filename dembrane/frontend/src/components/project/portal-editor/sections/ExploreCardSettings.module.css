@@ -151,7 +151,7 @@
 	}
 }
 @container (max-width: 340px) {
-	.summary {
+	.summary:not([data-journey]) {
 		display: grid;
 		grid-template-columns: 14px 18px 1fr;
 		gap: 3px 6px;

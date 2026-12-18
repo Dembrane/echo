@@ -91,25 +91,10 @@ export const TalkCardContent = ({
 	);
 };
 
-/** One instruction at a time, outside the draggable card. */
-export const TalkTips = ({ swipe }: { swipe: boolean }) => {
-	const answer = (
-		<StageTip storageKey="dembrane:tip:talk-answer" key="answer">
-			<Trans id="participant.explore.prompt">
-				Talk through your answer out loud while recording.
-			</Trans>
-		</StageTip>
-	);
-	if (!swipe) return answer;
-	return (
-		<StageTip
-			storageKey="dembrane:tip:talk-swipe"
-			key="swipe"
-			fallback={answer}
-		>
-			<Trans id="participant.explore.swipe_hint">
-				Swipe right for a good question, left if it did not help.
-			</Trans>
-		</StageTip>
-	);
-};
+export const TalkTips = () => (
+	<StageTip storageKey="dembrane:tip:talk-answer" key="answer">
+		<Trans id="participant.explore.prompt">
+			Talk through your answer out loud while recording.
+		</Trans>
+	</StageTip>
+);

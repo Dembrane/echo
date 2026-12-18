@@ -49,7 +49,7 @@ export const receiptItemLabel = (item: ReceiptItemView): string => {
 		case "summary":
 			return item.id === "summary" ? t`Summary` : item.label;
 		case "demographics":
-			return t`Who took part`;
+			return item.label ?? t`Who took part`;
 		case "popcorn":
 			return kindLabel(item.kind);
 	}
@@ -63,7 +63,7 @@ export const planEntryLabel = (entry: ReceiptPlanEntry): string => {
 		case "summary":
 			return entry.label ?? entry.topic_key ?? t`Summary`;
 		case "demographics":
-			return t`Who took part`;
+			return entry.label ?? t`Who took part`;
 		case "popcorns":
 			return t`Popcorns`;
 	}

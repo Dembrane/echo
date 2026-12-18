@@ -40,6 +40,7 @@ const server = vi.hoisted(() => {
 		noChunks: false,
 		/** Until false, start fails as a dropped connection does. */
 		offline: false,
+		ready: undefined as string[] | undefined,
 		seq: 0,
 		unlockAfter: 3,
 	};
@@ -149,7 +150,7 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 			throw Object.assign(new Error("Network Error"), { code: "ERR_NETWORK" });
 		if (server.s.noChunks) throw server.noChunks();
 		server.s.exists = true;
-		return server.bump();
+		return { ...server.bump(), ready_blocks: server.s.ready };
 	}),
 	upgradeReceiptPopcorns: vi.fn(async () => server.view()),
 }));
@@ -250,6 +251,7 @@ beforeEach(() => {
 		items: [],
 		noChunks: false,
 		offline: false,
+		ready: undefined,
 		seq: 0,
 		unlockAfter: 3,
 	});
@@ -280,6 +282,19 @@ it("enters fresh: flushes the audio, starts the receipt and writes every block",
 		server.s.calls.indexOf("start"),
 	);
 	expect(await screen.findByText("Market day")).toBeTruthy();
+});
+
+it("opens prepared cards in the host's order and asks only for unfinished blocks", async () => {
+	server.s.blocks = ["summary", "title"];
+	server.s.ready = ["title", "summary"];
+	server.s.items = [...server.write.summary, ...server.write.title].map(
+		(item) => ({ ...item }),
+	);
+	renderDeck(outlet(), true);
+	expect(await screen.findByText("Market day")).toBeTruthy();
+	expect(server.s.calls).toContain("generate popcorns");
+	expect(server.s.calls).not.toContain("generate summary");
+	expect(server.s.calls).not.toContain("generate title");
 });
 
 it("enters without the cut when the flush hangs past five seconds", async () => {
@@ -992,14 +1007,15 @@ it("offers the enabled Popcorn types and saves the corrected type with the wordi
 	);
 });
 
-it("sets up Verify while the stopped recording uploads, without drafting early or cutting feedback", async () => {
+it("checks prepared drafts only after the stopped recording lands, without cutting feedback", async () => {
 	let complete!: () => void;
 	const stoppedAudio = new Promise<void>((resolve) => {
 		complete = resolve;
 	});
 	const ctx = { ...outlet(), chunksLanded: 1, stoppedAudio };
 	renderDeck(ctx, true);
-	await waitFor(() => expect(server.s.calls).toContain("start"));
+	await act(async () => {});
+	expect(server.s.calls).not.toContain("start");
 	expect(server.s.calls.filter((c) => c.startsWith("generate"))).toEqual([]);
 	expect(ctx.flushAudio).not.toHaveBeenCalled();
 	await act(async () => complete());

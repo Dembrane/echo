@@ -5,7 +5,23 @@ export interface CardImage {
 	data?: string;
 }
 
+export type HostSettings = { id: string; index: number } & (
+	| { kind: "question"; verify: "answer" | "points" | null }
+	| {
+			kind: "demographics";
+			verify: "fields" | null;
+			fields: { key: string; label: string }[];
+	  }
+);
+export interface JourneySettings {
+	receipt: boolean;
+	map: boolean;
+	/** Review blocks, identified by built-in name or persistent host ID. */
+	order: string[];
+}
+
 export interface TalkCard {
+	host?: HostSettings;
 	image?: CardImage;
 	id: string;
 	body: string;
@@ -48,6 +64,8 @@ export interface ExploreStep {
 }
 
 export interface PortalCardPlan {
+	hosts?: HostSettings[];
+	journey?: JourneySettings;
 	hostImages: Array<{ index: number; imageOnly: boolean; image: CardImage }>;
 	explore: ExploreStep[];
 }
@@ -73,6 +91,9 @@ export function hostCardsOf(
 		if (imageOnly)
 			hosts.splice(index, 0, { body: "", id: "", image, isQuestion: false });
 		else if (hosts[index]) hosts[index].image = image;
+	}
+	for (const host of plan?.hosts ?? []) {
+		if (hosts[host.index]) hosts[host.index].host = host;
 	}
 	return hosts.map((card, index) => ({ ...card, id: `host-${index + 1}` }));
 }

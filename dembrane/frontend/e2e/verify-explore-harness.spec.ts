@@ -56,7 +56,7 @@ for (const lang of ["en-US", "nl-NL"]) {
 			expect(await noSideScroll(page)).toBe(true);
 		}
 
-		// Talk: the deck opens on the host's first card; rating moves on, back reaches
+		// Talk: the deck opens on the host's first card; Next moves on, back reaches
 		// Card 1 (how to record), and Check receipt opens the Verify deck.
 		await open(page, "frame&modes=both", lang);
 		const question = page.getByTestId("portal-talk-question");
@@ -65,7 +65,8 @@ for (const lang of ["en-US", "nl-NL"]) {
 				? "Wat gaat er goed in Lindenwijk?"
 				: "What works well in Lindenwijk today?",
 		);
-		await page.getByTestId("portal-talk-good-button").click();
+		await expect(page.getByTestId("portal-talk-good-button")).toHaveCount(0);
+		await page.getByTestId("portal-talk-next-button").click();
 		await expect(question).toHaveText(
 			nl
 				? "Wat zou je morgen veranderen aan het Kastanjeplein?"

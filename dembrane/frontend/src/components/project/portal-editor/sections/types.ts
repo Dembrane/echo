@@ -8,6 +8,7 @@ import type { PortalPageForm } from "../usePortalPageForm";
 export interface CardSelection {
 	id: string;
 	step: number;
+	screen?: "verify-deck" | "receipt" | "finish";
 	round?: number;
 	mode?: string;
 }

@@ -1,5 +1,5 @@
 import { schema } from "@dembrane/db";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { LIVE_CHUNK_BYTES, LIVE_SOURCE } from "../free-audio";
 import { type ChunkRow, conversationStore, type Tx, transaction } from "../storage";
 import { transcribeAlone } from "./defs";
@@ -282,6 +282,20 @@ async function unpair(d: PipelineDeps, claim: string, first: ChunkRow, second: C
 async function pairable(d: PipelineDeps, chunk: ChunkRow): Promise<boolean> {
   if (!d.pairLivePieces || chunk.source !== LIVE_SOURCE || !chunk.path) return false;
   if (chunk.audio_seconds !== null && chunk.audio_seconds > MAX_PIECE_SECONDS) return false;
+  // A pair stores all words under the earlier timestamp. Once an on-screen
+  // question is tracked that would attach the next answer to the wrong card.
+  const event = schema.conversation_flow_event;
+  const [visit] = await d.db
+    .select({ id: event.event_id })
+    .from(event)
+    .where(
+      and(
+        eq(event.conversation_id, chunk.conversation_id),
+        sql`${event.payload}->>'type' = 'explore'`,
+      ),
+    )
+    .limit(1);
+  if (visit) return false;
   const size = await d.audio.size(d.audioUrls.keyOf(chunk.path));
   return size !== null && size < LIVE_CHUNK_BYTES;
 }

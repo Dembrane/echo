@@ -30,8 +30,50 @@ const explore = behavior.extend({
   image: image.optional(),
 });
 
+const fields = z
+  .array(
+    z.strictObject({
+      key: z.string().regex(/^[a-z0-9_]{1,40}$/),
+      label: z.string().trim().min(1).max(60),
+    }),
+  )
+  .min(1)
+  .max(8)
+  .refine((rows) => new Set(rows.map((r) => r.key)).size === rows.length);
+
+const host = z.discriminatedUnion("kind", [
+  z.strictObject({
+    id: z.uuid(),
+    index: z.int().min(0).max(10_000),
+    kind: z.literal("question"),
+    verify: z.enum(["answer", "points"]).nullable(),
+  }),
+  z.strictObject({
+    id: z.uuid(),
+    index: z.int().min(0).max(10_000),
+    kind: z.literal("demographics"),
+    verify: z.literal("fields").nullable(),
+    fields,
+  }),
+]);
+
+// The map and project invitation have independent permission checks. A step
+// here controls navigation only and can never grant access to another group.
+const journey = z
+  .strictObject({
+    receipt: z.boolean(),
+    map: z.boolean(),
+    order: z
+      .array(z.union([z.enum(["title", "summary", "popcorns", "demographics"]), z.uuid()]))
+      .max(16)
+      .refine((ids) => new Set(ids).size === ids.length),
+  })
+  .refine((v) => !v.map || v.receipt);
+
 const settings = z
   .strictObject({
+    hosts: z.array(host).max(12).optional(),
+    journey: journey.optional(),
     explore: z.array(explore).max(5),
     hostImages: z
       .array(
@@ -44,7 +86,9 @@ const settings = z
       .max(12),
   })
   .refine(
-    ({ explore, hostImages }) =>
+    ({ explore, hostImages, hosts = [] }) =>
+      new Set(hosts.map((h) => h.id)).size === hosts.length &&
+      hosts.every((h, i) => h.index > (hosts[i - 1]?.index ?? -1)) &&
       new Set(explore.map((c) => c.id)).size === explore.length &&
       explore.every((c) => !(c.endsAt && c.duration)) &&
       hostImages.every((h, i) => h.index > (hostImages[i - 1]?.index ?? -1)),
@@ -68,6 +112,8 @@ export function publicPortalCards(input: unknown) {
   if (!cards) return null;
   const ref = ({ id, alt }: z.infer<typeof image>) => ({ id, alt });
   return {
+    ...(cards.hosts && { hosts: cards.hosts }),
+    ...(cards.journey && { journey: cards.journey }),
     explore: cards.explore.map(({ id, rounds, endsAt, duration, image }) => ({
       id,
       rounds,

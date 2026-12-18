@@ -315,7 +315,7 @@ export const ParticipantSharedReceipt = () => {
 				className="sticky bottom-0 border-t px-4 py-2"
 				style={{ borderColor: "var(--app-rule-color)" }}
 			>
-				{popcorns.length > 0 ? (
+				{popcorns.length > 0 && view.map_enabled !== false ? (
 					<Group data-steps gap="sm">
 						{save}
 						{record && recordOwn("subtle")}
@@ -331,7 +331,7 @@ export const ParticipantSharedReceipt = () => {
 						{save}
 					</Group>
 				)}
-				{popcorns.length === 0 && (
+				{(popcorns.length === 0 || view.map_enabled === false) && (
 					<Group justify="center" mt="xs" className="empty:hidden">
 						<StartProjectLink projectId={projectId ?? ""} token={token} />
 					</Group>

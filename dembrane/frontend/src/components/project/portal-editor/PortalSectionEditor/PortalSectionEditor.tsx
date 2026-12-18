@@ -160,7 +160,9 @@ export const PortalSectionEditor = ({
 						),
 					select: (selection) => {
 						selectCard(selection);
-						showScreen(selection.mode ? "explore" : "recording");
+						showScreen(
+							selection.screen ?? (selection.mode ? "explore" : "recording"),
+						);
 					},
 					startTry: () => {
 						if (!wide) preview.open();
@@ -231,15 +233,28 @@ export const PortalSectionEditor = ({
 	);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the open option and an edit are the moments, not their values
 	useEffect(
-		() => showScreen(cardEditor && selection?.mode ? "explore" : null),
-		[open?.key, edited, cardEditor, selection?.mode, showScreen],
+		() =>
+			showScreen(
+				cardEditor
+					? (selection?.screen ?? (selection?.mode ? "explore" : null))
+					: null,
+			),
+		[
+			open?.key,
+			edited,
+			cardEditor,
+			selection?.mode,
+			selection?.screen,
+			showScreen,
+		],
 	);
 	const screen = pickedScreen ?? open?.screen ?? SECTIONS[section].screens[0];
 	const screens = useMemo(() => {
 		const list = [...SECTIONS[section].screens];
 		if (open && !list.includes(open.screen)) list.unshift(open.screen);
+		if (cardEditor) list.push("verify-deck", "receipt", "finish");
 		return list;
-	}, [section, open]);
+	}, [section, open, cardEditor]);
 
 	// "Try it" on Explore and Verify (ECHO-1061): the real result replaces the example.
 	const trySection: TrySection | null =

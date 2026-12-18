@@ -42,7 +42,10 @@ import { ReceiptSection } from "@/portal/components/verify/ReceiptSection";
 import { ReceiptShareTray } from "@/portal/components/verify/ReceiptShareTray";
 import { useResumeVisits } from "@/portal/hooks/useCardVisit";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
-import { MapEntryButton } from "@/portal/routes/ParticipantSharedReceipt";
+import {
+	MapEntryButton,
+	StartProjectLink,
+} from "@/portal/routes/ParticipantSharedReceipt";
 import { useSubmitNotificationParticipant } from "@/portal/routes/useSubmitNotificationParticipant";
 
 /** The host's event invitation, separated from the receipt actions. */
@@ -101,18 +104,24 @@ const Finish = () => {
 		useDisclosure(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const { mutate, isPending } = useSubmitNotificationParticipant();
-	const verifyOn = Boolean(project.data?.is_verify_enabled);
+	const journey = project.data?.portal_card_plan?.journey;
+	const verifyOn =
+		Boolean(project.data?.is_verify_enabled) && journey?.receipt !== false;
 	const {
-		data: receipt,
+		data: available,
 		isLoading: receiptLoading,
 		isError: receiptError,
 		refetch,
 	} = useReceipt(conversationId, verifyOn);
+	const receipt = verifyOn && !available?.preparing ? available : null;
 	const hasReceipt = (receipt?.items.length ?? 0) > 0;
 	const approved = receipt?.items.filter((i) => i.status === "approved") ?? [];
 	const titleItem = approved.find((i) => i.block === "title");
 	const receiptTitle = titleItem?.block === "title" ? titleItem.text : null;
-	const next = receiptNextStep(projectId ?? "", receipt);
+	const next = receiptNextStep(
+		projectId ?? "",
+		journey?.map === false ? null : receipt,
+	);
 	const recordTo = `/${projectId}/start`;
 	const eventCta =
 		!!project.data && project.data.is_dembrane_event_cta_enabled !== false;
@@ -448,6 +457,20 @@ const Finish = () => {
 						</Stack>
 					)}
 				</Box>
+				{canShare &&
+					!trayOpened &&
+					receipt &&
+					next.kind !== "map" &&
+					!editor.editing &&
+					project.data?.is_project_invite_enabled && (
+						<Group justify="center" py="sm">
+							<StartProjectLink
+								projectId={projectId ?? ""}
+								token={receipt.share_token}
+								own
+							/>
+						</Group>
+					)}
 				{hasReceipt && eventCta && !editor.editing && (
 					<Group justify="center" py="lg">
 						<EventLink projectId={projectId ?? ""} />

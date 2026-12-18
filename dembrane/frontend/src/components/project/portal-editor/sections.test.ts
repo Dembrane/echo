@@ -34,10 +34,12 @@ describe("portal editor sections", () => {
 		expect(keys("welcome")).toEqual([
 			"language",
 			"tutorial",
-			"title",
 			"ask-name",
 			"tags",
 		]);
+		expect(keys("welcome", values, { ...flags, classic: true })).toContain(
+			"title",
+		);
 		expect(keys("privacy")).toEqual(["legal-basis", "anonymise"]);
 		expect(keys("finish")).toEqual(["text", "event"]);
 	});

@@ -5,7 +5,13 @@ import {
 } from "@/lib/participantToken";
 
 export type Visit =
-	| { type: "explore"; source: "host" | "ai"; text: string }
+	| {
+			type: "explore";
+			source: "host" | "ai";
+			text: string;
+			host_id?: string;
+			feedback_disclosed?: boolean;
+	  }
 	| { type: "shown"; item_id: string; rev: number };
 export type Reaction = "good" | "bad";
 type Action =
@@ -17,7 +23,7 @@ type Saved = { body: string; pendingReply: boolean; memoryOnly?: boolean };
 type Queue = {
 	token: string;
 	items: Saved[];
-	writing?: boolean;
+	writing?: Promise<void>;
 	preparing?: Promise<void>;
 };
 
@@ -69,7 +75,13 @@ async function makeEvent(
 			return {
 				body: JSON.stringify({
 					at,
-					data: { fingerprint, source: data.source, type: "explore" },
+					data: {
+						feedback_disclosed: data.feedback_disclosed,
+						fingerprint,
+						host_id: data.host_id,
+						source: data.source,
+						type: "explore",
+					},
 					event_id,
 				}),
 				pendingReply,
@@ -124,21 +136,46 @@ async function send(id: string, token: string, item: Saved) {
 	return false;
 }
 
-async function drain(id: string, q: Queue) {
-	if (q.writing) return;
-	q.writing = true;
-	try {
-		while (q.items.length && queues.get(id) === q) {
-			const first = q.items[0];
-			if (!(await send(id, q.token, first))) return;
-			if (queues.get(id) !== q) return;
-			if (q.items[0] === first) q.items.shift();
-			remember(id, q);
+function drain(id: string, q: Queue) {
+	if (q.writing) return q.writing;
+	q.writing = Promise.resolve().then(async () => {
+		try {
+			while (q.items.length && queues.get(id) === q) {
+				const first = q.items[0];
+				if (!(await send(id, q.token, first))) return;
+				if (queues.get(id) !== q) return;
+				if (q.items[0] === first) q.items.shift();
+				remember(id, q);
+			}
+		} finally {
+			q.writing = undefined;
+			if (!q.preparing && !q.items.length && queues.get(id) === q)
+				queues.delete(id);
 		}
+	});
+	return q.writing;
+}
+
+/** Let this recording's visits catch up without blocking Verify on all
+ * network retries. A timeout does not cancel the underlying durable queue. */
+export async function flushVisits(id: string): Promise<boolean> {
+	const q = queues.get(id);
+	if (!q) return true;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const flush = async () => {
+		await q.preparing;
+		if (queues.get(id) === q) await drain(id, q);
+		return !q.items.length && !q.preparing;
+	};
+	try {
+		return await Promise.race([
+			flush(),
+			new Promise<boolean>((resolve) => {
+				timer = setTimeout(() => resolve(false), 1800);
+			}),
+		]);
 	} finally {
-		q.writing = false;
-		if (!q.preparing && !q.items.length && queues.get(id) === q)
-			queues.delete(id);
+		clearTimeout(timer);
 	}
 }
 

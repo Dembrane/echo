@@ -15,8 +15,16 @@ type Rating = "good" | "bad";
 type FormatReaction = { type: "format_feedback"; outcome_id: string; rating: "up" | "down" | null };
 export type FlowEntry =
   | FormatReaction
-  | { type: "explore"; source: "host"; text: string }
-  | { type: "explore"; source: "ai"; reply_id: string }
+  | { type: "question_feedback"; visit: string; signal: string }
+  | {
+      type: "explore";
+      source: "host";
+      text: string;
+      feedback_disclosed?: boolean;
+      host_id?: string;
+      kind?: "question" | "demographics";
+    }
+  | { type: "explore"; source: "ai"; reply_id: string; feedback_disclosed?: boolean }
   | { type: "rating"; visit: string; rating: Rating }
   | { type: "left"; visit: string }
   | ({ type: "shown" | "skipped" } & Ref)
@@ -33,7 +41,8 @@ type TimelineEntry = Timed &
     | ({ type: "decision"; status: ItemStatus } & Ref)
   );
 type LogRow = { event_id: string; occurred_at: string; payload: FlowEntry };
-const labelOf = (item: ReceiptItem) => (item.block === "summary" ? item.label : null);
+const labelOf = (item: ReceiptItem) =>
+  item.block === "summary" || item.block === "demographics" ? (item.label ?? null) : null;
 
 /** Only the server can record a decision. A retry or a deck prefetch is not a decision.
  * The receipt retains a bounded edit history. Move versions about to fall out of it to
@@ -80,7 +89,8 @@ export function conversationHistory(
   const decisions = new Set<string>();
   const histories = new Map<string, { block: Kind; label: string | null; versions: Version[] }>();
   const key = (id: string, rev: number, status: ItemStatus) => `${id}/${rev}/${status}`;
-  if (receipt?.started_at) events.push({ type: "verify_started", at: receipt.started_at });
+  if (receipt?.started_at && !receipt.preparing)
+    events.push({ type: "verify_started", at: receipt.started_at });
   for (const row of log) {
     const p = row.payload;
     if (p.type === "rating") ratings.set(p.visit, p.rating);

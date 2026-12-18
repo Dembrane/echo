@@ -159,7 +159,18 @@ describe("deck order", () => {
 });
 
 describe("waiting for blocks", () => {
-	it("waits on a card until its block and every block before it have settled", () => {
+	it("opens a ready linked answer while an earlier block is still pending", () => {
+		const id = "linked-question";
+		const v = view([title(), who({ id })], {
+			plan: [PLAN[0], { block: "demographics", id }],
+		});
+		const s = reduce(initialDeck, { ids: [id], type: "settled" });
+		expect(nextCard(s, v)).toBe(id);
+		expect(nextCard(reduce(initialDeck, { id, type: "failed" }), v)).toBe(
+			"wait",
+		);
+	});
+	it("waits on a card until its own refresh has settled", () => {
 		const s = reduce(initialDeck, { ids: ["title"], type: "settled" });
 		expect(nextCard(s, V)).toBe("title");
 		const afterTitle = reduce(s, {

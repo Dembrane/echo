@@ -9,7 +9,6 @@ import {
   PROJECT_UPDATE_FIELDS,
   templateColumns,
   templateHostGuide,
-  templateTags,
 } from "@dembrane/projects";
 import { Hono } from "hono";
 import type postgres from "postgres";
@@ -147,19 +146,19 @@ run("project templates", () => {
           for (const [k, v] of Object.entries(expected)) expect([k, r[k]]).toEqual([k, v]);
           // What the definition says, column by column, not only what templateColumns wrote.
           const f = t.preset.fields as Record<string, unknown>;
-          expect(r.is_verify_enabled).toBe((f.is_verify_enabled as boolean | undefined) ?? false);
+          expect(r.is_verify_enabled).toBe((f.is_verify_enabled as boolean | undefined) ?? true);
           expect(r.selected_verification_key_list ?? null).toBe(
             t.preset.verification_topics.length ? t.preset.verification_topics.join(",") : null,
           );
           expect(r.is_get_reply_enabled).toBe(
-            (f.is_get_reply_enabled as boolean | undefined) ?? false,
+            (f.is_get_reply_enabled as boolean | undefined) ?? true,
           );
           expect(r.get_reply_mode).toBe((f.get_reply_mode as string | undefined) ?? "summarize");
           expect(r.get_reply_prompt ?? null).toBe(
             (f.get_reply_prompt as string | undefined) ?? null,
           );
           expect(r.is_get_reply_cross_pollination_enabled).toBe(
-            (f.is_get_reply_cross_pollination_enabled as boolean | undefined) ?? true,
+            (f.is_get_reply_cross_pollination_enabled as boolean | undefined) ?? false,
           );
           expect(r.conversation_ask_for_participant_name_label ?? null).toBe(
             t.preset.name_label ? t.preset.name_label[language as "en" | "nl"] : null,
@@ -194,7 +193,7 @@ run("project templates", () => {
     expect(await tags(otherId)).toEqual(["Round 1", "Round 2"]);
   });
 
-  test("blank is what the create wizard wrote before templates", async () => {
+  test("blank and untemplated projects get equivalent journeys with independent card IDs", async () => {
     const w = await workspace("innovator");
     // Before: the bare insert, then the wizard's PATCH of these four values.
     const before = (await (await create(w, { name: "Before", language: "en" })).json()) as {
@@ -206,7 +205,26 @@ run("project templates", () => {
     const blank = (await (
       await create(w, { name: "Blank", language: "en", template_key: "blank" })
     ).json()) as { id: string };
-    expect(settings(await row(blank.id))).toEqual(settings(await row(before.id)));
+    const first = settings(await row(before.id));
+    const second = settings(await row(blank.id));
+    const shape = {
+      hosts: [{ kind: "question", index: 0, verify: null }],
+      explore: [{ rounds: 3, crossPollination: false }],
+      journey: { receipt: true, map: false, order: [] },
+    };
+    expect(first.portal_card_settings).toMatchObject(shape);
+    expect(second.portal_card_settings).toMatchObject(shape);
+    expect(first.portal_card_settings).not.toEqual(second.portal_card_settings);
+    expect({ ...first, portal_card_settings: null }).toEqual({
+      ...second,
+      portal_card_settings: null,
+    });
+    expect(first.receipt_template).toMatchObject({
+      title: { on: true },
+      summary: { on: true },
+      popcorns: { on: true },
+    });
+    expect(first.anonymize_transcripts).toBe(true);
     expect(await tags(blank.id)).toEqual([]);
   });
 

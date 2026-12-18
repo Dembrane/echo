@@ -1868,6 +1868,7 @@ export type ReceiptItemView =
 	  })
 	| (ReceiptItemViewBase & {
 			block: "demographics";
+			label?: string;
 			rows: ReceiptDemographicRow[];
 	  })
 	| (ReceiptItemViewBase & {
@@ -1880,6 +1881,8 @@ export type ReceiptItemView =
 	  });
 
 export type ReceiptPlanEntry = {
+	source?: "points" | "answer" | "fields";
+	fields?: { key: string; label: string }[];
 	/**
 	 * "title", "summary", "demographics", "popcorns". A receipt created before v2 holds one
 	 * "summary:<topic_key>" entry per topic in place of "summary".
@@ -1895,6 +1898,7 @@ export type ReceiptPlanEntry = {
 export type ReceiptUpgradeState = "running" | "done" | "skipped" | "failed";
 
 export type ReceiptView = {
+	preparing?: boolean;
 	artifact_id: string;
 	conversation_id: string;
 	/** +1 on every write: the higher one is newer. */
@@ -1902,8 +1906,10 @@ export type ReceiptView = {
 	plan: ReceiptPlanEntry[];
 	/** Editable Popcorn types for this project. Missing on older servers. */
 	popcorn_kinds?: ReceiptKind[];
-	/** Plan ids written at least once. */
+	/** Prepared plan ids during Talk, then only those ready for review. */
 	blocks: string[];
+	/** Final start only. Drafts checked together against the last recording cut. */
+	ready_blocks?: string[];
 	/** Deck order. */
 	items: ReceiptItemView[];
 	upgrade: { state: ReceiptUpgradeState | null; due: boolean };
@@ -1932,6 +1938,7 @@ export type SharedReceiptItem =
 
 /** What a share link reads: approved cards only, no ids, statuses or who took part. */
 export type SharedReceiptView = {
+	map_enabled?: boolean;
 	/** Approved only, deck order. */
 	items: SharedReceiptItem[];
 	/** The approved markdown without who took part. */
@@ -1959,9 +1966,9 @@ const receiptItemPath = (conversationId: string, itemId: string) =>
 	`${receiptPath(conversationId)}/items/${encodeURIComponent(itemId)}`;
 
 /** The receipt, created when there is none. Never resets an existing one. */
-export const startReceipt = (conversationId: string) =>
+export const startReceipt = (conversationId: string, prepare = false) =>
 	apiNoAuth.post<unknown, ReceiptView>(
-		`${receiptPath(conversationId)}/start`,
+		`${receiptPath(conversationId)}/start${prepare ? "?prepare=1" : ""}`,
 		undefined,
 		participantTokenConfig(conversationId),
 	);
@@ -1977,9 +1984,13 @@ export const getReceipt = (conversationId: string) =>
 /** A stalled model call fails into the retry UI instead of hanging. */
 const RECEIPT_MODEL_TIMEOUT_MS = 90_000;
 
-export const generateReceiptBlock = (conversationId: string, blockId: string) =>
+export const generateReceiptBlock = (
+	conversationId: string,
+	blockId: string,
+	prepare = false,
+) =>
 	apiNoAuth.post<unknown, ReceiptView>(
-		`${receiptPath(conversationId)}/blocks/${encodeURIComponent(blockId)}/generate`,
+		`${receiptPath(conversationId)}/blocks/${encodeURIComponent(blockId)}/generate${prepare ? "?prepare=1" : ""}`,
 		undefined,
 		{
 			timeout: RECEIPT_MODEL_TIMEOUT_MS,

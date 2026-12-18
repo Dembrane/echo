@@ -253,6 +253,10 @@ const previewImage = z
 		id: z.string().uuid(),
 	})
 	.strict();
+const hostIdentity = {
+	id: z.string().uuid(),
+	index: z.number().int().min(0).max(10_000),
+};
 const cardPlan = z
 	.object({
 		explore: z
@@ -285,6 +289,45 @@ const cardPlan = z
 					.strict(),
 			)
 			.max(12),
+		hosts: z
+			.array(
+				z.discriminatedUnion("kind", [
+					z
+						.object({
+							...hostIdentity,
+							kind: z.literal("question"),
+							verify: z.enum(["answer", "points"]).nullable(),
+						})
+						.strict(),
+					z
+						.object({
+							...hostIdentity,
+							fields: z
+								.array(
+									z
+										.object({
+											key: z.string().max(40),
+											label: z.string().max(60),
+										})
+										.strict(),
+								)
+								.max(8),
+							kind: z.literal("demographics"),
+							verify: z.literal("fields").nullable(),
+						})
+						.strict(),
+				]),
+			)
+			.max(12)
+			.optional(),
+		journey: z
+			.object({
+				map: z.boolean(),
+				order: z.array(z.string().max(36)).max(16),
+				receipt: z.boolean(),
+			})
+			.strict()
+			.optional(),
 	})
 	.strict();
 

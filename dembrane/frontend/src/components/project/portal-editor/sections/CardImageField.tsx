@@ -92,6 +92,7 @@ export function CardImageField({
 	actions,
 	source,
 	cardNumber,
+	title,
 	readOnly,
 	onChange,
 }: {
@@ -100,6 +101,7 @@ export function CardImageField({
 	image?: CardImage;
 	source?: string | null;
 	cardNumber: number;
+	title?: string;
 	readOnly: boolean;
 	onChange: (image: CardImage | undefined) => void;
 }) {
@@ -139,7 +141,9 @@ export function CardImageField({
 	return (
 		<Stack gap={5} miw={0}>
 			<Group justify="space-between" wrap="nowrap" gap="xs">
-				<Text size="sm" fw={500}>{t`Host question`}</Text>
+				<Text size="sm" fw={500}>
+					{title ?? t`Host question`}
+				</Text>
 				{!readOnly && (
 					<Group gap={2} wrap="nowrap">
 						<FileButton

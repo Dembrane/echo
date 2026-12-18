@@ -2,7 +2,13 @@ import { PARTICIPANT_TOKEN_HEADER } from "@dembrane/conversations";
 import { type Env, requireUser } from "@dembrane/http";
 import { p, type Type } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
-import { makeAbridgement, readFlow, readPrivateOutcome, recordVisit } from "./flow";
+import {
+  makeAbridgement,
+  questionFeedback,
+  readFlow,
+  readPrivateOutcome,
+  recordVisit,
+} from "./flow";
 import {
   decideItem,
   editItem,
@@ -155,6 +161,10 @@ export function verifyRoutes(d: VerifyDeps) {
     c.header("Cache-Control", "private, no-store");
     return c.json(await readPrivateOutcome(ctx, c.req.param("conversation_id"), token(c)));
   });
+  app.get("/api/v2/projects/:project_id/question-feedback", async (c) => {
+    c.header("Cache-Control", "private, no-store");
+    return c.json(await questionFeedback(ctx, requireUser(c), c.req.param("project_id")));
+  });
   app.get("/api/v2/conversations/:conversation_id/flow", async (c) => {
     c.header("Cache-Control", "private, no-store");
     return c.json(await readFlow(ctx, requireUser(c), c.req.param("conversation_id")));
@@ -232,7 +242,9 @@ export function verifyRoutes(d: VerifyDeps) {
   const cid = (c: { req: { param(n: "conversation_id"): string } }) =>
     c.req.param("conversation_id");
 
-  app.post(`${receipt}/start`, async (c) => c.json(await startReceipt(ctx, cid(c), token(c))));
+  app.post(`${receipt}/start`, async (c) =>
+    c.json(await startReceipt(ctx, cid(c), token(c), c.req.query("prepare") === "1")),
+  );
 
   // Before the `:conversation_id` read, which would take "shared" as an id.
   app.get("/api/verify/receipt/shared", async (c) =>
@@ -253,7 +265,15 @@ export function verifyRoutes(d: VerifyDeps) {
   app.get(`${receipt}/map`, async (c) => c.json(await getPopcornMap(ctx, cid(c), token(c))));
 
   app.post(`${receipt}/blocks/:block_id/generate`, async (c) =>
-    c.json(await generateBlock(ctx, cid(c), c.req.param("block_id"), token(c))),
+    c.json(
+      await generateBlock(
+        ctx,
+        cid(c),
+        c.req.param("block_id"),
+        token(c),
+        c.req.query("prepare") === "1",
+      ),
+    ),
   );
 
   app.post(`${receipt}/popcorns/upgrade`, async (c) =>

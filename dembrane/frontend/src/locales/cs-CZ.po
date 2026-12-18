@@ -95,6 +95,21 @@ msgstr "Vítejte zpět"
 #~ msgid "participant.receipt.onboarding.rewrite"
 #~ msgstr "Chcete něco změnit? Řekněte to nahlas a klepněte na Přepsat."
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkDock.tsx
+#~ msgid "participant.explore.good_question"
+#~ msgstr "Dobrá otázka"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkDock.tsx
+#~ msgid "participant.explore.not_helpful"
+#~ msgstr "Nepomohlo"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
+#~ msgid "participant.explore.swipe_hint"
+#~ msgstr "Přejeďte doprava pro dobrou otázku, doleva, pokud nepomohla."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} pozastaveno"
@@ -102,6 +117,14 @@ msgstr "· {heldBack} pozastaveno"
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · failed"
 msgstr "· selhalo"
+
+#: src/portal/preview/fixtures.ts
+msgid ""
+"- Keep the last bus running past the end of the night shift.\n"
+"- Make it wait for the last train."
+msgstr ""
+"- Ať poslední autobus jede až po konci noční směny.\n"
+"- Ať počká na poslední vlak."
 
 #: src/features/support/staff/TicketPanes.tsx
 #~ msgid "· suggested: {suggested}"
@@ -5440,6 +5463,11 @@ msgstr "dembrane v3"
 msgid "dembrane/pilot was our earlier project. Thank you to the hosts, participants and contributors who helped shape it."
 msgstr "dembrane/pilot byl náš dřívější projekt. Děkujeme organizátorům, účastníkům a přispěvatelům, kteří jej pomáhali utvářet."
 
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Demographics"
+msgstr "Demografické údaje"
+
 #: src/routes/settings/AgentConsentRoute.tsx
 msgid "Deny"
 msgstr "Deny"
@@ -7317,11 +7345,6 @@ msgstr "Cíl uložen"
 msgid "Good finding"
 msgstr "Dobrý poznatek"
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkDock.tsx
-msgid "participant.explore.good_question"
-msgstr "Dobrá otázka"
-
 #: src/components/feedback/ResponseThumbs.tsx
 msgid "Good response"
 msgstr "Dobrá odpověď"
@@ -8471,6 +8494,10 @@ msgstr "Learn more"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Learn more about webhooks"
 msgstr "Learn more about webhooks"
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Leave blank to skip"
+msgstr "Pro přeskočení nechte prázdné"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Leave empty to keep existing"
@@ -10444,11 +10471,6 @@ msgstr "Zatím nezkontrolováno"
 #: src/routes/settings/AgentConsentRoute.tsx
 msgid "Not enabled by an admin of {0}"
 msgstr "Nebylo povoleno správcem organizace {0}"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkDock.tsx
-msgid "participant.explore.not_helpful"
-msgstr "Nepomohlo"
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "Not in a workspace"
@@ -15072,6 +15094,7 @@ msgstr "Šest víkendů v průběhu sedmi měsíců"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Skip"
@@ -15087,6 +15110,11 @@ msgstr "Přeskočit"
 #: src/portal/classic/StopRecordingConfirmationModal.tsx
 msgid "participant.button.verify_prompt.skip"
 msgstr "Skip"
+
+#. placeholder {0}: row.label
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Skip {0}"
+msgstr "Přeskočit {0}"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
@@ -15873,11 +15901,6 @@ msgstr "Podporuje pól A"
 #: src/components/map/panels/shared.tsx
 msgid "Supports pole B"
 msgstr "Podporuje pól B"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkCardContent.tsx
-msgid "participant.explore.swipe_hint"
-msgstr "Přejeďte doprava pro dobrou otázku, doleva, pokud nepomohla."
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 msgid "Switch to audio"
@@ -18955,6 +18978,10 @@ msgstr "Máme ji u mě v kůlně a klíč si půjčujeme."
 msgid "participant.modal.refine.info.reason"
 msgstr "Nejdřív potřebujeme trochu víc z vašeho rozhovoru. Nahrávejte dál."
 
+#: src/portal/preview/fixtures.ts
+msgid "We need a bus home after the night shift."
+msgstr "Po noční směně potřebujeme autobus domů."
+
 #: src/features/support/labels.ts
 msgid "We replied"
 msgstr "Odpověděli jsme"
@@ -20231,13 +20258,17 @@ msgstr "Váš tarif Free zahrnuje měsíční příděl AI"
 msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
 msgstr "Organizátor vidí předchozí verze, vaši zpětnou vazbu i karty, které přeskočíte nebo vynecháte."
 
+#: src/portal/components/conversation/audio/QuestionDisclosure.tsx
+msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about the questions are counted separately and stay in the transcript."
+msgstr "Pořadatel vidí, které otázky otevíráte, přepis a vaše změny při kontrole. Poznámky k otázkám se počítají zvlášť a zůstávají v přepisu."
+
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."
 msgstr "Moderátor vidí toto hodnocení."
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
-msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
-msgstr "Moderátor vidí, které otázky si otevřete, jak je hodnotíte, co změníte a co při ověřování řeknete."
+#~ msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
+#~ msgstr "Moderátor vidí, které otázky si otevřete, jak je hodnotíte, co změníte a co při ověřování řeknete."
 
 #: src/components/form/SaveStatus.tsx
 msgid "Your inputs will be saved automatically."

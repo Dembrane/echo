@@ -102,7 +102,7 @@ export const planIdOf = (item: ReceiptItemView): string => {
 		case "summary":
 			return item.id;
 		case "demographics":
-			return "demographics";
+			return item.id;
 		case "popcorn":
 			return "popcorns";
 	}
@@ -134,11 +134,7 @@ export const rewritingIds = (state: DeckState, view: ReceiptView): string[] => [
 const unsettled = (state: DeckState, view: ReceiptView) =>
 	view.plan.some((p) => !state.settled.includes(p.id));
 
-/**
- * Rule 2 of the next card: the first pending item not seen, not rewriting and not waiting
- * to return, once every plan entry up to and including its own block has settled. An
- * unseen card from an earlier visit therefore waits for its refresh.
- */
+/** An unseen card becomes ready once its own refresh has settled. */
 export const firstFresh = (
 	state: DeckState,
 	view: ReceiptView,
@@ -152,9 +148,12 @@ export const firstFresh = (
 	]);
 	return view.items.find((item) => {
 		if (item.status !== "pending" || out.has(item.id)) return false;
-		const at = view.plan.findIndex((p) => p.id === planIdOf(item));
-		const upTo = at === -1 ? view.plan : view.plan.slice(0, at + 1);
-		return upTo.every((p) => state.settled.includes(p.id));
+		// Respect plan order among ready cards without blocking on a slow earlier request.
+		const id = planIdOf(item);
+		return (
+			!state.failed.includes(id) &&
+			(state.settled.includes(id) || !view.plan.some((p) => p.id === id))
+		);
 	});
 };
 

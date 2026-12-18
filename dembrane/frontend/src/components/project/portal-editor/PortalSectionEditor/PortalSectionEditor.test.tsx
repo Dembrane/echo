@@ -282,7 +282,8 @@ describe("portal editor pages: permissions and saving", () => {
 
 	// ECHO-1062: opening or editing an option brings the phone back to its screen.
 	it("counts each open and edit, so the phone returns to the option's screen", () => {
-		renderPage("welcome", "title");
+		renderPage("explore", "description");
+		fireEvent.focus(screen.getByTestId("portal-editor-page-title-input"));
 		const opened = (lastMessage.current as PreviewMessage).reset;
 		fireEvent.change(screen.getByTestId("portal-editor-page-title-input"), {
 			target: { value: "The square" },
@@ -294,7 +295,8 @@ describe("portal editor pages: permissions and saving", () => {
 
 	it("the preview gets an unsaved value at once", () => {
 		vi.useFakeTimers();
-		renderPage("welcome", "title");
+		renderPage("explore", "description");
+		fireEvent.focus(screen.getByTestId("portal-editor-page-title-input"));
 		fireEvent.change(screen.getByTestId("portal-editor-page-title-input"), {
 			target: { value: "The square" },
 		});
@@ -409,7 +411,7 @@ describe("portal editor pages: Verify and Explore", () => {
 		expect(body.textContent).not.toContain("Beta");
 	});
 
-	it("shows cross-pollination with its line only when Explore is on", () => {
+	it("shows the cross-pollination setting and help on the expanded Explore step", () => {
 		renderPage("explore", "other-conversations", {
 			is_get_reply_enabled: false,
 		});
@@ -425,14 +427,13 @@ describe("portal editor pages: Verify and Explore", () => {
 			screen.getByTestId("portal-editor-cross-pollination-switch"),
 		).toBeTruthy();
 		expect(
-			screen.getByText(
-				"Allow this card to draw on other groups’ conversations in this project.",
-			),
+			screen.getByRole("button", { name: "About cross-pollination" }),
 		).toBeTruthy();
 		expect(screen.queryByTestId("portal-option-mode-row")).toBeNull();
-		expect(
-			screen.getByTestId("portal-editor-explore-toggle-3").textContent,
-		).toContain("One question");
+		const toggle = screen.getByTestId("portal-editor-explore-toggle-3");
+		expect(toggle.getAttribute("aria-expanded")).toBe("true");
+		fireEvent.click(toggle);
+		expect(toggle.textContent).toContain("1 card");
 		expect(screen.queryByTestId("portal-editor-go-deeper-switch")).toBeNull();
 	});
 });

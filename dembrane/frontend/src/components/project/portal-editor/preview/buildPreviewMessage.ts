@@ -66,6 +66,8 @@ function previewPlan(
 		return { alt, id, ...(source ? { data: source } : {}) };
 	};
 	return {
+		...(cards.hosts && { hosts: cards.hosts }),
+		...(cards.journey && { journey: cards.journey }),
 		explore: cards.explore.map(({ id, rounds, endsAt, duration, image }) => ({
 			endsAt,
 			...(duration && { duration }),

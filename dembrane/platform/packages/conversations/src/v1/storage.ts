@@ -1,6 +1,7 @@
 import { newId } from "@dembrane/core";
 import { type Db, inRoomSql, schema, usesAcceptedText } from "@dembrane/db";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { answerClips, readQuestionWindows } from "../question-answers";
 import { isUuid } from "../storage";
 
 const {
@@ -223,6 +224,7 @@ export function v1Store(db: Db) {
           .limit(500),
         db
           .select({
+            id: conversation_reply.id,
             date_created: conversation_reply.date_created,
             content_text: conversation_reply.content_text,
           })
@@ -329,7 +331,10 @@ export function v1Store(db: Db) {
         .where(eq(conversation_chunk.conversation_id, conversationId))
         .orderBy(desc(conversation_chunk.timestamp), desc(conversation_chunk.id))
         .limit(12);
-      return { chunks, replies: [] };
+      return {
+        chunks: answerClips(chunks, await readQuestionWindows(db, conversationId)),
+        replies: [],
+      };
     },
 
     // Independent of the bounded prompt history, which may have dropped earlier rounds.

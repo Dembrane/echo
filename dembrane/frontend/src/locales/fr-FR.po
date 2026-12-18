@@ -95,6 +95,21 @@ msgstr "Ravi de vous revoir"
 #~ msgid "participant.receipt.onboarding.rewrite"
 #~ msgstr "Vous voulez modifier quelque chose ? Dites-le à voix haute et appuyez sur Réécrire ceci."
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkDock.tsx
+#~ msgid "participant.explore.good_question"
+#~ msgstr "Bonne question"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkDock.tsx
+#~ msgid "participant.explore.not_helpful"
+#~ msgstr "Pas utile"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
+#~ msgid "participant.explore.swipe_hint"
+#~ msgstr "Balayez vers la droite si la question est bonne, vers la gauche si elle n'a pas aidé."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} retenus"
@@ -102,6 +117,14 @@ msgstr "· {heldBack} retenus"
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · failed"
 msgstr "· échec"
+
+#: src/portal/preview/fixtures.ts
+msgid ""
+"- Keep the last bus running past the end of the night shift.\n"
+"- Make it wait for the last train."
+msgstr ""
+"- Faire passer le dernier bus après la fin du service de nuit.\n"
+"- Lui faire attendre le dernier train."
 
 #: src/features/support/staff/TicketPanes.tsx
 #~ msgid "· suggested: {suggested}"
@@ -5440,6 +5463,11 @@ msgstr "dembrane v3"
 msgid "dembrane/pilot was our earlier project. Thank you to the hosts, participants and contributors who helped shape it."
 msgstr "dembrane/pilot était notre précédent projet. Merci aux organisateurs, aux participants et aux contributeurs qui ont aidé à le façonner."
 
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Demographics"
+msgstr "Données démographiques"
+
 #: src/routes/settings/AgentConsentRoute.tsx
 msgid "Deny"
 msgstr "Refuser"
@@ -7317,11 +7345,6 @@ msgstr "Objectif enregistré"
 msgid "Good finding"
 msgstr "Bonne observation"
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkDock.tsx
-msgid "participant.explore.good_question"
-msgstr "Bonne question"
-
 #: src/components/feedback/ResponseThumbs.tsx
 msgid "Good response"
 msgstr "Bonne réponse"
@@ -8471,6 +8494,10 @@ msgstr "En savoir plus"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Learn more about webhooks"
 msgstr "En savoir plus sur les webhooks"
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Leave blank to skip"
+msgstr "Laissez vide pour passer"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Leave empty to keep existing"
@@ -10444,11 +10471,6 @@ msgstr "Pas encore vérifié"
 #: src/routes/settings/AgentConsentRoute.tsx
 msgid "Not enabled by an admin of {0}"
 msgstr "Non activé par un administrateur de {0}"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkDock.tsx
-msgid "participant.explore.not_helpful"
-msgstr "Pas utile"
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "Not in a workspace"
@@ -15072,6 +15094,7 @@ msgstr "Six week-ends répartis sur sept mois"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Skip"
@@ -15087,6 +15110,11 @@ msgstr "Passer"
 #: src/portal/classic/StopRecordingConfirmationModal.tsx
 msgid "participant.button.verify_prompt.skip"
 msgstr "Passer"
+
+#. placeholder {0}: row.label
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Skip {0}"
+msgstr "Passer {0}"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
@@ -15873,11 +15901,6 @@ msgstr "Soutient le pôle A"
 #: src/components/map/panels/shared.tsx
 msgid "Supports pole B"
 msgstr "Soutient le pôle B"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkCardContent.tsx
-msgid "participant.explore.swipe_hint"
-msgstr "Balayez vers la droite si la question est bonne, vers la gauche si elle n'a pas aidé."
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 msgid "Switch to audio"
@@ -18952,6 +18975,10 @@ msgstr "Nous la gardons dans mon abri et nous nous passons la clé."
 msgid "participant.modal.refine.info.reason"
 msgstr "Il nous faut d'abord un peu plus de votre conversation. Continuez à enregistrer."
 
+#: src/portal/preview/fixtures.ts
+msgid "We need a bus home after the night shift."
+msgstr "Après le service de nuit, il nous faut un bus pour rentrer."
+
 #: src/features/support/labels.ts
 msgid "We replied"
 msgstr "Nous avons répondu"
@@ -20228,13 +20255,17 @@ msgstr "Votre forfait Free inclut un quota mensuel d'IA"
 msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
 msgstr "L’organisateur peut voir les versions précédentes, vos retours et les cartes que vous passez ou écartez."
 
+#: src/portal/components/conversation/audio/QuestionDisclosure.tsx
+msgid "Your host can see the questions you open, your transcript and your changes during review. Comments about the questions are counted separately and stay in the transcript."
+msgstr "L’organisateur peut voir les questions que vous ouvrez, la transcription et vos modifications lors de la relecture. Les commentaires sur les questions sont comptés séparément et restent dans la transcription."
+
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."
 msgstr "L’animateur peut voir cette évaluation."
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
-msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
-msgstr "L’animateur peut voir les questions que vous ouvrez, vos évaluations, vos modifications et ce que vous dites pendant la vérification."
+#~ msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
+#~ msgstr "L’animateur peut voir les questions que vous ouvrez, vos évaluations, vos modifications et ce que vous dites pendant la vérification."
 
 #: src/components/form/SaveStatus.tsx
 msgid "Your inputs will be saved automatically."

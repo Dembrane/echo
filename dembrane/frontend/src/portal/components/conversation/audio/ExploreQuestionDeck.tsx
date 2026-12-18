@@ -1,6 +1,5 @@
 import { Trans } from "@lingui/react/macro";
 import { Button, Stack, Text } from "@mantine/core";
-import posthog from "posthog-js";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { readApiError } from "@/lib/errors/read";
 import { isParticipantTokenRejection } from "@/lib/participantToken";
@@ -8,6 +7,7 @@ import {
 	type CardImage,
 	type ExploreSlot,
 	type ExploreStep,
+	type HostSettings,
 	type TalkCard,
 	talkSteps,
 } from "@/lib/talkCards";
@@ -17,11 +17,9 @@ import { AiUnavailableText, isAiUnavailableError } from "../../AiUnavailable";
 import { DeckCard, type DeckExit, dealOff } from "../../frame/DeckCard";
 import { DeckRail } from "../../frame/DeckRail";
 import { StageScroll } from "../../frame/PortalFrame";
-import { useSwipeHint } from "../../frame/useSwipeHint";
-import { useCardGestures } from "../../verify/useCardGestures";
 import { EchoErrorAlert } from "./EchoErrorAlert";
 import { TalkCardContent, TalkTips } from "./TalkCardContent";
-import { TalkDock, TalkRate } from "./TalkDock";
+import { TalkDock } from "./TalkDock";
 import {
 	type ExploreReply,
 	hasEnded,
@@ -32,20 +30,16 @@ import {
 
 type Card = {
 	fallback?: boolean;
+	host?: HostSettings;
 	image?: CardImage;
 	id: string;
 	source: "welcome" | "starter" | "ai";
 	text: string;
-	/** Rated Good question / Not helpful; other cards just move on. */
 	question: boolean;
 };
-type Rating = "good" | "bad";
-
-/** The card shown and the cards already rated, with their rating. */
 export type ExploreDeckPosition = {
 	round?: number;
 	index: number;
-	rated: Record<string, Rating>;
 };
 
 /** One slot per configured step, whether a follow-up is pending, saved or still to come. */
@@ -59,6 +53,10 @@ export const ExploreQuestionDeck = ({
 	savedReplies,
 	projectId,
 	onCancelAsk,
+	onBoundary,
+	canPrepare,
+	onPrepare,
+	speechMs,
 	exploreOn,
 	isRecording,
 	messages,
@@ -67,6 +65,7 @@ export const ExploreQuestionDeck = ({
 	waiting,
 	aiUnavailable,
 	canAsk,
+	canPrefetch,
 	cooldownTime,
 	position,
 	onPosition,
@@ -86,6 +85,10 @@ export const ExploreQuestionDeck = ({
 	savedReplies?: Parameters<typeof useExploreTimers>[4];
 	projectId?: string;
 	onCancelAsk?: () => void;
+	onBoundary?: (block?: string) => Promise<void>;
+	speechMs?: () => number | null;
+	canPrepare?: boolean;
+	onPrepare?: (block: string) => void;
 	exploreOn: boolean;
 	/** The Dock is the deck's only while recording; idle, it holds Record. */
 	isRecording: boolean;
@@ -98,6 +101,8 @@ export const ExploreQuestionDeck = ({
 	aiUnavailable: boolean;
 	/** A follow-up may be asked for now: audio, AI, no request running, no cooldown. */
 	canAsk: boolean;
+	/** Speech can trigger the first upload before a scheduled cut has landed. */
+	canPrefetch?: boolean;
 	/** "m:ss" while the cooldown runs. */
 	cooldownTime: string | null;
 	/** Kept by the parent, so it can move on to Card 2 as recording starts. */
@@ -110,6 +115,8 @@ export const ExploreQuestionDeck = ({
 	onVerify?: () => void;
 	onFinish: () => void;
 }) => {
+	const crossing = useRef(false);
+	const [moving, setMoving] = useState(false);
 	const [skipRemaining, setSkipRemaining] = useState(false);
 	const replies = roundReplies(messages);
 	const { cards: exploreCards, open } = useExploreTimers(
@@ -142,6 +149,7 @@ export const ExploreQuestionDeck = ({
 			groups.push({
 				answered: 0,
 				card: {
+					host: c.host,
 					id: c.id,
 					image: c.image,
 					question: c.isQuestion,
@@ -203,13 +211,6 @@ export const ExploreQuestionDeck = ({
 		card.source === "ai" &&
 		card.id === messages.at(-1)?.id &&
 		streaming;
-	const canRate = isRecording && !!card?.question && !incomplete;
-	const swipeHint = useSwipeHint(
-		"talk",
-		conversationId,
-		canRate && card ? card.id : null,
-	);
-
 	function advanceAtDeadline(at: number) {
 		if (!config || expired || !hasEnded(config, at)) return;
 		onCancelAsk?.();
@@ -223,11 +224,13 @@ export const ExploreQuestionDeck = ({
 			else onPause?.();
 		}
 	}
-	const visit = useCardVisit(
+	useCardVisit(
 		conversationId,
 		card?.id ?? null,
 		card && card.source !== "welcome" && !incomplete
 			? {
+					feedback_disclosed: true,
+					host_id: card.host?.id,
 					source: card.source === "starter" ? "host" : "ai",
 					text: card.text || card.image?.alt.trim() || "Image",
 					type: "explore",
@@ -235,7 +238,6 @@ export const ExploreQuestionDeck = ({
 			: null,
 	);
 	const slots = cards.length;
-	// Never buy a question before the group has finished the preceding card.
 	// Back and forward reuse the stored answer even in consecutive Explore slots.
 	const triggerIndex = cards.indexOf(undefined);
 	const asked = useRef<string | null>(null);
@@ -275,11 +277,103 @@ export const ExploreQuestionDeck = ({
 		config,
 		round,
 	]);
+	// Prepare just the next fixed slot after the group has actually spoken.
+	// Keep the clock anchored to the displayed card, including a return with Back.
+	// A timer starting on open must never start on a speculative request.
+	const planned = moreRounds ? config : groups[current + 1]?.config;
+	const upcoming =
+		planned &&
+		!planned.duration &&
+		!planned.endsAt &&
+		!(moreRounds
+			? replies.byCard.get(planned.id)?.get(round + 1)
+			: groups[current + 1]?.card)
+			? { id: planned.id, round: moreRounds ? round + 1 : 1 }
+			: undefined;
+	const prepared = useRef(new Set<string>());
+	const prepareRef = useRef<(paused: boolean) => boolean>(() => false);
+	prepareRef.current = (paused) => {
+		if (
+			!isRecording ||
+			!card ||
+			incomplete ||
+			crossing.current ||
+			document.visibilityState === "hidden"
+		)
+			return false;
+		if (
+			canPrepare &&
+			onPrepare &&
+			card.source !== "welcome" &&
+			card.host?.kind !== "demographics"
+		) {
+			const block = !hasNext
+				? "overview"
+				: config &&
+						!config.duration &&
+						!config.endsAt &&
+						round === config.rounds - 1 &&
+						current === last
+					? "popcorns"
+					: null;
+			const key = `${conversationId}/${block}`;
+			if (block && !waiting && !prepared.current.has(key)) {
+				prepared.current.add(key);
+				onPrepare(block);
+			}
+		}
+		if (!upcoming) return true;
+		// Once stored, a follow-up belongs to this round. Give speakers a
+		// chance to finish their thought before committing to a question.
+		if (!paused || !(canPrefetch ?? canAsk) || busy || failed) return false;
+		const key = `${conversationId}/${upcoming.id}/${upcoming.round}`;
+		if (asked.current !== key) {
+			asked.current = key;
+			onAsk(upcoming);
+		}
+		return true;
+	};
+	const speech = useRef(speechMs);
+	speech.current = speechMs;
+	const hasAudio = useRef(!waiting);
+	hasAudio.current = !waiting;
+	const prepareVisible =
+		isRecording &&
+		!!card &&
+		!incomplete &&
+		card.source !== "welcome" &&
+		card.host?.kind !== "demographics" &&
+		(!!upcoming || !!canPrepare);
+	const shownKey = `${conversationId}/${card?.id}/${round}`;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: restart only when a different card is visible
+	useEffect(() => {
+		if (!prepareVisible) return;
+		const start = speech.current?.();
+		let previous = start;
+		let timer: ReturnType<typeof setTimeout>;
+		const check = () => {
+			const spoken = speech.current?.();
+			if (start == null || spoken == null) {
+				// Earlier audio alone says nothing about this answer. Without
+				// a meter, prepare Verify only and request Explore on Next.
+				if (hasAudio.current) prepareRef.current(false);
+				return;
+			}
+			const paused = spoken === previous;
+			previous = spoken;
+			if (spoken - start >= 1800 && prepareRef.current(paused)) return;
+			timer = setTimeout(check, 2000);
+		};
+		// Leave time for the very first clip to transcribe. Later rounds
+		// usually have a warm speech worker and more context.
+		timer = setTimeout(check, hasAudio.current ? 10000 : 7000);
+		return () => clearTimeout(timer);
+	}, [prepareVisible, shownKey]);
 	const empty =
 		!card && !busy && !cooldownTime && canAsk && asked.current === slot;
 	const showError = !card && !busy && !aiUnavailable && (failed || empty);
 	// A temporary prompt while the service itself is unreachable. It has no
-	// saved round, so keep retry and skip available and don't offer ratings.
+	// saved round, so keep retry and skip available.
 	const requestError = readApiError(error);
 	const canPrompt =
 		!blocked &&
@@ -295,6 +389,21 @@ export const ExploreQuestionDeck = ({
 		.some((c) => c?.source === "starter");
 	const cardRef = useRef<HTMLDivElement>(null);
 
+	const leave = (navigate: () => void) => {
+		if (crossing.current) return;
+		if (!onBoundary || !card || card.source === "welcome" || !isRecording)
+			return navigate();
+		crossing.current = true;
+		setMoving(true);
+		const linked = canPrepare && card.host?.verify ? card.host.id : undefined;
+		void onBoundary(linked)
+			.catch(() => {})
+			.then(() => {
+				crossing.current = false;
+				setMoving(false);
+				navigate();
+			});
+	};
 	const next = (exit: DeckExit = "up") => {
 		if (!hasNext || incomplete) return;
 		dealOff(cardRef.current, exit);
@@ -302,28 +411,6 @@ export const ExploreQuestionDeck = ({
 			...position,
 			index: moreRounds ? current : current + 1,
 			round: moreRounds ? round + 1 : 1,
-		});
-	};
-
-	const rate = (rating: Rating) => {
-		if (!card || incomplete) return;
-		// On the last card the deck stays where it is.
-		if (hasNext) dealOff(cardRef.current, rating === "good" ? "right" : "left");
-		const previous = position.rated[card.id];
-		visit(rating);
-		if (!previous) {
-			posthog.capture("portal_explore_question_rated", {
-				rating,
-				source: card.source,
-			});
-		}
-		onPosition({
-			index: moreRounds ? current : Math.min(last, current + 1),
-			rated:
-				previous === rating
-					? position.rated
-					: { ...position.rated, [card.id]: rating },
-			round: moreRounds ? round + 1 : hasNext ? 1 : round,
 		});
 	};
 
@@ -336,14 +423,6 @@ export const ExploreQuestionDeck = ({
 				round > 1 ? round - 1 : Math.max(1, groups[current - 1]?.answered ?? 0),
 		});
 	};
-
-	// A question is rated by its swipe; any other card moves on the way it was sent.
-	useCardGestures(cardRef, {
-		card: card?.id,
-		enabled: !!card && !incomplete && isRecording,
-		onLeft: () => (card?.question ? rate("bad") : next("left")),
-		onRight: () => (card?.question ? rate("good") : next("right")),
-	});
 
 	// Recording starts on the welcome card and the parent moves the deck on: the card is
 	// lifted off. Set directly: dealOff forgets by the next frame, and the move can come later.
@@ -360,17 +439,7 @@ export const ExploreQuestionDeck = ({
 	useEffect(() => {
 		shown.current = current;
 	}, [current]);
-	// A card that comes back returns from where it went: the right if it was a good
-	// question, the left if it was not helpful, set back down if it was passed with Next.
-	const was = card ? position.rated[card.id] : undefined;
-	const enter =
-		current >= shown.current
-			? "next"
-			: was === "good"
-				? "right"
-				: was === "bad"
-					? "left"
-					: "up";
+	const enter = current >= shown.current ? "next" : "up";
 
 	return (
 		<>
@@ -380,23 +449,18 @@ export const ExploreQuestionDeck = ({
 						const id = cards[i]?.id;
 						return {
 							id: id ?? `next-${i}`,
-							state:
-								i === current
-									? "current"
-									: !id
-										? "waiting"
-										: position.rated[id] === "good"
-											? "approved"
-											: position.rated[id] === "bad"
-												? "dropped"
-												: "pending",
+							state: i === current ? "current" : !id ? "waiting" : "pending",
 						};
 					})}
 					count={
 						current === 0 ? (
 							<Trans>Title</Trans>
 						) : card?.source === "starter" ? (
-							<Trans>Host question</Trans>
+							card.host?.kind === "demographics" ? (
+								<Trans>Demographics</Trans>
+							) : (
+								<Trans>Host question</Trans>
+							)
 						) : (
 							<Trans>Explore</Trans>
 						)
@@ -417,19 +481,9 @@ export const ExploreQuestionDeck = ({
 						<>
 							<DeckCard
 								key={card.id}
-								hint={swipeHint}
 								ref={cardRef}
 								hasNext={hasNext}
 								enter={enter}
-								footer={
-									canRate && (
-										<TalkRate
-											name="portal-explore"
-											onRate={rate}
-											selected={was}
-										/>
-									)
-								}
 								data-source={card.source}
 								data-plain={card.question ? undefined : ""}
 								{...testId("portal-explore-card")}
@@ -448,7 +502,7 @@ export const ExploreQuestionDeck = ({
 									/>
 								)}
 							</DeckCard>
-							{card.source !== "welcome" && <TalkTips swipe={swipeHint} />}
+							{card.source !== "welcome" && <TalkTips />}
 						</>
 					) : showError ? (
 						<Stack gap="sm" role="status">
@@ -530,7 +584,8 @@ export const ExploreQuestionDeck = ({
 			{isRecording && (
 				<TalkDock
 					name="portal-explore"
-					onBack={current > 0 ? back : onPause}
+					onBack={current > 0 ? () => leave(back) : onPause}
+					moving={moving}
 					next={
 						canSkip && !moreHosts
 							? null
@@ -544,8 +599,8 @@ export const ExploreQuestionDeck = ({
 											? "card"
 											: "question"
 					}
-					onNext={() => next()}
-					onVerify={onVerify}
+					onNext={() => leave(() => next())}
+					onVerify={onVerify ? () => leave(onVerify) : undefined}
 					onFinish={onFinish}
 				/>
 			)}

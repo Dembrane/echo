@@ -7,6 +7,8 @@ import { popcornShared } from "@dembrane/analysis";
 import type { Translate } from "@dembrane/i18n";
 import {
   isReceiptKind,
+  orderedHostCards,
+  type PortalCardSettings,
   RECEIPT_KINDS,
   type ReceiptKind,
   type ReceiptTemplate,
@@ -113,6 +115,7 @@ export type SummaryItem = ItemBase<SummarySnapshot> & {
 };
 export type DemographicsItem = ItemBase<RowsSnapshot> & {
   block: "demographics";
+  label?: string;
   rows: DemographicRow[];
 };
 export type PopcornItem = ItemBase<PopcornSnapshot> & {
@@ -134,6 +137,9 @@ export interface PlanEntry {
    */
   id: string;
   block: "title" | "summary" | "demographics" | "popcorns";
+  /** A linked review uses the stable question UUID as its plan and item id. */
+  source?: "points" | "answer" | "fields";
+  fields?: { key: string; label: string }[];
   /** Only on a "summary:<topic_key>" entry of a receipt created before v2. */
   topic_key?: string;
   /** Only on a "summary:<topic_key>" entry: the topic's label in the project language. */
@@ -153,10 +159,14 @@ export interface Receipt {
   /** +1 on every write, so the portal can tell which view is newer. */
   seq: number;
   started_at: string;
+  preparing?: boolean;
   /** Resolved once, when the receipt is created. */
   plan: PlanEntry[];
   /** Plan id -> last pass. */
-  blocks: Record<string, { at: string; last_chunk_at: string | null }>;
+  blocks: Record<
+    string,
+    { at: string; last_chunk_at: string | null; evidence?: string; provisional?: boolean }
+  >;
   upgrade: {
     state: UpgradeState;
     /** The fast popcorn pass this upgrade belongs to. */
@@ -183,11 +193,14 @@ export type ReceiptItemView = DistributiveOmit<ReceiptItem, "history"> & {
 };
 
 export interface ReceiptView {
+  /** Final start only. Drafts that already cover the last answer, in plan order. */
+  ready_blocks?: string[];
+  preparing?: boolean;
   artifact_id: string;
   conversation_id: string;
   seq: number;
   plan: PlanEntry[];
-  /** Plan ids written at least once. */
+  /** Prepared plan ids during Talk, then only those ready for review. */
   blocks: string[];
   /** Deck order. */
   items: ReceiptItemView[];
@@ -206,6 +219,7 @@ export type SharedReceiptItem =
 
 /** What the read-only share route answers. No ids, revisions, statuses or history. */
 export interface SharedReceiptView {
+  map_enabled?: boolean;
   /** Approved only, deck order, never "demographics". */
   items: SharedReceiptItem[];
   /** The approved markdown without who took part. */
@@ -405,13 +419,33 @@ export function releaseSeen(receipt: Receipt, planId: string): Receipt {
  * popcorns, each when the template has it on. The selected topics steer the summary's prompt;
  * they are not part of the plan.
  */
-export function resolvePlan(template: ReceiptTemplate): PlanEntry[] {
+export function resolvePlan(
+  template: ReceiptTemplate,
+  cards: PortalCardSettings | null = null,
+  description: string | null = null,
+): PlanEntry[] {
   const plan: PlanEntry[] = [];
   if (template.title.on) plan.push({ id: "title", block: "title" });
   if (template.summary.on) plan.push({ id: "summary", block: "summary" });
   if (template.demographics.on) plan.push({ id: "demographics", block: "demographics" });
   if (template.popcorns.on) plan.push({ id: "popcorns", block: "popcorns" });
-  return plan;
+  if (!cards) return plan;
+  for (const { text, host } of orderedHostCards(description, cards)) {
+    if (!host?.verify) continue;
+    plan.push({
+      id: host.id,
+      label: text,
+      source: host.verify,
+      block: host.kind === "demographics" ? "demographics" : "summary",
+      ...(host.kind === "demographics" && { fields: host.fields }),
+    });
+  }
+  const order = cards.journey?.order ?? [];
+  const rank = (id: string) => {
+    const index = order.indexOf(id);
+    return index < 0 ? order.length : index;
+  };
+  return plan.sort((a, b) => rank(a.id) - rank(b.id));
 }
 
 const byPopcorn = (a: PopcornItem, b: PopcornItem): number => {
@@ -422,23 +456,15 @@ const byPopcorn = (a: PopcornItem, b: PopcornItem): number => {
   return a.importance_rank - b.importance_rank || popcornNumber(a.id) - popcornNumber(b.id);
 };
 
-/**
- * The title, summaries in plan order, who took part, then popcorns: those already shown by
- * when they were shown, then the rest by importance.
- */
+/** Hosts order review blocks. A key point keeps its own position within its block. */
 export function deckOrder(receipt: Receipt): ReceiptItem[] {
-  const planIndex = (id: string) => {
-    const i = receipt.plan.findIndex((e) => e.id === id);
-    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
-  };
-  const of = <B extends ReceiptItem["block"]>(block: B) =>
-    receipt.items.filter((i): i is Extract<ReceiptItem, { block: B }> => i.block === block);
-  return [
-    ...of("title"),
-    ...of("summary").sort((a, b) => planIndex(a.id) - planIndex(b.id)),
-    ...of("demographics"),
-    ...of("popcorn").sort(byPopcorn),
-  ];
+  const positions = new Map(receipt.plan.map((entry, index) => [entry.id, index]));
+  const rank = (item: ReceiptItem) =>
+    positions.get(item.block === "popcorn" ? "popcorns" : item.id) ?? receipt.plan.length;
+  return [...receipt.items].sort(
+    (a, b) =>
+      rank(a) - rank(b) || (a.block === "popcorn" && b.block === "popcorn" ? byPopcorn(a, b) : 0),
+  );
 }
 
 // ── rendering ────────────────────────────────────────────────────────
@@ -472,7 +498,7 @@ function render(receipt: Receipt, t: Translate, withWhoTookPart: boolean): strin
         const rows = item.rows.filter((r) => r.value.trim());
         if (rows.length)
           parts.push(
-            `## ${t("verify.receipt.who_took_part")}\n\n${rows.map((r) => `- ${r.label}: ${r.value}`).join("\n")}`,
+            `## ${item.label || t("verify.receipt.who_took_part")}\n\n${rows.map((r) => `- ${r.label}: ${r.value}`).join("\n")}`,
           );
         break;
       }
@@ -575,7 +601,10 @@ export function shapeTitle(raw: string): string {
     /\bcard\s*#?\d+\s*[:·-]\s*(?:title|summary|popcorns?)(?:\s+card)?\s*$/i.test(unquoted)
   )
     return "";
-  return cutAtWord(collapse(unquoted), TITLE_MAX);
+  // If a second clause overflows, keep the complete headline before it.
+  const title = collapse(unquoted);
+  const headline = title.split(/[;；]/u, 1)[0]?.trim();
+  return cutAtWord([...title].length > TITLE_MAX && headline ? headline : title, TITLE_MAX);
 }
 
 /** One popcorn as the model returns it. */
@@ -803,8 +832,14 @@ export function toView(
     artifact_id: row.artifactId,
     conversation_id: row.conversationId,
     seq: receipt.seq,
+    ...(receipt.preparing && { preparing: true }),
     plan: receipt.plan,
-    blocks: receipt.plan.map((e) => e.id).filter((id) => id in receipt.blocks),
+    blocks: receipt.plan
+      .map((e) => e.id)
+      .filter((id) => {
+        const block = receipt.blocks[id];
+        return block && (receipt.preparing || !block.provisional);
+      }),
     items: deckOrder(receipt).map((i) => itemView(i, now)),
     upgrade: { state: receipt.upgrade?.state ?? null, due: upgradeDue(receipt, now) },
     finish_unlocked: receipt.unlocked_at !== null,

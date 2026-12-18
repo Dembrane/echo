@@ -4,6 +4,7 @@ export {
   digestOverrides,
   parseDigestApply,
 } from "./digest-apply";
+export { orderedHostCards } from "./host-cards";
 export { generateReport, notifyReportSubscribers, projectJobs } from "./jobs";
 export {
   admitsParticipants,
@@ -15,7 +16,13 @@ export {
   SHARE_GATE_ON,
   shareGateHeld,
 } from "./legal";
-export { type ExploreCard, publicPortalCards, readPortalCards } from "./portal-cards";
+export { newProjectJourney } from "./new-journey";
+export {
+  type ExploreCard,
+  type PortalCardSettings,
+  publicPortalCards,
+  readPortalCards,
+} from "./portal-cards";
 export { REPORT_PROGRESS_CHANNEL } from "./progress";
 export {
   applyOverrides,

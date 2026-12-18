@@ -70,3 +70,12 @@ test("a summary can select original speech without a second model call or metada
   expect(pair.split("Plain summary")).toEqual({ summary: "Plain summary", passages: [] });
   expect(summarySelection(planAbridgement("Many passages. ".repeat(6000)))).toBeNull();
 });
+
+test("a summary after filtering offers only original answer IDs", () => {
+  const plan = planAbridgement("Great question. We need seats. Forty minutes. We disagree.");
+  const pair = summarySelection(plan, "We need seats. We disagree.");
+  expect(pair?.transcript).toBe("[2] We need seats.\n[4] We disagree.");
+  expect(pair?.split("Text\n---PASSAGES---\n2,4").passages).toEqual([2, 4]);
+  expect(pair?.split("Text\n---PASSAGES---\n1,2").passages).toEqual([]);
+  expect(summarySelection(plan, "We need seats. Different words.")).toBeNull();
+});

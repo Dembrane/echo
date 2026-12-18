@@ -36,6 +36,51 @@ describe("the saved card order", () => {
 		i18n.activate("en-US");
 	});
 
+	it("keeps answers tied to the same question through moves, images and deletion", () => {
+		const question = hostRow("What needs to change?");
+		const details = hostRow("How did you get here?");
+		const first = {
+			...question,
+			host: {
+				id: question.id,
+				index: 0,
+				kind: "question" as const,
+				verify: "points" as const,
+			},
+		};
+		const second = {
+			...details,
+			host: {
+				fields: [{ key: "mode", label: "Mode" }],
+				id: details.id,
+				index: 1,
+				kind: "demographics" as const,
+				verify: "fields" as const,
+			},
+		};
+		const journey = {
+			map: false,
+			order: ["title", question.id, details.id, "summary"],
+			receipt: true,
+		};
+		const fields = cardFields(
+			[second, hostRow("", image()), first],
+			legacy,
+			journey,
+		);
+		const updated = { ...legacy, ...fields };
+		const rows = editorRows(updated);
+		expect(rows.map((r) => r.host?.id)).toEqual([
+			details.id,
+			undefined,
+			question.id,
+		]);
+		expect(rows[2].host?.index).toBe(2);
+		expect(fields.portal_card_settings?.journey).toEqual(journey);
+		expect(
+			cardFields(rows.slice(1), updated).portal_card_settings?.journey?.order,
+		).toEqual(["title", question.id, "summary"]);
+	});
 	it("leaves a legacy guide and its prompt intact until a setting changes", () => {
 		const rows = editorRows(legacy);
 		const fields = cardFields(rows, legacy);
