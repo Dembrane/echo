@@ -169,7 +169,9 @@ for (const block of ["title", "summary", "demographics", "popcorns"] as const)
     expect(system).toMatchSnapshot();
     expect(system).toContain("Project language: nl");
     if (block === "title") {
-      expect(system).toContain("Write only a short headline");
+      expect(system).toContain("Name the specific issue or proposed change in one short phrase.");
+      expect(system).toContain("Keep proposals tentative.");
+      expect(system).toContain("Use one plain line of at most 60 characters.");
       expect(system).not.toContain("check card by card");
       expect(system).not.toContain("When referring to the platform");
       expect(system).not.toContain("JSON field names");
