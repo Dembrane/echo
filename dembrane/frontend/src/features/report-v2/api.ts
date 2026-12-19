@@ -29,8 +29,17 @@ export type AddPopcornsResponse = z.infer<typeof AddPopcornsResponse>;
 
 export const ReportV2SummaryList = z.array(ReportV2Summary);
 
+// PATCH shares the v1 serializer, which returns bigint IDs as decimal strings.
 export const UpdateReportV2Response = z.object({
-	id: z.number().int(),
+	id: z
+		.union([
+			z.number(),
+			z
+				.string()
+				.regex(/^[1-9]\d*$/)
+				.transform(Number),
+		])
+		.pipe(z.number().int().positive()),
 	show_portal_link: z.boolean().nullable().optional(),
 	status: z.string(),
 });
@@ -75,13 +84,28 @@ export const reportV2Keys = {
 		["conversations", conversationId, "final-transcript"] as const,
 };
 
-export async function listReportsV2(
-	projectId: string,
-): Promise<ReportV2Summary[]> {
+const reportHistory = z.union([
+	z.object({
+		permissions: z.object({
+			generate: z.boolean(),
+			manage: z.boolean(),
+			publish: z.boolean(),
+		}),
+		reports: ReportV2SummaryList,
+	}),
+	// A server from before the permissions field can still show history.
+	ReportV2SummaryList.transform((reports) => ({
+		permissions: { generate: false, manage: false, publish: false },
+		reports,
+	})),
+]);
+
+export async function listReportsV2(projectId: string) {
 	const data = await api.get<unknown, unknown>(
 		`/v2/projects/${projectId}/reports-v2`,
+		{ params: { include: "permissions" } },
 	);
-	return ReportV2SummaryList.parse(data);
+	return reportHistory.parse(data);
 }
 
 export async function getReportV2Detail(
@@ -198,7 +222,9 @@ export function useReportsV2(
 		queryFn: () => listReportsV2(projectId ?? ""),
 		queryKey: reportV2Keys.all(projectId ?? ""),
 		refetchInterval: (query) =>
-			query.state.data?.[0]?.status === "draft" ? 5000 : false,
+			query.state.data?.reports.some((report) => report.status === "draft")
+				? 5000
+				: false,
 	});
 }
 
@@ -229,8 +255,8 @@ export function useCreateReportV2Mutation() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: createReportV2,
-		onSuccess: (_, vars) => {
-			queryClient.invalidateQueries({
+		onSuccess: async (_, vars) => {
+			await queryClient.invalidateQueries({
 				queryKey: reportV2Keys.all(vars.projectId),
 			});
 		},
@@ -246,6 +272,7 @@ export function useAddPopcornsMutation() {
 export function useUpdateReportV2Mutation() {
 	const queryClient = useQueryClient();
 	return useMutation({
+		meta: { errorToast: false },
 		mutationFn: ({
 			payload,
 			projectId,
@@ -258,19 +285,46 @@ export function useUpdateReportV2Mutation() {
 			projectId: string;
 			reportId: number;
 		}) => updateReportV2(projectId, reportId, payload),
-		onSuccess: (_, vars) => {
-			queryClient.invalidateQueries({
-				queryKey: reportV2Keys.all(vars.projectId),
-			});
-			queryClient.invalidateQueries({
-				queryKey: reportV2Keys.detail(vars.projectId, vars.reportId),
-			});
-			queryClient.invalidateQueries({
-				queryKey: ["projects", vars.projectId, "report"],
-			});
-			queryClient.invalidateQueries({
-				queryKey: ["projects", vars.projectId, "allReports"],
-			});
+		onSettled: async (_, _error, vars) => {
+			// A connection can drop after the server commits. Always reconcile the
+			// selected report before enabling another publication attempt.
+			await Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: reportV2Keys.all(vars.projectId),
+				}),
+				queryClient.invalidateQueries({
+					queryKey: ["projects", vars.projectId, "report"],
+				}),
+				queryClient.invalidateQueries({
+					queryKey: ["projects", vars.projectId, "allReports"],
+				}),
+				queryClient.invalidateQueries({
+					queryKey: reportV2Keys.publicLatest(vars.projectId),
+				}),
+				queryClient.invalidateQueries({
+					queryKey: ["public-report-v2", vars.projectId],
+				}),
+			]);
+		},
+		onSuccess: (updated, vars) => {
+			// Reflect the confirmed result immediately while refetching the whole
+			// list, including whichever version was previously public.
+			queryClient.setQueryData<ReportV2Detail>(
+				reportV2Keys.detail(vars.projectId, vars.reportId),
+				(old) =>
+					old && updated.id === old.id
+						? {
+								...old,
+								show_portal_link:
+									updated.show_portal_link ?? old.show_portal_link,
+								status:
+									updated.status === "published" ||
+									updated.status === "archived"
+										? updated.status
+										: old.status,
+							}
+						: old,
+			);
 		},
 	});
 }
@@ -307,8 +361,11 @@ export function usePublicReportV2(
 ) {
 	return useQuery({
 		enabled: Boolean(projectId && reportId),
+		gcTime: 0,
 		queryFn: () => getPublicReportV2(projectId ?? "", reportId ?? 0),
 		queryKey: reportV2Keys.publicDetail(projectId ?? "", reportId ?? 0),
+		refetchOnWindowFocus: "always",
+		retry: false,
 	});
 }
 

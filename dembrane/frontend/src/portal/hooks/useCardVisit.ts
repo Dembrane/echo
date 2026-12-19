@@ -1,93 +1,84 @@
 import { useEffect, useRef } from "react";
-import { API_BASE_URL } from "@/config";
 import {
-	getParticipantToken,
-	participantTokenHeaders,
-} from "@/lib/participantToken";
+	type Reaction,
+	recordVisit,
+	resumeVisits,
+	type Visit,
+} from "./visitQueue";
 
-type Visit =
-	| { type: "explore"; source: "host" | "ai"; text: string }
-	| { type: "shown"; item_id: string; rev: number };
-type Reaction = "good" | "bad";
-type Action =
-	| Visit
-	| { type: "rating"; visit: string; rating: Reaction }
-	| { type: "skipped"; item_id: string; rev: number };
+export { recordVisit };
 
-const writes = new Map<string, Promise<void>>();
-
-/** Use the token present at the tap, never a later conversation's. A visit must
- * arrive before its rating. These optional writes must not block recording. */
-export function recordVisit(id: string | undefined, data: Action) {
-	if (!id || !globalThis.crypto?.randomUUID) return null;
-	const token = getParticipantToken(id);
-	if (!token) return null;
-	const event_id = crypto.randomUUID();
-	const body = JSON.stringify({ at: new Date().toISOString(), data, event_id });
-	const send = async () => {
-		for (let n = 0; n < 3; n++) {
-			try {
-				const response = await fetch(
-					`${API_BASE_URL}/verify/flow/${encodeURIComponent(id)}/events`,
-					{
-						body,
-						headers: {
-							"Content-Type": "application/json",
-							...participantTokenHeaders(id, token),
-						},
-						keepalive: true,
-						method: "POST",
-						signal: AbortSignal.timeout(6000),
-					},
-				);
-				// The last streamed token can arrive just before the server saves its reply.
-				const saving =
-					response.status === 400 &&
-					data.type === "explore" &&
-					data.source === "ai";
-				if (response.ok || (!saving && response.status < 500)) return;
-			} catch {
-				/* Resend the same id so a lost acknowledgement never duplicates a card. */
-			}
-			if (n < 2)
-				await new Promise((resolve) => setTimeout(resolve, 300 * (n + 1)));
-		}
-	};
-	const task = (writes.get(id) ?? Promise.resolve()).then(send).finally(() => {
-		if (writes.get(id) === task) writes.delete(id);
-	});
-	writes.set(id, task);
-	return event_id;
+export function useResumeVisits(id: string | undefined) {
+	useEffect(() => {
+		const resume = () => resumeVisits(id);
+		resume();
+		window.addEventListener("online", resume);
+		return () => window.removeEventListener("online", resume);
+	}, [id]);
 }
 
-/** Record a visit when a complete card is actually visible. Strict Mode,
- * re-renders and returning from a background tab all keep the same visit. */
+type OpenVisit = {
+	identity: string;
+	id: string | null;
+	leave: (at: string) => void;
+	mounted: boolean;
+	rating?: Reaction;
+};
+
+/** A completed visible card is a visit. Close it when leaving the card, tab
+ * or page. A React StrictMode effect replay is still the same visit. */
 export function useCardVisit(
 	conversationId: string | undefined,
 	key: string | null,
 	card: Visit | null,
 ) {
-	const last = useRef<{ id: string | null; key: string } | null>(null);
+	const active = useRef<OpenVisit | null>(null);
+	const identity = card && key ? `${conversationId}/${key}` : null;
 	useEffect(() => {
-		if (!key || !card) {
-			last.current = null;
-			return;
-		}
-		const identity = `${conversationId}/${key}`;
+		const previous = active.current;
+		if (previous && previous.identity !== identity)
+			previous.leave(new Date().toISOString());
+		if (!identity || !card) return;
 		const show = () => {
-			if (
-				document.visibilityState === "hidden" ||
-				last.current?.key === identity
-			)
+			if (document.visibilityState === "hidden") return;
+			if (active.current) {
+				active.current.mounted = true;
 				return;
-			last.current = { id: recordVisit(conversationId, card), key: identity };
+			}
+			const id = recordVisit(conversationId, card);
+			active.current = {
+				id,
+				identity,
+				leave(at) {
+					if (active.current !== this) return;
+					active.current = null;
+					if (id) recordVisit(conversationId, { type: "left", visit: id }, at);
+				},
+				mounted: true,
+			};
 		};
+		const close = () => active.current?.leave(new Date().toISOString());
+		const visibility = () =>
+			document.visibilityState === "hidden" ? close() : show();
 		show();
-		document.addEventListener("visibilitychange", show);
-		return () => document.removeEventListener("visibilitychange", show);
-	}, [conversationId, key, card]);
+		document.addEventListener("visibilitychange", visibility);
+		window.addEventListener("pagehide", close);
+		return () => {
+			document.removeEventListener("visibilitychange", visibility);
+			window.removeEventListener("pagehide", close);
+			const current = active.current;
+			if (!current) return;
+			current.mounted = false;
+			const at = new Date().toISOString();
+			queueMicrotask(() => {
+				if (!current.mounted) current.leave(at);
+			});
+		};
+	}, [conversationId, identity, card]);
 	return (rating: Reaction) => {
-		const visit = last.current?.id;
-		if (visit) recordVisit(conversationId, { rating, type: "rating", visit });
+		const current = active.current;
+		if (!current?.id || current.rating === rating) return;
+		current.rating = rating;
+		recordVisit(conversationId, { rating, type: "rating", visit: current.id });
 	};
 }

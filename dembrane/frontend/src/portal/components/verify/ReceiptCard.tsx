@@ -3,7 +3,9 @@ import { Trans } from "@lingui/react/macro";
 import {
 	Box,
 	Button,
+	CloseButton,
 	Group,
+	NativeSelect,
 	Stack,
 	Text,
 	Textarea,
@@ -19,13 +21,16 @@ import {
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { type ReactNode, type RefObject, useEffect, useState } from "react";
+import { InfoTip } from "@/components/common/InfoTip";
 import { Markdown } from "@/components/common/Markdown";
 import type {
 	ReceiptItemView,
+	ReceiptKind,
 	ReceiptPopcornSnapshot,
 	ReceiptRowsSnapshot,
 	ReceiptTextSnapshot,
 } from "@/lib/api";
+import { kindDescription } from "@/lib/receiptKind";
 import { testId } from "@/lib/testUtils";
 import { useCardVisit } from "@/portal/hooks/useCardVisit";
 import { DeckCard } from "../frame/DeckCard";
@@ -33,11 +38,12 @@ import { StageTip } from "../frame/StageTip";
 import { PrivateAbridgement } from "./PrivateAbridgement";
 import classes from "./ReceiptCard.module.css";
 import type { ReceiptItemEdit, ReceiptItemNote } from "./receiptItemTypes";
-import { KIND_ICON, kindLabel, receiptItemLabel } from "./receiptLabels";
+import { kindLabel, popcornIcon, receiptItemLabel } from "./receiptLabels";
 import { changed, diffRows } from "./summaryDiff";
 import { type CardIntent, useCardGestures } from "./useCardGestures";
 
 const TITLE_MAX = 60;
+const POPCORN_MAX = 140;
 const RULE = { borderColor: "var(--app-rule-color)" };
 
 /** A typed change being made, in the item's own shape. */
@@ -54,6 +60,12 @@ export const draftOf = (item: ReceiptItemView): Draft => {
 			return { rows: item.rows.map(({ key, value }) => ({ key, value })) };
 	}
 };
+
+/** Only the heading follows an unsaved type change. Keep the original item and revision for the save. */
+export const headingItem = (item: ReceiptItemView, draft: Draft | null) =>
+	item.block === "popcorn" && draft && "kind" in draft && draft.kind
+		? { ...item, kind: draft.kind }
+		: item;
 
 export const emptyDraft = (draft: Draft) =>
 	"text" in draft
@@ -108,16 +120,35 @@ const BLOCK_ICON: Record<"title" | "summary" | "demographics", Icon> = {
 	title: TextTIcon,
 };
 
+export const KindInfo = ({ kind }: { kind: ReceiptKind }) => (
+	<InfoTip
+		label={t`What does this type mean?`}
+		testId="portal-receipt-kind-info"
+	>
+		{kindDescription(kind)}
+	</InfoTip>
+);
+
 /** The card's name with its icon: Title, Summary, Who took part, or Popcorn · its kind. */
 const Kicker = ({ item }: { item: ReceiptItemView }) => {
 	const KindIcon =
-		item.block === "popcorn" ? KIND_ICON[item.kind] : BLOCK_ICON[item.block];
+		item.block === "popcorn" ? popcornIcon(item.kind) : BLOCK_ICON[item.block];
 	const kind = item.block === "popcorn" ? kindLabel(item.kind) : "";
 	return (
-		<Text size="md" className="inline-flex items-center gap-2">
-			<KindIcon size={20} weight="light" aria-hidden className="flex-none" />
-			{item.block === "popcorn" ? t`Popcorn · ${kind}` : receiptItemLabel(item)}
-		</Text>
+		<Group gap="xs" wrap="nowrap" align="flex-start">
+			<Text size="md" className="inline-flex items-start gap-2">
+				<KindIcon
+					size={20}
+					weight="light"
+					aria-hidden
+					className="h-[1lh] flex-none"
+				/>
+				{item.block === "popcorn"
+					? t`Popcorn · ${kind}`
+					: receiptItemLabel(item)}
+			</Text>
+			{item.block === "popcorn" && <KindInfo kind={item.kind} />}
+		</Group>
 	);
 };
 
@@ -251,22 +282,83 @@ const Wording = ({ item }: { item: ReceiptItemView }) => {
 	}
 };
 
-export const EditFields = ({
+type EditProps = {
+	item: ReceiptItemView;
+	kinds?: readonly ReceiptKind[];
+	draft: Draft;
+	onChange: (draft: Draft) => void;
+	saving?: boolean;
+	startedOn?: number;
+};
+
+export const EditFields = (props: EditProps) => (
+	<Stack gap="sm" className="ph-no-capture">
+		<fieldset disabled={props.saving} className={classes.fields}>
+			{props.item.block === "popcorn" && (
+				<legend className="sr-only">
+					{receiptItemLabel(headingItem(props.item, props.draft))}
+				</legend>
+			)}
+			<Inputs {...props} />
+		</fieldset>
+		{props.startedOn !== undefined &&
+			props.item.rev !== props.startedOn &&
+			!props.saving && (
+				<Stack gap={4} role="alert">
+					<Text size="sm">
+						<Trans>
+							This card changed. Compare the latest wording below before saving
+							your edit.
+						</Trans>
+					</Text>
+					<Wording item={props.item} />
+				</Stack>
+			)}
+	</Stack>
+);
+
+// Match the input's native length limit, including pasted text.
+function countNearLimit(value: string, limit: number) {
+	return value.length >= Math.ceil(limit * 0.9)
+		? `${value.length} / ${limit}`
+		: undefined;
+}
+
+const Inputs = ({
 	item,
 	draft,
 	onChange,
-}: {
-	item: ReceiptItemView;
-	draft: Draft;
-	onChange: (draft: Draft) => void;
-}) => {
+	startedOn,
+	kinds = [],
+}: EditProps) => {
 	if ("rows" in draft && item.block === "demographics")
 		return (
-			<Stack gap="sm">
+			<>
 				{item.rows.map((row, index) => (
 					<TextInput
+						size="lg"
 						key={row.key}
 						label={row.label}
+						rightSection={
+							draft.rows[index]?.value ? (
+								<CloseButton
+									size="xl"
+									title={t`Skip ${row.label}`}
+									aria-label={t`Skip ${row.label}`}
+									onClick={() =>
+										onChange({
+											rows: draft.rows.map((r, i) =>
+												i === index ? { ...r, value: "" } : r,
+											),
+										})
+									}
+								/>
+							) : null
+						}
+						placeholder={t`Leave blank to skip`}
+						maxLength={500}
+						description={countNearLimit(draft.rows[index]?.value ?? "", 500)}
+						inputWrapperOrder={["label", "input", "description"]}
 						value={draft.rows[index]?.value ?? ""}
 						onChange={(e) => {
 							const value = e.currentTarget.value.replace(/\n/g, " ");
@@ -279,24 +371,66 @@ export const EditFields = ({
 						{...testId(`portal-receipt-edit-row-${row.key}`)}
 					/>
 				))}
-			</Stack>
+			</>
 		);
-	if ("phrase" in draft)
+	if ("phrase" in draft && item.block === "popcorn") {
+		const selected = draft.kind ?? item.kind;
+		const choices = kinds.includes(item.kind) ? kinds : [item.kind, ...kinds];
+		const KindIcon = popcornIcon(selected);
 		return (
-			<TextInput
-				aria-label={receiptItemLabel(item)}
-				value={draft.phrase}
-				onChange={(e) => onChange({ phrase: e.currentTarget.value })}
-				{...testId("portal-receipt-edit-field")}
-			/>
+			<>
+				{choices.length > 1 ? (
+					<NativeSelect
+						size="lg"
+						aria-label={t`Popcorn type`}
+						description={
+							startedOn !== undefined ? kindDescription(selected) : undefined
+						}
+						leftSection={<KindIcon size={20} weight="light" aria-hidden />}
+						value={selected}
+						data={choices.map((kind) => ({
+							label: kindLabel(kind),
+							value: kind,
+						}))}
+						onChange={(event) => {
+							const kind = choices.find((k) => k === event.currentTarget.value);
+							if (kind) onChange({ ...draft, kind });
+						}}
+						{...testId("portal-receipt-edit-kind")}
+					/>
+				) : (
+					<Group gap="sm" align="flex-start">
+						<KindIcon size={20} weight="light" aria-hidden />
+						<Text size="sm">{kindLabel(selected)}</Text>
+					</Group>
+				)}
+				<Textarea
+					autosize
+					minRows={1}
+					aria-label={t`Popcorn`}
+					value={draft.phrase}
+					maxLength={POPCORN_MAX}
+					description={countNearLimit(draft.phrase, POPCORN_MAX)}
+					inputWrapperOrder={["label", "input", "description"]}
+					onChange={(e) =>
+						onChange({
+							...draft,
+							phrase: e.currentTarget.value.replace(/\n/g, " "),
+						})
+					}
+					{...testId("portal-receipt-edit-field")}
+				/>
+			</>
 		);
+	}
 	if ("text" in draft && item.block === "title")
 		return (
 			<TextInput
+				size="lg"
 				aria-label={receiptItemLabel(item)}
 				value={draft.text}
 				maxLength={TITLE_MAX}
-				description={`${[...draft.text].length} / ${TITLE_MAX}`}
+				description={countNearLimit(draft.text, TITLE_MAX)}
 				inputWrapperOrder={["label", "input", "description"]}
 				onChange={(e) => onChange({ text: e.currentTarget.value })}
 				{...testId("portal-receipt-edit-field")}
@@ -309,6 +443,9 @@ export const EditFields = ({
 				value={draft.text}
 				autosize
 				minRows={4}
+				maxLength={4000}
+				description={countNearLimit(draft.text, 4000)}
+				inputWrapperOrder={["label", "input", "description"]}
 				onChange={(e) => onChange({ text: e.currentTarget.value })}
 				{...testId("portal-receipt-edit-field")}
 			/>
@@ -343,11 +480,6 @@ const LeftOut = ({ items }: { items: string[] }) => (
 				</Text>
 			))}
 		</Box>
-		<Text size="sm" c="dimmed">
-			<Trans id="participant.receipt.card.left_out_hint">
-				Want any of these kept? Say it out loud and tap Rewrite this.
-			</Trans>
-		</Text>
 	</Stack>
 );
 
@@ -359,23 +491,29 @@ const LeftOut = ({ items }: { items: string[] }) => (
 export const ReceiptCard = ({
 	conversationId,
 	item,
+	kinds,
 	note,
 	draft,
+	startedOn,
+	saving,
 	onDraft,
 	canRevise,
 	reviseHint,
 	cardRef,
 	onShown,
-	demo,
+	swipeHint,
 	enter,
 	footer,
 	moves,
 }: {
 	conversationId?: string;
 	item: ReceiptItemView;
+	kinds?: readonly ReceiptKind[];
 	note: ReceiptItemNote | null;
 	/** The open edit, or null. */
 	draft: Draft | null;
+	startedOn?: number;
+	saving?: boolean;
 	onDraft: (draft: Draft) => void;
 	/** False shows "Recording is paused". */
 	canRevise: boolean;
@@ -385,8 +523,7 @@ export const ReceiptCard = ({
 	cardRef: RefObject<HTMLDivElement | null>;
 	/** Called once the card is on the page, which can be a frame after the deck rendered it. */
 	onShown: () => void;
-	/** Play the swipe demo once. */
-	demo: boolean;
+	swipeHint: boolean;
 	/** How the card comes in: lifted off the stack, or back from the side it left on. Not set: it is the same card again. */
 	enter?: "next" | "left" | "right";
 	/** The card's own buttons; hidden while editing. */
@@ -430,7 +567,16 @@ export const ReceiptCard = ({
 	if (inlineDiff && !clean)
 		body = <SummaryDiff before={before} after={item.text} />;
 	if (editing)
-		body = <EditFields item={item} draft={draft} onChange={onDraft} />;
+		body = (
+			<EditFields
+				item={item}
+				kinds={kinds}
+				draft={draft}
+				startedOn={startedOn}
+				saving={saving}
+				onChange={onDraft}
+			/>
+		);
 
 	return (
 		<Stack gap="md" className="flex-1">
@@ -439,8 +585,7 @@ export const ReceiptCard = ({
 				// A summary screen always follows the last card.
 				hasNext
 				enter={enter}
-				// The swipe demo plays once the card has landed.
-				hint={demo}
+				hint={swipeHint && !editing}
 				footer={editing ? undefined : footer}
 				className={classes.card}
 				style={{
@@ -452,7 +597,7 @@ export const ReceiptCard = ({
 			>
 				<Stack gap="md">
 					<Group justify="space-between" wrap="nowrap" align="center">
-						<Kicker item={item} />
+						<Kicker item={headingItem(item, draft)} />
 						{intent ? (
 							<Stamp intent={intent} popcorn={isPopcorn} />
 						) : (
@@ -462,7 +607,9 @@ export const ReceiptCard = ({
 									{inlineDiff && (
 										<Button
 											variant="subtle"
-											size="compact-xs"
+											size="sm"
+											data-wrap
+											px="sm"
 											onClick={() => setClean((c) => !c)}
 											{...testId("portal-receipt-diff-toggle")}
 										>
@@ -509,6 +656,14 @@ export const ReceiptCard = ({
 							</Trans>
 						</CardNote>
 					)}
+					{note === "audio_pending" && !editing && (
+						<CardNote icon={WarningCircleIcon} id="portal-receipt-note-audio">
+							<Trans>
+								The latest audio didn’t arrive in time. Say the change again
+								when you’re connected, or tap Edit.
+							</Trans>
+						</CardNote>
+					)}
 					{note === "error" && !editing && (
 						<CardNote
 							icon={WarningCircleIcon}
@@ -522,10 +677,21 @@ export const ReceiptCard = ({
 					)}
 				</Stack>
 			</DeckCard>
-			{conversationId && item.block === "summary" && !editing && (
-				<PrivateAbridgement conversationId={conversationId} />
+			{guide && leftOut.length > 0 && (
+				<StageTip
+					storageKey="dembrane:tip:verify-left-out"
+					name="portal-receipt-left-out-tip"
+				>
+					<Trans id="participant.receipt.card.left_out_hint">
+						Want any of these kept? Say it out loud and tap Rewrite this.
+					</Trans>
+				</StageTip>
 			)}
-			{guide && (
+			{conversationId &&
+				item.block === "summary" &&
+				(item.id === "summary" || item.id.startsWith("summary:")) &&
+				!editing && <PrivateAbridgement conversationId={conversationId} />}
+			{guide && !leftOut.length && (
 				<StageTip
 					storageKey="dembrane:tip:verify-guide"
 					name="portal-receipt-card-guide"

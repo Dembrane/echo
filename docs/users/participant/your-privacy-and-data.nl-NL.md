@@ -3,7 +3,7 @@ title: Jouw privacy en jouw gegevens
 description: Wat de privacykaart je vertelt voordat je opneemt, wie kan zien wat je deelt en welke keuzes je hebt.
 audience: participant
 generated_by: docs generator
-source_hash: sha256:e17aa24c8be0d3a7ae77ca123007707ad9e119035c52ce780a110b5e6aa8a2f4
+source_hash: sha256:1e0695b942cc924201a7d12c40eaee2233a1b347df1d35aadf088c9758240067
 ---
 
 # Jouw privacy en jouw gegevens
@@ -56,13 +56,15 @@ dembrane is ISO 27001 gecertificeerd.
 
 - Een taalmodel (Gemini, op Google Vertex AI, via het Europese eindpunt voor dataopslag) zet jouw
   opname om in tekst.
-- Jouw host, en de mensen met wie zij samenwerken in dembrane, kunnen die tekst lezen en de opname
-  beluisteren.
-- Heeft jouw host anonimiseren (bèta) aangezet, dan staat op het opnamescherm: "Je transcriptie
-  wordt geanonimiseerd en je host kan niet naar je opname luisteren." Namen, e-mailadressen,
-  telefoonnummers en adressen in de tekst worden vervangen door tijdelijke aanduidingen. Handmatige
-  bewerkingen aan resultaten bij Verifiëren worden op dezelfde manier geanonimiseerd voordat ze
-  worden opgeslagen.
+- Je host en het team kunnen het transcript lezen. In de incognitomodus kan niemand de
+  audio terugluisteren. Herkende persoonsgegevens worden vervangen door tijdelijke
+  aanduidingen. Je verhaal kan je nog steeds herkenbaar maken.
+- Je host ziet welke kaarten je zag, wat je zei en hoe je de tekst verbeterde. Reacties op
+  vragen kunnen apart worden geteld. Sla je een kaart over, dan blijft die uit je overzicht.
+  Je woorden blijven in het transcript staan.
+- Iedereen met de link naar je overzicht kan de goedgekeurde titel, samenvatting en
+  popcorns lezen. Afhankelijk van de instellingen zien deelnemers elkaars goedgekeurde
+  punten op een kaart. Controleer voor het goedkeuren of er persoonlijke gegevens in staan.
 - Een rapport dat jouw host publiceert kan door iedereen met de link worden gelezen. Er staan geen
   transcripten in.
 

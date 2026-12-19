@@ -37,7 +37,14 @@ it("draws the bands in order: channel, alert, lens rail, stage, dock", () => {
 			<PortalFrame
 				channel={<div data-testid="channel" />}
 				alert={<div data-testid="alert" />}
-				lensRail={<div data-testid="rail" />}
+				lensRail={{
+					active: "talk",
+					items: [
+						{ id: "talk", label: "Talk" },
+						{ id: "verify", label: "Verify" },
+					],
+					onSelect: vi.fn(),
+				}}
 			>
 				<StageScroll>
 					<div data-testid="stage" />
@@ -51,7 +58,7 @@ it("draws the bands in order: channel, alert, lens rail, stage, dock", () => {
 	const order = [
 		screen.getByTestId("channel"),
 		screen.getByTestId("alert"),
-		screen.getByTestId("rail"),
+		screen.getByTestId("portal-lens-rail"),
 		screen.getByTestId("stage"),
 		screen.getByRole("button", { name: "Next" }),
 	];

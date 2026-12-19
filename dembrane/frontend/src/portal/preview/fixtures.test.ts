@@ -19,7 +19,10 @@ vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: vi.fn(), success: vi.fn() },
 }));
 
-const seeded = (screen: "verify-deck" | "finish" = "verify-deck") => {
+const seeded = (
+	screen: "verify-deck" | "finish" = "verify-deck",
+	shared = true,
+) => {
 	const client = new QueryClient();
 	const message = buildPreviewMessage({
 		highlight: null,
@@ -38,6 +41,7 @@ const seeded = (screen: "verify-deck" | "finish" = "verify-deck") => {
 				"actions",
 				"agreements",
 			]),
+			is_receipt_map_shared: shared,
 			is_verify_enabled: true,
 			// Popcorns are off by default; the edit below is of a popcorn.
 			receipt_template: {
@@ -80,6 +84,12 @@ describe("answerRequests", () => {
 		expect(xhr).not.toHaveBeenCalled();
 	});
 
+	it("previews the new participant frame even before an upgrade", () => {
+		expect(seeded().getQueryData(["participantProject", "p1"])).toMatchObject({
+			is_card_portal_enabled: true,
+		});
+	});
+
 	it("shows the thank-you screen's receipt as checked", () => {
 		const view = seeded("finish").getQueryData([
 			"verify",
@@ -119,6 +129,29 @@ describe("answerRequests", () => {
 		await expect(
 			apiNoAuth.post(`${path}/items/title/revise`, {}),
 		).rejects.toThrow("sends nothing");
+	});
+
+	it("saves a batch on the example receipt without leaving the frame", async () => {
+		undo = answerRequests(seeded("finish"), "p1");
+		const path = `/verify/receipt/${PREVIEW_CONVERSATION_ID}`;
+		const view = (await apiNoAuth.put(`${path}/items`, {
+			changes: [
+				{
+					edit: { text: "One market" },
+					from: "approved",
+					id: "title",
+					rev: 1,
+					status: "approved",
+				},
+				{ from: "approved", id: "p1", rev: 1, status: "dropped" },
+			],
+		})) as ReceiptView;
+		expect(view.seq).toBe(2);
+		expect(view.items.find((i) => i.id === "title")).toMatchObject({
+			rev: 2,
+			text: "One market",
+		});
+		expect(view.items.find((i) => i.id === "p1")?.status).toBe("dropped");
 	});
 
 	it("unlocks Finish once min(3, cards) are decided, an undo included", async () => {
@@ -183,6 +216,14 @@ describe("the map in the preview", () => {
 			| PopcornMapView
 			| undefined;
 
+	it("only shows this group's points when the host turns off the project map", () => {
+		const map = mapOf(seeded("finish", false));
+		expect(map?.scope).toBe("own");
+		expect(map?.nodes).toHaveLength(4);
+		expect(map?.nodes.every((n) => n.mine)).toBe(true);
+		expect(map?.edges).toHaveLength(3);
+	});
+
 	it("seeds a dozen Popcorns, four of them the receipt's, on one tree", () => {
 		const map = mapOf(seeded("finish"));
 		if (!map) throw new Error("no map seeded");
@@ -219,6 +260,41 @@ describe("the map in the preview", () => {
 		expect(map.nodes).toHaveLength(12);
 	});
 
+	it("removes the previous map when its step is switched off, keeping the receipt", () => {
+		const client = seeded("finish");
+		expect(mapOf(client)).toBeDefined();
+		const message = buildPreviewMessage({
+			highlight: null,
+			legal: null,
+			screen: "map",
+			tags: [],
+			topics: undefined,
+			values: {
+				...portalDefaults({ id: "p1", language: "en" } as Project),
+				is_verify_enabled: true,
+				portal_card_settings: {
+					explore: [],
+					hostImages: [],
+					journey: { map: false, order: [], receipt: true },
+				},
+				receipt_template: {
+					...DEFAULT_RECEIPT_TEMPLATE,
+					popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+				},
+			},
+		});
+		seedPreview(client, "p1", message);
+		expect(mapOf(client)).toBeUndefined();
+		expect(
+			client.getQueryData([
+				"verify",
+				"receipt-shared",
+				"p1",
+				PREVIEW_SHARE_TOKEN,
+			]),
+		).toMatchObject({ map_enabled: false });
+	});
+
 	it("has no map while Popcorns are off", () => {
 		const client = new QueryClient();
 		seedPreview(
@@ -250,6 +326,9 @@ describe("the map in the preview", () => {
 
 describe("previewEntry", () => {
 	it("opens each screen at the portal's own address", () => {
+		expect(previewEntry("map", "en", "p1")).toBe(
+			`/en-US/p1/receipt?k=${PREVIEW_SHARE_TOKEN}&view=map`,
+		);
 		expect(previewEntry("explore", "nl", "p1")).toBe(
 			`/nl-NL/p1/conversation/${PREVIEW_CONVERSATION_ID}?echo=1`,
 		);

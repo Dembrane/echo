@@ -10,9 +10,9 @@ import type {
 	EntityMode,
 	Group,
 	Guide,
+	MapIndex,
 	MapPoint,
 	PopcornNode,
-	ReportIndex,
 } from "../types";
 import type { CardBoxes } from "./compute";
 
@@ -126,7 +126,7 @@ function headerHFor(spec: { title: string; meta: ColumnMeta }, w: number) {
 }
 
 /** Pure text estimate for a group's display title, used only to size headers in map units. */
-export function estimateGroupTitle(index: ReportIndex, group: Group): string {
+export function estimateGroupTitle(index: MapIndex, group: Group): string {
 	if (group.label) return group.label;
 	if (group.themeId) {
 		return index.themes.get(group.themeId)?.title ?? group.themeId;
@@ -213,6 +213,7 @@ function packSingleRowColumns(
 	specs: ColumnSpec[],
 	box: CardBox,
 	maxColsPerGroup?: number,
+	maxRowsPerColumn?: number,
 ): { positions: Map<string, MapPoint>; guides: Guide[] } {
 	const positions = new Map<string, MapPoint>();
 	const guides: Guide[] = [];
@@ -225,13 +226,21 @@ function packSingleRowColumns(
 	// shape best: wide bins and few rows rather than tall thin columns.
 	const measureAt = (cap: number) => {
 		const widths = specs.map((spec) => {
-			const wide = groupWide(
-				spec.ids.length,
-				Math.max(1, Math.min(cap, spec.ids.length)),
-				maxColsPerGroup,
-			);
+			const wide = maxRowsPerColumn
+				? Math.max(1, Math.ceil(spec.ids.length / maxRowsPerColumn))
+				: groupWide(
+						spec.ids.length,
+						Math.max(1, Math.min(cap, spec.ids.length)),
+						maxColsPerGroup,
+					);
 			const contentW = wide * box.w + (wide - 1) * box.gap;
-			return { spec, w: groupBoxW(contentW, maxColsPerGroup), wide };
+			return {
+				spec,
+				w: maxRowsPerColumn
+					? contentW + GROUP_PAD * 2
+					: groupBoxW(contentW, maxColsPerGroup),
+				wide,
+			};
 		});
 		const sharedHeaderH = widths.reduce(
 			(max, item) => Math.max(max, headerHFor(item.spec, item.w)),
@@ -252,7 +261,9 @@ function packSingleRowColumns(
 		const maxH = metrics.reduce((max, m) => Math.max(max, m.h), 0);
 		return { maxH, metrics, sharedHeaderH, totalW };
 	};
-	const largest = Math.max(...specs.map((spec) => spec.ids.length));
+	const largest = maxRowsPerColumn
+		? 1
+		: Math.max(...specs.map((spec) => spec.ids.length));
 	const { maxH, metrics, sharedHeaderH, totalW } = measureAt(
 		bestFit(upTo(largest), (cap) => {
 			const m = measureAt(cap);
@@ -775,12 +786,12 @@ function packWrappedColumnsBoth(
  * in the first group in `groups` order.
  */
 export function computeGroupColumns(
-	index: ReportIndex,
+	index: MapIndex,
 	groups: readonly Group[],
 	mode: EntityMode,
 	boxes: CardBoxes,
 	style: "row" | "wrap",
-	opts?: { maxColsPerGroup?: number },
+	opts?: { maxColsPerGroup?: number; maxRowsPerColumn?: number },
 ): { positions: Map<string, MapPoint>; guides: Guide[] } {
 	if (groups.length === 0) {
 		return { guides: [], positions: new Map() };
@@ -808,7 +819,7 @@ export function computeGroupColumns(
 		const distinctConvs = new Set<string>(convIds);
 		for (const pid of popIds) {
 			const pop = index.popcorns.get(pid);
-			if (pop) distinctConvs.add(pop.conversationId);
+			if (pop?.conversationId) distinctConvs.add(pop.conversationId);
 		}
 		return {
 			convIds,
@@ -842,7 +853,12 @@ export function computeGroupColumns(
 		});
 		return style === "wrap"
 			? packWrappedColumns(specs, boxes.popcorn)
-			: packSingleRowColumns(specs, boxes.popcorn, opts?.maxColsPerGroup);
+			: packSingleRowColumns(
+					specs,
+					boxes.popcorn,
+					opts?.maxColsPerGroup,
+					opts?.maxRowsPerColumn,
+				);
 	}
 
 	if (mode === "conversations") {

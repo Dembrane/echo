@@ -8,6 +8,7 @@ import {
 	HandshakeIcon,
 	type Icon,
 	LightbulbIcon,
+	PopcornIcon,
 	QuestionIcon,
 	SignpostIcon,
 } from "@phosphor-icons/react";
@@ -32,6 +33,9 @@ export const KIND_ICON: Record<ReceiptKind, Icon> = {
 	todo: CheckSquareIcon,
 };
 
+export const popcornIcon = (kind: ReceiptKind): Icon =>
+	Object.keys(KIND_ICON).includes(kind) ? KIND_ICON[kind] : PopcornIcon;
+
 export { kindLabel } from "@/lib/receiptKind";
 
 /**
@@ -45,7 +49,7 @@ export const receiptItemLabel = (item: ReceiptItemView): string => {
 		case "summary":
 			return item.id === "summary" ? t`Summary` : item.label;
 		case "demographics":
-			return t`Who took part`;
+			return item.label ?? t`Who took part`;
 		case "popcorn":
 			return kindLabel(item.kind);
 	}
@@ -59,7 +63,7 @@ export const planEntryLabel = (entry: ReceiptPlanEntry): string => {
 		case "summary":
 			return entry.label ?? entry.topic_key ?? t`Summary`;
 		case "demographics":
-			return t`Who took part`;
+			return entry.label ?? t`Who took part`;
 		case "popcorns":
 			return t`Popcorns`;
 	}

@@ -1,16 +1,45 @@
 import { Navigate, type RouteObject } from "react-router";
 import { createLazyNamedRoute } from "@/components/common/LazyRoute";
 import { ParticipantConversationAudio } from "./components/conversation/audio/ParticipantConversationAudio";
-import {
-	ExploreToTalk,
-	ParticipantConversationAudioContent,
-} from "./components/conversation/audio/ParticipantConversationAudioContent";
 import { ParticipantConversationText } from "./components/conversation/text/ParticipantConversationText";
 import { openLaterScreen } from "./laterScreens";
 import { ParticipantErrorPage } from "./layout/ParticipantErrorPage";
 import { ParticipantLayout } from "./layout/ParticipantLayout";
+import { VersionedScreen } from "./PortalVersion";
 import { ParticipantStartRoute } from "./routes/ParticipantStart";
 
+const ParticipantConversationAudioContent = createLazyNamedRoute(
+	() => openLaterScreen("talk"),
+	"ParticipantConversationAudioContent",
+);
+const ExploreToTalk = createLazyNamedRoute(
+	() => openLaterScreen("talk"),
+	"ExploreToTalk",
+);
+const ClassicAudio = createLazyNamedRoute(
+	() => openLaterScreen("classicAudio"),
+	"ParticipantConversationAudio",
+);
+const ClassicTalk = createLazyNamedRoute(
+	() => openLaterScreen("classicTalk"),
+	"ParticipantConversationAudioContent",
+);
+const ClassicFinish = createLazyNamedRoute(
+	() => openLaterScreen("classicFinish"),
+	"ParticipantPostConversation",
+);
+const ClassicVerify = createLazyNamedRoute(
+	() => openLaterScreen("classicVerify"),
+	"VerifySelection",
+);
+const ClassicApprove = createLazyNamedRoute(
+	() => openLaterScreen("classicApprove"),
+	"VerifyArtefact",
+);
+const ClassicRefine = createLazyNamedRoute(
+	() => openLaterScreen("classicRefine"),
+	"RefineSelection",
+);
 const ReceiptDeck = createLazyNamedRoute(
 	() => openLaterScreen("receiptDeck"),
 	"ReceiptDeck",
@@ -33,10 +62,9 @@ const ProjectUnsubscribe = createLazyNamedRoute(
 );
 
 /**
- * The participant portal's routes. The start screen and conversation are
- * imported eagerly so they land in the first load (scripts/check-portal-bundle
- * keeps that load small); the rest are lazy, and the screens of a conversation
- * under way are prefetched once the portal is idle (laterScreens.ts).
+ * The start screen and recorder load up front. The portal prefetches the project's
+ * own conversation screens on idle, keeping the chat client and unused portal
+ * version out of a participant's first download.
  */
 export const participantRoutes: RouteObject[] = [
 	{
@@ -60,7 +88,11 @@ export const participantRoutes: RouteObject[] = [
 				children: [
 					{
 						// Talk: the card deck, with the AI's follow-ups when Explore is on.
-						element: <ParticipantConversationAudioContent />,
+						element: (
+							<VersionedScreen classic={<ClassicTalk />}>
+								<ParticipantConversationAudioContent />
+							</VersionedScreen>
+						),
 						index: true,
 					},
 					{
@@ -70,25 +102,41 @@ export const participantRoutes: RouteObject[] = [
 					},
 					{
 						// The retired refine screen's address, from portal bundles and bookmarks.
-						element: <Navigate to=".." replace />,
+						element: (
+							<VersionedScreen classic={<ClassicRefine />}>
+								<Navigate to=".." replace />
+							</VersionedScreen>
+						),
 						path: "refine",
 					},
 					{
 						children: [
 							{
-								element: <ReceiptDeck />,
+								element: (
+									<VersionedScreen classic={<ClassicVerify />}>
+										<ReceiptDeck />
+									</VersionedScreen>
+								),
 								index: true,
 							},
 							{
 								// The old approve screen's address, from portal bundles still open.
-								element: <Navigate to=".." replace />,
+								element: (
+									<VersionedScreen classic={<ClassicApprove />}>
+										<Navigate to=".." replace />
+									</VersionedScreen>
+								),
 								path: "approve",
 							},
 						],
 						path: "verify",
 					},
 				],
-				element: <ParticipantConversationAudio />,
+				element: (
+					<VersionedScreen classic={<ClassicAudio />}>
+						<ParticipantConversationAudio />
+					</VersionedScreen>
+				),
 				path: "conversation/:conversationId",
 			},
 			{
@@ -96,7 +144,11 @@ export const participantRoutes: RouteObject[] = [
 				path: "conversation/:conversationId/text",
 			},
 			{
-				element: <ParticipantPostConversation />,
+				element: (
+					<VersionedScreen classic={<ClassicFinish />}>
+						<ParticipantPostConversation />
+					</VersionedScreen>
+				),
 				path: "conversation/:conversationId/finish",
 			},
 			{

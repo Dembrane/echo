@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { PROJECT_LANGUAGE_CODES } from "@/components/project/projectLanguage";
 import { PREVIEW_SCREENS } from "@/lib/portalPreview/protocol";
+import { MAX_EXPLORE_ROUNDS } from "@/lib/talkCards";
 import { portalDefaults } from "./portalForm";
 import {
 	EXAMPLE_EXPLORE_MODES,
 	EXAMPLE_TOPIC_KEYS,
 	exampleResult,
+	exploreCardExample,
 } from "./preview/examples";
 import {
 	applicableOptions,
@@ -14,7 +17,11 @@ import {
 } from "./sections";
 
 const values = portalDefaults({ id: "p1", language: "en" } as Project);
-const flags = { showAskForEmail: false, showReportNotifications: false };
+const flags = {
+	classic: false,
+	showAskForEmail: false,
+	showReportNotifications: false,
+};
 const keys = (
 	section: Parameters<typeof applicableOptions>[0],
 	v = values,
@@ -27,20 +34,33 @@ describe("portal editor sections", () => {
 		expect(keys("welcome")).toEqual([
 			"language",
 			"tutorial",
-			"title",
-			"description",
-			"instructions",
+			"ask-name",
+			"tags",
 		]);
+		expect(keys("welcome", values, { ...flags, classic: true })).toContain(
+			"title",
+		);
 		expect(keys("privacy")).toEqual(["legal-basis", "anonymise"]);
 		expect(keys("finish")).toEqual(["text", "event"]);
 	});
 
+	it("offers the separate project invitation only for new receipts and defaults to off", () => {
+		const v = { ...values, is_verify_enabled: true };
+		expect(v.is_project_invite_enabled).toBe(false);
+		expect(keys("finish", v)).toEqual(["text", "event", "map", "invite"]);
+		expect(
+			applicableOptions("finish", v, { ...flags, classic: true }).map(
+				(o) => o.key,
+			),
+		).not.toContain("invite");
+	});
+
 	it("shows a conditional option only while it applies", () => {
 		// The label's box sits inside "ask-name"; titles are set on Verify's title card.
-		expect(keys("about")).toEqual(["ask-name", "tags"]);
+		expect(keys("welcome")).toContain("tags");
 		expect(
 			keys(
-				"about",
+				"welcome",
 				{
 					...values,
 					default_conversation_ask_for_participant_name: true,
@@ -48,20 +68,40 @@ describe("portal editor sections", () => {
 				},
 				{ ...flags, showAskForEmail: true },
 			),
-		).toEqual(["ask-name", "tags", "ask-email"]);
-		expect(keys("explore")).toEqual(["enabled"]);
-		expect(keys("explore", { ...values, is_get_reply_enabled: true })).toEqual([
-			"enabled",
-			"mode",
-			"other-conversations",
-		]);
+		).toContain("ask-email");
+		expect(keys("explore")).toEqual(["description"]);
 		expect(
 			keys("explore", {
 				...values,
 				get_reply_mode: "custom",
 				is_get_reply_enabled: true,
 			}),
-		).toEqual(["enabled", "mode", "prompt", "other-conversations"]);
+		).toEqual(["description"]);
+		const classic = { ...flags, classic: true };
+		expect(keys("explore", values, classic)).toEqual([
+			"description",
+			"enabled",
+		]);
+		expect(
+			keys("explore", { ...values, is_get_reply_enabled: true }, classic),
+		).toEqual(["description", "enabled", "mode", "other-conversations"]);
+		expect(
+			keys(
+				"explore",
+				{
+					...values,
+					get_reply_mode: "custom",
+					is_get_reply_enabled: true,
+				},
+				classic,
+			),
+		).toEqual([
+			"description",
+			"enabled",
+			"mode",
+			"prompt",
+			"other-conversations",
+		]);
 		expect(keys("verify")).toEqual(["enabled"]);
 		expect(keys("verify", { ...values, is_verify_enabled: true })).toEqual([
 			"enabled",
@@ -89,9 +129,9 @@ describe("portal editor sections", () => {
 				{ ...values, is_get_reply_enabled: true },
 				flags,
 			).key,
-		).toBe("enabled");
-		expect(resolveOption("about", undefined, values, flags).key).toBe(
-			"ask-name",
+		).toBe("description");
+		expect(resolveOption("welcome", undefined, values, flags).key).toBe(
+			"language",
 		);
 	});
 
@@ -107,6 +147,28 @@ describe("portal editor sections", () => {
 });
 
 describe("preview examples", () => {
+	it("previews a different short question on each Explore card in every project language", () => {
+		for (const language of PROJECT_LANGUAGE_CODES) {
+			for (const style of [
+				"default",
+				"socratic",
+				"brainstorm",
+				"democracy",
+			] as const) {
+				const questions = Array.from(
+					{ length: MAX_EXPLORE_ROUNDS },
+					(_, index) => exploreCardExample(language, style, index),
+				);
+				expect(new Set(questions).size).toBe(MAX_EXPLORE_ROUNDS);
+				for (const question of questions) {
+					expect(question).toMatch(/^[^?]+\?$/u);
+					expect(question.length).toBeLessThanOrEqual(140);
+					expect(question.split(/\s+/u).length).toBeLessThanOrEqual(22);
+				}
+			}
+		}
+	});
+
 	it("has one per built-in Verify topic and Explore mode, in every language", () => {
 		expect(EXAMPLE_TOPIC_KEYS.sort()).toEqual(
 			[

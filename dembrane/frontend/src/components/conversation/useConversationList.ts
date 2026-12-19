@@ -87,6 +87,8 @@ export const useConversationList = (
 			fields: [
 				"id",
 				"workspace_id",
+				"is_card_portal_enabled",
+				"portal_card_settings",
 				{
 					tags: ["id", "text", "sort"],
 				},

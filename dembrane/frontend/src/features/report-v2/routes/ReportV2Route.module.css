@@ -74,6 +74,7 @@
 }
 
 .notice {
+	flex-wrap: wrap;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -86,6 +87,7 @@
 }
 
 .noticeBody {
+	flex: 1 1 17rem;
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -126,6 +128,7 @@
 }
 
 .shareLinkBox {
+	flex-wrap: wrap;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;

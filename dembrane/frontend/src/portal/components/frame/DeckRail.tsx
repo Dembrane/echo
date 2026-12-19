@@ -22,6 +22,20 @@ const PIP_CLASS: Record<PipState, string> = {
 	waiting: "animate-pulse bg-[var(--app-action-tint)]",
 };
 
+type Pip = { id: string; state: PipState };
+
+export const DeckProgress = ({ pips }: { pips: Pip[] }) => (
+	<Group gap="xs" wrap="nowrap" aria-hidden>
+		{pips.map((pip) => (
+			<Box
+				key={pip.id}
+				className={`h-1 flex-1 ${PIP_CLASS[pip.state]}`}
+				data-state={pip.state}
+			/>
+		))}
+	</Group>
+);
+
 /**
  * A deck's rail, the same in Talk and Verify: a pip per card, the count on the right. Back
  * and the way forward are the Dock's. Children are an optional second line under the pips
@@ -33,7 +47,7 @@ export const DeckRail = ({
 	name,
 	children,
 }: {
-	pips: { id: string; state: PipState }[];
+	pips: Pip[];
 	count: ReactNode;
 	/** Test ids of the rail and its count. */
 	name: { rail: string; count: string };
@@ -42,19 +56,11 @@ export const DeckRail = ({
 	<Box
 		px="md"
 		py="xs"
-		className="grid flex-none grid-cols-[1fr_auto] items-center gap-x-3 border-b"
+		className="grid flex-none grid-cols-[1fr_auto] items-center gap-x-2 border-b"
 		style={{ borderColor: "var(--app-rule-color)" }}
 		{...testId(name.rail)}
 	>
-		<Group gap={4} wrap="nowrap" aria-hidden>
-			{pips.map((pip) => (
-				<Box
-					key={pip.id}
-					className={`h-1 flex-1 rounded-full ${PIP_CLASS[pip.state]}`}
-					data-state={pip.state}
-				/>
-			))}
-		</Group>
+		<DeckProgress pips={pips} />
 		<Text
 			size="sm"
 			c="dimmed"

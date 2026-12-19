@@ -65,16 +65,10 @@
 
 .layoutButton {
 	align-items: center;
-	background: transparent;
-	border: 1px solid transparent;
-	border-bottom: 1px solid var(--app-rule-color);
-	border-radius: 0;
+	border-block-end: var(--app-stroke) solid var(--app-rule-color);
 	color: var(--app-muted);
-	cursor: pointer;
 	display: inline-flex;
-	font-family: inherit;
 	font-size: var(--app-font-size-xs);
-	font-weight: 320;
 	flex-shrink: 0;
 	height: 30px;
 	max-width: 220px;
@@ -101,6 +95,39 @@
 .layoutButton:focus-visible {
 	outline: 2px solid var(--app-action);
 	outline-offset: -2px;
+}
+
+.layoutList[data-pills] {
+	gap: var(--mantine-spacing-xs);
+}
+.layoutList[data-pills] .layoutButton {
+	flex-grow: 1;
+	justify-content: center;
+	height: 48px;
+	gap: var(--mantine-spacing-xs);
+	padding-inline: var(--mantine-spacing-md);
+	font-size: var(--app-font-size-sm);
+	border: var(--app-stroke) solid var(--app-rule-color);
+	border-radius: 9999px;
+	color: var(--app-text);
+}
+.layoutList[data-pills] .layoutButton[data-active="true"] {
+	color: var(--app-background);
+	background: var(--app-text);
+	border-color: var(--app-text);
+}
+.layoutList[data-pills] .layoutButton:focus-visible {
+	outline-offset: -4px;
+}
+
+/* Keep all three view names beside each other on a narrow phone. */
+@media (max-width: 24em) {
+	.layoutList[data-pills] .layoutButton {
+		padding-inline: var(--mantine-spacing-sm);
+	}
+	.layoutList[data-pills] .layoutButton > svg {
+		display: none;
+	}
 }
 
 .actions {
@@ -149,19 +176,17 @@
 
 @media (max-width: 760px) {
 	.bar {
+		flex-wrap: nowrap;
 		gap: 8px;
-		padding: 8px;
+		padding: 8px 12px;
 	}
 
 	.brand {
-		padding-right: 8px;
+		border-right: 0;
+		padding-right: 0;
 	}
 
-	.title {
-		flex-shrink: 1;
-		max-width: none;
-	}
-
+	.title,
 	.desktopOnly {
 		display: none;
 	}
@@ -169,5 +194,6 @@
 	.mobileMenuTrigger {
 		display: inline-flex;
 		flex-shrink: 0;
+		margin-inline-start: auto;
 	}
 }

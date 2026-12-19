@@ -2,10 +2,17 @@ import { PARTICIPANT_TOKEN_HEADER } from "@dembrane/conversations";
 import { type Env, requireUser } from "@dembrane/http";
 import { p, type Type } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
-import { makeAbridgement, readFlow, readPrivateOutcome, recordVisit } from "./flow";
+import {
+  makeAbridgement,
+  questionFeedback,
+  readFlow,
+  readPrivateOutcome,
+  recordVisit,
+} from "./flow";
 import {
   decideItem,
   editItem,
+  editReceipt,
   generateBlock,
   getPopcornMap,
   getReceipt,
@@ -87,11 +94,11 @@ const receiptDecisionBody = model({
   status: required(literal("approved", "dropped", "pending")),
   rev: required(int({ ge: 1 })),
 });
-const receiptEditBody = model({
-  rev: required(int({ ge: 1 })),
+const receiptEditFields = {
   text: optional(nullable(str({ max: 4_000 })), null),
   // A transport cap like `text`: a long phrase is cut after redaction, never refused.
   phrase: optional(nullable(str({ max: 1_000 })), null),
+  kind: optional(nullable(str({ min: 1, max: 24 })), null),
   rows: optional(
     nullable(
       list(
@@ -103,7 +110,27 @@ const receiptEditBody = model({
     ),
     null,
   ),
+};
+const receiptEditBody = model({
+  rev: required(int({ ge: 1 })),
+  ...receiptEditFields,
   approve: optional(bool(), false),
+});
+const receiptEditsBody = model({
+  changes: required(
+    list(
+      nested(
+        model({
+          id: required(str({ min: 1, max: 300 })),
+          rev: required(int({ ge: 1 })),
+          from: required(literal("approved", "dropped", "pending")),
+          status: required(literal("approved", "dropped", "pending")),
+          edit: optional(nullable(nested(model(receiptEditFields))), null),
+        }),
+      ),
+      { min: 1, max: 64 },
+    ),
+  ),
 });
 const receiptReviseBody = model({
   card_shown_at: required(datetime()),
@@ -133,6 +160,10 @@ export function verifyRoutes(d: VerifyDeps) {
   app.get("/api/verify/flow/:conversation_id/abridged-transcript", async (c) => {
     c.header("Cache-Control", "private, no-store");
     return c.json(await readPrivateOutcome(ctx, c.req.param("conversation_id"), token(c)));
+  });
+  app.get("/api/v2/projects/:project_id/question-feedback", async (c) => {
+    c.header("Cache-Control", "private, no-store");
+    return c.json(await questionFeedback(ctx, requireUser(c), c.req.param("project_id")));
   });
   app.get("/api/v2/conversations/:conversation_id/flow", async (c) => {
     c.header("Cache-Control", "private, no-store");
@@ -211,7 +242,9 @@ export function verifyRoutes(d: VerifyDeps) {
   const cid = (c: { req: { param(n: "conversation_id"): string } }) =>
     c.req.param("conversation_id");
 
-  app.post(`${receipt}/start`, async (c) => c.json(await startReceipt(ctx, cid(c), token(c))));
+  app.post(`${receipt}/start`, async (c) =>
+    c.json(await startReceipt(ctx, cid(c), token(c), c.req.query("prepare") === "1")),
+  );
 
   // Before the `:conversation_id` read, which would take "shared" as an id.
   app.get("/api/verify/receipt/shared", async (c) =>
@@ -232,7 +265,15 @@ export function verifyRoutes(d: VerifyDeps) {
   app.get(`${receipt}/map`, async (c) => c.json(await getPopcornMap(ctx, cid(c), token(c))));
 
   app.post(`${receipt}/blocks/:block_id/generate`, async (c) =>
-    c.json(await generateBlock(ctx, cid(c), c.req.param("block_id"), token(c))),
+    c.json(
+      await generateBlock(
+        ctx,
+        cid(c),
+        c.req.param("block_id"),
+        token(c),
+        c.req.query("prepare") === "1",
+      ),
+    ),
   );
 
   app.post(`${receipt}/popcorns/upgrade`, async (c) =>
@@ -247,6 +288,11 @@ export function verifyRoutes(d: VerifyDeps) {
   app.post(`${receipt}/items/:item_id/decision`, async (c) => {
     const { body } = await p.validate(c.req, { body: receiptDecisionBody });
     return c.json(await decideItem(ctx, cid(c), c.req.param("item_id"), body.data, token(c)));
+  });
+
+  app.put(`${receipt}/items`, async (c) => {
+    const { body } = await p.validate(c.req, { body: receiptEditsBody });
+    return c.json(await editReceipt(ctx, cid(c), body.data.changes, token(c)));
   });
 
   app.put(`${receipt}/items/:item_id`, async (c) => {

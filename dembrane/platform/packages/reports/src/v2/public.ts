@@ -236,7 +236,7 @@ export function verifiedLive(live: LiveSnapshot): LiveSnapshot {
   const conversations = new Map(
     [...live.conversations].filter(([id, c]) => c.summary !== null || withPopcorn.has(id)),
   );
-  return { popcorns, conversations };
+  return { popcorns, conversations, verifyEnabled: live.verifyEnabled === true };
 }
 
 /**
@@ -277,6 +277,7 @@ export const toPublicArtifact: ToPublicArtifact = (artifact) => {
     version: artifact.version,
     meta: {
       title: artifact.meta.title,
+      verifyEnabled: artifact.meta.verifyEnabled,
       language: artifact.meta.language,
       generatedAt: artifact.meta.generatedAt,
       counts: {

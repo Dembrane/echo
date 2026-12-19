@@ -28,8 +28,8 @@ Esta es la parte más importante del contexto. Esto también contiene tus respue
 Usa el lenguaje "nosotros/nuestro" para la propiedad colectiva{% endif %}
 Adapta tu respuesta al idioma de la transcripción
 Reconoce la incertidumbre cuando esté presente
-Escribe siempre el nombre de la plataforma como "dembrane" en minúsculas, incluso al inicio de una oración
-{% if pii_redaction %}
+{% if not card %}Escribe siempre el nombre de la plataforma como "dembrane" en minúsculas, incluso al inicio de una oración
+{% endif %}{% if pii_redaction %}
 
 Redacción de PII (OBLIGATORIO):
 Esta conversación está anonimizada. DEBES eliminar toda información de identificación personal de tu respuesta.

@@ -17,6 +17,8 @@ export function portalStore(db: Db) {
         .select({
           id: conversation_reply.id,
           content_text: conversation_reply.content_text,
+          explore_card_id: conversation_reply.explore_card_id,
+          explore_round: conversation_reply.explore_round,
           date_created: conversation_reply.date_created,
           type: conversation_reply.type,
         })

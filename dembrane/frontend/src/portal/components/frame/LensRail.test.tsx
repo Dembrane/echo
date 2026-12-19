@@ -53,15 +53,17 @@ it("is a tablist of the lenses in order, with the active one selected", () => {
 	]);
 });
 
-it("puts a hidden separator between lenses, not before the first", () => {
-	rail("listen");
-	const separators = screen
-		.getByTestId("portal-lens-rail")
-		.querySelectorAll("[aria-hidden]");
-	expect(separators).toHaveLength(2);
-	expect(screen.getByRole("tab", { name: /listen/i }).textContent).toBe(
-		"Listen",
+it("moves focus without changing the active recording stage", () => {
+	const select = rail("explore");
+	const active = screen.getByRole("tab", { selected: true });
+	expect(active.getAttribute("aria-controls")).toBe(
+		screen.getByRole("tabpanel").id,
 	);
+	active.focus();
+	fireEvent.keyDown(active, { code: "ArrowRight", key: "ArrowRight" });
+	expect(document.activeElement).toBe(screen.getByTestId("portal-lens-verify"));
+	expect(select).not.toHaveBeenCalled();
+	expect(active.getAttribute("aria-selected")).toBe("true");
 });
 
 it("shows a chip after the label, inside the tab", () => {

@@ -175,7 +175,9 @@ function templateMenu(): string {
         t.card.setup === "many_groups" ? "many groups at once" : "one recording",
         `purpose: ${t.card.verbs.join(", ")}`,
         `verify topics: ${t.preset.verification_topics.join(", ") || "table check"}`,
-        f.is_get_reply_enabled ? `explore: ${f.get_reply_mode ?? "summarize"}` : "explore: off",
+        f.is_get_reply_enabled !== false
+          ? `explore: ${f.get_reply_mode ?? "summarize"}`
+          : "explore: off",
         t.preset.name_label ? `name box: ${t.preset.name_label.en}` : "no name box",
         t.preset.tags.length ? `tags: ${t.preset.tags.map((x) => x.en).join(", ")}` : "",
         t.card.method ? `method: ${t.card.method}` : "",

@@ -3,7 +3,7 @@ title: Transcripten bekijken, bewerken en exporteren
 description: Vind gesprekken, controleer statussen, lees transcripten en samenvattingen, ken tags toe, transcribeer opnieuw, verplaats, verwijder en exporteer transcripten in Markdown of audio als MP3.
 audience: host
 generated_by: docs generator
-source_hash: sha256:5420ce4ad2922d1316469a587bc7023af46de66c06fb87bcd98b563840a6e53b
+source_hash: sha256:bd5cfe98e33766b99a26a9d0ab9d8b5a7d2613d1b6b35aeddf3211d92e0a5614
 ---
 
 # Transcripten bekijken, bewerken en exporteren
@@ -31,7 +31,11 @@ De volledige lijst met statuslabels en wat ze betekenen, staat bij [gesprekken e
 Open een rij om de gesprekspagina te zien:
 
 - "Samenvatting" staat bovenaan. Kopieer die, of druk op "Samenvatting opnieuw genereren" om hem te vervangen door een nieuwe versie van het taalmodel.
-- "Resultaten" verschijnt als je portal Verifiëren gebruikt en de deelnemer resultaten heeft goedgekeurd.
+- Bij "Activiteit" staan de getoonde vragen naast wat deelnemers zeiden. Controleer de tijden
+  voordat je iemand citeert. Een opnamefragment kan eerder beginnen dan de kaart. Open een
+  versie voor de eerdere tekst, reactie en beslissing. Oudere opnamen kunnen onvolledig zijn.
+- Het overzicht bevat goedgekeurde punten. Een nieuwe automatische samenvatting verandert deze
+  niet. Een verkort transcript bevat passages uit de opname in de oorspronkelijke volgorde.
 - "Transcriptie" staat eronder, met één blok met tijdstempel per stuk audio. Zet "Toon audiospeler" aan om bij elk blok mee te luisteren.
 
 ![Gesprekspagina met Samenvatting, de knoppen bij Transcriptie en de acties onderaan](../../assets/screenshots/host-transcript-view.png)

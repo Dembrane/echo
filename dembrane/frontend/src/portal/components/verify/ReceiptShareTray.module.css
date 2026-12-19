@@ -1,0 +1,25 @@
+.header {
+	background: var(--app-surface);
+	border-bottom: var(--app-stroke) solid var(--app-rule-color);
+	padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+}
+.body {
+	padding: var(--mantine-spacing-md);
+	padding-bottom: max(var(--mantine-spacing-md), env(safe-area-inset-bottom));
+}
+.summary {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--mantine-spacing-md);
+	flex-wrap: wrap;
+	margin-bottom: var(--mantine-spacing-md);
+}
+.qr {
+	width: clamp(8rem, 36vw, 11rem);
+	aspect-ratio: 1;
+	padding: var(--mantine-spacing-xs);
+	background-color: white;
+}
+.details {
+	flex: 1 1 9rem;
+}

@@ -164,6 +164,7 @@ export function loadFrontDoorSource(): SourceSnapshot {
   return {
     projectId: FRONT_DOOR_PROJECT_ID,
     projectName: project.project,
+    verifyEnabled: true,
     projectContext: project.description,
     language: project.language,
     conversations,

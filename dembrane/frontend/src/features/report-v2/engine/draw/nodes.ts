@@ -16,13 +16,19 @@ import type {
 	ConversationNode,
 	EngineLabels,
 	EngineView,
+	MapIndex,
 	NodeType,
 	PopcornNode,
-	ReportIndex,
 	ReportProject,
 	SpotlightPlacement,
 } from "../../types";
-import { type Camera, DETAIL_K, type Size, type Tier } from "../camera";
+import {
+	type Camera,
+	DETAIL_K,
+	MARKER_TEXT_MIN_PX,
+	type Size,
+	type Tier,
+} from "../camera";
 import { spotlightContentTier } from "../spotlight";
 import type { KindSpriteCache } from "../sprites";
 import { type CanvasTokens, mixColor } from "../tokens";
@@ -63,10 +69,16 @@ const TITLE_MIN_PX = 10;
 const TITLE_LINE_RATIO = 1.28;
 
 /** What a card shows: a plain block, its icon, its title, or its title with detail. */
-export type CardContent = "block" | Tier;
+export type CardContent = "block" | "compact" | Tier;
 
 /** The band of a card `sw` CSS px wide on screen, the camera's tier choosing detail. */
-export function cardContent(tier: Tier, sw: number): CardContent {
+export function cardContent(
+	tier: Tier,
+	sw: number,
+	marker = false,
+): CardContent {
+	if (marker && sw >= MARKER_TEXT_MIN_PX && sw < CARD_TITLE_MIN_PX)
+		return "compact";
 	if (sw < CARD_ICON_MIN_PX) return "block";
 	if (sw < CARD_TITLE_MIN_PX) return "icon";
 	return tier === "detail" ? "detail" : "phrase";
@@ -124,7 +136,7 @@ function fontSpec(weight: number, sizePx: number, family: string): string {
  * data/token update so per-frame card drawing is an O(1) lookup.
  */
 export function buildConversationTints(
-	index: ReportIndex,
+	index: MapIndex,
 	tokens: CanvasTokens,
 ): Map<string, string> {
 	const tints = new Map<string, string>();
@@ -214,7 +226,7 @@ export function wrapTextCached(
 
 function resolveConversationTint(
 	conversationId: string,
-	index: ReportIndex,
+	index: MapIndex,
 	tokens: CanvasTokens,
 	conversationTints: ReadonlyMap<string, string> | null,
 ): string {
@@ -228,7 +240,7 @@ function resolveConversationTint(
 function cardTint(
 	node: RenderNode,
 	colorBy: ColorBy,
-	index: ReportIndex,
+	index: MapIndex,
 	tokens: CanvasTokens,
 	conversationTints: ReadonlyMap<string, string> | null,
 ): string {
@@ -380,7 +392,7 @@ function drawPopcornContent(
 	sh: number,
 	content: CardContent,
 	effectiveK: number,
-	index: ReportIndex,
+	index: MapIndex,
 	labels: EngineLabels,
 	tokens: CanvasTokens,
 	sprites: KindSpriteCache,
@@ -414,6 +426,19 @@ function drawPopcornContent(
 		return;
 	}
 
+	if (content === "compact") {
+		// Leave the entire face to the participant's words. A tap opens the
+		// full text, kind, day and (when available) the original quote.
+		const pad = 6;
+		const w = sw - pad * 2;
+		const h = sh - pad * 2;
+		const phrase =
+			fitPhrase(ctx, pop, w, h, 14, 11, tokens, wrapCache) ??
+			floorPhrase(ctx, pop, w, h, 11, tokens, wrapCache);
+		drawPhrase(ctx, phrase, left + pad, top + pad, tokens);
+		return;
+	}
+
 	// Type grows with the card past the zoom where detail starts, so a large card is filled
 	// rather than left with an empty block. Whole px keeps the wrap cache hitting.
 	const detail = content === "detail";
@@ -428,9 +453,11 @@ function drawPopcornContent(
 	const maxPx = px(detail ? 15 : TITLE_MAX_PX);
 	const minPx = px(TITLE_MIN_PX);
 
-	const header = detail
-		? `${pop.code} · ${labels.kind(pop.kind)}${notVerified}`
-		: `${pop.code}${notVerified}`;
+	const header = !pop.code
+		? labels.kind(pop.kind)
+		: detail
+			? `${pop.code} · ${labels.kind(pop.kind)}${notVerified}`
+			: `${pop.code}${notVerified}`;
 	const headerH = rowH + px(detail ? 4 : 2);
 	const bodyTop = top + pad;
 	const bodyH = sh - pad * 2;
@@ -555,7 +582,7 @@ function drawConversationContent(
 	sw: number,
 	sh: number,
 	tier: Tier,
-	index: ReportIndex,
+	index: MapIndex,
 	labels: EngineLabels,
 	tokens: CanvasTokens,
 	sprites: KindSpriteCache,
@@ -689,7 +716,7 @@ function drawProjectContent(
 	sw: number,
 	sh: number,
 	tier: Tier,
-	index: ReportIndex,
+	index: MapIndex,
 	labels: EngineLabels,
 	tokens: CanvasTokens,
 	wrapCache: TextWrapCache,
@@ -839,7 +866,7 @@ export class CardBitmapCache {
 }
 
 /** Host only: a Popcorn not approved yet, or a conversation on the host's own text. */
-function isUnverified(node: RenderNode, index: ReportIndex): boolean {
+function isUnverified(node: RenderNode, index: MapIndex): boolean {
 	if (node.type === "project") return false;
 	if (node.type === "popcorn") {
 		const pop = index.popcorns.get(node.id);
@@ -885,7 +912,7 @@ function paintCardBody(
 	colorBy: ColorBy,
 	dim: Dim,
 	baseAlpha: number,
-	index: ReportIndex,
+	index: MapIndex,
 	labels: EngineLabels,
 	tokens: CanvasTokens,
 	sprites: KindSpriteCache,
@@ -986,7 +1013,11 @@ function paintCardBody(
 				wrapCache,
 			);
 		}
-	} else if (node.type === "project") {
+		return;
+	}
+	// Only the participant map's popcorn markers have a compact face.
+	if (content === "compact") return;
+	if (node.type === "project") {
 		const project = index.projects.get(node.id);
 		if (project) {
 			drawProjectContent(
@@ -1035,7 +1066,7 @@ function drawCard(
 	cardTier: Tier,
 	colorBy: ColorBy,
 	dim: Dim,
-	index: ReportIndex,
+	index: MapIndex,
 	labels: EngineLabels,
 	tokens: CanvasTokens,
 	sprites: KindSpriteCache,
@@ -1044,6 +1075,7 @@ function drawCard(
 	bitmaps: CardBitmapCache | null,
 	bucketAlpha: number,
 	outlineWidth: number,
+	marker = false,
 ): void {
 	const alpha = Math.max(0, Math.min(1, bucketAlpha * node.alpha));
 	if (alpha <= 0.01) return;
@@ -1053,7 +1085,7 @@ function drawCard(
 	const sh = box.h * effectiveK;
 	const left = drawX * cam.k + cam.x - sw * 0.5;
 	const top = drawY * cam.k + cam.y - sh * 0.5;
-	const content = cardContent(cardTier, sw);
+	const content = cardContent(cardTier, sw, marker);
 
 	if (bitmaps) {
 		const key = cardBitmapKey(node.id, content, dim, colorBy, scale);
@@ -1125,7 +1157,7 @@ export function drawNodes(
 	renderNodes: Iterable<RenderNode>,
 	view: EngineView,
 	hoveredId: string | null,
-	index: ReportIndex,
+	index: MapIndex,
 	labels: EngineLabels,
 	cam: Camera,
 	stage: Size,
@@ -1234,27 +1266,67 @@ export function drawNodes(
 			const moved = spotlights?.get(node.id);
 			const x = moved ? moved.x : node.x;
 			const y = moved ? moved.y : node.y;
-			drawCard(
-				ctx,
-				node,
-				x,
-				y,
-				1,
-				box,
-				cam,
-				tier,
-				view.colorBy,
-				dim,
-				index,
-				labels,
-				tokens,
-				sprites,
-				wrapCache,
-				conversationTints,
-				bitmaps,
-				bucketAlpha,
-				outlineWidth,
-			);
+			const isMarker = view.markers && node.type === "popcorn";
+			const marked = view.markers?.has(node.id);
+			if (isMarker && box.w * cam.k < MARKER_TEXT_MIN_PX) {
+				const sx = x * cam.k + cam.x;
+				const sy = y * cam.k + cam.y;
+				const radius = Math.max(3, Math.min(18, box.h * cam.k * 0.43));
+				const kind = index.popcorns.get(node.id)?.kind;
+				const sprite = kind && sprites.get(kind);
+				ctx.save();
+				ctx.globalAlpha *= node.alpha * bucketAlpha;
+				ctx.beginPath();
+				ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+				ctx.fillStyle = marked
+					? radius >= 10
+						? tokens.actionTint
+						: tokens.action
+					: tokens.surface;
+				ctx.fill();
+				ctx.lineWidth = Math.max(marked ? 2.5 : 1.5, outlineWidth);
+				ctx.strokeStyle = marked
+					? tokens.action
+					: outlineWidth
+						? tokens.text
+						: tokens.controlRule;
+				ctx.stroke();
+				if (view.selectedId === node.id) {
+					ctx.beginPath();
+					ctx.arc(sx, sy, radius + 4, 0, Math.PI * 2);
+					ctx.lineWidth = 2;
+					ctx.strokeStyle = tokens.text;
+					ctx.stroke();
+				}
+				if (radius >= 10 && sprite) {
+					const size = radius * 1.25;
+					ctx.drawImage(sprite, sx - size / 2, sy - size / 2, size, size);
+				}
+				ctx.restore();
+			} else {
+				drawCard(
+					ctx,
+					node,
+					x,
+					y,
+					1,
+					box,
+					cam,
+					tier,
+					view.colorBy,
+					dim,
+					index,
+					labels,
+					tokens,
+					sprites,
+					wrapCache,
+					conversationTints,
+					bitmaps,
+					bucketAlpha,
+					marked ? Math.max(3, outlineWidth) : outlineWidth,
+					isMarker,
+				);
+			}
 			drawnOut.push({
 				h: box.h,
 				id: node.id,

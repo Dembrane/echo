@@ -106,8 +106,13 @@ export const getParticipantConversationChunks = async (
 
 export type ParticipantConversationReply = Pick<
 	ConversationReply,
-	"id" | "content_text" | "date_created" | "type"
->;
+	| "id"
+	| "content_text"
+	| "date_created"
+	| "type"
+	| "explore_card_id"
+	| "explore_round"
+> & { fallback?: boolean };
 
 export const getParticipantConversationReplies = async (
 	projectId: string,
@@ -180,12 +185,14 @@ export const initiateConversation = async (payload: {
 	tagIdList: string[];
 	visitorId?: string;
 	consent?: InitiateConsentPayload;
+	incognito?: boolean;
 }) => {
 	return apiNoAuth.post<unknown, TConversation>(
 		`/participant/projects/${payload.projectId}/conversations/initiate`,
 		{
 			consent: payload.consent,
 			email: payload.email ?? undefined,
+			incognito: payload.incognito,
 			name: payload.name,
 			pin: payload.pin,
 			source: payload.source,
@@ -1861,6 +1868,7 @@ export type ReceiptItemView =
 	  })
 	| (ReceiptItemViewBase & {
 			block: "demographics";
+			label?: string;
 			rows: ReceiptDemographicRow[];
 	  })
 	| (ReceiptItemViewBase & {
@@ -1873,6 +1881,8 @@ export type ReceiptItemView =
 	  });
 
 export type ReceiptPlanEntry = {
+	source?: "points" | "answer" | "fields";
+	fields?: { key: string; label: string }[];
 	/**
 	 * "title", "summary", "demographics", "popcorns". A receipt created before v2 holds one
 	 * "summary:<topic_key>" entry per topic in place of "summary".
@@ -1888,13 +1898,18 @@ export type ReceiptPlanEntry = {
 export type ReceiptUpgradeState = "running" | "done" | "skipped" | "failed";
 
 export type ReceiptView = {
+	preparing?: boolean;
 	artifact_id: string;
 	conversation_id: string;
 	/** +1 on every write: the higher one is newer. */
 	seq: number;
 	plan: ReceiptPlanEntry[];
-	/** Plan ids written at least once. */
+	/** Editable Popcorn types for this project. Missing on older servers. */
+	popcorn_kinds?: ReceiptKind[];
+	/** Prepared plan ids during Talk, then only those ready for review. */
 	blocks: string[];
+	/** Final start only. Drafts checked together against the last recording cut. */
+	ready_blocks?: string[];
 	/** Deck order. */
 	items: ReceiptItemView[];
 	upgrade: { state: ReceiptUpgradeState | null; due: boolean };
@@ -1905,6 +1920,8 @@ export type ReceiptView = {
 	share_token: string;
 	/** The approved markdown, as stored. */
 	markdown: string;
+	/** Shareable download without demographics when the private version includes them. */
+	share_markdown?: string;
 };
 
 /** One approved card as a read-only share shows it. */
@@ -1921,6 +1938,7 @@ export type SharedReceiptItem =
 
 /** What a share link reads: approved cards only, no ids, statuses or who took part. */
 export type SharedReceiptView = {
+	map_enabled?: boolean;
 	/** Approved only, deck order. */
 	items: SharedReceiptItem[];
 	/** The approved markdown without who took part. */
@@ -1935,6 +1953,7 @@ export type ReceiptItemEditBody = {
 	text?: string;
 	/** Popcorn. */
 	phrase?: string;
+	kind?: ReceiptKind;
 	/** Who took part: the item's own keys. */
 	rows?: { key: string; value: string }[];
 	/** Also approve, in the same write. */
@@ -1947,9 +1966,9 @@ const receiptItemPath = (conversationId: string, itemId: string) =>
 	`${receiptPath(conversationId)}/items/${encodeURIComponent(itemId)}`;
 
 /** The receipt, created when there is none. Never resets an existing one. */
-export const startReceipt = (conversationId: string) =>
+export const startReceipt = (conversationId: string, prepare = false) =>
 	apiNoAuth.post<unknown, ReceiptView>(
-		`${receiptPath(conversationId)}/start`,
+		`${receiptPath(conversationId)}/start${prepare ? "?prepare=1" : ""}`,
 		undefined,
 		participantTokenConfig(conversationId),
 	);
@@ -1965,9 +1984,13 @@ export const getReceipt = (conversationId: string) =>
 /** A stalled model call fails into the retry UI instead of hanging. */
 const RECEIPT_MODEL_TIMEOUT_MS = 90_000;
 
-export const generateReceiptBlock = (conversationId: string, blockId: string) =>
+export const generateReceiptBlock = (
+	conversationId: string,
+	blockId: string,
+	prepare = false,
+) =>
 	apiNoAuth.post<unknown, ReceiptView>(
-		`${receiptPath(conversationId)}/blocks/${encodeURIComponent(blockId)}/generate`,
+		`${receiptPath(conversationId)}/blocks/${encodeURIComponent(blockId)}/generate${prepare ? "?prepare=1" : ""}`,
 		undefined,
 		{
 			timeout: RECEIPT_MODEL_TIMEOUT_MS,
@@ -1999,7 +2022,25 @@ export const decideReceiptItem = (
 	apiNoAuth.post<unknown, ReceiptView>(
 		`${receiptItemPath(conversationId, itemId)}/decision`,
 		body,
-		participantTokenConfig(conversationId),
+		{ timeout: 10_000, ...participantTokenConfig(conversationId) },
+	);
+
+export type ReceiptChange = {
+	id: string;
+	rev: number;
+	from: ReceiptItemStatus;
+	status: ReceiptItemStatus;
+	edit?: Omit<ReceiptItemEditBody, "rev" | "approve">;
+};
+
+export const editReceipt = (conversationId: string, changes: ReceiptChange[]) =>
+	apiNoAuth.put<unknown, ReceiptView>(
+		`${receiptPath(conversationId)}/items`,
+		{ changes },
+		{
+			timeout: RECEIPT_MODEL_TIMEOUT_MS,
+			...participantTokenConfig(conversationId),
+		},
 	);
 
 export const editReceiptItem = (
@@ -2010,7 +2051,10 @@ export const editReceiptItem = (
 	apiNoAuth.put<unknown, ReceiptView>(
 		receiptItemPath(conversationId, itemId),
 		body,
-		participantTokenConfig(conversationId),
+		{
+			timeout: RECEIPT_MODEL_TIMEOUT_MS,
+			...participantTokenConfig(conversationId),
+		},
 	);
 
 /** A voice rewrite: `card_shown_at` and `until` are on the portal's clock, as ISO strings. */

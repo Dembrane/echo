@@ -1,11 +1,34 @@
 ---
 title: Refining & verifying
-description: The "ECHO" button on the recording screen and its two options, "Explore" for a reply to think with and "Verify" for a short outcome you approve.
+description: Follow questions, review the words on each card and choose what goes on your receipt.
 audience: participant
 generated_by: docs generator
 ---
 
 # Refining & verifying
+
+If you see "Next question", talk about the question on screen before moving on.
+Your host may include Explore. It uses a language model to suggest follow-ups based on
+what you have said. You can go back to an earlier question.
+
+## Check the cards together
+
+1. At the end, tap "Did we hear you right?" if it appears. Keep talking while recording.
+   You may see a title, a summary, individual points called popcorns or answers to earlier questions.
+2. Say what needs changing while the card is open and tap "Rewrite this". You can keep
+   checking other cards while the wording changes. Choose "Edit" to type a correction.
+3. Swipe right or tap "Looks right" to approve. Use "Skip" to leave a card off the receipt.
+   Skipping a card does not delete the recording. Your host can see the review history.
+4. Choose "Finish recording". Wait until your thank-you message appears.
+
+## Before you share
+
+Check the approved items. Use "Edit" and then "Done" to save changes before opening the map.
+Opening the map makes the receipt read-only. "Share or save" lets you share a link. Anyone
+with the link can read the approved title, summary and popcorns. It leaves out the transcript,
+feedback and the "Who took part" card. Check the wording for names and personal details.
+
+## If you see the ECHO button
 
 While you record, you may see a button labelled "ECHO". It gives you up to two ways to sharpen
 what you are saying: "Explore" and "Verify". Your host decides whether you get one, both or
@@ -14,7 +37,7 @@ neither. Both are in Beta.
 The button works once you have recorded for 60 seconds. Until then it fills up, and tapping it
 tells you how many seconds are left. Recording goes on while you use it.
 
-## Explore
+### Explore
 
 The portal describes it as: "Get a question to go deeper".
 
@@ -22,7 +45,7 @@ A language model writes a reply on your screen. It draws on what you said so far
 host described the project, and on summaries of other conversations in the same project. Read it,
 then keep talking.
 
-## Verify
+### Verify
 
 The portal describes it as: "Check what we captured together".
 
@@ -40,7 +63,7 @@ Your host sees only the outcomes you approve. A draft you do not approve is not 
 If your host switched on anonymisation for the project, any personal details you type when editing
 an outcome by hand are also redacted before the outcome is saved.
 
-## Waits and reminders
+### Waits and reminders
 
 - After you use "Explore" or "Verify", that option rests for 2 minutes. It shows "Cooling down.".
 - "Revise" can be used again after 30 seconds. If you said nothing new, you see: "No new feedback

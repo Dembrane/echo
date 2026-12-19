@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import { Anchor, Button } from "@mantine/core";
+import { Button, Text } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import { useId } from "react";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
 import { testId } from "@/lib/testUtils";
@@ -11,73 +11,82 @@ import { startProjectFromReceipt } from "./paths";
 
 /**
  * "See the map": a button (the address holds the share token, so never an `href`).
- * `fallback` is today's pill, shown by the page's lazy import when this chunk fails to load.
  */
 export function MapEntryButton({
 	to,
 	own = false,
+	readOnly = false,
 }: {
 	to: string;
 	own?: boolean;
-	fallback?: ReactNode;
+	readOnly?: boolean;
 }) {
 	const ready = usePortalMapCatalog();
 	const navigate = useI18nNavigate();
+	const noticeId = useId();
+	const warn = own && !readOnly;
 	if (!ready) return null;
 	return (
-		<Button
-			variant="filled"
-			size="md"
-			rightSection={<ArrowRightIcon size={16} weight="light" />}
-			onClick={() => navigate(to, { state: { own } })}
-			{...testId("portal-map-entry-button")}
-		>
-			<Trans>See the map</Trans>
-		</Button>
+		<>
+			{warn && (
+				<Text id={noticeId} size="sm" c="dimmed" mb="sm">
+					<Trans>After you open the map, this receipt is read-only.</Trans>
+				</Text>
+			)}
+			<Button
+				variant="filled"
+				size="lg"
+				data-wrap
+				fullWidth
+				aria-describedby={warn ? noticeId : undefined}
+				rightSection={<ArrowRightIcon size={16} weight="light" />}
+				onClick={() => navigate(to, { state: { own } })}
+				{...testId("portal-map-entry-button")}
+			>
+				<Trans>See the map</Trans>
+			</Button>
+		</>
 	);
 }
 
-/**
- * The quiet "Start your own project" link, for a receipt without a map. Hidden when the
- * host switched dembrane's offers off; does nothing in the host's preview.
- */
-export function StartProjectLink({
+/** The only forward action when the host ends the playlist with a project invitation. */
+export function CreatePortalButton({
 	projectId,
 	token,
+	surface = "receipt",
 }: {
 	projectId: string;
 	token: string;
-	/** Kept for callers; the label is the same for a participant and a reader. */
-	own?: boolean;
+	surface?: "receipt" | "map";
 }) {
 	const ready = usePortalMapCatalog();
 	const project = useParticipantProjectById(projectId);
 	const { language } = useLanguage();
-	if (
-		!ready ||
-		!project.data ||
-		project.data.is_dembrane_event_cta_enabled === false
-	)
+	if (!ready || !project.data || !project.data.is_project_invite_enabled)
 		return null;
 	return (
-		<Anchor
-			component="button"
+		<Button
 			type="button"
-			size="sm"
-			c="dimmed"
-			className="inline-flex items-center gap-1"
+			variant="filled"
+			size="lg"
+			data-wrap
+			fullWidth={surface === "receipt"}
+			rightSection={<ArrowRightIcon size={16} weight="light" aria-hidden />}
 			onClick={() =>
 				startProjectFromReceipt({
 					language,
 					projectId,
-					surface: "receipt",
+					surface,
 					token,
 				})
 			}
-			{...testId("portal-start-project-link")}
+			{...testId(
+				surface === "map"
+					? "portal-map-start-project"
+					: "portal-start-project-link",
+			)}
 		>
-			<Trans id="portal.map.start_own_project">Start your own project</Trans>
-			<ArrowRightIcon size={16} weight="light" aria-hidden />
-		</Anchor>
+			<Trans>Create a dembrane portal</Trans>
+		</Button>
 	);
 }

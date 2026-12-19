@@ -21,6 +21,8 @@ interface DefaultTopic {
   readonly key: string;
   readonly icon: string;
   readonly sort: number;
+  /** What to include in a single receipt summary, without the standalone card's layout. */
+  readonly focus: string;
   /** The instruction in English: what the database holds and every other language reads. */
   readonly prompt: string;
   /** The approved Dutch instruction, used when the project's language is Dutch. */
@@ -38,6 +40,7 @@ interface DefaultTopic {
 export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
   {
     key: "agreements",
+    focus: "Main points, common ground and unresolved differences.",
     icon: ":white_check_mark:",
     sort: 1,
     prompt:
@@ -60,6 +63,7 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
   },
   {
     key: "disagreements",
+    focus: "Opposing views and the reasons on each side.",
     icon: ":warning:",
     sort: 2,
     prompt:
@@ -81,6 +85,7 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
   },
   {
     key: "actions",
+    focus: "Proposed actions, agreed next steps and who volunteered.",
     icon: ":arrow_upper_right:",
     sort: 3,
     prompt:
@@ -103,6 +108,7 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
   },
   {
     key: "gems",
+    focus: "Briefly mentioned ideas or stories that could matter.",
     icon: ":mag:",
     sort: 4,
     prompt:
@@ -124,6 +130,7 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
   },
   {
     key: "truths",
+    focus: "Problems, risks or doubts in the words people used.",
     icon: ":eyes:",
     sort: 5,
     prompt:
@@ -145,6 +152,7 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
   },
   {
     key: "heard",
+    focus: "What was said, in order, using the speakers’ own words.",
     icon: ":ear:",
     sort: 6,
     prompt:
@@ -166,6 +174,7 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
   },
   {
     key: "moments",
+    focus: "Changes of view and what prompted them.",
     icon: ":rocket:",
     sort: 7,
     prompt:
@@ -190,6 +199,13 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
 /** The key a project falls back to when it selected nothing: one topic, so no picker. */
 export const DEFAULT_TOPIC_KEY = "agreements";
 
+/** Only unedited global topics can use a built-in translation or receipt focus. */
+export function shippedTopic(key: string, stored: string | null) {
+  const topic = DEFAULT_TOPICS.find((t) => t.key === key);
+  if (!topic || stored === null) return undefined;
+  return stored === topic.prompt || SUPERSEDED_PROMPTS[key]?.includes(stored) ? topic : undefined;
+}
+
 /**
  * The instruction for a global topic in the project's language: the approved Dutch text
  * for a Dutch project, otherwise the current English. A stored text that is the current
@@ -201,9 +217,8 @@ export function defaultTopicPrompt(
   stored: string | null,
   language: string | null | undefined,
 ): string | null {
-  const topic = DEFAULT_TOPICS.find((t) => t.key === key);
-  if (!topic || stored === null) return stored;
-  if (stored !== topic.prompt && !SUPERSEDED_PROMPTS[key]?.includes(stored)) return stored;
+  const topic = shippedTopic(key, stored);
+  if (!topic) return stored;
   return (language ?? "").toLowerCase().startsWith("nl") ? topic.promptNl : topic.prompt;
 }
 

@@ -1245,3 +1245,27 @@ msgstr "Besluit"
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.todo"
 msgstr "To-do"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.moment"
+msgstr "Op welk moment werd dit voor jou concreet?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.perspective"
+msgstr "Wie zou dit anders kunnen zien en waarom?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.week"
+msgstr "Wat zou je als eerste proberen als je maar één week had?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.unspoken"
+msgstr "Wat is er in dit gesprek nog niet aan bod gekomen?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.outside"
+msgstr "Wat zou je willen dat iemand buiten deze groep begrijpt?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.rethink"
+msgstr "Waardoor zou je van gedachten veranderen?"

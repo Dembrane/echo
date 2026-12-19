@@ -22,7 +22,7 @@ import type {
 	EngineView,
 	Guide,
 	LaidOut,
-	ReportIndex,
+	MapIndex,
 } from "../types";
 
 export {
@@ -41,6 +41,10 @@ export {
 	type Size,
 	type Tier,
 };
+
+/** Marker maps use the card face for the phrase as soon as four short
+ * lines fit. The normal report cards also have a heading and need more room. */
+export const MARKER_TEXT_MIN_PX = 88;
 
 /** Motion timing constants (architecture 7.3 & DDW capabilities). */
 export const MORPH_TOTAL_MS = 1180;
@@ -467,7 +471,7 @@ export function resolveChapterCamera(
 	target: ChapterCamera,
 	view: EngineView,
 	laidOut: LaidOut,
-	index: ReportIndex,
+	index: MapIndex,
 	stage: Size,
 	boxes: CardBoxes,
 ): Camera {
@@ -484,6 +488,15 @@ export function resolveChapterCamera(
 			return fitAll();
 		}
 		const box = node.type === "popcorn" ? boxes.popcorn : boxes.conversation;
+		// In marker mode the point details are already open in a sheet. Keep
+		// the selected dot and its neighbours in the area above the sheet.
+		if (view.markers && view.selectedId === target.id) {
+			const k = Math.min(
+				(MARKER_TEXT_MIN_PX - 4) / box.w,
+				stage.w / (box.w * 3),
+			);
+			return centreAt(node, k, { h: stage.h * 0.68, w: stage.w });
+		}
 		const fitOneK = Math.min(
 			(stage.w * 0.52) / box.w,
 			(stage.h * 0.52) / box.h,

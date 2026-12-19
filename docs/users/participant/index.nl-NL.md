@@ -3,7 +3,7 @@ title: Voor deelnemers
 description: Je bent uitgenodigd om je gedachten te delen via dembrane. Op deze korte pagina's lees je wat je kunt verwachten, hoe je opneemt en wat er met jouw gegevens gebeurt.
 audience: participant
 generated_by: docs generator
-source_hash: sha256:7efe79fa6ed909005cf370d1b3f3005e4a99f9a4f3574067368f7573d19cf3b7
+source_hash: sha256:e444f7a28dabc21633ea4fe0d6fddf60a933c789d7783bbe1a505de493253c0b
 ---
 
 # Voor deelnemers
@@ -20,8 +20,7 @@ jouw eigen woorden.
   de bedankpagina.
 - [Je gesprek opnemen](./recording-your-conversation.nl-NL.md): opnemen, pauzeren, afronden,
   typen in plaats van spreken, en omgaan met offline momenten of meldingen.
-- [Verdiepen en verifiëren](./refining-and-verifying.nl-NL.md): de knop "ECHO", als jouw host die
-  heeft aangezet.
+- [Je bijdrage controleren](./refining-and-verifying.nl-NL.md) en zien wat er in de gedeelde kopie staat.
 - [Jouw privacy en jouw gegevens](./your-privacy-and-data.nl-NL.md): wat de privacykaart je vertelt
   voordat je opneemt, en welke keuzes je hebt.
 - [Jouw rapport](./your-report.nl-NL.md): het rapport dat jouw host achteraf kan publiceren.

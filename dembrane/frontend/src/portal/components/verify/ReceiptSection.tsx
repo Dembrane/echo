@@ -1,19 +1,14 @@
-import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Box, Group, Stack, Text, Title } from "@mantine/core";
-import { SealCheckIcon } from "@phosphor-icons/react";
+import { Box, Stack, Text, Title } from "@mantine/core";
 import { Fragment, type ReactNode } from "react";
-import { toast } from "@/components/common/Toaster";
-import type { ReceiptItemView } from "@/lib/api";
+import type { ReceiptItemView, ReceiptView } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
-import {
-	useDecideReceiptItem,
-	useEditReceiptItem,
-	useReceipt,
-} from "./hooks/receipt";
+import type { ReceiptEditor } from "./hooks/useReceiptEditor";
 import { PrivateAbridgement } from "./PrivateAbridgement";
+import { VerifiedAt } from "./ReceiptDetails";
 import { ReceiptItem } from "./ReceiptItem";
+import classes from "./ReceiptSection.module.css";
 
 const RULE = { borderColor: "var(--app-rule-color)" };
 
@@ -24,70 +19,47 @@ const Part = ({ children, id }: { children: ReactNode; id?: string }) => (
 	</Box>
 );
 
-/**
- * The receipt on the finish page, under "Your receipt": decided items in deck order
- * (popcorns under their own heading), then every pending one under "Not checked yet".
- * It reads as one document: a header with the date of the last check, then each part
- * between rules. The landscape slot is a read-only seam. Absent when the conversation has
- * no receipt.
- */
+/** Decisions and the private abridgement stay on the recording device's screen. */
 export const ReceiptSection = ({
 	conversationId,
-	enabled,
-	editMode = false,
+	fallbackTitle,
+	view,
+	editor,
+	actions,
 }: {
 	conversationId: string;
-	/** Whether the project has Verify on; without it there is no receipt to ask for. */
-	enabled: boolean;
-	/** The page's Edit is on: every item shows its own controls. */
-	editMode?: boolean;
+	fallbackTitle?: string | null;
+	view: ReceiptView;
+	editor: ReceiptEditor;
+	actions: ReactNode;
 }) => {
-	const { data: view } = useReceipt(conversationId, enabled);
-	const decide = useDecideReceiptItem(conversationId);
-	const edit = useEditReceiptItem(conversationId);
-
-	if (!view || view.items.length === 0) return null;
-
-	const notSaved = () => toast.error(t`Your change was not saved. Try again.`);
-	const busy = (id: string) =>
-		(decide.isPending && decide.variables?.itemId === id) ||
-		(edit.isPending && edit.variables?.itemId === id);
-
-	const firstSummary = view.items.find((item) => item.block === "summary");
+	const firstSummary = view.items.find(
+		(item) =>
+			item.block === "summary" &&
+			(item.id === "summary" || item.id.startsWith("summary:")),
+	);
 	const render = (item: ReceiptItemView) => (
 		<Fragment key={item.id}>
 			<ReceiptItem
 				item={item}
-				busy={busy(item.id)}
-				editMode={editMode}
-				// mutateAsync, not mutate's callbacks: those fire only for the latest call.
-				onDecide={(status) =>
-					decide
-						.mutateAsync({ itemId: item.id, rev: item.rev, status })
-						.catch(notSaved)
-				}
-				onSave={(change) =>
-					edit
-						.mutateAsync({
-							approve: true,
-							itemId: item.id,
-							rev: item.rev,
-							...change,
-						})
-						.catch(notSaved)
-				}
+				kinds={view.popcorn_kinds}
+				field={editor.field(item)}
 			/>
-			{firstSummary === item && !editMode && (
+			{firstSummary === item && !editor.editing && (
 				<PrivateAbridgement conversationId={conversationId} finished />
 			)}
 		</Fragment>
 	);
 
 	const decided = view.items.filter((i) => i.status !== "pending");
+	const title = decided.find(
+		(i) => i.block === "title" && i.status === "approved",
+	);
 	const popcorns = decided.filter((i) => i.block === "popcorn");
 	const pending = view.items.filter((i) => i.status === "pending");
 
 	const checkedAt = decided
+		.filter((item) => item.status === "approved")
 		.map((i) => i.decided_at)
 		.filter((d): d is string => !!d)
 		.sort()
@@ -95,46 +67,38 @@ export const ReceiptSection = ({
 
 	return (
 		<Box
-			className="border-b"
+			className="min-w-0 border-b [overflow-wrap:anywhere]"
 			style={RULE}
 			{...testId("portal-receipt-section")}
 		>
-			<Group
-				justify="space-between"
-				align="center"
-				wrap="nowrap"
-				className="border-t-2 py-4"
-				style={RULE}
-			>
-				<Title order={2}>
-					<Trans id="participant.receipt.section.title">Your receipt</Trans>
-				</Title>
-				{checkedAt && (
-					<Group
-						gap="xs"
-						wrap="nowrap"
-						align="center"
-						{...testId("portal-receipt-checked")}
-					>
-						<SealCheckIcon size={16} weight="light" aria-hidden />
-						<Text size="sm" c="dimmed">
-							{new Date(checkedAt).toLocaleDateString(i18n.locale, {
-								day: "numeric",
-								month: "long",
-								year: "numeric",
-							})}
-						</Text>
-					</Group>
+			<div
+				className={classes.tear}
+				aria-hidden="true"
+				{...testId("portal-receipt-tear")}
+			/>
+			<Stack gap="sm" py="md">
+				{title?.block === "title" ? (
+					editor.editing ? (
+						render(title)
+					) : (
+						<Title order={2} {...testId(`portal-receipt-item-${title.id}`)}>
+							{title.text}
+						</Title>
+					)
+				) : (
+					<Title order={2}>{fallbackTitle?.trim() || t`Conversation`}</Title>
 				)}
-			</Group>
+				<VerifiedAt at={checkedAt} />
+			</Stack>
+			{actions}
 			{decided
-				.filter((i) => i.block !== "popcorn")
+				.filter((i) => i.block !== "popcorn" && i !== title)
 				.map((item) => (
 					<Part key={item.id}>{render(item)}</Part>
 				))}
 			{popcorns.length > 0 && (
 				<Part id="portal-receipt-popcorns">
-					<Stack gap="lg">
+					<Stack gap="md">
 						<Title order={5}>{t`Popcorns`}</Title>
 						{popcorns.map(render)}
 					</Stack>

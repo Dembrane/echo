@@ -1,0 +1,38 @@
+.fields {
+	padding: 0 var(--inset) var(--inset);
+}
+.fields :global(.mantine-Input-input) {
+	resize: none;
+}
+.attachment {
+	min-width: 0;
+}
+@container (max-width: 410px) {
+	.toolbar [data-verify-control] :global(.mantine-Button-label),
+	.toolbar
+		[data-verify-control]
+		:global(.mantine-Button-section[data-position="right"]) {
+		display: none;
+	}
+	.toolbar [data-verify-control] :global(.mantine-Button-section) {
+		margin: 0;
+	}
+	.toolbar :global(.mantine-ActionIcon-root) {
+		width: 32px;
+	}
+	.attachment {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.attachment > img {
+		grid-column: 1 / -1;
+	}
+}
+@container (max-width: 340px) {
+	.toolbar {
+		width: 100%;
+	}
+	.toolbar > :last-child {
+		margin-inline-start: auto;
+	}
+}

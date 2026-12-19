@@ -3,7 +3,7 @@ title: Gesprekken en transcripten
 description: De gesprekken in een project vinden, lezen, samenvatten, bewerken, verplaatsen, downloaden en verwijderen, en wat elke status en elk label betekent.
 audience: host
 generated_by: docs generator
-source_hash: sha256:c201125dfdd7da96606a9982499c3989094bafb336cf63ddfcbf6caa973507da
+source_hash: sha256:322a791541a89193abdcfdd8f8414e5536839958621baf843a5a7607bad7f58d
 ---
 
 # Gesprekken en transcripten
@@ -56,10 +56,12 @@ er binnenkomt. Zie [opnemen](./recording.nl-NL.md).
 ## Een gesprekspagina
 
 - De kop toont de titel, de naam van de deelnemer, de startdatum en -tijd, en de tags.
-- "Samenvatting" wordt vanzelf geschreven als het gesprek is afgerond, in de taal van het project.
-  Kopieer die, of kies "Samenvatting opnieuw genereren" om hem te vervangen.
-- "Resultaten" toont wat de deelnemer met Verifiëren goedkeurde. Concepten die nooit zijn
-  goedgekeurd, worden niet getoond.
+- "Overzicht" toont de automatische samenvatting. Opnieuw genereren verandert de
+  goedgekeurde punten niet. Een verkort transcript bevat passages uit het origineel in volgorde.
+- "Activiteit" toont de volgorde van de kaarten, ook als iemand terugging. Op de tijdlijn
+  staan vragen en versies bij de woorden van de deelnemers. Hier zie je ook de reacties en
+  beslissingen. Overgeslagen punten staan niet in de gedeelde kopie. Bij oudere gesprekken
+  kan een deel van de geschiedenis ontbreken.
 - "Transcriptie" toont één blok per stuk met de kloktijd. De icoontjes erboven zijn "Transcript
   downloaden", kopiëren en opnieuw transcriberen. "Toon audiospeler" zet onder elk stuk een speler.
 - Onderaan: "Verplaatsen naar een ander project", "Download audio" en "Gesprek verwijderen".

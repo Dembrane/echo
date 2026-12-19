@@ -8,6 +8,7 @@ export const frontDoorSpec: ReportV2Spec = {
   "version": 2,
   "meta": {
     "title": "Where could collective intelligence actually help you?",
+    "verifyEnabled": true,
     "language": "en",
     "generatedAt": "2026-12-01T12:00:00.000Z",
     "capped": false,
@@ -3883,6 +3884,7 @@ export const frontDoorArtifact: ReportV2Artifact = {
   "version": 2,
   "meta": {
     "title": "Where could collective intelligence actually help you?",
+    "verifyEnabled": true,
     "language": "en",
     "generatedAt": "2026-12-01T12:00:00.000Z",
     "counts": {
@@ -8038,6 +8040,7 @@ export const frontDoorPublicArtifact: PublicReportV2Artifact = {
   "version": 2,
   "meta": {
     "title": "Where could collective intelligence actually help you?",
+    "verifyEnabled": true,
     "language": "en",
     "generatedAt": "2026-12-01T12:00:00.000Z",
     "counts": {

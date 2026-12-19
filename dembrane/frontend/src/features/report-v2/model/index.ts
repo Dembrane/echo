@@ -1,13 +1,13 @@
 import { RECEIPT_KINDS, type ReceiptKind } from "../contract/contract.gen";
 import type {
-	AnyArtifact,
 	ConversationNode,
 	EntityMode,
 	IndexEdge,
+	MapIndex,
+	MapSource,
 	Measure,
 	NodeType,
 	PopcornNode,
-	ReportIndex,
 	ReportProject,
 	Theme,
 	ViewId,
@@ -50,7 +50,9 @@ function collectTreeEdges(
  * Builds the pure lookup index used by layouts, engine, filters and rail views.
  * Runs once per artifact.
  */
-export function buildIndex(artifact: AnyArtifact): ReportIndex {
+export function buildIndex<T extends MapSource>(
+	artifact: T,
+): MapIndex & { artifact: T } {
 	const isHost = "host" in artifact && artifact.host !== undefined;
 
 	const popcorns = new Map<string, PopcornNode>();
@@ -74,7 +76,7 @@ export function buildIndex(artifact: AnyArtifact): ReportIndex {
 	for (const pop of artifact.popcorns) {
 		popcorns.set(pop.id, pop);
 		typeOf.set(pop.id, "popcorn");
-		byCode.set(pop.code, pop.id);
+		if (pop.code) byCode.set(pop.code, pop.id);
 	}
 
 	for (const theme of artifact.themes) {

@@ -1,5 +1,10 @@
+import { createHash } from "node:crypto";
 import { requireAiBudget } from "@dembrane/allowance";
-import { conversationForBff, conversationLock } from "@dembrane/conversations";
+import {
+  collectQuestionFeedback,
+  conversationForBff,
+  conversationLock,
+} from "@dembrane/conversations";
 import {
   ABRIDGE_SYSTEM,
   abridgementInput,
@@ -17,9 +22,11 @@ import {
   saveAbridgement,
   schema,
 } from "@dembrane/db";
-import type { Signed } from "@dembrane/http";
+import { projectFor, type Signed } from "@dembrane/http";
 import { withPayer } from "@dembrane/observability";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { orderedHostCards, publicPortalCards } from "@dembrane/projects";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { conversationHistory, type FlowEntry } from "./flow-model";
 import { RECEIPT_KEY, type Receipt } from "./receipt/model";
@@ -35,13 +42,20 @@ const event = z.object({
     z.object({
       type: z.literal("explore"),
       source: z.enum(["host", "ai"]),
-      text: z.string().trim().min(1).max(10000),
+      host_id: z.uuid().optional(),
+      feedback_disclosed: z.boolean().optional(),
+      text: z.string().trim().min(1).max(10000).optional(),
+      fingerprint: z
+        .string()
+        .regex(/^[\da-f]{64}$/)
+        .optional(),
     }),
     z.object({
       type: z.literal("format_feedback"),
       outcome_id: z.string().uuid(),
       rating: z.enum(["up", "down"]).nullable(),
     }),
+    z.object({ type: z.literal("left"), visit: z.string().uuid() }),
     z.object({
       type: z.literal("rating"),
       visit: z.string().uuid(),
@@ -55,49 +69,21 @@ const event = z.object({
   ]),
 });
 
-/** Check a whole host card, including the legacy bulleted format. Never accept
- * participant-supplied free text as a question in the host's record. */
-export function hostCards(description: string | null) {
-  const text = description?.trim();
-  if (!text) return [];
-  const explicit = text.split(/\r?\n[ \t]*---[ \t]*(?=\r?\n|$)/);
-  const cards: string[] = [];
-  if (explicit.length > 1) cards.push(...explicit.map((s) => s.trim()).filter(Boolean));
-  else {
-    const prose: string[] = [];
-    const flush = () => {
-      if (prose.length) cards.push(prose.splice(0).join("\n\n"));
-    };
-    for (const raw of text.split(/\r?\n+/)) {
-      const line = raw
-        .trim()
-        .replace(/^(?:[-*•]|\d+[.)])\s+/, "")
-        .trim();
-      if (line.length >= 8 && line.endsWith("?")) {
-        flush();
-        cards.push(line);
-      } else if (line) prose.push(line);
-    }
-    flush();
-  }
-  const seen = new Set<string>();
-  return cards
-    .filter((c) => {
-      const key = c.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .slice(0, 12);
-}
-
 const replyScope = (id: string) =>
-  and(eq(reply.conversation_id, id), eq(reply.type, "assistant_reply"));
+  or(
+    and(
+      eq(reply.conversation_id, id),
+      inArray(reply.type, ["assistant_reply", "fallback_question"]),
+    ),
+    and(isNull(reply.conversation_id), eq(reply.reply, id), eq(reply.type, "assistant_reply")),
+  );
+
+const fingerprint = (text: string) => createHash("sha256").update(text.trim()).digest("hex");
 
 async function privateOutcome(ctx: Ctx, id: string, projectId: string, enabled: boolean | null) {
   if (!enabled) throw notFound();
   const receipt = (await ctx.store.receipt(id))?.receipt as Receipt | undefined;
-  if (!receipt?.items.some((i) => i.block === "summary")) throw notFound();
+  if (!receipt?.items.some((i) => i.block === "summary" && i.id === "summary")) throw notFound();
   const source = await readAbridgementSource(ctx.d.db, id, [projectId], "host");
   return source?.outcome ?? null;
 }
@@ -154,22 +140,42 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
   const { db } = ctx.d;
   let payload: FlowEntry;
   if (data.type === "explore") {
+    const digest = data.fingerprint ?? (data.text && fingerprint(data.text));
+    if (!digest) throw invalid();
     if (data.source === "host") {
-      const text = hostCards(found.project.default_conversation_description).find(
-        (q) => q === data.text,
+      const cards = publicPortalCards(found.project.portal_card_settings);
+      const candidates = orderedHostCards(found.project.default_conversation_description, cards);
+      const matches = candidates.filter(
+        ({ text, host }) =>
+          fingerprint(text) === digest && (!data.host_id || host?.id === data.host_id),
       );
-      if (!text) throw invalid();
-      payload = { type: "explore", source: "host", text };
+      const match = matches[0];
+      if (!match) throw invalid();
+      // An older portal may send a fingerprint shared by two equal questions.
+      // Keep that visit in history without attributing it to either answer.
+      const host = matches.length === 1 ? match.host : undefined;
+      payload = {
+        type: "explore",
+        source: "host",
+        text: match.text,
+        ...(host && { host_id: host.id, kind: host.kind }),
+      };
     } else {
       const [matched] = await db
         .select({ id: reply.id })
         .from(reply)
-        .where(and(replyScope(id), eq(reply.content_text, data.text)))
+        .where(
+          and(
+            replyScope(id),
+            sql`encode(sha256(convert_to(btrim(${reply.content_text}), 'UTF8')), 'hex') = ${digest}`,
+          ),
+        )
         .orderBy(desc(reply.date_created))
         .limit(1);
       if (!matched) throw invalid();
       payload = { type: "explore", source: "ai", reply_id: matched.id };
     }
+    if (data.feedback_disclosed) payload.feedback_disclosed = true;
   } else if (data.type === "format_feedback") {
     const outcome = await privateOutcome(
       ctx,
@@ -179,7 +185,7 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
     );
     if (outcome?.id !== data.outcome_id) throw invalid();
     payload = data;
-  } else if (data.type === "rating") {
+  } else if (data.type === "rating" || data.type === "left") {
     const [visit] = await db
       .select({ id: events.event_id })
       .from(events)
@@ -187,7 +193,9 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
         and(
           eq(events.conversation_id, id),
           eq(events.event_id, data.visit),
-          sql`${events.payload}->>'type' = 'explore'`,
+          data.type === "rating"
+            ? sql`${events.payload}->>'type' = 'explore'`
+            : sql`${events.payload}->>'type' in ('explore','shown')`,
         ),
       );
     if (!visit) throw invalid();
@@ -203,13 +211,70 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
   // Keep the tap order across a short network delay. Server-authored decisions
   // always use the server clock.
   const stamp = Date.parse(at);
-  const occurred_at = Math.abs(stamp - now.getTime()) <= 120_000 ? at : now.toISOString();
+  // Delayed visits can arrive after a network outage in this recording.
+  const earliest = Math.min(
+    now.getTime() - 120_000,
+    Date.parse(found.conversation.created_at ?? now.toISOString()) - 120_000,
+  );
+  const occurred_at =
+    stamp >= earliest && stamp <= now.getTime() + 120_000 ? at : now.toISOString();
   await db
     .insert(events)
     .values({ conversation_id: id, event_id, occurred_at, payload })
     .onConflictDoNothing({
       target: [events.conversation_id, events.event_id],
     });
+  if (data.type === "left") {
+    // The transcript can arrive first or the worker can finish after this visit.
+    await collectQuestionFeedback(db, id, { visit: data.visit }).catch(() =>
+      ctx.d.logger.warn({ conversationId: id }, "question feedback unavailable"),
+    );
+  }
+}
+
+/** A host sees counts per question. No transcript excerpts, generated
+ * question text, recording identifiers, or individual visitor records. */
+export async function questionFeedback(ctx: Ctx, who: Signed, projectId: string) {
+  await projectFor(ctx.d.access, who, projectId, "conversation:read");
+  const visit = alias(events, "visit");
+  const conv = schema.conversation;
+  const source = sql<string>`${visit.payload}->>'source'`;
+  const label = sql<string | null>`${visit.payload}->>'text'`;
+  const step = sql<
+    string | null
+  >`coalesce(${visit.payload}->>'host_id',${reply.explore_card_id}::text)`;
+  const signal = sql<string>`${events.payload}->>'signal'`;
+  const rows = await ctx.d.db
+    .select({
+      source,
+      label,
+      step,
+      round: reply.explore_round,
+      signal,
+      count: sql<number>`count(distinct ${conv.id})::int`,
+    })
+    .from(events)
+    .innerJoin(conv, eq(events.conversation_id, conv.id))
+    .innerJoin(
+      visit,
+      and(
+        eq(visit.conversation_id, conv.id),
+        sql`${events.payload}->>'visit' = ${visit.event_id}::text`,
+      ),
+    )
+    .leftJoin(reply, sql`${visit.payload}->>'reply_id'=${reply.id}::text`)
+    .where(
+      and(
+        eq(conv.project_id, projectId),
+        isNull(conv.deleted_at),
+        eq(conv.is_over_cap, false),
+        sql`${events.payload}->>'type'='question_feedback' and ${visit.payload}->>'type'='explore'`,
+      ),
+    )
+    .groupBy(source, label, step, reply.explore_round, signal)
+    .orderBy(desc(sql`count(distinct ${conv.id})`), label, step, reply.explore_round, signal)
+    .limit(500);
+  return { rows };
 }
 
 async function authorized(ctx: Ctx, who: Signed, id: string, write = false) {
@@ -247,9 +312,22 @@ export async function readFlow(ctx: Ctx, who: Signed, id: string) {
   const needsSpeech =
     receipt?.items.some((i) => i.history?.some((v) => v.feedback_window)) ||
     rows.some(
-      (r) => r.payload.type === "archived" && r.payload.versions.some((v) => v.feedback_window),
+      (r) =>
+        r.payload.type === "left" ||
+        (r.payload.type === "archived" && r.payload.versions.some((v) => v.feedback_window)),
     );
-  const chunks = needsSpeech ? await ctx.store.chunks(id) : [];
+  const chunk = schema.conversation_chunk;
+  const chunks = needsSpeech
+    ? await db
+        .select({
+          timestamp: chunk.timestamp,
+          transcript: chunk.transcript,
+          segments: chunk.segments,
+        })
+        .from(chunk)
+        .where(eq(chunk.conversation_id, id))
+        .orderBy(asc(chunk.timestamp), asc(chunk.id))
+    : [];
   return {
     abridged_transcript: source?.outcome ?? null,
     has_transcript: !!source,

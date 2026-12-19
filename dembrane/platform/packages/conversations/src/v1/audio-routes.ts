@@ -73,14 +73,13 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
   app.get("/api/conversations/:conversation_id/content", async (c) => {
     const who = requireUser(c);
     const cid = c.req.param("conversation_id");
-    await conversationForV1(d, who, cid);
+    const { conversation: recording } = await conversationForV1(d, who, cid);
+    if (recording.is_anonymized) throw new NotFoundError("conversation.no_content");
     const { query } = await p.validate(c.req, { query: ContentQuery });
     const store = conversationStore(d.db);
     const chunks = await store.chunks(cid, 1000);
     if (!chunks.length) throw new NotFoundError("conversation.not_found");
-    const conv = await store.conversationIncludingDeleted(cid);
-    if (!conv) throw new NotFoundError("conversation.not_found");
-    let path = conv.merged_audio_path;
+    let path = recording.merged_audio_path;
     if (query.force_merge || !path?.startsWith("http")) {
       // Merging here keeps the Python contract (the first play builds the file); the
       // ffmpeg work runs on the media service, the API only waits for it.
@@ -93,7 +92,8 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
   app.get("/api/conversations/:conversation_id/chunks/:chunk_id/content", async (c) => {
     const who = requireUser(c);
     const cid = c.req.param("conversation_id");
-    await conversationForV1(d, who, cid);
+    const { conversation: recording } = await conversationForV1(d, who, cid);
+    if (recording.is_anonymized) throw new NotFoundError("conversation.no_content");
     const { query } = await p.validate(c.req, { query: ChunkContentQuery });
     const chunk = await conversationStore(d.db).chunk(c.req.param("chunk_id"));
     if (!chunk || chunk.conversation_id !== cid) throw new NotFoundError("conversation.not_found");
@@ -152,10 +152,15 @@ async function retranscribe(
   },
 ) {
   try {
-    await conversationForV1(d, who, conversationId, "project:update");
+    const { conversation: recording } = await conversationForV1(
+      d,
+      who,
+      conversationId,
+      "project:update",
+    );
+    if (recording.is_anonymized) throw new NotFoundError("conversation.no_content");
     const store = conversationStore(d.db);
-    const original = await store.conversationIncludingDeleted(conversationId);
-    if (!original) throw new NotFoundError("conversation.not_found");
+    const original = recording;
     await requireAiBudget(d.db, original.project_id, d.now());
     let pii = body.use_pii_redaction;
     if (pii === null)

@@ -26,7 +26,9 @@ export interface PopcornMapView {
 	nodes: PopcornMapNode[];
 	/** A spanning tree: nodes.length - 1 edges, or none below two nodes. */
 	edges: PopcornMapEdge[];
-	/** The caller's node the walkthrough zooms to; null when none is theirs. */
+	/** Sorted node pairs for local search. Absent on older maps or without stored vectors. */
+	pairs?: string;
+	/** A point to focus when this receipt fills the map, if one is available. */
 	focus: string | null;
 	/** The project has more approved Popcorns than the map shows. */
 	capped: boolean;

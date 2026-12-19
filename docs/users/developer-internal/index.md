@@ -48,6 +48,7 @@ If you integrate with dembrane or run it yourself, start at the [external develo
 | Add or change a free plan limit | [The free tier in code](./free-tier.md) |
 | Ship a change | [Deployment and releases](./deployment-and-releases.md) |
 | Release support ticketing | [Releasing support ticketing](./support-ticketing-release.md) |
+| Check portal upgrades, recording and sharing | [Releasing the card portal](./card-portal-release.md) |
 | Change a page of these docs | [Maintaining the docs](./maintaining-docs.md) |
 
 ## The files that decide

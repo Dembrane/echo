@@ -19,28 +19,30 @@ const dismissed = (key: string) => {
  */
 export const StageTip = ({
 	storageKey,
+	fallback = null,
 	name,
 	children,
 }: {
 	storageKey: string;
+	fallback?: ReactNode;
 	/** Test id of the tip's text. */
 	name?: string;
 	children: ReactNode;
 }) => {
 	const [hidden, setHidden] = useState(() => dismissed(storageKey));
-	if (hidden) return null;
+	if (hidden) return fallback;
 	return (
 		<Group
 			gap="xs"
 			wrap="nowrap"
 			align="flex-start"
-			className="bg-[var(--app-action-tint)] py-2 ps-3 pe-1"
+			className="bg-[var(--app-action-tint)] py-2 ps-2 pe-1"
 		>
 			<LightbulbIcon
 				size={16}
 				weight="light"
 				aria-hidden
-				className="mt-1 flex-none"
+				className="h-[1lh] flex-none"
 			/>
 			<Text size="sm" className="flex-1" {...(name ? testId(name) : {})}>
 				{children}

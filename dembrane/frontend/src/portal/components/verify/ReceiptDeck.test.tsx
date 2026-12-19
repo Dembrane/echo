@@ -13,7 +13,12 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { generateReceiptBlock, reviseReceiptItem } from "@/lib/api";
+import {
+	decideReceiptItem,
+	editReceiptItem,
+	generateReceiptBlock,
+	reviseReceiptItem,
+} from "@/lib/api";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { PortalFrame } from "../frame/PortalFrame";
 import { reviseChangedNothing } from "./ReceiptCard";
@@ -35,6 +40,7 @@ const server = vi.hoisted(() => {
 		noChunks: false,
 		/** Until false, start fails as a dropped connection does. */
 		offline: false,
+		ready: undefined as string[] | undefined,
 		seq: 0,
 		unlockAfter: 3,
 	};
@@ -89,6 +95,7 @@ const server = vi.hoisted(() => {
 			landscape_status: null,
 			markdown: "",
 			plan: PLAN,
+			popcorn_kinds: ["need", "idea"],
 			seq: s.seq,
 			share_token: "share-token",
 			title_max: 60,
@@ -143,7 +150,7 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 			throw Object.assign(new Error("Network Error"), { code: "ERR_NETWORK" });
 		if (server.s.noChunks) throw server.noChunks();
 		server.s.exists = true;
-		return server.bump();
+		return { ...server.bump(), ready_blocks: server.s.ready };
 	}),
 	upgradeReceiptPopcorns: vi.fn(async () => server.view()),
 }));
@@ -244,6 +251,7 @@ beforeEach(() => {
 		items: [],
 		noChunks: false,
 		offline: false,
+		ready: undefined,
 		seq: 0,
 		unlockAfter: 3,
 	});
@@ -256,15 +264,10 @@ afterEach(() => {
 	vi.clearAllMocks();
 });
 
-/** The onboarding card's button: never locked. */
-const startChecking = async () => {
-	fireEvent.click(await screen.findByTestId("portal-receipt-start-button"));
-};
-
 it("enters fresh: flushes the audio, starts the receipt and writes every block", async () => {
 	const ctx = outlet();
 	renderDeck(ctx, true);
-	await startChecking();
+	await screen.findByText("Market day");
 	expect(ctx.flushAudio).toHaveBeenCalledTimes(1);
 	expect(server.s.calls).toEqual(
 		expect.arrayContaining([
@@ -281,6 +284,19 @@ it("enters fresh: flushes the audio, starts the receipt and writes every block",
 	expect(await screen.findByText("Market day")).toBeTruthy();
 });
 
+it("opens prepared cards in the host's order and asks only for unfinished blocks", async () => {
+	server.s.blocks = ["summary", "title"];
+	server.s.ready = ["title", "summary"];
+	server.s.items = [...server.write.summary, ...server.write.title].map(
+		(item) => ({ ...item }),
+	);
+	renderDeck(outlet(), true);
+	expect(await screen.findByText("Market day")).toBeTruthy();
+	expect(server.s.calls).toContain("generate popcorns");
+	expect(server.s.calls).not.toContain("generate summary");
+	expect(server.s.calls).not.toContain("generate title");
+});
+
 it("enters without the cut when the flush hangs past five seconds", async () => {
 	vi.useFakeTimers({ shouldAdvanceTime: true });
 	try {
@@ -290,7 +306,7 @@ it("enters without the cut when the flush hangs past five seconds", async () => 
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(5000);
 		});
-		await startChecking();
+		await screen.findByText("Market day");
 		expect(ctx.flushAudio).toHaveBeenCalledTimes(1);
 		expect(server.s.calls).toContain("start");
 		expect(await screen.findByText("Market day")).toBeTruthy();
@@ -306,7 +322,7 @@ it("on a reload reads the receipt and writes only the missing blocks", async () 
 	server.s.seq = 4;
 	const ctx = outlet();
 	renderDeck(ctx, false);
-	await startChecking();
+	await screen.findByText("Market day");
 	expect(ctx.flushAudio).not.toHaveBeenCalled();
 	expect(server.s.calls).not.toContain("start");
 	expect(server.s.calls).not.toContain("generate title");
@@ -317,7 +333,6 @@ it("approves a card, moves on, and shows Finish once the receipt unlocks it", as
 	server.s.unlockAfter = 2;
 	const ctx = outlet();
 	renderDeck(ctx, true);
-	await startChecking();
 	await screen.findByText("Market day");
 	expect(screen.queryByTestId("portal-receipt-finish-button")).toBeNull();
 
@@ -342,7 +357,6 @@ it("approves a card, moves on, and shows Finish once the receipt unlocks it", as
 it("holds Revise back when it is tapped as soon as the card appears", async () => {
 	const ctx = outlet();
 	renderDeck(ctx, true);
-	await startChecking();
 	await screen.findByText("Market day");
 	fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
 	expect(
@@ -368,7 +382,6 @@ it("opens on the done card when everything is already checked", async () => {
 	server.s.seq = 7;
 	const ctx = outlet();
 	renderDeck(ctx, false);
-	await startChecking();
 	const done = await screen.findByTestId("portal-receipt-done");
 	expect(done.textContent).toContain("Nice work, your receipt is ready");
 	expect(screen.getByTestId("portal-receipt-done-count").textContent).toBe(
@@ -401,7 +414,6 @@ it("opens on the done card when everything is already checked", async () => {
 
 it("tells the room what to do with the title, and not while Revise is held back", async () => {
 	renderDeck(outlet(), true);
-	await startChecking();
 	await screen.findByText("Market day");
 	expect(screen.getByTestId("portal-receipt-card-guide").textContent).toBe(
 		"Read this aloud together. If something should change, say it and tap Rewrite this. If it looks right, swipe right.",
@@ -416,7 +428,6 @@ it("tells the room what to do with the title, and not while Revise is held back"
 it("disables Revise while the recording is paused", async () => {
 	const ctx = { ...outlet(), isRecording: false };
 	renderDeck(ctx, true);
-	await startChecking();
 	await screen.findByText("Market day");
 	expect(
 		(screen.getByTestId("portal-receipt-revise-button") as HTMLButtonElement)
@@ -427,7 +438,6 @@ it("disables Revise while the recording is paused", async () => {
 
 it("marks the summary card for the preview highlight", async () => {
 	renderDeck(outlet(), true);
-	await startChecking();
 	fireEvent.click(await screen.findByTestId("portal-receipt-approve-button"));
 	expect(await screen.findByTestId("portal-receipt-card-summary")).toBeTruthy();
 });
@@ -442,35 +452,31 @@ it("redirects the old approve address to the deck", async () => {
 	const verify = conversation?.children?.find((r) => r.path === "verify");
 	const approve = verify?.children?.find((r) => r.path === "approve");
 	expect(
-		(approve?.element as { props: { to: string; replace: boolean } }).props,
+		(
+			approve?.element as {
+				props: { children: { props: { to: string; replace: boolean } } };
+			}
+		).props.children.props,
 	).toMatchObject({ replace: true, to: ".." });
 	expect(verify?.children?.find((r) => r.index)).toBeTruthy();
 });
 
-it("shows the onboarding card once per device", async () => {
+it("starts on the first review card with one gesture hint per conversation", async () => {
 	renderDeck(outlet(), true);
-	const how = await screen.findByTestId("portal-receipt-instructions");
-	// Two swipes and the Rewrite this button; nothing about pushing up or pulling down.
-	expect(how.textContent).toContain(
-		"Swipe right if it looks right (or tap Looks right or Keep).",
-	);
-	expect(how.textContent).toContain("Swipe left to skip or leave it out.");
-	expect(how.textContent).toContain(
-		"Want something changed? Say it out loud and tap Rewrite this.",
-	);
-	expect(how.textContent).not.toMatch(/push up|pull down|four/i);
-	await startChecking();
-	await screen.findByText("Market day");
-	expect(localStorage.getItem("portal_verify_onboarded")).toBe("true");
-	cleanup();
-
-	renderDeck(outlet(), true);
-	expect(await screen.findByText("Market day")).toBeTruthy();
+	const title = await screen.findByTestId("portal-receipt-card-title");
 	expect(screen.queryByTestId("portal-receipt-instructions")).toBeNull();
+	expect(screen.queryByTestId("portal-receipt-start-button")).toBeNull();
+	expect(title.parentElement?.hasAttribute("data-hint")).toBe(true);
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	const summary = await screen.findByTestId("portal-receipt-card-summary");
+	expect(summary.parentElement?.hasAttribute("data-hint")).toBe(false);
+	cleanup();
+	renderDeck(outlet(), false);
+	await screen.findByTestId("portal-receipt-card-summary");
+	expect(document.querySelector("[data-hint]")).toBeNull();
 });
 
 it("waits for the first audio, then shows card 1 without a tap", async () => {
-	localStorage.setItem("portal_verify_onboarded", "true");
 	server.s.noChunks = true;
 	const ctx = outlet();
 	const { rerenderWith } = renderDeck(ctx, true);
@@ -496,7 +502,6 @@ const hinted = (block: string) =>
 
 it("skips a card without telling the server, and Undo brings it back", async () => {
 	renderDeck(outlet(), true);
-	await startChecking();
 	await screen.findByText("Market day");
 
 	fireEvent.click(screen.getByTestId("portal-receipt-skip-button"));
@@ -517,7 +522,6 @@ it("skips a card without telling the server, and Undo brings it back", async () 
 it("goes back to Talk with Back while there is nothing to undo", async () => {
 	const ctx = { ...outlet(), toTalk: vi.fn() };
 	renderDeck(ctx, true);
-	await startChecking();
 	await screen.findByText("Market day");
 	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
 	expect(ctx.toTalk).toHaveBeenCalledTimes(1);
@@ -526,7 +530,6 @@ it("goes back to Talk with Back while there is nothing to undo", async () => {
 
 it("undoes an approval: the card is back and pending is sent after the approval", async () => {
 	renderDeck(outlet(), true);
-	await startChecking();
 	await screen.findByText("Market day");
 	expect(entered("title")).toBe("next");
 	expect(hinted("title")).toBe(true);
@@ -569,7 +572,6 @@ const dockWords = () =>
 it("names every button: Rewrite this, Edit, Skip and Looks right, or Leave out and Keep", async () => {
 	server.s.unlockAfter = 99;
 	renderDeck(outlet(), true);
-	await startChecking();
 	await screen.findByText("Market day");
 	expect(dockWords()).toEqual({
 		approve: "Looks right",
@@ -594,7 +596,6 @@ it("names every button: Rewrite this, Edit, Skip and Looks right, or Leave out a
 it("leaves out a popcorn with the left button", async () => {
 	server.s.unlockAfter = 99;
 	renderDeck(outlet(), true);
-	await startChecking();
 	await screen.findByText("Market day");
 	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
 	await screen.findByText("We spoke about the market.");
@@ -618,7 +619,6 @@ it("explains a voice rewrite once, on a card of its own, until Got it", async ()
 			() => new Promise(() => {}),
 		);
 		renderDeck(outlet(), true);
-		await startChecking();
 		await screen.findByText("Market day");
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(3000);
@@ -639,7 +639,6 @@ it("explains a voice rewrite once, on a card of its own, until Got it", async ()
 });
 
 it("keeps waiting for the first audio through a dropped connection", async () => {
-	localStorage.setItem("portal_verify_onboarded", "true");
 	server.s.noChunks = true;
 	const ctx = outlet();
 	const { rerenderWith } = renderDeck(ctx, true);
@@ -662,7 +661,6 @@ it("keeps waiting for the first audio through a dropped connection", async () =>
 it("tries again every 8 seconds while recording, through a ticking recording time", async () => {
 	vi.useFakeTimers({ shouldAdvanceTime: true });
 	try {
-		localStorage.setItem("portal_verify_onboarded", "true");
 		server.s.noChunks = true;
 		const ctx = outlet();
 		const { rerenderWith } = renderDeck(ctx, true);
@@ -685,7 +683,6 @@ it("tries again every 8 seconds while recording, through a ticking recording tim
 });
 
 it("shows a voice rewrite: the Updated tag, what changed, and who took part", async () => {
-	localStorage.setItem("portal_verify_onboarded", "true");
 	const stamp = "2026-12-03T10:00:00.000Z";
 	server.s.exists = true;
 	server.s.blocks = ["title", "summary", "popcorns"];
@@ -747,7 +744,6 @@ const reviseTitle = async (answer: () => Promise<unknown>) => {
 	sessionStorage.setItem("portal_verify_revise_explained", "1");
 	vi.mocked(reviseReceiptItem).mockImplementationOnce(answer as never);
 	renderDeck(outlet(), true);
-	await startChecking();
 	await screen.findByText("Market day");
 	await act(async () => {
 		await vi.advanceTimersByTimeAsync(3000);
@@ -824,7 +820,6 @@ it("counts a Revise that changed only a popcorn's kind or quote as a change", ()
 });
 
 it("lists what the Summary left out under it, and not while editing", async () => {
-	localStorage.setItem("portal_verify_onboarded", "true");
 	const stamp = "2026-12-03T10:00:00.000Z";
 	server.s.exists = true;
 	server.s.blocks = ["title", "summary", "popcorns"];
@@ -846,12 +841,15 @@ it("lists what the Summary left out under it, and not while editing", async () =
 	expect(
 		[...leftOut.querySelectorAll("li")].map((li) => li.textContent),
 	).toEqual(["Parking near the square", "The bus timetable"]);
-	expect(leftOut.textContent).toContain(
+	const hint = screen.getByTestId("portal-receipt-left-out-tip");
+	expect(card.contains(hint)).toBe(false);
+	expect(hint.textContent).toContain(
 		"Want any of these kept? Say it out loud and tap Rewrite this.",
 	);
 
 	fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
 	expect(screen.queryByTestId("portal-receipt-left-out")).toBeNull();
+	expect(screen.queryByTestId("portal-receipt-left-out-tip")).toBeNull();
 	fireEvent.click(screen.getByTestId("portal-receipt-cancel-button"));
 	expect(await screen.findByTestId("portal-receipt-left-out")).toBeTruthy();
 });
@@ -859,7 +857,6 @@ it("lists what the Summary left out under it, and not while editing", async () =
 it("shows no left-out list on a Summary that left nothing out", async () => {
 	server.s.unlockAfter = 99;
 	renderDeck(outlet(), true);
-	await startChecking();
 	await screen.findByText("Market day");
 	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
 	await screen.findByText("We spoke about the market.");
@@ -871,7 +868,6 @@ it("says the next card is being made ready while the next block is written", asy
 	const real = generate.getMockImplementation();
 	generate.mockImplementation(() => new Promise(() => {}));
 	try {
-		localStorage.setItem("portal_verify_onboarded", "true");
 		server.s.exists = true;
 		server.s.blocks = ["title"];
 		server.s.items = [
@@ -889,4 +885,140 @@ it("says the next card is being made ready while the next block is written", asy
 	} finally {
 		if (real) generate.mockImplementation(real);
 	}
+});
+
+it("keeps the typed draft through a failed save and advances only on a successful retry", async () => {
+	server.s.unlockAfter = 0;
+	renderDeck(outlet(), true);
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
+	expect(screen.queryByTestId("portal-receipt-finish-button")).toBeNull();
+	const field = () =>
+		screen.getByTestId("portal-receipt-edit-field") as HTMLInputElement;
+	fireEvent.change(field(), { target: { value: "Our Saturday market" } });
+	vi.mocked(editReceiptItem).mockRejectedValueOnce(new Error("offline"));
+	fireEvent.click(screen.getByTestId("portal-receipt-save-button"));
+	await waitFor(() => expect(vi.mocked(editReceiptItem)).toHaveBeenCalled());
+	await waitFor(() =>
+		expect(field().closest("fieldset")?.disabled).toBe(false),
+	);
+	expect(field().value).toBe("Our Saturday market");
+	fireEvent.click(screen.getByTestId("portal-receipt-save-button"));
+	expect(await screen.findByText("We spoke about the market.")).toBeTruthy();
+	expect(vi.mocked(editReceiptItem).mock.calls.at(-1)?.[2]).toMatchObject({
+		approve: true,
+		rev: 1,
+		text: "Our Saturday market",
+	});
+});
+
+it("does not finish ahead of an outstanding decision", async () => {
+	server.s.unlockAfter = 0;
+	const ctx = outlet();
+	renderDeck(ctx, true);
+	await screen.findByText("Market day");
+	let send = () => {};
+	vi.mocked(decideReceiptItem).mockImplementationOnce(
+		() =>
+			new Promise((resolve) => {
+				send = () => resolve(server.bump() as never);
+			}),
+	);
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("We spoke about the market.");
+	const finish = screen.getByTestId(
+		"portal-receipt-finish-button",
+	) as HTMLButtonElement;
+	expect(finish.disabled).toBe(true);
+	fireEvent.click(finish);
+	expect(ctx.finishRecording).not.toHaveBeenCalled();
+	await act(async () => send());
+	await waitFor(() => expect(finish.disabled).toBe(false));
+	fireEvent.click(finish);
+	await waitFor(() => expect(ctx.finishRecording).toHaveBeenCalledTimes(1));
+});
+
+it.each(["cut", "upload"])(
+	"does not buy a rewrite if the %s has timed out",
+	async (part) => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		try {
+			sessionStorage.setItem("portal_verify_revise_explained", "1");
+			const ctx = outlet();
+			renderDeck(ctx, true);
+			await screen.findByText("Market day");
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(3000);
+			});
+			const waiting = new Promise<never>(() => {});
+			ctx.flushAudio = vi.fn(async () =>
+				part === "cut"
+					? waiting
+					: { landed: waiting, until: new Date().toISOString() },
+			);
+			const before = vi.mocked(reviseReceiptItem).mock.calls.length;
+			fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
+			await screen.findByText("We spoke about the market.");
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(46_000);
+			});
+			fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+			expect(
+				await screen.findByTestId("portal-receipt-note-audio"),
+			).toBeTruthy();
+			expect(vi.mocked(reviseReceiptItem).mock.calls).toHaveLength(before);
+		} finally {
+			vi.useRealTimers();
+		}
+	},
+);
+
+it("offers the enabled Popcorn types and saves the corrected type with the wording", async () => {
+	renderDeck(outlet(), true);
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("We spoke about the market.");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("More benches");
+	fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
+	const select = screen.getByTestId(
+		"portal-receipt-edit-kind",
+	) as HTMLSelectElement;
+	expect([...select.options].map((o) => o.value)).toEqual(["need", "idea"]);
+	fireEvent.change(select, { target: { value: "idea" } });
+	expect(screen.getByText("Popcorn · Idea")).toBeTruthy();
+	expect(
+		screen.getByRole("combobox", {
+			description: "A suggestion that no one has committed to yet.",
+			name: "Popcorn type",
+		}),
+	).toBe(select);
+	fireEvent.change(screen.getByTestId("portal-receipt-edit-field"), {
+		target: { value: "Try a longer bench" },
+	});
+	fireEvent.click(screen.getByTestId("portal-receipt-save-button"));
+	await waitFor(() =>
+		expect(vi.mocked(editReceiptItem).mock.calls.at(-1)?.[2]).toMatchObject({
+			approve: true,
+			kind: "idea",
+			phrase: "Try a longer bench",
+			rev: 1,
+		}),
+	);
+});
+
+it("checks prepared drafts only after the stopped recording lands, without cutting feedback", async () => {
+	let complete!: () => void;
+	const stoppedAudio = new Promise<void>((resolve) => {
+		complete = resolve;
+	});
+	const ctx = { ...outlet(), chunksLanded: 1, stoppedAudio };
+	renderDeck(ctx, true);
+	await act(async () => {});
+	expect(server.s.calls).not.toContain("start");
+	expect(server.s.calls.filter((c) => c.startsWith("generate"))).toEqual([]);
+	expect(ctx.flushAudio).not.toHaveBeenCalled();
+	await act(async () => complete());
+	await waitFor(() => expect(server.s.calls).toContain("generate summary"));
+	expect(server.s.calls.filter((c) => c === "start")).toHaveLength(1);
 });

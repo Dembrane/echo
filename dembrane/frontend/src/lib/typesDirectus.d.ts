@@ -175,6 +175,8 @@ interface ConversationProjectTag {
 }
 
 interface ConversationReply {
+	explore_card_id?: string | null;
+	explore_round?: number | null;
 	content_text: string | null;
 	conversation_id: string | null;
 	date_created: string | null;
@@ -233,6 +235,11 @@ interface Project {
 	is_conversation_allowed: boolean;
 	is_enhanced_audio_processing_enabled: boolean | null;
 	is_get_reply_enabled: boolean | null;
+	is_card_portal_enabled?: boolean;
+	explore_card_positions?: number[] | null;
+	portal_card_settings?: import("./talkCards").PortalCardSettings | null;
+	is_project_invite_enabled?: boolean;
+	is_receipt_map_shared?: boolean | null;
 	is_get_reply_cross_pollination_enabled?: boolean | null;
 	is_project_notification_subscription_allowed: boolean | null;
 	language:
@@ -283,6 +290,7 @@ interface Project {
 }
 
 interface ParticipantProject extends Project {
+	portal_card_plan?: import("./talkCards").PortalCardPlan | null;
 	whitelabel_logo_url: string | null;
 	legal_basis: "client-managed" | "consent" | "dembrane-events" | null;
 	privacy_policy_url: string | null;

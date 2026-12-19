@@ -1,4 +1,4 @@
-import type { EntityMode, Guide, MapPoint, ReportIndex } from "../types";
+import type { EntityMode, Guide, MapIndex, MapPoint } from "../types";
 import {
 	bestFit,
 	estimateColumnHeaderH,
@@ -12,7 +12,7 @@ import type { CardBoxes } from "./compute";
 const MAX_POP_COLS = 6;
 
 function resolveConversationOrder(
-	index: ReportIndex,
+	index: MapIndex,
 	order: readonly string[],
 ): string[] {
 	const seen = new Set<string>();
@@ -42,7 +42,7 @@ function resolveConversationOrder(
  *   pack directly below it inside the same frame.
  */
 export function computeConversationFrames(
-	index: ReportIndex,
+	index: MapIndex,
 	order: readonly string[],
 	mode: EntityMode,
 	boxes: CardBoxes,

@@ -1,7 +1,12 @@
 import { i18n } from "@lingui/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
+import {
+	createMemoryRouter,
+	Outlet,
+	parsePath,
+	RouterProvider,
+} from "react-router";
 import { ADMIN_BASE_URL } from "@/config";
 import {
 	originOf,
@@ -20,6 +25,7 @@ import {
 } from "./fixtures";
 import { PreviewHighlight } from "./PreviewHighlight";
 import {
+	CardPreviewContext,
 	ExploreReplyContext,
 	FinishScreen,
 	OnboardingScreen,
@@ -94,7 +100,13 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 	}, [message, queryClient, projectId]);
 
 	const language = message?.project.language;
-	const screen = message?.screen;
+	const screen =
+		message?.screen === "map" &&
+		(!message.project.is_verify_enabled ||
+			!message.project.receipt_template.popcorns.on ||
+			message.project.portal_card_plan?.journey?.map === false)
+			? "receipt"
+			: message?.screen;
 	const reset = message?.reset;
 	// Clicked or typed in since the screen last started.
 	const touched = useRef(false);
@@ -152,7 +164,14 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 					path: "/:language/:projectId",
 				},
 			],
-			{ initialEntries: [previewEntry(screen, language, projectId)] },
+			{
+				initialEntries: [
+					{
+						...parsePath(previewEntry(screen, language, projectId)),
+						state: screen === "map" ? { own: true } : null,
+					},
+				],
+			},
 		);
 	}, [screen, language, projectId, run]);
 	// A new router is an untouched screen. Before the reset below, so a message that both
@@ -174,7 +193,6 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 				message?.highlight,
 				...(message ? previewPlan(message).map((p) => p.id) : []),
 			].join(","),
-			open: !!message?.highlight?.startsWith("verify-"),
 		}),
 		[message],
 	);
@@ -193,22 +211,24 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 					touched.current = true;
 				}}
 			>
-				<ExploreReplyContext.Provider value={message.explore}>
-					<OpenOnWelcomeContext.Provider
-						value={
-							message.highlight === "title" ||
-							message.highlight === "instructions"
-						}
-					>
-						<VerifyDeckContext.Provider value={deck}>
-							{/* Keyed: a router provider reads its router's state once. */}
-							<RouterProvider
-								key={`${screen}-${language}-${run}`}
-								router={router}
-							/>
-						</VerifyDeckContext.Provider>
-					</OpenOnWelcomeContext.Provider>
-				</ExploreReplyContext.Provider>
+				<CardPreviewContext.Provider value={message}>
+					<ExploreReplyContext.Provider value={message.explore}>
+						<OpenOnWelcomeContext.Provider
+							value={
+								message.highlight === "title" ||
+								message.highlight === "instructions"
+							}
+						>
+							<VerifyDeckContext.Provider value={deck}>
+								{/* Keyed: a router provider reads its router's state once. */}
+								<RouterProvider
+									key={`${screen}-${language}-${run}`}
+									router={router}
+								/>
+							</VerifyDeckContext.Provider>
+						</OpenOnWelcomeContext.Provider>
+					</ExploreReplyContext.Provider>
+				</CardPreviewContext.Provider>
 			</div>
 			<PreviewHighlight
 				key={run}

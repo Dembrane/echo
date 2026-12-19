@@ -20,12 +20,13 @@ import {
 	SECTION_FIELDS,
 	type SectionKey,
 } from "./portalForm";
+import { cardImageDelta } from "./sections/cardRows";
 
 interface Options {
 	project: Project;
 	section: SectionKey;
 	readOnly: boolean;
-	/** Only the Verify page reads the topics. */
+	/** Available to both the playlist and the classic Verify page. */
 	verificationTopics?: VerificationTopicsResponse;
 	isVerificationTopicsLoading?: boolean;
 }
@@ -75,6 +76,8 @@ export function usePortalPageForm({
 	const onSave = useCallback(
 		async (all: PortalFormValues) => {
 			const own = pick(all, fields) as Partial<PortalFormValues>;
+			if (own.verification_topics)
+				own.verification_topics = normalizeTopicList(own.verification_topics);
 			const {
 				verification_topics: topics,
 				language,
@@ -83,7 +86,23 @@ export function usePortalPageForm({
 			const payload: Partial<Project> & Record<string, unknown> = {
 				...(projectPayload as Partial<Project>),
 			};
-			if (fields.includes("language")) {
+			// Keep dormant prompts, missing modes and a classic project's template intact.
+			if (project.is_card_portal_enabled === false)
+				delete payload.receipt_template;
+			// A text-only save must not re-enable cross-pollination or replace
+			// another host's changes to the order, mode or custom prompt.
+			const changed = changedFields(savedValuesRef.current, own);
+			for (const key of Object.keys(projectPayload)) {
+				if (!changed.includes(key)) delete payload[key];
+			}
+			if (payload.portal_card_settings) {
+				payload.portal_card_settings = cardImageDelta(
+					payload.portal_card_settings,
+					savedValuesRef.current
+						.portal_card_settings as Project["portal_card_settings"],
+				);
+			}
+			if (changed.includes("language")) {
 				const languageUpdate = projectLanguageForUpdate(
 					language,
 					!!formState.dirtyFields.language,
@@ -91,8 +110,8 @@ export function usePortalPageForm({
 				if (languageUpdate) payload.language = languageUpdate;
 			}
 			let normalizedTopics: string[] | null = null;
-			if (fields.includes("verification_topics")) {
-				normalizedTopics = normalizeTopicList(topics ?? []);
+			if (changed.includes("verification_topics")) {
+				normalizedTopics = topics ?? [];
 				payload.selected_verification_key_list =
 					normalizedTopics.length > 0 ? normalizedTopics.join(",") : null;
 			}
@@ -105,14 +124,16 @@ export function usePortalPageForm({
 			// Report notifications need the email box: with it off they are off, as the
 			// one-page editor's form made them.
 			if (
-				(section === "about" || section === "finish") &&
+				(changed.includes("default_conversation_ask_for_participant_email") ||
+					changed.includes("is_project_notification_subscription_allowed")) &&
 				!all.default_conversation_ask_for_participant_email &&
 				(project.is_project_notification_subscription_allowed ||
 					all.is_project_notification_subscription_allowed)
 			)
 				payload.is_project_notification_subscription_allowed = false;
 
-			await updateProjectMutation.mutateAsync({ id: project.id, payload });
+			if (Object.keys(payload).length)
+				await updateProjectMutation.mutateAsync({ id: project.id, payload });
 
 			if (normalizedTopics) {
 				await queryClient.invalidateQueries({
@@ -123,8 +144,7 @@ export function usePortalPageForm({
 			}
 
 			const saved = {
-				...pick(all, fields),
-				...(normalizedTopics ? { verification_topics: normalizedTopics } : {}),
+				...own,
 				...(withheld
 					? { receipt_template: savedValuesRef.current.receipt_template }
 					: {}),
@@ -149,8 +169,8 @@ export function usePortalPageForm({
 		},
 		[
 			fields,
-			section,
 			project.id,
+			project.is_card_portal_enabled,
 			project.is_project_notification_subscription_allowed,
 			updateProjectMutation,
 			queryClient,
@@ -159,9 +179,25 @@ export function usePortalPageForm({
 		],
 	);
 
+	// Diff each change against the last confirmed save. On a slow connection
+	// the host can move a card back before the first move reaches the server.
+	const lastWrite = useRef<Promise<void> | null>(null);
+	const queueSave = useCallback(
+		async (all: PortalFormValues) => {
+			const save = () => onSave(all);
+			const next = lastWrite.current?.then(save, save) ?? save();
+			lastWrite.current = next;
+			try {
+				await next;
+			} finally {
+				if (lastWrite.current === next) lastWrite.current = null;
+			}
+		},
+		[onSave],
+	);
 	const autoSave = useAutoSave({
 		initialLastSavedAt: project.updated_at ?? new Date(),
-		onSave,
+		onSave: queueSave,
 	});
 	const dispatchRef = useRef(autoSave.dispatchAutoSave);
 	useEffect(() => {
@@ -185,12 +221,13 @@ export function usePortalPageForm({
 		const normalizedSelected = normalizeTopicList(
 			verificationTopics.selected_topics ?? [],
 		);
-		if (savedTopicsRef.current) {
+		if (savedTopicsRef.current !== null) {
 			if (normalizedSelected.join(",") === savedTopicsRef.current)
 				savedTopicsRef.current = null;
 			else return;
 		}
 		if (formState.dirtyFields.verification_topics) return;
+		savedValuesRef.current.verification_topics = normalizedSelected;
 		const current = normalizeTopicList(getValues("verification_topics") ?? []);
 		const differs =
 			normalizedSelected.length !== current.length ||

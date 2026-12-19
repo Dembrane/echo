@@ -54,7 +54,7 @@ export const ConversationDangerZone = ({
 								locked
 									? t`Upgrade your workspace to download audio for conversations recorded after the cap`
 									: disableDownloadAudio
-										? t`Audio download not available for anonymized conversations`
+										? t`Audio download is unavailable in Incognito mode`
 										: textOnly
 											? t`This conversation is text only, so there is no audio to download`
 											: undefined

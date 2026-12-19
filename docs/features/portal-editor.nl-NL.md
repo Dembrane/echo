@@ -1,56 +1,52 @@
 ---
 title: De portaalbewerker
-description: Elke instelling die een host heeft voor het deelnemersportaal, pagina voor pagina. Welkom, Privacy, Over, Verkennen, Verifiëren en Afronden, met een live voorvertoning van elk.
+description: Welkom, privacy, afspeellijst en instellingen voor het oorspronkelijke portaal.
 audience: host
 generated_by: docs generator
-source_hash: sha256:c689d10e85d53b294013e7313420d50934d23c9bd31f5bbd97af7801dec21164
+source_hash: sha256:6e0b3bce67a4ed763e4dec1624f655832cbf184e47709203a1ed59e9dc0f8136
 ---
 
 # De portaalbewerker
 
-De portaalbewerker bepaalt wat deelnemers zien en hoe er met hun woorden wordt omgegaan. Open
-"Portaalbewerker" in de zijbalk van het project. Die heeft een eigen menu met één pagina voor elk
-deel van de portal, in de volgorde waarin deelnemers ze tegenkomen: "Welkom", "Privacy", "Over",
-"Verkennen", "Verifiëren" en "Afronden".
+Open "Portaalbewerker" in je project. Het voorbeeld toont het scherm bij de
+instelling die je aanpast. Waarnemers kunnen instellingen alleen bekijken. Zet
+kernbegrippen in de [projectbriefing](./project-brief.nl-NL.md). De QR-code staat bij "Overzicht".
 
-Elke pagina toont de opties als rijen, één tegelijk open. Een gesloten rij toont de huidige waarde
-op één regel. "Volgende" en "Terug" lopen erdoor, en klikken op een rij opent die. Opties die
-alleen tellen als een andere aan staat (het label van het naamveld, de eigen titelprompt, de eigen
-antwoordprompt) verschijnen alleen dan.
+## Afspeellijst
 
-Wijzigingen worden automatisch opgeslagen, een seconde nadat je stopt met typen. Waarnemers kunnen
-kijken maar niets wijzigen.
+Nieuwe projecten gebruiken [een afspeellijst](../users/host/portal-walkthrough.nl-NL.md).
+Stel hier de titel in. Kies "Stap toevoegen" voor een vraag, achtergrondgegevens of Verkennen.
 
-Naast de opties toont een telefoon het deelnemersscherm dat de open optie verandert, met je
-wijzigingen al voordat ze zijn opgeslagen, en omlijnt het deel dat verandert. Kies boven de
-telefoon een ander scherm van de pagina. Op een telefoon opent "Voorvertoning" het onder de
-opties. Antwoorden van Verkennen en concepten van Verifiëren in de voorvertoning zijn verzonnen
-voorbeelden, en zo gemarkeerd.
+| Stap | Wat je kunt aanpassen |
+|---|---|
+| Vraag van de host | Voeg tekst, een afbeelding met beschrijving of beide toe. Laat deelnemers kernpunten of een kort antwoord controleren. |
+| Achtergrondgegevens | Geef de velden een naam en kies of deelnemers de antwoorden controleren. |
+| Verkennen | Kies een aantal kaarten, minuten vanaf de start van de opname of de stap, of een eindtijd. Stel één instructie in of pas een enkele ronde aan. Kruisbestuiving bepaalt of andere gesprekken meetellen. |
+| Verifiëren | Kies de kaarten en de volgorde, inclusief gekoppelde antwoorden. Kies welke soorten popcorns je zoekt. |
+| Overzicht | Stel het bedankje, de optie voor een volgende opname, de QR-code en de uitnodiging voor een evenement in. Goedgekeurde punten verschijnen vanzelf. |
+| Kaart | Zet Verifiëren en Popcorns aan. Kies of deelnemers de kaart zien en of die ook punten uit andere gesprekken bevat. |
+| Een dembrane-portaal maken | Bied aan om een project te starten vanuit goedgekeurde kaarten. Dit staat standaard uit. |
 
-De kernbegrippen van het project stel je in bij "[Projectbriefing](./project-brief.nl-NL.md)", naast de
-naam, het doel en de context. De pagina Verifiëren toont ze alleen ter inzage.
-
-De QR-code en de link staan niet in de bewerker. Die staan op het "Overzicht" van het project, op
-de kaart "Doe mee". Zie [opnemen](./recording.nl-NL.md).
+Bestaande projecten houden de oorspronkelijke opnamepagina totdat een host de upgrade
+bevestigt. De aparte instellingen voor Verkennen bij "Gesprekskaarten" en de pagina’s
+"Verifiëren" en "Afronden" hieronder gelden voor het oorspronkelijke portaal.
 
 ## "Welkom"
 
 | Instelling | Wat het doet |
 |---|---|
 | "Taal" | De taal waarin de portal opent, de hint voor de transcriptie, en de taal van samenvattingen. De lijst heeft Engels, Nederlands, Duits, Spaans, Frans, Italiaans, Oekraïens en Tsjechisch. |
-| "Paginatitel" | De kop op het opnamescherm. |
-| "Pagina-inhoud" | Onder de titel op het opnamescherm, na de kaarten. Neemt opgemaakte tekst. |
+| "Paginatitel" | In het oorspronkelijke portaal de kop boven de opname. Bewerk de tekst eronder bij "Gesprekskaarten". |
 | "Uitlegkaarten" | Welke kaarten deelnemers doorlopen voordat ze beginnen: geen (de standaard, alleen de privacykaart), "Basis" of "Geavanceerd". |
 
 ## "Privacy"
 
-"Rechtsgrondslag" bepaalt welke privacykaart deelnemers krijgen (zie hieronder). "Transcripten
-anoniem maken" (bèta) vervangt persoonsgegevens in nieuwe transcripten door plaatshouders. Het zet
-voor die gesprekken ook audio afspelen, audio downloaden en opnieuw transcriberen uit. Lees
-[transcriptie](./transcription.nl-NL.md) voordat je het aanzet. Zolang het open staat, toont de
-voorvertoning een verzonnen fragment, voor en na.
+"Rechtsgrondslag" bepaalt de privacykaart. De incognitomodus staat bij nieuwe projecten
+standaard aan. Herkende persoonsgegevens worden gepseudonimiseerd. Mensen kunnen herkenbaar
+blijven door de context. Je kunt deze audio niet afspelen, downloaden of opnieuw transcriberen.
+Lees meer over [transcriptie](./transcription.nl-NL.md).
 
-## "Over"
+## Namen en tags bij "Welkom"
 
 | Instelling | Wat het doet |
 |---|---|

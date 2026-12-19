@@ -30,6 +30,8 @@ import {
   generateReportV2,
   generateReportV2Workflow,
 } from "../src/v2/jobs";
+import { readLiveSnapshot, readSourceSnapshot } from "../src/v2/source";
+import { reportV2Storage } from "../src/v2/storage";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
@@ -387,8 +389,8 @@ run("Report v2.1 end-to-end runtime and API", () => {
     await sql`insert into billing_account (id, org_id, tier) values (${billing}, ${org}, 'guardian')`;
     await sql`insert into workspace (id, name, org_id, billing_account_id) values (${workspaceId}, 'Front Door WS', ${org}, ${billing})`;
     await sql`insert into workspace_membership (id, workspace_id, user_id, role) values (${newId()}, ${workspaceId}, ${owner.appUserId}, 'owner')`;
-    await sql`insert into project (id, name, context, language, workspace_id, is_conversation_allowed, created_at, updated_at)
-      values (${frontDoorProjectId}, 'Front door to dembrane', 'Listening sessions with civic hosts.', 'en-US', ${workspaceId}, true, now(), now())`;
+    await sql`insert into project (id, name, context, language, workspace_id, is_conversation_allowed, is_verify_enabled, created_at, updated_at)
+      values (${frontDoorProjectId}, 'Front door to dembrane', 'Listening sessions with civic hosts.', 'en-US', ${workspaceId}, true, true, now(), now())`;
 
     const tag1 = newId();
     const tag2 = newId();
@@ -474,6 +476,37 @@ run("Report v2.1 end-to-end runtime and API", () => {
     await a.end();
   });
 
+  test("two hosts requesting a new version together create one draft and one job", async () => {
+    const storage = reportV2Storage(database.db);
+    let queued = 0;
+    const create = () =>
+      storage.createDraftAndEnqueue(
+        {
+          projectId: frontDoorProjectId,
+          language: "en",
+          userInstructions: null,
+          userCreated: owner.directusUserId ?? null,
+          nowIso: new Date().toISOString(),
+        },
+        {
+          enqueue: async () => {
+            queued++;
+            return "test-only";
+          },
+        },
+      );
+    try {
+      const pair = await Promise.allSettled([create(), create()]);
+      expect(pair.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      expect(pair.find((r) => r.status === "rejected")?.reason.code).toBe(
+        "report.already_generating",
+      );
+      expect(queued).toBe(1);
+    } finally {
+      await sql`delete from project_report where project_id = ${frontDoorProjectId} and kind = 'report_v2' and status = 'draft'`;
+    }
+  });
+
   test("with flag off POST /reports-v2 answers 404", async () => {
     const app = makeTestApp({
       db: database.db,
@@ -532,6 +565,7 @@ run("Report v2.1 end-to-end runtime and API", () => {
       const [stored] = await sql<{ content: string }[]>`
         select content from project_report where id = ${happyReportId}`;
       const parsedSpec = ReportV2Spec.parse(JSON.parse(stored!.content));
+      expect(parsedSpec.meta.verifyEnabled).toBe(true);
       expect(parsedSpec.meta.vectorSource).toBe("embedding");
       expect(parsedSpec.views.some((v) => v.origin === "explored")).toBe(true);
       expect(parsedSpec.chapters.some((ch) => ch.author === "ai")).toBe(true);
@@ -563,6 +597,7 @@ run("Report v2.1 end-to-end runtime and API", () => {
       expect(detail.new_popcorns).toBe(0);
       expect(detail.can_add).toBe(true);
       expect(detail.artifact?.popcorns.length).toBe(42);
+      expect(detail.artifact?.meta.verifyEnabled).toBe(true);
 
       // Publish and read public projection.
       await sql`update project_report set status = 'published', show_portal_link = true where id = ${happyReportId}`;
@@ -573,6 +608,7 @@ run("Report v2.1 end-to-end runtime and API", () => {
       const pubBody = PublicReportV2.parse(await pubRes.json());
       expect("host" in pubBody.artifact).toBe(false);
       expect(pubBody.artifact.popcorns.length).toBe(42);
+      expect(pubBody.artifact.meta.verifyEnabled).toBe(true);
 
       // List route returns ReportV2Summary array.
       const listRes = await app.request(`/api/v2/projects/${frontDoorProjectId}/reports-v2`);
@@ -738,6 +774,28 @@ ${user}`);
     expect(pubRes.status).toBe(200);
     const pubBody = PublicReportV2.parse(await pubRes.json());
     expect(pubBody.artifact.version).toBe(2);
+    expect(pubBody.artifact.meta.verifyEnabled).toBe(true);
+    await sql`update project_report set status = 'archived' where id = ${v1ReportId}`;
+    const embed = await app.request(
+      `/api/participant/${frontDoorProjectId}/report-v2/${v1ReportId}`,
+    );
+    expect(embed.status).toBe(404);
+    const history = await app.request(
+      `/api/v2/projects/${frontDoorProjectId}/reports-v2/${v1ReportId}`,
+    );
+    expect(history.status).toBe(200);
+  });
+
+  test("a report cannot claim verification for a project that had Verify off", async () => {
+    const disabled = newId();
+    await sql`insert into project (id, name, language, workspace_id, is_verify_enabled, is_conversation_allowed, created_at, updated_at)
+      values (${disabled}, 'Verify off', 'en', ${workspaceId}, false, true, now(), now())`;
+    const db = database.db;
+    expect((await readSourceSnapshot(db, disabled))?.verifyEnabled).toBe(false);
+    expect((await readLiveSnapshot(db, disabled)).verifyEnabled).toBe(false);
+    const mixed = await readSourceSnapshot(db, frontDoorProjectId, null, [disabled]);
+    expect(mixed?.verifyEnabled).toBe(false);
+    expect((await readLiveSnapshot(db, frontDoorProjectId, [disabled])).verifyEnabled).toBe(false);
   });
 
   test("readiness counts a recording, an unverified, and a pending conversation", async () => {
@@ -823,6 +881,24 @@ ${user}`);
         unfinished: 3,
       },
     });
+  });
+
+  test("an extension cannot overwrite a version published or withdrawn while it was generating", async () => {
+    const store = reportV2Storage(database.db);
+    const [row] = await sql`
+      insert into project_report(project_id,status,language,kind,content,date_created)
+      values (${frontDoorProjectId}, 'archived', 'en', 'report_v2', '{}', now()) returning id::int`;
+    const id = Number(row!.id);
+    const now = new Date().toISOString();
+    try {
+      expect(await store.saveExtended(id, "bad", now, "published")).toBe(false);
+      await sql`update project_report set status='published' where id=${id}`;
+      expect(await store.saveExtended(id, "bad", now, "archived")).toBe(false);
+      const [current] = await sql`select content from project_report where id=${id}`;
+      expect(current?.content).toBe("{}");
+    } finally {
+      await sql`delete from project_report where id=${id}`;
+    }
   });
 
   test("add-popcorns places a new Popcorn, keeps date_created, answers 409 when nothing to add, and deduplicates concurrent clicks", async () => {

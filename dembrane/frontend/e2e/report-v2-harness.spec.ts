@@ -45,6 +45,82 @@ test("a cold report loads the translated menu on a phone", async ({ page }) => {
 	const menu = page.getByTestId("report-v2-mobile-menu");
 	await expect(menu).toBeVisible();
 	await expect(menu).toHaveText("Menü");
+	await expect(page.getByTestId("report-v2-cover")).toContainText(
+		"3 Gespräche",
+	);
+});
+
+test("the phone menu keeps the top row and Escape only closes the menu", async ({
+	page,
+}) => {
+	await page.setViewportSize({ height: 640, width: 320 });
+	await page.goto(
+		"/e2e/report-v2-harness.html?data=front-door&view=public#node=01.1",
+	);
+	const menu = page.getByTestId("report-v2-mobile-menu");
+	const point = page.getByTestId("report-v2-popcorn-rail");
+	await expect(point).toBeVisible();
+	await expect(menu).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+	const logo = await page.getByTestId("report-v2-brand").boundingBox();
+	const button = await menu.boundingBox();
+	if (!logo || !button) throw new Error("Missing report header");
+	expect(
+		Math.abs(logo.y + logo.height / 2 - button.y - button.height / 2),
+	).toBeLessThan(2);
+	expect(button.x).toBeGreaterThan(logo.x + logo.width);
+	expect(button.x + button.width).toBeGreaterThanOrEqual(304);
+	await menu.click();
+	await expect(
+		page.getByRole("dialog").getByRole("button", { exact: true, name: "Map" }),
+	).toBeFocused();
+	await page.keyboard.press("Escape");
+	await expect(menu).toHaveAttribute("aria-expanded", "false");
+	await expect(menu).toBeFocused();
+	await expect(point).toBeVisible();
+	await page.getByTestId("report-v2-rail-back").click();
+	const cover = page.getByTestId("report-v2-cover");
+	await expect(cover).toHaveAttribute("data-active", "true");
+	await expect(cover.getByRole("heading", { level: 1 })).toHaveText(
+		"Where could collective intelligence actually help you?",
+	);
+	// Public counts reflect the contributions that are still visible.
+	await expect(cover).toContainText(
+		"12 conversations · 37 Popcorns · 3 themes",
+	);
+	await expect(cover).toContainText(
+		"Participants verified all 37 key points and 11 of 12 summaries.",
+	);
+	expect(await cover.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+		true,
+	);
+});
+
+test("a link to the original opening chapter lands below the cover after fonts load", async ({
+	page,
+}) => {
+	await page.setViewportSize({ height: 844, width: 390 });
+	await page.goto(
+		"/e2e/report-v2-harness.html?data=front-door&view=host&chapter=0",
+	);
+	const intro = page.getByTestId("report-v2-chapter-intro");
+	await expect(intro).toHaveAttribute("data-active", "true");
+	await page.evaluate(() => document.fonts.ready);
+	await expect
+		.poll(() =>
+			intro.evaluate((el) => {
+				const rail = el.parentElement;
+				if (!rail) throw new Error("Missing story rail");
+				return Math.abs(
+					rail.getBoundingClientRect().top - el.getBoundingClientRect().top,
+				);
+			}),
+		)
+		.toBeLessThan(1);
+	await page.getByTestId("report-v2-chapter-prev").click();
+	await expect(page.getByTestId("report-v2-cover")).toBeInViewport({
+		ratio: 1,
+	});
 });
 
 for (const fixture of FIXTURES) {
@@ -86,13 +162,36 @@ for (const fixture of FIXTURES) {
 			const totalChapters = totalMatch ? Number(totalMatch[1]) : 1;
 			expect(totalChapters).toBeGreaterThan(1);
 
+			const cover = page.getByTestId("report-v2-cover");
+			await expect(cover).toHaveAttribute("data-active", "true");
+			await expect(cover.getByRole("heading", { level: 1 })).toBeInViewport({
+				ratio: 1,
+			});
+			await expect(cover).toContainText(
+				"This report was made using language models.",
+			);
+			await expect(cover).not.toContainText("AI");
+			if (fixture === "front-door") {
+				await expect(cover).toContainText(
+					"Participants verified 37 of 42 key points and 11 of 12 summaries.",
+				);
+			}
+			await expect(page.getByTestId("report-v2-chapter-prev")).toBeDisabled();
 			await shot("chapter-01");
 			for (let i = 1; i < totalChapters; i += 1) {
 				await page.getByTestId("report-v2-chapter-next").click();
 				await expect(counter).toHaveText(`${i + 1} / ${totalChapters}`);
 				if (i === 1) {
-					// Chapter 2 is the hub on the tree with edge highlights.
-					await shot("chapter-02-hub-edges");
+					await expect(
+						page.getByTestId("report-v2-chapter-intro"),
+					).toHaveAttribute("data-active", "true");
+					await shot("chapter-02-intro");
+				}
+				if (i === 2) {
+					await expect(
+						page.getByTestId("report-v2-chapter-hub"),
+					).toHaveAttribute("data-active", "true");
+					await shot("chapter-03-hub-edges");
 				}
 			}
 			await shot(`chapter-${String(totalChapters).padStart(2, "0")}-finale`);

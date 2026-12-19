@@ -586,11 +586,11 @@ const ConversationAccordionItem = ({
 						)}
 
 						{conversation.is_anonymized && (
-							<Tooltip label={t`Anonymized conversation`}>
+							<Tooltip label={t`Incognito mode`}>
 								<ThemeIcon
 									variant="subtle"
 									color="gray"
-									aria-label={t`anonymized conversation`}
+									aria-label={t`Incognito mode`}
 									size={18}
 									style={{ cursor: "default" }}
 								>

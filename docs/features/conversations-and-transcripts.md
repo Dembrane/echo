@@ -2,7 +2,6 @@
 title: Conversations & transcripts
 description: Find, read, summarise, edit, move, download and delete the conversations in a project, and what each status and badge means.
 audience: host
-generated_by: docs generator
 ---
 
 # Conversations & transcripts
@@ -54,10 +53,14 @@ The free plan never hides a transcript or a summary. It limits how much audio co
 ## A conversation page
 
 - The header shows the title, the participant's name, the start date and time, and tags.
-- "Summary" is written automatically when the conversation is finished, in the project
-  language. Copy it, or choose "Regenerate summary" to replace it.
-- "Outcomes" lists what the participant approved with Verify. Drafts they never approved are
-  not shown.
+- **Overview** shows the automatic summary when available. Regenerating it leaves the
+  approved receipt unchanged. The abridged transcript, when available, uses
+  passages from the original in order.
+- **Activity** shows the cards in the order participants saw them, including returns to
+  earlier questions. **Timeline** pairs prompts and versions with participants’ words.
+  **Questions** filters to Explore replies. **Outcomes** shows decisions, previous
+  versions and feedback. A skipped item can appear here even though it stays off the
+  shared receipt. Older recordings may have gaps.
 - "Transcript" shows one block per piece with its clock time. The icons above it are
   "Download transcript", copy and retranscribe. "Show audio player" adds a player under each
   piece.
@@ -90,7 +93,7 @@ under "Participant email", behind "Show".
 ## Move and delete
 
 - "Move to another project" moves one conversation at a time. You need to be able to edit
-  the destination project, and it must share the same billing and data ownership. Tags, chats
+  the target project, and it must share the same billing and data ownership. Tags, chats
   and outcomes stay attached.
 - "Delete conversation" cannot be undone. The conversation leaves every list. Its hours
   stay in the project's usage, under "Deleted".

@@ -29,12 +29,12 @@ export const usePrivacyOptions = ({
 			<ConfirmModal
 				opened={modalOpened}
 				onClose={modal.close}
-				title={t`Turn off anonymization?`}
+				title={t`Turn off Incognito mode?`}
 				message={
-					<Trans id="portal.anonymization.disable.warning">
-						Turning off anonymization while recordings are ongoing may have
-						unintended consequences. Active conversations will also be affected
-						mid-recording. Please use this with caution.
+					<Trans>
+						New conversations may include identifying details. Hosts will be
+						able to play and download new recordings. Conversations started in
+						Incognito mode stay protected.
 					</Trans>
 				}
 				confirmLabel={
@@ -59,12 +59,10 @@ export const usePrivacyOptions = ({
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
 							<Trans>
-								When enabled, all new transcripts will have personal information
-								(names, emails, phone numbers, addresses) replaced with
-								placeholders. Anonymized conversations also disable audio
-								playback, audio download, and retranscription to protect
-								participant privacy. This cannot be undone for already-processed
-								conversations.
+								Pseudonymized transcripts replace detected names, email
+								addresses, phone numbers and addresses with placeholders. A
+								group label or details in the discussion can still identify
+								people.
 							</Trans>
 						</Text>
 						<Controller
@@ -74,7 +72,7 @@ export const usePrivacyOptions = ({
 								<Switch
 									label={
 										<FormLabel
-											label={t`Enable transcript anonymization`}
+											label={t`Use Incognito mode`}
 											isDirty={formState.dirtyFields.anonymize_transcripts}
 											error={formState.errors.anonymize_transcripts?.message}
 										/>
@@ -94,7 +92,7 @@ export const usePrivacyOptions = ({
 					</Stack>
 				),
 				summary: onOff(page.values.anonymize_transcripts, t`On`, t`Off`),
-				title: t`Anonymize transcripts`,
+				title: t`Incognito mode`,
 			},
 			"legal-basis": {
 				body: <ProjectLegalBasisSection projectId={project.id} />,

@@ -537,7 +537,7 @@ export const ChatHistoryMessage = ({
 
 /** Said when a reply was sent with less than the whole chat, so the host can weigh the answer. */
 const ContextNoteText = ({ note }: { note: ContextNote }) => (
-	<Stack gap={2} {...testId("chat-context-note")}>
+	<Stack gap="xs" {...testId("chat-context-note")}>
 		{note.summarized > 0 && (
 			<Text size="xs" c="dimmed">
 				<Plural

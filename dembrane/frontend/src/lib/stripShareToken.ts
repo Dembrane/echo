@@ -1,17 +1,23 @@
 import type { CaptureResult } from "posthog-js";
 
 /** A shared receipt link (`/<project>/receipt?k=<share token>`): its `k` is a secret. */
-const RECEIPT_PATH = /\/receipt\/?$/;
+const RECEIPT_PATH = /\/receipt\/*$/i;
 
 /** The URL without its share token, or the value unchanged when it carries none. */
 export function stripFromUrl(value: unknown): unknown {
-	if (typeof value !== "string" || !value.includes("k=")) return value;
+	if (typeof value !== "string" || !value.includes("?")) return value;
 	try {
-		const url = new URL(value);
-		if (!RECEIPT_PATH.test(url.pathname) || !url.searchParams.has("k"))
+		// Match the router even when a client re-encodes the link or reports
+		// only the path and query rather than an absolute URL.
+		const relative = value.startsWith("/") && !value.startsWith("//");
+		const url = new URL(value, relative ? "https://portal.invalid" : undefined);
+		if (
+			!url.searchParams.has("k") ||
+			!RECEIPT_PATH.test(decodeURIComponent(url.pathname))
+		)
 			return value;
 		url.searchParams.delete("k");
-		return url.toString();
+		return relative ? url.pathname + url.search + url.hash : url.toString();
 	} catch {
 		return value;
 	}

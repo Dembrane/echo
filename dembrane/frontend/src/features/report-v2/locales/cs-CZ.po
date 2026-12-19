@@ -58,8 +58,10 @@ msgstr "[[{0}|{1}]] zasahuje do {themes} témat s {popcorns} Popcorny."
 msgid "{0, plural, one {# chapter went back to standard text. Generate again to rewrite it.} other {# chapters went back to standard text. Generate again to rewrite them.}}"
 msgstr "{0, plural, one {# kapitola se vrátila ke standardnímu textu. Znovu vygenerujte pro její přepsání.} few {# kapitoly se vrátily ke standardnímu textu. Znovu vygenerujte pro jejich přepsání.} other {# kapitol se vrátilo ke standardnímu textu. Znovu vygenerujte pro jejich přepsání.}}"
 
+#. placeholder {0}: counts.conversations
 #. placeholder {0}: event.detail.conversations
 #. placeholder {0}: detail.new_conversations
+#: src/features/report-v2/ui/rail/ReportCover.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "{0, plural, one {# conversation} other {# conversations}}"
@@ -79,11 +81,18 @@ msgstr "{0, plural, one {# nový Popcorn} few {# nové Popcorns} other {# novýc
 msgid "{0, plural, one {# Popcorn was withdrawn since this report was made.} other {# Popcorns were withdrawn since this report was made.}}"
 msgstr "{0, plural, one {# Popcorn byl od vytvoření této zprávy stažen.} few {# Popcorns byly od vytvoření této zprávy staženy.} other {# Popcorns bylo od vytvoření této zprávy staženo.}}"
 
+#. placeholder {0}: counts.popcorns
 #. placeholder {0}: event.detail.popcorns
+#: src/features/report-v2/ui/rail/ReportCover.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "{0, plural, one {# Popcorn} other {# Popcorns}}"
 msgstr "{0, plural, one {# Popcorn} few {# Popcorns} other {# Popcorns}}"
+
+#. placeholder {0}: counts.themes
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{0, plural, one {# theme} other {# themes}}"
+msgstr "{0, plural, one {# téma} few {# témata} other {# témat}}"
 
 #. placeholder {0}: event.detail.views
 #: src/features/report-v2/routes/progressFormat.tsx
@@ -161,6 +170,10 @@ msgstr "{pct} % mezi těmito třemi"
 msgid "{pct}% on the axis"
 msgstr "{pct} % na ose"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{points, plural, one {the key point} other {all # key points}}"
+msgstr "{points, plural, one {hlavní bod} few {všechny # hlavní body} other {všech # hlavních bodů}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{popcorns} Popcorns"
@@ -174,6 +187,10 @@ msgstr "{popcornsLabel} z {conversationsLabel} od této zprávy."
 msgid "{popcornsLabel} since this report."
 msgstr "{popcornsLabel} od této zprávy."
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{summaries, plural, one {the summary} other {all # summaries}}"
+msgstr "{summaries, plural, one {shrnutí} few {všechna # shrnutí} other {všech # shrnutí}}"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "{title} splits the map into {buckets} groups."
 msgstr "{title} dělí mapu do {buckets} skupin."
@@ -183,8 +200,20 @@ msgid "{title} splits the map into {buckets} groups. The largest is {largest}, w
 msgstr "{title} dělí mapu do {buckets} skupin. Největší je {largest} s {largestCount} Popcorns."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
-msgstr "{unfinished, plural, one {# rozhovor se stále nahrává nebo ještě není ověřen. Zpráva vytvořená nyní jeho Popcorns vynechá. Můžete je přidat později.} few {# rozhovory se stále nahrávají nebo ještě nejsou ověřeny. Zpráva vytvořená nyní jejich Popcorns vynechá. Můžete je přidat později.} other {# rozhovorů se stále nahrává nebo ještě není ověřeno. Zpráva vytvořená nyní jejich Popcorns vynechá. Můžete je přidat později.}}"
+msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. Generate another version later to include them.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. Generate another version later to include them.}}"
+msgstr "{unfinished, plural, one {# rozhovor se stále nahrává nebo ještě není ověřen. Zpráva vytvořená nyní jeho Popcorns vynechá. Pokud je chcete zahrnout, vytvořte později novou verzi.} few {# rozhovory se stále nahrávají nebo ještě nejsou ověřeny. Zpráva vytvořená nyní jejich Popcorns vynechá. Pokud je chcete zahrnout, vytvořte později novou verzi.} other {# rozhovorů se stále nahrává nebo ještě není ověřeno. Zpráva vytvořená nyní jejich Popcorns vynechá. Pokud je chcete zahrnout, vytvořte později novou verzi.}}"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
+#~ msgstr "{unfinished, plural, one {# rozhovor se stále nahrává nebo ještě není ověřen. Zpráva vytvořená nyní jeho Popcorns vynechá. Můžete je přidat později.} few {# rozhovory se stále nahrávají nebo ještě nejsou ověřeny. Zpráva vytvořená nyní jejich Popcorns vynechá. Můžete je přidat později.} other {# rozhovorů se stále nahrává nebo ještě není ověřeno. Zpráva vytvořená nyní jejich Popcorns vynechá. Můžete je přidat později.}}"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedPoints} of {points} key points"
+msgstr "{verifiedPoints} z {points} hlavních bodů"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedSummaries} of {summaries} summaries"
+msgstr "{verifiedSummaries} z {summaries} shrnutí"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{x} by {y}"
@@ -204,6 +233,10 @@ msgstr "1 Popcorn"
 msgid "A bridge across themes"
 msgstr "Most mezi tématy"
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "A language model grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
+msgstr "Jazykový model seskupil potvrzené Popcorny podle stanoviska. Každý rozhovor se počítá jednou bez ohledu na počet mluvčích."
+
 #: src/features/report-v2/ui/labels.ts
 msgid "A main branch"
 msgstr "Hlavní větev"
@@ -221,20 +254,16 @@ msgid "Across two tensions"
 msgstr "Přes dvě napětí"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Add new Popcorns"
-msgstr "Přidat nové Popcorns"
+#~ msgid "Add new Popcorns"
+#~ msgstr "Přidat nové Popcorns"
 
 #: src/features/report-v2/ui/TopBar.tsx
 msgid "Add your voice"
 msgstr "Přidejte svůj hlas"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Adding"
-msgstr "Přidávání"
-
-#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
-msgid "AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
-msgstr "AI seskupila potvrzené Popcorny podle postojů. Každý rozhovor se počítá jednou bez ohledu na počet mluvčích."
+#~ msgid "Adding"
+#~ msgstr "Přidávání"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -253,8 +282,8 @@ msgid "Also from this conversation"
 msgstr "Také z tohoto rozhovoru"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
-msgstr "Kdokoliv s tímto odkazem může prozkoumat publikovanou mapu zprávy. Citace, demografické údaje i přepisy zůstávají soukromé."
+#~ msgid "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
+#~ msgstr "Kdokoliv s tímto odkazem může prozkoumat publikovanou mapu zprávy. Citace, demografické údaje i přepisy zůstávají soukromé."
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Arrange matches"
@@ -301,10 +330,7 @@ msgid "Building your report map"
 msgstr "Vytváříme mapu vaší zprávy"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Built without AI. Positions follow shared words. Generate again later for a map by meaning."
-msgstr "Vytvořeno bez AI. Pozice vycházejí ze sdílených slov. Chcete-li mapu podle významu, vygenerujte ji později znovu."
-
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -364,6 +390,10 @@ msgid "Conversation by conversation"
 msgstr "Rozhovor po rozhovoru"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Conversation report"
+msgstr "Zpráva z rozhovorů"
+
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/LegendFilter.tsx
@@ -381,12 +411,16 @@ msgstr "Rozhovory"
 #~ msgid "Conversations mapped between {left} and {right}, and between {bottom} and {top}."
 #~ msgstr "Rozhovory zmapované mezi póly {left} a {right} a mezi póly {bottom} a {top}."
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Copied"
 msgstr "Zkopírováno"
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Copy embed code"
+msgstr "Kopírovat kód pro vložení"
+
 #: src/features/report-v2/ui/rail/PopcornRail.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Copy link"
 msgstr "Kopírovat odkaz"
 
@@ -416,6 +450,10 @@ msgstr "Každý rámeček obsahuje jeden z {conversations} rozhovorů v daném p
 msgid "Echoes across conversations"
 msgstr "Odezvy napříč rozhovory"
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Embed this version"
+msgstr "Vložit tuto verzi"
+
 #: src/features/report-v2/ui/rail/ThemeRail.tsx
 msgid "Evidence in this theme"
 msgstr "Podklady v tomto tématu"
@@ -423,6 +461,10 @@ msgstr "Podklady v tomto tématu"
 #: src/features/report-v2/ui/labels.ts
 msgid "Explore the map"
 msgstr "Prozkoumat mapu"
+
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Failed"
+msgstr "Nezdařilo se"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #~ msgid "Finding tensions"
@@ -459,6 +501,10 @@ msgstr "Vygenerovat znovu"
 msgid "Generate report"
 msgstr "Vygenerovat zprávu"
 
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Generating"
+msgstr "Vytváří se"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "Grouped by kind"
 msgstr "Seskupeno podle typu"
@@ -491,7 +537,7 @@ msgstr "Pro"
 msgid "Include other projects"
 msgstr "Zahrnout další projekty"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Include portal link"
 msgstr "Zahrnout odkaz na portál"
 
@@ -509,6 +555,10 @@ msgstr "Pokyny (volitelné)"
 #: src/features/report-v2/ui/ReportV2.tsx
 msgid "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
 msgstr "Interaktivní mapa zprávy zobrazující {0} Popcorns a {1} rozhovorů v zobrazení {activeViewName}"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Key points and summaries were verified with participants."
+msgstr "Hlavní body a shrnutí jsme ověřili společně s účastníky."
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Kind"
@@ -605,6 +655,10 @@ msgstr "Nabídka"
 msgid "Need"
 msgstr "Potřeba"
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "New version"
+msgstr "Nová verze"
+
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 msgid "Next chapter"
 msgstr "Další kapitola"
@@ -659,16 +713,24 @@ msgstr "Jeden Popcorn zblízka"
 msgid "Only a selection of the evidence was assessed. Other positions may be missing."
 msgstr "Hodnotila se jen část podkladů. Některé postoje mohou chybět."
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Only approved points appear in the public map. Quotes, participant details and transcripts stay private."
+msgstr "Na veřejné mapě se zobrazují jen schválené body. Citace, údaje o účastnících a přepisy zůstávají soukromé."
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Open"
 msgstr "Otevřít"
 
 #: src/features/report-v2/ui/rail/PopcornRail.tsx
 msgid "Open conversation"
 msgstr "Otevřít rozhovor"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Open latest version"
+msgstr "Otevřít nejnovější verzi"
 
 #: src/features/report-v2/ui/rail/ThemeEvidence.tsx
 msgid "Opposition in a majority of conversations"
@@ -702,6 +764,14 @@ msgstr "Více než {limit} projektů: vyfiltrujte mapu, abyste je viděli"
 msgid "Over time"
 msgstr "V čase"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checked}."
+msgstr "Účastníci ověřili {checked}."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checkedPoints} and {checkedSummaries}."
+msgstr "Účastníci ověřili {checkedPoints} a {checkedSummaries}."
+
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Planning the story"
 msgstr "Plánování příběhu"
@@ -713,6 +783,10 @@ msgstr "Plánování příběhu podle {views}"
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "Please check back later or contact the project owner for more information."
 msgstr "Zkuste to prosím později nebo se obraťte na správce projektu."
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Popcorn"
+msgstr "Popcorn"
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
@@ -754,6 +828,10 @@ msgstr "Praxe"
 msgid "Previous chapter"
 msgstr "Předchozí kapitola"
 
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Private"
+msgstr "Soukromá"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Project"
 msgstr "Projekt"
@@ -764,6 +842,18 @@ msgstr "Projekt"
 #: src/features/report-v2/ui/EntityToggle.tsx
 msgid "Projects"
 msgstr "Projekty"
+
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Publish"
+msgstr "Zveřejnit"
+
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Published"
+msgstr "Zveřejněná"
+
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Publishing replaces the current public report and may email subscribers. Previous versions stay in your history."
+msgstr "Zveřejněním nahradíte aktuální veřejnou zprávu a odběratelům může přijít e-mail. Předchozí verze zůstanou v historii."
 
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
@@ -787,6 +877,8 @@ msgstr "Vytváření zprávy selhalo"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Report map"
 msgstr "Mapa zprávy"
 
@@ -829,7 +921,7 @@ msgstr "Vybrané téma: {0}"
 msgid "Share"
 msgstr "Sdílet"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Share report map"
 msgstr "Sdílet mapu zprávy"
 
@@ -838,7 +930,7 @@ msgstr "Sdílet mapu zprávy"
 msgid "Show all"
 msgstr "Zobrazit vše"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Show an Add your voice link on the published report."
 msgstr "Zobrazit odkaz Přidat svůj hlas na publikované zprávě."
 
@@ -918,6 +1010,10 @@ msgstr "Těchto {popcorns} Popcorns spadá do {themes} témat, z nichž každé 
 msgid "The {popcorns} Popcorns span {kinds} kinds, from observations and needs to ideas and objections."
 msgstr "Těchto {popcorns} Popcorns zahrnuje {kinds} druhů: od postřehů a potřeb až po nápady a námitky."
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "The link follows the current public report. The embed works only while this version is published."
+msgstr "Odkaz vždy otevře aktuální veřejnou zprávu. Vložená mapa funguje, jen dokud je tato verze zveřejněná."
+
 #: src/features/report-v2/ui/labels.ts
 msgid "The map laid out across {bins} time steps."
 msgstr "Mapa rozložená v {bins} časových krocích."
@@ -956,17 +1052,38 @@ msgstr "Tato větev sdružuje {popcorns} Popcorns napříč {conversations} rozh
 #~ msgid "This conversation shares its verified text only."
 #~ msgstr "Tento rozhovor sdílí pouze ověřený text."
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This creates a private version and keeps the current report. Participant edits and withdrawals still apply to past versions."
+msgstr "Vytvoříte soukromou verzi a zachováte aktuální zprávu. Úpravy a stažení příspěvků účastníky se projeví i v předchozích verzích."
+
 #: src/features/report-v2/ui/labels.ts
 msgid "This map brings together {popcorns} Popcorns from {conversations} conversations across {themes} themes."
 msgstr "Tato mapa propojuje {popcorns} Popcorns z {conversations} rozhovorů napříč {themes} tématy."
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This map groups Popcorns by shared words. Generate the report again later to group them by meaning."
+msgstr "Mapa seskupuje Popcorny podle společných slov. Pokud chcete seskupení podle významu, vygenerujte zprávu později znovu."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This map groups similar words. People using the same words may disagree."
+msgstr "Mapa seskupuje podobná slova. Lidé, kteří používají stejná slova, spolu nemusí souhlasit."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "This report has reached its size limit. You cannot add more Popcorns."
+#~ msgstr "Zpráva dosáhla limitu velikosti. Další Popcorny už nelze přidat."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "This report is not yet available."
 msgstr "Tato zpráva ještě není k dispozici."
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "This report shows {POPCORN_MAX} Popcorns, the most a report can hold."
-msgstr "Tato zpráva zobrazuje {POPCORN_MAX} Popcorns, což je maximum pro jednu zprávu."
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report shows a selection of contributions."
+msgstr "Zpráva obsahuje výběr z příspěvků."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report was made using language models."
+msgstr "Tato zpráva vznikla s pomocí jazykových modelů."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "This transcript is locked."
@@ -975,6 +1092,14 @@ msgstr "Tento přepis je uzamčený."
 #: src/features/report-v2/routes/HostPassage.tsx
 #~ msgid "This transcript is not anonymised, so it is not shown here."
 #~ msgstr "Tento přepis není anonymizován, proto se zde nezobrazuje."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This version is unavailable."
+msgstr "Tato verze není dostupná."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This version shows the maximum number of key points."
+msgstr "Tato verze zobrazuje maximální počet klíčových bodů."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Three pulls"
@@ -1020,8 +1145,7 @@ msgstr "Dva Popcorns z různých témat spolu na mapě rezonují."
 msgid "Two tensions"
 msgstr "Dvě napětí"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Unpublish"
 msgstr "Zrušit publikování"
 
@@ -1041,11 +1165,16 @@ msgstr "Ověřeno účastníkem"
 msgid "Verified Popcorns only"
 msgstr "Jen ověřené Popcorny"
 
+#: src/features/report-v2/routes/ReportHistory.tsx
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Version history"
+msgstr "Historie verzí"
+
 #: src/features/report-v2/ui/TopBar.tsx
 msgid "View"
 msgstr "Zobrazení"
 
-#: src/features/report-v2/ui/TopBar.tsx
+#: src/features/report-v2/ui/MapViewSwitcher.tsx
 msgid "Views"
 msgstr "Zobrazení"
 

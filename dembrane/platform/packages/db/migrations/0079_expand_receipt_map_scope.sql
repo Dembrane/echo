@@ -1,0 +1,1 @@
+ALTER TABLE "project" ADD COLUMN IF NOT EXISTS "is_receipt_map_shared" boolean;

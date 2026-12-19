@@ -1,0 +1,40 @@
+.frame {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+}
+
+.frame[data-incognito] {
+	--portal-notice-height: calc(
+		max(36px, 2.25rem) +
+		env(safe-area-inset-bottom, 0px)
+	);
+	--incognito-line: var(--mantine-color-mauve-6);
+}
+
+.frame[data-incognito]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 20;
+	border: 1px solid var(--incognito-line);
+	pointer-events: none;
+}
+
+.bar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--mantine-spacing-sm);
+	flex: 0 0 var(--portal-notice-height);
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+	font-size: var(--mantine-font-size-sm);
+	background: var(--incognito-line);
+	color: var(--mantine-color-graphite-6);
+}
+
+.bar:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -3px;
+}

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { ADMIN_BASE_URL } from "@/config";
-import { MapEntryButton, StartProjectLink } from "./MapEntry";
+import { CreatePortalButton, MapEntryButton } from "./MapEntry";
 
 const state = vi.hoisted(() => ({
 	offer: true as boolean | undefined,
@@ -24,7 +24,7 @@ vi.mock("@/config", async (importOriginal) => ({
 
 vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
 	useParticipantProjectById: () => ({
-		data: { id: "p-1", is_dembrane_event_cta_enabled: state.offer },
+		data: { id: "p-1", is_project_invite_enabled: state.offer },
 		isLoading: false,
 	}),
 }));
@@ -103,6 +103,10 @@ it("See the map is a button that navigates, carrying whether it is the participa
 	expect(button.tagName).toBe("BUTTON");
 	expect(button.getAttribute("href")).toBeNull();
 	expect(button.textContent).toBe("See the map");
+	const notice = screen.getByText(
+		"After you open the map, this receipt is read-only.",
+	);
+	expect(button.getAttribute("aria-describedby")).toBe(notice.id);
 	expect(button.dataset.variant).toBe("filled");
 	fireEvent.click(button);
 	const probe = await screen.findByTestId("probe");
@@ -114,26 +118,32 @@ it("See the map is a button that navigates, carrying whether it is the participa
 
 it("See the map from a shared receipt is not the reader's own", async () => {
 	renderAt(<MapEntryButton to="/p/receipt?k=x&view=map" />);
-	fireEvent.click(await screen.findByTestId("portal-map-entry-button"));
+	const button = await screen.findByTestId("portal-map-entry-button");
+	expect(button.hasAttribute("aria-describedby")).toBe(false);
+	expect(screen.queryByText(/this receipt is read-only/)).toBeNull();
+	fireEvent.click(button);
 	expect((await screen.findByTestId("probe")).dataset.own).toBe("false");
 });
 
-it("the start link reads Start your own project, for a participant and a reader alike", async () => {
-	const own = renderAt(
-		<StartProjectLink projectId={PROJECT} token={TOKEN} own />,
-	);
-	expect(
-		(await screen.findByTestId("portal-start-project-link")).textContent,
-	).toBe("Start your own project");
-	own.unmount();
-	renderAt(<StartProjectLink projectId={PROJECT} token={TOKEN} />);
-	expect(
-		(await screen.findByTestId("portal-start-project-link")).textContent,
-	).toBe("Start your own project");
-});
+it.each(["receipt", "map"] as const)(
+	"uses the same invitation label on the %s",
+	async (surface) => {
+		renderAt(
+			<CreatePortalButton
+				projectId={PROJECT}
+				token={TOKEN}
+				surface={surface}
+			/>,
+		);
+		const button = await screen.findByRole("button", {
+			name: "Create a dembrane portal",
+		});
+		expect(button.dataset.variant).toBe("filled");
+	},
+);
 
 it("the start link is a button to the dashboard's /start/receipt, never an href", async () => {
-	renderAt(<StartProjectLink projectId={PROJECT} token={TOKEN} own />);
+	renderAt(<CreatePortalButton projectId={PROJECT} token={TOKEN} />);
 	const link = await screen.findByTestId("portal-start-project-link");
 	expect(link.tagName).toBe("BUTTON");
 	expect(link.getAttribute("href")).toBeNull();
@@ -157,14 +167,14 @@ it("the start link is a button to the dashboard's /start/receipt, never an href"
 
 it("the start link is hidden when the host switched dembrane's offers off", async () => {
 	state.offer = false;
-	renderAt(<StartProjectLink projectId={PROJECT} token={TOKEN} own />);
+	renderAt(<CreatePortalButton projectId={PROJECT} token={TOKEN} />);
 	await new Promise((r) => setTimeout(r, 0));
 	expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
 });
 
 it("the start link does nothing in the host's preview", async () => {
 	state.preview = true;
-	renderAt(<StartProjectLink projectId={PROJECT} token={TOKEN} own />);
+	renderAt(<CreatePortalButton projectId={PROJECT} token={TOKEN} />);
 	const link = await screen.findByTestId("portal-start-project-link");
 	stubAssign();
 	fireEvent.click(link);

@@ -1,5 +1,5 @@
 import { requireAiBudget } from "@dembrane/allowance";
-import { ForbiddenError, NotFoundError, RateLimitedError } from "@dembrane/core";
+import { ForbiddenError, NotFoundError, RateLimitedError, ValidationError } from "@dembrane/core";
 import { type Env, requireUser } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import { TOO_MANY } from "@dembrane/ratelimit";
@@ -9,12 +9,12 @@ import type { ConversationsDeps } from "../deps";
 import { PARTICIPANT_TOKEN_HEADER } from "../participant-token";
 import { requirePortalAi } from "../portal-ai";
 import { conversationStore } from "../storage";
-import { replyProtocol, withStatus } from "./reply";
+import { exploreCardFor, replyProtocol, withStatus } from "./reply";
 import { v1Store } from "./storage";
 import { conversationTranscript, generateTitleAndStore, summarizeAndStore } from "./summary";
 import { computeTokenCount } from "./token-count";
 
-const { model, required, str } = p;
+const { model, required, str, optional, nullable, int } = p;
 
 /** Replies spend a model call each; this stops a loop, not a participant (H-10). */
 const REPLY_LIMIT = { name: "participant_get_reply", capacity: 20, windowSeconds: 60 } as const;
@@ -95,7 +95,16 @@ export function conversationV1Routes(d: ConversationsDeps) {
   // for a missing conversation.
   app.post("/api/conversations/:conversation_id/get-reply", async (c) => {
     const id = c.req.param("conversation_id");
-    const { body } = await p.validate(c.req, { body: model({ language: required(str()) }) });
+    const { body } = await p.validate(c.req, {
+      body: model({
+        language: required(str()),
+        explore_card_id: optional(nullable(str({ min: 36, max: 36 })), null),
+        explore_round: optional(nullable(int({ ge: 1, le: 2147483647 })), null),
+      }),
+    });
+    const { explore_card_id: cardId, explore_round: round } = body.data;
+    if ((cardId == null) !== (round == null)) throw new ValidationError("request.invalid");
+    const slot = cardId && round ? { id: cardId, round } : undefined;
     const store = conversationStore(d.db);
     const conv = await store.conversation(id);
     if (!conv) throw new NotFoundError("conversation.not_found");
@@ -103,11 +112,12 @@ export function conversationV1Routes(d: ConversationsDeps) {
     const project = await store.project(conv.project_id);
     if (!project) throw new NotFoundError("conversation.not_found");
     if (!project.is_conversation_allowed) throw new ForbiddenError("conversation.not_open");
+    exploreCardFor(project, slot, d.now());
     await requirePortalAi(d.db, conv.project_id, d.now());
     if (!(await d.limiter.allow(REPLY_LIMIT, id))) {
       throw new RateLimitedError("rate_limit.exceeded", { message: TOO_MANY });
     }
-    const lines = withStatus(replyProtocol(d, id, body.data.language));
+    const lines = withStatus(replyProtocol(d, id, body.data.language, slot));
     const stream = new ReadableStream<Uint8Array>({
       async pull(ctrl) {
         const next = await lines.next();

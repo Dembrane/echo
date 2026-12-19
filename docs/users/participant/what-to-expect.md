@@ -25,8 +25,9 @@ shorter.
 5. Press "Record" and talk. Your browser asks to use the microphone; allow it. Keep your screen
    lit while you record ("Please keep this screen lit up (locked screen = not recording)"). If you
    would rather write, tap the text input icon instead.
-6. Press "Stop", then "Finish". In text mode, press "Finish" and confirm in the dialog. The finish
-   screen says "Thank you for participating!" and lets you know your response has been recorded.
+6. If you see "Next question", take one question at a time. At the end you may be
+   invited to [check your contribution](./refining-and-verifying.md). Choose "Finish recording".
+   On the original portal press "Stop", then "Finish". In text mode, confirm when you finish.
 
 ## Good to know
 

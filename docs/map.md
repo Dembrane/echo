@@ -34,6 +34,7 @@ One task per page, matching the labels on screen.
 ### Collect conversations
 - [Create a project from a template or agenda](./users/host/creating-a-project.md)
 - [Customise the participant portal](./users/host/portal-editor.md)
+- [A walkthrough of the participant portal](./users/host/portal-walkthrough.md)
 - [Collect recordings, uploads and text](./users/host/collecting-conversations.md)
 - [Watch a live room with Monitor](./users/host/live-monitor.md)
 - [Review, edit and export transcripts](./users/host/transcripts-and-conversations.md)
@@ -145,6 +146,7 @@ Concise facts, limits, roles and settings for every capability ([full feature ca
 
 ### Internal developers: working on the codebase
 - [Internal developer overview](./users/developer-internal/index.md)
+- [Releasing the card portal](./users/developer-internal/card-portal-release.md)
 - [Local development](./users/developer-internal/local-development.md)
 - [Architecture](./users/developer-internal/architecture.md)
 - [The data model](./users/developer-internal/data-model.md)

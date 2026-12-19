@@ -58,10 +58,12 @@ const autoStartedConversations = new Map<
 export const ParticipantInitiateForm = ({
 	project,
 	consent,
+	incognitoSeen,
 	onRefusedChange,
 }: {
 	project: Project;
 	consent?: InitiateConsentPayload;
+	incognitoSeen?: boolean;
 	onRefusedChange?: (refused: boolean) => void;
 }) => {
 	const navigate = useI18nNavigate();
@@ -137,6 +139,7 @@ export const ParticipantInitiateForm = ({
 				{
 					consent,
 					email: data.email || undefined,
+					incognito: incognitoSeen || project.anonymize_transcripts === true,
 					// `??` not `||`: an empty name is intentional when the project does
 					// not ask for one, and keeps the dashboard's auto-title fallback
 					name: data.name ?? t`Participant`,
@@ -153,7 +156,14 @@ export const ParticipantInitiateForm = ({
 				},
 			);
 		},
-		[consent, project.id, initiateConversation, portalSource],
+		[
+			consent,
+			incognitoSeen,
+			project.anonymize_transcripts,
+			project.id,
+			initiateConversation,
+			portalSource,
+		],
 	);
 
 	const nothingToAsk = portalHasNothingToAsk(project);
@@ -201,6 +211,7 @@ export const ParticipantInitiateForm = ({
 			pending = requestConversation({
 				consent,
 				email: defaultEmail || undefined,
+				incognito: incognitoSeen || project.anonymize_transcripts === true,
 				name: defaultName || t`Participant`,
 				pin: "",
 				projectId: project.id,
@@ -231,6 +242,8 @@ export const ParticipantInitiateForm = ({
 		};
 	}, [
 		consent,
+		incognitoSeen,
+		project.anonymize_transcripts,
 		project.default_conversation_ask_for_participant_name,
 		project.id,
 		nothingToAsk,

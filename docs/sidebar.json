@@ -61,6 +61,10 @@
         "title": "Customise the portal"
       },
       {
+        "path": "users/host/portal-walkthrough.md",
+        "title": "A portal walkthrough"
+      },
+      {
         "path": "users/host/collecting-conversations.md",
         "title": "Collect recordings & text"
       },
@@ -345,6 +349,9 @@
         "children": [
           {
             "path": "users/developer-internal/local-development.md"
+          },
+          {
+            "path": "users/developer-internal/card-portal-release.md"
           },
           {
             "path": "users/developer-internal/architecture.md"

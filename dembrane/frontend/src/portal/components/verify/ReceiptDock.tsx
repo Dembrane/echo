@@ -8,7 +8,13 @@ import {
 } from "@phosphor-icons/react";
 import { testId } from "@/lib/testUtils";
 import { Dock } from "../frame/PortalFrame";
-import classes from "./ReceiptDock.module.css";
+
+const cardAction = {
+	"data-wrap": true,
+	flex: "1 0 auto",
+	px: "sm",
+	size: "lg",
+} as const;
 
 /**
  * A card's own buttons, in its footer, every one with its word: Rewrite this (from what was
@@ -28,11 +34,9 @@ export const CardActions = ({
 	onRevise: () => void;
 	onEdit: () => void;
 }) => (
-	<Group wrap="wrap" gap="xs" className={classes.row}>
+	<Group gap="xs" align="stretch">
 		<Button
-			variant="outline"
-			size="md"
-			className={classes.grow}
+			{...cardAction}
 			leftSection={<MicrophoneIcon size={20} weight="light" aria-hidden />}
 			onClick={onRevise}
 			disabled={!canRevise}
@@ -41,9 +45,7 @@ export const CardActions = ({
 			<Trans id="participant.receipt.action.rewrite">Rewrite this</Trans>
 		</Button>
 		<Button
-			variant="outline"
-			size="md"
-			className={classes.grow}
+			{...cardAction}
 			leftSection={<PencilSimpleIcon size={20} weight="light" aria-hidden />}
 			onClick={onEdit}
 			{...testId("portal-receipt-edit-button")}
@@ -51,9 +53,7 @@ export const CardActions = ({
 			{t`Edit`}
 		</Button>
 		<Button
-			variant="outline"
-			size="md"
-			className={classes.grow}
+			{...cardAction}
 			onClick={onLeft}
 			{...testId(
 				popcorn
@@ -82,11 +82,12 @@ export const DecideDock = ({
 	onBack?: () => void;
 }) => (
 	<Dock>
-		<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
+		<Group data-steps wrap="nowrap" gap="sm">
 			<BackButton onBack={onBack} />
 			<Button
 				variant="filled"
-				size="md"
+				size="lg"
+				data-wrap
 				rightSection={<ArrowRightIcon size={16} weight="light" />}
 				onClick={onRight}
 				{...testId("portal-receipt-approve-button")}
@@ -106,7 +107,8 @@ const BackButton = ({ onBack }: { onBack?: () => void }) => (
 	<Button
 		variant="subtle"
 		color="gray"
-		size="md"
+		size="lg"
+		className="app-flush shrink-0"
 		onClick={onBack}
 		disabled={!onBack}
 		{...testId("portal-receipt-undo-button")}
@@ -118,11 +120,13 @@ const BackButton = ({ onBack }: { onBack?: () => void }) => (
 /** While a card is edited: Cancel on the left, Save on the right. */
 export const EditDock = ({
 	empty,
+	saving,
 	onCancel,
 	onSave,
 }: {
 	/** Nothing typed: Save waits. */
 	empty: boolean;
+	saving?: boolean;
 	onCancel: () => void;
 	onSave: () => void;
 }) => (
@@ -131,16 +135,20 @@ export const EditDock = ({
 			<Button
 				variant="subtle"
 				color="gray"
-				size="md"
+				size="lg"
+				className="app-flush shrink-0"
 				onClick={onCancel}
+				disabled={saving}
 				{...testId("portal-receipt-cancel-button")}
 			>
 				<Trans id="participant.receipt.action.cancel">Cancel</Trans>
 			</Button>
 			<Button
 				variant="filled"
-				size="md"
+				size="lg"
+				data-wrap
 				onClick={onSave}
+				loading={saving}
 				disabled={empty}
 				{...testId("portal-receipt-save-button")}
 			>
@@ -150,27 +158,13 @@ export const EditDock = ({
 	</Dock>
 );
 
-/** The onboarding card's one button. */
-export const StartDock = ({ onStart }: { onStart: () => void }) => (
-	<Dock>
-		<Button
-			variant="filled"
-			size="md"
-			fullWidth
-			onClick={onStart}
-			{...testId("portal-receipt-start-button")}
-		>
-			<Trans id="participant.receipt.onboarding.start">Start checking</Trans>
-		</Button>
-	</Dock>
-);
-
 /** The Rewrite this explainer card's one button: back to the deck. */
 export const ExplainerDock = ({ onDismiss }: { onDismiss: () => void }) => (
 	<Dock>
 		<Button
 			variant="filled"
-			size="md"
+			size="lg"
+			data-wrap
 			fullWidth
 			rightSection={<ArrowRightIcon size={16} weight="light" />}
 			onClick={onDismiss}
@@ -189,20 +183,24 @@ export const ExplainerDock = ({ onDismiss }: { onDismiss: () => void }) => (
  */
 export const FinishDock = ({
 	loading,
+	saving,
 	onFinish,
 	onBack,
 }: {
 	loading: boolean;
+	saving?: boolean;
 	onFinish: () => void;
 	onBack?: () => void;
 }) => (
 	<Dock>
-		<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
+		<Group data-steps wrap="nowrap" gap="sm">
 			<BackButton onBack={loading ? undefined : onBack} />
 			<Button
 				variant="filled"
-				size="md"
-				aria-busy={loading}
+				size="lg"
+				data-wrap
+				aria-busy={loading || saving}
+				disabled={saving}
 				rightSection={
 					loading ? (
 						<Loader size="xs" color="currentColor" />

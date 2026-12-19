@@ -68,6 +68,7 @@ import {
 	useSelectAllContextMutation,
 } from "./hooks";
 import { LockedTranscriptOverlay } from "./LockedTranscriptOverlay";
+import { QuestionFeedback } from "./QuestionFeedback";
 import {
 	type ConversationSort,
 	formatStartedAt,
@@ -311,12 +312,12 @@ export const ConversationRow = ({
 								</Tooltip>
 							)}
 							{conversation.is_anonymized && (
-								<Tooltip label={t`Anonymized conversation`}>
+								<Tooltip label={t`Incognito mode`}>
 									<ThemeIcon
 										variant="subtle"
 										color="gray"
 										size={18}
-										aria-label={t`Anonymized conversation`}
+										aria-label={t`Incognito mode`}
 									>
 										<DetectiveIcon size={16} />
 									</ThemeIcon>
@@ -677,6 +678,12 @@ export const ProjectConversationsPanel = ({
 					)}
 				</Group>
 
+				{!selectionMode && projectQuery.data?.is_card_portal_enabled && (
+					<QuestionFeedback
+						projectId={projectId}
+						steps={projectQuery.data.portal_card_settings?.explore}
+					/>
+				)}
 				{showAudioNotice && resolvedWorkspaceId && (
 					<AudioUsedUpNotice
 						projectId={projectId}

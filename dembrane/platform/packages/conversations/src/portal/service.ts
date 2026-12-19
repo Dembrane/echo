@@ -3,7 +3,12 @@ import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { directusTime } from "@dembrane/http";
 import { pydanticIso } from "@dembrane/legacy-shape";
-import { admitsParticipants, effectiveLegalBasis, organiserName } from "@dembrane/projects";
+import {
+  admitsParticipants,
+  effectiveLegalBasis,
+  organiserName,
+  publicPortalCards,
+} from "@dembrane/projects";
 import { enqueueConversationEvent, webhooksStorage } from "@dembrane/webhooks";
 import { and, eq, inArray } from "drizzle-orm";
 import { createChunk, deleteChunk, type NewChunk } from "../chunks";
@@ -47,6 +52,7 @@ export function publicConversation(c: ConversationRow) {
     participant_email: c.participant_email,
     participant_name: c.participant_name,
     is_anonymized: c.is_anonymized,
+    recording_started_at: pydanticIso(c.recording_started_at),
   };
 }
 
@@ -74,6 +80,7 @@ export interface InitiateInput {
   readonly tagIds: readonly string[];
   readonly source: string | null;
   readonly consent?: InitiateConsentInput | null;
+  readonly incognito?: boolean;
   readonly principal?: Principal | null;
 }
 
@@ -159,7 +166,9 @@ export async function initiate(d: PortalDeps, projectId: string, input: Initiate
         participant_email: input.email,
         participant_user_agent: input.userAgent && clip(input.userAgent, 255),
         source: input.source,
-        is_anonymized: Boolean(project.anonymize_transcripts),
+        // Honour the notice seen at onboarding if the host switched it off in
+        // the meantime. A client can request more protection, never less.
+        is_anonymized: Boolean(project.anonymize_transcripts || input.incognito),
         ...consentCols,
         created_at: now,
         updated_at: now,
@@ -239,6 +248,13 @@ export async function publicProject(d: PortalDeps, projectId: string) {
     tags: tags.map((t) => ({ id: t.id, text: t.text })),
     is_conversation_allowed: project.is_conversation_allowed,
     is_get_reply_enabled: project.is_get_reply_enabled,
+    is_card_portal_enabled: project.is_card_portal_enabled,
+    anonymize_transcripts: Boolean(project.anonymize_transcripts),
+    explore_card_positions: project.explore_card_positions,
+    portal_card_plan: project.is_card_portal_enabled
+      ? publicPortalCards(project.portal_card_settings)
+      : null,
+    is_project_invite_enabled: project.is_project_invite_enabled,
     is_verify_enabled: project.is_verify_enabled,
     is_verify_on_finish_enabled: project.is_verify_on_finish_enabled,
     is_project_notification_subscription_allowed:
@@ -300,7 +316,12 @@ export async function participantReplies(d: PortalDeps, projectId: string, id: s
   const conv = await conversationStore(d.db).conversation(id);
   if (!conv || conv.project_id !== projectId) throw new NotFoundError("conversation.not_found");
   const rows = await portalStore(d.db).replies(conv.id);
-  return rows.map((r) => ({ ...r, date_created: directusTime(r.date_created) }));
+  return rows.map((r) => ({
+    ...r,
+    // Older clients already know how to display an assistant reply.
+    ...(r.type === "fallback_question" && { type: "assistant_reply", fallback: true }),
+    date_created: directusTime(r.date_created),
+  }));
 }
 
 /**

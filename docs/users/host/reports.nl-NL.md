@@ -3,7 +3,7 @@ title: Een rapport maken en publiceren
 description: Hoe je een rapport maakt op basis van de gesprekken in je project, het bewerkt of inplant, publiceert op een openbare link en deelnemers per e-mail op de hoogte brengt.
 audience: host
 generated_by: docs generator
-source_hash: sha256:707108caa82800fcac80c8483d05e0d41372acf0de50288a6dba8beefc1bd0bc
+source_hash: sha256:a95fc8a516dbd43192a1cdc29b8ee79731d16d2dcef9c7bed3d5278680f3f877
 ---
 
 # Een rapport maken en publiceren
@@ -97,6 +97,21 @@ maand is op." (zie [gebruik, abonnementen en facturen bekijken](./tiers-billing-
 "Beheerder", "Lid" en "Extern" kunnen rapporten genereren, inplannen en bewerken. Publiceren en een
 planning annuleren vragen "Beheerder" of "Lid". Verwijderen vraagt "Beheerder". Zie de
 [naslag over rapporten](../../features/reports.nl-NL.md) voor het volledige overzicht.
+
+## Rapportkaart
+
+Is de rapportkaart beschikbaar, bekijk dan eerdere kaarten in de versiegeschiedenis.
+Opnieuw genereren maakt een privéversie. Het huidige openbare rapport blijft beschikbaar.
+
+1. Controleer of er namen staan of standpunten ontbreken. De openbare kaart laat broncitaten,
+   transcripten en deelnemersgegevens weg. Een punt kan nog steeds herkenbare details bevatten.
+2. Kies met publicatierechten voor delen en publiceren. Hiermee vervang je het openbare rapport
+   en kunnen abonnees bericht krijgen. Valt de verbinding weg, controleer dan eerst de gepubliceerde versie.
+3. De link volgt het huidige rapport. De insluitcode toont op een HTTPS-pagina alleen de gekozen
+   versie. Na vervangen of intrekken verdwijnt die bij het opnieuw laden.
+
+Waarnemers kunnen de kaart en eerdere versies lezen. Externe bewerkers kunnen een privéversie
+voorbereiden. Iedereen met toegang tot de gepubliceerde kaart kan de link kopiëren.
 
 ## Gerelateerd
 

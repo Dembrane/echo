@@ -16,7 +16,10 @@ import {
 } from "vitest";
 import { tinyPublicArtifact } from "../contract/tiny.gen";
 import type { ReportV2Props } from "../types";
-import PublicReportV2Default, { PublicReportV2 } from "./PublicReportV2";
+import PublicReportV2Default, {
+	PublicReportV2,
+	ReportEmbed,
+} from "./PublicReportV2";
 
 const captured = vi.hoisted(() => ({
 	props: null as ReportV2Props | null,
@@ -86,6 +89,10 @@ function renderPublic(reportId = 21, initialEntry = "/en-US/proj-1/report") {
 					<MemoryRouter initialEntries={[initialEntry]}>
 						<Routes>
 							<Route
+								path="/:language/:projectId/report/embed/:reportId"
+								element={<ReportEmbed />}
+							/>
+							<Route
 								path="/:language/:projectId/report"
 								element={<PublicReportV2 reportId={reportId} />}
 							/>
@@ -121,6 +128,37 @@ describe("PublicReportV2", () => {
 		expect(captured.props?.renderTranscript).toBeUndefined();
 		expect(captured.props?.initialViewId).toBe("themes");
 		expect("host" in (captured.props?.artifact ?? {})).toBe(false);
+	});
+
+	it("requests only the pinned public version, without a transcript or a host session", async () => {
+		apiMocks.apiNoAuthGet.mockResolvedValueOnce({
+			artifact: tinyPublicArtifact,
+			id: 17,
+			project_id: "proj-1",
+			show_portal_link: false,
+		});
+		renderPublic(21, "/en-US/proj-1/report/embed/17?version=21");
+		await screen.findByTestId("mock-public-report-v2");
+		expect(apiMocks.apiNoAuthGet).toHaveBeenCalledTimes(1);
+		expect(apiMocks.apiNoAuthGet).toHaveBeenCalledWith(
+			"/participant/proj-1/report-v2/17",
+		);
+		expect(captured.props?.reportKey).toBe("17");
+		expect(captured.props?.renderTranscript).toBeUndefined();
+	});
+
+	it("never substitutes a newer version when the pinned map is unpublished", async () => {
+		apiMocks.apiNoAuthGet.mockRejectedValueOnce(new Error("404"));
+		renderPublic(21, "/en-US/proj-1/report/embed/17");
+		await screen.findByTestId("public-report-not-available");
+		expect(apiMocks.apiNoAuthGet).toHaveBeenCalledTimes(1);
+		expect(captured.props).toBeNull();
+	});
+
+	it("ignores an invalid embed ID", async () => {
+		renderPublic(21, "/en-US/proj-1/report/embed/1e3");
+		await screen.findByTestId("public-report-not-available");
+		expect(apiMocks.apiNoAuthGet).not.toHaveBeenCalled();
 	});
 
 	it("omits portalHref when show_portal_link is false", async () => {

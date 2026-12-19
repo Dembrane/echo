@@ -1,23 +1,23 @@
 ---
 title: Het deelnemersportaal aanpassen
-description: Stel in wat deelnemers zien en wat hun gevraagd wordt als ze je portallink openen. Kies de taal, de welkomsttekst, de privacykaart, tags, Verkennen en Verifiëren.
+description: Stel de taal, privacy, vragen en afsluitende controle voor je project in.
 audience: host
 generated_by: docs generator
-source_hash: sha256:cdafa53c9e0fb7b1cd968f616fef6c979ff9090eaa4023439aae8c128dee3a69
+source_hash: sha256:828d3da2efe756de7cfda0c6bb31b54d6ffe1797dd373f4cc5bf6474b21825fb
 ---
 
 # Het deelnemersportaal aanpassen
 
-Met de portaalbewerker bepaal je wat deelnemers op hun telefoon zien en hoe hun opname wordt verwerkt. Open "Portaalbewerker" in de zijbalk van het project. Wijzigingen worden automatisch opgeslagen, een seconde nadat je stopt met typen.
+Open "Portaalbewerker" in je project. Wijzigingen worden automatisch opgeslagen.
+Waarnemers kunnen de instellingen bekijken. Ga voor de link of QR-code terug naar "Overzicht".
 
-Als je "Portaalbewerker" opent, maakt de zijbalk van het project plaats voor de zes pagina's van de bewerker, in de volgorde waarin deelnemers ze tegenkomen: "Welkom", "Privacy", "Over", "Verkennen", "Verifiëren" en "Afronden". Naast de opties staat een live voorvertoning van een telefoon, zodat je elke wijziging controleert voordat je deelt.
+Zie je "Afspeellijst", volg dan het [stappenplan](./portal-walkthrough.nl-NL.md) voor de
+vragen, vervolgvragen, controle en het overzicht. Een nieuw leeg project begint met een
+openingsvraag, drie vervolgvragen en een controle van de titel, samenvatting en popcorns.
+Sjablonen en kopieën kunnen andere instellingen hebben.
 
-> [!TIP]
-> De QR-code en de deellink staan op de pagina "Overzicht" van het project, niet in de portaalbewerker. Terug naar "Overzicht" ga je met de pijl terug naast "Portaalbewerker" bovenaan de zijbalk, of door op je projectnaam in het kruimelpad bovenaan te klikken.
-
-![Welkomstscherm van de portaalbewerker met live mobiele voorvertoning](../../assets/screenshots/host-portal-editor.png)
-
-Voor een eerste sessie tellen drie instellingen het meest: "Taal", "Paginatitel" met "Pagina-inhoud", en je "Kernbegrippen" (die stel je in onder "Projectbriefing" in de zijbalk van het project). Waarnemers kunnen de portaalinstellingen bekijken maar niet wijzigen.
+Zie je "Gesprekskaarten" en losse pagina’s voor "Verifiëren" en "Afronden", dan gebruik je
+het oorspronkelijke portaal. Je kunt dit zo laten of tussen twee sessies "Upgrade bekijken" kiezen.
 
 ## 1. Stel het welkomstscherm in
 
@@ -27,9 +27,9 @@ Voor een eerste sessie tellen drie instellingen het meest: "Taal", "Paginatitel"
    - Dit bepaalt de taal van de portal, de taal van samenvattingen en gegenereerde titels, en een hint voor de transcriptie (dembrane transcribeert nog steeds elke taal die gesproken wordt).
    - De taal zit vast in de deellink en de QR-code. Wijzig je die later, deel of print dan de nieuwe QR-code.
    - Oekraïens en Tsjechisch tonen de uitlegkaarten en privacykaarten in het Engels. De portaltekst in het Italiaans is vertaald, maar de keuzelijst toont nog steeds dezelfde opmerking over gedeeltelijke ondersteuning als bij Oekraïens en Tsjechisch.
-2. "Paginatitel": de kop bovenaan het opnamescherm.
-3. "Pagina-inhoud": de opgemaakte tekst onder de titel, die zichtbaar blijft terwijl deelnemers praten. Zet hier je hoofdvraag of opdracht neer. dembrane leest die ook als het samenvattingen schrijft.
-4. "Uitlegkaarten": kies onder "Selecteer tutorial" uit "Standaard - geen tutorial (alleen privacyverklaringen)", "Basis (essentiële tutorialslides)" of "Geavanceerd (tips en best practices)". Voor een zaal met mensen die het voor het eerst doen, behandelt "Geavanceerd" achtergrondgeluid, de internetverbinding en het scherm aan houden.
+2. Geef het opnamescherm een titel in "Afspeellijst". Stel in het oorspronkelijke portaal de
+   paginatitel in bij "Welkom" en de opgemaakte inleiding bij "Gesprekskaarten".
+3. "Uitlegkaarten": kies onder "Selecteer tutorial" uit "Standaard - geen tutorial (alleen privacyverklaringen)", "Basis (essentiële tutorialslides)" of "Geavanceerd (tips en best practices)". Voor een zaal met mensen die het voor het eerst doen, behandelt "Geavanceerd" achtergrondgeluid, de internetverbinding en het scherm aan houden.
 
 ## 2. Stel Privacy in
 
@@ -37,21 +37,30 @@ Voor een eerste sessie tellen drie instellingen het meest: "Taal", "Paginatitel"
    - "Door client beheerd" (standaard als er niets anders is ingesteld): zegt dat jouw organisatie verantwoordelijk is voor hoe de gegevens worden gebruikt, met een knop "Ik begrijp het".
    - "Toestemming": voegt een verplicht vinkje toe ("Ik geef toestemming voor het opnemen en verwerken van mijn gesprek.") en een link naar je "URL van het privacybeleid".
    - Alleen werkruimtebeheerders kunnen de rechtsgrondslag wijzigen of op "Overschrijven voor dit project" drukken. Overleg met de privacyverantwoordelijke van je organisatie voordat je die wijzigt. Zie [data-eigenaarschap en compliance](../../features/data-ownership-and-compliance.nl-NL.md).
-2. "Transcripten anoniem maken" (bèta): zet "Transcriptanoniem maken inschakelen" aan om persoonsgegevens (namen, e-mailadressen, telefoonnummers, adressen) in nieuwe transcripten te vervangen door plaatshouders zoals `<redacted_name>`.
-   - Anonieme gesprekken hebben geen audio-afspelen en geen audiodownload, en kunnen niet opnieuw worden getranscribeerd.
-   - Namen die je als kernbegrip hebt opgegeven, worden ook vervangen.
-   - Zet dit aan voordat je sessie begint. Eenmaal verwerkt kun je het niet ongedaan maken.
+2. Controleer voor de opname de "Incognitomodus". Bij nieuwe projecten staat die standaard aan.
+   Herkende persoonsgegevens worden in het transcript vervangen door tijdelijke aanduidingen.
+   De context kan iemand nog steeds herkenbaar maken. Niemand kan deze opnamen terugluisteren,
+   downloaden of opnieuw transcriberen. Achteraf uitzetten herstelt eerdere audio niet.
 
-## 3. Kies wat je vraagt op Over
+## 3. Kies wat je vraagt bij "Welkom"
 
 - "Vraag om naam?" (standaard aan): vraagt deelnemers om een "Sessienaam" voordat ze opnemen. Pas met "Waar het naamveld om vraagt" het label aan (bijvoorbeeld "Tafelnummer of groepsnaam").
 - "Tags": voeg tags toe die deelnemers op het startscherm kunnen kiezen, zoals tafelnummers of workshoprondes. Scheid meerdere tags met komma's en sleep om de volgorde te veranderen. Verwijder je een tag, dan verdwijnt die ook van alle gesprekken die hem hebben.
 - "Automatisch titels genereren" (bèta): schrijft een korte titel over het onderwerp van elk gesprek nadat het is samengevat, en kent tot drie van je bestaande tags toe. Stuur de stijl met "Aangepaste titelprompt".
 - "Vraag om e-mail?": voegt een optioneel e-mailveld toe op de bedankpagina, zodat deelnemers op de hoogte kunnen blijven.
 
+## De instellingen afronden
+
+Kies bij "Afspeellijst" [welke antwoorden deelnemers controleren](./portal-walkthrough.nl-NL.md).
+Stel het bedankje in bij "Overzicht". De uitnodiging voor een evenement is altijd zichtbaar
+bij het gratis abonnement. Bij een betaald abonnement kun je die uitzetten. De optie om zelf
+een dembrane-portaal te maken staat daar los van en staat standaard uit.
+
+De volgende drie stappen gelden voor het oorspronkelijke portaal.
+
 ## 4. Zet Verkennen aan (optioneel, bèta)
 
-Zet "Verkennen inschakelen" aan. Deelnemers kunnen dan na 60 seconden opnemen een taalmodel om een geschreven vervolgvraag vragen, terwijl hun opname doorloopt:
+Zet bij "Gesprekskaarten" de optie "Verkennen inschakelen" aan. Deelnemers kunnen dan na 60 seconden opnemen een taalmodel om een geschreven vervolgvraag vragen, terwijl hun opname doorloopt:
 
 1. Kies een "Modus": "Eén vraag", "Ideeën brainstormen" of "Aangepast" (die opent een veld "Antwoordprompt").
 2. Laat "Kruisbestuiving" aan als antwoorden mogen putten uit samenvattingen van andere gesprekken in het project, of zet het uit om antwoorden strikt bij het eigen gesprek van de deelnemer te houden.

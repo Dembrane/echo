@@ -8,9 +8,9 @@ import type {
 	ConversationNode,
 	EntityMode,
 	Guide,
+	MapIndex,
 	MapPoint,
 	PopcornNode,
-	ReportIndex,
 } from "../types";
 import { bucketColumns, HORIZON_GAP, placeBelowHorizonBucket } from "./axis";
 import { sortConversations, sortPopcornsByKindThenImportance } from "./columns";
@@ -161,7 +161,7 @@ function placeClusterGrid(
  * - Null positions sit below a dashed horizon guide with `below: true`.
  */
 export function computeTriangle(
-	index: ReportIndex,
+	index: MapIndex,
 	measure: TriangleMeasure,
 	mode: EntityMode,
 	boxes: CardBoxes,

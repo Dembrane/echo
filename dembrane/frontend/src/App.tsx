@@ -19,7 +19,11 @@ import { RouterProvider } from "react-router/dom";
 import { LoadingStage } from "./components/common/BeautifulLoading";
 import { notifyError } from "./components/error/notifyError";
 import { I18nProvider } from "./components/layout/I18nProvider";
-import { ENABLE_AGENTATION, USE_PARTICIPANT_ROUTER } from "./config";
+import {
+	ENABLE_AGENTATION,
+	IS_REPORT_EMBED,
+	USE_PARTICIPANT_ROUTER,
+} from "./config";
 import { watchForNewVersion } from "./lib/appVersion";
 import { errorCode } from "./lib/errors/read";
 import { detectAndEmitPilotBlock } from "./lib/pilotBlock";
@@ -152,7 +156,7 @@ export const App = ({ router }: { router: AppRouter }) => {
 		};
 	}, []);
 
-	if (audienceEntry) {
+	if (audienceEntry || IS_REPORT_EMBED) {
 		return (
 			<QueryClientProvider client={queryClient}>
 				{/* The app's light or dark, but a link's ?theme= wins and System

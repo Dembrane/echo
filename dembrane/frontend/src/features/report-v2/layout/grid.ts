@@ -1,6 +1,6 @@
 import { GROUP_NONE, type GridView } from "../contract/contract.gen";
 import { resolveGroups, resolveScore } from "../model/dimensions";
-import type { EntityMode, Group, Guide, MapPoint, ReportIndex } from "../types";
+import type { EntityMode, Group, Guide, MapIndex, MapPoint } from "../types";
 import {
 	computeTension1D,
 	computeTension2D,
@@ -23,7 +23,7 @@ const MAX_ROW_GROUPS = 7;
  * - (group | time) x group -> computeMatrix
  */
 export function computeGrid(
-	index: ReportIndex,
+	index: MapIndex,
 	view: GridView,
 	mode: EntityMode,
 	boxes: CardBoxes,
@@ -31,19 +31,23 @@ export function computeGrid(
 	const { x, y } = view;
 
 	if (!y) {
-		if (x.kind === "group") {
+		if (x.kind === "group" || x.kind === "time") {
 			const groups = resolveGroups(index, x);
-			if (x.by === "theme")
+			if (x.kind === "group" && x.by === "theme")
 				return computeThemeColumns(index, groups, mode, boxes);
+			const { maxRowsPerColumn } = index.artifact;
+			if (maxRowsPerColumn && mode === "popcorns") {
+				return computeGroupColumns(index, groups, mode, boxes, "row", {
+					maxRowsPerColumn,
+				});
+			}
+			if (x.kind === "time") {
+				return computeGroupColumns(index, groups, mode, boxes, "row", {
+					maxColsPerGroup: 1,
+				});
+			}
 			const style = groups.length <= MAX_ROW_GROUPS ? "row" : "wrap";
 			return computeGroupColumns(index, groups, mode, boxes, style);
-		}
-
-		if (x.kind === "time") {
-			const groups = resolveGroups(index, x);
-			return computeGroupColumns(index, groups, mode, boxes, "row", {
-				maxColsPerGroup: 1,
-			});
 		}
 
 		// score x none
@@ -140,7 +144,7 @@ export function computeGrid(
  * (decision 1A). The horizon guide's label is GROUP_NONE; the draw names it.
  */
 function computeThemeColumns(
-	index: ReportIndex,
+	index: MapIndex,
 	groups: readonly Group[],
 	mode: EntityMode,
 	boxes: CardBoxes,

@@ -825,6 +825,7 @@ export const hydrateReportV2: HydrateReportV2 = (spec, live) => {
     version: ARTIFACT_VERSION,
     meta: {
       title: spec.meta.title,
+      verifyEnabled: spec.meta.verifyEnabled ?? live.verifyEnabled,
       language: spec.meta.language,
       generatedAt: spec.meta.generatedAt,
       counts: {

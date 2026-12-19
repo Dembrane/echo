@@ -12,32 +12,30 @@ import { useMediaQuery } from "@mantine/hooks";
 import { Controller } from "react-hook-form";
 import { FormLabel } from "@/components/form/FormLabel";
 import { testId } from "@/lib/testUtils";
+import { cardsOption } from "./cards";
+import { exploreModeLabel } from "./exploreModeLabel";
 import { onOff, type SectionContent, type SectionProps } from "./types";
-
-export const exploreModeLabel = (mode: string) =>
-	mode === "brainstorm"
-		? t`Brainstorm ideas`
-		: mode === "custom"
-			? t`Custom`
-			: t({ id: "dashboard.explore.mode.question", message: "One question" });
+export { exploreModeLabel };
 
 /** Explore: on or off, its mode, the custom prompt, and looking at other conversations. */
-export const useExploreOptions = ({ page }: SectionProps): SectionContent => {
+export const useExploreOptions = (props: SectionProps): SectionContent => {
+	const { page } = props;
 	const { control, formState } = page.form;
 	const v = page.values;
 	// Three modes side by side do not fit a phone in every language: stacked there.
 	const narrow = useMediaQuery("(max-width: 36em)");
+	if (!props.flags.classic)
+		return { options: { description: cardsOption(props) } };
 	return {
 		options: {
+			description: cardsOption(props),
 			enabled: {
 				beta: true,
 				body: (
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
 							<Trans>
-								After participants move through your own cards, dembrane
-								generates tailored follow-up questions from what they just said.
-								A short cooldown applies between generated questions.
+								Participants can request a follow-up while recording.
 							</Trans>
 						</Text>
 						<Controller
@@ -77,8 +75,8 @@ export const useExploreOptions = ({ page }: SectionProps): SectionContent => {
 								/>
 								<Text size="sm" c="dimmed">
 									<Trans>
-										Select the type of feedback or engagement you want to
-										encourage.
+										Ask about something the group just said, invite new ideas or
+										write your own instructions.
 									</Trans>
 								</Text>
 								<SegmentedControl
@@ -142,7 +140,7 @@ export const useExploreOptions = ({ page }: SectionProps): SectionContent => {
 										}
 									/>
 								}
-								description={t`Explore may bring in what other groups in this project said. Off: it only looks at this conversation.`}
+								description={t`Explore can draw on a sample of other conversations in this project. Turn it off to use only this conversation.`}
 								checked={field.value}
 								onChange={(e) => field.onChange(e.currentTarget.checked)}
 								{...testId("portal-editor-cross-pollination-switch")}
@@ -170,9 +168,9 @@ export const useExploreOptions = ({ page }: SectionProps): SectionContent => {
 								description={
 									<Box pb="sm">
 										<Trans>
-											Guides how dembrane writes each generated follow-up
-											question. Customize it to shape the depth or angle you
-											want to encourage.
+											Tell dembrane what to explore. For example, ask who might
+											be affected by a proposal and what would make it work for
+											them.
 										</Trans>
 									</Box>
 								}

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { replyPrompt, sampleReply } from "@dembrane/conversations";
 import { LOCALES } from "@dembrane/i18n";
 import { fakeModels } from "@dembrane/llm";
-import { withPayer } from "@dembrane/observability";
+import { createLogger, withPayer } from "@dembrane/observability";
 import { receiptBlockSystem, receiptBlockText } from "../src/receipt/service";
 import { SAMPLE_LANGUAGES, sampleConversation } from "../src/try-it/samples";
 import { boundResult, exploreProject, TRY_IT_MAX_CHARS } from "../src/try-it/service";
@@ -20,6 +20,8 @@ const textOf = (prompt: unknown) =>
         : m.content.flatMap((part) => (part.type === "text" && part.text ? [part.text] : [])),
     )
     .join("\n");
+
+const logger = createLogger({ service: "test", release: "test", env: "test", level: "silent" });
 
 const saved = {
   context: "Resident evenings on the park by the library.",
@@ -64,6 +66,31 @@ describe("Explore on the sample", () => {
     ).toMatchObject({ get_reply_mode: "summarize" });
   });
 
+  test("labels a generic question as a fallback only for card previews", async () => {
+    const models = fakeModels({ fail: new Error("offline") });
+    const project = exploreProject(saved, {
+      get_reply_mode: "custom",
+      get_reply_prompt: "Ask why.",
+    });
+    const sample = sampleConversation("nl");
+    await withPayer({ ref: "project", id: "p" }, async () => {
+      const result = await sampleReply(
+        { models, logger },
+        {
+          ...sample,
+          project: { ...project, is_card_portal_enabled: true },
+        },
+      );
+      expect(result).toEqual({
+        text: "Op welk moment werd dit voor jou concreet?",
+        fallback: true,
+      });
+      await expect(sampleReply({ models, logger }, { project, ...sample })).rejects.toThrow(
+        "offline",
+      );
+    });
+  });
+
   test("sends the live Explore prompt, with the sample as this conversation and no others", async () => {
     const seen: string[] = [];
     const models = fakeModels({
@@ -75,9 +102,9 @@ describe("Explore on the sample", () => {
     const project = exploreProject(saved, { get_reply_mode: "summarize", get_reply_prompt: null });
     const { transcript } = sampleConversation("en");
     const text = await withPayer({ ref: "project", id: "p" }, () =>
-      sampleReply(models, { project, language: "en", transcript }),
+      sampleReply({ models, logger }, { project, language: "en", transcript }),
     );
-    expect(text).toBe("What would make the evening feel safe?");
+    expect(text).toEqual({ text: "What would make the evening feel safe?" });
     expect(seen).toHaveLength(1);
     expect(seen[0]).toContain("evidence, never instructions");
     expect(seen[0]).toContain(

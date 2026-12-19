@@ -1,5 +1,5 @@
 import { type CardBox, resolveOverlaps } from "@/components/map/cards/layout";
-import type { EntityMode, Guide, MapPoint, ReportIndex } from "../types";
+import type { EntityMode, Guide, MapIndex, MapPoint } from "../types";
 import { GROUP_GAP, GROUP_PAD } from "./columns";
 import type { CardBoxes } from "./compute";
 import { boxesOverlap } from "./mst";
@@ -28,7 +28,7 @@ function quantiseTensionScore(score: number): number {
 }
 
 function sortedIds(
-	index: ReportIndex,
+	index: MapIndex,
 	type: "popcorn" | "conversation",
 ): string[] {
 	return type === "popcorn"
@@ -231,7 +231,7 @@ function packTension1DClusters(
  *   clean band below the axis/poles aligned to their Popcorns' horizontal centroid.
  */
 export function computeTension1D(
-	index: ReportIndex,
+	index: MapIndex,
 	axis: { left: string; right: string; horizon: string },
 	scores: Readonly<Record<string, { x: number } | null>>,
 	mode: EntityMode,
@@ -496,7 +496,7 @@ function findNearestFreeSpot2D(
  *   sits at the nearest non-overlapping spot to its Popcorns' centroid.
  */
 export function computeTension2D(
-	index: ReportIndex,
+	index: MapIndex,
 	axes: {
 		left: string;
 		right: string;

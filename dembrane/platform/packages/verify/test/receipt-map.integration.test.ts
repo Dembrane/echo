@@ -116,7 +116,12 @@ run("the popcorn map routes", () => {
   // ── seeding ──────────────────────────────────────────────────────────
 
   async function project(
-    o: { crossPollination?: boolean; verify?: boolean; budgetSpent?: number } = {},
+    o: {
+      crossPollination?: boolean;
+      mapShared?: boolean | null;
+      verify?: boolean;
+      budgetSpent?: number;
+    } = {},
   ) {
     const id = newId();
     let workspace: string | null = null;
@@ -128,8 +133,9 @@ run("the popcorn map routes", () => {
       await sql`insert into workspace (id, name, org_id, billing_account_id) values (${workspace}, 'W', ${org}, ${billing})`;
     }
     await sql`insert into project (id, name, language, workspace_id, is_conversation_allowed,
-        is_verify_enabled, is_get_reply_cross_pollination_enabled)
-      values (${id}, 'Benches', 'en', ${workspace}, true, ${o.verify ?? true}, ${o.crossPollination ?? true})`;
+        is_verify_enabled, is_get_reply_cross_pollination_enabled, is_receipt_map_shared)
+      values (${id}, 'Benches', 'en', ${workspace}, true, ${o.verify ?? true}, ${o.crossPollination ?? true},
+        ${o.mapShared === undefined ? true : o.mapShared})`;
     if (o.budgetSpent !== undefined) {
       const a = await allowanceForProject(database.db, id, new Date());
       if (!a) throw new Error("expected a free account");
@@ -244,13 +250,55 @@ run("the popcorn map routes", () => {
       expect(phrases(await ok(participant(on(), p, held, strict)), true)).toEqual(["Held back"]);
     });
 
+    test(`an upgrade with no map audience never inherits Explore sharing (${label})`, async () => {
+      const p = await project({ crossPollination: true, mapShared: null });
+      const a = await conversation(p, [{ phrase: "Ours" }]);
+      await conversation(p, [{ phrase: "Theirs" }]);
+      const app = on();
+      for (const map of [
+        await ok(participant(app, p, a, strict)),
+        await ok(shared(app, p, tokens.issueShare(a))),
+      ]) {
+        expect(map.scope).toBe("own");
+        expect(map.nodes.map((n) => n.phrase)).toEqual(["Ours"]);
+        expect(map.edges).toEqual([]);
+        expect(map.pairs).toBeUndefined();
+      }
+    });
+
     test(`cross-pollination off: each table sees only its own (${label})`, async () => {
-      const p = await project({ crossPollination: false });
+      const p = await project({ crossPollination: false, mapShared: null });
       const a = await conversation(p, [{ phrase: "Ours" }]);
       await conversation(p, [{ phrase: "Theirs" }]);
       const v = await ok(participant(on(), p, a, strict));
       expect(v.scope).toBe("own");
       expect(v.nodes.map((n) => [n.phrase, n.mine])).toEqual([["Ours", true]]);
+    });
+
+    test(`a map audience is independent of Explore, including on shared receipts (${label})`, async () => {
+      const p = await project({ crossPollination: true });
+      const a = await conversation(p, [{ phrase: "Ours" }]);
+      await conversation(p, [{ phrase: "Theirs" }]);
+      await sql`update project set is_receipt_map_shared=false where id=${p}`;
+      expect((await ok(participant(on(), p, a, strict))).scope).toBe("own");
+      expect((await ok(shared(on(), p, tokens.issueShare(a)))).scope).toBe("own");
+      await sql`update project set is_receipt_map_shared=true,is_get_reply_cross_pollination_enabled=false where id=${p}`;
+      expect((await ok(participant(on(), p, a, strict))).scope).toBe("project");
+      expect((await ok(shared(on(), p, tokens.issueShare(a)))).scope).toBe("project");
+    });
+
+    test(`a disabled map stays unavailable on both receipt links (${label})`, async () => {
+      const p = await project();
+      const a = await conversation(p, [{ phrase: "Ours" }]);
+      const settings = {
+        explore: [],
+        hostImages: [],
+        journey: { receipt: true, map: false, order: [] },
+      };
+      await sql`update project set portal_card_settings=${sql.json(settings)} where id=${p}`;
+      const app = on();
+      expect((await participant(app, p, a, strict)).status).toBe(404);
+      expect((await shared(app, p, tokens.issueShare(a))).status).toBe(404);
     });
 
     test(`the share route gives the participant route's view (${label})`, async () => {
@@ -349,10 +397,17 @@ run("the popcorn map routes", () => {
       ];
     expect(n).toBe(3);
     expect(first.edges.every((e) => e.distance < 1)).toBe(true);
+    expect(Buffer.from(first.pairs ?? "", "base64")).toHaveLength(3 * 4);
     texts.length = 0;
     const second = await ok(shared(app, p, tokens.issueShare(a)));
     expect(texts).toEqual([]);
     expect(second).toEqual(first);
+    // When the host restricts the map, the cached pair data must shrink with it.
+    await sql`update project set is_receipt_map_shared = false where id = ${p}`;
+    const own = await ok(shared(app, p, tokens.issueShare(a)));
+    expect(own.nodes).toHaveLength(2);
+    expect(own.pairs).toBeUndefined();
+    expect(texts).toEqual([]);
   });
 
   test("vectors: a failing embed still answers 200 with one connected tree", async () => {

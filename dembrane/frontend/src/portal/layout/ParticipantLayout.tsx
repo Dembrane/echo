@@ -1,25 +1,51 @@
 import { useEffect } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
+import { BeautifulLoading } from "@/components/common/BeautifulLoading";
+import { createLazyNamedRoute } from "@/components/common/LazyRoute";
 import { useWhitelabelLogo } from "@/hooks/useWhitelabelLogo";
 import { logoUrl } from "@/lib/avatar";
 import { OutboxProvider } from "@/portal/components/conversation/audio/outbox/OutboxProvider";
+import { ConversationErrorView } from "@/portal/components/conversation/ConversationErrorView";
+import { useConversationQuery } from "@/portal/components/conversation/queries";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { Toaster } from "../../components/common/Toaster";
 import { I18nProvider } from "../../components/layout/I18nProvider";
 import { prefetchLaterScreens } from "../laterScreens";
+import { PortalVersion, VersionedScreen } from "../PortalVersion";
+import { IncognitoFrame } from "./IncognitoFrame";
 import { ParticipantHeader } from "./ParticipantHeader";
+
+const ClassicHeader = createLazyNamedRoute(
+	() => import("../classic/ParticipantHeader"),
+	"ParticipantHeader",
+	() => null,
+);
 
 export const ParticipantLayout = () => {
 	const { pathname } = useLocation();
-	const { projectId } = useParams();
+	const { projectId, conversationId } = useParams();
 	const isReportPage = pathname.includes("report");
+	const canRecord = !isReportPage && !/\/(?:receipt|finish)\/?$/.test(pathname);
 
 	// Resolve the whitelabel logo here, not in ParticipantHeader: the report
 	// page renders without the header and Logo spins until the context resolves.
 	const { setLogoUrl } = useWhitelabelLogo();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 
-	useEffect(() => prefetchLaterScreens(), []);
+	const ready = !!projectQuery.data;
+	const session = useConversationQuery(
+		ready ? projectId : undefined,
+		conversationId,
+	);
+	// A later project edit cannot change the promise made for an existing recording.
+	const incognito = conversationId
+		? session.data?.is_anonymized === true
+		: /\/start(?:\/|$)/.test(pathname) &&
+			projectQuery.data?.anonymize_transcripts === true;
+	const cards = projectQuery.data?.is_card_portal_enabled === true;
+	useEffect(() => {
+		if (ready && canRecord) return prefetchLaterScreens(!cards);
+	}, [ready, canRecord, cards]);
 
 	useEffect(() => {
 		// A file id, or an absolute URL on older workspace rows. No project (loading, or a
@@ -42,18 +68,41 @@ export const ParticipantLayout = () => {
 		);
 	}
 
+	const content = (
+		<div className="flex h-full flex-col">
+			<VersionedScreen classic={<ClassicHeader />}>
+				<ParticipantHeader />
+			</VersionedScreen>
+			<main className="relative grow">
+				<Outlet />
+			</main>
+		</div>
+	);
+
 	return (
 		<OutboxProvider>
 			<I18nProvider>
 				<Toaster />
-				<main className="relative !h-dvh overflow-y-auto">
-					<div className="flex h-full flex-col">
-						<ParticipantHeader />
-						<main className="relative grow">
-							<Outlet />
-						</main>
-					</div>
-				</main>
+				<IncognitoFrame active={canRecord && incognito}>
+					{!conversationId ? (
+						content
+					) : projectQuery.isPending ? (
+						<BeautifulLoading />
+					) : !ready ? (
+						<ConversationErrorView
+							conversationDeletedDuringRecording={false}
+							newConversationLink={null}
+						/>
+					) : (
+						<PortalVersion
+							key={conversationId}
+							conversationId={conversationId}
+							cards={cards}
+						>
+							{content}
+						</PortalVersion>
+					)}
+				</IncognitoFrame>
 			</I18nProvider>
 		</OutboxProvider>
 	);

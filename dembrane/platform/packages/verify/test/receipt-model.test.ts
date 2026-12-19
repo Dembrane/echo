@@ -438,6 +438,24 @@ describe("the composed summary", () => {
 });
 
 describe("left-out points on the summary", () => {
+  test("does not list an included point as missing, even with different bullets or punctuation", () => {
+    expect(
+      parseSummaryOutput(
+        "- Keep the library open.\n---LEFT_OUT---\n* keep the library open\n- Open it on Sunday.",
+      ),
+    ).toEqual({
+      text: "- Keep the library open.",
+      leftOut: ["Open it on Sunday."],
+    });
+  });
+  test("only the explicit marker moves points off the summary card", () => {
+    expect(parseSummaryOutput("- A\n---\n- B\n---\n---LEFT_OUT---\n- C\n---")).toEqual({
+      text: "- A\n- B",
+      leftOut: ["C"],
+    });
+    expect(parseSummaryOutput("- A\n---\n- B")).toEqual({ text: "- A\n- B", leftOut: [] });
+  });
+
   test("parseSummaryOutput splits the list from the points below the mark", () => {
     expect(
       parseSummaryOutput(
@@ -504,6 +522,19 @@ describe("stripFence", () => {
 });
 
 describe("shapeTitle", () => {
+  test("rejects review labels without removing a real conversation about cards", () => {
+    expect(shapeTitle("Check card 2: 5.30 for 4 weeks.")).toBe("");
+    expect(shapeTitle("Hospital cleaners propose 00:15 bus; driver cites six-minute detour")).toBe(
+      "Hospital cleaners propose 00:15 bus",
+    );
+    expect(shapeTitle("Later buses; earlier trams")).toBe("Later buses; earlier trams");
+    expect(shapeTitle("DEMBRANE feedback")).toBe("dembrane feedback");
+    expect(shapeTitle("Card 1: New bus route")).toBe("");
+    expect(shapeTitle("Changes to the travel card for students")).toBe(
+      "Changes to the travel card for students",
+    );
+  });
+
   test("plain text on one line", () => {
     expect(shapeTitle('"Park plans\nfor the north"')).toBe("Park plans for the north");
     expect(shapeTitle("# **Park plans**")).toBe("Park plans");
@@ -1022,4 +1053,93 @@ describe("toSharedView", () => {
       expect(body).not.toContain(`"${leak}"`);
     expect(body).not.toContain("30s");
   });
+});
+
+test("discussion is attached to a visit, never inferred after an open card or copied into the next version", () => {
+  const at = (s: number) => new Date(Date.parse(T0) + s * 1000).toISOString();
+  const shown = (id: string, second: number, rev: number) => ({
+    event_id: id,
+    occurred_at: at(second),
+    payload: { type: "shown" as const, item_id: "title", rev },
+  });
+  const left = (id: string, second: number) => ({
+    event_id: id + "end",
+    occurred_at: at(second),
+    payload: { type: "left" as const, visit: id },
+  });
+  const result = conversationHistory(
+    null,
+    [shown("a", 0, 1), shown("b", 10, 2), left("a", 14), left("b", 20), shown("c", 22, 3)],
+    [
+      {
+        timestamp: at(20),
+        transcript: "First. Second.",
+        segments: {
+          seconds: 20,
+          sentences: [
+            { text: "First.", start: 1, end: 10 },
+            { text: "Second.", start: 12, end: 14 },
+          ],
+        },
+      },
+      { timestamp: at(25), transcript: "Unattributed." },
+      {
+        timestamp: at(15),
+        transcript: null,
+        segments: { seconds: 3, sentences: [{ text: "Hidden.", start: 1, end: 2 }] },
+      },
+    ],
+    new Map(),
+  );
+  expect(result.events).toHaveLength(3);
+  expect(result.events[0]?.discussion).toEqual({
+    text: "First.",
+    until: at(10),
+    approximate: false,
+  });
+  expect(result.events[1]?.discussion).toEqual({
+    text: "Second.",
+    until: at(20),
+    approximate: false,
+  });
+  expect(result.events[2]?.discussion).toBeUndefined();
+  expect(JSON.stringify(result)).not.toContain("Hidden");
+});
+
+test("explicit comments follow the disclosed visit, even when a question repeats", () => {
+  const at = "2026-01-05T05:30:00.000Z";
+  const visit = (id: string, disclosed = true) => ({
+    event_id: id,
+    occurred_at: at,
+    payload: {
+      type: "explore" as const,
+      source: "host" as const,
+      text: "What would you change?",
+      feedback_disclosed: disclosed,
+    },
+  });
+  const note = (id: string, signal: "positive" | "unclear") => ({
+    event_id: id + signal,
+    occurred_at: at,
+    payload: { type: "question_feedback" as const, visit: id, signal },
+  });
+  const { events } = conversationHistory(
+    null,
+    [
+      visit("first"),
+      visit("second"),
+      visit("old", false),
+      note("first", "positive"),
+      note("first", "positive"),
+      note("first", "unclear"),
+      note("old", "unclear"),
+      note("unknown", "positive"),
+    ],
+    [],
+    new Map(),
+  );
+  expect(events).toHaveLength(3);
+  expect(events[0]).toMatchObject({ type: "explore", feedback: ["positive", "unclear"] });
+  expect(events[1]).not.toHaveProperty("feedback");
+  expect(events[2]).not.toHaveProperty("feedback");
 });

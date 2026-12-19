@@ -20,8 +20,17 @@ import {
 	RECEIPT_FIELDS_MAX,
 	RECEIPT_PROMPT_MAX,
 } from "@/lib/receiptTemplate";
+import type {
+	CardImage,
+	ExploreBehavior,
+	PortalCardPlan,
+	PortalCardSettings,
+} from "@/lib/talkCards";
+import { MAX_EXPLORE_ROUNDS } from "@/lib/talkCards";
 import type { PortalFormValues } from "../portalForm";
-import { exampleResult } from "./examples";
+import { promptOf, promptSuggestions } from "../sections/explorePrompts";
+import type { CardSelection } from "../sections/types";
+import { exampleResult, exploreCardExample } from "./examples";
 
 export interface PreviewLegal {
 	legal_basis: string | null | undefined;
@@ -30,6 +39,9 @@ export interface PreviewLegal {
 }
 
 interface Input {
+	eventRequired?: boolean;
+	card?: CardSelection;
+	images?: Record<string, string | null | undefined>;
 	values: PortalFormValues;
 	tags: readonly { id: string; text: string | null }[];
 	legal: PreviewLegal | null;
@@ -45,6 +57,33 @@ interface Input {
 	reset?: number;
 }
 
+/** Only a card's public timing and preview pixels cross the iframe boundary. */
+function previewPlan(
+	cards: PortalCardSettings,
+	images: Input["images"],
+): PortalCardPlan {
+	const picture = ({ id, alt, data }: CardImage) => {
+		const source = data ?? images?.[id];
+		return { alt, id, ...(source ? { data: source } : {}) };
+	};
+	return {
+		...(cards.hosts && { hosts: cards.hosts }),
+		...(cards.journey && { journey: cards.journey }),
+		explore: cards.explore.map(({ id, rounds, endsAt, duration, image }) => ({
+			endsAt,
+			...(duration && { duration }),
+			id,
+			rounds,
+			...(image && { image: picture(image) }),
+		})),
+		hostImages: cards.hostImages.map(({ index, imageOnly, image }) => ({
+			image: picture(image),
+			imageOnly,
+			index,
+		})),
+	};
+}
+
 const cut = (s: string | null | undefined, max: number) =>
 	(s ?? "").slice(0, max);
 
@@ -54,11 +93,14 @@ const cut = (s: string | null | undefined, max: number) =>
  * a message the dashboard meant to send.
  */
 export function buildPreviewMessage({
+	card,
+	images,
 	values,
 	tags,
 	legal,
 	topics,
 	screen,
+	eventRequired,
 	highlight,
 	tried,
 	reset = 0,
@@ -102,8 +144,15 @@ export function buildPreviewMessage({
 			LIMITS.title,
 		),
 		default_conversation_tutorial_slug: tutorial ?? "none",
-		is_dembrane_event_cta_enabled: values.is_dembrane_event_cta_enabled,
+		explore_card_positions: values.explore_card_positions,
+		is_receipt_map_shared: values.is_receipt_map_shared,
+		...(values.portal_card_settings && {
+			portal_card_plan: previewPlan(values.portal_card_settings, images),
+		}),
+		is_dembrane_event_cta_enabled:
+			eventRequired || values.is_dembrane_event_cta_enabled,
 		is_get_reply_enabled: values.is_get_reply_enabled,
+		is_project_invite_enabled: values.is_project_invite_enabled,
 		is_project_notification_subscription_allowed:
 			values.is_project_notification_subscription_allowed,
 		is_verify_enabled: values.is_verify_enabled,
@@ -160,17 +209,57 @@ export function buildPreviewMessage({
 		}));
 
 	// Both, whichever screen is open: the host can click through to either (ECHO-1062).
+	const modules = values.portal_card_settings?.explore;
+	const suggestions = modules?.length ? promptSuggestions() : [];
+	const sampleFor = (behavior: ExploreBehavior, i: number) => {
+		const prompt = promptOf(behavior);
+		const suggestion = suggestions.find((s) => s.prompt === prompt);
+		return exploreCardExample(language, suggestion?.key ?? "default", i);
+	};
+	const cardExamples = modules?.map((c) =>
+		Array.from(
+			{ length: c.endsAt || c.duration ? MAX_EXPLORE_ROUNDS : c.rounds },
+			(_, i) =>
+				sampleFor(
+					{
+						...c,
+						...(!c.endsAt && !c.duration ? c.overrides?.[i + 1] : {}),
+					},
+					i,
+				),
+		),
+	);
+	const selectedModule =
+		modules?.findIndex((c) => card?.id.startsWith(`${c.id}/`)) ?? -1;
+	const focus = modules?.[selectedModule];
+	// Default previews the shared instruction, even if card 1 has its own.
+	const sample =
+		focus && !card?.round
+			? sampleFor(focus, 0)
+			: cardExamples?.[Math.max(0, selectedModule)]?.[(card?.round ?? 1) - 1];
 	const explore =
 		tried?.kind === "explore"
 			? tried.result
-			: exampleResult("explore", values.get_reply_mode, language);
+			: exampleResult(
+					"explore",
+					card?.mode ??
+						values.portal_card_settings?.explore[0]?.mode ??
+						values.get_reply_mode,
+					language,
+				);
 	const verify =
 		tried?.kind === "verify"
 			? tried.result
 			: exampleResult("verify", previewTopics[0]?.key ?? "heard", language);
 
 	return {
-		explore,
+		explore:
+			sample && tried?.kind !== "explore"
+				? { ...explore, text: sample }
+				: explore,
+		...(card && { cardStep: card.step }),
+		...(card?.round && { cardRound: card.round }),
+		...(cardExamples && { cardExamples }),
 		highlight,
 		project,
 		reset,

@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
-import { Box, Group, Text, UnstyledButton } from "@mantine/core";
-import { Fragment } from "react";
+import { Tabs, Text } from "@mantine/core";
+import type { ReactNode } from "react";
 import { testId } from "@/lib/testUtils";
 
 export interface Lens {
@@ -10,87 +10,63 @@ export interface Lens {
 	chip?: string;
 }
 
-/**
- * The row of lenses under the Channel: Listen › Explore › Verify. A tablist; the selected
- * lens carries a line along the bottom. Scrolls sideways on a narrow screen.
- */
+export interface LensRailProps {
+	items: Lens[];
+	active: string;
+	onSelect: (id: string) => void;
+	hidden?: boolean;
+}
+
+/** Arrow keys move focus. Only a deliberate selection may flush audio and enter Verify. */
 export const LensRail = ({
 	items,
 	active,
 	onSelect,
-}: {
-	items: Lens[];
-	active: string;
-	onSelect: (id: string) => void;
-}) => (
-	<Group
-		role="tablist"
-		aria-label={t({ id: "participant.lens.rail_label", message: "Mode" })}
-		gap={0}
-		wrap="nowrap"
-		align="center"
-		className="h-12 flex-none overflow-x-auto border-b px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-		style={{ borderColor: "var(--app-rule-color)" }}
-		{...testId("portal-lens-rail")}
+	hidden,
+	children,
+}: LensRailProps & { children?: ReactNode }) => (
+	<Tabs
+		value={active}
+		activateTabWithKeyboard={false}
+		keepMounted={false}
+		onChange={(id) => {
+			if (id && id !== active) onSelect(id);
+		}}
+		className="flex min-h-0 flex-1 flex-col"
 	>
-		{items.map((lens, i) => {
-			const selected = lens.id === active;
-			return (
-				<Fragment key={lens.id}>
-					{i > 0 && (
-						<Box
-							component="span"
-							aria-hidden
-							className="inline-flex flex-none items-center px-2"
-							style={{ color: "var(--app-muted)" }}
-						>
-							›
-						</Box>
-					)}
-					<UnstyledButton
-						role="tab"
-						aria-selected={selected}
-						onClick={() => onSelect(lens.id)}
-						className="inline-flex flex-none items-center gap-1.5 rounded-full border px-3.5 py-1 transition-colors"
-						style={{
-							backgroundColor: selected
-								? "var(--mantine-color-text)"
-								: "transparent",
-							borderColor: selected
-								? "var(--mantine-color-text)"
-								: "var(--app-control-rule)",
-						}}
-						{...testId(`portal-lens-${lens.id}`)}
-					>
-						<Text
-							size="sm"
-							style={{
-								color: selected ? "var(--app-surface)" : "var(--app-muted)",
-							}}
-						>
-							{lens.label}
-						</Text>
-						{lens.chip && (
+		<Tabs.List
+			aria-label={t({ id: "participant.lens.rail_label", message: "Mode" })}
+			className="flex-none"
+			display={hidden ? "none" : undefined}
+			{...testId("portal-lens-rail")}
+		>
+			{items.map((lens) => (
+				<Tabs.Tab
+					key={lens.id}
+					value={lens.id}
+					mih={44}
+					rightSection={
+						lens.chip && (
 							<Text
 								component="span"
 								size="xs"
-								className="inline-flex items-center rounded-full px-1.5"
-								style={{
-									background: selected
-										? "var(--app-surface)"
-										: "var(--app-action-tint)",
-									color: selected
-										? "var(--mantine-color-text)"
-										: "var(--app-action)",
-								}}
+								c="dimmed"
 								{...testId(`portal-lens-${lens.id}-chip`)}
 							>
 								{lens.chip}
 							</Text>
-						)}
-					</UnstyledButton>
-				</Fragment>
-			);
-		})}
-	</Group>
+						)
+					}
+					{...testId(`portal-lens-${lens.id}`)}
+				>
+					{lens.label}
+				</Tabs.Tab>
+			))}
+		</Tabs.List>
+		{items.map(({ id }) => (
+			<Tabs.Panel key={id} value={id} className="flex min-h-0 flex-1 flex-col">
+				{children}
+			</Tabs.Panel>
+		))}
+	</Tabs>
 );

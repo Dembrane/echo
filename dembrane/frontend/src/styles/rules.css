@@ -690,9 +690,8 @@
   border-radius: 0;
 }
 
-/* Single-line fields are 40px tall. Set here, not as an inline style: Mantine's
- * auto-growing textarea refuses an inline min-height. */
-:root input.mantine-Input-input {
+/* Inline inputs and selects share a 40px minimum. Multiline fields grow with their content. */
+:root :is(input, select).mantine-Input-input {
   min-height: 40px;
 }
 

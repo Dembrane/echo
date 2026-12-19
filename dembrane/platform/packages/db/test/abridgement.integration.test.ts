@@ -21,7 +21,7 @@ test.skipIf(!admin)(
     const source = (purpose: "host" | "report" = "host") =>
       readAbridgementSource(db, cid, [pid], purpose);
     try {
-      await sql`insert into project (id,name,is_conversation_allowed) values (${pid},'Public space',true)`;
+      await sql`insert into project (id,name,is_conversation_allowed,anonymize_transcripts) values (${pid},'Public space',true,false)`;
       await sql`insert into conversation (id,project_id) values (${cid},${pid})`;
       expect(await source()).toBeNull();
       await sql`insert into conversation_chunk (id,conversation_id,timestamp,transcript) values (${chunk},${cid},now(),'Shade helps. We need seats. We disagree on how many.')`;

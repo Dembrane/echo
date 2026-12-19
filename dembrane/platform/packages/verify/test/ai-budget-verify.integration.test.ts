@@ -81,8 +81,9 @@ run("verify and the AI budget", () => {
     await sql`insert into org (id, name) values (${org}, 'Org')`;
     await sql`insert into billing_account (id, org_id, tier) values (${billing}, ${org}, 'free')`;
     await sql`insert into workspace (id, name, org_id, billing_account_id) values (${ws}, 'W', ${org}, ${billing})`;
-    await sql`insert into project (id, name, language, workspace_id, is_conversation_allowed, is_verify_enabled)
-      values (${project}, 'P', 'en', ${ws}, true, true)`;
+    // This fixture tests budget-free manual edits, without a redaction model.
+    await sql`insert into project (id, name, language, workspace_id, is_conversation_allowed, is_verify_enabled, anonymize_transcripts)
+      values (${project}, 'P', 'en', ${ws}, true, true, false)`;
     await sql`insert into conversation (id, project_id, participant_name) values (${conversation}, ${project}, 'R')`;
     await sql`insert into conversation_chunk (id, conversation_id, transcript, timestamp)
       values (${newId()}, ${conversation}, 'We need chargers.', now() - interval '1 hour')`;

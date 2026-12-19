@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
-import { BadRequestError, newId } from "@dembrane/core";
+import { BadRequestError, ForbiddenError, newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import postgres from "postgres";
@@ -119,6 +119,8 @@ run("Report v2 coexistence in projects", () => {
       status: "published",
     });
     expect(published.status).toBe("published");
+    // The reused v1 PATCH serializes bigint IDs as decimal strings.
+    expect(published.id).toBe(String(v2?.id));
     expect(enqueued).toEqual([
       {
         name: "reports.notify-subscribers",
@@ -143,6 +145,42 @@ run("Report v2 coexistence in projects", () => {
       status: "archived",
     });
     expect(unpublished.status).toBe("archived");
+  });
+
+  test("a project editor can withdraw a map and change the portal link but cannot publish a draft", async () => {
+    const author: Signed = { appUserId: newId(), directusUserId: newId(), isStaff: false };
+    await sql`insert into app_user(id,email) values (${author.appUserId},'author@example.com')`;
+    await sql`insert into workspace_membership(id,workspace_id,user_id,role)
+              select ${newId()},workspace_id,${author.appUserId},'external' from project where id=${project}`;
+    const [row] =
+      await sql`insert into project_report(project_id,status,language,kind,content,show_portal_link,date_created)
+       values (${project},'published','en','report_v2','{}',false,now()) returning id::int`;
+    const id = Number(row!.id);
+    await d.access.project(author, project, "report:generate");
+    await updateReport(d, author, project, id, { ...edit, show_portal_link: true });
+    await updateReport(d, author, project, id, { ...edit, status: "archived" });
+    await expect(
+      updateReport(d, author, project, id, { ...edit, status: "published" }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    const [current] = await sql`select status,show_portal_link from project_report where id=${id}`;
+    expect(current).toMatchObject({ status: "archived", show_portal_link: true });
+  });
+
+  test("two publishers selecting different versions leave only one public copy", async () => {
+    const rows =
+      await sql`insert into project_report(project_id,status,language,kind,content,date_created)
+        values (${project},'archived','en','report_v2','{}',now()),(${project},'archived','en','report_v2','{}',now()) returning id::int`;
+    await Promise.all(
+      rows.map((row, i) =>
+        updateReport(d, owner, i ? project.toUpperCase() : project, row.id, {
+          ...edit,
+          status: "published",
+        }),
+      ),
+    );
+    const publicRows =
+      await sql`select id from project_report where project_id=${project} and status='published'`;
+    expect(publicRows).toHaveLength(1);
   });
 
   test("a report_v2 map of several projects cannot be published (decision B)", async () => {

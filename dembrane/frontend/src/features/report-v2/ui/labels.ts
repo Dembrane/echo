@@ -64,6 +64,10 @@ export function kindLabel(kind: ReceiptKind): string {
 	}
 }
 
+export function reportTitle(title: string): string {
+	return title.trim() || t`Conversation report`;
+}
+
 export function viewLabel(view: ViewSpec): string {
 	const titled = view.title?.trim();
 	if (titled) return titled;

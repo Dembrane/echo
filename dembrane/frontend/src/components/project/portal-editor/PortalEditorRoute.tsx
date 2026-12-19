@@ -42,9 +42,39 @@ export const PortalEditorRoute = () => {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a stable project per id and save, as the one-page editor kept it
 	const project = useMemo(
 		() => projectQuery.data,
-		[projectQuery.data?.id, projectQuery.data?.updated_at],
+		[
+			projectQuery.data?.id,
+			projectQuery.data?.updated_at,
+			projectQuery.data?.is_card_portal_enabled,
+		],
 	);
 
+	// Keep saved editor links working after moving the controls.
+	if (
+		section === "about" ||
+		(section === "welcome" &&
+			(option === "description" ||
+				(option === "title" && project?.is_card_portal_enabled === true)))
+	) {
+		const path =
+			section === "about"
+				? `welcome/${option && ["tags", "ask-email", "auto-titles", "title-prompt"].includes(option) ? option : "ask-name"}`
+				: "explore/description";
+		return <Navigate to={`../${path}`} replace />;
+	}
+	if (
+		project &&
+		project.is_card_portal_enabled !== false &&
+		(section === "verify" || section === "finish")
+	) {
+		const part =
+			section === "finish" && (option === "map" || option === "invite")
+				? option
+				: section === "finish"
+					? "receipt"
+					: section;
+		return <Navigate to={`../explore/description#${part}`} replace />;
+	}
 	if (!isSectionKey(section)) return <Navigate to="../welcome" replace />;
 
 	const loading =
@@ -60,7 +90,7 @@ export const PortalEditorRoute = () => {
 				)}
 				{!loading && project && (!wantsTopics || topicsQuery.data) && (
 					<PortalSectionEditor
-						key={section}
+						key={`${project.id}/${section}/${project.is_card_portal_enabled}`}
 						project={project}
 						section={section}
 						option={option}

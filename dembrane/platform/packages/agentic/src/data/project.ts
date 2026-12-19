@@ -36,6 +36,11 @@ export async function projectSettings(d: DataDeps, who: Signed, projectId: strin
   await agentProject(d.access, who, projectId);
   const hidden = new Set<string>([
     "receipt_template",
+    "is_card_portal_enabled",
+    "explore_card_positions",
+    "portal_card_settings",
+    "is_project_invite_enabled",
+    "is_receipt_map_shared",
     ...(d.participantEmail ? [] : PARTICIPANT_EMAIL_FIELDS.filter((f) => project[f] !== true)),
   ]);
   return Object.fromEntries(

@@ -9,7 +9,7 @@ import ts from "typescript";
 // it. The portal's routes live in src/portal/routes.tsx, which is read alongside
 // them for the route lists Router.tsx imports. A page is
 // a route with an element and no children (or an index route); layouts are
-// walked through. Feature-flagged spreads (`...(FLAG ? [...] : [])`) count as on.
+// walked through. Both sides of conditional route lists count.
 // The leading "/:language?" (dashboard) and "/:language?/:projectId" (portal)
 // are dropped from the path; the portal keeps ":projectId" in front.
 
@@ -74,13 +74,13 @@ export function routerPaths(
 			e = e.expression;
 		if (ts.isIdentifier(e) && consts.has(e.text))
 			return unwrap(consts.get(e.text) as ts.Expression);
-		if (ts.isConditionalExpression(e)) return unwrap(e.whenTrue);
 		return e;
 	};
 	// The innermost tag: <Protected><BaseLayout /></Protected> is BaseLayout.
 	const tagOf = (e: ts.Expression | undefined): string => {
 		if (!e) return "";
 		const x = unwrap(e);
+		if (ts.isConditionalExpression(x)) return tagOf(x.whenTrue);
 		if (ts.isJsxSelfClosingElement(x)) return x.tagName.getText();
 		if (ts.isJsxElement(x)) {
 			const kids = x.children.filter(
@@ -111,6 +111,13 @@ export function routerPaths(
 		inherited = "",
 	) => {
 		const arr = unwrap(list);
+		// A public embed has a separate router from the recording portal.
+		// Discover both alternatives, including conditional feature spreads.
+		if (ts.isConditionalExpression(arr)) {
+			walk(arr.whenTrue, prefix, router, inherited);
+			walk(arr.whenFalse, prefix, router, inherited);
+			return;
+		}
 		if (!ts.isArrayLiteralExpression(arr)) return;
 		for (const el of arr.elements) {
 			if (ts.isSpreadElement(el)) {
@@ -142,6 +149,6 @@ export function routerPaths(
 
 	// Drop the language segment the whole tree hangs under.
 	for (const r of out)
-		r.path = r.path.replace(/^\/:language\?(?=\/|$)/, "") || "/";
+		r.path = r.path.replace(/^\/:language\??(?=\/|$)/, "") || "/";
 	return out;
 }

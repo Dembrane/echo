@@ -4,6 +4,16 @@
 .stamp {
 	color: var(--app-muted);
 }
+
+/* Preserve the minimum field spacing even at the portal's smaller text scale. */
+.fields {
+	display: grid;
+	min-width: 0;
+	gap: max(16px, var(--mantine-spacing-md));
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
 .card[data-ready][data-intent="right"] .stamp {
 	color: var(--app-success);
 }

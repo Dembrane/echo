@@ -120,6 +120,52 @@ run("portal uploads and audio routes", () => {
     expect(forged.status).toBe(403);
   });
 
+  test("a new project's privacy setting is visible before recording and sticks to each conversation", async () => {
+    const projectId = newId();
+    await sql`insert into project (id, name, language, is_conversation_allowed) values (${projectId}, 'Privacy', 'en', true)`;
+    const path = `/api/participant/projects/${projectId}`;
+    const project = async () =>
+      (await app.request(path)).json() as Promise<{ anonymize_transcripts: boolean }>;
+    const start = async (incognito?: boolean) =>
+      (
+        await post(`${path}/conversations/initiate`, {
+          incognito,
+          name: "Test",
+          pin: "",
+          source: "PORTAL_AUDIO",
+        })
+      ).json() as Promise<{ id: string }>;
+    expect((await project()).anonymize_transcripts).toBe(true);
+    const first = await start(false);
+    await sql`update project set anonymize_transcripts = false where id = ${projectId}`;
+    expect((await project()).anonymize_transcripts).toBe(false);
+    const second = await start();
+    const mode = async (id: string) =>
+      (await sql`select is_anonymized from conversation where id=${id}`)[0]?.is_anonymized;
+    expect(await mode(first.id)).toBe(true);
+    expect(await mode(second.id)).toBe(false);
+    expect(await mode((await start(true)).id)).toBe(true);
+  });
+
+  test("the portal receives card timings and images without private Explore instructions", async () => {
+    const projectId = newId(),
+      id = newId(),
+      image = { id: newId(), alt: "A flooded street" };
+    const card = { id, rounds: 3, endsAt: null, image };
+    const settings = {
+      hostImages: [],
+      explore: [
+        { ...card, mode: "custom", prompt: "A private instruction", crossPollination: false },
+      ],
+    };
+    await sql`insert into project (id, name, language, is_conversation_allowed, is_get_reply_enabled, explore_card_positions, portal_card_settings)
+      values (${projectId}, 'Privacy', 'en', true, true, ARRAY[0], ${sql.json(settings)})`;
+    const res = await app.request(`/api/participant/projects/${projectId}`);
+    const value = (await res.json()) as { portal_card_plan: unknown };
+    expect(value.portal_card_plan).toEqual({ hostImages: [], explore: [card] });
+    expect(JSON.stringify(value)).not.toContain("A private instruction");
+  });
+
   test("initiate with a tag the participant picked links the tag to the conversation", async () => {
     await seed(sql, newId());
     const tag = newId();
@@ -450,6 +496,21 @@ run("portal uploads and audio routes", () => {
     const anonCopied =
       await sql`select key from conversation_artifact where conversation_id = ${anonBody.new_conversation_id}`;
     expect(anonCopied).toHaveLength(0);
+    // The host can read the transcript. A direct playback request or another
+    // transcription must not turn a protected copy back into playable audio.
+    const incognito = anonBody.new_conversation_id;
+    const [clip] =
+      await sql`select id from conversation_chunk where conversation_id = ${incognito} limit 1`;
+    expect(clip?.id).toBeTruthy();
+    const base = `/api/conversations/${incognito}`;
+    expect((await app.request(`${base}/content?return_url=true`)).status).toBe(404);
+    expect((await app.request(`${base}/chunks/${clip?.id}/content`)).status).toBe(404);
+    const attempt = await post(`${base}/retranscribe`, {
+      new_conversation_name: "New copy",
+      use_pii_redaction: false,
+      attach_verified_artifacts: false,
+    });
+    expect(await attempt.json()).toMatchObject({ status: "error" });
     const originalArtifacts =
       await sql`select key from conversation_artifact where conversation_id = ${cid} order by key`;
     expect(originalArtifacts.map((row) => row.key)).toEqual(["legacy", "receipt"]);

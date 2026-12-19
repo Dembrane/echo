@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
+import { Button } from "@mantine/core";
 import {
 	useCallback,
 	useEffect,
@@ -45,7 +46,7 @@ import type {
 import { EntityToggle } from "./EntityToggle";
 import { Hud, type ZoomFeed } from "./Hud";
 import { LegendFilter } from "./LegendFilter";
-import { conversationTitle, kindLabel, viewLabel } from "./labels";
+import { conversationTitle, kindLabel, reportTitle, viewLabel } from "./labels";
 import { MapCanvas } from "./MapCanvas";
 import classes from "./ReportV2.module.css";
 import { Rail } from "./rail/Rail";
@@ -128,6 +129,9 @@ function LoadedReport({
 		}),
 	);
 
+	// The cover and the opening chapter share the overview map. Remember
+	// which was visible when a reader follows a link and returns to the story.
+	const [atCover, setAtCover] = useState(initialChapter === undefined);
 	const [userPickedView, setUserPickedView] = useState<boolean>(() => {
 		if (!initialViewId) return false;
 		const startChapter = artifact.chapters[state.chapter];
@@ -553,9 +557,11 @@ function LoadedReport({
 	);
 
 	const handleChapterChange = useCallback(
-		(chapterIndex: number) => {
+		(target: number | null) => {
+			const chapterIndex = target ?? 0;
 			const chapter = artifact.chapters[chapterIndex];
 			if (!chapter) return;
+			setAtCover(target === null);
 			setUserPickedView(false);
 			dispatch({ chapter, index: chapterIndex, type: "SET_CHAPTER" });
 			setCamera(chapter.stage.camera);
@@ -709,7 +715,7 @@ function LoadedReport({
 			<TopBar
 				onViewChange={handleViewChange}
 				portalHref={portalHref}
-				title={artifact.meta.title}
+				title={reportTitle(artifact.meta.title)}
 				topBarActions={topBarActions}
 				viewId={viewId}
 				views={index.views}
@@ -761,14 +767,14 @@ function LoadedReport({
 							onUpdateFilters={handleUpdateFilters}
 						/>
 						{subset && (
-							<div className={bar.group}>
-								<button
-									type="button"
-									className={bar.btn}
-									data-testid="report-v2-leave-tree"
-									onClick={() => handleCanvasSelect(null)}
-								>{t`Show the whole map`}</button>
-							</div>
+							<Button
+								size="xs"
+								px="sm"
+								color="gray"
+								className="shrink-0"
+								data-testid="report-v2-leave-tree"
+								onClick={() => handleCanvasSelect(null)}
+							>{t`Show the whole map`}</Button>
 						)}
 						<EntityToggle
 							layers={offeredLayers(offeredModes)}
@@ -788,7 +794,7 @@ function LoadedReport({
 
 				<div className={classes.railSlot}>
 					<Rail
-						activeChapter={state.chapter}
+						activeChapter={atCover ? null : state.chapter}
 						backDepth={state.back.length}
 						entityMode={entityMode}
 						index={index}

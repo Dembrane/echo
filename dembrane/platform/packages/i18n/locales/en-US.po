@@ -1251,3 +1251,27 @@ msgstr "Decision"
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.todo"
 msgstr "To do"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.moment"
+msgstr "What’s one moment that made this feel real to you?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.perspective"
+msgstr "Who might see this differently, and why?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.week"
+msgstr "What would you try first if you had just one week?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.unspoken"
+msgstr "What’s missing from this conversation so far?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.outside"
+msgstr "What’s one thing you’d want someone outside this room to understand?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.rethink"
+msgstr "What would change your mind?"

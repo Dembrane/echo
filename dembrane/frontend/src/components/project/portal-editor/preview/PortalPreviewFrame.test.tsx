@@ -39,6 +39,25 @@ const message = buildPreviewMessage({
 	values: portalDefaults({ id: "p1", language: "nl" } as unknown as Project),
 });
 
+it("shows the event invitation on free plans even after a downgrade, and honours paid opt-outs", () => {
+	const values = portalDefaults({ id: "p1", language: "en" } as Project);
+	expect(values.is_dembrane_event_cta_enabled).toBe(true);
+	expect(values.is_project_invite_enabled).toBe(false);
+	for (const eventRequired of [true, false]) {
+		const preview = buildPreviewMessage({
+			eventRequired,
+			highlight: null,
+			legal: null,
+			screen: "receipt",
+			tags: [],
+			topics: undefined,
+			values: { ...values, is_dembrane_event_cta_enabled: false },
+		});
+		expect(preview.project.is_dembrane_event_cta_enabled).toBe(eventRequired);
+		expect(preview.project.is_project_invite_enabled).toBe(false);
+	}
+});
+
 const renderFrame = () => {
 	const view = render(
 		<I18nProvider i18n={i18n}>

@@ -1,0 +1,119 @@
+.page {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: 1fr auto;
+}
+.tear {
+	height: 16px;
+	margin-block: var(--mantine-spacing-sm);
+	background-color: var(--app-control-rule);
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16' viewBox='0 0 28 16'%3E%3Cpath d='M-14 1 0 15 14 1 28 15 42 1' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E")
+		center / 28px 16px repeat-x;
+}
+
+.popcornEditor {
+	padding: var(--mantine-spacing-md) var(--mantine-spacing-md)
+		var(--mantine-spacing-xs);
+	background: color-mix(in srgb, var(--app-text) 3%, transparent);
+	border-block: var(--app-stroke) solid var(--app-rule-color);
+}
+
+.intro {
+	overflow-wrap: anywhere;
+}
+.intro p {
+	white-space: pre-line;
+}
+.popcorn {
+	display: flex;
+	gap: var(--mantine-spacing-sm);
+	justify-content: space-between;
+	align-items: flex-start;
+	font: inherit;
+	font-size: var(--mantine-font-size-lg);
+	line-height: 1.48;
+	text-align: start;
+	width: 100%;
+	overflow-wrap: anywhere;
+}
+button.popcorn {
+	min-height: 44px;
+	cursor: pointer;
+	color: inherit;
+	padding-block: 4px;
+}
+.popcorn > svg {
+	flex: none;
+	height: 1lh;
+	color: var(--mantine-color-dimmed);
+	transition: transform 150ms;
+}
+.popcorn[aria-expanded="true"] > svg {
+	transform: rotate(180deg);
+}
+.highlight {
+	padding: 2px 6px;
+	background: var(--app-success-tint);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+.popcornKind {
+	display: inline-flex;
+	vertical-align: -0.22em;
+	margin-inline-end: var(--mantine-spacing-sm);
+}
+.quote {
+	border-inline-start: 2px solid var(--app-control-rule);
+	padding-inline: var(--mantine-spacing-md);
+	margin: var(--mantine-spacing-sm) 0 0 var(--mantine-spacing-sm);
+	font-size: var(--mantine-font-size-md);
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.next {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	background: var(--app-background);
+	border-top: var(--app-stroke) solid var(--app-rule-color);
+	padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
+		max(var(--mantine-spacing-sm), env(safe-area-inset-bottom));
+}
+
+.page .event {
+	display: flex;
+	align-items: center;
+	gap: var(--mantine-spacing-lg);
+	padding: var(--mantine-spacing-md);
+	border-block: var(--app-stroke) solid var(--app-rule-color);
+	background: color-mix(in srgb, var(--app-text) 3%, transparent);
+	color: var(--app-text);
+	font-size: var(--mantine-font-size-md);
+	line-height: 1.35;
+}
+.page .event:hover {
+	text-decoration: none;
+}
+.event img {
+	flex: none;
+	width: clamp(82px, 30vw, 136px);
+	height: auto;
+}
+.eventHint {
+	display: flex;
+	align-items: center;
+	gap: var(--mantine-spacing-xs);
+	margin-top: var(--mantine-spacing-sm);
+	font-size: var(--mantine-font-size-sm);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.eventHint svg {
+	flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.popcorn > svg {
+		transition: none;
+	}
+}

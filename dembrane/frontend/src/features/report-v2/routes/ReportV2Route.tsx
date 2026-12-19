@@ -2,13 +2,11 @@ import { plural, t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
 	Button,
-	CopyButton,
 	Group,
 	Modal,
 	MultiSelect,
 	NativeSelect,
 	Stack,
-	Switch,
 	Text,
 	Textarea,
 	Title,
@@ -17,20 +15,23 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import {
 	ArrowClockwiseIcon,
-	ArrowSquareOutIcon,
 	CaretDownIcon,
 	CaretRightIcon,
 	CheckCircleIcon,
-	CheckIcon,
 	CircleIcon,
 	CircleNotchIcon,
-	CopyIcon,
 	InfoIcon,
 	ShareNetworkIcon,
 	WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import { useParams, useSearchParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { FinalTranscript } from "@/components/conversation/FinalTranscript";
@@ -40,22 +41,18 @@ import {
 	useInfiniteProjects,
 	useProjectById,
 } from "@/components/project/hooks";
-import { PARTICIPANT_BASE_URL } from "@/config";
 import { useLanguage } from "@/hooks/useLanguage";
 import { testId } from "@/lib/testUtils";
 import {
 	reportV2Keys,
-	useAddPopcornsMutation,
 	useCreateReportV2Mutation,
 	useHostConversationTranscript,
 	useReportsV2,
 	useReportV2Detail,
 	useReportV2Progress,
 	useReportV2Readiness,
-	useUpdateReportV2Mutation,
 } from "../api";
 import {
-	POPCORN_MAX,
 	PROJECT_MAX,
 	REPORT_V2_PROGRESS,
 	type ReportV2Progress,
@@ -71,10 +68,9 @@ import {
 	formatProgressEvent,
 	stepLabel,
 } from "./progressFormat";
+import { ReportHistory } from "./ReportHistory";
+import { ReportShare } from "./ReportShare";
 import classes from "./ReportV2Route.module.css";
-
-const ADD_POPCORNS_POLL_MS = 2_000;
-const ADD_POPCORNS_TIMEOUT_MS = 120_000;
 
 function HostConversationTranscript({
 	conversationId,
@@ -198,8 +194,8 @@ function ReadinessNotice({ unfinished }: { unfinished: number }) {
 				<Text size="sm">
 					<Plural
 						value={unfinished}
-						one="# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards."
-						other="# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards."
+						one="# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. Generate another version later to include them."
+						other="# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. Generate another version later to include them."
 					/>
 				</Text>
 			</div>
@@ -208,11 +204,13 @@ function ReadinessNotice({ unfinished }: { unfinished: number }) {
 }
 
 function GeneratingView({
+	history,
 	projectId,
 	reportId,
 }: {
 	projectId: string;
 	reportId: number;
+	history: ReactNode;
 }) {
 	useReportV2Catalog();
 	const queryClient = useQueryClient();
@@ -273,6 +271,7 @@ function GeneratingView({
 					<Title order={2}>
 						<Trans>Building your report map</Trans>
 					</Title>
+					{history}
 					<Text size="sm" c="dimmed" aria-live="polite">
 						{headline}
 					</Text>
@@ -321,17 +320,15 @@ function GeneratingView({
 }
 
 function ReportV2Dashboard() {
-	const queryClient = useQueryClient();
 	const { projectId } = useParams<{ projectId: string }>();
-	const [searchParams] = useSearchParams();
+	const [searchParams, setSearchParams] = useSearchParams();
 	const { language } = useLanguage();
 	const [instructions, setInstructions] = useState("");
 	const [storyFrom, setStoryFrom] = useState<StoryFrom>("all");
 	const [otherProjectIds, setOtherProjectIds] = useState<string[]>([]);
 	const [viewsTestedOpen, setViewsTestedOpen] = useState(false);
-	const [addingReportId, setAddingReportId] = useState<number | null>(null);
-	const [shareOpened, { close: closeShare, open: openShare }] =
-		useDisclosure(false);
+
+	const [sharingId, setSharingId] = useState<number | null>(null);
 	const [regenerateOpened, { close: closeRegenerate, open: openRegenerate }] =
 		useDisclosure(false);
 
@@ -339,16 +336,48 @@ function ReportV2Dashboard() {
 		searchParams.get("view") ?? searchParams.get("layout") ?? undefined;
 
 	const {
-		data: reports,
+		data: reportList,
 		error: listError,
 		isLoading: listLoading,
 		refetch: refetchList,
 	} = useReportsV2(projectId);
+	const reports = reportList?.reports;
+	const canGenerate = reportList?.permissions.generate === true;
+	const canPublish = reportList?.permissions.publish === true;
+	const canManage = reportList?.permissions.manage === true;
 
-	const latest = reports?.[0] ?? null;
+	const version = searchParams.get("version");
+	const selected =
+		reports?.find((row) => String(row.id) === version) ?? reports?.[0] ?? null;
+	const generating = reports?.some((row) => row.status === "draft");
+	const selectVersion = useCallback(
+		(id: number) => {
+			setSharingId(null);
+			closeRegenerate();
+			setViewsTestedOpen(false);
+			setSearchParams((prev) => {
+				const next = new URLSearchParams(prev);
+				next.set("version", String(id));
+				next.delete("view");
+				next.delete("layout");
+				return next;
+			});
+		},
+		[closeRegenerate, setSearchParams],
+	);
+	const history =
+		reports && selected ? (
+			<ReportHistory
+				language={language}
+				reports={reports}
+				selected={selected.id}
+				onSelect={selectVersion}
+			/>
+		) : null;
 	const readySummary =
-		latest && (latest.status === "archived" || latest.status === "published")
-			? latest
+		selected &&
+		(selected.status === "archived" || selected.status === "published")
+			? selected
 			: null;
 
 	const {
@@ -361,54 +390,18 @@ function ReportV2Dashboard() {
 	});
 
 	const needsReadiness =
+		canGenerate &&
 		Boolean(projectId) &&
-		((reports !== undefined && !latest) || regenerateOpened);
+		((reports !== undefined && !selected) || regenerateOpened);
 	const { data: readiness } = useReportV2Readiness(projectId, {
 		enabled: needsReadiness,
 	});
 	const unfinishedCount = readiness?.conversations.unfinished ?? 0;
 
 	const createMutation = useCreateReportV2Mutation();
-	const updateMutation = useUpdateReportV2Mutation();
-	const addPopcornsMutation = useAddPopcornsMutation();
-
-	const detailId = detail?.id ?? null;
-	const isPollingAdd = addingReportId !== null && addingReportId === detailId;
-	const isAddingPopcorns = addPopcornsMutation.isPending || isPollingAdd;
-
-	useEffect(() => {
-		if (!isPollingAdd || !detail || !projectId) return;
-		if (detail.new_popcorns === 0 || !detail.can_add) {
-			setAddingReportId(null);
-			void queryClient.invalidateQueries({
-				queryKey: reportV2Keys.readiness(projectId),
-			});
-		}
-	}, [
-		detail,
-		detail?.can_add,
-		detail?.new_popcorns,
-		isPollingAdd,
-		projectId,
-		queryClient,
-	]);
-
-	useEffect(() => {
-		if (!isPollingAdd) return;
-		const intervalId = window.setInterval(() => {
-			void refetchDetail();
-		}, ADD_POPCORNS_POLL_MS);
-		const timeoutId = window.setTimeout(() => {
-			setAddingReportId(null);
-		}, ADD_POPCORNS_TIMEOUT_MS);
-		return () => {
-			window.clearInterval(intervalId);
-			window.clearTimeout(timeoutId);
-		};
-	}, [isPollingAdd, refetchDetail]);
-
 	const handleGenerate = useCallback(() => {
-		if (!projectId) return;
+		if (!canGenerate || !projectId || generating || createMutation.isPending)
+			return;
 		createMutation.mutate(
 			{
 				language,
@@ -418,13 +411,13 @@ function ReportV2Dashboard() {
 				userInstructions: instructions,
 			},
 			{
-				onSuccess: () => {
-					closeRegenerate();
-				},
+				onSuccess: ({ id }) => selectVersion(id),
 			},
 		);
 	}, [
-		closeRegenerate,
+		selectVersion,
+		canGenerate,
+		generating,
 		createMutation,
 		instructions,
 		language,
@@ -432,52 +425,6 @@ function ReportV2Dashboard() {
 		projectId,
 		storyFrom,
 	]);
-
-	const handleAddPopcorns = useCallback(() => {
-		if (!projectId || detailId === null) return;
-		addPopcornsMutation.reset();
-		addPopcornsMutation.mutate(
-			{ projectId, reportId: detailId },
-			{
-				onSuccess: () => {
-					setAddingReportId(detailId);
-				},
-			},
-		);
-	}, [addPopcornsMutation, detailId, projectId]);
-
-	const handleShare = useCallback(() => {
-		if (!projectId || !detail) return;
-		openShare();
-		if (detail.status !== "published") {
-			updateMutation.mutate({
-				payload: { status: "published" },
-				projectId,
-				reportId: detail.id,
-			});
-		}
-	}, [detail, openShare, projectId, updateMutation]);
-
-	const handleUnpublish = useCallback(() => {
-		if (!projectId || !detail) return;
-		updateMutation.mutate({
-			payload: { status: "archived" },
-			projectId,
-			reportId: detail.id,
-		});
-	}, [detail, projectId, updateMutation]);
-
-	const handleTogglePortalLink = useCallback(
-		(enabled: boolean) => {
-			if (!projectId || !detail) return;
-			updateMutation.mutate({
-				payload: { show_portal_link: enabled },
-				projectId,
-				reportId: detail.id,
-			});
-		},
-		[detail, projectId, updateMutation],
-	);
 
 	const renderTranscript = useCallback(
 		(conversationDbId: string) => (
@@ -487,12 +434,12 @@ function ReportV2Dashboard() {
 	);
 
 	const failedReportError = useMemo(() => {
-		if (latest?.status !== "error") return null;
+		if (selected?.status !== "error") return null;
 		return {
 			action: "none" as const,
-			code: latest.error_code,
+			code: selected.error_code,
 		};
-	}, [latest?.error_code, latest?.status]);
+	}, [selected?.error_code, selected?.status]);
 
 	if (!projectId || listLoading) {
 		return <BeautifulLoading quiet className="min-h-dvh" />;
@@ -518,7 +465,35 @@ function ReportV2Dashboard() {
 		);
 	}
 
-	if (!latest) {
+	if (version && selected && String(selected.id) !== version) {
+		return (
+			<div className={classes.shell}>
+				<Stack className={classes.card}>
+					<Text>
+						<Trans>This version is unavailable.</Trans>
+					</Text>
+					<Button variant="filled" onClick={() => selectVersion(selected.id)}>
+						<Trans>Open latest version</Trans>
+					</Button>
+				</Stack>
+			</div>
+		);
+	}
+	if (!selected && !canGenerate) {
+		return (
+			<div className={classes.shell} {...testId("report-v2-empty")}>
+				<Stack className={classes.card}>
+					<Title order={2}>
+						<Trans>Report map</Trans>
+					</Title>
+					<Text>
+						<Trans>This report is not yet available.</Trans>
+					</Text>
+				</Stack>
+			</div>
+		);
+	}
+	if (!selected) {
 		return (
 			<div className={classes.shell} {...testId("report-v2-empty")}>
 				<div className={classes.card}>
@@ -556,6 +531,7 @@ function ReportV2Dashboard() {
 							<Button
 								variant="filled"
 								loading={createMutation.isPending}
+								disabled={generating}
 								onClick={handleGenerate}
 							>
 								<Trans>Generate report</Trans>
@@ -567,11 +543,18 @@ function ReportV2Dashboard() {
 		);
 	}
 
-	if (latest.status === "draft") {
-		return <GeneratingView projectId={projectId} reportId={latest.id} />;
+	if (selected.status === "draft") {
+		return (
+			<GeneratingView
+				projectId={projectId}
+				reportId={selected.id}
+				key={selected.id}
+				history={history}
+			/>
+		);
 	}
 
-	if (latest.status === "error") {
+	if (selected.status === "error") {
 		return (
 			<div className={classes.shell} {...testId("report-v2-error")}>
 				<div className={classes.card}>
@@ -579,19 +562,23 @@ function ReportV2Dashboard() {
 						<Title order={2}>
 							<Trans>Report map</Trans>
 						</Title>
+						{history}
 						<ErrorNotice error={failedReportError} />
 						{createMutation.error && (
 							<ErrorNotice error={createMutation.error} />
 						)}
-						<Group>
-							<Button
-								variant="filled"
-								loading={createMutation.isPending}
-								onClick={handleGenerate}
-							>
-								<Trans>Try again</Trans>
-							</Button>
-						</Group>
+						{canGenerate && (
+							<Group>
+								<Button
+									variant="filled"
+									loading={createMutation.isPending}
+									disabled={generating}
+									onClick={handleGenerate}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</Group>
+						)}
 					</Stack>
 				</div>
 			</div>
@@ -610,27 +597,28 @@ function ReportV2Dashboard() {
 						<Title order={2}>
 							<Trans>Report map</Trans>
 						</Title>
+						{history}
 						<ErrorNotice
 							error={detailError ?? { action: "none", code: null }}
 						/>
-						<Group>
-							<Button
-								variant="filled"
-								onClick={() =>
-									detailError ? void refetchDetail() : handleGenerate()
-								}
-							>
-								<Trans>Try again</Trans>
-							</Button>
-						</Group>
+						{(detailError != null || canGenerate) && (
+							<Group>
+								<Button
+									variant="filled"
+									onClick={() =>
+										detailError ? void refetchDetail() : handleGenerate()
+									}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</Group>
+						)}
 					</Stack>
 				</div>
 			</div>
 		);
 	}
 
-	const publicLink = `${PARTICIPANT_BASE_URL}/${language}/${projectId}/report`;
-	const isPublished = detail.status === "published";
 	const hasRevoked = detail.revoked > 0;
 	const hasProseDropped = detail.prose_dropped > 0;
 	const showWithdrawnNotice = hasRevoked || hasProseDropped;
@@ -660,7 +648,6 @@ function ReportV2Dashboard() {
 	const hasAnyNotice =
 		showCappedNotice ||
 		showNewPopcornsNotice ||
-		Boolean(addPopcornsMutation.error) ||
 		showWithdrawnNotice ||
 		isLexical ||
 		hasViewsTested;
@@ -681,32 +668,24 @@ function ReportV2Dashboard() {
 						<Text size="sm">
 							{showCappedNotice ? (
 								<Trans>
-									This report shows {POPCORN_MAX} Popcorns, the most a report
-									can hold.
+									This version shows the maximum number of key points.
 								</Trans>
 							) : (
 								newPopcornsMessage
 							)}
 						</Text>
 					</div>
-					{showNewPopcornsNotice && (
+					{showNewPopcornsNotice && canGenerate && (
 						<Button
 							variant="default"
 							size="xs"
-							disabled={isAddingPopcorns}
-							onClick={handleAddPopcorns}
+							disabled={generating}
+							onClick={openRegenerate}
 						>
-							{isAddingPopcorns ? (
-								<Trans>Adding</Trans>
-							) : (
-								<Trans>Add new Popcorns</Trans>
-							)}
+							<Trans>New version</Trans>
 						</Button>
 					)}
 				</div>
-			)}
-			{addPopcornsMutation.error && (
-				<ErrorNotice error={addPopcornsMutation.error} />
 			)}
 			{showWithdrawnNotice && (
 				<div className={classes.notice} {...testId("report-v2-revoked-notice")}>
@@ -746,8 +725,8 @@ function ReportV2Dashboard() {
 						/>
 						<Text size="sm">
 							<Trans>
-								Built without AI. Positions follow shared words. Generate again
-								later for a map by meaning.
+								This map groups Popcorns by shared words. Generate the report
+								again later to group them by meaning.
 							</Trans>
 						</Text>
 					</div>
@@ -795,13 +774,13 @@ function ReportV2Dashboard() {
 	) : undefined;
 
 	// Decision B: who may read a map of several projects in public is not decided yet.
-	const coversSeveralProjects = (detail?.artifact?.projects?.length ?? 0) > 1;
+	const coversSeveralProjects = !!detail.artifact.projects;
+	const canShare = detail.status === "published" || canPublish;
 	const shareButton = (
 		<Button
 			variant="filled"
 			leftSection={<ShareNetworkIcon size={16} />}
-			loading={updateMutation.isPending && !isPublished}
-			onClick={handleShare}
+			onClick={() => setSharingId(detail.id)}
 			disabled={coversSeveralProjects}
 			{...testId("report-v2-share")}
 		>
@@ -809,37 +788,34 @@ function ReportV2Dashboard() {
 		</Button>
 	);
 	const topBarActions = (
-		<Group gap="xs">
-			{coversSeveralProjects ? (
-				<Tooltip label={t`A map of several projects cannot be shared yet.`}>
-					<span>{shareButton}</span>
-				</Tooltip>
-			) : (
-				shareButton
-			)}
-			{isPublished && (
+		<Group gap="xs" className="max-w-full">
+			{history}
+			{canShare &&
+				(coversSeveralProjects ? (
+					<Tooltip label={t`A map of several projects cannot be shared yet.`}>
+						<span>{shareButton}</span>
+					</Tooltip>
+				) : (
+					shareButton
+				))}
+			{canGenerate && (
 				<Button
 					variant="default"
-					loading={updateMutation.isPending}
-					onClick={handleUnpublish}
+					leftSection={<ArrowClockwiseIcon size={16} />}
+					loading={createMutation.isPending}
+					disabled={generating}
+					onClick={openRegenerate}
 				>
-					<Trans>Unpublish</Trans>
+					<Trans>Generate again</Trans>
 				</Button>
 			)}
-			<Button
-				variant="default"
-				leftSection={<ArrowClockwiseIcon size={16} />}
-				loading={createMutation.isPending}
-				onClick={openRegenerate}
-			>
-				<Trans>Generate again</Trans>
-			</Button>
 		</Group>
 	);
 
 	return (
 		<>
 			<ReportV2
+				key={detail.id}
 				artifact={detail.artifact}
 				initialViewId={initialViewId}
 				renderTranscript={renderTranscript}
@@ -848,85 +824,29 @@ function ReportV2Dashboard() {
 				notice={notice}
 			/>
 
+			{canShare && sharingId === detail.id && !coversSeveralProjects && (
+				<ReportShare
+					canManage={canManage}
+					key={detail.id}
+					onClose={() => setSharingId(null)}
+					detail={detail}
+					language={language}
+					projectId={projectId}
+				/>
+			)}
 			<Modal
-				opened={shareOpened}
-				onClose={closeShare}
-				title={t`Share report map`}
-				centered
-			>
-				<Stack gap="md">
-					<Text size="sm" c="dimmed">
-						<Trans>
-							Anyone with this link can explore the published report map.
-							Quotes, demographics, and transcripts stay private.
-						</Trans>
-					</Text>
-					{updateMutation.error && <ErrorNotice error={updateMutation.error} />}
-					<div className={classes.shareLinkBox}>
-						<Text size="sm" className={classes.shareUrl}>
-							{publicLink}
-						</Text>
-						<Group gap="xs" wrap="nowrap">
-							<CopyButton value={publicLink}>
-								{({ copied, copy }) => (
-									<Button
-										variant="default"
-										size="xs"
-										leftSection={
-											copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />
-										}
-										onClick={copy}
-									>
-										{copied ? <Trans>Copied</Trans> : <Trans>Copy link</Trans>}
-									</Button>
-								)}
-							</CopyButton>
-							<Button
-								variant="default"
-								size="xs"
-								component="a"
-								href={publicLink}
-								target="_blank"
-								rel="noopener noreferrer"
-								leftSection={<ArrowSquareOutIcon size={16} />}
-							>
-								<Trans>Open</Trans>
-							</Button>
-						</Group>
-					</div>
-					<Switch
-						label={t`Include portal link`}
-						description={t`Show an Add your voice link on the published report.`}
-						checked={detail.show_portal_link}
-						disabled={updateMutation.isPending}
-						onChange={(event) =>
-							handleTogglePortalLink(event.currentTarget.checked)
-						}
-					/>
-					{isPublished && (
-						<Group>
-							<Button
-								variant="default"
-								loading={updateMutation.isPending}
-								onClick={() => {
-									handleUnpublish();
-									closeShare();
-								}}
-							>
-								<Trans>Unpublish</Trans>
-							</Button>
-						</Group>
-					)}
-				</Stack>
-			</Modal>
-
-			<Modal
-				opened={regenerateOpened}
+				opened={regenerateOpened && canGenerate}
 				onClose={closeRegenerate}
 				title={t`Generate again`}
 				centered
 			>
 				<Stack gap="md">
+					<Text size="sm">
+						<Trans>
+							This creates a private version and keeps the current report.
+							Participant edits and withdrawals still apply to past versions.
+						</Trans>
+					</Text>
 					<Textarea
 						label={t`Instructions (optional)`}
 						placeholder={t`Focus on specific themes, tensions, or questions to highlight.`}
@@ -949,6 +869,7 @@ function ReportV2Dashboard() {
 						<Button
 							variant="default"
 							loading={createMutation.isPending}
+							disabled={generating}
 							onClick={handleGenerate}
 						>
 							<Trans>Generate report</Trans>

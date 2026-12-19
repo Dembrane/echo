@@ -1,17 +1,19 @@
 ---
 title: Je gesprek opnemen
-description: Hoe je opneemt, pauzeert en afrondt, hoe offline opslag je audio beschermt, hoe je je microfoon test of liever typt, en wat je doet bij een melding.
+description: Opnemen, pauzeren, naar een andere vraag gaan, afronden of een antwoord typen.
 audience: participant
 generated_by: docs generator
-source_hash: sha256:77672fc6aea0a98be6cbec6d159ba9029d83bd9cddc61c5c56d30f53e4098664
+source_hash: sha256:cd81188faa359cf739f54bc95bfe3c044e08e4f3ab886d6b56e60fbaa5dca415
 ---
 
 # Je gesprek opnemen
 
-Druk op "Opname starten", praat, druk op "Stop" en daarna op "Afronden". De rest van deze pagina
-helpt je als je liever typt, je microfoon wilt testen, offline raakt of een melding ziet.
+Start de opname en houd je scherm aan. Zie je "Volgende vraag", praat dan terwijl de
+vraag op het scherm staat. Ga terug voor een eerdere vraag. Met "Stop" pauzeer je de opname.
 
-![Opnamescherm voor deelnemers met de opnameknop, het teksticoon en de melding om het scherm aan te houden](../../assets/screenshots/participant-record-screen.png)
+Zie je "Hebben we je goed gehoord?", dan kun je [de kaarten controleren](./refining-and-verifying.nl-NL.md).
+Kies "Opname afronden" en wacht op de bevestiging voordat je het tabblad sluit. De stappen
+met "Stop" en "Afronden" hieronder gelden voor het oorspronkelijke portaal.
 
 ## Voordat je op "Opname starten" drukt
 

@@ -8,9 +8,9 @@ import type {
 	LaidOut,
 	LaidOutNode,
 	Layouts,
+	MapIndex,
 	MapPoint,
 	NodeType,
-	ReportIndex,
 	ViewSpec,
 } from "../types";
 import { computeConversationFrames } from "./frames";
@@ -121,7 +121,7 @@ function centroidOf(points: MapPoint[]): MapPoint {
 }
 
 function assembleLaidOut(
-	index: ReportIndex,
+	index: MapIndex,
 	view: ViewSpec,
 	shownMode: EntityMode,
 	computed: ReadonlyMap<string, MapPoint>,
@@ -291,7 +291,7 @@ export function hideTypes(
 }
 
 function computeOneView(
-	index: ReportIndex,
+	index: MapIndex,
 	view: ViewSpec,
 	mode: EntityMode,
 	boxes: CardBoxes,
@@ -337,7 +337,7 @@ function computeOneView(
  * index and boxes.
  */
 export function computeLayouts(
-	index: ReportIndex,
+	index: MapIndex,
 	boxes: CardBoxes = CARD_BOXES,
 ): Layouts {
 	const result = new Map<

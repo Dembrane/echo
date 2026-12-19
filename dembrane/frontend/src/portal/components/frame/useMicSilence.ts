@@ -22,7 +22,7 @@ const SAMPLE_MS = 100;
  * the moment recording resumed.
  */
 export const useMicSilence = (
-	peekAudioLevel: (() => number) | undefined,
+	peekAudioLevel: (() => number | null) | undefined,
 	paused: boolean,
 ): boolean => {
 	const [silent, setSilent] = useState(false);
@@ -37,7 +37,9 @@ export const useMicSilence = (
 		setSilent(false);
 		if (!metered || paused) return;
 		const id = setInterval(() => {
-			if ((peek.current?.() ?? 0) > SILENT_LEVEL) {
+			// An unavailable or suspended analyser is not evidence of a muted mic.
+			const level = peek.current?.();
+			if (level == null || level > SILENT_LEVEL) {
 				silentSince.current = null;
 				setSilent(false);
 				return;

@@ -36,6 +36,8 @@ export interface PopcornMapView {
   nodes: PopcornMapNode[];
   /** A spanning tree: nodes.length - 1 edges, or none below two nodes. */
   edges: PopcornMapEdge[];
+  /** Ordered distances between visible nodes, for rebuilding a tree without sending searches. */
+  pairs?: string;
   /** The caller's node the walkthrough zooms to; null when none is theirs. */
   focus: string | null;
   /** The project has more approved Popcorns than the map shows. */
@@ -113,8 +115,11 @@ function cosineDistance(x: readonly number[], y: readonly number[]): number {
  * node with one, else off the node before it. Always one tree of n - 1 edges.
  */
 export function spanningTree(vectors: readonly (readonly number[] | null)[]): TreeEdge[] {
+  return connect(vectors, orderedPairs(vectors));
+}
+
+function orderedPairs(vectors: readonly (readonly number[] | null)[]): TreeEdge[] {
   const n = vectors.length;
-  if (n < 2) return [];
   const pairs: TreeEdge[] = [];
   for (let a = 0; a < n; a++) {
     const va = vectors[a];
@@ -125,7 +130,30 @@ export function spanningTree(vectors: readonly (readonly number[] | null)[]): Tr
     }
   }
   // Array.prototype.sort is stable, so equal distances keep pair order.
-  pairs.sort((x, y) => x.distance - y.distance);
+  return pairs.sort((x, y) => x.distance - y.distance);
+}
+
+/**
+ * The full tree alone cannot tell a phone which two results are closest once
+ * a connecting node is filtered out. Send only distances for approved points
+ * already on this map, in the same order used by Kruskal, before rounding.
+ * Each little-endian word holds two 9-bit positions (cap 300), then distance
+ * in ten-thousandths (14 bits). At the cap this adds at most 179,400 bytes
+ * before base64, with no vectors, private text or additional embedding calls.
+ */
+function packPairs(pairs: readonly TreeEdge[]): string {
+  const packed = Buffer.alloc(pairs.length * 4);
+  pairs.forEach(({ a, b, distance }, i) => {
+    packed.writeUInt32LE((a | (b << 9) | (Math.round(distance * 10_000) << 18)) >>> 0, i * 4);
+  });
+  return packed.toString("base64");
+}
+
+function connect(
+  vectors: readonly (readonly number[] | null)[],
+  pairs: readonly TreeEdge[],
+): TreeEdge[] {
+  const n = vectors.length;
   const parent = Array.from({ length: n }, (_, i) => i);
   const find = (i: number): number => {
     while (parent[i] !== i) {
@@ -141,6 +169,7 @@ export function spanningTree(vectors: readonly (readonly number[] | null)[]): Tr
     if (ra === rb) continue;
     parent[ra] = rb;
     edges.push(e);
+    if (edges.length === n - 1) break;
   }
   // Nodes before the first vector form a chain from node 0, which the first vector joins.
   let previous = -1;
@@ -155,7 +184,11 @@ export function spanningTree(vectors: readonly (readonly number[] | null)[]): Tr
 // ponytail: per-process memo, recomputed after a deploy and on each API instance.
 // Move the tree to a worker job when projects pass a few hundred Popcorns.
 const TREE_MEMO_MAX = 64;
-const treeMemo = new Map<string, { signature: string; edges: TreeEdge[] }>();
+interface MapTree {
+  edges: TreeEdge[];
+  pairs?: string;
+}
+const treeMemo = new Map<string, { signature: string; tree: MapTree }>();
 
 /**
  * spanningTree, kept per project while the nodes, their phrases (an edit keeps the node id)
@@ -165,19 +198,23 @@ export function memoTree(
   projectId: string,
   entries: readonly MapEntry[],
   vectors: readonly (readonly number[] | null)[],
-): TreeEdge[] {
+): MapTree {
   const hash = createHash("sha256");
   entries.forEach((e, i) => {
     hash.update(`${e.id}\u0000${e.row.phrase}\u0000${vectors[i] ? "+" : "-"}\u0001`);
   });
   const signature = hash.digest("hex");
   const held = treeMemo.get(projectId);
-  if (held?.signature === signature) return held.edges;
-  const edges = spanningTree(vectors);
+  if (held?.signature === signature) return held.tree;
+  const pairs = orderedPairs(vectors);
+  const tree = {
+    edges: connect(vectors, pairs),
+    ...(pairs.length > 1 && { pairs: packPairs(pairs) }),
+  };
   treeMemo.delete(projectId);
-  treeMemo.set(projectId, { signature, edges });
+  treeMemo.set(projectId, { signature, tree });
   if (treeMemo.size > TREE_MEMO_MAX) treeMemo.delete(treeMemo.keys().next().value as string);
-  return edges;
+  return tree;
 }
 
 const popcornNumber = (id: string) => Number(id.replace(/^\D+/, "")) || 0;
@@ -190,6 +227,7 @@ export function toMapView(
     capped: boolean;
     scope: "project" | "own";
     edges: readonly TreeEdge[];
+    pairs?: string;
   },
 ): PopcornMapView {
   const nodes = entries.map(({ id, row }): PopcornMapNode => {
@@ -217,5 +255,12 @@ export function toMapView(
     target: (entries[e.b] as MapEntry).id,
     distance: Math.round(e.distance * 10_000) / 10_000,
   }));
-  return { nodes, edges, focus, capped: o.capped, scope: o.scope };
+  return {
+    nodes,
+    edges,
+    focus,
+    capped: o.capped,
+    scope: o.scope,
+    ...(o.pairs && { pairs: o.pairs }),
+  };
 }

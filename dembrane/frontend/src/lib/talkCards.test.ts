@@ -86,3 +86,14 @@ describe("talkCards", () => {
 		}
 	});
 });
+
+it("keeps repeated questions and all imported text past the add-card limit on first edit", () => {
+	const rows = Array.from({ length: 16 }, (_, i) =>
+		i % 2 ? "What else?" : `What about ${i}?`,
+	);
+	const imported = parseTalkCards(
+		rows.map((line, i) => `${i + 1}. ${line}`).join("\n"),
+	);
+	expect(imported.map((c) => c.body)).toEqual(rows);
+	expect(parseTalkCards(serializeTalkCards(rows))).toEqual(imported);
+});

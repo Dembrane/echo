@@ -1,0 +1,104 @@
+.step {
+	--edge: var(--app-rule-color);
+	--paper: var(--mantine-color-body);
+	--active: var(--app-text);
+	--accent: var(--app-text);
+	--inset: var(--mantine-spacing-md);
+	--line: 1.5rem;
+	min-width: 0;
+	container-type: inline-size;
+	background: color-mix(in srgb, var(--accent) 3%, transparent);
+	border-block: var(--app-stroke) solid var(--edge);
+}
+.step:is([data-kind="explore"], [data-kind="verify"]) {
+	--accent: var(--mantine-primary-color-filled);
+	--active: var(--mantine-primary-color-light-color);
+	--edge: color-mix(
+		in srgb,
+		var(--accent) 25%,
+		var(--mantine-color-default-border)
+	);
+}
+.step:is([data-kind="map"], [data-kind="invite"], [data-kind="receipt"])
+	:global(.mantine-Switch-root) {
+	--app-action-fill: var(--app-text);
+	--app-on-fill: var(--app-surface);
+}
+.step[data-expanded],
+.step:focus-within {
+	border-color: color-mix(in srgb, var(--accent) 42%, var(--edge));
+}
+.header {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--mantine-spacing-sm);
+	padding-inline: var(--inset);
+}
+.heading {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font: inherit;
+}
+.title {
+	display: flex;
+	align-items: flex-start;
+	width: 100%;
+	gap: var(--mantine-spacing-sm);
+	padding-block: calc((3rem - var(--line)) / 2);
+	color: var(--active);
+	font-size: var(--mantine-font-size-sm);
+	line-height: var(--line);
+	text-align: start;
+}
+.title svg {
+	flex: none;
+	height: var(--line);
+}
+.copy {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+	column-gap: var(--mantine-spacing-sm);
+	overflow-wrap: anywhere;
+}
+.copy:has(.description) {
+	grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+}
+.description {
+	color: var(--mantine-color-dimmed);
+}
+.actions {
+	display: flex;
+	align-items: center;
+	min-height: 3rem;
+}
+@container (max-width: 32rem) {
+	.step > * {
+		--inset: var(--mantine-spacing-sm);
+	}
+	.header {
+		gap: var(--mantine-spacing-xs);
+	}
+	.copy:has(.description) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.description {
+		font-size: var(--mantine-font-size-xs);
+		line-height: 1.4;
+	}
+}
+@container (max-width: 340px) {
+	.header:has(.reorder) {
+		display: block;
+		padding-bottom: var(--mantine-spacing-sm);
+	}
+	.header:has(.reorder) .title {
+		min-height: 44px;
+		padding-block: var(--mantine-spacing-sm);
+	}
+	.reorder {
+		min-height: 36px;
+		justify-content: flex-end;
+	}
+}

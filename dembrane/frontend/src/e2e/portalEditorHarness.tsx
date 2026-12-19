@@ -22,7 +22,7 @@ import {
 } from "@/hooks/useWorkspace";
 import { cssVariablesResolver, theme } from "@/theme";
 
-// ECHO-1060: Brief, the portal editor's six pages with their live preview, and Manage's
+// ECHO-1060: Brief, the portal editor's five pages with their live preview, and Manage's
 // Advanced tab, outside the signed-in shell, for screenshots and the rendered grammar audit.
 // ?path= picks the page, ?role= the workspace role; the spec answers the API, "Try it"
 // (ECHO-1061) included. The preview frame loads the participant dev server
@@ -109,8 +109,10 @@ const router = createMemoryRouter(
 		{
 			children: [
 				{
-					element: <PortalEditorRoute />,
-					path: `${base}/portal/:section/:option?`,
+					children: [
+						{ element: <PortalEditorRoute />, path: ":section/:option?" },
+					],
+					path: `${base}/portal`,
 				},
 			],
 			element: <Shell nav="portal" />,

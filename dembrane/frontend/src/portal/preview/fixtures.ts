@@ -4,6 +4,7 @@ import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 import {
 	api,
 	apiNoAuth,
+	type ReceiptChange,
 	type ReceiptItemView,
 	type ReceiptKind,
 	type ReceiptPlanEntry,
@@ -17,6 +18,7 @@ import type {
 	PreviewMessage,
 	PreviewScreen,
 } from "@/lib/portalPreview/protocol";
+import { hostCardsOf } from "@/lib/talkCards";
 import type { PopcornMapView } from "@/portal/components/map/types";
 
 /** The made-up conversation every preview screen reads. */
@@ -61,6 +63,8 @@ export function previewEntry(
 			return `${conversation}/verify`;
 		case "finish":
 			return `${conversation}/finish`;
+		case "map":
+			return `${base}/receipt?k=${PREVIEW_SHARE_TOKEN}&view=map`;
 		case "receipt":
 			return `${conversation}/finish?step=receipt`;
 	}
@@ -121,7 +125,7 @@ const BLOCK_OF: Partial<Record<PreviewHighlight, ReceiptItemView["block"]>> = {
 /** The receipt's plan: the cards the host switched on, one summary the chosen topics steer. */
 export function previewPlan({ project }: PreviewMessage): ReceiptPlanEntry[] {
 	const r = project.receipt_template;
-	return [
+	const plan: ReceiptPlanEntry[] = [
 		...(r.title.on ? [{ block: "title" as const, id: "title" }] : []),
 		...(r.summary.on ? [{ block: "summary" as const, id: "summary" }] : []),
 		...(r.demographics.on && r.demographics.fields.length
@@ -131,6 +135,26 @@ export function previewPlan({ project }: PreviewMessage): ReceiptPlanEntry[] {
 			? [{ block: "popcorns" as const, id: "popcorns" }]
 			: []),
 	];
+	const settings = project.portal_card_plan;
+	for (const { host, body } of hostCardsOf(
+		project.default_conversation_description,
+		settings,
+	)) {
+		if (!host?.verify) continue;
+		plan.push({
+			block: host.kind === "demographics" ? "demographics" : "summary",
+			id: host.id,
+			label: body,
+			source: host.verify,
+			...(host.kind === "demographics" && { fields: host.fields }),
+		});
+	}
+	const order = settings?.journey?.order ?? [];
+	const rank = (id: string) => {
+		const index = order.indexOf(id);
+		return index < 0 ? order.length : index;
+	};
+	return plan.sort((a, b) => rank(a.id) - rank(b.id));
 }
 
 /**
@@ -170,9 +194,14 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 					{
 						...base,
 						block: "summary",
-						id: "summary",
-						label: t`Summary`,
-						text: verify?.text ?? "",
+						id: entry.id,
+						label: entry.label ?? t`Summary`,
+						text:
+							entry.source === "points"
+								? t`- Keep the last bus running past the end of the night shift.\n- Make it wait for the last train.`
+								: entry.source === "answer"
+									? t`We need a bus home after the night shift.`
+									: (verify?.text ?? ""),
 						topic_key: "",
 					},
 				];
@@ -181,8 +210,9 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 					{
 						...base,
 						block: "demographics",
-						id: "demographics",
-						rows: r.demographics.fields.map((f) => ({
+						id: entry.id,
+						label: entry.label,
+						rows: (entry.fields ?? r.demographics.fields).map((f) => ({
 							key: f.key,
 							label: f.label,
 							value: t`Example answer`,
@@ -215,6 +245,7 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 		landscape_status: null,
 		markdown: "",
 		plan,
+		popcorn_kinds: r.popcorns.kinds,
 		seq: 1,
 		share_token: PREVIEW_SHARE_TOKEN,
 		title_max: 60,
@@ -250,6 +281,7 @@ export function previewSharedReceipt(
 			}
 		}),
 		language: message.project.language,
+		map_enabled: message.project.portal_card_plan?.journey?.map,
 		markdown: "",
 	};
 }
@@ -263,15 +295,18 @@ const MAP_KINDS = Object.keys(EXAMPLE_POPCORNS) as ReceiptKind[];
  * the map, its quote stands in as the next phrase of that kind.
  */
 export function previewMap({ project }: PreviewMessage): PopcornMapView {
-	const kinds = project.receipt_template.popcorns.kinds;
-	const date = new Date().toISOString().slice(0, 10);
+	const selected = project.receipt_template.popcorns.kinds;
+	const kinds = selected.length ? selected : MAP_KINDS;
+	const now = Date.now();
 	const used = new Set<string>();
 	const node = (n: number, kind: ReceiptKind, mine: boolean) => {
 		const example = examplePopcorn(kind);
 		const phrase = used.has(example.phrase) ? example.quote : example.phrase;
 		used.add(phrase);
 		return {
-			date,
+			date: new Date(now - (mine ? 0 : (1 + (n % 4)) * 86_400_000))
+				.toISOString()
+				.slice(0, 10),
 			id: `n${String(n).padStart(2, "0")}`,
 			kind,
 			mine,
@@ -286,7 +321,9 @@ export function previewMap({ project }: PreviewMessage): PopcornMapView {
 	const others = [1, 2, 4, 5, 7, 8, 10, 11].map((n, o) =>
 		node(n, MAP_KINDS[o % MAP_KINDS.length], false),
 	);
-	const nodes = [...mine, ...others].sort((a, b) => a.id.localeCompare(b.id));
+	const nodes = project.is_receipt_map_shared
+		? [...mine, ...others].sort((a, b) => a.id.localeCompare(b.id))
+		: mine;
 	return {
 		capped: false,
 		// A binary tree over the ids: n - 1 edges, distances spread over 0.15 to 0.6.
@@ -297,7 +334,7 @@ export function previewMap({ project }: PreviewMessage): PopcornMapView {
 		})),
 		focus: mine[0].id,
 		nodes,
-		scope: "project",
+		scope: project.is_receipt_map_shared ? "project" : "own",
 	};
 }
 
@@ -342,6 +379,8 @@ export function seedPreview(
 		conversation_limit_seconds: null,
 		id: projectId,
 		is_ai_available: true,
+		// A host can preview the upgrade without switching the live project.
+		is_card_portal_enabled: true,
 		is_taking_recordings: true,
 		selected_verification_key_list: topics.map((t) => t.key).join(","),
 		whitelabel_logo_url: null,
@@ -386,10 +425,12 @@ export function seedPreview(
 		previewPlan(message).some((p) => p.block === "popcorns")
 	) {
 		client.setQueryData(sharedKey(projectId), previewSharedReceipt(message));
-		client.setQueryData(mapKey(projectId), previewMap(message));
-	} else
-		for (const queryKey of [sharedKey(projectId), mapKey(projectId)])
-			client.removeQueries({ exact: true, queryKey });
+		if (project.portal_card_plan?.journey?.map !== false) {
+			client.setQueryData(mapKey(projectId), previewMap(message));
+			return;
+		}
+	} else client.removeQueries({ exact: true, queryKey: sharedKey(projectId) });
+	client.removeQueries({ exact: true, queryKey: mapKey(projectId) });
 }
 
 /**
@@ -411,6 +452,19 @@ function receiptAnswer(
 			/^\/blocks\/[^/]+\/generate$/.test(rest))
 	)
 		return view;
+	if (method === "put" && rest === "/items" && Array.isArray(body.changes)) {
+		let next = view;
+		for (const change of body.changes as ReceiptChange[]) {
+			const path = `/items/${encodeURIComponent(change.id)}`;
+			if (change.edit)
+				next = receiptAnswer(next, "put", path, change.edit) ?? next;
+			next =
+				receiptAnswer(next, "post", `${path}/decision`, {
+					status: change.status,
+				}) ?? next;
+		}
+		return { ...next, seq: view.seq + 1 };
+	}
 	const item = /^\/items\/([^/]+)(\/decision)?$/.exec(rest);
 	if (!item) return undefined;
 	const id = decodeURIComponent(item[1]);
@@ -438,6 +492,10 @@ function receiptAnswer(
 				next.text = body.text;
 			if (typeof body.phrase === "string" && "phrase" in next)
 				next.phrase = body.phrase;
+			if (next.block === "popcorn") {
+				const kind = view.popcorn_kinds?.find((k) => k === body.kind);
+				if (kind) next.kind = kind;
+			}
 			if (Array.isArray(body.rows) && next.block === "demographics")
 				next.rows = next.rows.map((row) => ({
 					...row,

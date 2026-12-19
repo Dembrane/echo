@@ -7,6 +7,7 @@ import { SECTION_KEYS, type SectionKey } from "./sectionKeys";
 
 /** What decides whether an option applies, beyond the page's own values. */
 export interface OptionFlags {
+	classic?: boolean;
 	/** Asking for email shows (ENABLE_PARTICIPANT_EMAIL, or the project has it on). */
 	showAskForEmail: boolean;
 	/** Report notifications show (the same flag, or the project has them on). */
@@ -34,24 +35,12 @@ const verifyOn = (v: PortalFormValues) => v.is_verify_enabled;
 
 /**
  * The portal editor's pages and their options, in order (ECHO-1060), as the product owner
- * set them: Welcome, Privacy, About, Explore, Verify, Finish.
+ * set them: Welcome, Privacy, Conversation cards, Verify, Finish.
  */
 export const SECTIONS: Record<SectionKey, SectionDef> = {
-	about: {
-		options: [
-			{ highlight: "name", key: "ask-name", screen: "form" },
-			{ highlight: "tags", key: "tags", screen: "form" },
-			{
-				applies: (_v, f) => f.showAskForEmail,
-				highlight: "notifications",
-				key: "ask-email",
-				screen: "finish",
-			},
-		],
-		screens: ["form", "finish"],
-	},
 	explore: {
 		options: [
+			{ highlight: "description", key: "description", screen: "recording" },
 			{ highlight: null, key: "enabled", screen: "recording" },
 			{
 				applies: exploreOn,
@@ -72,7 +61,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				screen: "explore",
 			},
 		],
-		screens: ["explore", "recording"],
+		screens: ["recording", "explore"],
 	},
 	finish: {
 		options: [
@@ -84,6 +73,18 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				screen: "finish",
 			},
 			{ highlight: "event-cta", key: "event", screen: "finish" },
+			{
+				applies: (values, flags) => !flags.classic && verifyOn(values),
+				highlight: null,
+				key: "map",
+				screen: "finish",
+			},
+			{
+				applies: (values, flags) => !flags.classic && verifyOn(values),
+				highlight: null,
+				key: "invite",
+				screen: "finish",
+			},
 		],
 		screens: ["finish"],
 	},
@@ -134,18 +135,41 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				screen: "recording",
 			},
 		],
-		// The thank-you page, then the receipt the deck builds on its own step.
-		screens: ["verify-deck", "finish", "receipt", "recording"],
+		// The thank-you page includes the receipt.
+		screens: ["verify-deck", "finish", "recording"],
 	},
 	welcome: {
 		options: [
 			{ highlight: null, key: "language", screen: "landing" },
 			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
-			{ highlight: "title", key: "title", screen: "recording" },
-			{ highlight: "description", key: "description", screen: "recording" },
-			{ highlight: "instructions", key: "instructions", screen: "recording" },
+			{
+				applies: (_v, flags) => !!flags.classic,
+				highlight: "title",
+				key: "title",
+				screen: "recording",
+			},
+			{ highlight: "name", key: "ask-name", screen: "form" },
+			{ highlight: "tags", key: "tags", screen: "form" },
+			{
+				applies: (_v, flags) => !!flags.classic,
+				highlight: null,
+				key: "auto-titles",
+				screen: "form",
+			},
+			{
+				applies: (v, flags) => !!flags.classic && v.enable_ai_title_and_tags,
+				highlight: null,
+				key: "title-prompt",
+				screen: "form",
+			},
+			{
+				applies: (_v, f) => f.showAskForEmail,
+				highlight: "notifications",
+				key: "ask-email",
+				screen: "finish",
+			},
 		],
-		screens: ["landing", "tutorial", "recording"],
+		screens: ["landing", "tutorial", "form", "recording", "finish"],
 	},
 };
 
@@ -155,9 +179,16 @@ export const applicableOptions = (
 	values: PortalFormValues,
 	flags: OptionFlags,
 ): OptionDef[] =>
-	SECTIONS[section].options.filter(
-		(o) => !o.applies || o.applies(values, flags),
-	);
+	SECTIONS[section].options.filter((o) => {
+		if (!flags.classic && section === "explore") return o.key === "description";
+		if (
+			flags.classic &&
+			section === "verify" &&
+			["title", "who", "moments"].includes(o.key)
+		)
+			return false;
+		return !o.applies || o.applies(values, flags);
+	});
 
 /** The option the address names when it applies, else the first. */
 export const resolveOption = (

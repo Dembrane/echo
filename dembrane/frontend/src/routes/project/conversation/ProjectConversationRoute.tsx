@@ -28,7 +28,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router";
+import { useLocation, useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { CopyIconButton } from "@/components/common/CopyIconButton";
 import { Markdown } from "@/components/common/Markdown";
@@ -117,7 +117,59 @@ export const ProjectConversationRoute = () => {
 		!!conversation && !isLocked && !gone,
 		isFinished,
 	);
+	// A finished recording can still receive its summary and last audio chunks.
+	// Refresh the source-bound selection without putting any text in a query key.
+	const sourceState = useRef<{
+		id: string | undefined;
+		finished: boolean;
+		summary: string | null | undefined;
+		chunks: number | undefined;
+	} | null>(null);
+	const chunkCount = conversationChunksQuery.data?.length;
+	const summaryText = conversation?.summary;
+	const refreshFlow = flow.refetch;
+	useEffect(() => {
+		if (!conversation || isLocked || gone) return;
+		const before = sourceState.current;
+		sourceState.current = {
+			chunks: chunkCount,
+			finished: isFinished,
+			id: conversationId,
+			summary: summaryText,
+		};
+		if (
+			before &&
+			before.id === conversationId &&
+			(before.finished !== isFinished ||
+				before.summary !== summaryText ||
+				(before.chunks !== undefined && before.chunks !== chunkCount))
+		)
+			void refreshFlow();
+	}, [
+		conversation,
+		conversationId,
+		chunkCount,
+		isFinished,
+		summaryText,
+		refreshFlow,
+		gone,
+		isLocked,
+	]);
 	const history = !isLocked && !gone && conversation ? flow.data : undefined;
+	const { hash } = useLocation();
+	const sectionsReady = !!history;
+	// On a direct link the browser looks for the section before the flow arrives.
+	useEffect(() => {
+		if (
+			!sectionsReady ||
+			!["#activity", "#overview", "#transcript"].includes(hash)
+		)
+			return;
+		const frame = requestAnimationFrame(() => {
+			document.getElementById(hash.slice(1))?.scrollIntoView();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [hash, sectionsReady]);
 	const showSummary = !!(
 		conversation?.summary ||
 		conversationChunksQuery.data?.length ||
@@ -282,7 +334,7 @@ export const ProjectConversationRoute = () => {
 	}
 
 	return (
-		<Stack gap="xl" className="relative px-8 py-4">
+		<Stack gap="xl" className="relative px-2 py-4 sm:px-8">
 			<LoadingOverlay visible={conversationQuery.isLoading} />
 
 			{/* Header: name, title, when it was recorded, tags. Duration lives on the list page only. */}
@@ -302,12 +354,12 @@ export const ProjectConversationRoute = () => {
 						</Tooltip>
 					)}
 					{isAnonymized && (
-						<Tooltip label={t`Anonymized conversation`}>
+						<Tooltip label={t`Incognito mode`}>
 							<ThemeIcon
 								variant="subtle"
 								color="gray"
 								size={22}
-								aria-label={t`Anonymized conversation`}
+								aria-label={t`Incognito mode`}
 							>
 								<DetectiveIcon size={20} />
 							</ThemeIcon>
@@ -525,6 +577,8 @@ export const ProjectConversationRoute = () => {
 							conversationId={conversationId}
 							isAnonymized={isAnonymized}
 							isFinished={isFinished}
+							onFinalReady={history ? refreshFlow : undefined}
+							hasVerifiedArtifacts={!!history?.artifacts.length}
 							isLocked={isLocked}
 							participantName={conversation?.participant_name ?? ""}
 							retranscribeBlocked={conversation?.retranscribe_blocked}

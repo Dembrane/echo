@@ -50,6 +50,7 @@ export const LegalBasisCard = ({
 	showDembraneOption,
 	isSaving,
 	onSave,
+	onCancel,
 	onClear,
 	clearLabel,
 	readOnlyNote,
@@ -68,6 +69,7 @@ export const LegalBasisCard = ({
 	}) => void;
 	// clears this level back to inheriting; button renders only when set
 	onClear?: () => void;
+	onCancel?: () => void;
 	clearLabel?: string;
 	readOnlyNote?: string;
 }) => {
@@ -225,6 +227,16 @@ export const LegalBasisCard = ({
 					>
 						<Trans>Save</Trans>
 					</Button>
+					{onCancel && (
+						<Button
+							type="button"
+							variant="subtle"
+							disabled={isSaving}
+							onClick={onCancel}
+						>
+							<Trans>Cancel override</Trans>
+						</Button>
+					)}
 					{onClear && storedLegalBasis !== null && (
 						<Button
 							variant="subtle"

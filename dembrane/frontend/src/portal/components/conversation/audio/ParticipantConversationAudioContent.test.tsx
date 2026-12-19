@@ -3,6 +3,7 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -28,11 +29,18 @@ const state = vi.hoisted(() => ({
 	chatOptions: undefined as
 		| {
 				headers?: Record<string, string>;
+				experimental_prepareRequestBody?: () => Record<string, unknown>;
+				onFinish?: (message: {
+					id: string;
+					role: string;
+					content: string;
+				}) => void;
 				onError?: (error: Error) => void;
 		  }
 		| undefined,
 	chunks: [] as unknown[],
 	echoError: undefined as Error | undefined,
+	finishRecording: vi.fn(),
 	flushAudio: vi.fn(),
 	handleSubmit: vi.fn(),
 	messages: [] as { id: string; role: string; content: string }[],
@@ -40,10 +48,12 @@ const state = vi.hoisted(() => ({
 	projectLoading: false,
 	replies: { data: [] as unknown[], isFetching: false },
 	status: "ready",
+	stop: vi.fn(),
 }));
 
 vi.mock("@ai-sdk/react", () => ({
 	useChat: (options: {
+		initialMessages?: typeof state.messages;
 		headers?: Record<string, string>;
 		onError?: (error: Error) => void;
 	}) => {
@@ -53,8 +63,11 @@ vi.mock("@ai-sdk/react", () => ({
 			error: state.echoError,
 			handleSubmit: state.handleSubmit,
 			isLoading: false,
-			messages: state.messages,
+			messages: state.messages.length
+				? state.messages
+				: (options.initialMessages ?? []),
 			status: state.echoError ? "error" : state.status,
+			stop: state.stop,
 		};
 	},
 }));
@@ -108,7 +121,9 @@ afterEach(() => {
 	state.chatOptions = undefined;
 	state.chunks = [];
 	state.echoError = undefined;
+	state.finishRecording.mockReset();
 	state.handleSubmit.mockReset();
+	state.stop.mockReset();
 	state.flushAudio.mockReset();
 	state.messages = [];
 	state.project = {};
@@ -136,6 +151,7 @@ const page = (path: string, chunksLanded = 0, isRecording = true) => (
 								<Outlet
 									context={{
 										chunksLanded,
+										finishRecording: state.finishRecording,
 										flushAudio: state.flushAudio,
 										isRecording,
 									}}
@@ -189,7 +205,7 @@ it("opens idle on Card 1, the welcome and how to record, with the host's cards w
 	expect(document.body.textContent).toContain("Please keep this screen lit up");
 	expect(screen.getByTestId("verified-list")).toBeTruthy();
 	// The welcome and the host's two cards; a follow-up slot shows once one is on its way.
-	expect(count()).toBe("Card 1 of 3");
+	expect(count()).toBe("Title");
 	// Idle, the Dock is Record's (the recording screen's), not the deck's.
 	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
@@ -202,7 +218,7 @@ it("says Welcome without a title, and that the transcript is anonymized when it 
 		"Welcome",
 	);
 	expect(document.body.textContent).toContain(
-		"This transcript will be anonymized",
+		"Incognito mode replaces detected personal details",
 	);
 });
 
@@ -213,15 +229,19 @@ it("moves on to Card 2 the moment recording starts, and Previous goes back to Ca
 
 	rerender(page(TALK, 0, true));
 	expect(question()).toBe("What brought you here?");
-	expect(count()).toBe("Card 2 of 3");
+	expect(count()).toBe("Host question");
 
-	fireEvent.click(deckButton("previous"));
+	await act(async () => {
+		fireEvent.click(deckButton("previous"));
+	});
 	expect(screen.getByTestId("portal-talk-welcome")).toBeTruthy();
-	fireEvent.click(deckButton("next"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(question()).toBe("What brought you here?");
 });
 
-it("rates a host question and moves on, and the last card leaves Next question waiting", async () => {
+it("offers the recorder's finish action after the last host prompt with Explore and Verify off", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.project = {
 		default_conversation_description: HOST_CARDS,
@@ -229,12 +249,16 @@ it("rates a host question and moves on, and the last card leaves Next question w
 	};
 	await renderTalk();
 	expect(question()).toBe("What brought you here?");
-	expect(deckButton("good").textContent).toBe("Good question");
-	fireEvent.click(deckButton("good"));
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(question()).toBe("Tell us about your street.");
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
-	// The last card, with Explore off and Verify off: nothing after it, so the pill waits.
-	expect(deckButton("next").disabled).toBe(true);
+	expect(state.finishRecording).not.toHaveBeenCalled();
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	fireEvent.click(deckButton("finish"));
+	expect(state.finishRecording).toHaveBeenCalledTimes(1);
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
 
@@ -272,20 +296,21 @@ it("goes from Card 1 to the first follow-up with Explore on and no host cards, o
 	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
 });
 
-it("shows a streaming follow-up and enables ratings once the full question arrives", async () => {
+it("keeps ratings and swipe tips off streaming and complete questions", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	state.status = "streaming";
 	const { rerender } = await renderTalk();
 	expect(question()).toBe("A question");
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	state.status = "ready";
 	rerender(page(TALK, 1));
-	expect(deckButton("bad").textContent).toBe("Not helpful");
-	expect(deckButton("good").textContent).toBe("Good question");
+	expect(screen.queryByText("Good question")).toBeNull();
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 });
 
-it("records host questions, ratings, revisits and complete AI questions, never the prefetched question", async () => {
+it("records host questions, revisits and complete AI questions, never the prefetched question", async () => {
 	const writes: { event_id: string; data: Record<string, string> }[] = [];
 	const send = vi
 		.spyOn(globalThis, "fetch")
@@ -304,37 +329,45 @@ it("records host questions, ratings, revisits and complete AI questions, never t
 		const { rerender } = await renderTalk();
 		expect(question()).toBe("Who can join?");
 		await waitFor(() => expect(writes).toHaveLength(1));
-		fireEvent.click(deckButton("good"));
-		await waitFor(() => expect(writes).toHaveLength(2));
-		expect(writes[1].data).toEqual({
-			rating: "good",
-			type: "rating",
-			visit: writes[0].event_id,
+		await act(async () => {
+			fireEvent.click(deckButton("next"));
 		});
+		await waitFor(() => expect(writes).toHaveLength(2));
+		expect(writes[1].data).toEqual({ type: "left", visit: writes[0].event_id });
 		state.status = "ready";
 		rerender(page(TALK, 1));
 		await waitFor(() => expect(writes).toHaveLength(3));
-		expect(writes[2].data).toEqual({
+		expect(writes[2].data).toMatchObject({
+			feedback_disclosed: true,
 			source: "ai",
-			text: "A question",
 			type: "explore",
 		});
-		fireEvent.click(deckButton("previous"));
-		await waitFor(() => expect(writes).toHaveLength(4));
-		expect(writes[3].data).toEqual(writes[0].data);
-		expect(writes[3].event_id).not.toEqual(writes[0].event_id);
+		expect(writes[2].data.fingerprint ?? writes[2].data.text).toBeTruthy();
+		await act(async () => {
+			fireEvent.click(deckButton("previous"));
+		});
+		await waitFor(() => expect(writes).toHaveLength(5));
+		expect(writes[3].data).toEqual({ type: "left", visit: writes[2].event_id });
+		expect(writes[4].data).toEqual(writes[0].data);
+		expect(writes[4].event_id).not.toEqual(writes[0].event_id);
+		cleanup();
+		await waitFor(() => expect(writes).toHaveLength(6));
+		expect(writes[5].data).toEqual({ type: "left", visit: writes[4].event_id });
 	} finally {
 		send.mockRestore();
 	}
 });
 
 it("asks for a new follow-up only after moving past the last generated card and starts the 10-second cooldown", async () => {
+	state.project = { explore_card_positions: [0, 0] };
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	await renderTalk();
 	// Do not generate prematurely before the participant has answered the current generated card.
 	expect(state.handleSubmit).not.toHaveBeenCalled();
-	fireEvent.click(deckButton("good"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
 		"Finding the next question...",
 	);
@@ -345,14 +378,20 @@ it("asks for a new follow-up only after moving past the last generated card and 
 	);
 });
 
-it("asks for a follow-up only on reaching the last host card", async () => {
+it("includes the answer to the last host card before buying the first follow-up", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.project = { default_conversation_description: HOST_CARDS };
 	await renderTalk();
 	expect(question()).toBe("What brought you here?");
 	expect(state.handleSubmit).not.toHaveBeenCalled();
-	fireEvent.click(deckButton("bad"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(question()).toBe("Tell us about your street.");
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
 });
 
@@ -365,11 +404,14 @@ it("does not queue another follow-up while one streams", async () => {
 });
 
 it("queues the next follow-up once the 10-second cooldown is over after advancing past a generated card", async () => {
+	state.project = { explore_card_positions: [0, 0] };
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	localStorage.setItem("cooldown_c-1_echo", String(Date.now() - 9_000));
 	await renderTalk();
-	fireEvent.click(deckButton("good"));
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1), {
 		timeout: 3000,
@@ -485,4 +527,76 @@ it("never buys a follow-up when leaving Talk while an upload is in flight", asyn
 	land();
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	expect(state.handleSubmit).not.toHaveBeenCalled();
+});
+
+it("cancels the stream when the participant leaves Talk", async () => {
+	state.status = "streaming";
+	state.chunks = [{ id: "initial" }];
+	state.messages = [aReply];
+	const { unmount } = await renderTalk();
+	expect(state.stop).not.toHaveBeenCalled();
+	unmount();
+	expect(state.stop).toHaveBeenCalledTimes(1);
+});
+
+it("restores past Explore slots after a history refetch without asking again", async () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.project = {
+		default_conversation_description: "A host card",
+		explore_card_positions: [0, 1],
+	};
+	state.replies = { data: [], isFetching: true };
+	const view = await renderTalk();
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+	state.replies = {
+		data: [
+			{ content_text: "First saved question?", id: 1, type: "assistant_reply" },
+			{
+				content_text: "Second saved question?",
+				id: 2,
+				type: "assistant_reply",
+			},
+		],
+		isFetching: false,
+	};
+	view.rerender(page(TALK, 1));
+	expect(question()).toBe("First saved question?");
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
+	expect(question()).toBe("A host card");
+	await act(async () => {
+		fireEvent.click(deckButton("next"));
+	});
+	expect(question()).toBe("Second saved question?");
+	expect(deckButton("finish")).toBeTruthy();
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+});
+
+it("requests only the card ID and round, then displays the completed reply", async () => {
+	const id = "17e18f72-47ae-4844-bdb7-443b75467684";
+	state.project = {
+		explore_card_positions: [0],
+		portal_card_plan: {
+			explore: [{ endsAt: null, id, rounds: 3 }],
+			hostImages: [],
+		},
+	};
+	state.chunks = [{ id: "first" }];
+	await renderTalk();
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledOnce());
+	expect(state.chatOptions?.experimental_prepareRequestBody?.()).toEqual({
+		explore_card_id: id,
+		explore_round: 1,
+		language: "en",
+	});
+	act(() => {
+		state.chatOptions?.onFinish?.({
+			content: "Which bus do you take?",
+			id: "message",
+			role: "assistant",
+		});
+	});
+	expect(screen.getByText("Which bus do you take?")).toBeTruthy();
+	expect(count()).toBe("Explore");
 });

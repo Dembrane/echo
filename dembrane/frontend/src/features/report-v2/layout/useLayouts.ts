@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Layouts, ReportIndex } from "../types";
+import type { Layouts, MapIndex } from "../types";
 import { computeLayouts } from "./compute";
 import type { LayoutsAnswer } from "./layouts.worker";
 
 export interface ReadyLayouts {
-	index: ReportIndex;
+	index: MapIndex;
 	layouts: Layouts;
 }
 
@@ -13,7 +13,7 @@ export interface ReadyLayouts {
  * finished ones (null at first) and `pending` is true. Where no Worker exists (tests) or the
  * worker fails, they are computed here, on the main thread.
  */
-export function useLayouts(index: ReportIndex): {
+export function useLayouts(index: MapIndex): {
 	ready: ReadyLayouts | null;
 	pending: boolean;
 } {
@@ -27,7 +27,7 @@ export function useLayouts(index: ReportIndex): {
 	const worker = useRef<Worker | null>(null);
 	const requestId = useRef(0);
 	// Keep the full map while looking at a group, so returning needs no second settle.
-	const cache = useRef(new WeakMap<ReportIndex, ReadyLayouts>());
+	const cache = useRef(new WeakMap<MapIndex, ReadyLayouts>());
 
 	useEffect(() => {
 		if (inline) return;

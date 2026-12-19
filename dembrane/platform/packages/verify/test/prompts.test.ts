@@ -7,7 +7,12 @@ import {
   newSummaryItem,
   RECEIPT_KINDS,
 } from "../src/receipt/model";
-import { receiptBlockSystem, receiptBlockText, receiptReviseSystem } from "../src/receipt/service";
+import {
+  focusOf,
+  receiptBlockSystem,
+  receiptBlockText,
+  receiptReviseSystem,
+} from "../src/receipt/service";
 import { audienceOf, generationInput, keyTermList, revisionSystem, selected } from "../src/service";
 
 // ECHO-1052: the rendered Verify prompts, per built-in topic and language, with the project
@@ -163,7 +168,16 @@ for (const block of ["title", "summary", "demographics", "popcorns"] as const)
     const system = receiptBlockSystem({ ...blockInput(block), kinds: ["need", "idea"] });
     expect(system).toMatchSnapshot();
     expect(system).toContain("Project language: nl");
-    expect(system).toContain('JSON field names and the values of "kind" stay in English.');
+    if (block === "title") {
+      expect(system).toContain("Name the specific issue or proposed change in one short phrase.");
+      expect(system).toContain("Keep proposals tentative.");
+      expect(system).toContain("Use one plain line of at most 60 characters.");
+      expect(system).not.toContain("check card by card");
+      expect(system).not.toContain("When referring to the platform");
+      expect(system).not.toContain("JSON field names");
+    } else {
+      expect(system).toContain('JSON field names and the values of "kind" stay in English.');
+    }
     expect(system).toContain("<key_terms>\nLindenpad, Lindenwijk\n</key_terms>");
     expect(system).not.toContain("Draft for this table to correct.");
     expect(system).not.toContain("—");
@@ -245,7 +259,30 @@ test("the summary is one list that names each focus once, not one section per to
     expect(system).toContain(`- ${f.label}: ${f.prompt}`);
   }
   const bare = receiptBlockSystem({ ...blockInput("summary"), focus: [] });
-  expect(bare).not.toContain("The host asks the summary to pay attention");
+  expect(bare).not.toContain("Focus on these topics");
+});
+
+test("receipt topics guide one summary and preserve edited instructions", () => {
+  const topics = DEFAULT_TOPICS.map(({ key, prompt, labels, icon, sort }) => ({
+    key,
+    prompt,
+    icon,
+    sort,
+    is_custom: false,
+    translations: { "en-US": { label: labels["en-US"] }, "nl-NL": { label: labels["nl-NL"] } },
+  }));
+  const table = topics.find((topic) => topic.key === "agreements");
+  if (!table) throw new Error("Missing table check");
+  const focus = focusOf(topics, ["agreements"], "nl");
+  expect(focus[0]?.label).toBe("Tafelcheck");
+  const system = receiptBlockSystem({ ...blockInput("summary"), focus });
+  expect(system).toContain("Preserve explicit counts");
+  expect(system).toContain("Keep an objection with its condition");
+  expect(system).not.toMatch(/Also heard:|Ook gehoord:|3 to 5 main points/);
+  const own = { ...table, prompt: "Keep both proposals." };
+  for (const topic of [own, { ...table, is_custom: true }]) {
+    expect(focusOf([topic], ["agreements"], "nl")[0]?.prompt).toBe(topic.prompt);
+  }
 });
 
 test("the summary asks for left-out points after a mark, and a rewrite can move one in", () => {
@@ -337,4 +374,27 @@ test("a draft, a full pass and a correction apply the same evidence tests for co
   expect(pro).toContain("whole transcript");
   expect(correction).toContain("Preserve uncertainty");
   expect(receiptBlockSystem(blockInput("summary"))).toContain("even when mentioned once");
+});
+
+test("receipt titles and summaries lead with substance and ask for the requested number of points", () => {
+  expect(receiptBlockSystem(blockInput("title"))).toContain("Omit card numbers");
+  const summary = receiptBlockSystem(blockInput("summary"));
+  expect(summary).toContain("at most 80 words");
+  expect(summary).toContain("the actual obstacle or solution");
+  const prompt = receiptReviseSystem({
+    project: project("en"),
+    item: newSummaryItem("summary", "", "Summary", "- Shade.", "ai_fast", "t"),
+    transcript: "Shade was proposed. We did not decide. A canopy could obstruct the view.",
+    feedback: "Cut it to two short points. Keep the objection.",
+    clips: [],
+    cardShownAt: "2026-12-01T10:00:50.000Z",
+    kinds: ["need"],
+  });
+  expect(prompt).toContain("Cut it to two short points. Keep the objection.");
+  expect(prompt).toContain("Keep a proposal and its decision status on the same line");
+  expect(prompt).toContain("Never exceed a requested number");
+  expect(prompt).not.toContain("An edit changes only the claim it addresses");
+  expect(prompt).toContain("Never include editing directions");
+  expect(prompt).toContain("keeping material objections");
+  expect(prompt).toContain("Never copy an earlier draft");
 });

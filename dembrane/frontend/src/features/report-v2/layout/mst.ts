@@ -5,7 +5,7 @@ import {
 } from "@/components/map/cards/layout";
 import { planarGuard } from "@/components/map/cards/planar";
 import type { Edge } from "@/components/map/types";
-import type { EntityMode, MapPoint, ReportIndex } from "../types";
+import type { EntityMode, MapIndex, MapPoint } from "../types";
 import type { CardBoxes } from "./compute";
 
 const MIXED_COLLISION_PASSES = 48;
@@ -442,7 +442,7 @@ export function flatTree(
  * the plain settle). A grid index for the charge in settleLayout is the upgrade if that drags.
  */
 export function computeMstPositions(
-	index: ReportIndex,
+	index: MapIndex,
 	mode: EntityMode,
 	boxes: CardBoxes,
 ): Map<string, MapPoint> {
