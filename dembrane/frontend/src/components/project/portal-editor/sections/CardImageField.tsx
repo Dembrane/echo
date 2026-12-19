@@ -169,6 +169,7 @@ export function CardImageField({
 						>
 							{(props) => (
 								<Tooltip
+									events={{ focus: true, hover: true, touch: true }}
 									label={image ? t`Replace image` : t`Add image`}
 									withArrow
 								>
@@ -177,6 +178,7 @@ export function CardImageField({
 										type="button"
 										size="lg"
 										variant={image ? "light" : "subtle"}
+										color="gray"
 										loading={busy}
 										aria-label={label}
 										{...testId(`portal-editor-image-add-${cardNumber}`)}

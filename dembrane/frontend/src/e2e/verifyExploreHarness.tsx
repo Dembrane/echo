@@ -32,6 +32,7 @@ import {
 	seedPreview,
 } from "@/portal/preview/fixtures";
 import {
+	FinishScreen,
 	RecordingScreen,
 	VerifyDeckContext,
 	VerifyDeckScreen,
@@ -39,7 +40,7 @@ import {
 import { ProjectConversationRoute } from "@/routes/project/conversation/ProjectConversationRoute";
 import { cssVariablesResolver, theme } from "@/theme";
 
-// The participant's recording frame (Talk › Verify), Verify deck and Now paused menu, and
+// The participant's recording frame (Agenda, Talk and Verify), Verify deck and Now paused menu, and
 // the portal editor's Verify and Explore sections (ECHO-1052), outside the app shell, for
 // screenshots and for clicking through with HMR. ?view= picks the state (frame, deck,
 // reminder, editor, history), ?section= the editor's page (welcome, privacy, explore, verify,
@@ -341,6 +342,10 @@ const router = createMemoryRouter(
 					</main>
 				),
 			path: "/:language/:projectId/conversation/:conversationId/*",
+		},
+		{
+			element: <FinishScreen />,
+			path: "/:language/:projectId/conversation/:conversationId/finish",
 		},
 		{
 			children: [{ element: <ReceiptDeck />, index: true }],

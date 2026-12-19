@@ -6,7 +6,7 @@ export type ChannelTone = "healthy" | "warning" | "danger";
 
 const TONE_COLOR: Record<ChannelTone, string> = {
 	danger: "var(--app-danger)",
-	healthy: "var(--app-action)",
+	healthy: "var(--app-muted)",
 	warning: "var(--app-warning)",
 };
 

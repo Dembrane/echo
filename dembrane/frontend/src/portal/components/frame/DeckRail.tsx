@@ -8,18 +8,16 @@ export type PipState =
 	| "approved"
 	| "dropped"
 	| "rewriting"
-	| "skipped"
 	| "pending"
 	| "waiting";
 
 const PIP_CLASS: Record<PipState, string> = {
 	approved: "bg-[var(--app-success)]",
-	current: "bg-[var(--app-action)]",
+	current: "bg-[var(--app-text)]",
 	dropped: "bg-[var(--app-muted)]",
 	pending: "bg-[var(--app-rule-color)]",
-	rewriting: "bg-[var(--app-action-tint)]",
-	skipped: "bg-[var(--app-muted)] opacity-40",
-	waiting: "animate-pulse bg-[var(--app-action-tint)]",
+	rewriting: "bg-[var(--app-control-rule)]",
+	waiting: "animate-pulse bg-[var(--app-control-rule)]",
 };
 
 type Pip = { id: string; state: PipState };
@@ -39,7 +37,7 @@ export const DeckProgress = ({ pips }: { pips: Pip[] }) => (
 /**
  * A deck's rail, the same in Talk and Verify: a pip per card, the count on the right. Back
  * and the way forward are the Dock's. Children are an optional second line under the pips
- * (Verify's status and Finish).
+ * (Verify's status).
  */
 export const DeckRail = ({
 	pips,
@@ -54,7 +52,7 @@ export const DeckRail = ({
 	children?: ReactNode;
 }) => (
 	<Box
-		px="md"
+		px="var(--portal-gutter, var(--mantine-spacing-md))"
 		py="xs"
 		className="grid flex-none grid-cols-[1fr_auto] items-center gap-x-2 border-b"
 		style={{ borderColor: "var(--app-rule-color)" }}

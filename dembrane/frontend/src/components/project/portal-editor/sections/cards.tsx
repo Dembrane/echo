@@ -1,7 +1,6 @@
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	ActionIcon,
 	Box,
 	Button,
 	Group,
@@ -53,7 +52,7 @@ import {
 	HostAnswerSettings,
 } from "./HostAnswerSettings";
 import { type JourneyChange, JourneyEnd } from "./JourneyEnd";
-import { PlaylistStep } from "./PlaylistStep";
+import { PlaylistAction, PlaylistStep } from "./PlaylistStep";
 
 import { SplitCard } from "./SplitCard";
 import { type OptionContent, plainLine, type SectionProps } from "./types";
@@ -143,11 +142,8 @@ const TalkCardsBuilder = (props: SectionProps) => {
 				const choose = (round = 0) => select(rows, i, round);
 				const actions = !readOnly && (
 					<Group gap="xs" wrap="nowrap">
-						<ActionIcon
-							size="lg"
-							variant="subtle"
-							color="gray"
-							aria-label={
+						<PlaylistAction
+							label={
 								row.explore ? t`Move Explore up` : t`Move host question up`
 							}
 							disabled={i === 0}
@@ -155,12 +151,9 @@ const TalkCardsBuilder = (props: SectionProps) => {
 							{...testId(`portal-editor-talk-card-up-${i}`)}
 						>
 							<ArrowUpIcon size={16} />
-						</ActionIcon>
-						<ActionIcon
-							size="lg"
-							variant="subtle"
-							color="gray"
-							aria-label={
+						</PlaylistAction>
+						<PlaylistAction
+							label={
 								row.explore ? t`Move Explore down` : t`Move host question down`
 							}
 							disabled={i === rows.length - 1}
@@ -168,14 +161,9 @@ const TalkCardsBuilder = (props: SectionProps) => {
 							{...testId(`portal-editor-talk-card-down-${i}`)}
 						>
 							<ArrowDownIcon size={16} />
-						</ActionIcon>
-						<ActionIcon
-							size="lg"
-							variant="subtle"
-							color="gray"
-							aria-label={
-								row.explore ? t`Delete Explore` : t`Delete host question`
-							}
+						</PlaylistAction>
+						<PlaylistAction
+							label={row.explore ? t`Delete Explore` : t`Delete host question`}
 							onClick={() =>
 								update(
 									rows.filter((_, j) => j !== i),
@@ -185,7 +173,7 @@ const TalkCardsBuilder = (props: SectionProps) => {
 							{...testId(`portal-editor-talk-card-remove-${i}`)}
 						>
 							<TrashIcon size={16} />
-						</ActionIcon>
+						</PlaylistAction>
 					</Group>
 				);
 				return (

@@ -34,11 +34,13 @@ import {
 } from "../components/conversation/audio/talkRounds";
 import { DeckCard, type DeckExit, dealOff } from "../components/frame/DeckCard";
 import { DeckRail } from "../components/frame/DeckRail";
-import type { Lens } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
 import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
+import { recordingRail } from "../components/frame/RecordingAgenda";
 import { ParticipantSettingsModal } from "../components/settings/ParticipantSettingsModal";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
+import { useReceipt } from "../components/verify/hooks/receipt";
+import { reviewComplete } from "../components/verify/receiptRules";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
 
@@ -92,9 +94,9 @@ const previewLevel = () => {
 
 /**
  * The recording screen's frame as it stands while recording: the Channel with its time,
- * live line and Stop, and the Lens rail (Talk › Verify) on the lens shown. Nothing records:
+ * live line and Stop, and the Agenda, Talk and optional Verify tabs on the lens shown. Nothing records:
  * the lenses switch between Talk and Verify, and Stop opens the Now paused menu, whose
- * finish goes to the thank-you page. Without Verify there is one lens, so no rail.
+ * finish goes to the thank-you page.
  */
 const PreviewFrame = ({
 	lens,
@@ -113,20 +115,8 @@ const PreviewFrame = ({
 	const navigate = useI18nNavigate();
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const base = `/${projectId}/conversation/${conversationId}`;
-	const lenses: Lens[] = [
-		{
-			id: "talk",
-			label: t({ id: "participant.lens.talk", message: "Talk" }),
-		},
-		...(project?.is_verify_enabled
-			? [
-					{
-						id: "verify",
-						label: t({ id: "participant.lens.verify", message: "Verify" }),
-					},
-				]
-			: []),
-	];
+	// Observe the seeded cards without making any requests.
+	const receipt = useReceipt(conversationId, false);
 	return (
 		<PortalFrame
 			channel={
@@ -139,16 +129,9 @@ const PreviewFrame = ({
 					onSettings={() => setSettingsOpen(true)}
 				/>
 			}
-			lensRail={
-				lenses.length > 1
-					? {
-							active: lens,
-							items: lenses,
-							onSelect: (id) =>
-								navigate(id === "verify" ? `${base}/verify` : base),
-						}
-					: undefined
-			}
+			lensRail={recordingRail(project, lens, (id) =>
+				navigate(id === "verify" ? `${base}/verify` : base),
+			)}
 		>
 			{children}
 			<StopRecordingConfirmationModal
@@ -159,7 +142,9 @@ const PreviewFrame = ({
 				handleResume={() => {}}
 				handleSwitchToText={() => setPaused(false)}
 				showVerifyOnFinish={
-					!!project?.is_verify_enabled && !!project?.is_verify_on_finish_enabled
+					!!project?.is_verify_enabled &&
+					(lens === "verify" || !!project?.is_verify_on_finish_enabled) &&
+					!reviewComplete(receipt.data)
 				}
 				handleVerify={() => {
 					setPaused(false);

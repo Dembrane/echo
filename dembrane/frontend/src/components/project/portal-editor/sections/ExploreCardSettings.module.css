@@ -42,7 +42,7 @@
 	font-variant-numeric: tabular-nums;
 }
 .target:hover {
-	background: var(--mantine-primary-color-light);
+	background: var(--app-quiet);
 }
 .target[aria-selected="true"] {
 	border-color: var(--edge);

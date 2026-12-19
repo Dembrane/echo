@@ -3,7 +3,7 @@
  * secondary = outline, the theme default
  * tertiary = subtle
  * danger   = outline or subtle with color="red" (variant resolver maps it)
- * Square everywhere except the pill. */
+ * Primary actions and short prompt suggestions are pills. */
 
 .root {
 	border-radius: 0;
@@ -65,4 +65,48 @@
 		[data-disabled]
 	):not([data-loading="true"]) {
 	border-color: transparent;
+}
+
+/* The portal uses a 14.4px root at normal scale. Keep labels readable there
+ * and let them grow with the reader's font setting. */
+.root[data-portal-button] {
+	overflow: visible;
+	font-size: max(16px, 1.1111rem);
+}
+.root[data-portal-button="navigation"] {
+	font-size: max(17px, 1.18rem);
+}
+.root[data-portal-button="card"] {
+	font-size: max(15px, 1.04rem);
+}
+.root[data-portal-button][data-wrap] :global(.mantine-Button-inner) {
+	padding-block: 4px;
+	line-height: 1.18;
+}
+.root[data-portal-button][data-wrap] :global(.mantine-Button-label) {
+	line-height: inherit;
+}
+.root[data-portal-button][data-variant="filled"] {
+	padding-inline: calc(var(--button-height) / 2 + 2px);
+}
+.root[data-portal-button]::after {
+	content: "";
+	position: absolute;
+	inset: min(0px, (var(--button-height) - 44px) / 2 - var(--app-stroke)) 0;
+}
+
+/* Extend Back's hover and touch area to the edge of the card. */
+:root .root[data-portal-button]:global(.app-flush) {
+	margin-inline-start: calc(-1 * var(--portal-card-inset, 10px));
+	padding-inline: calc(var(--portal-card-inset, 10px) - var(--app-stroke));
+}
+
+/* Short preset choices are pills. The prompt itself keeps the field rules. */
+:root .root[data-prompt-suggestion][data-variant="outline"] {
+	border-radius: 9999px;
+	padding-inline: calc(var(--button-height) / 2);
+}
+:root .root[data-prompt-suggestion][aria-pressed="true"] {
+	background: var(--mantine-color-cyan-6);
+	color: var(--mantine-color-graphite-6);
 }

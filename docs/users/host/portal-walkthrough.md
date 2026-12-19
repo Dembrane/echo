@@ -32,12 +32,11 @@ If Verify was on, the selected topics guide one summary.
    Under "Default", ask about the impact of a later service. A numbered tab changes
    one follow-up. "Cross-pollination" lets that follow-up draw on other conversations.
 4. Add “What would you change about the timetable?” and use the arrows to put it last.
-   Open "Verify this answer?" and choose "Key points" to keep different views separate.
-   Choose "Short answer" for a direct answer in one or two sentences.
+   Select the seal icon labelled "Verify this answer" to include the answer in the final review.
 5. Open "Verify". Choose which cards participants check and put them in order.
    A question you linked appears here even if it came early in the recording.
 
-![The final review includes a summary, popcorns and an answer about the timetable.](../../assets/portal-review-settings.png)
+![The final review includes the title, summary, popcorns and the answer about the timetable.](../../assets/portal-review-settings.png)
 
 For structured answers, add a "Demographics" step. Name the fields you need and select
 "Verify these answers". Participants check them at the end. The shared receipt omits
@@ -48,10 +47,13 @@ the "Who took part" card.
 Open "Receipt" to set the thank-you title and subtitle. Turn on "Record another" for
 a shared device or "Session QR" so the next person can join on their phone.
 
-After recording, participants see the items they approved. In this example one passenger
-wants a later departure and another wants to keep the 11 pm bus. Both appear in the summary.
+The receipt shows how many cards participants approved. If they finish early, any
+unchecked cards are marked as unverified. Only approved items can appear in a shared copy.
 
-![A receipt with a proposed 12:15 departure and a request to keep the 11 pm bus.](../../assets/portal-receipt.png)
+In this example one passenger wants a later departure and another wants to keep the
+11 pm bus. Both appear in the summary.
+
+![All five cards are verified, including a request to keep the 11 pm bus.](../../assets/portal-receipt.png)
 
 "Edit" opens the fields together. "Done" saves the changes. Anyone with the link from
 "Share or save" can read the shared copy. Check for names before sharing. The host can see

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
+import { CardVisible } from "./cardVisibility";
 import {
 	type Reaction,
 	recordVisit,
@@ -33,7 +34,8 @@ export function useCardVisit(
 	card: Visit | null,
 ) {
 	const active = useRef<OpenVisit | null>(null);
-	const identity = card && key ? `${conversationId}/${key}` : null;
+	const visible = useContext(CardVisible);
+	const identity = visible && card && key ? `${conversationId}/${key}` : null;
 	useEffect(() => {
 		const previous = active.current;
 		if (previous && previous.identity !== identity)

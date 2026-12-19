@@ -57,8 +57,8 @@ msgstr "{n, plural, one {# Karte} other {# Karten}}"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "A direct answer in one or two sentences."
-msgstr "Eine direkte Antwort in ein oder zwei Sätzen."
+#~ msgid "A direct answer in one or two sentences."
+#~ msgstr "Eine direkte Antwort in ein oder zwei Sätzen."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
@@ -66,8 +66,8 @@ msgstr "Ein Feld braucht einen Namen."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "A list that keeps different views separate."
-msgstr "Eine Liste mit getrennten Einträgen für unterschiedliche Sichtweisen."
+#~ msgid "A list that keeps different views separate."
+#~ msgstr "Eine Liste mit getrennten Einträgen für unterschiedliche Sichtweisen."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "A question from dembrane, when a group asks for one, to go deeper."
@@ -183,8 +183,8 @@ msgid "Answer"
 msgstr "Antwort"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Answer format"
-msgstr "Antwortformat"
+#~ msgid "Answer format"
+#~ msgstr "Antwortformat"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
@@ -338,8 +338,8 @@ msgid "Change the privacy settings in the portal editor"
 msgstr "Ändere die Datenschutzeinstellungen im Portal-Editor"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Checking this adds Verify at the end."
-msgstr "Wenn du das auswählst, wird Verify am Ende hinzugefügt."
+#~ msgid "Checking this adds Verify at the end."
+#~ msgstr "Wenn du das auswählst, wird Verify am Ende hinzugefügt."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Choose a future time. The previous setting still applies."
@@ -403,7 +403,7 @@ msgstr "Das Projekt konnte nicht aktualisiert werden. Bitte versuche es erneut."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Create a dembrane portal"
-msgstr "dembrane-Portal erstellen"
+msgstr "Ein dembrane-Portal erstellen"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #~ msgid "Create your own project"
@@ -846,8 +846,8 @@ msgstr "Höchstens {NAME_LABEL_MAX} Zeichen."
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Key points"
-msgstr "Kernpunkte"
+#~ msgid "Key points"
+#~ msgstr "Kernpunkte"
 
 #: src/components/project/brief/ProjectKeyTermsSection.tsx
 msgid "Key terms"
@@ -1171,8 +1171,8 @@ msgid "Participants can request a follow-up while recording."
 msgstr "Teilnehmende können während der Aufnahme eine Rückfrage anfordern."
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Participants check this answer at the end."
-msgstr "Die Teilnehmenden prüfen diese Antwort am Ende."
+#~ msgid "Participants check this answer at the end."
+#~ msgstr "Die Teilnehmenden prüfen diese Antwort am Ende."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Participants choose a topic to check."
@@ -1406,8 +1406,8 @@ msgstr "Einstellungen für generierte Karten"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Short answer"
-msgstr "Kurze Antwort"
+#~ msgid "Short answer"
+#~ msgstr "Kurze Antwort"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "Short phrases from the conversation, each with a quote: needs, ideas, questions and more."
@@ -1744,7 +1744,6 @@ msgstr "Verifizieren"
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Verify"
 msgstr "Verify"
 
@@ -1757,8 +1756,12 @@ msgid "Verify these answers"
 msgstr "Diese Antworten überprüfen"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Verify this answer?"
-msgstr "Diese Antwort überprüfen?"
+msgid "Verify this answer"
+msgstr "Diese Antwort prüfen"
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+#~ msgid "Verify this answer?"
+#~ msgstr "Diese Antwort überprüfen?"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1823,8 +1826,12 @@ msgstr "Worauf zu achten ist (optional)"
 #~ msgstr "Wenn aktiviert, werden alle neuen Transkripte persönliche Informationen (Namen, E-Mails, Telefonnummern, Adressen) durch Platzhalter ersetzt. Anonymisierte Unterhaltungen deaktivieren auch die Audio-Wiedergabe, den Audio-Download und die Hertranskription, um die Privatsphäre der Teilnehmer zu schützen. Dies kann für bereits verarbeitete Gespräche nicht rückgängig gemacht werden."
 
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
-msgstr "Wenn das Gespräch abgeschlossen wird, werden Teilnehmer, die noch nicht verifiziert haben, aufgefordert, zu verifizieren oder zu überspringen"
+#~ msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
+#~ msgstr "Wenn das Gespräch abgeschlossen wird, werden Teilnehmer, die noch nicht verifiziert haben, aufgefordert, zu verifizieren oder zu überspringen"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "When participants stop recording, remind them to review any unchecked cards before they finish."
+msgstr "Erinnern Sie die Teilnehmenden beim Stoppen der Aufnahme daran, offene Karten vor dem Abschluss zu prüfen."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "When to move on"

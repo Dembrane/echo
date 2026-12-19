@@ -5,6 +5,7 @@ import { useId } from "react";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
 import { testId } from "@/lib/testUtils";
+import { portalButtons } from "@/portal/components/frame/portalButtons";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { usePortalMapCatalog } from "./i18n";
 import { startProjectFromReceipt } from "./paths";
@@ -35,7 +36,7 @@ export function MapEntryButton({
 			)}
 			<Button
 				variant="filled"
-				size="lg"
+				{...portalButtons.navigation}
 				data-wrap
 				fullWidth
 				aria-describedby={warn ? noticeId : undefined}
@@ -68,7 +69,7 @@ export function CreatePortalButton({
 		<Button
 			type="button"
 			variant="filled"
-			size="lg"
+			{...portalButtons.navigation}
 			data-wrap
 			fullWidth={surface === "receipt"}
 			rightSection={<ArrowRightIcon size={16} weight="light" aria-hidden />}

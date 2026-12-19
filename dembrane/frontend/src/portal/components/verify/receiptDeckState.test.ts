@@ -12,7 +12,6 @@ import {
 	deckReducer as reduce,
 	reviseAllowed,
 	screenOf,
-	skippedCount,
 	toStamp,
 } from "./receiptDeckState";
 
@@ -516,18 +515,10 @@ describe("new cards after the done card", () => {
 	});
 });
 
-describe("skip and undo", () => {
+describe("undo", () => {
 	const decide = (id: string, kind: "approved" | "dropped" = "approved") =>
 		({ id, kind, type: "decided", ...at(V) }) as DeckEvent;
-	const skip = (id: string) => ({ id, type: "skipped", ...at(V) }) as DeckEvent;
 	const undo = { type: "undo", ...at(V, 50) } as DeckEvent;
-
-	it("skip advances and marks the pip", () => {
-		const s = reduce(started(), skip("title"));
-		expect(s.current).toBe("summary");
-		expect(railOf(s, V).pips[0]).toEqual({ id: "title", state: "skipped" });
-		expect(railOf(s, V).checked).toBe(0);
-	});
 
 	it("undo of an approval shows that card again, and the card it displaced comes next", () => {
 		const s = run(started(), decide("title"), undo);
@@ -538,10 +529,9 @@ describe("skip and undo", () => {
 	});
 
 	it("two undos walk back two cards", () => {
-		const s = run(started(), decide("title"), skip("summary"));
+		const s = run(started(), decide("title"), decide("summary"));
 		const once = reduce(s, undo);
 		expect(once.current).toBe("summary");
-		expect(once.skipped).toEqual([]);
 		const twice = reduce(once, undo);
 		expect(twice.current).toBe("title");
 		expect(canUndo(twice, V)).toBe(false);
@@ -585,21 +575,12 @@ describe("skip and undo", () => {
 	});
 
 	it("passes over a card being rewritten", () => {
-		const s = run(started(), decide("title"), skip("summary"), {
+		const s = run(started(), decide("title"), decide("summary"), {
 			id: "summary",
 			type: "reviseStarted",
 			...at(V, 3000),
 		});
 		expect(reduce(s, undo).current).toBe("title");
-	});
-
-	it("counts skipped cards that are still pending", () => {
-		const s = run(started(), skip("title"), skip("summary"));
-		expect(skippedCount(s, V)).toBe(2);
-		const titleApproved = view(
-			stamped([title({ status: "approved" }), summary()]),
-		);
-		expect(skippedCount(s, titleApproved)).toBe(1);
 	});
 });
 

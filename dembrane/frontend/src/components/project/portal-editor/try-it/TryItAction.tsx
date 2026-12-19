@@ -73,7 +73,8 @@ export const TryItAction = ({
 		<Stack gap="xs" maw={360} {...testId("portal-try")} data-status={status}>
 			<Group gap={4} wrap="nowrap">
 				<Button
-					variant="outline"
+					variant="subtle"
+					color="gray"
 					size="sm"
 					leftSection={<PlayIcon size={16} />}
 					loading={running}

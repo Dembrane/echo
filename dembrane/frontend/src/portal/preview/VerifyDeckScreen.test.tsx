@@ -178,7 +178,7 @@ it("opens on the highlighted card, and checking it works inside the frame", asyn
 	const client = renderDeck("verify-who");
 	const card = await screen.findByTestId("portal-receipt-card-demographics");
 	expect(card.getAttribute("data-item")).toBe("demographics");
-	fireEvent.click(await screen.findByRole("button", { name: /looks right/i }));
+	fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
 	await waitFor(() => {
 		const view = client.getQueryData<{
 			items: { id: string; status: string }[];
@@ -206,7 +206,7 @@ it("draws the recording screen's frame on the Verify lens", async () => {
 	expect(screen.queryByTestId("portal-lens-verify-chip")).toBeNull();
 });
 
-// Talk: Card 1 says how to record, the host's own cards follow; Talk › Verify in the rail.
+// Talk starts on the host's first question. Back opens the recording instructions.
 const renderTalk = (
 	description: string,
 	verify: boolean,
@@ -264,7 +264,7 @@ const renderTalk = (
 	);
 };
 
-it("shows Talk › Verify, opens on the host's first card, and leads to the receipt", async () => {
+it("opens on the first question and offers Agenda, Talk and Verify", async () => {
 	renderTalk("1. What works well?\n\n---\n\nThink of a place you like.", true);
 	expect((await screen.findByTestId("portal-talk-question")).textContent).toBe(
 		"What works well?",
@@ -274,6 +274,7 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 		.getByTestId("portal-lens-rail")
 		.querySelectorAll('[role="tab"]');
 	expect([...lenses].map((l) => l.getAttribute("data-testid"))).toEqual([
+		"portal-lens-agenda",
 		"portal-lens-talk",
 		"portal-lens-verify",
 	]);
@@ -320,10 +321,17 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 	expect(await screen.findByTestId("landed-verify")).toBeTruthy();
 });
 
-it("without Verify or host cards: no rail, only Card 1", async () => {
+it("can return from Agenda to the instructions without Verify or host questions", async () => {
 	renderTalk("", false);
-	expect(await screen.findByTestId("portal-talk-instructions")).toBeTruthy();
-	expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
+	const instructions = await screen.findByTestId("portal-talk-instructions");
+	expect(screen.queryByTestId("portal-lens-verify")).toBeNull();
+	fireEvent.click(screen.getByRole("tab", { name: "Agenda" }));
+	const agenda = screen.getByTestId("portal-agenda");
+	await waitFor(() => expect(agenda.textContent).toContain("Receipt"));
+	expect(agenda.textContent).not.toContain("Verify");
+	fireEvent.click(screen.getByRole("button", { name: /Continue talking/ }));
+	expect(screen.queryByTestId("portal-agenda")).toBeNull();
+	expect(screen.getByTestId("portal-talk-instructions")).toBe(instructions);
 	expect(screen.queryByTestId("portal-talk-rail")).toBeNull();
 	expect(screen.queryByTestId("portal-talk-check-receipt-button")).toBeNull();
 	expect(screen.getByTestId("portal-talk-finish-button")).toBeTruthy();

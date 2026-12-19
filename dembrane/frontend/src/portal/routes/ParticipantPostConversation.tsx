@@ -36,6 +36,7 @@ import type { ReceiptView } from "@/lib/api";
 import { eventEnquiryUrl } from "@/lib/links";
 import { clearParticipantToken } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
+import { portalButtons } from "@/portal/components/frame/portalButtons";
 import { mapPath } from "@/portal/components/map/paths";
 import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal";
 import { useReceipt } from "@/portal/components/verify/hooks/receipt";
@@ -297,7 +298,7 @@ const Finish = () => {
 								variant="default"
 								color="gray"
 								data-wrap
-								size="lg"
+								{...portalButtons.card}
 								px="md"
 								leftSection={<MicrophoneIcon size={20} aria-hidden />}
 								{...testId("portal-finish-record-another-button")}
@@ -312,7 +313,7 @@ const Finish = () => {
 								variant="default"
 								color="gray"
 								data-wrap
-								size="lg"
+								{...portalButtons.card}
 								px="md"
 								leftSection={<QrCodeIcon size={20} aria-hidden />}
 								onClick={openShare}
@@ -345,7 +346,7 @@ const Finish = () => {
 						</Text>
 						<Button
 							color="gray"
-							size="lg"
+							{...portalButtons.card}
 							data-wrap
 							onClick={() => void refetch()}
 						>
@@ -363,7 +364,7 @@ const Finish = () => {
 							!editor.editing && (
 								<Button.Group mb="md">
 									<Button
-										size="lg"
+										{...portalButtons.card}
 										px="md"
 										data-wrap
 										className="shrink-0"
@@ -377,7 +378,7 @@ const Finish = () => {
 									</Button>
 									{canShare && (
 										<Button
-											size="lg"
+											{...portalButtons.card}
 											px="md"
 											data-wrap
 											color="gray"
@@ -428,7 +429,7 @@ const Finish = () => {
 												{...testId("portal-finish-email-input")}
 											/>
 											<Button
-												size="lg"
+												{...portalButtons.card}
 												onClick={() => addEmail(inputRef.current)}
 												disabled={!email.trim() || isPending}
 												{...testId("portal-finish-email-add-button")}
@@ -470,7 +471,7 @@ const Finish = () => {
 										)}
 										{emails.length > 0 && (
 											<Button
-												size="lg"
+												{...portalButtons.card}
 												data-wrap
 												fullWidth
 												onClick={handleSubscribe}
@@ -537,7 +538,7 @@ const Finish = () => {
 								)}
 								<Group data-steps gap="sm" wrap="nowrap">
 									<Button
-										size="lg"
+										{...portalButtons.navigation}
 										className="app-flush shrink-0"
 										variant="subtle"
 										color="gray"
@@ -548,7 +549,7 @@ const Finish = () => {
 										<Trans id="participant.receipt.action.cancel">Cancel</Trans>
 									</Button>
 									<Button
-										size="lg"
+										{...portalButtons.navigation}
 										data-wrap
 										variant="filled"
 										rightSection={<CheckIcon size={16} />}

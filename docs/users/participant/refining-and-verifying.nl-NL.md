@@ -3,25 +3,31 @@ title: Verdiepen en verifiëren
 description: Beantwoord vragen, controleer de tekst op elke kaart en kies wat er op je overzicht staat.
 audience: participant
 generated_by: docs generator
-source_hash: sha256:f0d360b90213ccea54885e882fa8d96a2413d0e900e9bedc1f6fec2396bb6058
+source_hash: sha256:5427313bfc6083a612f6e2626b3a785d0aaf1dc456172ba8ff1d6952217b6dbc
 ---
 
 # Verdiepen en verifiëren
 
 Zie je "Volgende vraag", bespreek dan de vraag op het scherm voordat je verdergaat.
 Je host kan Verkennen toevoegen. Een taalmodel stelt dan op basis van wat je hebt gezegd
-vervolgvragen voor. Je kunt terug naar een eerdere vraag.
+vervolgvragen voor. Tik op "Agenda" om te zien wat er nog komt. De opname loopt door
+terwijl je de agenda bekijkt.
 
 ## Samen de kaarten controleren
 
-1. Tik aan het einde op "Hebben we je goed gehoord?" als die knop verschijnt. Je kunt
-   blijven praten tijdens de opname. Mogelijk zie je een titel, een samenvatting, losse
-   punten (popcorns) of antwoorden op eerdere vragen.
-2. Zeg bij de open kaart wat er anders moet en tik op "Herschrijf dit". Je kunt intussen
-   andere kaarten controleren. Kies "Bewerken" om zelf een verbetering te typen.
-3. Veeg naar rechts of tik op "Klopt" om goed te keuren. Met "Overslaan" laat je een kaart
-   uit het overzicht. De opname blijft bewaard. Je host kan eerdere versies zien.
-4. Kies "Opname afronden". Wacht tot het bedankje verschijnt.
+1. Tik op "Hebben we je goed gehoord?" als die knop verschijnt. Mogelijk zie je een titel,
+   een samenvatting, losse punten (popcorns) of antwoorden op eerdere vragen.
+2. Zeg bij de open kaart wat er anders moet. Veeg naar links of tik op "Herschrijf".
+   Je kunt intussen andere kaarten controleren. Wil je zelf een verbetering typen?
+   Tik op "Bewerken" en daarna op "Opslaan".
+3. Lees de nieuwe tekst. Veeg naar rechts of tik op "Akkoord" als de tekst klopt.
+   Na het opslaan moet je de kaart nog goedkeuren.
+4. Tik op "Afronden". Zijn er nog kaarten over? Je kunt doorgaan met controleren of
+   kiezen voor "Ik heb geen tijd" en daarna "Afronden zonder te verifiëren".
+
+In het overzicht zie je hoeveel kaarten je hebt goedgekeurd. Er verschijnt een vinkje
+als je alle kaarten hebt goedgekeurd. Ongeverifieerde kaarten blijven buiten de
+gedeelde kopie. Je host kan eerdere versies zien.
 
 ## Voordat je deelt
 

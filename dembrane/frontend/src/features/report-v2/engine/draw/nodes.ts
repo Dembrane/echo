@@ -1278,11 +1278,8 @@ export function drawNodes(
 				ctx.globalAlpha *= node.alpha * bucketAlpha;
 				ctx.beginPath();
 				ctx.arc(sx, sy, radius, 0, Math.PI * 2);
-				ctx.fillStyle = marked
-					? radius >= 10
-						? tokens.actionTint
-						: tokens.action
-					: tokens.surface;
+				// Compact markers keep their identity colour as the icon comes into view.
+				ctx.fillStyle = marked ? tokens.actionTint : tokens.surface;
 				ctx.fill();
 				ctx.lineWidth = Math.max(marked ? 2.5 : 1.5, outlineWidth);
 				ctx.strokeStyle = marked

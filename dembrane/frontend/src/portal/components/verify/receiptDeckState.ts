@@ -17,7 +17,7 @@ export interface DeckState {
 	shownAt: number | null;
 	/** speechMs() at that moment. */
 	speechAtShow: number | null;
-	/** Decided or passed in this visit. */
+	/** Decided in this visit. */
 	seen: string[];
 	/** Out of the deck, a voice rewrite running. */
 	rewriting: string[];
@@ -28,15 +28,13 @@ export interface DeckState {
 	settled: string[];
 	/** Plan ids whose generate call failed. Also settled. */
 	failed: string[];
-	/** Skipped in this visit. Each is also in `seen`. */
-	skipped: string[];
 	/** What Undo walks back, oldest first. This visit only. */
 	acted: Acted[];
 }
 
 export interface Acted {
 	id: string;
-	kind: "approved" | "dropped" | "skipped";
+	kind: "approved" | "dropped";
 }
 
 /** The moment an event happens: the view, the portal clock and speechMs(). */
@@ -53,14 +51,12 @@ export type DeckEvent =
 	| ({ type: "start" } & Moment)
 	/** The view changed, or a block settled: fills the waiting card, notes a stamp. */
 	| ({ type: "sync" } & Moment)
-	/** Looks right, Keep, Leave out, Save: the card leaves at once. */
+	/** Approving moves to the next card at once. */
 	| ({
 			type: "decided";
 			id: string;
 			kind: "approved" | "dropped";
 	  } & Moment)
-	/** Skip: the card leaves, nothing is sent, it stays pending. */
-	| ({ type: "skipped"; id: string } & Moment)
 	/** Undo: the last card acted on in this visit comes back. */
 	| ({ type: "undo" } & Moment)
 	/** The write failed: the card comes back. */
@@ -87,7 +83,6 @@ export const initialDeck: DeckState = {
 	seen: [],
 	settled: [],
 	shownAt: null,
-	skipped: [],
 	speechAtShow: null,
 };
 
@@ -236,16 +231,6 @@ export const deckReducer = (state: DeckState, event: DeckEvent): DeckState => {
 			return state.current === event.id ? advance(next, event) : next;
 		}
 
-		case "skipped": {
-			const next = {
-				...state,
-				acted: [...state.acted, { id: event.id, kind: "skipped" as const }],
-				seen: withId(state.seen, event.id),
-				skipped: withId(state.skipped, event.id),
-			};
-			return state.current === event.id ? advance(next, event) : next;
-		}
-
 		case "undo": {
 			const target = undoTarget(state, event.view);
 			if (!target) return state;
@@ -255,7 +240,6 @@ export const deckReducer = (state: DeckState, event: DeckEvent): DeckState => {
 				acted: state.acted.slice(0, state.acted.lastIndexOf(target)),
 				returned: without(state.returned, target.id),
 				seen: without(state.seen, target.id),
-				skipped: without(state.skipped, target.id),
 			};
 			return show(next, target.id, event);
 		}
@@ -337,10 +321,6 @@ export const undoTarget = (
 export const canUndo = (state: DeckState, view: ReceiptView): boolean =>
 	undoTarget(state, view) !== undefined;
 
-/** Skipped in this visit and still pending: the done card counts them. */
-export const skippedCount = (state: DeckState, view: ReceiptView): number =>
-	state.skipped.filter((id) => itemOf(view, id)?.status === "pending").length;
-
 /**
  * The cards to stamp: the current card and the one after it, those without `shown_at`.
  * While the deck loads, stamp the first available card so it opens immediately.
@@ -379,7 +359,6 @@ export type PipState =
 	| "approved"
 	| "dropped"
 	| "rewriting"
-	| "skipped"
 	| "pending";
 
 export interface Rail {
@@ -399,9 +378,7 @@ export const railOf = (state: DeckState, view: ReceiptView): Rail => {
 			? "rewriting"
 			: item.id === state.current
 				? "current"
-				: item.status === "pending" && state.skipped.includes(item.id)
-					? "skipped"
-					: item.status) as PipState,
+				: item.status) as PipState,
 	}));
 	const rewritingItem = rewriting.map((id) => itemOf(view, id)).find((i) => i);
 	const returnedItem = state.returned

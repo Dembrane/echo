@@ -18,7 +18,7 @@ title here. Use "Add step" to add a question, a demographics step or Explore.
 
 | Step | What you can change |
 |---|---|
-| Host question | Add text, an image with a description, or both. Link the answer to Verify as key points or a short answer. |
+| Host question | Add text, an image with a description, or both. Turn on "Verify this answer" to include it in the final review. |
 | Demographics | Name the fields, then decide whether participants check the answers. |
 | Explore | Set a card count, minutes from the start of the recording or step, or a deadline. Use a shared prompt or override individual rounds. Cross-pollination controls input from other conversations. |
 | Verify | Choose and order the review cards, including linked answers. Select the kinds of popcorns to look for. |

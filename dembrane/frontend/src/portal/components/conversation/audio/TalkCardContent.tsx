@@ -1,10 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { Badge, Stack, Text } from "@mantine/core";
-import {
-	ChatCircleDotsIcon,
-	SparkleIcon,
-	UserIcon,
-} from "@phosphor-icons/react";
+import { CompassIcon, SparkleIcon, UserIcon } from "@phosphor-icons/react";
 import { Markdown } from "@/components/common/Markdown";
 import { API_BASE_URL } from "@/config";
 import type { CardImage } from "@/lib/talkCards";
@@ -46,7 +42,7 @@ export const TalkCardContent = ({
 			? `${API_BASE_URL}/participant/projects/${encodeURIComponent(projectId)}/card-images/${encodeURIComponent(image.id)}`
 			: undefined);
 	const fromHost = source === "starter";
-	const Icon = fromHost ? UserIcon : ChatCircleDotsIcon;
+	const Icon = fromHost ? UserIcon : CompassIcon;
 	return (
 		<Stack gap="sm" {...testId("portal-talk-card")}>
 			<div
@@ -54,14 +50,24 @@ export const TalkCardContent = ({
 				data-source={source}
 				{...testId(`${name}-kicker`)}
 			>
-				<Icon size={20} weight="light" aria-hidden className="flex-none" />
-				<Text size="md" lh={1.3}>
-					{fromHost ? (
-						<Trans id="participant.talk.source.host">From your host</Trans>
-					) : (
-						<Trans id="participant.talk.suggested">Suggested</Trans>
-					)}
-				</Text>
+				<span
+					data-model-label={(!fromHost && !fallback) || undefined}
+					className="inline-flex items-start gap-2"
+				>
+					<Icon
+						size={20}
+						weight="light"
+						aria-hidden
+						className="h-[1lh] flex-none"
+					/>
+					<Text size="md" lh={1.3}>
+						{fromHost ? (
+							<Trans id="participant.talk.source.host">From your host</Trans>
+						) : (
+							<Trans id="participant.talk.suggested">Suggested</Trans>
+						)}
+					</Text>
+				</span>
 				{!fromHost && !fallback && (
 					<Badge
 						color="gray"

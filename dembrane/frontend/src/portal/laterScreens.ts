@@ -3,6 +3,7 @@
 // and prefetched once the portal is idle so a tap mid-session, often on a poor
 // network, doesn't wait on a download.
 export const laterScreens = {
+	agenda: () => import("./components/frame/AgendaSteps"),
 	classicApprove: () => import("./classic/VerifyArtefact"),
 	classicAudio: () => import("./classic/ParticipantConversationAudio"),
 	classicFinish: () => import("./classic/ParticipantPostConversation"),

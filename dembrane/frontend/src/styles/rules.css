@@ -1202,3 +1202,23 @@
     gap: 8px;
   }
 }
+
+:root [data-portal-frame] .mantine-Tabs-tab[data-active] {
+  border-bottom-color: currentColor;
+}
+
+/* Language model steps share the brand's cyan. On paper use graphite
+ * lettering on the accent, as with the mauve Beta tag. */
+[data-model-label] {
+  display: inline-flex;
+  width: fit-content;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-xs);
+  color: var(--mantine-color-graphite-6);
+  background: var(--mantine-color-cyan-6);
+  padding-inline: var(--mantine-spacing-xs);
+}
+[data-mantine-color-scheme="dark"] [data-model-label] {
+  color: var(--mantine-color-cyan-6);
+  background: transparent;
+}

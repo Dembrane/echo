@@ -7,7 +7,7 @@ import { testId } from "@/lib/testUtils";
 import type { ReceiptEditor } from "./hooks/useReceiptEditor";
 import { PrivateAbridgement } from "./PrivateAbridgement";
 import { VerifiedAt } from "./ReceiptDetails";
-import { ReceiptItem } from "./ReceiptItem";
+import { PendingDecision, ReceiptItem } from "./ReceiptItem";
 import classes from "./ReceiptSection.module.css";
 
 const RULE = { borderColor: "var(--app-rule-color)" };
@@ -51,15 +51,11 @@ export const ReceiptSection = ({
 		</Fragment>
 	);
 
-	const decided = view.items.filter((i) => i.status !== "pending");
-	const title = decided.find(
-		(i) => i.block === "title" && i.status === "approved",
-	);
-	const popcorns = decided.filter((i) => i.block === "popcorn");
-	const pending = view.items.filter((i) => i.status === "pending");
-
-	const checkedAt = decided
-		.filter((item) => item.status === "approved")
+	const included = view.items.filter((item) => item.status !== "dropped");
+	const title = included.find((item) => item.block === "title");
+	const popcorns = view.items.filter((item) => item.block === "popcorn");
+	const approved = included.filter((item) => item.status === "approved");
+	const checkedAt = approved
 		.map((i) => i.decided_at)
 		.filter((d): d is string => !!d)
 		.sort()
@@ -88,10 +84,21 @@ export const ReceiptSection = ({
 				) : (
 					<Title order={2}>{fallbackTitle?.trim() || t`Conversation`}</Title>
 				)}
-				<VerifiedAt at={checkedAt} />
+				<VerifiedAt
+					at={checkedAt}
+					progress={{ total: included.length, verified: approved.length }}
+				/>
+				{included.length > approved.length && (
+					<Text size="sm" c="dimmed" {...testId("portal-receipt-not-checked")}>
+						<Trans>Only approved cards appear on a shared receipt.</Trans>
+					</Text>
+				)}
+				{title?.status === "pending" && !editor.editing && (
+					<PendingDecision item={title} field={editor.field(title)} />
+				)}
 			</Stack>
 			{actions}
-			{decided
+			{view.items
 				.filter((i) => i.block !== "popcorn" && i !== title)
 				.map((item) => (
 					<Part key={item.id}>{render(item)}</Part>
@@ -101,25 +108,6 @@ export const ReceiptSection = ({
 					<Stack gap="md">
 						<Title order={5}>{t`Popcorns`}</Title>
 						{popcorns.map(render)}
-					</Stack>
-				</Part>
-			)}
-			{pending.length > 0 && (
-				<Part id="portal-receipt-not-checked">
-					<Stack gap="lg">
-						<Stack gap="xs">
-							<Title order={5}>
-								<Trans id="participant.receipt.not_checked.title">
-									Not checked yet
-								</Trans>
-							</Title>
-							<Text size="sm" c="dimmed">
-								<Trans id="participant.receipt.not_checked.hint">
-									These are left out unless you keep them.
-								</Trans>
-							</Text>
-						</Stack>
-						{pending.map(render)}
 					</Stack>
 				</Part>
 			)}

@@ -57,8 +57,8 @@ msgstr "{n, plural, one {# carte} other {# cartes}}"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "A direct answer in one or two sentences."
-msgstr "Une réponse directe en une ou deux phrases."
+#~ msgid "A direct answer in one or two sentences."
+#~ msgstr "Une réponse directe en une ou deux phrases."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
@@ -66,8 +66,8 @@ msgstr "Un champ doit avoir un nom."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "A list that keeps different views separate."
-msgstr "Une liste qui distingue les différents points de vue."
+#~ msgid "A list that keeps different views separate."
+#~ msgstr "Une liste qui distingue les différents points de vue."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "A question from dembrane, when a group asks for one, to go deeper."
@@ -183,8 +183,8 @@ msgid "Answer"
 msgstr "Réponse"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Answer format"
-msgstr "Format de réponse"
+#~ msgid "Answer format"
+#~ msgstr "Format de réponse"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
@@ -338,8 +338,8 @@ msgid "Change the privacy settings in the portal editor"
 msgstr "Modifier les paramètres de confidentialité dans l'éditeur du portail"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Checking this adds Verify at the end."
-msgstr "Cochez cette case pour ajouter Verify à la fin."
+#~ msgid "Checking this adds Verify at the end."
+#~ msgstr "Cochez cette case pour ajouter Verify à la fin."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Choose a future time. The previous setting still applies."
@@ -846,8 +846,8 @@ msgstr "{NAME_LABEL_MAX} caractères au maximum."
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Key points"
-msgstr "Points clés"
+#~ msgid "Key points"
+#~ msgstr "Points clés"
 
 #: src/components/project/brief/ProjectKeyTermsSection.tsx
 msgid "Key terms"
@@ -1171,8 +1171,8 @@ msgid "Participants can request a follow-up while recording."
 msgstr "Les participants peuvent demander une relance pendant l’enregistrement."
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Participants check this answer at the end."
-msgstr "Les participants vérifient cette réponse à la fin."
+#~ msgid "Participants check this answer at the end."
+#~ msgstr "Les participants vérifient cette réponse à la fin."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Participants choose a topic to check."
@@ -1406,8 +1406,8 @@ msgstr "Paramètres des cartes générées"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Short answer"
-msgstr "Réponse courte"
+#~ msgid "Short answer"
+#~ msgstr "Réponse courte"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "Short phrases from the conversation, each with a quote: needs, ideas, questions and more."
@@ -1744,7 +1744,6 @@ msgstr "Vérifier"
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Verify"
 msgstr "Verify"
 
@@ -1757,8 +1756,12 @@ msgid "Verify these answers"
 msgstr "Vérifier ces réponses"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Verify this answer?"
-msgstr "Vérifier cette réponse ?"
+msgid "Verify this answer"
+msgstr "Vérifier cette réponse"
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+#~ msgid "Verify this answer?"
+#~ msgstr "Vérifier cette réponse ?"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1823,8 +1826,12 @@ msgstr "Ce qu'il faut rechercher (facultatif)"
 #~ msgstr "Lorsqu'il est activé, tous les nouveaux transcriptions auront des informations personnelles (noms, emails, numéros de téléphone, adresses) remplacées par des placeholders. Les conversations anonymisées désactivent également la lecture de l'audio, le téléchargement de l'audio et la rétranscrire pour protéger la confidentialité des participants. Cela ne peut pas être annulé pour les conversations déjà traitées."
 
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
-msgstr "Lorsque vous terminez la conversation, les participants qui n'ont pas encore vérifié seront invités à vérifier ou à sauter"
+#~ msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
+#~ msgstr "Lorsque vous terminez la conversation, les participants qui n'ont pas encore vérifié seront invités à vérifier ou à sauter"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "When participants stop recording, remind them to review any unchecked cards before they finish."
+msgstr "À l’arrêt de l’enregistrement, rappelez aux participants de vérifier les cartes en attente avant de terminer."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "When to move on"

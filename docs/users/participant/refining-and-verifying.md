@@ -9,17 +9,24 @@ generated_by: docs generator
 
 If you see "Next question", talk about the question on screen before moving on.
 Your host may include Explore. It uses a language model to suggest follow-ups based on
-what you have said. You can go back to an earlier question.
+what you have said. Tap "Agenda" to see what comes next. Recording continues while
+you look at the agenda.
 
 ## Check the cards together
 
-1. At the end, tap "Did we hear you right?" if it appears. Keep talking while recording.
-   You may see a title, a summary, individual points called popcorns or answers to earlier questions.
-2. Say what needs changing while the card is open and tap "Rewrite this". You can keep
-   checking other cards while the wording changes. Choose "Edit" to type a correction.
-3. Swipe right or tap "Looks right" to approve. Use "Skip" to leave a card off the receipt.
-   Skipping a card does not delete the recording. Your host can see the review history.
-4. Choose "Finish recording". Wait until your thank-you message appears.
+1. Tap "Did we hear you right?" if it appears. You may see a title, a summary, individual
+   points called popcorns or answers to earlier questions.
+2. To change the wording, say what needs changing while the card is open. Swipe left
+   or tap "Rewrite". You can check other cards while you wait for the new version.
+   To type a correction, tap "Edit" and then "Save".
+3. Read the updated card. Swipe right or tap "Approve" when it reflects what you said.
+   Saving a correction leaves the card open for approval.
+4. Tap "Wrap up" to finish. If you have cards left, you can continue reviewing or choose
+   "I don’t have time" and then "Finish without verifying".
+
+Your receipt shows how many cards you approved. A check mark appears when you have
+approved them all. Unverified cards stay out of the shared copy. Your host can see
+the review history.
 
 ## Before you share
 

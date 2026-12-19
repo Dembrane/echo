@@ -27,6 +27,10 @@
 }
 .stage canvas {
 	--app-action: var(--app-success);
+	--app-action-tint: var(--mantine-color-green-3);
+}
+[data-mantine-color-scheme="dark"] .stage canvas {
+	--app-action: var(--mantine-color-green-3);
 	--app-action-tint: var(--app-success-tint);
 }
 .empty {
@@ -87,16 +91,14 @@
 	width: 12px;
 	height: 12px;
 	border-radius: 50%;
-	background: var(--app-success-tint);
-	border: 2px solid var(--app-success);
+	background: var(--mantine-color-green-3);
+	border: 1px solid var(--mantine-color-green-7);
 }
 .legend[aria-pressed="true"] {
 	background: var(--app-success-tint);
 	--app-rule-color: var(--app-success);
 }
-.legend[aria-pressed="true"] .marker {
-	background: var(--app-success);
-}
+
 .locate {
 	aspect-ratio: 1;
 	flex: none;

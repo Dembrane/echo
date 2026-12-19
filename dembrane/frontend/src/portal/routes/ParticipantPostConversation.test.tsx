@@ -318,7 +318,7 @@ it("asks for no receipt when the project has Verify off", async () => {
 	expect(screen.queryByTestId("portal-receipt-section")).toBeNull();
 });
 
-it("shows decided items above and pending ones under Not checked yet", async () => {
+it("counts saved approvals and marks pending points in place", async () => {
 	server.s.exists = true;
 	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-section");
@@ -327,15 +327,31 @@ it("shows decided items above and pending ones under Not checked yet", async () 
 	expect(screen.getByText("Gems")).toBeTruthy();
 	const moments = screen.getByTestId("portal-receipt-popcorns");
 	expect(within(moments).getByText("More benches")).toBeTruthy();
-	const notChecked = screen.getByTestId("portal-receipt-not-checked");
-	expect(within(notChecked).getByText("A Sunday market")).toBeTruthy();
-	expect(within(moments).queryByText("A Sunday market")).toBeNull();
+	expect(within(moments).getByText("A Sunday market")).toBeTruthy();
+	expect(within(item("p2")).getByText("Unverified key point")).toBeTruthy();
+	expect(screen.getByText("4 of 5 verified")).toBeTruthy();
+	expect(
+		screen
+			.getByTestId("portal-receipt-checked")
+			.querySelector("[data-verified=true]"),
+	).toBeNull();
 
-	fireEvent.click(within(item("p2")).getByTestId("portal-receipt-keep-button"));
+	fireEvent.click(
+		within(item("p2")).getByRole("button", {
+			description: "Unverified key point",
+			name: "Approve",
+		}),
+	);
 	await waitFor(() =>
 		expect(screen.queryByTestId("portal-receipt-not-checked")).toBeNull(),
 	);
 	expect(server.s.calls).toEqual(["decide p2 approved"]);
+	expect(screen.getByText("5 of 5 verified")).toBeTruthy();
+	expect(
+		screen
+			.getByTestId("portal-receipt-checked")
+			.querySelector("[data-verified=true]"),
+	).toBeTruthy();
 	expect(
 		within(screen.getByTestId("portal-receipt-popcorns")).getByText(
 			"A Sunday market",
@@ -505,17 +521,25 @@ it("can keep a map and share link without inviting a new recording", async () =>
 	).toBeNull();
 });
 
-it("only uses approved titles as the heading", async () => {
+it("marks a pending title on the device and lets the participant approve it", async () => {
 	server.s.exists = true;
 	server.s.items[0].status = "pending";
 	renderFinish();
-	await screen.findByRole("heading", { name: "Conversation" });
-	expect(screen.queryByRole("heading", { name: "Market day" })).toBeNull();
-	expect(
-		within(screen.getByTestId("portal-receipt-not-checked")).getByText(
-			"Market day",
-		),
-	).toBeTruthy();
+	await screen.findByRole("heading", { name: "Market day" });
+	expect(screen.getByText("Unverified title")).toBeTruthy();
+	fireEvent.click(screen.getAllByTestId("portal-receipt-keep-button")[0]);
+	await waitFor(() =>
+		expect(screen.queryByText("Unverified title")).toBeNull(),
+	);
+	expect(server.s.calls).toEqual(["decide title approved"]);
+});
+
+it("does not count removed points or show a seal for an empty receipt", async () => {
+	server.s.exists = true;
+	for (const i of server.s.items) i.status = "dropped";
+	renderFinish();
+	await screen.findByTestId("portal-receipt-section");
+	expect(screen.queryByTestId("portal-receipt-checked")).toBeNull();
 });
 
 it("shows the count only for the last ten percent of a title or a popcorn", async () => {
@@ -607,11 +631,8 @@ it("Done sends changed fields and decisions together and keeps unchecked edits o
 			status: "pending",
 		},
 	]);
-	expect(
-		within(screen.getByTestId("portal-receipt-not-checked")).getByText(
-			"Try Sunday",
-		),
-	).toBeTruthy();
+	expect(within(item("p2")).getByText("Try Sunday")).toBeTruthy();
+	expect(screen.getByText("3 of 4 verified")).toBeTruthy();
 	expect(server.s.calls).toEqual(["save"]);
 });
 
@@ -687,8 +708,18 @@ it("offers no read-only link when only participant details are approved", async 
 it("offers neither Share nor Save when nothing is approved", async () => {
 	server.s.exists = true;
 	for (const i of server.s.items) i.status = "pending";
+	server.s.items[1].id = "summary";
 	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-not-checked");
+	expect(screen.getByText("0 of 5 verified")).toBeTruthy();
+	expect(
+		screen.getByText("Unverified summary").closest("h2, h3, h4, h5"),
+	).toBeNull();
+	expect(screen.getByText("Unverified title")).toBeTruthy();
+	expect(screen.getAllByText("Unverified key point")).toHaveLength(2);
+	expect(
+		screen.getByTestId("portal-receipt-checked").querySelector("time"),
+	).toBeNull();
 	expect(screen.queryByTestId("portal-finish-share-button")).toBeNull();
 	expect(screen.queryByTestId("portal-finish-save-button")).toBeNull();
 	expect(screen.getByTestId("portal-finish-show-qr-button")).toBeTruthy();
@@ -773,7 +804,9 @@ it("shows the kind icon and approved phrase without repeating the source quote",
 		name: /More benches/,
 	});
 	fireEvent.click(toggle);
-	expect(within(item("p1")).getByText("We need somewhere to sit")).toBeTruthy();
+	expect(
+		within(item("p1")).getByText("“We need somewhere to sit”"),
+	).toBeTruthy();
 	expect(toggle.getAttribute("aria-expanded")).toBe("true");
 	fireEvent.click(toggle);
 	expect(item("p1").querySelector("svg")).toBeTruthy();

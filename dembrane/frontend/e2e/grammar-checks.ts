@@ -34,12 +34,13 @@ export function grammarAudit(opts: AuditOptions): AuditResult {
 	const ladder = opts.portal
 		? [...LADDER, ...LADDER.map((s) => s * 0.9)]
 		: LADDER;
-	// Round things the grammar allows: the primary pill, avatars, the radio and
+	// Round things the grammar allows: primary pills, prompt choices, avatars, the radio and
 	// its dot, the switch thumb, loaders. Anything roughly square with a
 	// radius of half its side is a dot and is allowed too (rule below).
 	const RADIUS_ALLOW = [
 		'.mantine-Button-root[data-variant="filled"]',
 		'.mantine-Button-root[data-variant="filled"] *',
+		".mantine-Button-root[data-prompt-suggestion][aria-pressed]",
 		".mantine-Avatar-root",
 		".mantine-Avatar-root *",
 		".mantine-Radio-radio",
@@ -243,7 +244,27 @@ export function grammarAudit(opts: AuditOptions): AuditResult {
 					el,
 					`font-size ${cs.fontSize} is under the 14px floor`,
 				);
-			else if (!ladder.some((s) => near(fs, s, 0.1)))
+			else if (
+				el.matches(".mantine-Button-label") &&
+				el.closest("[data-portal-button]")
+			) {
+				// Compact card actions, recording controls and navigation have their own sizes.
+				const role = el.closest<HTMLElement>("[data-portal-button]")?.dataset
+					.portalButton;
+				const rem = px(getComputedStyle(document.documentElement).fontSize);
+				const expected =
+					role === "card"
+						? Math.max(15, 1.04 * rem)
+						: role === "navigation"
+							? Math.max(17, 1.18 * rem)
+							: Math.max(16, 1.1111 * rem);
+				if (!near(fs, expected, 0.1))
+					fail(
+						"type.size",
+						el,
+						`portal ${role} label is ${cs.fontSize}, expected ${expected}px`,
+					);
+			} else if (!ladder.some((s) => near(fs, s, 0.1)))
 				fail(
 					"type.size",
 					el,

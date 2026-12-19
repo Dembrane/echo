@@ -10,7 +10,7 @@
 		max(36px, 2.25rem) +
 		env(safe-area-inset-bottom, 0px)
 	);
-	--incognito-line: var(--mantine-color-mauve-6);
+	--incognito-line: var(--app-fill-hover);
 }
 
 .frame[data-incognito]::after {
@@ -31,7 +31,7 @@
 	padding-bottom: env(safe-area-inset-bottom, 0px);
 	font-size: var(--mantine-font-size-sm);
 	background: var(--incognito-line);
-	color: var(--mantine-color-graphite-6);
+	color: var(--app-on-fill-hover);
 }
 
 .bar:focus-visible {

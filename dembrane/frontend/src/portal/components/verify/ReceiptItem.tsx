@@ -1,8 +1,12 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
+import { SealQuestionIcon } from "@phosphor-icons/react";
+import { useId } from "react";
 import { Markdown } from "@/components/common/Markdown";
 import type { ReceiptItemView, ReceiptKind } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
+import { portalButtons } from "../frame/portalButtons";
 import type { ReceiptEditor } from "./hooks/useReceiptEditor";
 import { EditFields, emptyDraft } from "./ReceiptCard";
 import { PopcornBody } from "./ReceiptDetails";
@@ -72,6 +76,56 @@ const Wording = ({
 	}
 };
 
+function pendingLabel(item: ReceiptItemView) {
+	switch (item.block) {
+		case "title":
+			return t`Unverified title`;
+		case "popcorn":
+			return t`Unverified key point`;
+		case "summary":
+			if (item.id === "summary") return t`Unverified summary`;
+			break;
+	}
+	const label = receiptItemLabel(item);
+	return t`Unverified · ${label}`;
+}
+
+export function PendingDecision({
+	item,
+	field,
+}: {
+	item: ReceiptItemView;
+	field: ReturnType<ReceiptEditor["field"]>;
+}) {
+	const labelId = useId();
+	return (
+		<Group gap="xs" justify="space-between" wrap="nowrap">
+			<Text
+				component="div"
+				size="sm"
+				c="dimmed"
+				className="flex items-start gap-2"
+			>
+				<SealQuestionIcon className="h-[1lh] shrink-0" size={16} aria-hidden />
+				<span id={labelId}>{pendingLabel(item)}</span>
+			</Text>
+			<Button
+				{...portalButtons.card}
+				data-wrap
+				className="shrink-0"
+				variant="outline"
+				color="gray"
+				aria-describedby={labelId}
+				onClick={() => void field.choose("approved")}
+				disabled={field.disabled}
+				{...testId("portal-receipt-keep-button")}
+			>
+				<Trans id="participant.receipt.action.approve">Approve</Trans>
+			</Button>
+		</Group>
+	);
+}
+
 /** One Edit opens all fields. A dropped card stays crossed out until Put back. */
 export const ReceiptItem = ({
 	item,
@@ -93,7 +147,8 @@ export const ReceiptItem = ({
 			}
 			{...testId(`portal-receipt-item-${item.id}`)}
 		>
-			{item.block !== "popcorn" && (
+			{pending && <PendingDecision item={item} field={field} />}
+			{!pending && item.block !== "popcorn" && (
 				<Text component="h3" size="sm" c="dimmed">
 					{receiptItemLabel(item)}
 				</Text>
@@ -127,7 +182,7 @@ export const ReceiptItem = ({
 					<Wording item={item} struck={item.status === "dropped"} />
 					<Group gap="xs">
 						<Button
-							size="lg"
+							{...portalButtons.card}
 							data-wrap
 							disabled={disabled}
 							onClick={field.restore}
@@ -135,7 +190,7 @@ export const ReceiptItem = ({
 							<Trans>Use latest version</Trans>
 						</Button>
 						<Button
-							size="lg"
+							{...portalButtons.card}
 							data-wrap
 							variant="subtle"
 							disabled={disabled}
@@ -146,72 +201,57 @@ export const ReceiptItem = ({
 					</Group>
 				</Stack>
 			)}
-			{(pending || draft) && (
+			{draft && (
 				<Group gap="sm" className="empty:hidden">
-					{pending && (
+					{dropped ? (
 						<Button
-							size="lg"
+							{...portalButtons.card}
 							data-wrap
-							variant="outline"
-							onClick={() => void choose("approved")}
+							variant="subtle"
+							color="gray"
+							className="app-flush"
+							onClick={() =>
+								void choose(item.status === "pending" ? "pending" : "approved")
+							}
 							disabled={disabled}
-							{...testId("portal-receipt-keep-button")}
+							{...testId("portal-receipt-put-back-button")}
 						>
-							<Trans id="participant.receipt.action.keep">Keep</Trans>
+							<Trans id="participant.receipt.action.put_back">Put back</Trans>
 						</Button>
+					) : item.status === "pending" && !pending ? (
+						<Button
+							{...portalButtons.card}
+							data-wrap
+							variant="subtle"
+							color="gray"
+							className="app-flush"
+							onClick={() => void choose("pending")}
+							disabled={disabled}
+						>
+							<Trans>Undo</Trans>
+						</Button>
+					) : (
+						(pending || item.block === "popcorn") && (
+							<Button
+								{...portalButtons.card}
+								data-wrap
+								variant="subtle"
+								color="gray"
+								className={pending ? undefined : "app-flush"}
+								onClick={() => void choose("dropped")}
+								disabled={disabled}
+								{...testId("portal-receipt-leave-out-button")}
+							>
+								{item.block === "popcorn" ? (
+									<Trans>Remove popcorn</Trans>
+								) : (
+									<Trans id="participant.receipt.action.leave_out">
+										Leave out
+									</Trans>
+								)}
+							</Button>
+						)
 					)}
-					{draft &&
-						(dropped ? (
-							<Button
-								size="lg"
-								data-wrap
-								variant="subtle"
-								color="gray"
-								className="app-flush"
-								onClick={() =>
-									void choose(
-										item.status === "pending" ? "pending" : "approved",
-									)
-								}
-								disabled={disabled}
-								{...testId("portal-receipt-put-back-button")}
-							>
-								<Trans id="participant.receipt.action.put_back">Put back</Trans>
-							</Button>
-						) : item.status === "pending" && !pending ? (
-							<Button
-								size="lg"
-								data-wrap
-								variant="subtle"
-								color="gray"
-								className="app-flush"
-								onClick={() => void choose("pending")}
-								disabled={disabled}
-							>
-								<Trans>Undo</Trans>
-							</Button>
-						) : (
-							(pending || item.block === "popcorn") && (
-								<Button
-									size="lg"
-									data-wrap
-									variant="subtle"
-									color="gray"
-									className={pending ? undefined : "app-flush"}
-									onClick={() => void choose("dropped")}
-									disabled={disabled}
-									{...testId("portal-receipt-leave-out-button")}
-								>
-									{item.block === "popcorn" ? (
-										<Trans>Remove popcorn</Trans>
-									) : (
-										<Trans id="participant.receipt.action.leave_out">
-											Leave out
-										</Trans>
-									)}
-								</Button>
-							)
-						))}
 				</Group>
 			)}
 		</Stack>

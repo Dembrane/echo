@@ -1,4 +1,4 @@
-import { UnstyledButton } from "@mantine/core";
+import { ActionIcon, Tooltip, UnstyledButton } from "@mantine/core";
 import {
 	CaretDownIcon,
 	CaretRightIcon,
@@ -11,8 +11,33 @@ import {
 	TextTIcon,
 	UsersIcon,
 } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import styles from "./PlaylistStep.module.css";
+
+/** Keep the same label for the icon, its tooltip and keyboard users. */
+export function PlaylistAction({
+	label,
+	...props
+}: ComponentProps<"button"> & { label: string }) {
+	return (
+		<Tooltip
+			label={label}
+			events={{ focus: true, hover: true, touch: true }}
+			withArrow
+		>
+			<span className={styles.action}>
+				<ActionIcon
+					type="button"
+					size="lg"
+					variant="subtle"
+					color="gray"
+					aria-label={label}
+					{...props}
+				/>
+			</span>
+		</Tooltip>
+	);
+}
 
 const icons = {
 	demographics: UsersIcon,
@@ -60,11 +85,15 @@ export function PlaylistStep({
 	const reorderable =
 		kind === "question" || kind === "demographics" || kind === "explore";
 	const Caret = expanded ? CaretDownIcon : CaretRightIcon;
+	const model = kind === "explore" || kind === "verify";
 	const header = (
 		<>
-			<Icon size={20} aria-hidden />
+			{!model && <Icon size={20} aria-hidden />}
 			<span className={styles.copy}>
-				<span>{label}</span>
+				<span data-model-label={model || undefined}>
+					{model && <Icon size={20} aria-hidden />}
+					{label}
+				</span>
 				{description && (
 					<span className={styles.description}>{description}</span>
 				)}

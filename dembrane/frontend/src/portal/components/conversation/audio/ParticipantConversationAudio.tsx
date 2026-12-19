@@ -31,16 +31,16 @@ import { testId } from "@/lib/testUtils";
 import { useResumeVisits } from "@/portal/hooks/useCardVisit";
 import { openLaterScreen } from "@/portal/laterScreens";
 import { ChannelAlert } from "../../frame/ChannelAlert";
-import type { Lens } from "../../frame/LensRail";
 import { PortalChannel } from "../../frame/PortalChannel";
 import { Dock, PortalFrame, StageScroll } from "../../frame/PortalFrame";
+import { recordingRail } from "../../frame/RecordingAgenda";
 import { useMicSilence } from "../../frame/useMicSilence";
 import { NotTakingRecordings } from "../../NotTakingRecordings";
 import { ParticipantShareModal } from "../../ParticipantShareModal";
 import { recordingClosed } from "../../recordingCap";
 import { ParticipantSettingsModal } from "../../settings/ParticipantSettingsModal";
 import { useConversationArtefacts, useReceipt } from "../../verify/hooks";
-import { finishUnlocked } from "../../verify/receiptRules";
+import { reviewComplete } from "../../verify/receiptRules";
 import { ConversationErrorView } from "../ConversationErrorView";
 import { useParticipantConversation } from "../useParticipantConversation";
 import useChunkedAudioRecorder from "./hooks/useChunkedAudioRecorder";
@@ -446,11 +446,11 @@ export const ParticipantConversationAudio = () => {
 		projectId,
 	]);
 
-	const verified =
-		(artefactsQuery.data ?? []).some((a) => a.key !== "receipt") ||
-		finishUnlocked(receiptQuery.data);
+	const verified = receiptQuery.data
+		? reviewComplete(receiptQuery.data)
+		: (artefactsQuery.data ?? []).some((a) => a.key !== "receipt");
 	const shouldVerifyOnFinish =
-		!!projectQuery.data?.is_verify_on_finish_enabled &&
+		(isOnVerifyRoute || !!projectQuery.data?.is_verify_on_finish_enabled) &&
 		!!projectQuery.data?.is_verify_enabled &&
 		// Verify needs AI; at a used-up budget it would open on "Not available right now".
 		projectQuery.data?.is_ai_available !== false &&
@@ -731,19 +731,6 @@ export const ParticipantConversationAudio = () => {
 	const recordLoading =
 		isStarting || s3Status === "checking" || s3Status === "pending";
 
-	// Talk, then Verify when it is on. Talk alone has no rail.
-	const lenses: Lens[] = [
-		{
-			id: "talk",
-			label: t({ id: "participant.lens.talk", message: "Talk" }),
-		},
-	];
-	if (project?.is_verify_enabled)
-		lenses.push({
-			id: "verify",
-			label: t({ id: "participant.lens.verify", message: "Verify" }),
-		});
-
 	const alert =
 		alertKind === "mic" ? (
 			<ChannelAlert
@@ -836,16 +823,12 @@ export const ParticipantConversationAudio = () => {
 					/>
 				}
 				alert={alert}
-				lensRail={
-					lenses.length > 1
-						? {
-								active: lens,
-								hidden: !inRecording && !hasAudio,
-								items: lenses,
-								onSelect: selectLens,
-							}
-						: undefined
-				}
+				lensRail={recordingRail(
+					project,
+					lens,
+					selectLens,
+					!inRecording && !hasAudio,
+				)}
 			>
 				<Outlet
 					context={

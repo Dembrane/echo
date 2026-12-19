@@ -5,6 +5,7 @@ import {
 	Button,
 	Group,
 	Loader,
+	Modal,
 	Stack,
 	Text,
 	Transition,
@@ -19,6 +20,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
 	type ReactNode,
 	useCallback,
+	useContext,
 	useEffect,
 	useReducer,
 	useRef,
@@ -36,13 +38,14 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { getReceipt, type ReceiptItemView, type ReceiptView } from "@/lib/api";
 import { errorCode, readApiError } from "@/lib/errors/read";
 import { testId } from "@/lib/testUtils";
-import { recordVisit } from "@/portal/hooks/useCardVisit";
 import { flushVisits } from "@/portal/hooks/visitQueue";
+import { CardVisible } from "../../hooks/cardVisibility";
 import { AiUnavailableText, isAiUnavailableError } from "../AiUnavailable";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { dealOff } from "../frame/DeckCard";
 import { DeckRail } from "../frame/DeckRail";
 import { StageScroll } from "../frame/PortalFrame";
+import { ReviewExit } from "../frame/ReviewExit";
 import { useSwipeHint } from "../frame/useSwipeHint";
 import {
 	receiptQueryKey,
@@ -64,7 +67,6 @@ import {
 } from "./ReceiptCard";
 import {
 	CardActions,
-	DecideDock,
 	EditDock,
 	ExplainerDock,
 	FinishDock,
@@ -78,13 +80,12 @@ import {
 	reviseAllowed,
 	rewritingIds,
 	screenOf,
-	skippedCount,
 	toStamp,
 	undoTarget,
 } from "./receiptDeckState";
 import type { ReceiptItemNote } from "./receiptItemTypes";
 import { planEntryLabel, receiptItemLabel } from "./receiptLabels";
-import { finishUnlocked, newerView } from "./receiptRules";
+import { newerView, reviewComplete } from "./receiptRules";
 import { VerifyArtefactError } from "./VerifyArtefactError";
 
 /** How long entering waits for the last seconds of audio to reach the server. */
@@ -235,7 +236,8 @@ export const ReceiptDeck = () => {
 	waitingForAudio.current = needsAudio;
 	const [hintFor, setHintFor] = useState<string | null>(null);
 	const [finishing, setFinishing] = useState(false);
-	/** `finishing` for the rail's Finish and the Dock's, which may both be tapped. */
+	const [confirmExit, setConfirmExit] = useState(false);
+	/** Block a second tap before the next render. */
 	const finishingNow = useRef(false);
 	const [seenTick, setSeenTick] = useState(0);
 	const [draft, setDraft] = useState<{
@@ -245,7 +247,7 @@ export const ReceiptDeck = () => {
 	} | null>(null);
 	const [saving, setSaving] = useState(false);
 	const [waiting, setWaiting] = useState(0);
-	/** Items whose Rewrite this note is gone: Edit or a decision came after it. */
+	/** Items whose rewrite note is gone: Edit or a decision came after it. */
 	const [quiet, setQuiet] = useState<string[]>([]);
 	const hush = (id: string) =>
 		setQuiet((ids) => (ids.includes(id) ? ids : [...ids, id]));
@@ -448,7 +450,23 @@ export const ReceiptDeck = () => {
 	}, [view, deck.settled]);
 
 	// Ask the server to stamp the current card and the one after it, one request at a time.
-	const stamps = view ? toStamp(deck, view) : [];
+	const cardVisible = useContext(CardVisible);
+	const stamps = cardVisible && view ? toStamp(deck, view) : [];
+	// Speech while looking at the agenda is not a request to change a card.
+	const covered = useRef(false);
+	useEffect(() => {
+		if (cardVisible && covered.current) {
+			const view = latest();
+			if (view)
+				dispatch({
+					at: Date.now(),
+					speech: outletRef.current.speechMs?.() ?? null,
+					type: "reshown",
+					view,
+				});
+		}
+		covered.current = !cardVisible;
+	}, [cardVisible, latest]);
 	const stampKey = stamps.join(",");
 	// biome-ignore lint/correctness/useExhaustiveDependencies: keyed by the ids to stamp
 	useEffect(() => {
@@ -492,7 +510,11 @@ export const ReceiptDeck = () => {
 		if (!cardId) shownId.current = null;
 	}, [cardId]);
 
-	const swipeHint = useSwipeHint("verify", conversationId, cardId);
+	const swipeHint = useSwipeHint(
+		"verify",
+		conversationId,
+		cardVisible ? cardId : null,
+	);
 
 	const backToRecording = () =>
 		navigate(`/${projectId}/conversation/${conversationId}${location.search}`, {
@@ -507,26 +529,18 @@ export const ReceiptDeck = () => {
 		dispatch({ id, type: "restore", ...m });
 	};
 
-	const onDecide = (item: ReceiptItemView, kind: "approved" | "dropped") => {
+	const onApprove = (item: ReceiptItemView) => {
 		const m = moment();
 		if (!m) return;
 		hush(item.id);
-		dispatch({ id: item.id, kind, type: "decided", ...m });
+		dispatch({ id: item.id, kind: "approved", type: "decided", ...m });
 		enqueue(item.id, () =>
-			decide.mutateAsync({ itemId: item.id, rev: item.rev, status: kind }),
-		).catch(() => restore(item.id, kind === "approved" ? "right" : "left"));
-	};
-
-	const onSkip = (item: ReceiptItemView) => {
-		const m = moment();
-		if (!m) return;
-		hush(item.id);
-		recordVisit(conversationId, {
-			item_id: item.id,
-			rev: item.rev,
-			type: "skipped",
-		});
-		dispatch({ id: item.id, type: "skipped", ...m });
+			decide.mutateAsync({
+				itemId: item.id,
+				rev: item.rev,
+				status: "approved",
+			}),
+		).catch(() => restore(item.id, "right"));
 	};
 
 	const onSave = async (item: ReceiptItemView) => {
@@ -539,7 +553,7 @@ export const ReceiptDeck = () => {
 			// when a slow redaction, a conflict or a lost connection interrupts Save.
 			await enqueue(item.id, () =>
 				edit.mutateAsync({
-					approve: true,
+					approve: false,
 					itemId: item.id,
 					rev: item.rev,
 					...change,
@@ -548,8 +562,8 @@ export const ReceiptDeck = () => {
 			const m = moment();
 			if (!m) return;
 			setDraft(null);
-			dealOff(cardRef.current, "right");
-			dispatch({ id: item.id, kind: "approved", type: "decided", ...m });
+			// Saving the wording never approves it. Review the saved revision first.
+			dispatch({ type: "reshown", ...m });
 		} catch {
 			toast.error(t`Your change was not saved. Try again.`);
 		} finally {
@@ -568,9 +582,7 @@ export const ReceiptDeck = () => {
 		};
 		setDraft(null);
 		dispatch({ type: "undo", ...m });
-		// A skip has no decision to undo. Otherwise reopen the item with the
-		// rev the item has once the writes before this one have answered.
-		if (target.kind === "skipped") return;
+		// Wait for earlier decisions before reopening the latest revision.
 		enqueue(target.id, async () => {
 			const item = latest()?.items.find((i) => i.id === target.id);
 			if (!item || item.status === "pending") return;
@@ -600,6 +612,7 @@ export const ReceiptDeck = () => {
 		// Read before the card leaves: advancing resets the shown time.
 		const cardShownAt = new Date(deck.shownAt).toISOString();
 		const tappedAt = new Date(m.at).toISOString();
+		dealOff(cardRef.current, "left");
 		const rev = item.rev;
 		setHintFor(null);
 		setDraft(null);
@@ -727,7 +740,6 @@ export const ReceiptDeck = () => {
 				.map((p) => ({ id: p.id, label: planEntryLabel(p) }))
 		: [];
 	const isFinishing = finishing || outlet.isFinishing;
-	const unlocked = finishUnlocked(view);
 	const explainerItem =
 		explainer && view?.items.find((i) => i.id === explainer);
 	const label = explainerItem ? receiptItemLabel(explainerItem) : "";
@@ -757,7 +769,7 @@ export const ReceiptDeck = () => {
 							aria-hidden
 							className="flex-none"
 						/>
-						<Trans id="participant.receipt.action.rewrite">Rewrite this</Trans>
+						<Trans>Rewrite</Trans>
 					</Text>
 					<Text size="xl">
 						<Trans id="participant.receipt.explainer.heading">
@@ -788,21 +800,16 @@ export const ReceiptDeck = () => {
 		);
 	} else if (screen?.kind === "card") {
 		const item = screen.item;
-		const popcorn = item.block === "popcorn";
 		const editing = draft?.id === item.id ? draft.value : null;
 		const onEdit = () => {
 			hush(item.id);
 			setDraft({ id: item.id, rev: item.rev, value: draftOf(item) });
 		};
 		const moves = {
-			onLeft: () => {
-				dealOff(cardRef.current, "left");
-				if (popcorn) onDecide(item, "dropped");
-				else onSkip(item);
-			},
+			onLeft: () => onRevise(item),
 			onRight: () => {
 				dealOff(cardRef.current, "right");
-				onDecide(item, "approved");
+				onApprove(item);
 			},
 		};
 		body = (
@@ -831,10 +838,8 @@ export const ReceiptDeck = () => {
 					}
 					footer={
 						<CardActions
-							popcorn={popcorn}
 							canRevise={outlet.isRecording}
-							onLeft={moves.onLeft}
-							onRevise={() => onRevise(item)}
+							{...moves}
 							onEdit={onEdit}
 						/>
 					}
@@ -849,12 +854,9 @@ export const ReceiptDeck = () => {
 				onCancel={() => setDraft(null)}
 				onSave={() => onSave(item)}
 			/>
-		) : (
-			<DecideDock popcorn={popcorn} onRight={moves.onRight} onBack={back} />
-		);
+		) : null;
 	} else if (screen?.kind === "done" && view && rail) {
-		const n = skippedCount(deck, view);
-		const ready = n === 0 && failedLabels.length === 0;
+		const ready = reviewComplete(view) && failedLabels.length === 0;
 		body = (
 			<CardStage key="done">
 				<Stack
@@ -868,13 +870,15 @@ export const ReceiptDeck = () => {
 						className="inline-flex items-center gap-2"
 						{...testId("portal-receipt-done-count")}
 					>
-						<SealCheckIcon
-							size={20}
-							weight="light"
-							aria-hidden
-							className="flex-none text-[var(--app-success)]"
-						/>
-						{rail.checked === rail.total ? (
+						{ready && (
+							<SealCheckIcon
+								size={20}
+								weight="light"
+								aria-hidden
+								className="flex-none text-[var(--app-success)]"
+							/>
+						)}
+						{ready && rail.checked === rail.total ? (
 							<Trans id="participant.receipt.done.all_checked">
 								<Plural
 									value={rail.total}
@@ -898,13 +902,6 @@ export const ReceiptDeck = () => {
 							<Trans id="participant.receipt.done.almost">Almost done</Trans>
 						)}
 					</Text>
-					{n > 0 && (
-						<Text size="md" c="dimmed">
-							<Trans id="participant.receipt.done.skipped_back">
-								{n} skipped. Tap Back to see the last one again.
-							</Trans>
-						</Text>
-					)}
 					<FailedBlocks labels={failedLabels} onRetry={retryBlock} />
 				</Stack>
 			</CardStage>
@@ -913,7 +910,7 @@ export const ReceiptDeck = () => {
 			<FinishDock
 				loading={isFinishing}
 				saving={waiting > 0}
-				onFinish={onFinish}
+				onFinish={ready ? onFinish : () => setConfirmExit(true)}
 				onBack={back}
 			/>
 		);
@@ -950,8 +947,16 @@ export const ReceiptDeck = () => {
 		);
 	}
 
-	const finishLink =
-		!draft && !rail?.status && unlocked && screen?.kind !== "done";
+	if (!dock && !draft) {
+		dock = (
+			<FinishDock
+				loading={isFinishing}
+				saving={waiting > 0}
+				onFinish={() => setConfirmExit(true)}
+				onBack={back}
+			/>
+		);
+	}
 
 	return (
 		<>
@@ -968,15 +973,13 @@ export const ReceiptDeck = () => {
 						rail: "portal-receipt-rail",
 					}}
 				>
-					{/* A second line only while there is something to say or Finish to offer. */}
+					{/* A second line only while there is an update. */}
 					<Group
 						gap="sm"
 						justify="space-between"
 						wrap="nowrap"
 						align="center"
-						className={
-							waiting || rail.status || finishLink ? "mt-1" : undefined
-						}
+						className={waiting || rail.status ? "mt-1" : undefined}
 					>
 						<Text
 							size="sm"
@@ -995,18 +998,6 @@ export const ReceiptDeck = () => {
 								</Trans>
 							) : null}
 						</Text>
-						{finishLink && (
-							<Button
-								variant="subtle"
-								size="compact-sm"
-								onClick={onFinish}
-								loading={isFinishing}
-								disabled={waiting > 0}
-								{...testId("portal-receipt-finish-button")}
-							>
-								<Trans id="participant.receipt.finish">Finish recording</Trans>
-							</Button>
-						)}
 					</Group>
 				</DeckRail>
 			)}
@@ -1019,6 +1010,24 @@ export const ReceiptDeck = () => {
 				</Box>
 			</StageScroll>
 			{dock}
+			{confirmExit && (
+				<Modal
+					opened
+					centered
+					size="sm"
+					onClose={() => setConfirmExit(false)}
+					title={<Trans>Review your cards first</Trans>}
+				>
+					<ReviewExit
+						onReview={() => setConfirmExit(false)}
+						onFinish={() => {
+							setConfirmExit(false);
+							void onFinish();
+						}}
+						disabled={waiting > 0 || isFinishing}
+					/>
+				</Modal>
+			)}
 		</>
 	);
 };

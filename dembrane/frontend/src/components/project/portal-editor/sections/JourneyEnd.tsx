@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	ActionIcon,
 	Box,
 	Checkbox,
 	Divider,
@@ -27,7 +26,7 @@ import type { PortalFormValues } from "../portalForm";
 import type { CardRow } from "./cardRows";
 import styles from "./ExploreCardSettings.module.css";
 import { useFinishOptions } from "./finish";
-import { PlaylistStep, type StepKind } from "./PlaylistStep";
+import { PlaylistAction, PlaylistStep, type StepKind } from "./PlaylistStep";
 import type { CardSelection, SectionProps } from "./types";
 import { useVerifyOptions } from "./verify";
 
@@ -83,9 +82,7 @@ export function reviewRows(
 			hint:
 				host.kind === "demographics"
 					? host.fields.map((f) => f.label).join(" · ")
-					: host.verify === "points"
-						? t`A list that keeps different views separate.`
-						: t`A direct answer in one or two sentences.`,
+					: undefined,
 			id,
 			label: body,
 			on: true,
@@ -340,26 +337,20 @@ export function JourneyEnd({
 										)}
 										{!readOnly && (
 											<>
-												<ActionIcon
-													size="lg"
-													variant="subtle"
-													color="gray"
-													aria-label={t`Move ${item.label} up`}
+												<PlaylistAction
+													label={t`Move ${item.label} up`}
 													disabled={index === 0}
 													onClick={() => move(index, -1)}
 												>
 													<ArrowUpIcon size={16} />
-												</ActionIcon>
-												<ActionIcon
-													size="lg"
-													variant="subtle"
-													color="gray"
-													aria-label={t`Move ${item.label} down`}
+												</PlaylistAction>
+												<PlaylistAction
+													label={t`Move ${item.label} down`}
 													disabled={index === items.length - 1}
 													onClick={() => move(index, 1)}
 												>
 													<ArrowDownIcon size={16} />
-												</ActionIcon>
+												</PlaylistAction>
 											</>
 										)}
 									</Group>

@@ -57,8 +57,8 @@ msgstr "{n, plural, one {# картка} few {# картки} many {# карто
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "A direct answer in one or two sentences."
-msgstr "Пряма відповідь в одному або двох реченнях."
+#~ msgid "A direct answer in one or two sentences."
+#~ msgstr "Пряма відповідь в одному або двох реченнях."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
@@ -66,8 +66,8 @@ msgstr "Поле повинно мати назву."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "A list that keeps different views separate."
-msgstr "Список, у якому кожну думку подано окремо."
+#~ msgid "A list that keeps different views separate."
+#~ msgstr "Список, у якому кожну думку подано окремо."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "A question from dembrane, when a group asks for one, to go deeper."
@@ -183,8 +183,8 @@ msgid "Answer"
 msgstr "Відповідь"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Answer format"
-msgstr "Формат відповіді"
+#~ msgid "Answer format"
+#~ msgstr "Формат відповіді"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
@@ -338,8 +338,8 @@ msgid "Change the privacy settings in the portal editor"
 msgstr "Змінити налаштування конфіденційності в редакторі порталу"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Checking this adds Verify at the end."
-msgstr "Поставте позначку, щоб додати Verify наприкінці."
+#~ msgid "Checking this adds Verify at the end."
+#~ msgstr "Поставте позначку, щоб додати Verify наприкінці."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Choose a future time. The previous setting still applies."
@@ -846,8 +846,8 @@ msgstr "Не більше {NAME_LABEL_MAX} символів."
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Key points"
-msgstr "Ключові моменти"
+#~ msgid "Key points"
+#~ msgstr "Ключові моменти"
 
 #: src/components/project/brief/ProjectKeyTermsSection.tsx
 msgid "Key terms"
@@ -1171,8 +1171,8 @@ msgid "Participants can request a follow-up while recording."
 msgstr "Під час запису учасники можуть попросити уточнювальне запитання."
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Participants check this answer at the end."
-msgstr "Учасники перевіряють цю відповідь наприкінці."
+#~ msgid "Participants check this answer at the end."
+#~ msgstr "Учасники перевіряють цю відповідь наприкінці."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Participants choose a topic to check."
@@ -1406,8 +1406,8 @@ msgstr "Налаштування згенерованих карток"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Short answer"
-msgstr "Коротка відповідь"
+#~ msgid "Short answer"
+#~ msgstr "Коротка відповідь"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "Short phrases from the conversation, each with a quote: needs, ideas, questions and more."
@@ -1744,7 +1744,6 @@ msgstr "Verify"
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Verify"
 msgstr "Verify"
 
@@ -1757,8 +1756,12 @@ msgid "Verify these answers"
 msgstr "Перевірити ці відповіді"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Verify this answer?"
-msgstr "Перевірити цю відповідь?"
+msgid "Verify this answer"
+msgstr "Перевірити цю відповідь"
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+#~ msgid "Verify this answer?"
+#~ msgstr "Перевірити цю відповідь?"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1823,8 +1826,12 @@ msgstr "На що звернути увагу (необов’язково)"
 #~ msgstr "When enabled, all new transcripts will have personal information (names, emails, phone numbers, addresses) replaced with placeholders. Anonymized conversations also disable audio playback, audio download, and retranscription to protect participant privacy. This cannot be undone for already-processed conversations."
 
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
-msgstr "Під час завершення розмови учасники, які ще не перевірили результати, зможуть виконати або пропустити перевірку."
+#~ msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
+#~ msgstr "Під час завершення розмови учасники, які ще не перевірили результати, зможуть виконати або пропустити перевірку."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "When participants stop recording, remind them to review any unchecked cards before they finish."
+msgstr "Коли учасники зупинять запис, нагадайте їм перевірити решту карток перед завершенням."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "When to move on"

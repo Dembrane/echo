@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { Button, Group } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { testId } from "@/lib/testUtils";
+import { portalButtons } from "@/portal/components/frame/portalButtons";
 import { Dock } from "../../frame/PortalFrame";
 
 /** A null next card ends the deck. A pending question only pauses navigation. */
@@ -35,7 +36,7 @@ export const TalkDock = ({
 				<Button
 					variant="subtle"
 					color="gray"
-					size="lg"
+					{...portalButtons.navigation}
 					className="app-flush shrink-0"
 					onClick={onBack}
 					disabled={!onBack || moving}
@@ -45,7 +46,7 @@ export const TalkDock = ({
 				</Button>
 				<Button
 					variant="filled"
-					size="lg"
+					{...portalButtons.navigation}
 					data-wrap
 					rightSection={<ArrowRightIcon size={16} weight="light" />}
 					loading={moving}

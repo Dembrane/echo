@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { createHash, webcrypto } from "node:crypto";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { StrictMode } from "react";
+import { createElement, type ReactNode, StrictMode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
 	PARTICIPANT_TOKEN_HEADER,
 	setParticipantToken,
 } from "@/lib/participantToken";
+import { CardVisible } from "./cardVisibility";
 import { recordVisit, useCardVisit, useResumeVisits } from "./useCardVisit";
 import { resumeVisits } from "./visitQueue";
 
@@ -97,6 +98,36 @@ it("leaves hidden or prefetched cards out and starts a fresh interval after retu
 		]),
 	);
 	expect(events()[0].data).toMatchObject({ item_id: "title", rev: 1 });
+});
+
+it("ends the current card visit while the agenda covers the deck", async () => {
+	setParticipantToken("agenda", "token");
+	let visible = true;
+	const { unmount, rerender } = renderHook(
+		() => useCardVisit("agenda", "v1", card),
+		{
+			wrapper: ({ children }: { children: ReactNode }) =>
+				createElement(CardVisible.Provider, { value: visible }, children),
+		},
+	);
+	visible = false;
+	rerender();
+	rerender();
+	await waitFor(() =>
+		expect(events().map((e) => e.data.type)).toEqual(["explore", "left"]),
+	);
+	visible = true;
+	rerender();
+	unmount();
+	await waitFor(() =>
+		expect(events().map((e) => e.data.type)).toEqual([
+			"explore",
+			"left",
+			"explore",
+			"left",
+		]),
+	);
+	expect(events()[2].event_id).not.toBe(events()[0].event_id);
 });
 
 it("holds an offline rating behind its visit without storing the question or token and resumes once", async () => {

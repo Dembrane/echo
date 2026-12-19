@@ -3,7 +3,7 @@ title: De portaalbewerker
 description: Welkom, privacy, afspeellijst en instellingen voor het oorspronkelijke portaal.
 audience: host
 generated_by: docs generator
-source_hash: sha256:6e0b3bce67a4ed763e4dec1624f655832cbf184e47709203a1ed59e9dc0f8136
+source_hash: sha256:93dc0747aa1a153a6e189b00408dc584255741ab79dfd50ed206ce34d8d92750
 ---
 
 # De portaalbewerker
@@ -19,7 +19,7 @@ Stel hier de titel in. Kies "Stap toevoegen" voor een vraag, achtergrondgegevens
 
 | Stap | Wat je kunt aanpassen |
 |---|---|
-| Vraag van de host | Voeg tekst, een afbeelding met beschrijving of beide toe. Laat deelnemers kernpunten of een kort antwoord controleren. |
+| Vraag van de host | Voeg tekst, een afbeelding met beschrijving of beide toe. Zet "Dit antwoord verifiëren" aan om deelnemers het antwoord aan het einde te laten controleren. |
 | Achtergrondgegevens | Geef de velden een naam en kies of deelnemers de antwoorden controleren. |
 | Verkennen | Kies een aantal kaarten, minuten vanaf de start van de opname of de stap, of een eindtijd. Stel één instructie in of pas een enkele ronde aan. Kruisbestuiving bepaalt of andere gesprekken meetellen. |
 | Verifiëren | Kies de kaarten en de volgorde, inclusief gekoppelde antwoorden. Kies welke soorten popcorns je zoekt. |

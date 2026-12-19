@@ -153,24 +153,12 @@ const Kicker = ({ item }: { item: ReceiptItemView }) => {
 };
 
 /** The word of the gesture under way, in the head row while dragging. */
-const Stamp = ({
-	intent,
-	popcorn,
-}: {
-	intent: CardIntent;
-	popcorn: boolean;
-}) => (
+const Stamp = ({ intent }: { intent: CardIntent }) => (
 	<Text size="sm" className={classes.stamp} aria-hidden>
 		{intent === "right" ? (
-			popcorn ? (
-				<Trans id="participant.receipt.action.keep">Keep</Trans>
-			) : (
-				<Trans id="participant.receipt.action.looks_right">Looks right</Trans>
-			)
-		) : popcorn ? (
-			<Trans id="participant.receipt.action.leave_out">Leave out</Trans>
+			<Trans id="participant.receipt.action.approve">Approve</Trans>
 		) : (
-			<Trans id="participant.receipt.action.skip">Skip</Trans>
+			<Trans>Rewrite</Trans>
 		)}
 	</Text>
 );
@@ -202,7 +190,7 @@ const SummaryDiff = ({ before, after }: { before: string; after: string }) => (
 	</Stack>
 );
 
-/** A line on the card about the last Rewrite this, with its icon. */
+/** A line on the card about the last Rewrite, with its icon. */
 const CardNote = ({
 	icon: NoteIcon,
 	children,
@@ -232,7 +220,7 @@ const Wording = ({ item }: { item: ReceiptItemView }) => {
 						<Text size="md">
 							<Trans id="participant.receipt.card.who_nudge_rewrite">
 								Tell us out loud if you want to add or change any of these, then
-								tap Rewrite this.
+								tap Rewrite.
 							</Trans>
 						</Text>
 					)}
@@ -517,7 +505,7 @@ export const ReceiptCard = ({
 	onDraft: (draft: Draft) => void;
 	/** False shows "Recording is paused". */
 	canRevise: boolean;
-	/** The tap guard held Rewrite this back. */
+	/** The tap guard held Rewrite back. */
 	reviseHint: boolean;
 	/** The card's element, held by the deck so its buttons can say how the card leaves. */
 	cardRef: RefObject<HTMLDivElement | null>;
@@ -539,7 +527,6 @@ export const ReceiptCard = ({
 	});
 	const editing = draft !== null;
 	const intent = useCardGestures(cardRef, { enabled: !editing, ...moves });
-	const isPopcorn = item.block === "popcorn";
 	const revised =
 		item.last_source === "voice_revise" &&
 		!!item.previous &&
@@ -548,13 +535,8 @@ export const ReceiptCard = ({
 	// A revised Summary shows its changes in place until "Clean view".
 	const [clean, setClean] = useState(false);
 	const inlineDiff = before !== null && item.block === "summary" && !editing;
-	// What to do with a Title or Summary, until another line below says it.
-	const guide =
-		(item.block === "title" || item.block === "summary") &&
-		!editing &&
-		canRevise &&
-		!reviseHint &&
-		note === null;
+	// What to do with a card, until another line below says it.
+	const guide = !editing && canRevise && !reviseHint && note === null;
 	// Track 1 adds left_out to the Summary; read it safely until then.
 	const leftOut: string[] =
 		item.block === "summary" &&
@@ -598,8 +580,8 @@ export const ReceiptCard = ({
 				<Stack gap="md">
 					<Group justify="space-between" wrap="nowrap" align="center">
 						<Kicker item={headingItem(item, draft)} />
-						{intent ? (
-							<Stamp intent={intent} popcorn={isPopcorn} />
+						{intent && (intent === "right" || canRevise) ? (
+							<Stamp intent={intent} />
 						) : (
 							revised &&
 							!editing && (
@@ -651,8 +633,7 @@ export const ReceiptCard = ({
 					{note === "no_feedback" && !editing && (
 						<CardNote icon={InfoIcon} id="portal-receipt-note-no-change">
 							<Trans id="participant.receipt.card.no_change_heard_rewrite">
-								No change heard yet. Say what should change, then tap Rewrite
-								this.
+								No change heard yet. Say what should change, then tap Rewrite.
 							</Trans>
 						</CardNote>
 					)}
@@ -670,8 +651,8 @@ export const ReceiptCard = ({
 							id="portal-receipt-note-revise-failed"
 						>
 							<Trans id="participant.receipt.card.rewrite_failed_now">
-								Could not update this card just now. Tap Rewrite this again, or
-								tap Edit.
+								Could not update this card just now. Tap Rewrite again, or tap
+								Edit.
 							</Trans>
 						</CardNote>
 					)}
@@ -683,7 +664,7 @@ export const ReceiptCard = ({
 					name="portal-receipt-left-out-tip"
 				>
 					<Trans id="participant.receipt.card.left_out_hint">
-						Want any of these kept? Say it out loud and tap Rewrite this.
+						Want any of these kept? Say it out loud and tap Rewrite.
 					</Trans>
 				</StageTip>
 			)}
@@ -697,8 +678,8 @@ export const ReceiptCard = ({
 					name="portal-receipt-card-guide"
 				>
 					<Trans id="participant.receipt.card.guide_rewrite">
-						Read this aloud together. If something should change, say it and tap
-						Rewrite this. If it looks right, swipe right.
+						Say what should change, then swipe left to rewrite. Swipe right to
+						approve.
 					</Trans>
 				</StageTip>
 			)}
@@ -707,7 +688,7 @@ export const ReceiptCard = ({
 				{reviseHint && (
 					<Text size="sm" c="dimmed">
 						<Trans id="participant.receipt.card.say_it_rewrite">
-							Say out loud what should change, then tap Rewrite this.
+							Say out loud what should change, then tap Rewrite.
 						</Trans>
 					</Text>
 				)}

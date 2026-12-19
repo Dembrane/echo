@@ -634,7 +634,7 @@ export const useVerifyOptions = ({
 										}
 									/>
 								}
-								description={t`When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip`}
+								description={t`When participants stop recording, remind them to review any unchecked cards before they finish.`}
 								checked={field.value}
 								onChange={(e) => field.onChange(e.currentTarget.checked)}
 								{...testId("portal-editor-verify-on-finish-switch")}

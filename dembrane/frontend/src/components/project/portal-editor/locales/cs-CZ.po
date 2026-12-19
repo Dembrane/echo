@@ -57,8 +57,8 @@ msgstr "{n, plural, one {# karta} few {# karty} other {# karet}}"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "A direct answer in one or two sentences."
-msgstr "Přímá odpověď v jedné nebo dvou větách."
+#~ msgid "A direct answer in one or two sentences."
+#~ msgstr "Přímá odpověď v jedné nebo dvou větách."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
@@ -66,8 +66,8 @@ msgstr "Pole musí mít název."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "A list that keeps different views separate."
-msgstr "Seznam, který rozlišuje jednotlivé názory."
+#~ msgid "A list that keeps different views separate."
+#~ msgstr "Seznam, který rozlišuje jednotlivé názory."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "A question from dembrane, when a group asks for one, to go deeper."
@@ -183,8 +183,8 @@ msgid "Answer"
 msgstr "Odpověď"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Answer format"
-msgstr "Formát odpovědi"
+#~ msgid "Answer format"
+#~ msgstr "Formát odpovědi"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
@@ -338,8 +338,8 @@ msgid "Change the privacy settings in the portal editor"
 msgstr "Upravit nastavení soukromí v editoru portálu"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Checking this adds Verify at the end."
-msgstr "Zaškrtnutím přidáte na konec Verify."
+#~ msgid "Checking this adds Verify at the end."
+#~ msgstr "Zaškrtnutím přidáte na konec Verify."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "Choose a future time. The previous setting still applies."
@@ -846,8 +846,8 @@ msgstr "Nejvýše {NAME_LABEL_MAX} znaků."
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Key points"
-msgstr "Hlavní body"
+#~ msgid "Key points"
+#~ msgstr "Hlavní body"
 
 #: src/components/project/brief/ProjectKeyTermsSection.tsx
 msgid "Key terms"
@@ -1171,8 +1171,8 @@ msgid "Participants can request a follow-up while recording."
 msgstr "Účastníci mohou během nahrávání požádat o doplňující otázku."
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Participants check this answer at the end."
-msgstr "Účastníci tuto odpověď na konci zkontrolují."
+#~ msgid "Participants check this answer at the end."
+#~ msgstr "Účastníci tuto odpověď na konci zkontrolují."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Participants choose a topic to check."
@@ -1406,8 +1406,8 @@ msgstr "Nastavení vygenerovaných karet"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Short answer"
-msgstr "Krátká odpověď"
+#~ msgid "Short answer"
+#~ msgstr "Krátká odpověď"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "Short phrases from the conversation, each with a quote: needs, ideas, questions and more."
@@ -1744,7 +1744,6 @@ msgstr "Verify"
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Verify"
 msgstr "Verify"
 
@@ -1757,8 +1756,12 @@ msgid "Verify these answers"
 msgstr "Ověřit tyto odpovědi"
 
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
-msgid "Verify this answer?"
-msgstr "Ověřit tuto odpověď?"
+msgid "Verify this answer"
+msgstr "Ověřit tuto odpověď"
+
+#: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
+#~ msgid "Verify this answer?"
+#~ msgstr "Ověřit tuto odpověď?"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
@@ -1823,8 +1826,12 @@ msgstr "Na co se zaměřit (volitelné)"
 #~ msgstr "When enabled, all new transcripts will have personal information (names, emails, phone numbers, addresses) replaced with placeholders. Anonymized conversations also disable audio playback, audio download, and retranscription to protect participant privacy. This cannot be undone for already-processed conversations."
 
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
-msgstr "Při ukončení rozhovoru si účastníci, kteří výsledky ještě neověřili, budou moci vybrat, zda je ověří, nebo tento krok přeskočí."
+#~ msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
+#~ msgstr "Při ukončení rozhovoru si účastníci, kteří výsledky ještě neověřili, budou moci vybrat, zda je ověří, nebo tento krok přeskočí."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "When participants stop recording, remind them to review any unchecked cards before they finish."
+msgstr "Po zastavení nahrávání připomeňte účastníkům, aby před dokončením zkontrolovali zbývající karty."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "When to move on"

@@ -8,15 +8,6 @@
 	min-width: 0;
 }
 @container (max-width: 410px) {
-	.toolbar [data-verify-control] :global(.mantine-Button-label),
-	.toolbar
-		[data-verify-control]
-		:global(.mantine-Button-section[data-position="right"]) {
-		display: none;
-	}
-	.toolbar [data-verify-control] :global(.mantine-Button-section) {
-		margin: 0;
-	}
 	.toolbar :global(.mantine-ActionIcon-root) {
 		width: 32px;
 	}

@@ -2,6 +2,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const chunkError = new Error("Failed to fetch dynamically imported module");
+vi.mock("./components/frame/AgendaSteps", () => {
+	throw chunkError;
+});
 vi.mock("./routes/ParticipantPostConversation", () => {
 	throw chunkError;
 });
@@ -62,7 +65,7 @@ it("finish reloads the page once when its chunk will not load", async () => {
 	expect(reload).toHaveBeenCalledTimes(1);
 });
 
-it.each(["receiptDeck", "talk"] as const)(
+it.each(["agenda", "receiptDeck", "talk"] as const)(
 	"%s never reloads, so a live recording keeps running",
 	async (screen) => {
 		await expect(openLaterScreen(screen)).rejects.toBeDefined();

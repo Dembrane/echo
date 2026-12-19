@@ -2,7 +2,7 @@
 title: Het kaartportaal uitbrengen
 description: Controleer de upgrade, opname, verificatie, het delen van het overzicht en de rapportkaart vóór de release.
 audience: developer-internal
-source_hash: sha256:e464a84ba6489374c096b2230c75aa503865b30ac8f229e7746e8d5af00b2ca4
+source_hash: sha256:c32dbf1953295348592cf2e7f984ba3b88fbe6d148545181379a03110c4fb267
 ---
 
 # Het kaartportaal uitbrengen
@@ -66,13 +66,16 @@ Test het hele proces op de laatste branch.
 | Wijzig de uitnodiging voor een evenement bij een gratis en een betaald abonnement. | De gratis versie toont die altijd. In de betaalde versie kan de host de uitnodiging verbergen. Controleer de API en de bewerker. |
 | Voeg een afbeelding toe aan een vraag en kopieer het project. | De beschrijving en afbeelding gaan mee. Een ander project kan de afbeelding niet met alleen het ID ophalen. |
 | Beantwoord elke vervolgvraag. Pas de instructie van één ronde aan en test een tijdslimiet. | Elke ronde gebruikt de laatste relevante antwoorden en de eigen instellingen. Een verlopen stap wordt overgeslagen. Teruggaan of opnieuw proberen kost geen extra ronde. |
-| Verzamel een kort antwoord en achtergrondgegevens. Wissel van kaart. | De controle verwijst naar de juiste vraag. Reacties op de vraag zelf en opmerkingen bij andere vragen gelden niet als antwoorden. |
+| Kies "Dit antwoord verifiëren" bij een vraag van de host en verzamel achtergrondgegevens. Open ook een bestaand project met een kort antwoord. | De controle verwijst naar de juiste vraag. Reacties op de vraag zelf en opmerkingen bij andere vragen gelden niet als antwoorden. |
 | Gebruik voor de upgrade een inleiding, herhaalde vragen en een eigen instructie voor Verkennen. | Bekijken en annuleren schrijven niets weg. Bevestigen wijzigt alleen de portaalinstelling. Tekst, volgorde en instructie blijven bewaard. |
 | Kies in omgekeerde volgorde twee regels om een lange tekst te splitsen. | Annuleren bewaart de hele tekst. Opslaan bewaart alle woorden in de oorspronkelijke volgorde. Na herladen volgt Verkennen nog steeds op dezelfde passage. |
 | Plaats Verkennen tussen twee vragen. Ga terug en weer vooruit. | Dezelfde vervolgvraag verschijnt. Daarna komt de volgende vraag van de host. De laatste actie opent Verifiëren of rondt de opname af. |
 | Start een opname en wijzig de projectinstelling in een ander tabblad. | De oorspronkelijke opnamepagina blijft open. Een mislukte projectaanvraag mag geen verkeerde versie vastleggen. |
 | Wissel van kaart, keer terug en laat een tekst herschrijven. | Activiteit toont de bezoeken, versies en feedback in volgorde. Een overlappend opnamefragment krijgt een waarschuwing. Ontbrekende grenzen worden niet als precies getoond. |
-| Pauzeer op een trage verbinding. Hervat, sla over of ga naar Verifiëren. | De laatste upload blijft in beeld. Waar mogelijk begint de voorbereiding tijdens het uploaden zodra de deelnemer voor controle kiest. Hervatten en overslaan starten geen extra modelaanroepen. |
+| Open de agenda bij een vraag en tijdens het bewerken van een kaart. | De opname loopt door. In Activiteit eindigt het bezoek aan de kaart. Bij terugkeer begint een nieuw bezoek en is de bewerking bewaard. |
+| Pauzeer op een trage verbinding. Hervat, rond af of ga naar Verifiëren. | De laatste upload blijft in beeld. Waar mogelijk begint de voorbereiding tijdens het uploaden zodra de deelnemer voor controle kiest. Hervatten en eerder afronden starten geen extra modelaanroepen. |
+| Spreek een correctie in en veeg naar links. Bewerk de nieuwe tekst en sla hem op. | De correctie hoort bij de getoonde versie. Ook na het opslaan moet je de kaart nog goedkeuren met een veeg naar rechts of met "Akkoord". |
+| Rond af met geen, enkele of alle kaarten goedgekeurd. Herhaal dit met Stop tijdens het controleren. | Eerder afronden vraagt twee keuzes. Het overzicht telt hoeveel van de bewaarde kaarten zijn goedgekeurd. Het vinkje verschijnt alleen als er kaarten zijn en ze allemaal zijn goedgekeurd. Ongeverifieerde kaarten blijven buiten de gedeelde kopie. |
 | Geef een lege titel, een ongeldig gestructureerd concept of een weigering terug. | Probeer een ongeldig concept één keer te herstellen. Bewaar geslaagde onderdelen. Herhaal een inhoudelijke weigering of een afgebroken verzoek niet. |
 | Wijzig twee goedgekeurde punten. Sla op nadat een ander toestel één punt heeft gewijzigd. | De server weigert de hele verouderde wijziging. Lokale wijzigingen blijven beschikbaar om te vergelijken. De eerdere versie blijft intact. |
 | Start Safari op een iPhone 15 Pro. Wissel van app, keer terug en spreek. Test ook onderbroken audio en geweigerde microfoontoegang. | Controleer de niveaumeter, timer, uploads en afspeelmogelijkheid apart. Een stilstaande meter mag geen stilte melden. Controleer of de microfoon na het afronden vrij is. |

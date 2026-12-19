@@ -1385,17 +1385,18 @@ describe("Playlist", () => {
 			"verify-moments",
 		);
 	});
-	it("explains answer formats in the toolbar and links the answer to Verify", async () => {
+	it("links the answer to Verify directly from the host toolbar", () => {
 		renderPage("explore", "description");
-		fireEvent.click(
-			screen.getByRole("button", { name: "Verify this answer?" }),
-		);
-		fireEvent.click(
-			await screen.findByRole("switch", { name: /Verify this answer/ }),
-		);
-		fireEvent.click(screen.getByRole("radio", { name: /Short answer/ }));
+		const seal = () =>
+			screen.getByRole("button", { name: "Verify this answer" });
+		expect(seal().getAttribute("aria-pressed")).toBe("false");
+		fireEvent.click(seal());
+		expect(seal().getAttribute("aria-pressed")).toBe("true");
 		const plan = (lastMessage.current as PreviewMessage).project;
 		expect(plan.is_verify_enabled).toBe(true);
-		expect(plan.portal_card_plan?.hosts?.[0]?.verify).toBe("answer");
+		expect(plan.portal_card_plan?.hosts?.[0]?.verify).toBe("points");
+		expect(screen.queryByRole("radio", { name: /Short answer/ })).toBeNull();
+		fireEvent.click(seal());
+		expect(seal().getAttribute("aria-pressed")).toBe("false");
 	});
 });

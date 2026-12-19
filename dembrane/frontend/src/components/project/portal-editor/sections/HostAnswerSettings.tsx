@@ -4,19 +4,11 @@ import {
 	ActionIcon,
 	Button,
 	Group,
-	Popover,
-	Radio,
 	Stack,
-	Switch,
 	Text,
 	TextInput,
 } from "@mantine/core";
-import {
-	CaretDownIcon,
-	PlusIcon,
-	SealCheckIcon,
-	XIcon,
-} from "@phosphor-icons/react";
+import { PlusIcon, SealCheckIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import {
 	RECEIPT_FIELD_LABEL_MAX,
@@ -24,6 +16,7 @@ import {
 } from "@/lib/receiptTemplate";
 import type { HostSettings } from "@/lib/talkCards";
 import type { CardRow } from "./cardRows";
+import { PlaylistAction } from "./PlaylistStep";
 
 const field = (label: string) => ({
 	key: crypto.randomUUID().replace(/-/g, ""),
@@ -182,88 +175,23 @@ export function HostAnswerSettings({
 	};
 	const structured = host.kind === "demographics";
 	const checked = verifyOn && !!host.verify;
-	const label = structured ? t`Verify these answers` : t`Verify this answer?`;
+	const label = structured ? t`Verify these answers` : t`Verify this answer`;
 	return (
-		<Popover
-			onOpen={onSelect}
-			width="min(310px, calc(100vw - 32px))"
-			position="bottom-end"
-			shadow="md"
-			trapFocus
-			returnFocus
+		<PlaylistAction
+			label={label}
+			aria-pressed={checked}
+			disabled={readOnly || !row.body?.trim()}
+			onClick={() => {
+				onSelect();
+				onChange(
+					structured
+						? { ...host, verify: checked ? null : "fields" }
+						: { ...host, verify: checked ? null : (host.verify ?? "points") },
+					!checked,
+				);
+			}}
 		>
-			<Popover.Target>
-				<Button
-					type="button"
-					data-verify-control
-					title={label}
-					size="sm"
-					px="sm"
-					variant={checked ? "outline" : "subtle"}
-					color={checked ? undefined : "gray"}
-					aria-label={label}
-					leftSection={<SealCheckIcon size={16} />}
-					rightSection={<CaretDownIcon size={16} />}
-				>
-					{checked && !structured
-						? host.verify === "points"
-							? t`Key points`
-							: t`Short answer`
-						: t`Verify`}
-				</Button>
-			</Popover.Target>
-			<Popover.Dropdown>
-				<Stack gap="sm">
-					<Switch
-						label={label}
-						disabled={readOnly || !row.body?.trim()}
-						checked={checked}
-						description={
-							verifyOn
-								? t`Participants check this answer at the end.`
-								: t`Checking this adds Verify at the end.`
-						}
-						onChange={({ currentTarget: { checked } }) =>
-							onChange(
-								structured
-									? { ...host, verify: checked ? "fields" : null }
-									: {
-											...host,
-											verify: checked ? (host.verify ?? "points") : null,
-										},
-								checked,
-							)
-						}
-					/>
-					{checked && !structured && (
-						<Radio.Group
-							aria-label={t`Answer format`}
-							value={host.verify ?? "points"}
-							onChange={(v) =>
-								onChange({
-									...host,
-									verify: v === "points" ? "points" : "answer",
-								})
-							}
-						>
-							<Stack gap="sm">
-								<Radio
-									disabled={readOnly}
-									value="points"
-									label={t`Key points`}
-									description={t`A list that keeps different views separate.`}
-								/>
-								<Radio
-									disabled={readOnly}
-									value="answer"
-									label={t`Short answer`}
-									description={t`A direct answer in one or two sentences.`}
-								/>
-							</Stack>
-						</Radio.Group>
-					)}
-				</Stack>
-			</Popover.Dropdown>
-		</Popover>
+			<SealCheckIcon size={16} aria-hidden />
+		</PlaylistAction>
 	);
 }

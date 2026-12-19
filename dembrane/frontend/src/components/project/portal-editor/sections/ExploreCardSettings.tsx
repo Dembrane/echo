@@ -6,7 +6,6 @@ import {
 	Group,
 	NativeSelect,
 	NumberInput,
-	SimpleGrid,
 	Stack,
 	Switch,
 	Text,
@@ -441,22 +440,16 @@ export function ExploreCardSettings({
 								{...testId("portal-editor-reply-prompt-textarea")}
 							/>
 							{!readOnly && (
-								<SimpleGrid
-									type="container"
-									cols={{ "28rem": 3, base: 1 }}
-									spacing="xs"
-									role="group"
-									aria-label={t`Prompt suggestions`}
-								>
+								<Group gap="xs" role="group" aria-label={t`Prompt suggestions`}>
 									{suggestions.map((s) => (
 										<Button
 											key={s.key}
 											type="button"
+											data-prompt-suggestion
 											aria-pressed={activeSuggestion === s}
 											size="sm"
-											px="sm"
 											data-wrap
-											color={activeSuggestion === s ? undefined : "gray"}
+											color="gray"
 											onClick={() => {
 												if (activeSuggestion === s) return;
 												setUndo((prev) => prev ?? { round, value: raw });
@@ -467,7 +460,7 @@ export function ExploreCardSettings({
 											{s.label}
 										</Button>
 									))}
-								</SimpleGrid>
+								</Group>
 							)}
 							<Group gap="xs" justify="space-between" mt="xs">
 								<Group gap="xs" wrap="nowrap">

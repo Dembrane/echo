@@ -155,6 +155,8 @@ it("renders the approved items with the read-only badge", async () => {
 	expect(screen.getByText("Read-only copy")).toBeTruthy();
 	const stamp = screen.getByTestId("portal-receipt-checked");
 	expect(stamp.textContent).toContain("Verified by participants");
+	expect(screen.queryByText(/\d+ of \d+ verified|Unverified/i)).toBeNull();
+	expect(screen.queryByTestId("portal-receipt-keep-button")).toBeNull();
 	expect(stamp.querySelector("time")?.dateTime).toBe(
 		"2026-12-03T10:00:00.000Z",
 	);
@@ -168,7 +170,7 @@ it("gives the popcorn icon its accessible kind without repeating a quote", async
 	expect(phrase.querySelector("svg")).toBeTruthy();
 	const toggle = screen.getByRole("button", { name: /More benches/ });
 	fireEvent.click(toggle);
-	expect(screen.getByText("We need somewhere to sit")).toBeTruthy();
+	expect(screen.getByText("“We need somewhere to sit”")).toBeTruthy();
 	fireEvent.click(toggle);
 	expect(screen.queryByText(/somewhere to sit/)).toBeNull();
 	expect(

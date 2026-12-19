@@ -39,6 +39,7 @@ import { MapCanvas } from "@/features/report-v2/ui/MapCanvas";
 import { MapViewSwitcher } from "@/features/report-v2/ui/MapViewSwitcher";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { testId } from "@/lib/testUtils";
+import { portalButtons } from "@/portal/components/frame/portalButtons";
 import {
 	kindLabel,
 	popcornIcon,
@@ -72,7 +73,7 @@ function Navigation({
 			<Button
 				variant="subtle"
 				color="gray"
-				size="lg"
+				{...portalButtons.navigation}
 				className="app-flush shrink-0"
 				onClick={() =>
 					navigate(

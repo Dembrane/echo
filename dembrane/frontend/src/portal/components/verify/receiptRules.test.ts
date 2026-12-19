@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReceiptItemView, ReceiptView } from "@/lib/api";
-import { finishUnlocked, newerView } from "./receiptRules";
+import { newerView, reviewComplete } from "./receiptRules";
 
 const view = (seq: number, over: Partial<ReceiptView> = {}): ReceiptView => ({
 	artifact_id: "a1",
@@ -31,15 +31,35 @@ const item = (id: string, revising_at: string | null): ReceiptItemView => ({
 	text: "A title",
 });
 
-describe("finishUnlocked", () => {
-	it("follows the view's finish_unlocked", () => {
-		expect(finishUnlocked(view(1, { finish_unlocked: true }))).toBe(true);
-		expect(finishUnlocked(view(1))).toBe(false);
+describe("reviewComplete", () => {
+	const approved: ReceiptItemView = {
+		...item("title", null),
+		status: "approved",
+	};
+	const complete = view(1, {
+		blocks: ["title"],
+		finish_unlocked: true,
+		items: [approved],
+		plan: [{ block: "title", id: "title" }],
 	});
-
-	it("is false without a receipt", () => {
-		expect(finishUnlocked(null)).toBe(false);
-		expect(finishUnlocked(undefined)).toBe(false);
+	it("requires every planned block and a decision on each card", () => {
+		expect(reviewComplete(complete)).toBe(true);
+		expect(reviewComplete({ ...complete, blocks: [] })).toBe(false);
+		expect(
+			reviewComplete({ ...complete, items: [approved, item("later", null)] }),
+		).toBe(false);
+		expect(
+			reviewComplete({
+				...complete,
+				items: [{ ...approved, revising_at: "2026-12-03T10:00:00Z" }],
+			}),
+		).toBe(false);
+		expect(reviewComplete({ ...complete, preparing: true })).toBe(false);
+	});
+	it("never counts an empty or missing receipt as complete", () => {
+		expect(reviewComplete(view(1, { finish_unlocked: true }))).toBe(false);
+		expect(reviewComplete(null)).toBe(false);
+		expect(reviewComplete(undefined)).toBe(false);
 	});
 });
 

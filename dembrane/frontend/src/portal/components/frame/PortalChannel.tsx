@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { Logo } from "@/components/common/Logo";
 import { testId } from "@/lib/testUtils";
+import { portalButtons } from "@/portal/components/frame/portalButtons";
 import { type ChannelTone, LiveSpline } from "./LiveSpline";
 
 /** mm:ss, with hours in front when there are any. */
@@ -102,7 +103,7 @@ export const PortalChannel = ({
 			{recording && onStop && (
 				<Button
 					onClick={onStop}
-					size="lg"
+					{...portalButtons.channel}
 					className="shrink-0"
 					data-wrap
 					variant="filled"
@@ -118,7 +119,7 @@ export const PortalChannel = ({
 			{!recording && onRecord && (
 				<Button
 					onClick={onRecord}
-					size="lg"
+					{...portalButtons.channel}
 					className="shrink-0"
 					px="md"
 					leftSection={<MicrophoneIcon size={16} weight="light" />}

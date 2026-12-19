@@ -1,36 +1,67 @@
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Group, Text, UnstyledButton } from "@mantine/core";
-import { CaretDownIcon, SealCheckIcon } from "@phosphor-icons/react";
+import { Text, UnstyledButton } from "@mantine/core";
+import {
+	CaretDownIcon,
+	SealCheckIcon,
+	SealQuestionIcon,
+} from "@phosphor-icons/react";
 import { useId, useState } from "react";
 import type { ReceiptKind } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import classes from "./ReceiptSection.module.css";
 import { kindLabel, popcornIcon } from "./receiptLabels";
 
-export function VerifiedAt({ at }: { at?: string | null }) {
-	if (!at || !Number.isFinite(Date.parse(at))) return null;
+/** Only the private receipt knows how many cards were left unchecked. */
+export function VerifiedAt({
+	at,
+	progress,
+}: {
+	at?: string | null;
+	progress?: { verified: number; total: number };
+}) {
+	const date = at && Number.isFinite(Date.parse(at)) ? at : null;
+	if (progress ? !progress.total : !date) return null;
+	const { verified, total } = progress ?? {};
+	const complete = !progress || verified === total;
+	const Icon = complete ? SealCheckIcon : SealQuestionIcon;
 	return (
-		<Group
-			gap="sm"
-			wrap="nowrap"
-			align="flex-start"
+		<Text
+			component="div"
+			size="sm"
+			c="dimmed"
+			role="status"
+			className="flex items-start gap-2"
 			{...testId("portal-receipt-checked")}
 		>
-			<SealCheckIcon
+			<Icon
 				className="h-[1lh] shrink-0"
 				size={16}
-				weight="light"
 				aria-hidden
+				data-verified={complete}
 			/>
-			<Text size="sm" c="dimmed">
-				<Trans>Verified by participants</Trans> ·{" "}
-				<time dateTime={at}>
-					{new Date(at).toLocaleDateString(i18n.locale, { dateStyle: "long" })}
-				</time>
-			</Text>
-		</Group>
+			<span>
+				{progress ? (
+					<Trans>
+						{verified} of {total} verified
+					</Trans>
+				) : (
+					<Trans>Verified by participants</Trans>
+				)}
+				{date && (
+					<>
+						{" "}
+						·{" "}
+						<time dateTime={date}>
+							{new Date(date).toLocaleDateString(i18n.locale, {
+								dateStyle: "long",
+							})}
+						</time>
+					</>
+				)}
+			</span>
+		</Text>
 	);
 }
 
@@ -80,7 +111,7 @@ export function PopcornBody({
 			</UnstyledButton>
 			{open && (
 				<blockquote className={classes.quote} id={id} dir="auto">
-					{quote}
+					“{quote}”
 				</blockquote>
 			)}
 		</div>
