@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Drawer, TextInput } from "@mantine/core";
+import { Button, Drawer, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import {
 	ArrowSquareOutIcon,
@@ -11,9 +11,10 @@ import {
 	ShareNetworkIcon,
 } from "@phosphor-icons/react";
 import posthog from "posthog-js";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { QRCode } from "@/components/common/QRCode";
 import { useProjectSharingLink } from "@/components/project/useProjectSharingLink";
+import { shareAction } from "@/components/sharing/Share";
 import { IS_PORTAL_PREVIEW } from "@/config";
 import { testId } from "@/lib/testUtils";
 import {
@@ -50,6 +51,7 @@ export const ReceiptShareTray = ({
 }) => {
 	const startLink = useProjectSharingLink(project, "portal");
 	const link = startLink ? receiptShareLink(startLink, shareToken) : null;
+	const hintId = useId();
 	const clipboard = useClipboard({ timeout: 2000 });
 	const [nativeFailed, setNativeFailed] = useState(false);
 	const native =
@@ -84,7 +86,7 @@ export const ReceiptShareTray = ({
 			size="auto"
 			title={t`Share or save`}
 			className="ph-no-capture"
-			closeButtonProps={{ "aria-label": t`Close` }}
+			closeButtonProps={{ "aria-label": t`Close`, size: "xl" }}
 			classNames={{ body: classes.body, header: classes.header }}
 			styles={{
 				content: {
@@ -96,7 +98,11 @@ export const ReceiptShareTray = ({
 			}}
 			{...testId("portal-receipt-share-tray")}
 		>
-			{title && <div className={classes.title}>{title}</div>}
+			{title && (
+				<Title order={4} mb="md" className="[overflow-wrap:anywhere]">
+					{title}
+				</Title>
+			)}
 			{link && (
 				<>
 					<div className={classes.summary}>
@@ -106,34 +112,43 @@ export const ReceiptShareTray = ({
 							className={classes.qr}
 							{...testId("portal-receipt-share-qr")}
 						/>
-						<div className={classes.details}>
+						<Stack gap="sm" className={classes.details}>
 							<ReadOnlyBadge />
-							<p>
+							<Text size="sm">
 								<Trans>
 									Anyone with the link can read the approved title, summaries
 									and popcorns. The link leaves out the transcript and the “Who
 									took part” card.
 								</Trans>
-							</p>
-						</div>
+							</Text>
+						</Stack>
 					</div>
 					<div className={receipt.tear} aria-hidden />
-					<div className={classes.actions}>
+					<Stack gap="xs" mt="md">
 						{native && (
-							<button
-								type="button"
+							<Button
+								{...shareAction}
+								data-wrap
+								leftSection={<ShareNetworkIcon size={20} aria-hidden />}
 								disabled={IS_PORTAL_PREVIEW}
 								onClick={() => void share()}
 								{...testId("portal-receipt-share-link-button")}
 							>
-								<ShareNetworkIcon size={20} aria-hidden />
 								<Trans id="participant.receipt.share.share_link">
 									Share link
 								</Trans>
-							</button>
+							</Button>
 						)}
-						<button
-							type="button"
+						<Button
+							{...shareAction}
+							data-wrap
+							leftSection={
+								clipboard.copied ? (
+									<CheckIcon size={20} aria-hidden />
+								) : (
+									<CopyIcon size={20} aria-hidden />
+								)
+							}
 							disabled={IS_PORTAL_PREVIEW}
 							onClick={() => {
 								track("copy");
@@ -147,21 +162,13 @@ export const ReceiptShareTray = ({
 							)}
 						>
 							{clipboard.copied ? (
-								<>
-									<CheckIcon size={20} aria-hidden />
-									<Trans id="participant.receipt.share.copied">
-										Link copied
-									</Trans>
-								</>
+								<Trans id="participant.receipt.share.copied">Link copied</Trans>
 							) : (
-								<>
-									<CopyIcon size={20} aria-hidden />
-									<Trans id="participant.receipt.share.copy_link">
-										Copy link
-									</Trans>
-								</>
+								<Trans id="participant.receipt.share.copy_link">
+									Copy link
+								</Trans>
 							)}
-						</button>
+						</Button>
 						{clipboard.error && (
 							<TextInput
 								readOnly
@@ -170,43 +177,49 @@ export const ReceiptShareTray = ({
 								label={t`Copy this link`}
 							/>
 						)}
-						<button
-							type="button"
+						<Button
+							{...shareAction}
+							data-wrap
+							leftSection={<EnvelopeSimpleIcon size={20} aria-hidden />}
 							disabled={IS_PORTAL_PREVIEW}
 							onClick={() => {
 								window.location.href = `mailto:?body=${encodeURIComponent(link)}`;
 							}}
 						>
-							<EnvelopeSimpleIcon size={20} aria-hidden />
 							<Trans>Email link</Trans>
-						</button>
+						</Button>
 						{markdown && (
-							<button
-								type="button"
+							<Button
+								{...shareAction}
+								data-wrap
+								leftSection={<DownloadSimpleIcon size={20} aria-hidden />}
+								rightSection={
+									<Text component="span" c="dimmed" size="sm">
+										.md
+									</Text>
+								}
 								disabled={IS_PORTAL_PREVIEW}
 								onClick={() => void saveReceipt(markdown, title)}
 								{...testId("portal-finish-save-button")}
 							>
-								<DownloadSimpleIcon size={20} aria-hidden />
 								<Trans>Download receipt</Trans>
-								<span className={classes.format}>.md</span>
-							</button>
+							</Button>
 						)}
-						<button
-							type="button"
+						<Button
+							{...shareAction}
+							data-wrap
+							aria-describedby={hintId}
+							leftSection={<ArrowSquareOutIcon size={20} aria-hidden />}
 							disabled={IS_PORTAL_PREVIEW}
 							onClick={() => window.open(link, "_blank", "noopener,noreferrer")}
 							{...testId("portal-receipt-bookmark")}
 						>
-							<ArrowSquareOutIcon size={20} aria-hidden />
-							<span>
-								<Trans>Open read-only copy</Trans>
-								<span className={classes.hint}>
-									<Trans>You can bookmark this copy in your browser.</Trans>
-								</span>
-							</span>
-						</button>
-					</div>
+							<Trans>Open read-only copy</Trans>
+						</Button>
+						<Text id={hintId} size="sm" c="dimmed" mt="xs">
+							<Trans>You can bookmark this copy in your browser.</Trans>
+						</Text>
+					</Stack>
 				</>
 			)}
 		</Drawer>

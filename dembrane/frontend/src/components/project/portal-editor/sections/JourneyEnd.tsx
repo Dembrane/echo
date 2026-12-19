@@ -4,6 +4,7 @@ import {
 	ActionIcon,
 	Box,
 	Checkbox,
+	Divider,
 	Group,
 	Stack,
 	Switch,
@@ -294,9 +295,9 @@ export function JourneyEnd({
 									className={styles.review}
 									{...testId(`portal-editor-review-${item.id}`)}
 								>
-									<Group gap={6} wrap="nowrap" align="flex-start">
+									<Group gap="sm" wrap="nowrap" align="flex-start">
 										<Checkbox
-											mt={7}
+											mt="sm"
 											aria-label={item.label}
 											checked={item.on}
 											disabled={
@@ -323,10 +324,10 @@ export function JourneyEnd({
 												<Text size="sm" component="span">
 													{item.label}
 												</Text>
-												<Caret size={15} />
+												<Caret size={16} />
 											</UnstyledButton>
 										) : (
-											<Stack flex={1} miw={0} gap={1} py={6}>
+											<Stack flex={1} miw={0} gap="xs" py="sm">
 												<Text size="sm" c={item.on ? undefined : "dimmed"}>
 													{item.label}
 												</Text>
@@ -340,24 +341,24 @@ export function JourneyEnd({
 										{!readOnly && (
 											<>
 												<ActionIcon
-													size={34}
+													size="lg"
 													variant="subtle"
 													color="gray"
 													aria-label={t`Move ${item.label} up`}
 													disabled={index === 0}
 													onClick={() => move(index, -1)}
 												>
-													<ArrowUpIcon size={15} />
+													<ArrowUpIcon size={16} />
 												</ActionIcon>
 												<ActionIcon
-													size={34}
+													size="lg"
 													variant="subtle"
 													color="gray"
 													aria-label={t`Move ${item.label} down`}
 													disabled={index === items.length - 1}
 													onClick={() => move(index, 1)}
 												>
-													<ArrowDownIcon size={15} />
+													<ArrowDownIcon size={16} />
 												</ActionIcon>
 											</>
 										)}
@@ -382,9 +383,7 @@ export function JourneyEnd({
 					<Settings readOnly={readOnly}>{review.options.remind.body}</Settings>
 				</Stack>
 			</EndStep>
-			<Text c="dimmed" size="xs" ta="center" my={4}>
-				<Trans>Recording ends here</Trans>
-			</Text>
+			<Divider label={t`Recording ends here`} labelPosition="left" />
 			<EndStep
 				name="receipt"
 				label={t`Receipt`}
@@ -397,7 +396,7 @@ export function JourneyEnd({
 					<Settings readOnly={readOnly}>
 						<TextInput
 							label={t`Thank you title`}
-							placeholder={t`Thank you for participating!`}
+							placeholder={t`Thank you for participating`}
 							maxLength={180}
 							value={journey.thankYouTitle ?? ""}
 							onChange={(event) =>

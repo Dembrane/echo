@@ -116,7 +116,7 @@ export const VerifiedArtefactsSection = ({
 						>
 							<Accordion.Control>
 								<Group gap="sm" wrap="nowrap">
-									<Stack gap={2}>
+									<Stack gap="xs">
 										<Text>
 											{artefact.key === "receipt"
 												? t`Receipt`

@@ -441,7 +441,7 @@ export const PortalSectionEditor = ({
 							gap={cardEditor ? "lg" : "xl"}
 							className="min-w-0 max-w-[720px]"
 						>
-							<Stack gap={5}>
+							<Stack gap="xs">
 								<Group gap="xs" justify="space-between" align="center">
 									<Title order={2}>
 										{cardEditor ? t`Playlist` : sectionTitle(section)}

@@ -1,11 +1,18 @@
 import { Trans } from "@lingui/react/macro";
 import posthog from "posthog-js";
-// Start of Selection
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import "./ParticipantOnboardingCards.css";
-import { Anchor, Button, Checkbox, Stack, Text, Title } from "@mantine/core";
+import {
+	Anchor,
+	Button,
+	Checkbox,
+	Group,
+	Stack,
+	Text,
+	Title,
+} from "@mantine/core";
 import { Logo } from "@/components/common/Logo";
 import { PARTICIPANT_BASE_URL } from "@/config";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -15,6 +22,7 @@ import {
 } from "@/lib/incognitoNotice";
 import { testId } from "@/lib/testUtils";
 import { cn } from "@/lib/utils";
+import { DeckProgress } from "../frame/DeckRail";
 import { CONSENT_VERSION, getSystemCards } from "./onboardingCards";
 import {
 	ParticipantInitiateForm,
@@ -369,10 +377,10 @@ const ParticipantOnboardingCards = ({
 			{notice}
 
 			{/* Content area */}
-			<div className="flex flex-grow flex-col items-center justify-center p-4">
+			<div className="mx-auto flex w-full max-w-[432px] flex-grow flex-col justify-center p-4">
 				{skipOnboarding === "1" ? (
 					<Stack
-						className="w-full max-w-[400px] text-left"
+						className="w-full text-left"
 						{...testId("portal-onboarding-skip")}
 					>
 						{!nothingToAsk && !refused && (
@@ -390,7 +398,7 @@ const ParticipantOnboardingCards = ({
 						<div
 							key={currentSlideIndex}
 							className={cn(
-								"relative flex w-full max-w-[400px] flex-grow flex-col items-start justify-center gap-4",
+								"relative flex w-full flex-grow flex-col items-start justify-center gap-4",
 								`${animationDirection}`,
 							)}
 							{...testId(`portal-onboarding-slide-${currentSlideIndex}`)}
@@ -461,17 +469,14 @@ const ParticipantOnboardingCards = ({
 						</div>
 
 						{/* A row of steps: Back on the left, Continue on the right (rules.css). */}
-						<div
-							data-steps
-							className="mt-8 flex w-full items-center justify-start gap-4"
-						>
+						<Group data-steps mt="xl" wrap="nowrap" gap="sm">
 							{currentSlideIndex > 0 && !(refused && isLastSlide) && (
 								<Button
 									onClick={prevSlide}
 									variant="subtle"
 									color="gray"
 									size="lg"
-									className={!isLastSlide ? "basis-1/2" : "w-full"}
+									className="app-flush shrink-0"
 									{...testId("portal-onboarding-back-button")}
 								>
 									<Trans id="participant.button.back">Back</Trans>
@@ -486,7 +491,8 @@ const ParticipantOnboardingCards = ({
 										currentCard.checkbox?.required &&
 										!checkboxStates[`${currentSlideIndex}`]
 									}
-									className={currentSlideIndex > 0 ? "basis-1/2" : "w-full"}
+									fullWidth={currentSlideIndex === 0}
+									data-wrap
 									{...testId("portal-onboarding-next-button")}
 								>
 									{currentCard.cta ? (
@@ -496,21 +502,15 @@ const ParticipantOnboardingCards = ({
 									)}
 								</Button>
 							)}
-						</div>
+						</Group>
 
-						<div className="mt-4 flex items-center justify-between">
-							<div className="flex space-x-2">
-								{allSlides.map((slide, index) => (
-									<div
-										key={slide.title}
-										className={`h-3 w-3 rounded-full transition-all duration-200 ${
-											index === currentSlideIndex
-												? "w-6 bg-primary-700"
-												: "bg-[var(--app-rule-color)]"
-										}`}
-									/>
-								))}
-							</div>
+						<div className="mt-4">
+							<DeckProgress
+								pips={allSlides.map((slide, index) => ({
+									id: slide.title,
+									state: index === currentSlideIndex ? "current" : "pending",
+								}))}
+							/>
 						</div>
 					</>
 				)}

@@ -93,17 +93,19 @@ export function ReportShare({
 								subscribers. Previous versions stay in your history.
 							</Trans>
 						</Text>
-						<Group justify="flex-end">
-							<Button variant="subtle" onClick={onClose}>
-								<Trans>Cancel</Trans>
-							</Button>
+						<Group gap="sm">
 							<Button
 								variant="filled"
+								data-wrap
 								loading={mutation.isPending}
 								onClick={() => update({ status: "published" })}
 								{...testId("report-v2-publish")}
 							>
 								<Trans>Publish</Trans>
+							</Button>
+
+							<Button variant="subtle" color="gray" data-wrap onClick={onClose}>
+								<Trans>Cancel</Trans>
 							</Button>
 						</Group>
 					</>

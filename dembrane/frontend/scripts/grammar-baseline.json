@@ -64,9 +64,6 @@
 		"src/components/conversation/ProjectConversationsPanel.tsx": {
 			"space.off-scale": 1
 		},
-		"src/components/conversation/VerifiedArtefactsSection.tsx": {
-			"space.off-scale": 1
-		},
 		"src/components/form/MarkdownWYSIWYG/styles.css": {
 			"css.font-weight": 4
 		},
@@ -201,8 +198,11 @@
 		"src/lib/tiers.ts": {
 			"words.title-case": 1
 		},
-		"src/portal/routes/ParticipantPostConversation.tsx": {
+		"src/portal/classic/ParticipantPostConversation.tsx": {
 			"words.denylist": 2
+		},
+		"src/portal/classic/VerifyArtefact.tsx": {
+			"words.denylist": 4
 		},
 		"src/routes/Debug.tsx": {
 			"color.hex-literal": 11,

@@ -6051,6 +6051,7 @@ msgid "error.action.contact_admin_named"
 msgstr "Enviar un correo a {name}"
 
 #: src/routes/auth/Register.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Email address"
 msgstr "Dirección de correo electrónico"
 
@@ -15177,7 +15178,6 @@ msgstr "Seis fines de semana a lo largo de siete meses"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
-#: src/portal/components/verify/ReceiptCard.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Skip"
@@ -15195,6 +15195,7 @@ msgid "participant.button.verify_prompt.skip"
 msgstr "Omitir"
 
 #. placeholder {0}: row.label
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/portal/components/verify/ReceiptCard.tsx
 msgid "Skip {0}"
 msgstr "Omitir {0}"
@@ -16212,11 +16213,17 @@ msgid "Text contributions and follow-up forms."
 msgstr "Aportaciones de texto y formularios de seguimiento."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Thank you"
+msgstr "Gracias"
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Thank you for participating"
+msgstr "Gracias por participar"
+
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you for participating!"
 msgstr "¡Gracias por participar!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you!"
 msgstr "¡Gracias!"

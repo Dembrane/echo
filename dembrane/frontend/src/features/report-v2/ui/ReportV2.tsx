@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
+import { Button } from "@mantine/core";
 import {
 	useCallback,
 	useEffect,
@@ -766,14 +767,14 @@ function LoadedReport({
 							onUpdateFilters={handleUpdateFilters}
 						/>
 						{subset && (
-							<div className={bar.group}>
-								<button
-									type="button"
-									className={bar.btn}
-									data-testid="report-v2-leave-tree"
-									onClick={() => handleCanvasSelect(null)}
-								>{t`Show the whole map`}</button>
-							</div>
+							<Button
+								size="xs"
+								px="sm"
+								color="gray"
+								className="shrink-0"
+								data-testid="report-v2-leave-tree"
+								onClick={() => handleCanvasSelect(null)}
+							>{t`Show the whole map`}</Button>
 						)}
 						<EntityToggle
 							layers={offeredLayers(offeredModes)}

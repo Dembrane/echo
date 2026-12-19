@@ -3,7 +3,6 @@ import { Button, Group } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { testId } from "@/lib/testUtils";
 import { Dock } from "../../frame/PortalFrame";
-import classes from "./TalkDock.module.css";
 
 /** A null next card ends the deck. A pending question only pauses navigation. */
 export type TalkNext = "round" | "question" | "card" | "waiting" | null;
@@ -32,11 +31,12 @@ export const TalkDock = ({
 	const action = next !== null ? "next" : onVerify ? "check-receipt" : "finish";
 	return (
 		<Dock>
-			<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
+			<Group data-steps wrap="nowrap" gap="sm">
 				<Button
 					variant="subtle"
 					color="gray"
-					size="md"
+					size="lg"
+					className="app-flush shrink-0"
 					onClick={onBack}
 					disabled={!onBack || moving}
 					{...testId(`${name}-previous-button`)}
@@ -45,7 +45,8 @@ export const TalkDock = ({
 				</Button>
 				<Button
 					variant="filled"
-					size="md"
+					size="lg"
+					data-wrap
 					rightSection={<ArrowRightIcon size={16} weight="light" />}
 					loading={moving}
 					disabled={next === "waiting"}

@@ -7,7 +7,6 @@ import {
 	PauseIcon,
 	StopIcon,
 } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
 import { Logo } from "@/components/common/Logo";
 import { testId } from "@/lib/testUtils";
 import { type ChannelTone, LiveSpline } from "./LiveSpline";
@@ -20,29 +19,6 @@ export const formatRecordingTime = (seconds: number): string => {
 	const rest = `${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 	return hours > 0 ? `${pad(hours)}:${rest}` : rest;
 };
-
-/**
- * A 44 px tap area around a pill. Mantine's Button clips its own overflow, so the
- * tap is taken here: a click on the pill bubbles up, a tap beside it lands here. The button
- * inside stays the keyboard and screen reader target and has no handler of its own.
- */
-const TouchTarget = ({
-	onTap,
-	disabled,
-	children,
-}: {
-	onTap: () => void;
-	disabled: boolean;
-	children: ReactNode;
-}) => (
-	<Box
-		className="inline-flex min-h-11 flex-none cursor-pointer items-center"
-		onClick={disabled ? undefined : onTap}
-		data-touch-target
-	>
-		{children}
-	</Box>
-);
 
 export interface PortalChannelProps {
 	state: "idle" | "live" | "held";
@@ -65,7 +41,7 @@ export interface PortalChannelProps {
 
 /**
  * The top band of the recording screen: the logo, and while recording the time, the live
- * line and Stop; the settings gear always. One 56 px row.
+ * line and Stop; the settings gear always. The controls share a single row.
  */
 export const PortalChannel = ({
 	state,
@@ -85,7 +61,7 @@ export const PortalChannel = ({
 			gap="sm"
 			wrap="nowrap"
 			align="center"
-			className="h-14 flex-none border-b py-2 pr-1 pl-4"
+			className="flex-none border-b py-1 pr-1 pl-4"
 			style={{ borderColor: "var(--app-rule-color)" }}
 			data-portal-channel
 			data-state={state}
@@ -124,40 +100,39 @@ export const PortalChannel = ({
 				<Box className="flex-1" />
 			)}
 			{recording && onStop && (
-				<TouchTarget onTap={onStop} disabled={!!(stopDisabled || stopLoading)}>
-					<Button
-						size="sm"
-						px="md"
-						variant="filled"
-						color="red"
-						leftSection={<StopIcon size={16} weight="light" />}
-						disabled={stopDisabled}
-						loading={stopLoading}
-						{...testId("portal-audio-stop-button")}
-					>
-						<Trans id="participant.button.stop">Stop</Trans>
-					</Button>
-				</TouchTarget>
+				<Button
+					onClick={onStop}
+					size="lg"
+					className="shrink-0"
+					data-wrap
+					variant="filled"
+					color="red"
+					leftSection={<StopIcon size={16} weight="light" />}
+					disabled={stopDisabled}
+					loading={stopLoading}
+					{...testId("portal-audio-stop-button")}
+				>
+					<Trans id="participant.button.stop">Stop</Trans>
+				</Button>
 			)}
 			{!recording && onRecord && (
-				<TouchTarget onTap={onRecord} disabled={!!recordLoading}>
-					<Button
-						size="sm"
-						px="md"
-						leftSection={<MicrophoneIcon size={16} weight="light" />}
-						loading={recordLoading}
-						{...testId("portal-channel-record-button")}
-					>
-						<Trans id="participant.button.record">Record</Trans>
-					</Button>
-				</TouchTarget>
+				<Button
+					onClick={onRecord}
+					size="lg"
+					className="shrink-0"
+					px="md"
+					leftSection={<MicrophoneIcon size={16} weight="light" />}
+					loading={recordLoading}
+					{...testId("portal-channel-record-button")}
+				>
+					<Trans id="participant.button.record">Record</Trans>
+				</Button>
 			)}
 			<ActionIcon
 				onClick={onSettings}
 				title={t`Settings`}
 				aria-label={t`Settings`}
-				size={44}
-				ml={4}
+				size="xl"
 				className="flex-none"
 				{...testId("portal-header-settings-button")}
 			>

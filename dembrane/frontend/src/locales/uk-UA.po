@@ -6051,6 +6051,7 @@ msgid "error.action.contact_admin_named"
 msgstr "Написати {name}"
 
 #: src/routes/auth/Register.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Email address"
 msgstr "Електронна пошта"
 
@@ -15177,7 +15178,6 @@ msgstr "Шість вихідних протягом семи місяців"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
-#: src/portal/components/verify/ReceiptCard.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Skip"
@@ -15195,6 +15195,7 @@ msgid "participant.button.verify_prompt.skip"
 msgstr "Skip"
 
 #. placeholder {0}: row.label
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/portal/components/verify/ReceiptCard.tsx
 msgid "Skip {0}"
 msgstr "Пропустити {0}"
@@ -16212,11 +16213,17 @@ msgid "Text contributions and follow-up forms."
 msgstr "Текстові внески та форми для подальшого зв’язку."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Thank you"
+msgstr "Дякуємо"
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Thank you for participating"
+msgstr "Дякуємо за участь"
+
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you for participating!"
 msgstr "Дякуємо за участь!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you!"
 msgstr "Дякуємо!"

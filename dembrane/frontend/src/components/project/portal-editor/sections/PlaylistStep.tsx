@@ -1,3 +1,4 @@
+import { UnstyledButton } from "@mantine/core";
 import {
 	CaretDownIcon,
 	CaretRightIcon,
@@ -80,20 +81,22 @@ export function PlaylistStep({
 			className={styles.step}
 		>
 			<div className={styles.header}>
-				{onSelect ? (
-					<button
-						type="button"
-						className={styles.title}
-						data-testid={triggerId}
-						aria-expanded={expanded}
-						aria-controls={controls}
-						onClick={onSelect}
-					>
-						{header}
-					</button>
-				) : (
-					<div className={styles.title}>{header}</div>
-				)}
+				<h3 className={styles.heading}>
+					{onSelect ? (
+						<UnstyledButton
+							type="button"
+							className={styles.title}
+							data-testid={triggerId}
+							aria-expanded={expanded}
+							aria-controls={controls}
+							onClick={onSelect}
+						>
+							{header}
+						</UnstyledButton>
+					) : (
+						<span className={styles.title}>{header}</span>
+					)}
+				</h3>
 				{actions && (
 					<div
 						className={

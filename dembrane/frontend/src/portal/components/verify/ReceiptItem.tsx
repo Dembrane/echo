@@ -94,7 +94,7 @@ export const ReceiptItem = ({
 			{...testId(`portal-receipt-item-${item.id}`)}
 		>
 			{item.block !== "popcorn" && (
-				<Text size="sm" c="dimmed">
+				<Text component="h3" size="sm" c="dimmed">
 					{receiptItemLabel(item)}
 				</Text>
 			)}
@@ -126,11 +126,17 @@ export const ReceiptItem = ({
 					</Text>
 					<Wording item={item} struck={item.status === "dropped"} />
 					<Group gap="xs">
-						<Button size="sm" disabled={disabled} onClick={field.restore}>
+						<Button
+							size="lg"
+							data-wrap
+							disabled={disabled}
+							onClick={field.restore}
+						>
 							<Trans>Use latest version</Trans>
 						</Button>
 						<Button
-							size="sm"
+							size="lg"
+							data-wrap
 							variant="subtle"
 							disabled={disabled}
 							onClick={field.keepMine}
@@ -144,8 +150,9 @@ export const ReceiptItem = ({
 				<Group gap="sm" className="empty:hidden">
 					{pending && (
 						<Button
-							size="sm"
-							variant="filled"
+							size="lg"
+							data-wrap
+							variant="outline"
 							onClick={() => void choose("approved")}
 							disabled={disabled}
 							{...testId("portal-receipt-keep-button")}
@@ -156,9 +163,11 @@ export const ReceiptItem = ({
 					{draft &&
 						(dropped ? (
 							<Button
-								size="sm"
+								size="lg"
+								data-wrap
 								variant="subtle"
 								color="gray"
+								className="app-flush"
 								onClick={() =>
 									void choose(
 										item.status === "pending" ? "pending" : "approved",
@@ -171,9 +180,11 @@ export const ReceiptItem = ({
 							</Button>
 						) : item.status === "pending" && !pending ? (
 							<Button
-								size="sm"
+								size="lg"
+								data-wrap
 								variant="subtle"
 								color="gray"
+								className="app-flush"
 								onClick={() => void choose("pending")}
 								disabled={disabled}
 							>
@@ -182,9 +193,11 @@ export const ReceiptItem = ({
 						) : (
 							(pending || item.block === "popcorn") && (
 								<Button
-									size="sm"
+									size="lg"
+									data-wrap
 									variant="subtle"
 									color="gray"
+									className={pending ? undefined : "app-flush"}
 									onClick={() => void choose("dropped")}
 									disabled={disabled}
 									{...testId("portal-receipt-leave-out-button")}

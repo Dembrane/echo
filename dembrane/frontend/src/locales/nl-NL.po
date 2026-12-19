@@ -6048,6 +6048,7 @@ msgid "error.action.contact_admin_named"
 msgstr "E-mail {name}"
 
 #: src/routes/auth/Register.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Email address"
 msgstr "E-mailadres"
 
@@ -15174,7 +15175,6 @@ msgstr "Zes weekenden verspreid over zeven maanden"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
-#: src/portal/components/verify/ReceiptCard.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Skip"
@@ -15192,6 +15192,7 @@ msgid "participant.button.verify_prompt.skip"
 msgstr "Overslaan"
 
 #. placeholder {0}: row.label
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/portal/components/verify/ReceiptCard.tsx
 msgid "Skip {0}"
 msgstr "{0} overslaan"
@@ -16209,11 +16210,17 @@ msgid "Text contributions and follow-up forms."
 msgstr "Tekstbijdragen en vervolgformulieren."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Thank you"
+msgstr "Bedankt"
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Thank you for participating"
+msgstr "Dank je wel voor je deelname"
+
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you for participating!"
 msgstr "Dank je wel voor je deelname!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you!"
 msgstr "Bedankt!"

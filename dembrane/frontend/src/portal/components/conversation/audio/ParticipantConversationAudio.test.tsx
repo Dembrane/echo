@@ -849,11 +849,13 @@ describe("lens rail", () => {
 	it("is hidden while idle with nothing recorded, and shown once there is audio", () => {
 		project = { id: "p1", is_verify_enabled: true };
 		const { rerender } = renderAudio();
-		expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
+		expect(screen.queryByRole("tablist")).toBeNull();
+		expect(screen.queryByRole("tab", { name: "Verify" })).toBeNull();
 
 		chunks = [{ id: "chunk1" }];
 		rerender(tree());
-		expect(screen.getByTestId("portal-lens-rail")).toBeTruthy();
+		expect(screen.getByRole("tablist", { name: "Mode" })).toBeTruthy();
+		expect(screen.getByRole("tab", { name: "Verify" })).toBeTruthy();
 	});
 
 	it("keeps Verify clean without a Ready chip", () => {

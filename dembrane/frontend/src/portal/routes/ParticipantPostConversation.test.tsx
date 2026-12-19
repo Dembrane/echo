@@ -386,7 +386,7 @@ it.each([FINISH, RECEIPT, `${FINISH}?view=receipt`])(
 		renderFinish(path);
 		const section = await screen.findByTestId("portal-receipt-section");
 		expect(
-			screen.getByRole("heading", { name: "Thank you for participating!" }),
+			screen.getByRole("heading", { name: "Thank you for participating" }),
 		).toBeTruthy();
 		expect(screen.getByTestId("portal-finish-recorded").textContent).toBe(
 			"Your response has been recorded.",
@@ -542,7 +542,7 @@ it("without a receipt, keeps the full thank-you", async () => {
 	expect(
 		screen.getByRole("heading", {
 			level: 2,
-			name: "Thank you for participating!",
+			name: "Thank you for participating",
 		}),
 	).toBeTruthy();
 	expect(await screen.findByText("You can close this tab.")).toBeTruthy();

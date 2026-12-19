@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { Popover, Text } from "@mantine/core";
+import { Popover, Text, UnstyledButton } from "@mantine/core";
 import { DetectiveIcon, InfoIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { incognitoNotice } from "@/lib/incognitoNotice";
@@ -30,17 +30,17 @@ export function IncognitoFrame({
 					returnFocus
 				>
 					<Popover.Target>
-						<button className={classes.bar} type="button">
-							<DetectiveIcon size={18} weight="bold" aria-hidden />
+						<UnstyledButton className={classes.bar} type="button">
+							<DetectiveIcon size={20} aria-hidden />
 							<Trans>Incognito mode</Trans>
-							<InfoIcon size={15} aria-hidden />
-						</button>
+							<InfoIcon size={16} aria-hidden />
+						</UnstyledButton>
 					</Popover.Target>
 					<Popover.Dropdown>
-						<Text size="sm" fw={600}>
+						<Text size="md">
 							<Trans>Pseudonymized transcripts</Trans>
 						</Text>
-						<Text size="sm" mt={4}>
+						<Text size="sm" mt="xs">
 							{incognitoNotice(i18n.locale)}
 						</Text>
 					</Popover.Dropdown>

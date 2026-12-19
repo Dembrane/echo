@@ -16,7 +16,7 @@
 	flex-direction: column;
 	gap: 16px;
 	max-height: 70vh;
-	max-width: 340px;
+	max-width: calc(100vw - var(--mantine-spacing-xl));
 	overflow-y: auto;
 	padding: 8px;
 	width: 320px;
@@ -35,48 +35,6 @@
 	font-size: var(--app-font-size-xs);
 	font-weight: 240;
 	margin: 0;
-}
-
-.segmentGroup {
-	border: 1px solid var(--app-control-rule);
-	border-radius: 0;
-	display: inline-flex;
-	width: fit-content;
-}
-
-.segmentButton {
-	align-items: center;
-	background: transparent;
-	border: 0;
-	border-radius: 0;
-	border-right: 1px solid var(--app-control-rule);
-	color: var(--app-text);
-	cursor: pointer;
-	display: inline-flex;
-	font-family: inherit;
-	font-size: var(--app-font-size-xs);
-	font-weight: 320;
-	height: 30px;
-	padding: 0 8px;
-	white-space: nowrap;
-}
-
-.segmentButton:last-child {
-	border-right: 0;
-}
-
-.segmentButton:hover {
-	background: var(--app-quiet);
-}
-
-.segmentButton[data-active="true"] {
-	background: var(--app-action-tint);
-	color: var(--app-action);
-}
-
-.segmentButton:focus-visible {
-	outline: 2px solid var(--app-action);
-	outline-offset: -2px;
 }
 
 .themeList {

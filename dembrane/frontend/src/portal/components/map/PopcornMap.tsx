@@ -1,9 +1,17 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { Button, Loader, Stack, Text } from "@mantine/core";
 import {
-	ArrowLeftIcon,
+	ActionIcon,
+	Button,
+	CloseButton,
+	Group,
+	Loader,
+	Stack,
+	Text,
+	TextInput,
+} from "@mantine/core";
+import {
 	ClockIcon,
 	ColumnsIcon,
 	CornersOutIcon,
@@ -13,7 +21,13 @@ import {
 	XIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useDeferredValue, useMemo, useState } from "react";
+import {
+	type ReactNode,
+	useDeferredValue,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { useLocation } from "react-router";
 import { useReportV2Catalog } from "@/features/report-v2/i18n";
 import type {
@@ -48,15 +62,18 @@ function Navigation({
 }: Route & { invite?: boolean }) {
 	const navigate = useI18nNavigate();
 	return (
-		<footer className={classes.bar} data-steps>
+		<Group
+			component="footer"
+			className={classes.bar}
+			wrap="nowrap"
+			gap="sm"
+			data-steps
+		>
 			<Button
 				variant="subtle"
 				color="gray"
-				size="sm"
-				px="xs"
-				mih={44}
-				className="shrink-0"
-				leftSection={<ArrowLeftIcon size={16} aria-hidden />}
+				size="lg"
+				className="app-flush shrink-0"
 				onClick={() =>
 					navigate(
 						`/${projectId}/receipt?${new URLSearchParams({ k: token })}`,
@@ -70,7 +87,7 @@ function Navigation({
 			{invite && (
 				<CreatePortalButton projectId={projectId} token={token} surface="map" />
 			)}
-		</footer>
+		</Group>
 	);
 }
 
@@ -145,6 +162,7 @@ function MapView({
 	const { i18n } = useLingui();
 	const fullIndex = useMemo(() => receiptMapIndex(view), [view]);
 	const [viewId, setViewId] = useState("mst");
+	const searchField = useRef<HTMLInputElement>(null);
 	const [search, setSearch] = useState("");
 	const [mine, setMine] = useState(false);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -278,33 +296,45 @@ function MapView({
 	return (
 		<Page>
 			<div className={classes.tools}>
-				<div className={classes.search}>
-					<MagnifyingGlassIcon size={20} aria-hidden />
-					<input
-						type="search"
-						autoComplete="off"
-						className="ph-no-capture"
-						aria-label={t`Search contributions`}
-						placeholder={t`Search contributions`}
-						value={search}
-						onChange={(event) => applySearch(event.currentTarget.value)}
-						{...testId("portal-map-search")}
-					/>
-					{search && (
-						<>
-							<output>
-								{visible.length} / {view.nodes.length}
-							</output>
-							<button
-								type="button"
-								onClick={() => applySearch("")}
-								aria-label={t`Clear search`}
-							>
-								<XIcon size={16} />
-							</button>
-						</>
-					)}
-				</div>
+				<TextInput
+					type="search"
+					ref={searchField}
+					size="lg"
+					autoComplete="off"
+					className="ph-no-capture"
+					classNames={{ input: classes.search }}
+					aria-label={t`Search contributions`}
+					placeholder={t`Search contributions`}
+					value={search}
+					onChange={(event) => applySearch(event.currentTarget.value)}
+					leftSection={<MagnifyingGlassIcon size={20} aria-hidden />}
+					leftSectionPointerEvents="none"
+					rightSectionWidth={search ? "calc(9ch + 48px)" : undefined}
+					rightSection={
+						search && (
+							<Group gap="xs" wrap="nowrap" ms="auto">
+								<Text
+									component="output"
+									size="sm"
+									c="dimmed"
+									className="whitespace-nowrap tabular-nums"
+								>
+									{visible.length} / {view.nodes.length}
+								</Text>
+								<CloseButton
+									size="xl"
+									icon={<XIcon size={16} />}
+									onClick={() => {
+										applySearch("");
+										searchField.current?.focus();
+									}}
+									aria-label={t`Clear search`}
+								/>
+							</Group>
+						)
+					}
+					{...testId("portal-map-search")}
+				/>
 				<MapViewSwitcher
 					pills
 					views={index.artifact.views}
@@ -314,11 +344,11 @@ function MapView({
 					testIdFor={(spec) => tabFor(spec).id}
 					iconFor={(spec) => {
 						const TabIcon = tabFor(spec).icon;
-						return <TabIcon size={17} aria-hidden />;
+						return <TabIcon size={16} aria-hidden />;
 					}}
 				/>
 				{view.capped && (
-					<Text size="xs" c="dimmed">
+					<Text size="sm" c="dimmed">
 						<Trans>Map and search are limited to 300 contributions.</Trans>
 					</Text>
 				)}
@@ -357,20 +387,19 @@ function MapView({
 						{...testId("portal-map-detail")}
 					>
 						<div className={classes.header}>
-							<Icon size={19} aria-hidden />
+							<Icon size={20} aria-hidden />
 							<span>{kindLabel(selected.kind)}</span>
 							{selected.date && (
 								<time dateTime={selected.date}>
 									{formatDate(selected.date)}
 								</time>
 							)}
-							<button
-								type="button"
+							<CloseButton
+								size="xl"
+								icon={<XIcon size={20} />}
 								aria-label={t`Close`}
 								onClick={resetSelection}
-							>
-								<XIcon size={18} />
-							</button>
+							/>
 						</div>
 						<p>{selected.phrase}</p>
 						{selected.quote && <blockquote>{selected.quote}</blockquote>}
@@ -387,24 +416,35 @@ function MapView({
 					</li>
 				))}
 			</ul>
-			<div className={classes.controls}>
+			<Group
+				className={classes.controls}
+				gap="sm"
+				align="stretch"
+				wrap="nowrap"
+			>
 				{mineCount > 0 && (
-					<button
-						type="button"
+					<Button
+						size="lg"
+						color={mine ? "green" : "gray"}
+						data-wrap
 						aria-pressed={mine}
 						className={classes.legend}
+						leftSection={<span className={classes.marker} aria-hidden />}
 						onClick={() => {
 							setMine(!mine);
 							resetSelection();
 						}}
 						{...testId("portal-map-mine")}
 					>
-						<span aria-hidden />
 						{legend} · {mineCount}
-					</button>
+					</Button>
 				)}
-				<button
-					type="button"
+				<ActionIcon
+					size="xl"
+					variant="outline"
+					h="auto"
+					w="auto"
+					ms="auto"
 					className={classes.locate}
 					aria-label={resetLabel}
 					title={resetLabel}
@@ -415,12 +455,12 @@ function MapView({
 					{...testId("portal-map-fit")}
 				>
 					{mine && !moved && !selected ? (
-						<CornersOutIcon size={22} />
+						<CornersOutIcon size={20} />
 					) : (
-						<CrosshairIcon size={23} />
+						<CrosshairIcon size={20} />
 					)}
-				</button>
-			</div>
+				</ActionIcon>
+			</Group>
 			<Navigation projectId={projectId} token={token} own={own} />
 		</Page>
 	);

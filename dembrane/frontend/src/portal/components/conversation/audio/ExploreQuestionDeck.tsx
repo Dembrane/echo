@@ -571,7 +571,8 @@ export const ExploreQuestionDeck = ({
 					)}
 					{canSkip && isRecording && moreHosts && (
 						<Button
-							variant="light"
+							size="lg"
+							data-wrap
 							onClick={() => setSkipRemaining(true)}
 							{...testId("portal-explore-skip")}
 						>

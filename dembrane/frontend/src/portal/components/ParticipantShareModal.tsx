@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { QRCode } from "@/components/common/QRCode";
 import { useProjectSharingLink } from "@/components/project/useProjectSharingLink";
+import { shareAction } from "@/components/sharing/Share";
 import { buildPortalSessionSharingLink } from "@/lib/portalSharing";
 import { testId } from "@/lib/testUtils";
 
@@ -72,7 +73,7 @@ export const ParticipantShareModal = ({
 			opened={opened}
 			onClose={onClose}
 			fullScreen
-			padding="xl"
+			padding="md"
 			closeButtonProps={{
 				// Matches the settings icon it replaces, so the header does not
 				// shrink the moment the share view opens.
@@ -81,8 +82,8 @@ export const ParticipantShareModal = ({
 			}}
 			{...testId("portal-share-modal")}
 		>
-			<Stack align="center" justify="center" gap="lg" mih="calc(100dvh - 7rem)">
-				<Text size="lg" ta="center">
+			<Stack mx="auto" maw={420} gap="md">
+				<Text size="lg">
 					<Trans>Scan to help someone else start a new portal session</Trans>
 				</Text>
 
@@ -90,16 +91,16 @@ export const ParticipantShareModal = ({
 					<>
 						<QRCode
 							value={shareLink}
-							className="w-[min(86vw,55dvh)] max-w-2xl sm:w-[min(70vw,62dvh)]"
+							className="w-full max-w-[55dvh] self-center"
 							{...testId("portal-share-qr-code")}
 						/>
 
-						<Stack gap="sm" w="100%" maw={420}>
+						<Stack gap="xs">
 							<CopyButton value={shareLink} timeout={2000}>
 								{({ copied, copy }) => (
 									<Button
-										size="lg"
-										fullWidth
+										{...shareAction}
+										data-wrap
 										leftSection={
 											copied ? <CheckIcon size={20} /> : <CopyIcon size={20} />
 										}
@@ -114,8 +115,8 @@ export const ParticipantShareModal = ({
 								)}
 							</CopyButton>
 							<Button
-								size="lg"
-								fullWidth
+								{...shareAction}
+								data-wrap
 								component="a"
 								href={`https://wa.me/?text=${encodedShareText}`}
 								target="_blank"
@@ -127,8 +128,8 @@ export const ParticipantShareModal = ({
 								<Trans>WhatsApp</Trans>
 							</Button>
 							<Button
-								size="lg"
-								fullWidth
+								{...shareAction}
+								data-wrap
 								component="a"
 								href={`mailto:?subject=${encodeURIComponent(t`Join this portal session`)}&body=${encodedShareText}`}
 								leftSection={<EnvelopeSimpleIcon size={20} />}
@@ -139,8 +140,8 @@ export const ParticipantShareModal = ({
 							</Button>
 							{typeof navigator !== "undefined" && "share" in navigator && (
 								<Button
-									size="lg"
-									fullWidth
+									{...shareAction}
+									data-wrap
 									leftSection={<ExportIcon size={20} />}
 									onClick={handleNativeShare}
 									{...testId("portal-share-native-button")}
@@ -151,7 +152,7 @@ export const ParticipantShareModal = ({
 						</Stack>
 					</>
 				) : (
-					<Text ta="center">
+					<Text>
 						<Trans>This portal is not accepting new sessions right now.</Trans>
 					</Text>
 				)}

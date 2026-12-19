@@ -109,16 +109,19 @@ export function SplitCard({
 								</Trans>
 							</Text>
 						)}
-						<Group justify="flex-end">
-							<Button variant="subtle" onClick={close}>
-								<Trans>Cancel</Trans>
-							</Button>
+						<Group gap="sm">
 							<Button
+								variant="filled"
+								data-wrap
 								disabled={!starts.length}
 								onClick={apply}
 								{...testId("portal-editor-split-confirm")}
 							>
 								<Trans>Split card</Trans>
+							</Button>
+
+							<Button variant="subtle" color="gray" data-wrap onClick={close}>
+								<Trans>Cancel</Trans>
 							</Button>
 						</Group>
 					</Stack>

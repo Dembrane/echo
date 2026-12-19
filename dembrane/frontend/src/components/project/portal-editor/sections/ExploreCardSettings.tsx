@@ -6,6 +6,7 @@ import {
 	Group,
 	NativeSelect,
 	NumberInput,
+	SimpleGrid,
 	Stack,
 	Switch,
 	Text,
@@ -201,7 +202,7 @@ export function ExploreCardSettings({
 				{open && (
 					<div className={classes.content}>
 						<div className={classes.controls}>
-							<Group gap={8} wrap="nowrap">
+							<Group gap="sm" wrap="nowrap">
 								<Text component="label" htmlFor={`${id}-count`} size="sm">
 									<Trans>Generate</Trans>
 								</Text>
@@ -262,7 +263,7 @@ export function ExploreCardSettings({
 									{...testId("portal-editor-ends-at")}
 								/>
 							) : relative ? (
-								<Group gap={6} className={classes.duration}>
+								<Group gap="sm" className={classes.duration}>
 									<NumberInput
 										size="md"
 										w={76}
@@ -386,8 +387,8 @@ export function ExploreCardSettings({
 							role={tabs ? "tabpanel" : undefined}
 							aria-labelledby={tabs ? `${id}-tab-${round}` : undefined}
 						>
-							<Group gap={6} justify="space-between">
-								<Group gap={4}>
+							<Group gap="sm" justify="space-between">
+								<Group gap="xs">
 									<Text component="label" size="sm" htmlFor={`${id}-prompt`}>
 										<Trans>Prompt</Trans>
 									</Text>
@@ -440,18 +441,22 @@ export function ExploreCardSettings({
 								{...testId("portal-editor-reply-prompt-textarea")}
 							/>
 							{!readOnly && (
-								<Group
-									gap={5}
-									className={classes.suggestions}
+								<SimpleGrid
+									type="container"
+									cols={{ "28rem": 3, base: 1 }}
+									spacing="xs"
 									role="group"
 									aria-label={t`Prompt suggestions`}
 								>
 									{suggestions.map((s) => (
-										<UnstyledButton
+										<Button
 											key={s.key}
 											type="button"
 											aria-pressed={activeSuggestion === s}
-											className={classes.suggestion}
+											size="sm"
+											px="sm"
+											data-wrap
+											color={activeSuggestion === s ? undefined : "gray"}
 											onClick={() => {
 												if (activeSuggestion === s) return;
 												setUndo((prev) => prev ?? { round, value: raw });
@@ -460,12 +465,12 @@ export function ExploreCardSettings({
 											{...testId(`portal-editor-suggest-${s.key}`)}
 										>
 											{s.label}
-										</UnstyledButton>
+										</Button>
 									))}
-								</Group>
+								</SimpleGrid>
 							)}
-							<Group gap="xs" justify="space-between" mt={3}>
-								<Group gap={4} wrap="nowrap">
+							<Group gap="xs" justify="space-between" mt="xs">
+								<Group gap="xs" wrap="nowrap">
 									<Switch
 										label={t`Cross-pollination`}
 										checked={behavior.crossPollination}

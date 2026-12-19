@@ -211,7 +211,7 @@ function Question({
 			</Turn>
 			{!!event.feedback?.length && (
 				<div className={styles.questionFeedback} data-event="question-feedback">
-					<ChatTextIcon size={17} aria-hidden />
+					<ChatTextIcon size={16} aria-hidden />
 					<Text size="sm">
 						<Trans>Question feedback</Trans> ·{" "}
 						{event.feedback.map(questionFeedbackLabel).join(" · ")}

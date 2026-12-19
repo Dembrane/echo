@@ -1,6 +1,11 @@
+.page {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: 1fr auto;
+}
 .tear {
 	height: 16px;
-	margin-block: 10px 4px;
+	margin-block: var(--mantine-spacing-sm);
 	background-color: var(--app-control-rule);
 	mask:
 		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16' viewBox='0 0 28 16'%3E%3Cpath d='M-14 1 0 15 14 1 28 15 42 1' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E")
@@ -8,34 +13,21 @@
 }
 
 .popcornEditor {
-	background: var(--app-surface);
-	padding: 14px 16px 10px;
-	border-block: 1px solid var(--app-rule-color);
+	padding: var(--mantine-spacing-md) var(--mantine-spacing-md)
+		var(--mantine-spacing-xs);
+	background: color-mix(in srgb, var(--app-text) 3%, transparent);
+	border-block: var(--app-stroke) solid var(--app-rule-color);
 }
 
-.popcornEditor :global(.mantine-Input-input) {
-	background-color: var(--app-background);
-}
 .intro {
 	overflow-wrap: anywhere;
 }
 .intro p {
 	white-space: pre-line;
 }
-.page .actions {
-	gap: 8px;
-	margin-block: 6px;
-}
-.actions :global(.mantine-Button-root) {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex: 1 1 auto;
-	align-self: stretch;
-}
 .popcorn {
 	display: flex;
-	gap: 8px;
+	gap: var(--mantine-spacing-sm);
 	justify-content: space-between;
 	align-items: flex-start;
 	font: inherit;
@@ -53,7 +45,7 @@ button.popcorn {
 }
 .popcorn > svg {
 	flex: none;
-	margin-top: 5px;
+	height: 1lh;
 	color: var(--mantine-color-dimmed);
 	transition: transform 150ms;
 }
@@ -69,12 +61,12 @@ button.popcorn {
 .popcornKind {
 	display: inline-flex;
 	vertical-align: -0.22em;
-	margin-inline-end: 7px;
+	margin-inline-end: var(--mantine-spacing-sm);
 }
 .quote {
 	border-inline-start: 2px solid var(--app-control-rule);
-	padding: 2px 12px;
-	margin: 8px 0 0 12px;
+	padding-inline: var(--mantine-spacing-md);
+	margin: var(--mantine-spacing-sm) 0 0 var(--mantine-spacing-sm);
 	font-size: var(--mantine-font-size-md);
 	white-space: pre-line;
 	overflow-wrap: anywhere;
@@ -84,43 +76,17 @@ button.popcorn {
 	bottom: 0;
 	z-index: 10;
 	background: var(--app-background);
-	border-top: 1px solid var(--app-rule-color);
-	margin-top: auto;
-	padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+	border-top: var(--app-stroke) solid var(--app-rule-color);
+	padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
+		max(var(--mantine-spacing-sm), env(safe-area-inset-bottom));
 }
 
-/* Keep the label in the straight part of the pill, even with a trailing icon.
-   Let long translations move to another line without clipping. */
-.page :global(.mantine-Button-root) {
-	height: auto;
-	min-height: 44px;
-	max-width: 100%;
-	padding: 9px 16px;
-}
-.page :global(.mantine-Button-root[data-variant="default"]) {
-	color: var(--app-text);
-}
-.page :global(.mantine-Button-root[data-variant="filled"]) {
-	padding-inline: 24px;
-}
-.page :global(.mantine-Button-inner) {
-	height: auto;
-	align-items: center;
-	justify-content: center;
-}
-.page :global(.mantine-Button-label) {
-	height: auto;
-	white-space: normal;
-	line-height: 1.35;
-	overflow-wrap: anywhere;
-}
 .page .event {
 	display: flex;
 	align-items: center;
-	justify-content: center;
-	gap: clamp(12px, 5vw, 28px);
-	padding: 12px 16px;
-	border-block: 1px solid var(--app-rule-color);
+	gap: var(--mantine-spacing-lg);
+	padding: var(--mantine-spacing-md);
+	border-block: var(--app-stroke) solid var(--app-rule-color);
 	background: color-mix(in srgb, var(--app-text) 3%, transparent);
 	color: var(--app-text);
 	font-size: var(--mantine-font-size-md);
@@ -137,8 +103,8 @@ button.popcorn {
 .eventHint {
 	display: flex;
 	align-items: center;
-	gap: 5px;
-	margin-top: 6px;
+	gap: var(--mantine-spacing-xs);
+	margin-top: var(--mantine-spacing-sm);
 	font-size: var(--mantine-font-size-sm);
 	text-decoration: underline;
 	text-underline-offset: 3px;

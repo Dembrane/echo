@@ -1,26 +1,11 @@
 .fields {
-	padding: 0 12px 12px;
+	padding: 0 var(--inset) var(--inset);
 }
 .fields :global(.mantine-Input-input) {
 	resize: none;
 }
-@container (max-width: 480px) {
-	.fields {
-		padding: 0 8px 8px;
-	}
-}
 .attachment {
 	min-width: 0;
-}
-.attachment :global(.mantine-Button-root) {
-	height: auto;
-	min-height: 36px;
-	min-width: 0;
-}
-.attachment :global(.mantine-Button-label) {
-	white-space: normal;
-	line-height: 1.35;
-	text-align: start;
 }
 @container (max-width: 410px) {
 	.toolbar [data-verify-control] :global(.mantine-Button-label),
@@ -35,11 +20,11 @@
 	.toolbar :global(.mantine-ActionIcon-root) {
 		width: 32px;
 	}
-	.attachment[data-editing] {
+	.attachment {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
-	.attachment[data-editing] > img {
+	.attachment > img {
 		grid-column: 1 / -1;
 	}
 }

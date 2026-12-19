@@ -8,6 +8,7 @@ import {
 	Group,
 	Loader,
 	Paper,
+	SimpleGrid,
 	Stack,
 	Text,
 	TextInput,
@@ -240,7 +241,7 @@ const Finish = () => {
 
 	return (
 		<div
-			className={`container mx-auto flex min-h-full max-w-2xl flex-col ${classes.page}`}
+			className={`container mx-auto min-h-full max-w-2xl ${classes.page}`}
 			{...testId("portal-finish-container")}
 		>
 			<ParticipantShareModal
@@ -259,10 +260,10 @@ const Finish = () => {
 				/>
 			)}
 			<Stack gap="sm" className="px-4 py-4">
-				<Stack gap={6} className={classes.intro}>
+				<Stack gap="sm" className={classes.intro}>
 					{(!legacy || heading) && (
 						<Title order={2} {...testId("portal-finish-heading")}>
-							{heading || <Trans>Thank you for participating!</Trans>}
+							{heading || <Trans>Thank you for participating</Trans>}
 						</Title>
 					)}
 					{legacy && (
@@ -282,9 +283,11 @@ const Finish = () => {
 					</Text>
 				</Stack>
 				{!project.isLoading && !editor.editing && (showRecord || showQr) && (
-					<Group
-						gap="xs"
-						className={classes.actions}
+					<SimpleGrid
+						type="container"
+						cols={showRecord && showQr ? { "22rem": 2, base: 1 } : 1}
+						spacing="sm"
+						my="sm"
 						{...testId("portal-finish-actions")}
 					>
 						{showRecord && (
@@ -292,8 +295,11 @@ const Finish = () => {
 								component={I18nLink}
 								to={recordTo}
 								variant="default"
-								size="sm"
-								leftSection={<MicrophoneIcon size={17} aria-hidden />}
+								color="gray"
+								data-wrap
+								size="lg"
+								px="md"
+								leftSection={<MicrophoneIcon size={20} aria-hidden />}
 								{...testId("portal-finish-record-another-button")}
 							>
 								<Trans id="participant.finish.record_another">
@@ -304,8 +310,11 @@ const Finish = () => {
 						{showQr && (
 							<Button
 								variant="default"
-								size="sm"
-								leftSection={<QrCodeIcon size={17} aria-hidden />}
+								color="gray"
+								data-wrap
+								size="lg"
+								px="md"
+								leftSection={<QrCodeIcon size={20} aria-hidden />}
 								onClick={openShare}
 								{...testId("portal-finish-show-qr-button")}
 							>
@@ -314,7 +323,7 @@ const Finish = () => {
 								</Trans>
 							</Button>
 						)}
-					</Group>
+					</SimpleGrid>
 				)}
 				{!hasReceipt &&
 					!receiptLoading &&
@@ -334,7 +343,12 @@ const Finish = () => {
 						<Text>
 							<Trans>We couldn’t load your receipt.</Trans>
 						</Text>
-						<Button variant="default" onClick={() => void refetch()}>
+						<Button
+							color="gray"
+							size="lg"
+							data-wrap
+							onClick={() => void refetch()}
+						>
 							<Trans>Try again</Trans>
 						</Button>
 					</Stack>
@@ -347,13 +361,15 @@ const Finish = () => {
 						editor={editor}
 						actions={
 							!editor.editing && (
-								<Group gap="sm" mb="md">
+								<Button.Group mb="md">
 									<Button
-										size="md"
-										mih={44}
-										variant="default"
+										size="lg"
+										px="md"
+										data-wrap
+										className="shrink-0"
+										color="gray"
 										disabled={editor.busy}
-										leftSection={<PencilSimpleIcon size={18} />}
+										leftSection={<PencilSimpleIcon size={20} aria-hidden />}
 										onClick={editor.start}
 										{...testId("portal-finish-edit-button")}
 									>
@@ -361,19 +377,19 @@ const Finish = () => {
 									</Button>
 									{canShare && (
 										<Button
-											size="md"
-											mih={44}
-											variant="subtle"
+											size="lg"
+											px="md"
+											data-wrap
 											color="gray"
 											disabled={editor.busy}
-											leftSection={<ShareNetworkIcon size={18} />}
+											leftSection={<ShareNetworkIcon size={20} aria-hidden />}
 											onClick={openTray}
 											{...testId("portal-finish-share-button")}
 										>
 											<Trans>Share or save</Trans>
 										</Button>
 									)}
-								</Group>
+								</Button.Group>
 							)
 						}
 					/>
@@ -395,30 +411,31 @@ const Finish = () => {
 										</Text>
 									</Stack>
 									<Stack gap="md">
-										<TextInput
-											ref={inputRef}
-											placeholder={t`email@work.com`}
-											value={email}
-											size="md"
-											leftSection={<EnvelopeSimpleIcon size={20} />}
-											onChange={handleInputChange}
-											onKeyDown={handleKeyDown}
-											error={error}
-											disabled={isPending}
-											rightSection={
-												<Button
-													size="sm"
-													onClick={() => addEmail(inputRef.current)}
-													disabled={!email.trim() || isPending}
-													className="me-[2px]"
-													{...testId("portal-finish-email-add-button")}
-												>
-													{t`Add`}
-												</Button>
-											}
-											rightSectionWidth="auto"
-											{...testId("portal-finish-email-input")}
-										/>
+										<Group gap="sm" wrap="nowrap" align="flex-start">
+											<TextInput
+												ref={inputRef}
+												aria-label={t`Email address`}
+												placeholder={t`email@work.com`}
+												value={email}
+												size="lg"
+												flex={1}
+												miw={0}
+												leftSection={<EnvelopeSimpleIcon size={20} />}
+												onChange={handleInputChange}
+												onKeyDown={handleKeyDown}
+												error={error}
+												disabled={isPending}
+												{...testId("portal-finish-email-input")}
+											/>
+											<Button
+												size="lg"
+												onClick={() => addEmail(inputRef.current)}
+												disabled={!email.trim() || isPending}
+												{...testId("portal-finish-email-add-button")}
+											>
+												{t`Add`}
+											</Button>
+										</Group>
 										{emails.length > 0 && (
 											<Paper p="md" {...testId("portal-finish-email-list")}>
 												<Text size="sm" mb="sm">
@@ -454,7 +471,7 @@ const Finish = () => {
 										{emails.length > 0 && (
 											<Button
 												size="lg"
-												variant="filled"
+												data-wrap
 												fullWidth
 												onClick={handleSubscribe}
 												loading={isPending}
@@ -470,7 +487,7 @@ const Finish = () => {
 								<Box p="md" {...testId("portal-finish-email-success")}>
 									<Text c="green" size="md" className="flex items-center gap-2">
 										<CheckIcon size={16} />
-										<Trans>Thank you!</Trans>
+										<Trans>Thank you</Trans>
 									</Text>
 								</Box>
 							)}
@@ -501,7 +518,7 @@ const Finish = () => {
 				!project.isLoading &&
 				(editor.editing || invite || next.kind === "map") && (
 					<Box
-						bg="var(--app-background)"
+						component="footer"
 						className={classes.next}
 						{...testId("portal-finish-bar")}
 					>
@@ -518,9 +535,10 @@ const Finish = () => {
 										)}
 									</Text>
 								)}
-								<Group data-steps gap="sm" justify="space-between">
+								<Group data-steps gap="sm" wrap="nowrap">
 									<Button
-										size="md"
+										size="lg"
+										className="app-flush shrink-0"
 										variant="subtle"
 										color="gray"
 										disabled={editor.busy}
@@ -530,7 +548,8 @@ const Finish = () => {
 										<Trans id="participant.receipt.action.cancel">Cancel</Trans>
 									</Button>
 									<Button
-										size="md"
+										size="lg"
+										data-wrap
 										variant="filled"
 										rightSection={<CheckIcon size={16} />}
 										disabled={editor.invalid || editor.stale}

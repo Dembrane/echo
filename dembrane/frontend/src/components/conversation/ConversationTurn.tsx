@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Text } from "@mantine/core";
+import { Button, Text } from "@mantine/core";
 import {
 	CheckCircleIcon,
 	NoteIcon,
@@ -34,8 +34,8 @@ function SpeakerLabel({ speaker }: { speaker: Speaker }) {
 			return (
 				<>
 					<span className={styles.mark} aria-hidden="true">
-						<img src={logomark} alt="" width={18} height={18} />
-						<img src={logomarkDark} alt="" width={18} height={18} />
+						<img src={logomark} alt="" width={16} height={16} />
+						<img src={logomarkDark} alt="" width={16} height={16} />
 					</span>
 					dembrane
 				</>
@@ -43,14 +43,14 @@ function SpeakerLabel({ speaker }: { speaker: Speaker }) {
 		case "host":
 			return (
 				<>
-					<UserIcon size={18} aria-hidden="true" />
+					<UserIcon size={16} aria-hidden="true" />
 					<Trans>Host</Trans>
 				</>
 			);
 		case "discussion":
 			return (
 				<>
-					<WaveformIcon size={18} aria-hidden="true" />
+					<WaveformIcon size={16} aria-hidden="true" />
 					<Trans>Response</Trans>
 				</>
 			);
@@ -59,7 +59,7 @@ function SpeakerLabel({ speaker }: { speaker: Speaker }) {
 		case "record":
 			return (
 				<>
-					<NoteIcon size={18} aria-hidden="true" />
+					<NoteIcon size={16} aria-hidden="true" />
 					<Trans>Outcome</Trans>
 				</>
 			);
@@ -94,7 +94,7 @@ export function Turn({
 				)}
 				{detail && (
 					<span className={styles.detail} data-approved={approved || undefined}>
-						{approved && <CheckCircleIcon size={17} aria-hidden="true" />}
+						{approved && <CheckCircleIcon size={16} aria-hidden="true" />}
 						{detail}
 					</span>
 				)}
@@ -141,15 +141,17 @@ export function SpokenText({
 				{more && !expanded ? `${short.trimEnd()}…` : text}
 			</Text>
 			{more && (
-				<button
-					className={styles.readMore}
+				<Button
+					variant="subtle"
+					className="app-flush justify-self-start"
+					size="sm"
 					type="button"
 					aria-controls={id}
 					aria-expanded={expanded}
 					onClick={() => setExpanded(!expanded)}
 				>
 					{expanded ? t`Show less` : t`Read more`}
-				</button>
+				</Button>
 			)}
 			{approximate && <TimeNote />}
 		</>

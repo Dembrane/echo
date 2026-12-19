@@ -289,10 +289,9 @@ msgstr "Brainstorming"
 msgid "Cancel"
 msgstr "Zrušit"
 
-#. placeholder {0}: i + 2
 #: src/components/project/portal-editor/PortalUpgrade.tsx
-msgid "Card {0}"
-msgstr "Karta {0}"
+#~ msgid "Card {0}"
+#~ msgstr "Karta {0}"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 #~ msgid "Card {cardNumber}"
@@ -749,6 +748,7 @@ msgstr "Hidden"
 msgid "Hide preview"
 msgstr "Skrýt náhled"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
 #: src/components/project/portal-editor/sections/CardImageField.tsx
@@ -1521,8 +1521,8 @@ msgstr "Řekněte dembrane, které Popcorns jsou pro vás nejdůležitější."
 #~ msgstr "Děkujeme"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Thank you for participating!"
-msgstr "Děkujeme za účast!"
+msgid "Thank you for participating"
+msgstr "Děkujeme za účast"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Thank you message and closing actions"
@@ -1742,6 +1742,7 @@ msgstr "Použít režim inkognito"
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verify"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Verify"

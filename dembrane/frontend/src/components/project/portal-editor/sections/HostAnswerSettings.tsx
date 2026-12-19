@@ -66,7 +66,7 @@ export function FieldList({
 		setDraft("");
 	};
 	return (
-		<Stack gap={5}>
+		<Stack gap="xs">
 			<Text size="sm">
 				<Trans>Fields to collect</Trans>
 			</Text>
@@ -111,7 +111,7 @@ export function FieldList({
 										})
 									}
 								>
-									<XIcon size={15} />
+									<XIcon size={16} />
 								</ActionIcon>
 							) : null
 						}
@@ -197,14 +197,13 @@ export function HostAnswerSettings({
 					type="button"
 					data-verify-control
 					title={label}
-					size="compact-sm"
-					h={34}
-					px={8}
-					variant={checked ? "light" : "subtle"}
+					size="sm"
+					px="sm"
+					variant={checked ? "outline" : "subtle"}
 					color={checked ? undefined : "gray"}
 					aria-label={label}
-					leftSection={<SealCheckIcon size={17} />}
-					rightSection={<CaretDownIcon size={12} />}
+					leftSection={<SealCheckIcon size={16} />}
+					rightSection={<CaretDownIcon size={16} />}
 				>
 					{checked && !structured
 						? host.verify === "points"

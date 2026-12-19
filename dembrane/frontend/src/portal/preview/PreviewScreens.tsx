@@ -34,7 +34,7 @@ import {
 } from "../components/conversation/audio/talkRounds";
 import { DeckCard, type DeckExit, dealOff } from "../components/frame/DeckCard";
 import { DeckRail } from "../components/frame/DeckRail";
-import { type Lens, LensRail } from "../components/frame/LensRail";
+import type { Lens } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
 import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
 import { ParticipantSettingsModal } from "../components/settings/ParticipantSettingsModal";
@@ -140,16 +140,14 @@ const PreviewFrame = ({
 				/>
 			}
 			lensRail={
-				lenses.length > 1 ? (
-					<LensRail
-						items={lenses}
-						active={lens}
-						onSelect={(id) => {
-							if (id !== lens)
-								navigate(id === "verify" ? `${base}/verify` : base);
-						}}
-					/>
-				) : undefined
+				lenses.length > 1
+					? {
+							active: lens,
+							items: lenses,
+							onSelect: (id) =>
+								navigate(id === "verify" ? `${base}/verify` : base),
+						}
+					: undefined
 			}
 		>
 			{children}

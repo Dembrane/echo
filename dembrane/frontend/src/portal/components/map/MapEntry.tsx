@@ -29,15 +29,14 @@ export function MapEntryButton({
 	return (
 		<>
 			{warn && (
-				<Text id={noticeId} size="sm" ta="center" c="dimmed" mb="xs">
+				<Text id={noticeId} size="sm" c="dimmed" mb="sm">
 					<Trans>After you open the map, this receipt is read-only.</Trans>
 				</Text>
 			)}
 			<Button
 				variant="filled"
-				size="md"
-				px={24}
-				mih={44}
+				size="lg"
+				data-wrap
 				fullWidth
 				aria-describedby={warn ? noticeId : undefined}
 				rightSection={<ArrowRightIcon size={16} weight="light" />}
@@ -69,21 +68,9 @@ export function CreatePortalButton({
 		<Button
 			type="button"
 			variant="filled"
-			size="md"
+			size="lg"
+			data-wrap
 			fullWidth={surface === "receipt"}
-			mih={44}
-			h="auto"
-			px={24}
-			py={9}
-			styles={{
-				inner: { height: "auto" },
-				label: {
-					height: "auto",
-					lineHeight: 1.35,
-					overflowWrap: "anywhere",
-					whiteSpace: "normal",
-				},
-			}}
 			rightSection={<ArrowRightIcon size={16} weight="light" aria-hidden />}
 			onClick={() =>
 				startProjectFromReceipt({

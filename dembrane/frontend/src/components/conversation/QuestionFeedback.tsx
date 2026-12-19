@@ -93,7 +93,7 @@ export function QuestionFeedback({
 									? t`Explore · round ${round}`
 									: t`Explore`);
 						return (
-							<Stack key={key} gap={3}>
+							<Stack key={key} gap="xs">
 								<Text size="sm" style={{ overflowWrap: "anywhere" }}>
 									{question}
 								</Text>

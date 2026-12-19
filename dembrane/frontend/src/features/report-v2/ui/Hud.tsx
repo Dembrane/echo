@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { Button } from "@mantine/core";
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { type RefObject, useEffect, useRef } from "react";
 import { useReportV2Catalog } from "../i18n";
@@ -22,7 +23,7 @@ const zoomText = (k: number) => `${Math.max(1, Math.round(k * 100))}%`;
 /** The zoom readout is written to the DOM directly, so camera motion never re-renders React. */
 export function Hud({ zoomFeed, onFit, onZoomIn, onZoomOut }: HudProps) {
 	useReportV2Catalog();
-	const pctRef = useRef<HTMLSpanElement | null>(null);
+	const pctRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
 		const feed = zoomFeed.current;
@@ -40,38 +41,48 @@ export function Hud({ zoomFeed, onFit, onZoomIn, onZoomOut }: HudProps) {
 	}, [zoomFeed]);
 
 	return (
-		<div aria-label={t`Map controls`} className={classes.group} role="toolbar">
-			<span
+		<Button.Group aria-label={t`Map controls`} className="shrink-0">
+			<Button.GroupSection
+				size="xs"
+				px="sm"
+				variant="default"
+				color="gray"
 				className={classes.readout}
 				data-testid="report-v2-zoom-pct"
 				ref={pctRef}
 			/>
-			<button
-				className={classes.btn}
+			<Button
+				size="xs"
+				color="gray"
+				px="sm"
 				data-testid="report-v2-fit-map"
 				onClick={onFit}
 				type="button"
 			>
 				{t`Fit map`}
-			</button>
-			<button
+			</Button>
+			<Button
+				size="xs"
+				color="gray"
+				px="sm"
 				aria-label={t`Zoom out`}
-				className={classes.btn}
 				data-testid="report-v2-zoom-out"
 				onClick={onZoomOut}
 				type="button"
 			>
 				<MinusIcon size={16} />
-			</button>
-			<button
+			</Button>
+			<Button
+				size="xs"
+				color="gray"
+				px="sm"
 				aria-label={t`Zoom in`}
-				className={classes.btn}
 				data-testid="report-v2-zoom-in"
 				onClick={onZoomIn}
 				type="button"
 			>
 				<PlusIcon size={16} />
-			</button>
-		</div>
+			</Button>
+		</Button.Group>
 	);
 }

@@ -6051,6 +6051,7 @@ msgid "error.action.contact_admin_named"
 msgstr "Envoyer un e-mail à {name}"
 
 #: src/routes/auth/Register.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Email address"
 msgstr "Adresse e-mail"
 
@@ -15177,7 +15178,6 @@ msgstr "Six week-ends répartis sur sept mois"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
-#: src/portal/components/verify/ReceiptCard.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Skip"
@@ -15195,6 +15195,7 @@ msgid "participant.button.verify_prompt.skip"
 msgstr "Passer"
 
 #. placeholder {0}: row.label
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/portal/components/verify/ReceiptCard.tsx
 msgid "Skip {0}"
 msgstr "Passer {0}"
@@ -16212,11 +16213,17 @@ msgid "Text contributions and follow-up forms."
 msgstr "Des contributions écrites et des formulaires de suivi."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Thank you"
+msgstr "Merci"
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Thank you for participating"
+msgstr "Merci pour votre participation"
+
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you for participating!"
 msgstr "Merci pour votre participation !"
 
-#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you!"
 msgstr "Merci !"

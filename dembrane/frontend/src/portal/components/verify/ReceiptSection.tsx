@@ -76,7 +76,7 @@ export const ReceiptSection = ({
 				aria-hidden="true"
 				{...testId("portal-receipt-tear")}
 			/>
-			<Stack gap={6} py="md">
+			<Stack gap="sm" py="md">
 				{title?.block === "title" ? (
 					editor.editing ? (
 						render(title)

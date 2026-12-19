@@ -2,6 +2,7 @@ import { Box } from "@mantine/core";
 import clsx from "clsx";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { createPortal } from "react-dom";
+import { LensRail, type LensRailProps } from "./LensRail";
 
 /**
  * The recording screen's frame: Channel, an alert when something is wrong, the Lens rail,
@@ -19,7 +20,7 @@ export const PortalFrame = ({
 }: {
 	channel: ReactNode;
 	alert?: ReactNode;
-	lensRail?: ReactNode;
+	lensRail?: LensRailProps;
 	/** The stage. */
 	children?: ReactNode;
 }) => {
@@ -33,8 +34,11 @@ export const PortalFrame = ({
 			>
 				{channel}
 				{alert}
-				{lensRail}
-				<Box className="flex min-h-0 flex-1 flex-col">{children}</Box>
+				{lensRail ? (
+					<LensRail {...lensRail}>{children}</LensRail>
+				) : (
+					<Box className="flex min-h-0 flex-1 flex-col">{children}</Box>
+				)}
 				{/* A stage that renders no Dock leaves this empty, and empty collapses it. */}
 				<Box
 					ref={setDock}

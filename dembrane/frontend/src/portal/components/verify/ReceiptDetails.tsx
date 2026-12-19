@@ -1,7 +1,7 @@
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Group, Text } from "@mantine/core";
+import { Group, Text, UnstyledButton } from "@mantine/core";
 import { CaretDownIcon, SealCheckIcon } from "@phosphor-icons/react";
 import { useId, useState } from "react";
 import type { ReceiptKind } from "@/lib/api";
@@ -13,14 +13,14 @@ export function VerifiedAt({ at }: { at?: string | null }) {
 	if (!at || !Number.isFinite(Date.parse(at))) return null;
 	return (
 		<Group
-			gap={6}
+			gap="sm"
 			wrap="nowrap"
 			align="flex-start"
 			{...testId("portal-receipt-checked")}
 		>
 			<SealCheckIcon
-				className="shrink-0 mt-0.5"
-				size={17}
+				className="h-[1lh] shrink-0"
+				size={16}
 				weight="light"
 				aria-hidden
 			/>
@@ -53,7 +53,7 @@ export function PopcornBody({
 	const highlight = (
 		<span className={classes.highlight} style={{ textDecoration: td }}>
 			<span className={classes.popcornKind} title={label}>
-				<KindIcon size={21} weight="light" aria-hidden />
+				<KindIcon size={20} weight="light" aria-hidden />
 				<span className="sr-only">{label}</span>
 			</span>
 			{phrase}
@@ -67,7 +67,7 @@ export function PopcornBody({
 		);
 	return (
 		<div>
-			<button
+			<UnstyledButton
 				className={classes.popcorn}
 				type="button"
 				aria-controls={open ? id : undefined}
@@ -76,8 +76,8 @@ export function PopcornBody({
 				onClick={() => setOpen(!open)}
 			>
 				<span dir="auto">{highlight}</span>
-				<CaretDownIcon size={17} aria-hidden />
-			</button>
+				<CaretDownIcon size={16} aria-hidden />
+			</UnstyledButton>
 			{open && (
 				<blockquote className={classes.quote} id={id} dir="auto">
 					{quote}

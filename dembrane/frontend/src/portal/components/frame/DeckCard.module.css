@@ -24,7 +24,7 @@
 	/* Above a copy left under it (Back), below a copy flicked off it. */
 	z-index: 1;
 	/* Room under the card for the float shadow at the foot of the stage. */
-	margin-bottom: var(--mantine-spacing-lg);
+	margin-bottom: var(--mantine-spacing-sm);
 }
 
 .stack[data-has-next] {
@@ -57,9 +57,9 @@
 	isolation: isolate;
 	display: flex;
 	flex-direction: column;
-	gap: var(--mantine-spacing-lg);
+	gap: var(--mantine-spacing-md);
 	min-height: 220px;
-	padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
+	padding: var(--mantine-spacing-md);
 	background-color: var(--app-surface);
 	border: var(--app-stroke) solid var(--app-rule-color);
 	box-shadow: var(--app-float);

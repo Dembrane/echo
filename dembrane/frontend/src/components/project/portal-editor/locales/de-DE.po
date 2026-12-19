@@ -289,10 +289,9 @@ msgstr "Brainstorming"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#. placeholder {0}: i + 2
 #: src/components/project/portal-editor/PortalUpgrade.tsx
-msgid "Card {0}"
-msgstr "Karte {0}"
+#~ msgid "Card {0}"
+#~ msgstr "Karte {0}"
 
 #: src/components/project/portal-editor/sections/CardImageField.tsx
 #~ msgid "Card {cardNumber}"
@@ -749,6 +748,7 @@ msgstr "Verborgen"
 msgid "Hide preview"
 msgstr "Vorschau ausblenden"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
 #: src/components/project/portal-editor/sections/CardImageField.tsx
@@ -1521,8 +1521,8 @@ msgstr "Geben Sie an dembrane weiter, welche Popcorns Ihnen am wichtigsten sind.
 #~ msgstr "Danke"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Thank you for participating!"
-msgstr "Vielen Dank für deine Teilnahme!"
+msgid "Thank you for participating"
+msgstr "Vielen Dank für deine Teilnahme"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Thank you message and closing actions"
@@ -1742,6 +1742,7 @@ msgstr "Inkognitomodus verwenden"
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verifizieren"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #: src/components/project/portal-editor/sections/HostAnswerSettings.tsx
 msgid "Verify"

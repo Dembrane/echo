@@ -37,6 +37,15 @@ type StopRecordingConfirmationModalProps = {
 	handleVerify?: () => void;
 };
 
+const pauseAction = {
+	"data-wrap": true,
+	fullWidth: true,
+	justify: "flex-start",
+	px: "var(--button-padding-x)",
+	size: "lg",
+	ta: "start",
+} as const;
+
 /**
  * Stop's one menu: Keep talking (primary), Review what you shared (when Verify is offered),
  * then tertiary actions at the bottom (Skip to the results / Finish and see results, and
@@ -76,10 +85,10 @@ export const StopRecordingConfirmationModal = ({
 			centered
 			title={<Trans id="participant.modal.now_paused.title">Now paused</Trans>}
 			size="sm"
-			padding="xl"
+			padding="lg"
 			{...testId("portal-audio-stop-modal")}
 		>
-			<Stack gap="lg">
+			<Stack gap="md">
 				<Text size="md">
 					<Trans id="participant.modal.now_paused.prompt">
 						What would you like to do?
@@ -104,7 +113,7 @@ export const StopRecordingConfirmationModal = ({
 						{...testId("portal-audio-upload-progress")}
 					>
 						{/* One box for both icons, so the text starts in the same place. */}
-						<Center w={20} h={20}>
+						<Center w={20} h="1lh" className="shrink-0">
 							{isComplete ? (
 								<CheckCircleIcon size={20} color="var(--app-success)" />
 							) : (
@@ -135,8 +144,7 @@ export const StopRecordingConfirmationModal = ({
 				<Stack gap="sm">
 					<Button
 						variant="filled"
-						size="md"
-						fullWidth
+						{...pauseAction}
 						onClick={handleKeepTalking}
 						leftSection={
 							<MicrophoneIcon size={20} weight="light" aria-hidden />
@@ -150,9 +158,8 @@ export const StopRecordingConfirmationModal = ({
 
 					{verify && (
 						<Button
-							variant="default"
-							size="md"
-							fullWidth
+							color="gray"
+							{...pauseAction}
 							onClick={handleVerify}
 							disabled={isStopping}
 							leftSection={
@@ -172,8 +179,7 @@ export const StopRecordingConfirmationModal = ({
 						<Button
 							variant="subtle"
 							color="gray"
-							size="md"
-							fullWidth
+							{...pauseAction}
 							onClick={handleSkipVerification ?? handleConfirmFinish}
 							loading={isStopping}
 							disabled={isFinishDisabled}
@@ -190,8 +196,7 @@ export const StopRecordingConfirmationModal = ({
 						<Button
 							variant="subtle"
 							color="gray"
-							size="md"
-							fullWidth
+							{...pauseAction}
 							onClick={handleConfirmFinish}
 							loading={isStopping}
 							disabled={isFinishDisabled}
@@ -209,8 +214,7 @@ export const StopRecordingConfirmationModal = ({
 					<Button
 						variant="subtle"
 						color="gray"
-						size="md"
-						fullWidth
+						{...pauseAction}
 						onClick={handleSwitchToText}
 						disabled={isStopping}
 						leftSection={<KeyboardIcon size={20} weight="light" aria-hidden />}

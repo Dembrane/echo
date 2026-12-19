@@ -18,6 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import { useQueries } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { lightRoles } from "@/colors";
 import { apiJson } from "@/lib/apiJson";
 import type { CardImage, PortalCardSettings } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
@@ -80,7 +81,7 @@ async function readImage(file: File) {
 			const scale = Math.min(1, side / Math.max(w, h));
 			canvas.width = Math.max(1, Math.round(w * scale));
 			canvas.height = Math.max(1, Math.round(h * scale));
-			ctx.fillStyle = "#fff";
+			ctx.fillStyle = lightRoles.surface;
 			ctx.fillRect(0, 0, canvas.width, canvas.height);
 			ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 			const data = canvas.toDataURL("image/jpeg", 0.86);
@@ -158,7 +159,7 @@ export function CardImageField({
 			label={title ?? t`Host question`}
 			onSelect={onSelect}
 			actions={
-				<Group gap={2} ml="auto" className={styles.toolbar} wrap="nowrap">
+				<Group gap="xs" ml="auto" className={styles.toolbar} wrap="nowrap">
 					{verification}
 					{!readOnly && (
 						<FileButton
@@ -180,7 +181,7 @@ export function CardImageField({
 										aria-label={label}
 										{...testId(`portal-editor-image-add-${cardNumber}`)}
 									>
-										<ImageIcon size={18} aria-hidden />
+										<ImageIcon size={16} aria-hidden />
 									</ActionIcon>
 								</Tooltip>
 							)}
@@ -190,16 +191,14 @@ export function CardImageField({
 				</Group>
 			}
 		>
-			<Stack gap={5} miw={0} className={styles.fields}>
+			<Stack gap="sm" miw={0} className={styles.fields}>
 				{children}
 				{image && (
 					<Group
 						align="flex-start"
 						gap="xs"
 						wrap="nowrap"
-						mt={2}
 						className={styles.attachment}
-						data-editing={editing || undefined}
 					>
 						{src ? (
 							<img
@@ -220,7 +219,7 @@ export function CardImageField({
 							</Text>
 						)}
 						{editing && !readOnly ? (
-							<Group flex={1} miw={0} gap={4} wrap="nowrap" align="flex-start">
+							<Group flex={1} miw={0} gap="xs" wrap="nowrap" align="flex-start">
 								<Textarea
 									autosize
 									autoFocus
@@ -253,18 +252,20 @@ export function CardImageField({
 									aria-label={t`Done`}
 									onClick={() => setEditing(false)}
 								>
-									<CheckIcon size={18} />
+									<CheckIcon size={16} />
 								</ActionIcon>
 							</Group>
 						) : (
 							!readOnly && (
 								<Button
-									size="compact-sm"
+									size="sm"
+									data-wrap
+									px="sm"
 									type="button"
 									variant="subtle"
 									color={image.alt ? "gray" : undefined}
 									my="auto"
-									leftSection={<PencilSimpleIcon size={15} />}
+									leftSection={<PencilSimpleIcon size={16} />}
 									onClick={() => setEditing(true)}
 								>
 									{image.alt ? t`Edit description` : t`Add description`}
@@ -289,7 +290,7 @@ export function CardImageField({
 									}}
 									{...testId(`portal-editor-image-remove-${cardNumber}`)}
 								>
-									<XIcon size={17} />
+									<XIcon size={16} />
 								</ActionIcon>
 							</Tooltip>
 						)}

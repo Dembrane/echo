@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import {
 	Box,
 	Button,
+	CloseButton,
 	Group,
 	NativeSelect,
 	Stack,
@@ -134,9 +135,14 @@ const Kicker = ({ item }: { item: ReceiptItemView }) => {
 		item.block === "popcorn" ? popcornIcon(item.kind) : BLOCK_ICON[item.block];
 	const kind = item.block === "popcorn" ? kindLabel(item.kind) : "";
 	return (
-		<Group gap="xs" wrap="nowrap">
-			<Text size="md" className="inline-flex items-center gap-2">
-				<KindIcon size={20} weight="light" aria-hidden className="flex-none" />
+		<Group gap="xs" wrap="nowrap" align="flex-start">
+			<Text size="md" className="inline-flex items-start gap-2">
+				<KindIcon
+					size={20}
+					weight="light"
+					aria-hidden
+					className="h-[1lh] flex-none"
+				/>
 				{item.block === "popcorn"
 					? t`Popcorn · ${kind}`
 					: receiptItemLabel(item)}
@@ -287,7 +293,12 @@ type EditProps = {
 
 export const EditFields = (props: EditProps) => (
 	<Stack gap="sm" className="ph-no-capture">
-		<fieldset disabled={props.saving} className="m-0 min-w-0 border-0 p-0">
+		<fieldset disabled={props.saving} className={classes.fields}>
+			{props.item.block === "popcorn" && (
+				<legend className="sr-only">
+					{receiptItemLabel(headingItem(props.item, props.draft))}
+				</legend>
+			)}
 			<Inputs {...props} />
 		</fieldset>
 		{props.startedOn !== undefined &&
@@ -322,16 +333,18 @@ const Inputs = ({
 }: EditProps) => {
 	if ("rows" in draft && item.block === "demographics")
 		return (
-			<Stack gap="sm">
+			<>
 				{item.rows.map((row, index) => (
 					<TextInput
+						size="lg"
 						key={row.key}
 						label={row.label}
 						rightSection={
 							draft.rows[index]?.value ? (
-								<Button
-									variant="subtle"
-									size="compact-xs"
+								<CloseButton
+									size="xl"
+									title={t`Skip ${row.label}`}
+									aria-label={t`Skip ${row.label}`}
 									onClick={() =>
 										onChange({
 											rows: draft.rows.map((r, i) =>
@@ -339,13 +352,9 @@ const Inputs = ({
 											),
 										})
 									}
-									aria-label={t`Skip ${row.label}`}
-								>
-									<Trans>Skip</Trans>
-								</Button>
+								/>
 							) : null
 						}
-						rightSectionWidth={64}
 						placeholder={t`Leave blank to skip`}
 						maxLength={500}
 						description={countNearLimit(draft.rows[index]?.value ?? "", 500)}
@@ -362,16 +371,17 @@ const Inputs = ({
 						{...testId(`portal-receipt-edit-row-${row.key}`)}
 					/>
 				))}
-			</Stack>
+			</>
 		);
 	if ("phrase" in draft && item.block === "popcorn") {
 		const selected = draft.kind ?? item.kind;
 		const choices = kinds.includes(item.kind) ? kinds : [item.kind, ...kinds];
 		const KindIcon = popcornIcon(selected);
 		return (
-			<Stack gap="xs">
+			<>
 				{choices.length > 1 ? (
 					<NativeSelect
+						size="lg"
 						aria-label={t`Popcorn type`}
 						description={
 							startedOn !== undefined ? kindDescription(selected) : undefined
@@ -389,7 +399,7 @@ const Inputs = ({
 						{...testId("portal-receipt-edit-kind")}
 					/>
 				) : (
-					<Group gap={6} align="flex-start">
+					<Group gap="sm" align="flex-start">
 						<KindIcon size={20} weight="light" aria-hidden />
 						<Text size="sm">{kindLabel(selected)}</Text>
 					</Group>
@@ -410,12 +420,13 @@ const Inputs = ({
 					}
 					{...testId("portal-receipt-edit-field")}
 				/>
-			</Stack>
+			</>
 		);
 	}
 	if ("text" in draft && item.block === "title")
 		return (
 			<TextInput
+				size="lg"
 				aria-label={receiptItemLabel(item)}
 				value={draft.text}
 				maxLength={TITLE_MAX}
@@ -596,7 +607,9 @@ export const ReceiptCard = ({
 									{inlineDiff && (
 										<Button
 											variant="subtle"
-											size="compact-xs"
+											size="sm"
+											data-wrap
+											px="sm"
 											onClick={() => setClean((c) => !c)}
 											{...testId("portal-receipt-diff-toggle")}
 										>

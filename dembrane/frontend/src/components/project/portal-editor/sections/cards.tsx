@@ -142,7 +142,7 @@ const TalkCardsBuilder = (props: SectionProps) => {
 					);
 				const choose = (round = 0) => select(rows, i, round);
 				const actions = !readOnly && (
-					<Group gap={2} wrap="nowrap">
+					<Group gap="xs" wrap="nowrap">
 						<ActionIcon
 							size="lg"
 							variant="subtle"
@@ -191,7 +191,7 @@ const TalkCardsBuilder = (props: SectionProps) => {
 				return (
 					<Stack
 						key={row.id}
-						gap={4}
+						gap="xs"
 						{...testId(`portal-editor-talk-card-${i}`)}
 					>
 						{row.body === null ? (
@@ -268,6 +268,7 @@ const TalkCardsBuilder = (props: SectionProps) => {
 								}
 							>
 								<Textarea
+									size="md"
 									ref={(el) => {
 										if (el && focusNew.current === row.id) {
 											focusNew.current = null;
@@ -345,7 +346,7 @@ const TalkCardsBuilder = (props: SectionProps) => {
 						<Menu
 							styles={{
 								item: { alignItems: "flex-start" },
-								itemSection: { marginTop: 1 },
+								itemSection: { height: "1.5rem" },
 							}}
 							position="bottom-start"
 							width={276}
@@ -354,9 +355,8 @@ const TalkCardsBuilder = (props: SectionProps) => {
 						>
 							<Menu.Target>
 								<Button
-									variant="light"
-									leftSection={<PlusIcon size={17} />}
-									rightSection={<CaretDownIcon size={14} />}
+									leftSection={<PlusIcon size={16} />}
+									rightSection={<CaretDownIcon size={16} />}
 									{...testId("portal-editor-add-step")}
 								>
 									<Trans>Add step</Trans>

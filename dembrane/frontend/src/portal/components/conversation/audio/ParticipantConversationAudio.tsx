@@ -31,7 +31,7 @@ import { testId } from "@/lib/testUtils";
 import { useResumeVisits } from "@/portal/hooks/useCardVisit";
 import { openLaterScreen } from "@/portal/laterScreens";
 import { ChannelAlert } from "../../frame/ChannelAlert";
-import { type Lens, LensRail } from "../../frame/LensRail";
+import type { Lens } from "../../frame/LensRail";
 import { PortalChannel } from "../../frame/PortalChannel";
 import { Dock, PortalFrame, StageScroll } from "../../frame/PortalFrame";
 import { useMicSilence } from "../../frame/useMicSilence";
@@ -837,9 +837,14 @@ export const ParticipantConversationAudio = () => {
 				}
 				alert={alert}
 				lensRail={
-					lenses.length > 1 && (inRecording || hasAudio) ? (
-						<LensRail items={lenses} active={lens} onSelect={selectLens} />
-					) : undefined
+					lenses.length > 1
+						? {
+								active: lens,
+								hidden: !inRecording && !hasAudio,
+								items: lenses,
+								onSelect: selectLens,
+							}
+						: undefined
 				}
 			>
 				<Outlet
@@ -865,10 +870,11 @@ export const ParticipantConversationAudio = () => {
 				{/* While recording, the Talk deck draws the Dock. */}
 				{lens === "talk" && !inRecording && !errored && (
 					<Dock>
-						<Group className="w-full" wrap="nowrap">
+						<Group gap="sm" align="stretch" wrap="nowrap">
 							<Button
 								size="lg"
 								variant="filled"
+								data-wrap
 								leftSection={<MicrophoneIcon size={20} />}
 								onClick={handleStartRecording}
 								loading={recordLoading}
@@ -879,20 +885,21 @@ export const ParticipantConversationAudio = () => {
 								<Trans id="participant.button.record">Record</Trans>
 							</Button>
 
-							<I18nLink to={textModeUrl}>
-								<Button
-									size="lg"
-									px="lg"
-									aria-label={t`Switch to text`}
-									{...testId("portal-audio-switch-to-text-button")}
-								>
-									<ArticleNyTimesIcon size={20} />
-								</Button>
-							</I18nLink>
+							<Button
+								component={I18nLink}
+								to={textModeUrl}
+								size="lg"
+								px="md"
+								aria-label={t`Switch to text`}
+								{...testId("portal-audio-switch-to-text-button")}
+							>
+								<ArticleNyTimesIcon size={20} />
+							</Button>
 
 							{!isStopping && chunks?.data && chunks.data.length > 0 && (
 								<Button
 									size="lg"
+									data-wrap
 									onClick={() => dispatch({ type: "confirmFinish" })}
 									leftSection={
 										<CheckIcon size={20} className="hidden sm:block" />

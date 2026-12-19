@@ -16,6 +16,31 @@
 	border-radius: 9999px;
 }
 
+/* Opt in where a translated label may need two lines. Keep Mantine's size
+ * as the minimum, including on links rendered with Button component={...}. */
+.root[data-wrap] {
+	min-width: 0;
+	max-width: 100%;
+	height: auto;
+}
+
+.root[data-wrap] :global(.mantine-Button-inner) {
+	min-height: calc(var(--button-height) - 2 * var(--app-stroke));
+	padding-block: var(--mantine-spacing-xs);
+}
+
+.root[data-wrap] :global(.mantine-Button-label) {
+	height: auto;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	line-height: var(--app-line-height-lg);
+}
+
+/* An arrow normally reduces the end padding. Keep both caps of the pill free. */
+.root[data-wrap][data-variant="filled"] {
+	padding-inline: var(--button-padding-x);
+}
+
 .root:focus-visible {
 	outline: calc(2 * 1.36px) solid var(--app-action);
 	outline-offset: 2px;

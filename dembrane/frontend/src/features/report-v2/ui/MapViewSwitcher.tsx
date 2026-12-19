@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { UnstyledButton } from "@mantine/core";
 import { type ReactNode, useEffect, useRef } from "react";
 import type { ViewId, ViewSpec } from "../types";
 import { viewLabel } from "./labels";
@@ -45,7 +46,7 @@ export function MapViewSwitcher({
 			{views.map((view) => {
 				const label = labelFor(view);
 				return (
-					<button
+					<UnstyledButton
 						aria-pressed={viewId === view.id}
 						className={classes.layoutButton}
 						data-active={viewId === view.id}
@@ -59,7 +60,7 @@ export function MapViewSwitcher({
 					>
 						{iconFor?.(view)}
 						<span className={classes.layoutButtonLabel}>{label}</span>
-					</button>
+					</UnstyledButton>
 				);
 			})}
 		</nav>

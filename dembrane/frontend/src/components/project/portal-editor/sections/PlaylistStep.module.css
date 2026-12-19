@@ -3,11 +3,12 @@
 	--paper: var(--mantine-color-body);
 	--active: var(--app-text);
 	--accent: var(--app-text);
-	--inset: 12px;
+	--inset: var(--mantine-spacing-md);
+	--line: 1.5rem;
 	min-width: 0;
 	container-type: inline-size;
 	background: color-mix(in srgb, var(--accent) 3%, transparent);
-	border-block: 1px solid var(--edge);
+	border-block: var(--app-stroke) solid var(--edge);
 }
 .step:is([data-kind="explore"], [data-kind="verify"]) {
 	--accent: var(--mantine-primary-color-filled);
@@ -30,73 +31,71 @@
 .header {
 	display: flex;
 	align-items: flex-start;
-	gap: 8px;
+	gap: var(--mantine-spacing-sm);
 	padding-inline: var(--inset);
+}
+.heading {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font: inherit;
 }
 .title {
 	display: flex;
 	align-items: flex-start;
-	flex: 1;
-	min-width: 0;
-	gap: 9px;
-	padding-block: 14px;
+	width: 100%;
+	gap: var(--mantine-spacing-sm);
+	padding-block: calc((3rem - var(--line)) / 2);
 	color: var(--active);
 	font-size: var(--mantine-font-size-sm);
-	line-height: 22px;
+	line-height: var(--line);
 	text-align: start;
-}
-button.title {
-	cursor: pointer;
-}
-button.title:focus:not(:focus-visible) {
-	outline: none;
-}
-button.title:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 1px;
 }
 .title svg {
 	flex: none;
-	height: 22px;
+	height: var(--line);
 }
 .copy {
+	display: grid;
 	flex: 1;
 	min-width: 0;
+	column-gap: var(--mantine-spacing-sm);
 	overflow-wrap: anywhere;
 }
+.copy:has(.description) {
+	grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+}
 .description {
-	margin-inline-start: 10px;
 	color: var(--mantine-color-dimmed);
 }
 .actions {
 	display: flex;
 	align-items: center;
-	min-height: 50px;
+	min-height: 3rem;
 }
-@container (max-width: 480px) {
-	.header {
-		--inset: 8px;
-		gap: 4px;
+@container (max-width: 32rem) {
+	.step > * {
+		--inset: var(--mantine-spacing-sm);
 	}
-	.title {
-		gap: 6px;
+	.header {
+		gap: var(--mantine-spacing-xs);
+	}
+	.copy:has(.description) {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.description {
-		display: block;
 		font-size: var(--mantine-font-size-xs);
 		line-height: 1.4;
-		margin: 2px 0 0;
 	}
 }
 @container (max-width: 340px) {
 	.header:has(.reorder) {
 		display: block;
-		padding-bottom: 6px;
+		padding-bottom: var(--mantine-spacing-sm);
 	}
 	.header:has(.reorder) .title {
-		width: 100%;
 		min-height: 44px;
-		padding-block: 10px 6px;
+		padding-block: var(--mantine-spacing-sm);
 	}
 	.reorder {
 		min-height: 36px;

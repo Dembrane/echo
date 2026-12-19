@@ -46,7 +46,9 @@ for (const lang of ["en-US", "nl-NL"]) {
 			["none", []],
 		] as const) {
 			await open(page, `frame&modes=${modes}`, lang);
-			await expect(page.getByTestId("portal-audio-stop-button")).toBeVisible();
+			const stop = page.getByTestId("portal-audio-stop-button");
+			await expect(stop).toBeVisible();
+			expect((await stop.boundingBox())?.height).toBe(48);
 			const rail = page.getByTestId("portal-lens-rail");
 			if (lenses.length === 0) await expect(rail).toHaveCount(0);
 			else await expect(rail.getByRole("tab")).toHaveCount(lenses.length);
@@ -91,13 +93,16 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await page.getByTestId("portal-lens-talk").click();
 		await expect(page.getByTestId("portal-talk-question")).toBeVisible();
 
-		// The host's three cards come first (Cards 2 to 4), then an AI follow-up (Card 5).
+		// Name each step by type. The progress rail tracks position, including the opening card.
 		await open(page, "frame&modes=both", lang);
 		const kicker = page.getByTestId("portal-talk-kicker");
-		for (const card of [2, 3, 4]) {
-			await expect(page.getByTestId("portal-talk-count")).toContainText(
-				String(card),
+		for (const index of [1, 2, 3]) {
+			await expect(page.getByTestId("portal-talk-count")).toHaveText(
+				nl ? "Vraag van de gespreksleider" : "Host question",
 			);
+			await expect(
+				page.getByTestId("portal-talk-rail").locator("[data-state]").nth(index),
+			).toHaveAttribute("data-state", "current");
 			await expect(kicker).toHaveAttribute("data-source", "starter");
 			if (!nl) await expect(kicker).toHaveText("From your host");
 			await page.getByTestId("portal-talk-next-button").click();
@@ -122,11 +127,29 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await shot("deck");
 		expect(await noSideScroll(page)).toBe(true);
 
-		// Stop opens the Now paused menu at once, with the way back to the receipt first.
+		// The pause menu keeps all actions in one column, including longer translations.
 		await open(page, "frame&modes=both", lang);
 		await page.getByTestId("portal-audio-stop-button").click();
 		const review = page.getByTestId("portal-audio-verify-button");
 		await expect(review).toBeVisible();
+		const actions = page
+			.getByTestId("portal-audio-stop-modal")
+			.getByRole("button")
+			.filter({ hasText: /\S/ });
+		await expect(actions).toHaveCount(4);
+		const boxes = await actions.evaluateAll((buttons) =>
+			buttons.map((button) => {
+				const icon = button.querySelector("svg");
+				return {
+					height: button.offsetHeight,
+					x: icon?.getBoundingClientRect().left,
+				};
+			}),
+		);
+		expect(
+			boxes.every(({ height, x }) => height >= 48 && x !== undefined),
+		).toBe(true);
+		expect(new Set(boxes.map(({ x }) => x)).size).toBe(1);
 		await page.waitForTimeout(300);
 		await shot("stop-verify");
 		await page.getByTestId("portal-audio-stop-resume-button").click();
@@ -166,24 +189,43 @@ for (const lang of ["en-US", "nl-NL"]) {
 		// The bare address opens the Verify page.
 		await open(page, "editor", lang);
 		await expect(page.getByTestId("portal-editor-page-verify")).toBeVisible();
-		// The stepper shows one option at a time, so each check opens its own.
-		await open(page, "editor&section=explore&option=enabled", lang);
-		const explore = page.getByTestId("portal-editor-go-deeper-switch");
-		await expect(explore).toBeAttached();
-		await open(page, "editor&section=explore&option=other-conversations", lang);
+		// Follow the same playlist steps as the host in the editor.
+		await open(page, "editor&section=explore&option=description", lang);
+		const explore = page.getByTestId("portal-editor-explore-step-3");
+		await explore.getByRole("button", { expanded: false }).click();
+		const rounds = page.getByTestId("portal-editor-rounds");
+		await expect(rounds).toBeVisible();
 		await expect(
-			page.getByTestId("portal-editor-cross-pollination-switch"),
-		).toBeAttached();
-		// The phone opens the Talk deck on the generated follow-up card.
+			explore.getByTestId("portal-editor-cross-pollination-switch"),
+		).toBeChecked();
 		const phone = page.frameLocator("iframe");
-		const generated = phone.locator(
-			'[data-testid="portal-conversation-description"][data-source="ai"]',
-		);
-		await expect(generated).toBeVisible();
 		await expect(
-			generated.getByText(nl ? "Gegenereerd" : "Generated"),
-		).toBeVisible();
-		await open(page, "editor&section=verify&option=topics", lang);
+			phone.getByTestId("portal-conversation-description"),
+		).toHaveAttribute("data-source", "ai");
+		await expect(phone.getByTestId("portal-talk-kicker")).toContainText(
+			nl ? "Aanbevolen" : "Suggested",
+		);
+		// A built-in example must never be labelled as a generated result.
+		await expect(phone.getByTestId("portal-talk-kicker")).not.toContainText(
+			nl ? "Gegenereerd" : "Generated",
+		);
+		await rounds.selectOption("duration");
+		const heights = await Promise.all(
+			["rounds", "minutes", "timer-from"].map(async (id) => {
+				const control = page.getByTestId(`portal-editor-${id}`);
+				await expect(control).toBeVisible();
+				return (await control.boundingBox())?.height;
+			}),
+		);
+		expect(heights).toEqual([40, 40, 40]);
+		await page
+			.getByTestId("portal-editor-journey-verify")
+			.getByRole("button", { expanded: false })
+			.click();
+		await page
+			.getByTestId("portal-editor-review-summary")
+			.getByRole("button", { expanded: false })
+			.click();
 		await expect(
 			page.getByTestId("portal-editor-verify-topic-heard"),
 		).toBeAttached();
@@ -208,7 +250,7 @@ for (const lang of ["en-US", "nl-NL"]) {
 			.frameLocator("iframe")
 			.getByTestId("portal-talk-question");
 		await expect(input(2)).toBeVisible();
-		// The phone shows the host's first card, Card 2, and follows each edit.
+		// The phone shows the first host question and follows each edit.
 		await expect(question).toHaveText(await input(0).inputValue());
 		await input(0).fill("Think of a place you love");
 		await expect(
@@ -219,10 +261,13 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await expect(page.getByTestId("portal-editor-talk-card-tip-0")).toHaveCount(
 			0,
 		);
-		// Move it down: the next card is now first on the phone.
+		// The preview follows the selected question to its new position.
 		const second = await input(1).inputValue();
 		await page.getByTestId("portal-editor-talk-card-down-0").click();
 		await expect(input(0)).toHaveValue(second);
+		await expect(input(1)).toHaveValue("Which place do you love?");
+		await expect(question).toHaveText("Which place do you love?");
+		await input(0).focus();
 		await expect(question).toHaveText(second);
 		await page.getByTestId("portal-editor-talk-card-up-1").click();
 		await expect(question).toHaveText("Which place do you love?");
@@ -235,6 +280,7 @@ for (const lang of ["en-US", "nl-NL"]) {
 			page.getByTestId("portal-editor-explore-step-2"),
 		).toBeVisible();
 		// Add a card, then remove it again.
+		await page.getByTestId("portal-editor-add-step").click();
 		await page.getByTestId("portal-editor-talk-card-add").click();
 		await expect(input(4)).toBeVisible();
 		await page.getByTestId("portal-editor-talk-card-remove-4").click();
@@ -277,7 +323,9 @@ for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 					for (const id of ids) {
 						const button = page.getByTestId(id);
 						await expect(button).toBeVisible();
-						tops.push((await button.boundingBox())?.y ?? -1);
+						const box = await button.boundingBox();
+						expect(box?.height, id).toBeGreaterThanOrEqual(48);
+						tops.push(box?.y ?? -1);
 						const clipped = await button.evaluate((b) =>
 							[b, ...b.querySelectorAll("*")].some(
 								// A visually hidden label is a 1px box on purpose.

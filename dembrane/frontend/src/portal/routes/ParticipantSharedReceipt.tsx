@@ -5,6 +5,7 @@ import {
 	ArrowLeftIcon,
 	DownloadSimpleIcon,
 	LockIcon,
+	MicrophoneIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { type ComponentProps, type ComponentType, lazy, Suspense } from "react";
@@ -24,12 +25,17 @@ import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectB
 
 export const ReadOnlyBadge = () => (
 	<Group
-		gap="xs"
+		gap="sm"
 		wrap="nowrap"
-		align="center"
+		align="flex-start"
 		{...testId("portal-receipt-read-only")}
 	>
-		<LockIcon size={16} weight="light" aria-hidden />
+		<LockIcon
+			className="shrink-0 mt-0.5"
+			size={16}
+			weight="light"
+			aria-hidden
+		/>
 		<Text size="sm" c="dimmed">
 			<Trans>Read-only copy</Trans>
 		</Text>
@@ -222,10 +228,12 @@ export const ParticipantSharedReceipt = () => {
 			: project.data?.default_conversation_title?.trim() || t`Conversation`;
 	const save = (
 		<Button
-			variant="subtle"
 			color="gray"
-			size="md"
-			leftSection={<DownloadSimpleIcon size={16} weight="light" />}
+			size="lg"
+			px="md"
+			data-wrap
+			className="shrink-0"
+			leftSection={<DownloadSimpleIcon size={20} weight="light" />}
 			onClick={() =>
 				void saveReceipt(
 					view.markdown,
@@ -240,23 +248,27 @@ export const ParticipantSharedReceipt = () => {
 
 	return (
 		<div
-			className={`container mx-auto flex min-h-full max-w-2xl flex-col ${classes.page}`}
+			className={`container mx-auto min-h-full max-w-2xl ${classes.page}`}
 			{...testId("portal-receipt-shared")}
 		>
-			<Stack gap="lg" className="flex-1 px-4 pt-8 pb-8">
-				<Stack gap={6}>
+			<Stack gap="lg" className="p-4 [overflow-wrap:anywhere]">
+				<Stack gap="sm">
 					<Title order={2}>{heading}</Title>
 					<VerifiedAt at={view.checked_at} />
 					<ReadOnlyBadge />
 				</Stack>
-				<Group gap="xs">
+				<Button.Group>
 					{save}
 					{record && (
 						<Button
 							component={I18nLink}
-							to={`/${projectId}/start`}
 							variant="default"
-							size="sm"
+							to={`/${projectId}/start`}
+							color="gray"
+							data-wrap
+							size="lg"
+							px="md"
+							leftSection={<MicrophoneIcon size={20} aria-hidden />}
 							{...testId("portal-receipt-shared-record-button")}
 						>
 							{own ? (
@@ -270,7 +282,7 @@ export const ParticipantSharedReceipt = () => {
 							)}
 						</Button>
 					)}
-				</Group>
+				</Button.Group>
 				{view.items
 					.filter((i) => i.block === "summary")
 					.map((item) => (
@@ -286,7 +298,7 @@ export const ParticipantSharedReceipt = () => {
 				)}
 			</Stack>
 			{(showMap || project.data?.is_project_invite_enabled) && (
-				<Box className={classes.next}>
+				<Box component="footer" className={classes.next}>
 					{showMap ? (
 						<MapEntryButton
 							to={mapPath(projectId ?? "", token)}

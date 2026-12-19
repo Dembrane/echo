@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Stack, Text } from "@mantine/core";
+import { Badge, Stack, Text } from "@mantine/core";
 import {
 	ChatCircleDotsIcon,
 	SparkleIcon,
@@ -63,10 +63,14 @@ export const TalkCardContent = ({
 					)}
 				</Text>
 				{!fromHost && !fallback && (
-					<span className={classes.generated}>
-						<SparkleIcon size={16} weight="light" aria-hidden />
+					<Badge
+						color="gray"
+						ms="auto"
+						className="shrink-0"
+						leftSection={<SparkleIcon size={16} weight="light" aria-hidden />}
+					>
 						<Trans id="participant.talk.source.generated">Generated</Trans>
-					</span>
+					</Badge>
 				)}
 			</div>
 			{image && picture && (
@@ -74,7 +78,7 @@ export const TalkCardContent = ({
 					src={picture}
 					alt={image.alt}
 					draggable={false}
-					className="max-h-[min(30dvh,18rem)] w-full rounded-md object-contain"
+					className="max-h-[min(30dvh,18rem)] w-full object-contain"
 					{...testId(`${name}-image`)}
 				/>
 			)}

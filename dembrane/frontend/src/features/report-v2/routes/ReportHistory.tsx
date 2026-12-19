@@ -29,7 +29,7 @@ export function ReportHistory({
 		<NativeSelect
 			aria-label={t`Version history`}
 			title={t`Version history`}
-			leftSection={<ClockCounterClockwiseIcon size={17} aria-hidden />}
+			leftSection={<ClockCounterClockwiseIcon size={16} aria-hidden />}
 			value={String(selected)}
 			className="w-full max-w-[19rem]"
 			data={reports.map((report) => {

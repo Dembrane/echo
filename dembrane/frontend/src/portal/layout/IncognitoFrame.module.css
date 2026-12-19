@@ -6,7 +6,10 @@
 }
 
 .frame[data-incognito] {
-	--portal-notice-height: calc(2.125rem + env(safe-area-inset-bottom, 0px));
+	--portal-notice-height: calc(
+		max(36px, 2.25rem) +
+		env(safe-area-inset-bottom, 0px)
+	);
 	--incognito-line: var(--mantine-color-mauve-6);
 }
 
@@ -23,12 +26,10 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.375rem;
+	gap: var(--mantine-spacing-sm);
 	flex: 0 0 var(--portal-notice-height);
 	padding-bottom: env(safe-area-inset-bottom, 0px);
-	font-weight: 600;
-	font-size: 0.8125rem;
-	cursor: pointer;
+	font-size: var(--mantine-font-size-sm);
 	background: var(--incognito-line);
 	color: var(--mantine-color-graphite-6);
 }
