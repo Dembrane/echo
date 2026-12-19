@@ -10,6 +10,7 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -67,6 +68,7 @@ vi.mock("@/components/project/hooks", () => ({
 	}),
 	useUpdateProjectByIdMutation: () => ({
 		isPending: false,
+		mutate: updateMutateAsync,
 		mutateAsync: updateMutateAsync,
 	}),
 }));
@@ -187,7 +189,7 @@ const renderPage = (
 	render(
 		<QueryClientProvider client={new QueryClient()}>
 			<I18nProvider i18n={i18n}>
-				<MantineProvider>
+				<MantineProvider env="test">
 					<MemoryRouter>
 						<PortalSectionEditor
 							project={{ ...project, ...overrides } as unknown as Project}
@@ -208,9 +210,9 @@ describe("portal editor pages: permissions and saving", () => {
 	it("observer gets a read-only page that never saves", () => {
 		vi.useFakeTimers();
 		role.current = "observer";
-		renderPage("welcome", "description");
+		renderPage("explore", "description");
 		expect(screen.getByTestId("portal-editor-form").hasAttribute("inert")).toBe(
-			true,
+			false,
 		);
 		// The Talk cards read only, with no buttons to add, move or delete one.
 		const card = screen.getByTestId("portal-editor-talk-card-input-0");
@@ -228,7 +230,7 @@ describe("portal editor pages: permissions and saving", () => {
 		async (r) => {
 			vi.useFakeTimers();
 			role.current = r;
-			renderPage("welcome", "description");
+			renderPage("explore", "description");
 			expect(
 				screen.getByTestId("portal-editor-form").hasAttribute("inert"),
 			).toBe(false);
@@ -242,15 +244,8 @@ describe("portal editor pages: permissions and saving", () => {
 			const { payload } = (
 				updateMutateAsync.mock.calls[0] as unknown as [{ payload: object }]
 			)[0];
-			expect(Object.keys(payload).sort()).toEqual(
-				[
-					"default_conversation_description",
-					"default_conversation_title",
-					"default_conversation_tutorial_slug",
-				].sort(),
-			);
 			// One card ends on `---`, so its lines read back as one card.
-			expect(payload).toMatchObject({
+			expect(payload).toEqual({
 				default_conversation_description: "typed\n\n---",
 			});
 			expect(tracked).toContainEqual([
@@ -266,7 +261,7 @@ describe("portal editor pages: permissions and saving", () => {
 	it("an edit to one Talk card keeps every line of an older description", async () => {
 		vi.useFakeTimers();
 		role.current = "owner";
-		renderPage("welcome", "description", {
+		renderPage("explore", "description", {
 			default_conversation_description:
 				"Share your honest experience.\n\n1. What is hard to hear today?\n\n2. What gets lost in workshops?",
 		});
@@ -287,7 +282,8 @@ describe("portal editor pages: permissions and saving", () => {
 
 	// ECHO-1062: opening or editing an option brings the phone back to its screen.
 	it("counts each open and edit, so the phone returns to the option's screen", () => {
-		renderPage("welcome", "title");
+		renderPage("explore", "description");
+		fireEvent.focus(screen.getByTestId("portal-editor-page-title-input"));
 		const opened = (lastMessage.current as PreviewMessage).reset;
 		fireEvent.change(screen.getByTestId("portal-editor-page-title-input"), {
 			target: { value: "The square" },
@@ -299,7 +295,8 @@ describe("portal editor pages: permissions and saving", () => {
 
 	it("the preview gets an unsaved value at once", () => {
 		vi.useFakeTimers();
-		renderPage("welcome", "title");
+		renderPage("explore", "description");
+		fireEvent.focus(screen.getByTestId("portal-editor-page-title-input"));
 		fireEvent.change(screen.getByTestId("portal-editor-page-title-input"), {
 			target: { value: "The square" },
 		});
@@ -338,7 +335,8 @@ describe("portal editor pages: stepping", () => {
 	});
 
 	it("the last option leads to the next page", () => {
-		renderPage("welcome", "instructions");
+		renderPage("welcome", "tags");
+		expect(screen.queryByTestId("portal-option-instructions-row")).toBeNull();
 		fireEvent.click(screen.getByTestId("portal-option-next"));
 		expect(navigate).toHaveBeenCalledWith("/w/w1/projects/p1/portal/privacy");
 	});
@@ -413,7 +411,7 @@ describe("portal editor pages: Verify and Explore", () => {
 		expect(body.textContent).not.toContain("Beta");
 	});
 
-	it("shows cross-pollination with its line only when Explore is on", () => {
+	it("shows the cross-pollination setting and help on the expanded Explore step", () => {
 		renderPage("explore", "other-conversations", {
 			is_get_reply_enabled: false,
 		});
@@ -429,19 +427,20 @@ describe("portal editor pages: Verify and Explore", () => {
 			screen.getByTestId("portal-editor-cross-pollination-switch"),
 		).toBeTruthy();
 		expect(
-			screen.getByText(
-				"Explore may bring in what other groups in this project said. Off: it only looks at this conversation.",
-			),
+			screen.getByRole("button", { name: "About cross-pollination" }),
 		).toBeTruthy();
-		expect(screen.getByTestId("portal-option-mode-summary").textContent).toBe(
-			"One question",
-		);
+		expect(screen.queryByTestId("portal-option-mode-row")).toBeNull();
+		const toggle = screen.getByTestId("portal-editor-explore-toggle-3");
+		expect(toggle.getAttribute("aria-expanded")).toBe("true");
+		fireEvent.click(toggle);
+		expect(toggle.textContent).toContain("1 card");
+		expect(screen.queryByTestId("portal-editor-go-deeper-switch")).toBeNull();
 	});
 });
 
 describe("portal editor pages: participant email flag", () => {
 	it("off: hides asking for email and report notifications", () => {
-		renderPage("about", "ask-email");
+		renderPage("welcome", "ask-email");
 		expect(screen.queryByTestId("portal-editor-ask-email-checkbox")).toBeNull();
 		cleanup();
 		renderPage("finish", "notifications");
@@ -455,7 +454,7 @@ describe("portal editor pages: participant email flag", () => {
 			default_conversation_ask_for_participant_email: true,
 			is_project_notification_subscription_allowed: true,
 		};
-		renderPage("about", "ask-email", on);
+		renderPage("welcome", "ask-email", on);
 		expect(screen.getByTestId("portal-editor-ask-email-checkbox")).toBeTruthy();
 		cleanup();
 		renderPage("finish", "notifications", on);
@@ -466,7 +465,7 @@ describe("portal editor pages: participant email flag", () => {
 
 	it("on: shows both as before", () => {
 		emailFlag.on = true;
-		renderPage("about", "ask-email");
+		renderPage("welcome", "ask-email");
 		expect(screen.getByTestId("portal-editor-ask-email-checkbox")).toBeTruthy();
 		cleanup();
 		renderPage("finish", "notifications");
@@ -477,7 +476,7 @@ describe("portal editor pages: participant email flag", () => {
 
 	it("switching email off also switches report notifications off", () => {
 		vi.useFakeTimers();
-		renderPage("about", "ask-email", {
+		renderPage("welcome", "ask-email", {
 			default_conversation_ask_for_participant_email: true,
 			is_project_notification_subscription_allowed: true,
 		});
@@ -499,7 +498,7 @@ describe("portal editor pages: participant email flag", () => {
 // ECHO-1053: the label box, inside the "Conversation label" option.
 describe("portal editor pages: conversation label", () => {
 	it("shows the label box only while asking for a label, with the default as placeholder", () => {
-		renderPage("about", "ask-name", {
+		renderPage("welcome", "ask-name", {
 			conversation_ask_for_participant_name_label: "Table name or number",
 		});
 		const input = screen.getByTestId(
@@ -509,7 +508,7 @@ describe("portal editor pages: conversation label", () => {
 		expect(input.placeholder).toBe("Session name");
 		expect(input.maxLength).toBe(80);
 		cleanup();
-		renderPage("about", "ask-name", {
+		renderPage("welcome", "ask-name", {
 			default_conversation_ask_for_participant_name: false,
 		});
 		expect(screen.getByTestId("portal-editor-ask-name-checkbox")).toBeTruthy();
@@ -518,7 +517,7 @@ describe("portal editor pages: conversation label", () => {
 
 	it("saves what the host types", () => {
 		vi.useFakeTimers();
-		renderPage("about", "ask-name", {
+		renderPage("welcome", "ask-name", {
 			conversation_ask_for_participant_name_label: null,
 		});
 		const input = screen.getByTestId("portal-editor-name-label-input");
@@ -535,6 +534,45 @@ describe("portal editor pages: conversation label", () => {
 			}),
 		);
 	});
+});
+
+it("keeps classic title guidance editable and out of unrelated welcome saves", async () => {
+	vi.useFakeTimers();
+	const settings = {
+		conversation_title_prompt: "Use the village name.",
+		enable_ai_title_and_tags: true,
+		is_card_portal_enabled: false,
+	};
+	renderPage("welcome", "title-prompt", settings);
+	const input = screen.getByTestId(
+		"portal-editor-title-prompt-textarea",
+	) as HTMLTextAreaElement;
+	expect(input.value).toBe(settings.conversation_title_prompt);
+	fireEvent.change(input, { target: { value: "Use the street name." } });
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledWith(
+		expect.objectContaining({
+			payload: expect.objectContaining({
+				conversation_title_prompt: "Use the street name.",
+			}),
+		}),
+	);
+	cleanup();
+	renderPage("welcome", "title", settings);
+	fireEvent.change(screen.getByTestId("portal-editor-page-title-input"), {
+		target: { value: "Our square" },
+	});
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(2);
+	const { payload } = (
+		updateMutateAsync.mock.calls.at(-1) as unknown as [{ payload: object }]
+	)[0];
+	expect(payload).not.toHaveProperty("conversation_title_prompt");
+	expect(payload).not.toHaveProperty("enable_ai_title_and_tags");
 });
 
 // Spec 7.1: the receipt's cards, saved whole as receipt_template in the project PATCH.
@@ -568,13 +606,14 @@ describe("portal editor pages: receipt cards", () => {
 		renderPage("verify", "who", { is_verify_enabled: true });
 		fireEvent.click(screen.getByTestId("portal-editor-receipt-who-switch"));
 		await settle();
-		// On without a field yet: the rest of the page saves, the template waits.
-		expect("receipt_template" in saved()).toBe(false);
+		// No complete change yet. The editor must not overwrite the project’s topics.
+		expect(updateMutateAsync).not.toHaveBeenCalled();
 		fireEvent.change(screen.getByTestId("portal-editor-receipt-field-new"), {
 			target: { value: "Age group" },
 		});
 		fireEvent.click(screen.getByTestId("portal-editor-receipt-field-add"));
 		await settle();
+		expect(Object.keys(saved())).toEqual(["receipt_template"]);
 		expect(saved().receipt_template).toMatchObject({
 			demographics: {
 				fields: [{ key: "age_group", label: "Age group" }],
@@ -584,7 +623,7 @@ describe("portal editor pages: receipt cards", () => {
 		});
 	});
 
-	it("offers every kind of popcorn, each by its name", () => {
+	it("names every kind of popcorn and explains the difference between proposals and commitments", () => {
 		renderPage("verify", "moments", {
 			is_verify_enabled: true,
 			receipt_template: {
@@ -600,6 +639,15 @@ describe("portal editor pages: receipt cards", () => {
 			expect(label?.textContent).toBeTruthy();
 			expect(label?.textContent).not.toBe(kind);
 		}
+		expect(
+			screen.getByText("A suggestion that no one has committed to yet."),
+		).toBeTruthy();
+		expect(
+			screen.getByText("A choice someone explicitly made or agreed to."),
+		).toBeTruthy();
+		expect(
+			screen.getByText("A specific next step someone agreed to take."),
+		).toBeTruthy();
 	});
 
 	it("keeps at least one card and one kind of popcorn on", async () => {
@@ -659,19 +707,19 @@ describe("portal editor pages: Try it", () => {
 	const status = () => screen.getByTestId("portal-try").dataset.status;
 
 	it("runs Explore's unsaved settings and shows the real reply in the preview", async () => {
-		const fetch = answer(200, result("explore", "brainstorm"));
+		const fetch = answer(200, result("explore", "custom"));
 		renderPage("explore", "mode", { is_get_reply_enabled: true });
 		expect((lastMessage.current as PreviewMessage).explore?.source).toBe(
 			"example",
 		);
-		fireEvent.click(screen.getByTestId("portal-editor-reply-mode-brainstorm"));
+		fireEvent.click(screen.getByTestId("portal-editor-suggest-brainstorm"));
 		await press();
 
 		const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
 		expect(url).toContain("/v2/projects/p1/portal-editor/try");
 		expect(JSON.parse(init.body as string)).toEqual({
-			get_reply_mode: "brainstorm",
-			get_reply_prompt: null,
+			get_reply_mode: "custom",
+			get_reply_prompt: expect.stringContaining("what if"),
 			kind: "explore",
 			language: "en",
 			source: "sample",
@@ -679,7 +727,7 @@ describe("portal editor pages: Try it", () => {
 		const message = lastMessage.current as PreviewMessage;
 		expect(message.screen).toBe("explore");
 		expect(message.explore).toEqual({
-			key: "brainstorm",
+			key: "custom",
 			source: "model",
 			text: "What would make the evening feel safe?",
 		});
@@ -689,8 +737,8 @@ describe("portal editor pages: Try it", () => {
 		// Events name the mode and the outcome, never the text.
 		const events = tracked.filter(([e]) => e.startsWith("portal_editor_try"));
 		expect(events.map(([e, p]) => [e, p.key, p.outcome])).toEqual([
-			["portal_editor_try_started", "brainstorm", undefined],
-			["portal_editor_try_finished", "brainstorm", "result"],
+			["portal_editor_try_started", "custom", undefined],
+			["portal_editor_try_finished", "custom", "result"],
 		]);
 		expect(JSON.stringify(events)).not.toContain("evening");
 	});
@@ -704,7 +752,7 @@ describe("portal editor pages: Try it", () => {
 		expect(screen.getByTestId("portal-try-info-tip").textContent).toContain(
 			"The preview shows the result for your settings.",
 		);
-		fireEvent.click(screen.getByTestId("portal-editor-reply-mode-brainstorm"));
+		fireEvent.click(screen.getByTestId("portal-editor-suggest-brainstorm"));
 		expect(screen.getByTestId("portal-try-status").textContent).toBe(
 			"Your settings changed. The preview shows the result of the earlier ones.",
 		);
@@ -806,5 +854,549 @@ describe("portal editor pages: Try it", () => {
 		role.current = "owner";
 		renderPage("welcome", "title");
 		expect(screen.queryByTestId("portal-try")).toBeNull();
+	});
+});
+
+it("previews the original text and custom prompt, writing only on explicit upgrade", async () => {
+	renderPage("explore", "description", {
+		default_conversation_description:
+			"Welcome.\n1. What do you need?\n2. What do you need?",
+		get_reply_mode: null,
+		get_reply_prompt: "Ask about the last mile.",
+		is_card_portal_enabled: false,
+		is_get_reply_enabled: true,
+	});
+	expect(screen.queryByTestId("portal-editor-talk-card-add")).toBeNull();
+	fireEvent.click(screen.getByTestId("portal-upgrade-review"));
+	expect(await screen.findAllByText("What do you need?")).toHaveLength(2);
+	expect(screen.getByRole("dialog").textContent).toContain(
+		"Ask about the last mile.",
+	);
+	expect(screen.getByText("Your custom prompt stays active.")).toBeTruthy();
+	expect(updateMutateAsync).not.toHaveBeenCalled();
+	fireEvent.click(screen.getByTestId("portal-upgrade-confirm"));
+	expect(updateMutateAsync).toHaveBeenCalledWith(
+		{ id: "p1", payload: { is_card_portal_enabled: true } },
+		expect.anything(),
+	);
+});
+
+it("observers can inspect the upgrade without switching the project", async () => {
+	role.current = "observer";
+	renderPage("welcome", "language", { is_card_portal_enabled: false });
+	fireEvent.click(screen.getByTestId("portal-upgrade-review"));
+	expect(await screen.findByText("Review the new portal")).toBeTruthy();
+	expect(screen.queryByTestId("portal-upgrade-confirm")).toBeNull();
+	expect(updateMutateAsync).not.toHaveBeenCalled();
+});
+
+const addExploreStep = () => {
+	fireEvent.click(screen.getByTestId("portal-editor-add-step"));
+	fireEvent.click(screen.getByTestId("portal-editor-explore-add"));
+};
+
+it("can move Explore between host cards without rewriting the guide or the custom prompt", async () => {
+	vi.useFakeTimers();
+	renderPage("explore", "description", {
+		default_conversation_description: "1. Where are you?\n2. Who is with you?",
+		get_reply_mode: null,
+		get_reply_prompt: "Use our terms.",
+		is_get_reply_enabled: true,
+	});
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-up-2"));
+	expect(screen.getByTestId("portal-editor-explore-step-1")).toBeTruthy();
+	addExploreStep();
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	const { payload } = (
+		updateMutateAsync.mock.calls[0] as unknown as [
+			{ payload: Partial<Project> },
+		]
+	)[0];
+	expect(payload).toMatchObject({
+		explore_card_positions: [1, 2],
+		portal_card_settings: {
+			explore: [
+				{
+					crossPollination: true,
+					mode: "custom",
+					prompt: "Use our terms.",
+					rounds: 1,
+				},
+				{
+					crossPollination: false,
+					mode: "custom",
+					prompt: expect.stringContaining("one open question"),
+					rounds: 1,
+				},
+			],
+		},
+	});
+	expect(JSON.stringify(lastMessage.current)).not.toContain("Use our terms.");
+	expect(payload).not.toHaveProperty("default_conversation_description");
+	expect(payload).not.toHaveProperty("get_reply_mode");
+	expect(payload).not.toHaveProperty("get_reply_prompt");
+	expect(
+		(lastMessage.current as PreviewMessage).project.explore_card_positions,
+	).toEqual([1, 2]);
+});
+
+it("edits two different Explore cards and keeps the selected one in the phone when reordered", async () => {
+	vi.useFakeTimers();
+	renderPage("explore", "description", { is_verify_enabled: true });
+	const add = addExploreStep;
+	const step = (index: number) =>
+		within(screen.getByTestId(`portal-editor-explore-step-${index}`));
+	add();
+
+	fireEvent.change(step(1).getByTestId("portal-editor-reply-prompt-textarea"), {
+		target: { value: "Look for an overlooked alternative." },
+	});
+	fireEvent.click(
+		step(1).getByTestId("portal-editor-cross-pollination-switch"),
+	);
+	fireEvent.change(step(1).getByTestId("portal-editor-rounds"), {
+		target: { value: "3" },
+	});
+	add();
+	fireEvent.click(step(2).getByTestId("portal-editor-suggest-brainstorm"));
+	fireEvent.change(step(2).getByTestId("portal-editor-rounds"), {
+		target: { value: "time" },
+	});
+	const deadline = "2099-12-17T17:30";
+	fireEvent.change(step(2).getByTestId("portal-editor-ends-at"), {
+		target: { value: deadline },
+	});
+	const preview = () => lastMessage.current as PreviewMessage;
+	const before = preview().project.portal_card_plan?.explore;
+	expect(before).toMatchObject([
+		{ endsAt: null, rounds: 3 },
+		{ endsAt: new Date(deadline).toISOString(), rounds: 1 },
+	]);
+	expect(preview().cardStep).toBe(3);
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-up-2"));
+	expect(preview().cardStep).toBe(2);
+	expect(preview().project.portal_card_plan?.explore).toEqual([
+		before?.[1],
+		before?.[0],
+	]);
+	expect(JSON.stringify(preview())).not.toContain("overlooked alternative");
+	expect(JSON.stringify(preview())).not.toContain("crossPollination");
+	expect(
+		step(2).getByTestId("portal-editor-reply-prompt-textarea"),
+	).toHaveProperty("value", "Look for an overlooked alternative.");
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	expect(updateMutateAsync).toHaveBeenCalledWith({
+		id: "p1",
+		payload: expect.objectContaining({
+			portal_card_settings: {
+				explore: [
+					expect.objectContaining({
+						crossPollination: false,
+						endsAt: new Date(deadline).toISOString(),
+						id: before?.[1].id,
+						mode: "custom",
+						prompt: expect.stringContaining("what if"),
+					}),
+					expect.objectContaining({
+						crossPollination: true,
+						id: before?.[0].id,
+						mode: "custom",
+						prompt: "Look for an overlooked alternative.",
+						rounds: 3,
+					}),
+				],
+				hostImages: [],
+			},
+		}),
+	});
+});
+
+it("adds and removes the last Explore step without leaving generation enabled", async () => {
+	vi.useFakeTimers();
+	renderPage("explore", "description");
+	addExploreStep();
+	expect(
+		(lastMessage.current as PreviewMessage).project.is_get_reply_enabled,
+	).toBe(true);
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-remove-1"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(
+		(lastMessage.current as PreviewMessage).project.is_get_reply_enabled,
+	).toBe(false);
+	expect(screen.queryByTestId("portal-editor-explore-step-1")).toBeNull();
+});
+
+it("keeps a guide intact until the host chooses which lines start new cards", async () => {
+	const source =
+		"Read together.\n\n1. Name one place.\n\n2. Describe it.\n\n3. Describe it.";
+	renderPage("explore", "description", {
+		default_conversation_description: source,
+		explore_card_positions: [1],
+		is_get_reply_enabled: true,
+	});
+	const split = () =>
+		fireEvent.click(screen.getByTestId("portal-editor-split-card"));
+	const select = (index: number) =>
+		fireEvent.click(screen.getByTestId(`portal-editor-split-line-${index}`));
+	split();
+	await screen.findByTestId("portal-editor-split-confirm");
+	expect(
+		(screen.getByTestId("portal-editor-split-confirm") as HTMLButtonElement)
+			.disabled,
+	).toBe(true);
+	select(1);
+	fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+	expect(
+		(
+			screen.getByTestId(
+				"portal-editor-talk-card-input-0",
+			) as HTMLTextAreaElement
+		).value,
+	).toBe(source);
+	expect(updateMutateAsync).not.toHaveBeenCalled();
+	split();
+	await screen.findByTestId("portal-editor-split-confirm");
+	vi.useFakeTimers();
+	select(3);
+	select(1);
+	fireEvent.click(screen.getByTestId("portal-editor-split-confirm"));
+	expect(screen.getByTestId("portal-editor-explore-step-3")).toBeTruthy();
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	const { payload } = (
+		updateMutateAsync.mock.calls[0] as unknown as [
+			{ payload: Partial<Project> },
+		]
+	)[0];
+	expect(payload.default_conversation_description).toBe(
+		"Read together.\n\n---\n\n1. Name one place.\n\n2. Describe it.\n\n---\n\n3. Describe it.",
+	);
+	expect(payload.explore_card_positions).toEqual([3]);
+	expect(payload).not.toHaveProperty("get_reply_prompt");
+});
+
+it("offers breaks on indented list items and keeps the remaining lines together", async () => {
+	const source =
+		"Read together.\r\n\u00a0 - Choose a place.\r\n    Give a reason.\r\n   \r\n\t- Name a second place.\r\n\r\n---";
+	renderPage("explore", "description", {
+		default_conversation_description: source,
+	});
+	fireEvent.click(screen.getByTestId("portal-editor-split-card"));
+	const last = await screen.findByTestId("portal-editor-split-line-3");
+	expect(screen.queryByTestId("portal-editor-split-line-4")).toBeNull();
+	fireEvent.click(last);
+	fireEvent.click(screen.getByTestId("portal-editor-split-line-1"));
+	fireEvent.click(screen.getByTestId("portal-editor-split-confirm"));
+	const field = (i: number) =>
+		(
+			screen.getByTestId(
+				`portal-editor-talk-card-input-${i}`,
+			) as HTMLTextAreaElement
+		).value;
+	expect([field(0), field(1), field(2)]).toEqual([
+		"Read together.",
+		"- Choose a place.\n    Give a reason.",
+		"- Name a second place.",
+	]);
+});
+
+it("limits new breaks to the available host cards, leaving imported text in place", async () => {
+	const source = [
+		"A\nB\nC",
+		...Array.from({ length: 10 }, (_, i) => `Card ${i}`),
+	].join("\n---\n");
+	renderPage("explore", "description", {
+		default_conversation_description: source,
+	});
+	fireEvent.click(screen.getByTestId("portal-editor-split-card"));
+	const first = (await screen.findByTestId(
+		"portal-editor-split-line-1",
+	)) as HTMLInputElement;
+	const second = screen.getByTestId(
+		"portal-editor-split-line-2",
+	) as HTMLInputElement;
+	fireEvent.click(first);
+	expect(second.disabled).toBe(true);
+	fireEvent.click(first);
+	expect(second.disabled).toBe(false);
+	fireEvent.click(second);
+	fireEvent.click(screen.getByTestId("portal-editor-split-confirm"));
+	expect(screen.queryByTestId("portal-editor-split-card")).toBeNull();
+	expect(
+		(
+			screen.getByTestId(
+				"portal-editor-talk-card-input-0",
+			) as HTMLTextAreaElement
+		).value,
+	).toBe("A\nB");
+});
+
+it("queues a second move until the first is confirmed, even when it restores the initial order", async () => {
+	vi.useFakeTimers();
+	let finish!: () => void;
+	updateMutateAsync.mockImplementationOnce(
+		() =>
+			new Promise<Record<string, never>>((resolve) => {
+				finish = () => resolve({});
+			}),
+	);
+	renderPage("explore", "description", {
+		default_conversation_description: "A question for the group?",
+		explore_card_positions: [1],
+		is_get_reply_cross_pollination_enabled: false,
+		is_get_reply_enabled: true,
+	});
+	const advance = async () =>
+		act(async () => {
+			await vi.advanceTimersByTimeAsync(1500);
+		});
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-up-1"));
+	await advance();
+	expect(updateMutateAsync).toHaveBeenNthCalledWith(1, {
+		id: "p1",
+		payload: { explore_card_positions: [0] },
+	});
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-down-0"));
+	await advance();
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	await act(async () => {
+		finish();
+	});
+	expect(updateMutateAsync).toHaveBeenNthCalledWith(2, {
+		id: "p1",
+		payload: { explore_card_positions: [1] },
+	});
+});
+
+it("leaves all Explore settings alone when changes are undone before autosave", async () => {
+	vi.useFakeTimers();
+	renderPage("explore", "description");
+	addExploreStep();
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-remove-1"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).not.toHaveBeenCalled();
+});
+
+it("leaves a host’s unsorted topics and reminder alone when changing the receipt title", async () => {
+	vi.useFakeTimers();
+	renderPage(
+		"verify",
+		"title",
+		{ is_verify_enabled: true, is_verify_on_finish_enabled: true },
+		{
+			available_topics: [topic("heard", "Heard"), topic("actions", "Actions")],
+			selected_topics: ["heard", "actions"],
+		},
+	);
+	fireEvent.click(screen.getByTestId("portal-editor-receipt-title-switch"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	expect(updateMutateAsync).toHaveBeenCalledWith({
+		id: "p1",
+		payload: {
+			receipt_template: expect.objectContaining({
+				title: expect.objectContaining({ on: false }),
+			}),
+		},
+	});
+});
+
+it("persists an explicit change to the original portal’s topics without creating a receipt template", async () => {
+	vi.useFakeTimers();
+	renderPage(
+		"verify",
+		"topics",
+		{ is_card_portal_enabled: false, is_verify_enabled: true },
+		{
+			available_topics: [topic("heard", "Heard"), topic("actions", "Actions")],
+			selected_topics: ["heard"],
+		},
+	);
+	fireEvent.click(screen.getByTestId("portal-editor-verify-topic-actions"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledWith({
+		id: "p1",
+		payload: { selected_verification_key_list: "actions,heard" },
+	});
+});
+
+describe("Playlist", () => {
+	const open = (name: string) =>
+		fireEvent.click(
+			within(screen.getByTestId(`portal-editor-journey-${name}`)).getAllByRole(
+				"button",
+			)[0],
+		);
+	const save = async () => {
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2000);
+		});
+		return (
+			updateMutateAsync.mock.lastCall as unknown as [
+				{ payload: Partial<Project> },
+			]
+		)[0].payload;
+	};
+	it("keeps a disabled map out of the preview without editing the project", () => {
+		renderPage("explore", "description");
+		expect(screen.getByRole("heading", { name: "Playlist" })).toBeTruthy();
+		expect(screen.queryByTestId("portal-question-feedback")).toBeNull();
+		open("map");
+		expect((lastMessage.current as PreviewMessage).screen).toBe("receipt");
+		expect(updateMutateAsync).not.toHaveBeenCalled();
+	});
+	it("keeps an upgraded map private until the host includes other conversations", () => {
+		renderPage("explore", "description", {
+			is_get_reply_cross_pollination_enabled: true,
+			is_receipt_map_shared: null,
+			is_verify_enabled: true,
+			portal_card_settings: {
+				explore: [],
+				hostImages: [],
+				journey: { map: true, order: [], receipt: true },
+			},
+			receipt_template: {
+				...DEFAULT_RECEIPT_TEMPLATE,
+				popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+			},
+		});
+		open("map");
+		const scope = screen.getByTestId("portal-editor-map-scope-switch");
+		const preview = () => (lastMessage.current as PreviewMessage).project;
+		expect(preview().is_receipt_map_shared).toBe(false);
+		expect(updateMutateAsync).not.toHaveBeenCalled();
+		fireEvent.click(scope);
+		expect(preview().is_receipt_map_shared).toBe(true);
+	});
+	it("follows the map switch independently of the choice to include other participants", () => {
+		renderPage("explore", "description", {
+			is_receipt_map_shared: true,
+			is_verify_enabled: true,
+			portal_card_settings: {
+				explore: [],
+				hostImages: [],
+				journey: { map: true, order: [], receipt: true },
+			},
+			receipt_template: {
+				...DEFAULT_RECEIPT_TEMPLATE,
+				popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+			},
+		});
+		const preview = () => lastMessage.current as PreviewMessage;
+		open("map");
+		expect(preview().screen).toBe("map");
+		fireEvent.click(screen.getByTestId("portal-editor-map-scope-switch"));
+		expect(preview().project.is_receipt_map_shared).toBe(false);
+		expect(preview().screen).toBe("map");
+		const toggle = screen.getByRole("switch", { name: "Map" });
+		fireEvent.click(toggle);
+		expect(preview().screen).toBe("receipt");
+		expect(preview().project.portal_card_plan?.journey?.map).toBe(false);
+		fireEvent.click(toggle);
+		expect(preview().screen).toBe("map");
+		expect(preview().project.is_receipt_map_shared).toBe(false);
+	});
+
+	it("saves the thank-you text and actions on the receipt without changing the review template", async () => {
+		vi.useFakeTimers();
+		renderPage("explore", "description", { is_verify_enabled: true });
+		open("receipt");
+		expect(screen.queryByTestId("portal-editor-journey-finish")).toBeNull();
+		expect(screen.queryByText("Show approved cards")).toBeNull();
+		const subtitle = screen.getByTestId(
+			"portal-editor-receipt-subtitle",
+		) as HTMLTextAreaElement;
+		expect(subtitle.value).toBe("Thanks");
+		fireEvent.change(screen.getByTestId("portal-editor-receipt-heading"), {
+			target: { value: "Thank you, neighbours" },
+		});
+		fireEvent.change(subtitle, { target: { value: "We saved your ideas." } });
+		fireEvent.click(screen.getByLabelText("Record another"));
+		fireEvent.click(screen.getByRole("switch", { name: /Session QR/ }));
+		const payload = await save();
+		expect(payload.receipt_template).toBeUndefined();
+		const journey = {
+			receipt: true,
+			recordAnother: false,
+			sessionQr: false,
+			thankYouSubtitle: "We saved your ideas.",
+			thankYouTitle: "Thank you, neighbours",
+		};
+		expect(payload.portal_card_settings?.journey).toMatchObject(journey);
+		expect(
+			parsePreviewMessage(lastMessage.current)?.project.portal_card_plan
+				?.journey,
+		).toMatchObject(journey);
+	});
+	it("keeps the summary focus, prompt and selected popcorn types on the same form", async () => {
+		vi.useFakeTimers();
+		renderPage(
+			"explore",
+			"description",
+			{
+				is_verify_enabled: true,
+				receipt_template: {
+					...DEFAULT_RECEIPT_TEMPLATE,
+					popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+				},
+			},
+			{
+				available_topics: [
+					topic("agreements", "Agreements"),
+					topic("actions", "Actions"),
+				],
+				selected_topics: ["agreements"],
+			},
+		);
+		open("verify");
+		const show = (label: string) =>
+			fireEvent.click(screen.getByRole("button", { name: label }));
+		show("Summary");
+		fireEvent.click(screen.getByTestId("portal-editor-verify-topic-actions"));
+		show("Title");
+		fireEvent.change(screen.getByTestId("portal-editor-receipt-title-prompt"), {
+			target: { value: "Use street names." },
+		});
+		show("Popcorns");
+		fireEvent.click(screen.getByTestId("portal-editor-receipt-kind-decision"));
+		const payload = await save();
+		expect(payload.selected_verification_key_list).toContain("actions");
+		expect(payload.receipt_template).toMatchObject({
+			popcorns: { kinds: RECEIPT_KINDS.filter((k) => k !== "decision") },
+			title: { prompt: "Use street names." },
+		});
+		expect((lastMessage.current as PreviewMessage).highlight).toBe(
+			"verify-moments",
+		);
+	});
+	it("links the answer to Verify directly from the host toolbar", () => {
+		renderPage("explore", "description");
+		const seal = () =>
+			screen.getByRole("button", { name: "Verify this answer" });
+		expect(seal().getAttribute("aria-pressed")).toBe("false");
+		fireEvent.click(seal());
+		expect(seal().getAttribute("aria-pressed")).toBe("true");
+		const plan = (lastMessage.current as PreviewMessage).project;
+		expect(plan.is_verify_enabled).toBe(true);
+		expect(plan.portal_card_plan?.hosts?.[0]?.verify).toBe("points");
+		expect(screen.queryByRole("radio", { name: /Short answer/ })).toBeNull();
+		fireEvent.click(seal());
+		expect(seal().getAttribute("aria-pressed")).toBe("false");
 	});
 });

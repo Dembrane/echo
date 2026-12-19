@@ -3,7 +3,7 @@ title: Het deelnemersportaal
 description: De pagina waarop mensen opnemen, scherm voor scherm. De startkaarten en de privacykaart, opnemen, typen, Verkennen en Verifiëren, de bedankpagina en de rapportpagina.
 audience: participant
 generated_by: docs generator
-source_hash: sha256:666c7790bd86eedb68be8512381b3ba50af777efd801deb5d175883e3120dda1
+source_hash: sha256:cb0aa2f6e37e4e8c13c4821455a40ae8f01394d7786145645b2b141675f75916
 ---
 
 # Het deelnemersportaal
@@ -12,6 +12,17 @@ De portal is de webpagina waarop mensen opnemen. Ze openen hem via de link of QR
 in de browser van een telefoon of laptop. Er is geen account nodig en niets om te installeren.
 
 Wat de portal vraagt en toont, stelt de host in met de [portaalbewerker](./portal-editor.nl-NL.md).
+
+## Welk portaal staat open?
+
+Zie je "Afspeellijst" in de bewerker, volg dan het [stappenplan](../users/host/portal-walkthrough.nl-NL.md).
+Met "Volgende vraag" gaan deelnemers door de vragen van de host en de vervolgvragen.
+Ze kunnen ook terug. Staat Verifiëren aan, dan kunnen ze na de laatste vraag gekoppelde
+antwoorden, een titel, een samenvatting en losse punten controleren. "Opname afronden"
+opent het overzicht. De host kan een kaart en een uitnodiging voor een eigen project toevoegen.
+
+De opnameknoppen, wachttijden en afronding hieronder gelden voor het oorspronkelijke portaal.
+Bestaande projecten houden dat totdat een host de upgrade bevestigt.
 
 ## Taal
 

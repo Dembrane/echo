@@ -3,7 +3,7 @@ title: Voor hosts
 description: Gidsen voor luistersessies, interviews en workshops in dembrane. Zet een project op, verzamel gesprekken, lees transcripten en zet ze om in antwoorden en rapporten.
 audience: host
 generated_by: docs generator
-source_hash: sha256:396b5f487cb2150485b26d80cad482ee878bd97b402e6c38adc208701c6a09b3
+source_hash: sha256:afdb0e415c6a540eba43741d5cc726bf1684b384f7f4204110e8652525aaae27
 ---
 
 # Voor hosts
@@ -20,6 +20,7 @@ Je hoeft niet technisch te zijn. Kun je een vergadering leiden, dan kun je ook e
 
 - [Een project maken vanuit een sjabloon of agenda](./creating-a-project.nl-NL.md): kies een sjabloon of zet een agenda neer, vul de briefing in en beheer de projectinstellingen.
 - [Het deelnemersportaal aanpassen](./portal-editor.nl-NL.md): stel de taal, de welkomsttekst, de privacykaart, tags, Verkennen en Verifiëren in.
+- [Het deelnemersportaal stap voor stap](./portal-walkthrough.nl-NL.md)
 - [Opnames, uploads en tekst verzamelen](./collecting-conversations.nl-NL.md): deel de QR-code of link, bereid deelnemers voor, vang offline opnemen op en upload audiobestanden.
 - [Een zaal live volgen met Monitoren](./live-monitor.nl-NL.md): zie tijdens een sessie wie scant, opneemt of vastloopt.
 

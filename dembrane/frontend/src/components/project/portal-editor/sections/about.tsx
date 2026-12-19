@@ -1,6 +1,13 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Checkbox, Stack, TextInput } from "@mantine/core";
+import {
+	Checkbox,
+	Stack,
+	Switch,
+	Text,
+	Textarea,
+	TextInput,
+} from "@mantine/core";
 import { memo } from "react";
 import { Controller } from "react-hook-form";
 import { FormLabel } from "@/components/form/FormLabel";
@@ -14,8 +21,8 @@ const MemoizedProjectTagsInput = memo(ProjectTagsInput);
 
 /**
  * About: what the start screen asks (a conversation label and its box's wording, tags), and
- * asking for email on the thank-you page behind its feature flag. The conversation's title
- * is set on Verify's title card.
+ * asking for email on the thank-you page behind its feature flag. The original portal still offers automatic
+ * titles. The card portal sets titles in Verify.
  */
 export const useAboutOptions = ({
 	project,
@@ -146,11 +153,76 @@ export const useAboutOptions = ({
 					: t`Not asked`,
 				title: t`Conversation label`,
 			},
+			"auto-titles": {
+				beta: true,
+				body: (
+					<Stack gap="md">
+						<Text size="sm" c="dimmed">
+							<Trans>
+								Generate a short title from each conversation summary. Any name
+								the participant entered stays separate.
+							</Trans>
+						</Text>
+						<Controller
+							name="enable_ai_title_and_tags"
+							control={control}
+							render={({ field }) => (
+								<Switch
+									label={
+										<FormLabel
+											label={t`Auto-generate titles`}
+											isDirty={formState.dirtyFields.enable_ai_title_and_tags}
+											error={formState.errors.enable_ai_title_and_tags?.message}
+										/>
+									}
+									checked={field.value}
+									onChange={(e) => field.onChange(e.currentTarget.checked)}
+									{...testId("portal-editor-auto-titles-switch")}
+								/>
+							)}
+						/>
+					</Stack>
+				),
+				summary: onOff(v.enable_ai_title_and_tags, t`On`, t`Off`),
+				title: t`Auto-generate titles`,
+			},
 			tags: {
 				body: <MemoizedProjectTagsInput project={project} />,
 				summary:
 					tags.length > 0 ? tags.map((tag) => tag.text).join(", ") : nothing,
 				title: t`Tags`,
+			},
+			"title-prompt": {
+				body: (
+					<Controller
+						name="conversation_title_prompt"
+						control={control}
+						render={({ field }) => (
+							<Textarea
+								label={
+									<FormLabel
+										label={t`Custom title prompt`}
+										isDirty={formState.dirtyFields.conversation_title_prompt}
+										error={formState.errors.conversation_title_prompt?.message}
+									/>
+								}
+								description={
+									<Trans>
+										Describe how the title should capture the topic of the
+										conversation.
+									</Trans>
+								}
+								placeholder={t`e.g. "Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles."`}
+								autosize
+								minRows={2}
+								{...field}
+								{...testId("portal-editor-title-prompt-textarea")}
+							/>
+						)}
+					/>
+				),
+				summary: v.conversation_title_prompt?.trim() || t`Default`,
+				title: t`Custom title prompt`,
 			},
 		},
 	};

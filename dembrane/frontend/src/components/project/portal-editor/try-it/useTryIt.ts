@@ -87,6 +87,7 @@ export function useTryIt({
 			if (c.signal.aborted) return;
 			setState({ error: null, ranWith: request, result, status: "result" });
 			finished("result");
+			return result;
 		} catch (error) {
 			if (c.signal.aborted) return;
 			// The failed line shows the error's own message: load the table first.

@@ -59,6 +59,44 @@ describe("parsePreviewMessage", () => {
 		).toContain("<img");
 	});
 
+	it("only accepts bounded card images and public round settings", () => {
+		const built = message();
+		const id = crypto.randomUUID();
+		const card = {
+			endsAt: null,
+			id,
+			image: { alt: "Map", data: "data:image/jpeg;base64,QQ==", id },
+			rounds: 3,
+		};
+		const packet = (value: unknown) => ({
+			...built,
+			project: {
+				...built.project,
+				portal_card_plan: { explore: [value], hostImages: [] },
+			},
+		});
+		expect(parsePreviewMessage(packet(card))).toEqual(packet(card));
+		for (const extra of [
+			{ rounds: 6 },
+			{ rounds: 0 },
+			{ prompt: "private" },
+			{ crossPollination: true },
+			{ endsAt: "tomorrow" },
+			{ id: "opaque/path" },
+		])
+			expect(parsePreviewMessage(packet({ ...card, ...extra }))).toBeNull();
+		for (const data of [
+			"https://example.org/tracker",
+			"data:image/svg+xml;base64,QQ==",
+			`data:image/webp;base64,${"A".repeat(690_001)}`,
+		])
+			expect(
+				parsePreviewMessage(
+					packet({ ...card, image: { ...card.image, data } }),
+				),
+			).toBeNull();
+	});
+
 	it("refuses anything else", () => {
 		const good = message();
 		const bad: unknown[] = [

@@ -174,7 +174,12 @@ vi.mock("./PermissionErrorModal", () => ({
 }));
 
 let artefacts: { key: string }[];
-let receipt: { finish_unlocked: boolean } | null;
+let receipt: {
+	finish_unlocked: boolean;
+	items: { status: string }[];
+	plan: { id: string }[];
+	blocks: string[];
+} | null;
 vi.mock("../../verify/hooks", () => ({
 	useConversationArtefacts: () => ({ data: artefacts }),
 	useReceipt: () => ({ data: receipt }),
@@ -635,7 +640,7 @@ describe("finishing", () => {
 		expect(navigate).not.toHaveBeenCalled();
 	});
 
-	it("shows Skip to the results as loading once tapped", async () => {
+	it("requires two choices to leave verification early and shows upload progress", async () => {
 		project = {
 			id: "p1",
 			is_verify_enabled: true,
@@ -654,6 +659,10 @@ describe("finishing", () => {
 		fireEvent.click(
 			await screen.findByTestId("portal-audio-verify-skip-button"),
 		);
+		expect(finish).not.toHaveBeenCalled();
+		fireEvent.click(await screen.findByTestId("portal-review-no-time"));
+		expect(finish).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByTestId("portal-review-confirm-exit"));
 
 		await waitFor(() =>
 			expect(
@@ -831,29 +840,35 @@ describe("lens rail", () => {
 	const lensIds = () =>
 		screen.queryAllByRole("tab").map((tab) => tab.getAttribute("data-testid"));
 
-	it("shows Talk then Verify while recording when Verify is on", async () => {
+	it("shows Agenda, Talk and Verify while recording", async () => {
 		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
 		renderAudio();
 		await startRecording();
-		expect(lensIds()).toEqual(["portal-lens-talk", "portal-lens-verify"]);
+		expect(lensIds()).toEqual([
+			"portal-lens-agenda",
+			"portal-lens-talk",
+			"portal-lens-verify",
+		]);
 		expect(screen.getByTestId("portal-lens-talk").textContent).toBe("Talk");
 	});
 
-	it("has no rail with Verify off, Explore on or not", async () => {
+	it("shows Agenda and Talk when Verify is off", async () => {
 		project = { id: "p1", is_get_reply_enabled: true };
 		renderAudio();
 		await startRecording();
-		expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
+		expect(lensIds()).toEqual(["portal-lens-agenda", "portal-lens-talk"]);
 	});
 
 	it("is hidden while idle with nothing recorded, and shown once there is audio", () => {
 		project = { id: "p1", is_verify_enabled: true };
 		const { rerender } = renderAudio();
-		expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
+		expect(screen.queryByRole("tablist")).toBeNull();
+		expect(screen.queryByRole("tab", { name: "Verify" })).toBeNull();
 
 		chunks = [{ id: "chunk1" }];
 		rerender(tree());
-		expect(screen.getByTestId("portal-lens-rail")).toBeTruthy();
+		expect(screen.getByRole("tablist", { name: "Mode" })).toBeTruthy();
+		expect(screen.getByRole("tab", { name: "Verify" })).toBeTruthy();
 	});
 
 	it("keeps Verify clean without a Ready chip", () => {
@@ -883,9 +898,11 @@ describe("lens rail", () => {
 		act(() => recorder.setRecordingTime(12));
 
 		fireEvent.click(screen.getByTestId("portal-lens-verify"));
-		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/verify", {
-			state: { fresh: true },
-		});
+		await waitFor(() =>
+			expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/verify", {
+				state: { fresh: true },
+			}),
+		);
 
 		expect(recorder.started).toHaveBeenCalledTimes(1);
 		expect(recorder.stopped).not.toHaveBeenCalled();
@@ -1277,9 +1294,14 @@ describe("verify on finish", () => {
 		await screen.findByTestId("portal-audio-stop-modal");
 	};
 
-	it("asks to verify while the receipt has not unlocked finishing", async () => {
+	it("asks to verify with pending cards even when early finishing has unlocked", async () => {
 		artefacts = [{ key: "receipt" }];
-		receipt = { finish_unlocked: false };
+		receipt = {
+			blocks: ["title"],
+			finish_unlocked: true,
+			items: [{ status: "pending" }],
+			plan: [{ id: "title" }],
+		};
 		await stopAfter();
 		expect(
 			await screen.findByTestId("portal-audio-verify-button"),
@@ -1293,8 +1315,13 @@ describe("verify on finish", () => {
 		).toContain("Review what you shared");
 	});
 
-	it("does not ask once the receipt unlocks finishing", async () => {
-		receipt = { finish_unlocked: true };
+	it("does not ask again once all cards have been checked", async () => {
+		receipt = {
+			blocks: ["title"],
+			finish_unlocked: true,
+			items: [{ status: "approved" }],
+			plan: [{ id: "title" }],
+		};
 		await stopAfter();
 		expect(screen.queryByTestId("portal-audio-verify-button")).toBeNull();
 		// Finish goes straight on, as with an approved outcome
@@ -1308,7 +1335,7 @@ describe("verify on finish", () => {
 		await stopAfter();
 		fireEvent.click(await screen.findByTestId("portal-audio-verify-button"));
 		expect(navigate).toHaveBeenCalledWith("/p1/conversation/c1/verify", {
-			state: { fresh: true },
+			state: { fresh: true, fromPause: true },
 		});
 	});
 });

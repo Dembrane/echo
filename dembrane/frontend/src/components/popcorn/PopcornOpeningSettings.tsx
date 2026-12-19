@@ -285,7 +285,7 @@ export function PopcornOpeningSettings({
 				<Switch
 					size={FIELD_SIZE}
 					label={t`Show what happens to the data`}
-					description={t`A screen that explains, step by step, what happens to the recordings. Its words follow this project's anonymization and legal basis.`}
+					description={t`A screen that explains, step by step, what happens to the recordings. Its words follow this project's Incognito mode and legal basis settings.`}
 					checked={data.enabled}
 					onChange={(event) =>
 						changeOpening({

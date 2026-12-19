@@ -58,8 +58,10 @@ msgstr "[[{0}|{1}]] erstreckt sich mit {popcorns} Popcorns über {themes} Themen
 msgid "{0, plural, one {# chapter went back to standard text. Generate again to rewrite it.} other {# chapters went back to standard text. Generate again to rewrite them.}}"
 msgstr "{0, plural, one {# Kapitel wurde auf Standardtext zurückgesetzt. Neu generieren, um es umzuschreiben.} other {# Kapitel wurden auf Standardtext zurückgesetzt. Neu generieren, um sie umzuschreiben.}}"
 
+#. placeholder {0}: counts.conversations
 #. placeholder {0}: event.detail.conversations
 #. placeholder {0}: detail.new_conversations
+#: src/features/report-v2/ui/rail/ReportCover.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "{0, plural, one {# conversation} other {# conversations}}"
@@ -79,11 +81,18 @@ msgstr "{0, plural, one {# neues Popcorn} other {# neue Popcorns}}"
 msgid "{0, plural, one {# Popcorn was withdrawn since this report was made.} other {# Popcorns were withdrawn since this report was made.}}"
 msgstr "{0, plural, one {# Popcorn wurde zurückgezogen, seit dieser Bericht erstellt wurde.} other {# Popcorns wurden zurückgezogen, seit dieser Bericht erstellt wurde.}}"
 
+#. placeholder {0}: counts.popcorns
 #. placeholder {0}: event.detail.popcorns
+#: src/features/report-v2/ui/rail/ReportCover.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "{0, plural, one {# Popcorn} other {# Popcorns}}"
 msgstr "{0, plural, one {# Popcorn} other {# Popcorns}}"
+
+#. placeholder {0}: counts.themes
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{0, plural, one {# theme} other {# themes}}"
+msgstr "{0, plural, one {# Thema} other {# Themen}}"
 
 #. placeholder {0}: event.detail.views
 #: src/features/report-v2/routes/progressFormat.tsx
@@ -161,6 +170,10 @@ msgstr "{pct}% zwischen den dreien"
 msgid "{pct}% on the axis"
 msgstr "{pct}% auf der Achse"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{points, plural, one {the key point} other {all # key points}}"
+msgstr "{points, plural, one {den Kernpunkt} other {alle # Kernpunkte}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{popcorns} Popcorns"
@@ -174,6 +187,10 @@ msgstr "{popcornsLabel} aus {conversationsLabel} seit diesem Bericht."
 msgid "{popcornsLabel} since this report."
 msgstr "{popcornsLabel} seit diesem Bericht."
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{summaries, plural, one {the summary} other {all # summaries}}"
+msgstr "{summaries, plural, one {die Zusammenfassung} other {alle # Zusammenfassungen}}"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "{title} splits the map into {buckets} groups."
 msgstr "{title} unterteilt die Karte in {buckets} Gruppen."
@@ -183,8 +200,20 @@ msgid "{title} splits the map into {buckets} groups. The largest is {largest}, w
 msgstr "{title} unterteilt die Karte in {buckets} Gruppen. Die größte ist {largest} mit {largestCount} Popcorns."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
-msgstr "{unfinished, plural, one {# Gespräch wird noch aufgezeichnet oder ist noch nicht verifiziert. Ein jetzt erstellter Bericht lässt dessen Popcorns aus. Sie können sie später hinzufügen.} other {# Gespräche werden noch aufgezeichnet oder sind noch nicht verifiziert. Ein jetzt erstellter Bericht lässt deren Popcorns aus. Sie können sie später hinzufügen.}}"
+msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. Generate another version later to include them.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. Generate another version later to include them.}}"
+msgstr "{unfinished, plural, one {# Gespräch wird noch aufgezeichnet oder ist noch nicht verifiziert. Ein jetzt erstellter Bericht lässt dessen Popcorns aus. Erstellen Sie später eine neue Version, um sie aufzunehmen.} other {# Gespräche werden noch aufgezeichnet oder sind noch nicht verifiziert. Ein jetzt erstellter Bericht lässt deren Popcorns aus. Erstellen Sie später eine neue Version, um sie aufzunehmen.}}"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
+#~ msgstr "{unfinished, plural, one {# Gespräch wird noch aufgezeichnet oder ist noch nicht verifiziert. Ein jetzt erstellter Bericht lässt dessen Popcorns aus. Sie können sie später hinzufügen.} other {# Gespräche werden noch aufgezeichnet oder sind noch nicht verifiziert. Ein jetzt erstellter Bericht lässt deren Popcorns aus. Sie können sie später hinzufügen.}}"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedPoints} of {points} key points"
+msgstr "{verifiedPoints} von {points} Kernpunkten"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedSummaries} of {summaries} summaries"
+msgstr "{verifiedSummaries} von {summaries} Zusammenfassungen"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{x} by {y}"
@@ -204,6 +233,10 @@ msgstr "1 Popcorn"
 msgid "A bridge across themes"
 msgstr "Eine Brücke über Themen hinweg"
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "A language model grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
+msgstr "Ein Sprachmodell hat die bestätigten Popcorns nach Standpunkt gruppiert. Jedes Gespräch zählt einmal, unabhängig davon, wie viele Menschen gesprochen haben."
+
 #: src/features/report-v2/ui/labels.ts
 msgid "A main branch"
 msgstr "Ein Hauptstrang"
@@ -221,20 +254,16 @@ msgid "Across two tensions"
 msgstr "Über zwei Spannungsfelder"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Add new Popcorns"
-msgstr "Neue Popcorns hinzufügen"
+#~ msgid "Add new Popcorns"
+#~ msgstr "Neue Popcorns hinzufügen"
 
 #: src/features/report-v2/ui/TopBar.tsx
 msgid "Add your voice"
 msgstr "Beteiligen"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Adding"
-msgstr "Wird hinzugefügt"
-
-#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
-msgid "AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
-msgstr "Die KI hat bestätigte Popcorns nach Standpunkt gruppiert. Jedes Gespräch zählt einmal, unabhängig davon, wie viele Menschen gesprochen haben."
+#~ msgid "Adding"
+#~ msgstr "Wird hinzugefügt"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -253,8 +282,8 @@ msgid "Also from this conversation"
 msgstr "Ebenfalls aus diesem Gespräch"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
-msgstr "Jeder mit diesem Link kann die veröffentlichte Berichtskarte erkunden. Zitate, Demografie und Transkripte bleiben privat."
+#~ msgid "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
+#~ msgstr "Jeder mit diesem Link kann die veröffentlichte Berichtskarte erkunden. Zitate, Demografie und Transkripte bleiben privat."
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Arrange matches"
@@ -301,10 +330,7 @@ msgid "Building your report map"
 msgstr "Ihre Berichtskarte wird erstellt"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Built without AI. Positions follow shared words. Generate again later for a map by meaning."
-msgstr "Ohne KI erstellt. Positionen folgen gemeinsamen Wörtern. Später erneut generieren für eine inhaltliche Zuordnung."
-
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -364,6 +390,10 @@ msgid "Conversation by conversation"
 msgstr "Gespräch für Gespräch"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Conversation report"
+msgstr "Gesprächsbericht"
+
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/LegendFilter.tsx
@@ -381,12 +411,16 @@ msgstr "Gespräche"
 #~ msgid "Conversations mapped between {left} and {right}, and between {bottom} and {top}."
 #~ msgstr "Gespräche abgebildet zwischen {left} und {right} sowie zwischen {bottom} und {top}."
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Copied"
 msgstr "Kopiert"
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Copy embed code"
+msgstr "Einbettungscode kopieren"
+
 #: src/features/report-v2/ui/rail/PopcornRail.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Copy link"
 msgstr "Link kopieren"
 
@@ -416,6 +450,10 @@ msgstr "Jeder Rahmen enthält der Reihe nach eines der {conversations} Gespräch
 msgid "Echoes across conversations"
 msgstr "Echos aus allen Gesprächen"
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Embed this version"
+msgstr "Diese Version einbetten"
+
 #: src/features/report-v2/ui/rail/ThemeRail.tsx
 msgid "Evidence in this theme"
 msgstr "Belege in diesem Thema"
@@ -423,6 +461,10 @@ msgstr "Belege in diesem Thema"
 #: src/features/report-v2/ui/labels.ts
 msgid "Explore the map"
 msgstr "Karte erkunden"
+
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Failed"
+msgstr "Fehlgeschlagen"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #~ msgid "Finding tensions"
@@ -459,6 +501,10 @@ msgstr "Erneut generieren"
 msgid "Generate report"
 msgstr "Bericht generieren"
 
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Generating"
+msgstr "Wird erstellt"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "Grouped by kind"
 msgstr "Nach Art gruppiert"
@@ -491,7 +537,7 @@ msgstr "Dafür"
 msgid "Include other projects"
 msgstr "Weitere Projekte einbeziehen"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Include portal link"
 msgstr "Portal-Link einfügen"
 
@@ -509,6 +555,10 @@ msgstr "Anweisungen (optional)"
 #: src/features/report-v2/ui/ReportV2.tsx
 msgid "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
 msgstr "Interaktive Berichtskarte mit {0} Popcorns und {1} Gesprächen in der Ansicht „{activeViewName}“"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Key points and summaries were verified with participants."
+msgstr "Die Kernpunkte und Zusammenfassungen wurden gemeinsam mit den Teilnehmenden überprüft."
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Kind"
@@ -605,6 +655,10 @@ msgstr "Menü"
 msgid "Need"
 msgstr "Bedarf"
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "New version"
+msgstr "Neue Version"
+
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 msgid "Next chapter"
 msgstr "Nächstes Kapitel"
@@ -659,16 +713,24 @@ msgstr "Ein Popcorn im Detail"
 msgid "Only a selection of the evidence was assessed. Other positions may be missing."
 msgstr "Nur ein Teil des Materials wurde ausgewertet. Weitere Standpunkte können fehlen."
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Only approved points appear in the public map. Quotes, participant details and transcripts stay private."
+msgstr "Die öffentliche Karte zeigt nur bestätigte Punkte. Zitate, Angaben zu Teilnehmenden und Transkripte bleiben vertraulich."
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Open"
 msgstr "Öffnen"
 
 #: src/features/report-v2/ui/rail/PopcornRail.tsx
 msgid "Open conversation"
 msgstr "Gespräch öffnen"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Open latest version"
+msgstr "Neueste Version öffnen"
 
 #: src/features/report-v2/ui/rail/ThemeEvidence.tsx
 msgid "Opposition in a majority of conversations"
@@ -702,6 +764,14 @@ msgstr "Mehr als {limit} Projekte: Filtern Sie die Karte, um sie zu sehen"
 msgid "Over time"
 msgstr "Im Zeitverlauf"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checked}."
+msgstr "Die Teilnehmenden haben {checked} überprüft."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checkedPoints} and {checkedSummaries}."
+msgstr "Die Teilnehmenden haben {checkedPoints} und {checkedSummaries} überprüft."
+
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Planning the story"
 msgstr "Story wird geplant"
@@ -713,6 +783,10 @@ msgstr "Story wird um {views} herum geplant"
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "Please check back later or contact the project owner for more information."
 msgstr "Bitte versuchen Sie es später noch einmal oder wenden Sie sich an die Projektleitung."
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Popcorn"
+msgstr "Popcorn"
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
@@ -754,6 +828,10 @@ msgstr "Praxis"
 msgid "Previous chapter"
 msgstr "Vorheriges Kapitel"
 
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Private"
+msgstr "Privat"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Project"
 msgstr "Projekt"
@@ -764,6 +842,18 @@ msgstr "Projekt"
 #: src/features/report-v2/ui/EntityToggle.tsx
 msgid "Projects"
 msgstr "Projekte"
+
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Published"
+msgstr "Veröffentlicht"
+
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Publishing replaces the current public report and may email subscribers. Previous versions stay in your history."
+msgstr "Bei der Veröffentlichung ersetzt diese Version den aktuellen öffentlichen Bericht. Abonnenten erhalten gegebenenfalls eine E-Mail. Frühere Versionen bleiben im Verlauf erhalten."
 
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
@@ -787,6 +877,8 @@ msgstr "Berichterstellung fehlgeschlagen"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Report map"
 msgstr "Berichtskarte"
 
@@ -829,7 +921,7 @@ msgstr "Ausgewähltes Thema: {0}"
 msgid "Share"
 msgstr "Teilen"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Share report map"
 msgstr "Berichtskarte teilen"
 
@@ -838,7 +930,7 @@ msgstr "Berichtskarte teilen"
 msgid "Show all"
 msgstr "Alle anzeigen"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Show an Add your voice link on the published report."
 msgstr "Im veröffentlichten Bericht einen Link zum Mitreden anzeigen."
 
@@ -918,6 +1010,10 @@ msgstr "Die {popcorns} Popcorns gliedern sich in {themes} Themen, die jeweils au
 msgid "The {popcorns} Popcorns span {kinds} kinds, from observations and needs to ideas and objections."
 msgstr "Die {popcorns} Popcorns umfassen {kinds} Arten: von Beobachtungen und Bedürfnissen bis hin zu Ideen und Einwänden."
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "The link follows the current public report. The embed works only while this version is published."
+msgstr "Der Link öffnet immer den aktuellen öffentlichen Bericht. Die eingebettete Karte ist nur sichtbar, solange diese Version veröffentlicht ist."
+
 #: src/features/report-v2/ui/labels.ts
 msgid "The map laid out across {bins} time steps."
 msgstr "Die Karte aufgeteilt in {bins} Zeitschritte."
@@ -956,17 +1052,38 @@ msgstr "Dieser Zweig umfasst {popcorns} Popcorns aus {conversations} Gesprächen
 #~ msgid "This conversation shares its verified text only."
 #~ msgstr "Dieses Gespräch teilt nur seinen verifizierten Text."
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This creates a private version and keeps the current report. Participant edits and withdrawals still apply to past versions."
+msgstr "Damit erstellen Sie eine private Version. Der aktuelle Bericht bleibt erhalten. Änderungen und Rücknahmen durch Teilnehmende gelten auch für frühere Versionen."
+
 #: src/features/report-v2/ui/labels.ts
 msgid "This map brings together {popcorns} Popcorns from {conversations} conversations across {themes} themes."
 msgstr "Diese Karte vereint {popcorns} Popcorns aus {conversations} Gesprächen zu {themes} Themen."
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This map groups Popcorns by shared words. Generate the report again later to group them by meaning."
+msgstr "Die Karte gruppiert Popcorns nach gemeinsamen Wörtern. Erstellen Sie den Bericht später erneut, um sie nach Bedeutung zu gruppieren."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This map groups similar words. People using the same words may disagree."
+msgstr "Die Karte gruppiert ähnliche Wörter. Wer dieselben Wörter verwendet, kann unterschiedlicher Meinung sein."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "This report has reached its size limit. You cannot add more Popcorns."
+#~ msgstr "Dieser Bericht hat seine maximale Größe erreicht. Sie können keine weiteren Popcorns hinzufügen."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "This report is not yet available."
 msgstr "Dieser Bericht ist noch nicht verfügbar."
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "This report shows {POPCORN_MAX} Popcorns, the most a report can hold."
-msgstr "Dieser Bericht zeigt {POPCORN_MAX} Popcorns, das Maximum für einen Bericht."
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report shows a selection of contributions."
+msgstr "Dieser Bericht zeigt eine Auswahl der Beiträge."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report was made using language models."
+msgstr "Dieser Bericht wurde mit Sprachmodellen erstellt."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "This transcript is locked."
@@ -975,6 +1092,14 @@ msgstr "Dieses Transkript ist gesperrt."
 #: src/features/report-v2/routes/HostPassage.tsx
 #~ msgid "This transcript is not anonymised, so it is not shown here."
 #~ msgstr "Dieses Transkript ist nicht anonymisiert und wird daher hier nicht angezeigt."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This version is unavailable."
+msgstr "Diese Version ist nicht verfügbar."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This version shows the maximum number of key points."
+msgstr "Diese Version zeigt die maximale Anzahl an Kernpunkten."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Three pulls"
@@ -1020,8 +1145,7 @@ msgstr "Zwei Popcorns aus verschiedenen Themen spiegeln sich gegenseitig auf der
 msgid "Two tensions"
 msgstr "Zwei Spannungsfelder"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Unpublish"
 msgstr "Veröffentlichung aufheben"
 
@@ -1041,11 +1165,16 @@ msgstr "Vom Teilnehmer verifiziert"
 msgid "Verified Popcorns only"
 msgstr "Nur verifizierte Popcorns"
 
+#: src/features/report-v2/routes/ReportHistory.tsx
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Version history"
+msgstr "Versionsverlauf"
+
 #: src/features/report-v2/ui/TopBar.tsx
 msgid "View"
 msgstr "Ansicht"
 
-#: src/features/report-v2/ui/TopBar.tsx
+#: src/features/report-v2/ui/MapViewSwitcher.tsx
 msgid "Views"
 msgstr "Ansichten"
 

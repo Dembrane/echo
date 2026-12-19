@@ -3,7 +3,7 @@ title: Wat je kunt verwachten
 description: Elke stap van deelnemen aan een dembrane-sessie, van het openen van de link of QR-code tot de bedankpagina.
 audience: participant
 generated_by: docs generator
-source_hash: sha256:409381494b86e74cb98a225d86761da6506aba72022faf3114cb3d5f2e8fd5a4
+source_hash: sha256:a96fac674ad3d8ad885c9623a66ab03e115ac7a11a0bd7a0d19683a6e439529b
 ---
 
 # Wat je kunt verwachten
@@ -28,9 +28,10 @@ korter zijn.
 5. Druk op "Opname starten" en praat. Je browser vraagt om toegang tot de microfoon; sta dit toe.
    Houd je scherm aan tijdens het opnemen ("Houd dit scherm verlicht (vergrendeld scherm = geen
    opname)"). Wil je liever schrijven, tik dan op het teksticoon.
-6. Druk op "Stop" en daarna op "Afronden". In de tekstmodus druk je op "Voltooien" en bevestig je
-   in het venster. Het eindscherm toont "Dank je wel voor je deelname!" en laat zien dat je
-   antwoord is opgeslagen.
+6. Zie je "Volgende vraag", bespreek dan één vraag tegelijk. Aan het einde kun je soms
+   [je bijdrage controleren](./refining-and-verifying.nl-NL.md). Kies "Opname afronden".
+   In het oorspronkelijke portaal kies je "Stop" en dan "Afronden". Bevestig in de tekstmodus
+   dat je klaar bent.
 
 ## Goed om te weten
 

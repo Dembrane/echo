@@ -609,3 +609,60 @@ describe("flushChunk", () => {
 		expect(onChunk).toHaveBeenCalledTimes(1);
 	});
 });
+
+it("unlocks the meter in the recording tap and resumes an interrupted meter without restarting capture", async () => {
+	const resume = vi.fn(async () => {
+		state = "running";
+	});
+	const close = vi.fn();
+	let state = "suspended";
+	class Meter {
+		sampleRate = 48000;
+		get state() {
+			return state;
+		}
+		resume = resume;
+		close = close;
+		createMediaStreamSource = () => ({ connect: vi.fn(), disconnect: vi.fn() });
+		createAnalyser = () => ({
+			fftSize: 0,
+			frequencyBinCount: 128,
+			getByteTimeDomainData: (buf: Uint8Array) => buf.fill(160),
+		});
+	}
+	vi.stubGlobal("AudioContext", Meter);
+	try {
+		getUserMedia.mockImplementationOnce(async () => {
+			expect(resume).toHaveBeenCalledTimes(1);
+			return fakeStream;
+		});
+		const { result, unmount } = renderHook(() =>
+			useChunkedAudioRecorder({ sink }),
+		);
+		await act(async () => {
+			await result.current.startRecording();
+		});
+		await waitFor(() =>
+			expect(result.current.peekAudioLevel()).toBeGreaterThan(0),
+		);
+		state = "interrupted";
+		expect(result.current.speechMs()).toBeNull();
+		await waitFor(() => expect(result.current.peekAudioLevel()).toBe(0));
+		document.dispatchEvent(new Event("visibilitychange"));
+		await waitFor(() =>
+			expect(result.current.peekAudioLevel()).toBeGreaterThan(0),
+		);
+		state = "suspended";
+		document.dispatchEvent(new Event("pointerdown"));
+		expect(resume).toHaveBeenCalledTimes(3);
+		expect(getUserMedia).toHaveBeenCalledTimes(1);
+		expect(result.current.isRecording).toBe(true);
+		act(() => {
+			void result.current.stopRecording();
+		});
+		unmount();
+		expect(close).toHaveBeenCalledTimes(1);
+	} finally {
+		Reflect.deleteProperty(globalThis, "AudioContext");
+	}
+});

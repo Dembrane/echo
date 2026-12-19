@@ -164,7 +164,7 @@ export function ThemeEvidence({
 			</dl>
 			<p
 				className={classes.metaText}
-			>{t`AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke.`}</p>
+			>{t`A language model grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke.`}</p>
 			<details className={classes.positionSources}>
 				<summary>{t`Check the evidence`}</summary>
 				<p>{t`In support`}</p>

@@ -533,6 +533,34 @@
       "when": 1797068957118,
       "tag": "0075_expand_conversation_flow",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797500490754,
+      "tag": "0076_expand_card_portal",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1797523391796,
+      "tag": "0077_expand_incognito_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797524287013,
+      "tag": "0078_expand_portal_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1797525198942,
+      "tag": "0079_expand_receipt_map_scope",
+      "breakpoints": true
     }
   ]
 }

@@ -5,11 +5,12 @@ import {
 	Button,
 	Group,
 	Loader,
+	Modal,
 	Stack,
 	Text,
 	Transition,
 } from "@mantine/core";
-import { useLocalStorage, useReducedMotion } from "@mantine/hooks";
+import { useReducedMotion } from "@mantine/hooks";
 import {
 	ArrowLeftIcon,
 	MicrophoneIcon,
@@ -19,6 +20,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
 	type ReactNode,
 	useCallback,
+	useContext,
 	useEffect,
 	useReducer,
 	useRef,
@@ -36,12 +38,15 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { getReceipt, type ReceiptItemView, type ReceiptView } from "@/lib/api";
 import { errorCode, readApiError } from "@/lib/errors/read";
 import { testId } from "@/lib/testUtils";
-import { recordVisit } from "@/portal/hooks/useCardVisit";
+import { flushVisits } from "@/portal/hooks/visitQueue";
+import { CardVisible } from "../../hooks/cardVisibility";
 import { AiUnavailableText, isAiUnavailableError } from "../AiUnavailable";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { dealOff } from "../frame/DeckCard";
 import { DeckRail } from "../frame/DeckRail";
 import { StageScroll } from "../frame/PortalFrame";
+import { ReviewExit } from "../frame/ReviewExit";
+import { useSwipeHint } from "../frame/useSwipeHint";
 import {
 	receiptQueryKey,
 	useDecideReceiptItem,
@@ -62,13 +67,10 @@ import {
 } from "./ReceiptCard";
 import {
 	CardActions,
-	DecideDock,
 	EditDock,
 	ExplainerDock,
 	FinishDock,
-	StartDock,
 } from "./ReceiptDock";
-import { ReceiptOnboarding } from "./ReceiptOnboarding";
 import {
 	allFailed,
 	canUndo,
@@ -78,13 +80,12 @@ import {
 	reviseAllowed,
 	rewritingIds,
 	screenOf,
-	skippedCount,
 	toStamp,
 	undoTarget,
 } from "./receiptDeckState";
 import type { ReceiptItemNote } from "./receiptItemTypes";
 import { planEntryLabel, receiptItemLabel } from "./receiptLabels";
-import { finishUnlocked, newerView } from "./receiptRules";
+import { newerView, reviewComplete } from "./receiptRules";
 import { VerifyArtefactError } from "./VerifyArtefactError";
 
 /** How long entering waits for the last seconds of audio to reach the server. */
@@ -96,7 +97,6 @@ const FINISH_WAIT_MS = 10_000;
 const SEEN_RETRY_MS = 3000;
 /** While no audio is on the server: how often entering is tried again. */
 const NEEDS_AUDIO_RETRY_MS = 8000;
-const ONBOARDED_KEY = "portal_verify_onboarded";
 const EXPLAINED_KEY = "portal_verify_revise_explained";
 
 const sleep = (ms: number) =>
@@ -105,14 +105,30 @@ const sleep = (ms: number) =>
 /** How long a flush may take before the deck goes on without the cut. */
 const FLUSH_MS = 5000;
 
-/** The flush, or null after FLUSH_MS; a late failure is dropped, not left unhandled. */
-const flushWithin = (outlet: AudioOutletContext) => {
+class AudioPending extends Error {}
+
+/** Entering can start from previously received audio. A rewrite must have
+ * the correction before paying for a model call. */
+const flushWithin = async (outlet: AudioOutletContext, required = false) => {
 	const flush = Promise.resolve().then(() => outlet.flushAudio());
 	flush.then(
 		(cut) => cut?.landed.catch(() => {}),
 		() => {},
 	);
-	return Promise.race([flush, sleep(FLUSH_MS).then(() => null)]);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			flush,
+			new Promise<null>((resolve, reject) => {
+				timer = setTimeout(
+					() => (required ? reject(new AudioPending()) : resolve(null)),
+					FLUSH_MS,
+				);
+			}),
+		]);
+	} finally {
+		clearTimeout(timer);
+	}
 };
 
 const isNoChunks = (error: unknown) => errorCode(error) === "verify.no_chunks";
@@ -220,25 +236,23 @@ export const ReceiptDeck = () => {
 	waitingForAudio.current = needsAudio;
 	const [hintFor, setHintFor] = useState<string | null>(null);
 	const [finishing, setFinishing] = useState(false);
-	/** `finishing` for the rail's Finish and the Dock's, which may both be tapped. */
+	const [confirmExit, setConfirmExit] = useState(false);
+	/** Block a second tap before the next render. */
 	const finishingNow = useRef(false);
 	const [seenTick, setSeenTick] = useState(0);
-	const [draft, setDraft] = useState<{ id: string; value: Draft } | null>(null);
-	/** Items whose Rewrite this note is gone: Edit or a decision came after it. */
+	const [draft, setDraft] = useState<{
+		id: string;
+		value: Draft;
+		rev: number;
+	} | null>(null);
+	const [saving, setSaving] = useState(false);
+	const [waiting, setWaiting] = useState(0);
+	/** Items whose rewrite note is gone: Edit or a decision came after it. */
 	const [quiet, setQuiet] = useState<string[]>([]);
 	const hush = (id: string) =>
 		setQuiet((ids) => (ids.includes(id) ? ids : [...ids, id]));
 	/** The item whose rewrite the explainer names. */
 	const [explainer, setExplainer] = useState<string | null>(null);
-	/** undefined: no demo; null: the next card plays it; an id: that card plays it. */
-	const [demoCard, setDemoCard] = useState<string | null | undefined>();
-	const [onboarded, setOnboarded] = useLocalStorage({
-		defaultValue: false,
-		getInitialValueInEffect: false,
-		key: ONBOARDED_KEY,
-	});
-	const onboarding = !onboarded && outlet.skipInstructions !== true;
-
 	// The query waits for entry, so the screen does not read a receipt before `start`.
 	const receiptQuery = useReceipt(conversationId, entered);
 	const view = entered ? (receiptQuery.data ?? null) : null;
@@ -284,17 +298,13 @@ export const ReceiptDeck = () => {
 			.catch(() => {})
 			.then(fn);
 		writes.current.set(id, run);
+		setWaiting((n) => n + 1);
+		const settled = () => {
+			if (writes.current.get(id) === run) writes.current.delete(id);
+			setWaiting((n) => n - 1);
+		};
+		void run.then(settled, settled);
 		return run;
-	};
-	/**
-	 * The rev a decision sends: the one on screen, or, after an earlier write of this
-	 * visit for the item (a Save, an Undo), the newest once that write has answered.
-	 */
-	const revFor = (item: ReceiptItemView) => {
-		const queued = writes.current.has(item.id);
-		return () =>
-			(queued && latest()?.items.find((i) => i.id === item.id)?.rev) ||
-			item.rev;
 	};
 
 	const writeBlock = useCallback(
@@ -334,11 +344,29 @@ export const ReceiptDeck = () => {
 			if (fresh.current) {
 				if (!flushed.current) {
 					flushed.current = true;
-					const cut = await flushWithin(outletRef.current).catch(() => null);
-					if (cut)
-						await Promise.race([cut.landed, sleep(ENTER_LAND_MS)]).catch(
-							() => {},
-						);
+					const audio = outletRef.current;
+					const land = async () => {
+						const pending =
+							audio.stoppedAudio ??
+							(await flushWithin(audio).catch(() => null))?.landed;
+						if (!pending) return;
+						let timer: ReturnType<typeof setTimeout> | undefined;
+						try {
+							await Promise.race([
+								pending,
+								new Promise<void>((resolve) => {
+									timer = setTimeout(resolve, ENTER_LAND_MS);
+								}),
+							]);
+						} catch {
+							// The receipt can still use audio that has already arrived.
+						} finally {
+							clearTimeout(timer);
+						}
+					};
+					// The server checks prepared drafts against both the last cut
+					// and its visit. Finish those writes before it checks the plan.
+					await Promise.all([land(), flushVisits(conversationId)]);
 				}
 			} else {
 				v = await getReceipt(conversationId).catch((error) => {
@@ -352,10 +380,12 @@ export const ReceiptDeck = () => {
 					);
 				}
 			}
-			if (!v) v = await start.mutateAsync();
+			const prepared = !!v?.preparing;
+			if (!v || prepared) v = await start.mutateAsync();
 			// The receipt is there: "Keep talking" clears even when every block is written.
 			setNeedsAudio(false);
-			const written = fresh.current ? [] : v.blocks;
+			const written =
+				v.ready_blocks ?? (fresh.current || prepared ? [] : v.blocks);
 			dispatch({ ids: written, type: "settled" });
 			setEntered(true);
 			for (const entry of v.plan)
@@ -405,12 +435,12 @@ export const ReceiptDeck = () => {
 		return () => clearInterval(timer);
 	}, [needsAudio, outlet.isRecording]);
 
-	// The deck starts once there is a view: at once, or after the onboarding card's button.
+	// Open as soon as the receipt is ready.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: speech() reads a ref
 	useEffect(() => {
-		if (onboarding || deck.phase !== "instructions" || !view) return;
+		if (deck.phase !== "instructions" || !view) return;
 		dispatch({ at: Date.now(), speech: speech(), type: "start", view });
-	}, [onboarding, deck.phase, view]);
+	}, [deck.phase, view]);
 
 	// The view changed or a block settled: fill the waiting card, note a card's stamp.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a settled block changes the next card; speech() reads a ref
@@ -420,7 +450,23 @@ export const ReceiptDeck = () => {
 	}, [view, deck.settled]);
 
 	// Ask the server to stamp the current card and the one after it, one request at a time.
-	const stamps = view ? toStamp(deck, view) : [];
+	const cardVisible = useContext(CardVisible);
+	const stamps = cardVisible && view ? toStamp(deck, view) : [];
+	// Speech while looking at the agenda is not a request to change a card.
+	const covered = useRef(false);
+	useEffect(() => {
+		if (cardVisible && covered.current) {
+			const view = latest();
+			if (view)
+				dispatch({
+					at: Date.now(),
+					speech: outletRef.current.speechMs?.() ?? null,
+					type: "reshown",
+					view,
+				});
+		}
+		covered.current = !cardVisible;
+	}, [cardVisible, latest]);
 	const stampKey = stamps.join(",");
 	// biome-ignore lint/correctness/useExhaustiveDependencies: keyed by the ids to stamp
 	useEffect(() => {
@@ -464,12 +510,11 @@ export const ReceiptDeck = () => {
 		if (!cardId) shownId.current = null;
 	}, [cardId]);
 
-	// The demo plays on the first card shown after "Start checking".
-	useEffect(() => {
-		if (demoCard === null && cardId) setDemoCard(cardId);
-		// Another card is open: the demo has been shown.
-		else if (demoCard && cardId && cardId !== demoCard) setDemoCard(undefined);
-	}, [demoCard, cardId]);
+	const swipeHint = useSwipeHint(
+		"verify",
+		conversationId,
+		cardVisible ? cardId : null,
+	);
 
 	const backToRecording = () =>
 		navigate(`/${projectId}/conversation/${conversationId}${location.search}`, {
@@ -484,45 +529,46 @@ export const ReceiptDeck = () => {
 		dispatch({ id, type: "restore", ...m });
 	};
 
-	const onDecide = (item: ReceiptItemView, kind: "approved" | "dropped") => {
-		const m = moment();
-		if (!m) return;
-		const rev = revFor(item);
-		hush(item.id);
-		dispatch({ id: item.id, kind, type: "decided", ...m });
-		enqueue(item.id, () =>
-			decide.mutateAsync({ itemId: item.id, rev: rev(), status: kind }),
-		).catch(() => restore(item.id, kind === "approved" ? "right" : "left"));
-	};
-
-	const onSkip = (item: ReceiptItemView) => {
+	const onApprove = (item: ReceiptItemView) => {
 		const m = moment();
 		if (!m) return;
 		hush(item.id);
-		recordVisit(conversationId, {
-			item_id: item.id,
-			rev: item.rev,
-			type: "skipped",
-		});
-		dispatch({ id: item.id, type: "skipped", ...m });
-	};
-
-	const onSave = (item: ReceiptItemView) => {
-		const m = moment();
-		if (!m || !draft || emptyDraft(draft.value)) return;
-		const change = draft.value;
-		const rev = revFor(item);
-		setDraft(null);
-		dealOff(cardRef.current, "right");
 		dispatch({ id: item.id, kind: "approved", type: "decided", ...m });
 		enqueue(item.id, () =>
-			edit.mutateAsync({
-				approve: true,
+			decide.mutateAsync({
 				itemId: item.id,
-				rev: rev(),
-				...change,
+				rev: item.rev,
+				status: "approved",
 			}),
 		).catch(() => restore(item.id, "right"));
+	};
+
+	const onSave = async (item: ReceiptItemView) => {
+		if (saving || !draft || draft.id !== item.id || emptyDraft(draft.value))
+			return;
+		const change = draft.value;
+		setSaving(true);
+		try {
+			// Keep the editor mounted until this wording is accepted, including
+			// when a slow redaction, a conflict or a lost connection interrupts Save.
+			await enqueue(item.id, () =>
+				edit.mutateAsync({
+					approve: false,
+					itemId: item.id,
+					rev: item.rev,
+					...change,
+				}),
+			);
+			const m = moment();
+			if (!m) return;
+			setDraft(null);
+			// Saving the wording never approves it. Review the saved revision first.
+			dispatch({ type: "reshown", ...m });
+		} catch {
+			toast.error(t`Your change was not saved. Try again.`);
+		} finally {
+			setSaving(false);
+		}
 	};
 
 	const onUndo = () => {
@@ -536,9 +582,7 @@ export const ReceiptDeck = () => {
 		};
 		setDraft(null);
 		dispatch({ type: "undo", ...m });
-		// A skip was never sent. Otherwise reset the decision, not the wording, with the
-		// rev the item has once the writes before this one have answered.
-		if (target.kind === "skipped") return;
+		// Wait for earlier decisions before reopening the latest revision.
 		enqueue(target.id, async () => {
 			const item = latest()?.items.find((i) => i.id === target.id);
 			if (!item || item.status === "pending") return;
@@ -568,6 +612,7 @@ export const ReceiptDeck = () => {
 		// Read before the card leaves: advancing resets the shown time.
 		const cardShownAt = new Date(deck.shownAt).toISOString();
 		const tappedAt = new Date(m.at).toISOString();
+		dealOff(cardRef.current, "left");
 		const rev = item.rev;
 		setHintFor(null);
 		setDraft(null);
@@ -581,8 +626,27 @@ export const ReceiptDeck = () => {
 		const run = (async () => {
 			let note: ReceiptItemNote = "updated";
 			try {
-				const cut = await flushWithin(outletRef.current);
-				if (cut) await Promise.race([cut.landed, sleep(REVISE_LAND_MS)]);
+				const cut = await flushWithin(outletRef.current, true).catch(() => {
+					throw new AudioPending();
+				});
+				if (cut) {
+					let timer: ReturnType<typeof setTimeout> | undefined;
+					try {
+						await Promise.race([
+							cut.landed,
+							new Promise<never>((_, reject) => {
+								timer = setTimeout(
+									() => reject(new AudioPending()),
+									REVISE_LAND_MS,
+								);
+							}),
+						]);
+					} catch {
+						throw new AudioPending();
+					} finally {
+						clearTimeout(timer);
+					}
+				}
 				const after = await revise.mutateAsync({
 					card_shown_at: cardShownAt,
 					itemId: item.id,
@@ -593,9 +657,11 @@ export const ReceiptDeck = () => {
 				if (revised && reviseChangedNothing(revised)) note = "no_feedback";
 			} catch (error) {
 				note =
-					errorCode(error) === "verify.no_new_feedback"
-						? "no_feedback"
-						: "error";
+					error instanceof AudioPending
+						? "audio_pending"
+						: errorCode(error) === "verify.no_new_feedback"
+							? "no_feedback"
+							: "error";
 				// The server cleared revising_at; take that before the card comes back.
 				await queryClient.invalidateQueries({ queryKey }).catch(() => {});
 			}
@@ -612,7 +678,7 @@ export const ReceiptDeck = () => {
 	};
 
 	const onFinish = async () => {
-		if (finishingNow.current) return;
+		if (finishingNow.current || draft || writes.current.size) return;
 		finishingNow.current = true;
 		setFinishing(true);
 		await Promise.race([
@@ -654,6 +720,7 @@ export const ReceiptDeck = () => {
 		return (
 			<StageScroll>
 				<VerifyArtefactError
+					receipt
 					isReloading={start.isPending || generate.isPending}
 					onGoBack={backToRecording}
 					onReload={() => {
@@ -673,7 +740,6 @@ export const ReceiptDeck = () => {
 				.map((p) => ({ id: p.id, label: planEntryLabel(p) }))
 		: [];
 	const isFinishing = finishing || outlet.isFinishing;
-	const unlocked = finishUnlocked(view);
 	const explainerItem =
 		explainer && view?.items.find((i) => i.id === explainer);
 	const label = explainerItem ? receiptItemLabel(explainerItem) : "";
@@ -691,17 +757,7 @@ export const ReceiptDeck = () => {
 
 	let body: ReactNode;
 	let dock: ReactNode = null;
-	if (onboarding) {
-		body = <ReceiptOnboarding />;
-		dock = (
-			<StartDock
-				onStart={() => {
-					setOnboarded(true);
-					setDemoCard(null);
-				}}
-			/>
-		);
-	} else if (explainerItem) {
+	if (explainerItem) {
 		body = (
 			<CardStage key="explainer">
 				<Stack gap="md" {...testId("portal-receipt-revise-explainer")}>
@@ -713,7 +769,7 @@ export const ReceiptDeck = () => {
 							aria-hidden
 							className="flex-none"
 						/>
-						<Trans id="participant.receipt.action.rewrite">Rewrite this</Trans>
+						<Trans>Rewrite</Trans>
 					</Text>
 					<Text size="xl">
 						<Trans id="participant.receipt.explainer.heading">
@@ -744,21 +800,16 @@ export const ReceiptDeck = () => {
 		);
 	} else if (screen?.kind === "card") {
 		const item = screen.item;
-		const popcorn = item.block === "popcorn";
 		const editing = draft?.id === item.id ? draft.value : null;
 		const onEdit = () => {
 			hush(item.id);
-			setDraft({ id: item.id, value: draftOf(item) });
+			setDraft({ id: item.id, rev: item.rev, value: draftOf(item) });
 		};
 		const moves = {
-			onLeft: () => {
-				dealOff(cardRef.current, "left");
-				if (popcorn) onDecide(item, "dropped");
-				else onSkip(item);
-			},
+			onLeft: () => onRevise(item),
 			onRight: () => {
 				dealOff(cardRef.current, "right");
-				onDecide(item, "approved");
+				onApprove(item);
 			},
 		};
 		body = (
@@ -769,12 +820,15 @@ export const ReceiptDeck = () => {
 					cardRef={cardRef}
 					onShown={() => onShown(item.id)}
 					item={item}
+					kinds={view?.popcorn_kinds}
 					note={quiet.includes(item.id) ? null : screen.note}
 					draft={editing}
-					onDraft={(value) => setDraft({ id: item.id, value })}
+					onDraft={(value) => setDraft((d) => (d ? { ...d, value } : null))}
+					saving={saving}
+					startedOn={draft?.rev}
 					canRevise={outlet.isRecording}
 					reviseHint={hintFor === item.id}
-					demo={demoCard === item.id}
+					swipeHint={swipeHint}
 					enter={
 						shownId.current === item.id
 							? undefined
@@ -784,10 +838,8 @@ export const ReceiptDeck = () => {
 					}
 					footer={
 						<CardActions
-							popcorn={popcorn}
 							canRevise={outlet.isRecording}
-							onLeft={moves.onLeft}
-							onRevise={() => onRevise(item)}
+							{...moves}
 							onEdit={onEdit}
 						/>
 					}
@@ -798,15 +850,13 @@ export const ReceiptDeck = () => {
 		dock = editing ? (
 			<EditDock
 				empty={emptyDraft(editing)}
+				saving={saving}
 				onCancel={() => setDraft(null)}
 				onSave={() => onSave(item)}
 			/>
-		) : (
-			<DecideDock popcorn={popcorn} onRight={moves.onRight} onBack={back} />
-		);
+		) : null;
 	} else if (screen?.kind === "done" && view && rail) {
-		const n = skippedCount(deck, view);
-		const ready = n === 0 && failedLabels.length === 0;
+		const ready = reviewComplete(view) && failedLabels.length === 0;
 		body = (
 			<CardStage key="done">
 				<Stack
@@ -820,13 +870,15 @@ export const ReceiptDeck = () => {
 						className="inline-flex items-center gap-2"
 						{...testId("portal-receipt-done-count")}
 					>
-						<SealCheckIcon
-							size={20}
-							weight="light"
-							aria-hidden
-							className="flex-none text-[var(--app-success)]"
-						/>
-						{rail.checked === rail.total ? (
+						{ready && (
+							<SealCheckIcon
+								size={20}
+								weight="light"
+								aria-hidden
+								className="flex-none text-[var(--app-success)]"
+							/>
+						)}
+						{ready && rail.checked === rail.total ? (
 							<Trans id="participant.receipt.done.all_checked">
 								<Plural
 									value={rail.total}
@@ -850,19 +902,17 @@ export const ReceiptDeck = () => {
 							<Trans id="participant.receipt.done.almost">Almost done</Trans>
 						)}
 					</Text>
-					{n > 0 && (
-						<Text size="md" c="dimmed">
-							<Trans id="participant.receipt.done.skipped_back">
-								{n} skipped. Tap Back to see the last one again.
-							</Trans>
-						</Text>
-					)}
 					<FailedBlocks labels={failedLabels} onRetry={retryBlock} />
 				</Stack>
 			</CardStage>
 		);
 		dock = (
-			<FinishDock loading={isFinishing} onFinish={onFinish} onBack={back} />
+			<FinishDock
+				loading={isFinishing}
+				saving={waiting > 0}
+				onFinish={ready ? onFinish : () => setConfirmExit(true)}
+				onBack={back}
+			/>
 		);
 	} else {
 		const unsettled =
@@ -897,7 +947,16 @@ export const ReceiptDeck = () => {
 		);
 	}
 
-	const finishLink = !rail?.status && unlocked && screen?.kind !== "done";
+	if (!dock && !draft) {
+		dock = (
+			<FinishDock
+				loading={isFinishing}
+				saving={waiting > 0}
+				onFinish={() => setConfirmExit(true)}
+				onBack={back}
+			/>
+		);
+	}
 
 	return (
 		<>
@@ -914,20 +973,22 @@ export const ReceiptDeck = () => {
 						rail: "portal-receipt-rail",
 					}}
 				>
-					{/* A second line only while there is something to say or Finish to offer. */}
+					{/* A second line only while there is an update. */}
 					<Group
 						gap="sm"
 						justify="space-between"
 						wrap="nowrap"
 						align="center"
-						className={rail.status || finishLink ? "mt-1" : undefined}
+						className={waiting || rail.status ? "mt-1" : undefined}
 					>
 						<Text
 							size="sm"
 							aria-live="polite"
 							{...testId("portal-receipt-status")}
 						>
-							{rail.status?.kind === "rewriting" ? (
+							{waiting > 0 ? (
+								<Trans>Saving your changes…</Trans>
+							) : rail.status?.kind === "rewriting" ? (
 								<Trans id="participant.receipt.rail.rewriting">
 									Rewriting {receiptItemLabel(rail.status.item)}
 								</Trans>
@@ -937,17 +998,6 @@ export const ReceiptDeck = () => {
 								</Trans>
 							) : null}
 						</Text>
-						{finishLink && (
-							<Button
-								variant="subtle"
-								size="compact-sm"
-								onClick={onFinish}
-								loading={isFinishing}
-								{...testId("portal-receipt-finish-button")}
-							>
-								<Trans id="participant.receipt.finish">Finish recording</Trans>
-							</Button>
-						)}
 					</Group>
 				</DeckRail>
 			)}
@@ -960,6 +1010,24 @@ export const ReceiptDeck = () => {
 				</Box>
 			</StageScroll>
 			{dock}
+			{confirmExit && (
+				<Modal
+					opened
+					centered
+					size="sm"
+					onClose={() => setConfirmExit(false)}
+					title={<Trans>Review your cards first</Trans>}
+				>
+					<ReviewExit
+						onReview={() => setConfirmExit(false)}
+						onFinish={() => {
+							setConfirmExit(false);
+							void onFinish();
+						}}
+						disabled={waiting > 0 || isFinishing}
+					/>
+				</Modal>
+			)}
 		</>
 	);
 };

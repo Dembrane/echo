@@ -81,12 +81,12 @@ const project = {
 	tags: [],
 } as unknown as ParticipantProject;
 
-const wrap = (url: string) =>
+const wrap = (url: string, values = project) =>
 	render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider>
 				<MemoryRouter initialEntries={[url]}>
-					<ParticipantOnboardingCards project={project} />
+					<ParticipantOnboardingCards project={values} />
 				</MemoryRouter>
 			</MantineProvider>
 		</I18nProvider>,
@@ -157,5 +157,24 @@ it("passes the card version but not acceptance after a non-checkbox privacy card
 	expect(initiateProps.lastConsent).toEqual({
 		accepted: false,
 		version: "2026-11-30",
+	});
+});
+
+it("attaches the extra version only after the group sees the Incognito explanation", () => {
+	systemCards.current = [
+		{
+			section: "Privacy",
+			slides: [
+				{ content: "Privacy notice", title: "Privacy", type: "privacy" },
+			],
+		},
+	];
+	wrap("/en-US/p1/start", { ...project, anonymize_transcripts: true });
+	expect(screen.getByText(/Someone could still recognise you/)).toBeTruthy();
+	expect(initiateProps.lastConsent).toBeUndefined();
+	fireEvent.click(screen.getByTestId("portal-onboarding-next-button"));
+	expect(initiateProps.lastConsent).toEqual({
+		accepted: false,
+		version: "2026-11-30-incognito-2",
 	});
 });

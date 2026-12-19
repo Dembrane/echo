@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { Button } from "@mantine/core";
 import { useReportV2Catalog } from "../i18n";
 import type { NodeType } from "../types";
 import classes from "./StageBar.module.css";
@@ -34,19 +35,17 @@ export function EntityToggle({
 				? t`Conversations`
 				: t`Projects`;
 	return (
-		<div
-			aria-label={t`Show on the map`}
-			className={classes.group}
-			role="toolbar"
-		>
+		<Button.Group aria-label={t`Show on the map`} className="shrink-0">
 			{layers.map((layer) => {
 				const on = shown?.includes(layer) ?? false;
 				return (
-					<button
+					<Button
+						size="xs"
+						color={on ? undefined : "gray"}
+						px="sm"
 						aria-disabled={notes?.has(layer) || undefined}
 						aria-pressed={on}
-						className={classes.btn}
-						data-active={on}
+						className={classes.toggle}
 						data-testid={`report-v2-layer-${layer}`}
 						key={layer}
 						onClick={() => onToggle(layer)}
@@ -54,9 +53,9 @@ export function EntityToggle({
 						type="button"
 					>
 						{label(layer)}
-					</button>
+					</Button>
 				);
 			})}
-		</div>
+		</Button.Group>
 	);
 }

@@ -1,7 +1,15 @@
 import { Box } from "@mantine/core";
 import clsx from "clsx";
-import { createContext, type ReactNode, useContext, useState } from "react";
+import {
+	createContext,
+	type ReactNode,
+	useContext,
+	useEffect,
+	useState,
+} from "react";
 import { createPortal } from "react-dom";
+import { CardVisible } from "../../hooks/cardVisibility";
+import { LensRail, type LensRailProps } from "./LensRail";
 
 /**
  * The recording screen's frame: Channel, an alert when something is wrong, the Lens rail,
@@ -19,26 +27,52 @@ export const PortalFrame = ({
 }: {
 	channel: ReactNode;
 	alert?: ReactNode;
-	lensRail?: ReactNode;
+	lensRail?: LensRailProps;
 	/** The stage. */
 	children?: ReactNode;
 }) => {
 	const [dock, setDock] = useState<HTMLDivElement | null>(null);
+	const [agendaFor, setAgendaFor] = useState<string | null>(null);
+	const agendaOpen =
+		!!lensRail?.agenda && !lensRail.hidden && agendaFor === lensRail.active;
+	useEffect(() => {
+		if (!agendaOpen) setAgendaFor(null);
+	}, [agendaOpen]);
 	return (
 		<DockContext.Provider value={dock}>
 			<Box
-				className="mx-auto flex h-dvh w-full max-w-2xl flex-col overflow-hidden"
+				className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden [--portal-card-inset:10px] [--portal-gutter:max(18px,1.25rem)]"
+				style={{ height: "calc(100dvh - var(--portal-notice-height, 0px))" }}
 				data-portal-frame
 			>
 				{channel}
 				{alert}
-				{lensRail}
-				<Box className="flex min-h-0 flex-1 flex-col">{children}</Box>
+				{lensRail ? (
+					<LensRail
+						{...lensRail}
+						agendaOpen={agendaOpen}
+						onSelect={(id) => {
+							if (id === "agenda" && lensRail.agenda) {
+								setAgendaFor(lensRail.active);
+								return;
+							}
+							setAgendaFor(null);
+							if (id !== lensRail.active) lensRail.onSelect(id);
+						}}
+					>
+						<CardVisible.Provider value={!agendaOpen}>
+							{children}
+						</CardVisible.Provider>
+					</LensRail>
+				) : (
+					<Box className="flex min-h-0 flex-1 flex-col">{children}</Box>
+				)}
 				{/* A stage that renders no Dock leaves this empty, and empty collapses it. */}
 				<Box
 					ref={setDock}
 					data-portal-dock
-					className="flex-none border-t px-4 py-2 empty:hidden"
+					hidden={agendaOpen}
+					className="flex-none border-t px-[var(--portal-gutter)] py-2 empty:hidden"
 					style={{ borderColor: "var(--app-rule-color)" }}
 				/>
 			</Box>
@@ -66,7 +100,7 @@ export const StageScroll = ({
 	<Box
 		data-deck-table
 		className={clsx(
-			"relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain px-4 py-4",
+			"relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain px-[var(--portal-gutter)] py-4",
 			className,
 		)}
 	>

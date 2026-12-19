@@ -71,12 +71,52 @@
 }
 
 .chapter:first-child {
-	padding-top: 16px;
+	scroll-margin-block-start: 16px;
+	padding-block: 16px;
+}
+
+/* Let the selected chapter anchor the scroll position while the fonts load. */
+.chapter[data-active="false"] {
+	overflow-anchor: none;
 }
 
 .chapter[data-active="true"] {
 	background: color-mix(in srgb, var(--app-action) 5%, transparent);
 	border-left-color: var(--app-action);
+}
+
+.coverTitle {
+	color: var(--app-text);
+	font-size: var(--app-font-size-xl);
+	font-weight: 320;
+	line-height: var(--app-line-height-xl);
+	margin: 0;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+.coverSubtitle {
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+	line-height: var(--app-line-height-sm);
+	margin: 12px 0 0;
+	text-wrap: balance;
+}
+
+.coverSubtitle span {
+	display: inline-block;
+	overflow-wrap: anywhere;
+	max-width: 100%;
+}
+
+.coverNote {
+	border-top: 1px solid var(--app-rule-color);
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	line-height: var(--app-line-height-sm);
+	margin: 16px 0 0;
+	padding-top: 12px;
+	text-wrap: pretty;
 }
 
 .chapterHeading {
@@ -475,6 +515,39 @@
 
 	.scrollArea {
 		padding: 16px;
+	}
+
+	.coverTitle {
+		font-size: clamp(var(--app-font-size-lg), 8vw, var(--app-font-size-xl));
+	}
+}
+
+@media (max-width: 760px) and (max-height: 680px), (max-width: 359px) {
+	.storyBar {
+		padding-block: 4px;
+	}
+
+	.scrollArea:has(> .chapter) {
+		padding: 8px;
+	}
+
+	.chapter:first-child {
+		padding: 8px 12px;
+	}
+
+	.coverTitle {
+		font-size: var(--app-font-size-lg);
+		line-height: var(--app-heading-h1-line-height);
+	}
+
+	.coverSubtitle,
+	.coverNote {
+		line-height: var(--app-line-height-xs);
+		margin-top: 8px;
+	}
+
+	.coverNote {
+		padding-top: 8px;
 	}
 }
 

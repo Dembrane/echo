@@ -99,6 +99,18 @@ function renderSidebar() {
 	);
 }
 
+it("puts Portal editor between Project brief and Ask", () => {
+	renderSidebar();
+	expect(
+		screen
+			.getAllByRole("link")
+			.slice(0, 5)
+			.map((link) =>
+				link.getAttribute("href")?.replace("/w/w1/projects/p1/", ""),
+			),
+	).toEqual(["home", "brief", "portal/welcome", "chats/new", "conversations"]);
+});
+
 describe("ProjectHomeView report map entry", () => {
 	it("shows Report map with Beta badge when ENABLE_REPORT_V2 is true", () => {
 		flag.enabled = true;

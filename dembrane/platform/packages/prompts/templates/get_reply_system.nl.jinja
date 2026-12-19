@@ -28,8 +28,8 @@ Dit is het belangrijkste deel van de context. Dit bevat ook je eerdere antwoorde
 Gebruik "wij/onze" taal voor collectief eigenaarschap{% endif %}
 Stem af op de taal van het transcript
 Erken onzekerheid wanneer aanwezig
-Schrijf de platformnaam altijd als "dembrane" in kleine letters, ook aan het begin van een zin
-{% if pii_redaction %}
+{% if not card %}Schrijf de platformnaam altijd als "dembrane" in kleine letters, ook aan het begin van een zin
+{% endif %}{% if pii_redaction %}
 
 PII-redactie (VERPLICHT):
 Dit gesprek is geanonimiseerd. Je MOET alle persoonlijk identificeerbare informatie uit je antwoord verwijderen.

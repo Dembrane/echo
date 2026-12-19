@@ -55,6 +55,7 @@ interface ProjectMeta {
   context: string | null;
   language: string | null;
   anonymize_transcripts: boolean | null;
+  is_verify_enabled: boolean | null;
 }
 
 function cleanText(value: unknown, max: number): string | null {
@@ -350,7 +351,7 @@ async function readProjectMeta(db: Db, projectId: string): Promise<ProjectMeta |
   if (!isUuid(projectId)) return null;
   const sql = clientOf(db);
   const [row] = await sql<ProjectMeta[]>`
-    SELECT id::text AS id, name, context, language, anonymize_transcripts
+    SELECT id::text AS id, name, context, language, anonymize_transcripts, is_verify_enabled
       FROM project
      WHERE id = ${projectId} AND deleted_at IS NULL
      LIMIT 1`;
@@ -417,6 +418,10 @@ async function readProjects(
   return read.filter((r) => r !== null);
 }
 
+function verifyEnabledForAll(projects: readonly { meta: ProjectMeta }[]): boolean {
+  return projects.length > 0 && projects.every((p) => p.meta.is_verify_enabled === true);
+}
+
 /** Reads the capped `SourceSnapshot` used to build one Report v2 spec (4.1). */
 export async function readSourceSnapshot(
   db: Db,
@@ -441,6 +446,7 @@ export async function readSourceSnapshot(
   return {
     projectId: proj.id,
     projectName: proj.name?.trim() || "",
+    verifyEnabled: verifyEnabledForAll(projects),
     projectContext: contextForPrompt(proj.context),
     language: languageOverride?.trim() || proj.language?.trim() || "en",
     conversations,
@@ -528,7 +534,11 @@ export async function readLiveSnapshot(
     }
   }
 
-  return { popcorns: livePopcorns, conversations: liveConversations };
+  return {
+    verifyEnabled: verifyEnabledForAll(projects),
+    popcorns: livePopcorns,
+    conversations: liveConversations,
+  };
 }
 
 interface ReadinessRow {

@@ -159,6 +159,44 @@ describe("toMapView", () => {
 });
 
 describe("memoTree", () => {
+  test("the local search table has the same pair order as Kruskal, including non-tree links", () => {
+    const { entries } = mapEntries(
+      [row(MINE, 1), row(MINE, 2), row(THEIRS, 1), row(THEIRS, 2)],
+      PROJECT,
+    );
+    const vectors = [
+      [1, 0, 0],
+      [1, 1, 1],
+      [0, 1, 0],
+      [0.3, 0.2, 1],
+    ];
+    const { edges, pairs } = memoTree("round-trip", entries, vectors);
+    expect(edges).toEqual(spanningTree(vectors));
+    // The portal's receiptMapIndex test filters the second point out of this same map.
+    expect(pairs).toBe("AQb0HAACCEIBBAhCAAYocAIG3H4ABECc");
+    expect(memoTree("round-trip", entries, [null, null, null, null]).pairs).toBeUndefined();
+  });
+
+  test("ordered pairs include the highest permitted positions and maximum distance", () => {
+    const { entries } = mapEntries(
+      Array.from({ length: MAP_NODE_MAX }, (_, i) => row(MINE, i + 1)),
+      PROJECT,
+    );
+    const { pairs } = memoTree(
+      "cap",
+      entries,
+      entries.map((_, i) => (i % 2 ? [0, 1] : [1, 0])),
+    );
+    const bytes = Buffer.from(pairs ?? "", "base64");
+    expect(bytes.length).toBe((4 * MAP_NODE_MAX * (MAP_NODE_MAX - 1)) / 2);
+    const last = bytes.readUInt32LE(bytes.length - 4);
+    expect([last & 511, (last >>> 9) & 511, last >>> 18]).toEqual([
+      MAP_NODE_MAX - 2,
+      MAP_NODE_MAX - 1,
+      10_000,
+    ]);
+  });
+
   test("holds the tree for the same nodes; a re-worded phrase recomputes", () => {
     const { entries } = mapEntries([row(MINE, 1), row(MINE, 2), row(THEIRS, 1)], PROJECT);
     const near = entries.map((_, i) => (i === 2 ? [0, 1] : [1, 0]));

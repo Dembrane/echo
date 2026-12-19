@@ -7,6 +7,7 @@ export const largeSpec: ReportV2Spec = {
   "version": 2,
   "meta": {
     "title": "Synthetic neighbourhood consultation across three districts",
+    "verifyEnabled": true,
     "language": "en",
     "generatedAt": "2026-04-12T12:00:00.000Z",
     "capped": false,
@@ -8044,6 +8045,7 @@ export const largeArtifact: ReportV2Artifact = {
   "version": 2,
   "meta": {
     "title": "Synthetic neighbourhood consultation across three districts",
+    "verifyEnabled": true,
     "language": "en",
     "generatedAt": "2026-04-12T12:00:00.000Z",
     "counts": {
@@ -17930,6 +17932,7 @@ export const largePublicArtifact: PublicReportV2Artifact = {
   "version": 2,
   "meta": {
     "title": "Synthetic neighbourhood consultation across three districts",
+    "verifyEnabled": true,
     "language": "en",
     "generatedAt": "2026-04-12T12:00:00.000Z",
     "counts": {

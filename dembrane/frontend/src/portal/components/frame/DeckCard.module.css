@@ -21,10 +21,11 @@
 
 .stack {
 	position: relative;
+	margin-inline: calc(-1 * var(--portal-card-inset, 0px));
 	/* Above a copy left under it (Back), below a copy flicked off it. */
 	z-index: 1;
 	/* Room under the card for the float shadow at the foot of the stage. */
-	margin-bottom: var(--mantine-spacing-lg);
+	margin-bottom: var(--mantine-spacing-sm);
 }
 
 .stack[data-has-next] {
@@ -57,9 +58,9 @@
 	isolation: isolate;
 	display: flex;
 	flex-direction: column;
-	gap: var(--mantine-spacing-lg);
+	gap: var(--mantine-spacing-md);
 	min-height: 220px;
-	padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
+	padding: var(--mantine-spacing-md) calc(var(--portal-card-inset, var(--mantine-spacing-md)) - var(--app-stroke));
 	background-color: var(--app-surface);
 	border: var(--app-stroke) solid var(--app-rule-color);
 	box-shadow: var(--app-float);
@@ -90,7 +91,7 @@
 }
 
 .card[data-intent="left"] {
-	--deck-tint: var(--app-danger-tint);
+	--deck-tint: var(--deck-left-tint, var(--app-danger-tint));
 }
 
 /* Past the line: letting go now sends the card. The leading edge says so. */
@@ -99,7 +100,7 @@
 }
 
 .card[data-ready][data-intent="left"]::before {
-	box-shadow: inset 3px 0 0 var(--app-danger);
+	box-shadow: inset 3px 0 0 var(--deck-left-edge, var(--app-danger));
 }
 
 /* A card that is not rated (the welcome, a host's prompt) moves untinted. */
@@ -143,7 +144,7 @@
 	animation: deck-back-up 300ms var(--deck-glide) backwards;
 }
 
-/* The first Verify card shows the two swipes once it has landed. Only a card
+/* The first rateable question and the first Verify card hint both swipes. Only a card
  * that rose off the stack does: one brought back, or drawn again, does not. */
 .stack[data-enter="next"][data-hint] > .card {
 	animation:
@@ -400,16 +401,16 @@
 		opacity: 0;
 	}
 	50% {
-		background-color: var(--app-danger-tint);
+		background-color: var(--deck-left-tint, var(--app-danger-tint));
 		opacity: 0;
 	}
 	67% {
-		background-color: var(--app-danger-tint);
+		background-color: var(--deck-left-tint, var(--app-danger-tint));
 		opacity: 0.6;
 	}
 	84%,
 	100% {
-		background-color: var(--app-danger-tint);
+		background-color: var(--deck-left-tint, var(--app-danger-tint));
 		opacity: 0;
 	}
 }

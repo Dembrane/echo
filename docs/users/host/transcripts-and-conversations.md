@@ -30,7 +30,11 @@ For the full list of status badges and what each one means, see [conversations a
 Open any row to view the conversation page:
 
 - "Summary" sits at the top. Copy it, or press "Regenerate summary" to replace it with a fresh version written by the language model.
-- "Outcomes" appears when your portal uses Verify and the participant approved outcomes.
+- "Activity" pairs the questions participants saw with what they said. Check the time range
+  before quoting anyone. A recording clip can start before a card appeared. Open a revision
+  to see the earlier wording, feedback and decision. Older recordings can have gaps.
+- The receipt shows approved items. Regenerating the automatic summary leaves them unchanged.
+  An abridged transcript, when available, uses passages from the recording in their original order.
 - "Transcript" sits below, with one timestamped block per piece of audio. Toggle "Show audio player" to listen to any block alongside the text.
 
 ![Conversation page showing Summary, Transcript controls and bottom actions](../../assets/screenshots/host-transcript-view.png)

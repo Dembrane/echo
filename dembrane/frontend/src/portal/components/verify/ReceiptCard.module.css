@@ -1,14 +1,30 @@
 /* One card on the deck's stage. DeckCard.module.css draws the card and its drag;
  * this file draws what is on it. Tokens only. */
 
+.card {
+	--deck-left-tint: color-mix(in srgb, var(--mantine-color-cyan-6) 14%, transparent);
+	--deck-left-edge: var(--mantine-color-cyan-6);
+}
 .stamp {
 	color: var(--app-muted);
+}
+
+/* Preserve the minimum field spacing even at the portal's smaller text scale. */
+.fields {
+	display: grid;
+	min-width: 0;
+	gap: max(16px, var(--mantine-spacing-md));
+	margin: 0;
+	padding: 0;
+	border: 0;
 }
 .card[data-ready][data-intent="right"] .stamp {
 	color: var(--app-success);
 }
 .card[data-ready][data-intent="left"] .stamp {
-	color: var(--app-danger);
+	color: var(--mantine-color-graphite-6);
+	background: var(--mantine-color-cyan-6);
+	padding-inline: var(--mantine-spacing-xs);
 }
 
 /* A popcorn's phrase, marked like a highlighter across its lines. */
@@ -56,4 +72,40 @@
 	margin: 0;
 	list-style: disc;
 	padding-inline-start: var(--mantine-spacing-md);
+}
+
+.actions {
+	container-type: inline-size;
+}
+.actions .action {
+	padding-inline: 3px;
+	height: auto;
+}
+.action :global(.mantine-Button-section[data-position="left"]) {
+	margin-inline-end: 4px;
+}
+.action :global(.mantine-Button-section[data-position="right"]) {
+	margin-inline-start: 4px;
+}
+/* Keep the standard icons and label spacing on narrow phones. */
+@container (max-width: 24rem) {
+	.actions .action {
+		padding-inline: 1px;
+	}
+	.actions .action :global(.mantine-Button-section) {
+		margin-inline: 0;
+	}
+	.action :global(.mantine-Button-inner) {
+		gap: 2px;
+	}
+}
+
+/* Stack the icons before a long label has to break in the middle of a word. */
+@container (max-width: 22.25rem) {
+	.action :global(.mantine-Button-inner) {
+		flex-direction: column;
+	}
+	.action :global(.mantine-Button-section) {
+		order: -1;
+	}
 }

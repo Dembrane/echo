@@ -690,9 +690,8 @@
   border-radius: 0;
 }
 
-/* Single-line fields are 40px tall. Set here, not as an inline style: Mantine's
- * auto-growing textarea refuses an inline min-height. */
-:root input.mantine-Input-input {
+/* Inline inputs and selects share a 40px minimum. Multiline fields grow with their content. */
+:root :is(input, select).mantine-Input-input {
   min-height: 40px;
 }
 
@@ -1202,4 +1201,24 @@
     flex-direction: column;
     gap: 8px;
   }
+}
+
+:root [data-portal-frame] .mantine-Tabs-tab[data-active] {
+  border-bottom-color: currentColor;
+}
+
+/* Language model steps share the brand's cyan. On paper use graphite
+ * lettering on the accent, as with the mauve Beta tag. */
+[data-model-label] {
+  display: inline-flex;
+  width: fit-content;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-xs);
+  color: var(--mantine-color-graphite-6);
+  background: var(--mantine-color-cyan-6);
+  padding-inline: var(--mantine-spacing-xs);
+}
+[data-mantine-color-scheme="dark"] [data-model-label] {
+  color: var(--mantine-color-cyan-6);
+  background: transparent;
 }

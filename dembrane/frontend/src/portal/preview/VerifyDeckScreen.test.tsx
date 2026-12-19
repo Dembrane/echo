@@ -104,9 +104,7 @@ const renderDeck = (highlight: PreviewHighlight | null) => {
 		<QueryClientProvider client={client}>
 			<MantineProvider>
 				<I18nProvider i18n={i18n}>
-					<VerifyDeckContext.Provider
-						value={{ key: String(highlight), open: !!highlight }}
-					>
+					<VerifyDeckContext.Provider value={{ key: String(highlight) }}>
 						<MemoryRouter
 							initialEntries={[
 								`/en-US/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`,
@@ -180,7 +178,7 @@ it("opens on the highlighted card, and checking it works inside the frame", asyn
 	const client = renderDeck("verify-who");
 	const card = await screen.findByTestId("portal-receipt-card-demographics");
 	expect(card.getAttribute("data-item")).toBe("demographics");
-	fireEvent.click(await screen.findByRole("button", { name: /looks right/i }));
+	fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
 	await waitFor(() => {
 		const view = client.getQueryData<{
 			items: { id: string; status: string }[];
@@ -192,9 +190,10 @@ it("opens on the highlighted card, and checking it works inside the frame", asyn
 	expect(send).not.toHaveBeenCalled();
 });
 
-it("without a highlight the deck opens on Start checking", async () => {
+it("opens directly on the title without a highlight", async () => {
 	renderDeck(null);
-	expect(await screen.findByTestId("portal-receipt-start-button")).toBeTruthy();
+	expect(await screen.findByTestId("portal-receipt-card-title")).toBeTruthy();
+	expect(screen.queryByTestId("portal-receipt-start-button")).toBeNull();
 });
 
 it("draws the recording screen's frame on the Verify lens", async () => {
@@ -207,11 +206,12 @@ it("draws the recording screen's frame on the Verify lens", async () => {
 	expect(screen.queryByTestId("portal-lens-verify-chip")).toBeNull();
 });
 
-// Talk: Card 1 says how to record, the host's own cards follow; Talk › Verify in the rail.
+// Talk starts on the host's first question. Back opens the recording instructions.
 const renderTalk = (
 	description: string,
 	verify: boolean,
 	followUp?: string,
+	explore = !!followUp,
 ) => {
 	const client = new QueryClient({
 		defaultOptions: {
@@ -227,6 +227,7 @@ const renderTalk = (
 		values: {
 			...portalDefaults({ id: "p1", language: "en" } as Project),
 			default_conversation_description: description,
+			is_get_reply_enabled: explore,
 			is_verify_enabled: verify,
 			is_verify_on_finish_enabled: verify,
 		},
@@ -251,6 +252,10 @@ const renderTalk = (
 								path="/:language/:projectId/conversation/:conversationId/verify"
 								element={<div data-testid="landed-verify" />}
 							/>
+							<Route
+								path="/:language/:projectId/conversation/:conversationId/finish"
+								element={<div data-testid="landed-finish" />}
+							/>
 						</Routes>
 					</MemoryRouter>
 				</I18nProvider>
@@ -259,27 +264,29 @@ const renderTalk = (
 	);
 };
 
-it("shows Talk › Verify, opens on the host's first card, and leads to the receipt", async () => {
-	renderTalk("What works well?\n\n---\n\nThink of a place you like.", true);
+it("opens on the first question and offers Agenda, Talk and Verify", async () => {
+	renderTalk("1. What works well?\n\n---\n\nThink of a place you like.", true);
 	expect((await screen.findByTestId("portal-talk-question")).textContent).toBe(
 		"What works well?",
 	);
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	const lenses = screen
 		.getByTestId("portal-lens-rail")
 		.querySelectorAll('[role="tab"]');
 	expect([...lenses].map((l) => l.getAttribute("data-testid"))).toEqual([
+		"portal-lens-agenda",
 		"portal-lens-talk",
 		"portal-lens-verify",
 	]);
 	expect(screen.getByTestId("portal-talk-count").textContent).toBe(
-		"Card 2 of 3",
+		"Host question",
 	);
 	expect(screen.getByTestId("portal-talk-kicker").textContent).toBe(
 		"From your host",
 	);
 
-	// Rating moves on to the next card; back goes to Card 1, how to record.
-	fireEvent.click(screen.getByTestId("portal-talk-good-button"));
+	fireEvent.click(screen.getByTestId("portal-talk-next-button"));
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
 		"Think of a place you like.",
 	);
@@ -314,12 +321,36 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 	expect(await screen.findByTestId("landed-verify")).toBeTruthy();
 });
 
-it("without Verify or host cards: no rail, only Card 1", async () => {
+it("can return from Agenda to the instructions without Verify or host questions", async () => {
 	renderTalk("", false);
-	expect(await screen.findByTestId("portal-talk-instructions")).toBeTruthy();
-	expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
+	const instructions = await screen.findByTestId("portal-talk-instructions");
+	expect(screen.queryByTestId("portal-lens-verify")).toBeNull();
+	fireEvent.click(screen.getByRole("tab", { name: "Agenda" }));
+	const agenda = screen.getByTestId("portal-agenda");
+	await waitFor(() => expect(agenda.textContent).toContain("Receipt"));
+	expect(agenda.textContent).not.toContain("Verify");
+	fireEvent.click(screen.getByRole("button", { name: /Continue talking/ }));
+	expect(screen.queryByTestId("portal-agenda")).toBeNull();
+	expect(screen.getByTestId("portal-talk-instructions")).toBe(instructions);
 	expect(screen.queryByTestId("portal-talk-rail")).toBeNull();
 	expect(screen.queryByTestId("portal-talk-check-receipt-button")).toBeNull();
+	expect(screen.getByTestId("portal-talk-finish-button")).toBeTruthy();
+});
+
+it("lets the host preview the finish screen without rating a question", async () => {
+	renderTalk("5. What would help?\n---", false);
+	await screen.findByTestId("portal-talk-finish-button");
+	expect(screen.queryByTestId("portal-talk-good-button")).toBeNull();
+	expect(screen.queryByTestId("portal-talk-next-button")).toBeNull();
+	fireEvent.click(screen.getByRole("button", { name: "Finish recording" }));
+	expect(await screen.findByTestId("landed-finish")).toBeTruthy();
+});
+
+it("previews the configured follow-up and ends with Finish recording", async () => {
+	renderTalk("What would help?", false, undefined, true);
+	fireEvent.click(await screen.findByTestId("portal-talk-next-button"));
+	expect(screen.getByTestId("portal-talk-finish-button")).toBeTruthy();
+	expect(screen.queryByTestId("portal-talk-next-button")).toBeNull();
 });
 
 it("shows a sample AI follow-up after the host's cards, marked apart from them", async () => {
@@ -342,9 +373,7 @@ it("shows a sample AI follow-up after the host's cards, marked apart from them",
 	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
 		"Why there?",
 	);
-	expect(screen.getByTestId("portal-talk-count").textContent).toBe(
-		"Card 4 of 4",
-	);
+	expect(screen.getByTestId("portal-talk-count").textContent).toBe("Explore");
 	expect(kicker().textContent).toBe("SuggestedGenerated");
 	expect(kicker().getAttribute("data-source")).toBe("ai");
 	expect(card().getAttribute("data-source")).toBe("ai");

@@ -55,6 +55,8 @@ function kindLabel(kind: ReceiptKind): string {
 			return t`Decision`;
 		case "todo":
 			return t`To do`;
+		default:
+			return t`Popcorn`;
 	}
 }
 
@@ -69,6 +71,7 @@ export function MapCanvas({
 	animate = true,
 	onSelect,
 	onCamera,
+	onMove,
 	engineRef,
 	label,
 }: MapCanvasProps) {
@@ -81,6 +84,8 @@ export function MapCanvas({
 
 	const onSelectRef = useRef(onSelect);
 	onSelectRef.current = onSelect;
+	const onMoveRef = useRef(onMove);
+	onMoveRef.current = onMove;
 	const onCameraRef = useRef(onCamera);
 	onCameraRef.current = onCamera;
 	const engineRefProp = useRef(engineRef);
@@ -114,7 +119,7 @@ export function MapCanvas({
 		const iconHost = iconHostRef.current;
 		if (!canvas || !iconHost) return;
 
-		const engine = createMapEngine();
+		const engine = createMapEngine(() => onMoveRef.current?.());
 		engineInstanceRef.current = engine;
 		engine.mount(canvas, iconHost);
 

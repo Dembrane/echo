@@ -3,7 +3,7 @@ title: Documentatiekaart
 description: Elke pagina van de dembrane-documentatie, geordend per lezer en per Diataxis-type (tutorials, handleidingen, uitleg en naslag).
 audience: all
 generated_by: docs generator
-source_hash: sha256:558d4aa6b27c4117e53001914c8a905f9d5fd4a33dd1b8d7fdca37faaa286f1a
+source_hash: sha256:8fad3d1808e8327f6d3a947a1b49efe350246ab4f5d5bbd05cae388da73bc9f3
 ---
 
 # Documentatiekaart
@@ -35,6 +35,7 @@ Eén taak per pagina, met de teksten die je op het scherm ziet.
 ### Gesprekken verzamelen
 - [Een project maken vanuit een sjabloon of agenda](./users/host/creating-a-project.nl-NL.md)
 - [Het deelnemersportaal aanpassen](./users/host/portal-editor.nl-NL.md)
+- [Het deelnemersportaal stap voor stap](./users/host/portal-walkthrough.nl-NL.md)
 - [Opnames, uploads en tekst verzamelen](./users/host/collecting-conversations.nl-NL.md)
 - [Een zaal live volgen met Monitoren](./users/host/live-monitor.nl-NL.md)
 - [Transcripten bekijken, bewerken en exporteren](./users/host/transcripts-and-conversations.nl-NL.md)
@@ -146,6 +147,7 @@ Beknopte feiten, limieten, rollen en instellingen voor elke functie ([volledige 
 
 ### Interne ontwikkelaars: werken aan de codebase
 - [Overzicht voor interne ontwikkelaars](./users/developer-internal/index.nl-NL.md)
+- [Het kaartportaal uitbrengen](./users/developer-internal/card-portal-release.nl-NL.md)
 - [Lokaal ontwikkelen](./users/developer-internal/local-development.nl-NL.md)
 - [Architectuur](./users/developer-internal/architecture.nl-NL.md)
 - [Het datamodel](./users/developer-internal/data-model.nl-NL.md)

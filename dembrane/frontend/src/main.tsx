@@ -9,6 +9,7 @@ import posthog from "posthog-js";
 import {
 	ANALYTICS_ENABLED,
 	IS_PORTAL_PREVIEW,
+	IS_REPORT_EMBED,
 	POSTHOG_CAPTURE,
 	POSTHOG_HOST,
 	POSTHOG_TOKEN,
@@ -24,7 +25,7 @@ import { loadMainRouter, participantRouter } from "./Router";
 
 // With analytics switched off PostHog is never initialised: no request, script or cookie.
 // The portal preview (ECHO-1060) never counts as a visit, so it never starts it either.
-if (ANALYTICS_ENABLED && !IS_PORTAL_PREVIEW)
+if (ANALYTICS_ENABLED && !IS_PORTAL_PREVIEW && !IS_REPORT_EMBED)
 	posthog.init(POSTHOG_TOKEN, {
 		api_host: POSTHOG_HOST,
 		// Strips the receipt share token from every URL, drops known browser noise and

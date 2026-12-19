@@ -27,7 +27,7 @@ import type { ProjectsStorage } from "./storage";
  * picker), the table check ("agreements") by default; two topics only where the purpose
  * needs both. Cross-pollination is on only where hearing other groups is the point.
  *
- * Never preset: anonymize_transcripts (it removes the audio for good), legal_basis and
+ * Never preset: anonymize_transcripts (Incognito mode is on for all new projects), legal_basis and
  * privacy_policy_url (an admin's call with their data protection officer), asking for the
  * participant's email (ECHO-1052), and is_dembrane_event_cta_enabled (switching it off is
  * paid; the default stays).
@@ -1850,7 +1850,7 @@ export async function applyOverrides(
 export function templateSummary(t: ProjectTemplate, language?: string | null) {
   const f = t.preset.fields;
   const tutorial = (f.default_conversation_tutorial_slug ?? "None").toLowerCase();
-  const explore = f.is_get_reply_enabled ?? false;
+  const explore = f.is_get_reply_enabled ?? true;
   return {
     key: t.key,
     version: t.version,
@@ -1868,13 +1868,12 @@ export function templateSummary(t: ProjectTemplate, language?: string | null) {
       asks_for_group_name: Boolean(t.preset.name_label),
       name_label: t.preset.name_label ? pick(t.preset.name_label, language) : null,
       tutorial: tutorial as "none" | "basic" | "advanced",
-      verify: f.is_verify_enabled ?? false,
-      verify_on_finish: f.is_verify_on_finish_enabled ?? false,
+      verify: f.is_verify_enabled ?? true,
+      verify_on_finish: f.is_verify_on_finish_enabled ?? true,
       verification_topics: t.preset.verification_topics,
       explore,
       explore_mode: explore ? (f.get_reply_mode ?? "summarize") : null,
-      // The column's default when a template does not say (ECHO-1052).
-      cross_pollination: f.is_get_reply_cross_pollination_enabled ?? true,
+      cross_pollination: f.is_get_reply_cross_pollination_enabled ?? false,
       auto_titles: f.enable_ai_title_and_tags ?? false,
       tag_count: t.preset.tags.length,
       tags: templateTags(t, language),

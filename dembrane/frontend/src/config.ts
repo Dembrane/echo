@@ -152,6 +152,14 @@ export const IS_PORTAL_PREVIEW = isPortalPreview(
 	USE_PARTICIPANT_ROUTER,
 );
 
+// Match the web server's REPORT_EMBED_PATH. Only this read-only entry point
+// can be framed by arbitrary HTTPS sites.
+export const IS_REPORT_EMBED =
+	USE_PARTICIPANT_ROUTER &&
+	/^\/[a-z]{2}-[A-Z]{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/report\/embed\/[1-9]\d{0,14}$/i.test(
+		globalThis.window?.location.pathname ?? "",
+	);
+
 export const ADMIN_BASE_URL =
 	RUNTIME?.dashboardUrl ??
 	byEnv({ local: "http://localhost:5173" }, dembraneHost("dashboard"));

@@ -101,8 +101,8 @@ const Editor = () => {
 	return (
 		<div style={{ padding: 24 }}>
 			<PortalSectionEditor
-				section="about"
-				option="name-label"
+				section="welcome"
+				option="ask-name"
 				readOnly={false}
 				tags={[]}
 				project={

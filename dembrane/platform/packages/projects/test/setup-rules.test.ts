@@ -240,7 +240,7 @@ describe("settings proposals", () => {
         { field: "visibility", value: "private", reason: "x" },
         { field: "is_dembrane_event_cta_enabled", value: "false", reason: "x" },
         { field: "default_conversation_ask_for_participant_email", value: "true", reason: "x" },
-        { field: "is_verify_enabled", value: "true", reason: "You want tables to sign off." },
+        { field: "is_verify_enabled", value: "false", reason: "No review requested." },
       ],
       conversation,
     );
@@ -308,10 +308,21 @@ describe("settings proposals", () => {
   });
 
   test("reminding on finish needs Verify on", () => {
+    const noReview = {
+      ...conversation,
+      preset: {
+        ...conversation.preset,
+        fields: {
+          ...conversation.preset.fields,
+          is_verify_enabled: false,
+          is_verify_on_finish_enabled: false,
+        },
+      },
+    };
     expect(
       cleanSettings(
         [{ field: "is_verify_on_finish_enabled", value: "true", reason: "r" }],
-        conversation,
+        noReview,
       ),
     ).toEqual([]);
     expect(
@@ -320,7 +331,7 @@ describe("settings proposals", () => {
           { field: "is_verify_enabled", value: "true", reason: "r" },
           { field: "is_verify_on_finish_enabled", value: "true", reason: "r" },
         ],
-        conversation,
+        noReview,
       ).map((s) => s.field),
     ).toEqual(["is_verify_enabled", "is_verify_on_finish_enabled"]);
   });

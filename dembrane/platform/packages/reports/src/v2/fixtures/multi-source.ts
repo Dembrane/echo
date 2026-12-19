@@ -677,6 +677,7 @@ export function loadMultiSource(): SourceSnapshot {
   });
   return {
     projectId: MULTI_PROJECT_IDS[0] as string,
+    verifyEnabled: true,
     projectName: PROJECTS[0]?.name ?? "",
     projectContext: "A made-up town: three consultations about a library, a park and a school.",
     language: "en",

@@ -28,17 +28,19 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useVideoWakeLockFallback } from "@/hooks/useVideoWakeLockFallback";
 import type { RecordingRefusal } from "@/lib/freeTier";
 import { testId } from "@/lib/testUtils";
+import { useResumeVisits } from "@/portal/hooks/useCardVisit";
+import { openLaterScreen } from "@/portal/laterScreens";
 import { ChannelAlert } from "../../frame/ChannelAlert";
-import { type Lens, LensRail } from "../../frame/LensRail";
 import { PortalChannel } from "../../frame/PortalChannel";
 import { Dock, PortalFrame, StageScroll } from "../../frame/PortalFrame";
+import { recordingRail } from "../../frame/RecordingAgenda";
 import { useMicSilence } from "../../frame/useMicSilence";
 import { NotTakingRecordings } from "../../NotTakingRecordings";
 import { ParticipantShareModal } from "../../ParticipantShareModal";
 import { recordingClosed } from "../../recordingCap";
 import { ParticipantSettingsModal } from "../../settings/ParticipantSettingsModal";
 import { useConversationArtefacts, useReceipt } from "../../verify/hooks";
-import { finishUnlocked } from "../../verify/receiptRules";
+import { reviewComplete } from "../../verify/receiptRules";
 import { ConversationErrorView } from "../ConversationErrorView";
 import { useParticipantConversation } from "../useParticipantConversation";
 import useChunkedAudioRecorder from "./hooks/useChunkedAudioRecorder";
@@ -90,6 +92,7 @@ const silentLevel = () => 0;
 
 export const ParticipantConversationAudio = () => {
 	const { projectId, conversationId } = useParams();
+	useResumeVisits(conversationId);
 	const location = useLocation();
 	const conversationUrl = `/${projectId}/conversation/${conversationId}`;
 	const textModeUrl = `${conversationUrl}/text`;
@@ -304,7 +307,13 @@ export const ParticipantConversationAudio = () => {
 	const serverReachable = connectionHealthy && !refetchFailedWhileRecording;
 
 	// A pause resets the count and is never silence.
-	const micSilent = useMicSilence(audioRecorder.peekAudioLevel, !isRecording);
+	const micSilent = useMicSilence(
+		() =>
+			audioRecorder.speechMs?.() === null
+				? null
+				: audioRecorder.peekAudioLevel(),
+		!isRecording,
+	);
 
 	// What colour the live line runs in. A run that was interrupted, or a dead
 	// microphone, is the recording itself failing, so it outranks a connection
@@ -437,21 +446,30 @@ export const ParticipantConversationAudio = () => {
 		projectId,
 	]);
 
-	const verified =
-		(artefactsQuery.data ?? []).some((a) => a.key !== "receipt") ||
-		finishUnlocked(receiptQuery.data);
+	const verified = receiptQuery.data
+		? reviewComplete(receiptQuery.data)
+		: (artefactsQuery.data ?? []).some((a) => a.key !== "receipt");
 	const shouldVerifyOnFinish =
-		!!projectQuery.data?.is_verify_on_finish_enabled &&
+		(isOnVerifyRoute || !!projectQuery.data?.is_verify_on_finish_enabled) &&
 		!!projectQuery.data?.is_verify_enabled &&
 		// Verify needs AI; at a used-up budget it would open on "Not available right now".
 		projectQuery.data?.is_ai_available !== false &&
 		!verified;
 
 	// Handlers
+	const stoppedAudio = useRef<Promise<void> | undefined>(undefined);
 	const handleStopRecording = () => {
 		if (isRecording) {
 			dispatch({ at: recordingTime, type: "stop" }); // Capture time before stopping
-			stopRecording(); // Actually stop to trigger final chunk upload immediately
+			// Upload the last answer and warm Verify while the group chooses.
+			// A pause alone never starts a receipt or a paid model call.
+			const stopped = stopRecording();
+			if (shouldVerifyOnFinish) {
+				void openLaterScreen("receiptDeck").catch(() => {});
+				stoppedAudio.current = Promise.resolve(stopped)
+					.then(() => lastChunkRef.current?.landed)
+					.catch(() => undefined);
+			}
 			// Release wakelock and disable auto-reacquire when stopping
 			wakeLock.release();
 		}
@@ -529,7 +547,7 @@ export const ParticipantConversationAudio = () => {
 		}
 	};
 
-	// Stop then Finish, for Verify's Finish. Idle (after a reload) it opens the confirm
+	// Stop then Finish, shared by Talk and Verify. Idle (after a reload) it opens the confirm
 	// first, so the session still reaches its finishing state; a second tap does nothing.
 	const finishRequestedRef = useRef(false);
 	const finishRecording = async () => {
@@ -544,8 +562,13 @@ export const ParticipantConversationAudio = () => {
 		}
 	};
 
-	const flushAudio = async () =>
-		(await audioRecorder.flushChunk()) ? lastChunkRef.current : null;
+	const flushAudio = async () => {
+		// Adjacent actions (Next and Explore, or Verify and its deck) can
+		// request the same boundary. Reuse it instead of forcing a silent cut.
+		const last = lastChunkRef.current;
+		if (last && Date.now() - Date.parse(last.until) < 500) return last;
+		return (await audioRecorder.flushChunk()) ? lastChunkRef.current : null;
+	};
 
 	const handleSwitchToText = () => {
 		dispatch({ type: "switchToText" });
@@ -579,7 +602,7 @@ export const ParticipantConversationAudio = () => {
 		dispatch({ type: "resume" });
 		handleResumeRecording();
 		navigate(`${conversationUrl}/verify${location.search}`, {
-			state: { fresh: true },
+			state: { fresh: true, fromPause: true },
 		});
 	};
 
@@ -618,13 +641,14 @@ export const ParticipantConversationAudio = () => {
 
 	// Nothing here touches the recorder: it lives on this screen, which stays
 	// mounted across both lenses.
-	const selectLens = (id: string) => {
+	const selectLens = async (id: string) => {
 		if (id === lens) return;
 		// The query string carries the session's own parameters; keep it on every lens.
 		const path = id === "talk" ? conversationUrl : `${conversationUrl}/${id}`;
-		if (id === "verify")
+		if (id === "verify") {
+			if (isRecording) await flushAudio().catch(() => null);
 			navigate(`${path}${location.search}`, { state: { fresh: true } });
-		else navigate(`${path}${location.search}`);
+		} else navigate(`${path}${location.search}`);
 	};
 
 	// Settings and the session QR, for the frame's gear.
@@ -706,19 +730,6 @@ export const ParticipantConversationAudio = () => {
 	const inRecording = isRecording || isHeld(session);
 	const recordLoading =
 		isStarting || s3Status === "checking" || s3Status === "pending";
-
-	// Talk, then Verify when it is on. Talk alone has no rail.
-	const lenses: Lens[] = [
-		{
-			id: "talk",
-			label: t({ id: "participant.lens.talk", message: "Talk" }),
-		},
-	];
-	if (project?.is_verify_enabled)
-		lenses.push({
-			id: "verify",
-			label: t({ id: "participant.lens.verify", message: "Verify" }),
-		});
 
 	const alert =
 		alertKind === "mic" ? (
@@ -812,11 +823,12 @@ export const ParticipantConversationAudio = () => {
 					/>
 				}
 				alert={alert}
-				lensRail={
-					lenses.length > 1 && (inRecording || hasAudio) ? (
-						<LensRail items={lenses} active={lens} onSelect={selectLens} />
-					) : undefined
-				}
+				lensRail={recordingRail(
+					project,
+					lens,
+					selectLens,
+					!inRecording && !hasAudio,
+				)}
 			>
 				<Outlet
 					context={
@@ -830,6 +842,9 @@ export const ParticipantConversationAudio = () => {
 							pause: handleStopRecording,
 							recordingTime,
 							speechMs: audioRecorder.speechMs,
+							stoppedAudio: location.state?.fromPause
+								? stoppedAudio.current
+								: undefined,
 							toTalk: () => selectLens("talk"),
 						} satisfies AudioOutletContext
 					}
@@ -838,10 +853,11 @@ export const ParticipantConversationAudio = () => {
 				{/* While recording, the Talk deck draws the Dock. */}
 				{lens === "talk" && !inRecording && !errored && (
 					<Dock>
-						<Group className="w-full" wrap="nowrap">
+						<Group gap="sm" align="stretch" wrap="nowrap">
 							<Button
 								size="lg"
 								variant="filled"
+								data-wrap
 								leftSection={<MicrophoneIcon size={20} />}
 								onClick={handleStartRecording}
 								loading={recordLoading}
@@ -852,20 +868,21 @@ export const ParticipantConversationAudio = () => {
 								<Trans id="participant.button.record">Record</Trans>
 							</Button>
 
-							<I18nLink to={textModeUrl}>
-								<Button
-									size="lg"
-									px="lg"
-									aria-label={t`Switch to text`}
-									{...testId("portal-audio-switch-to-text-button")}
-								>
-									<ArticleNyTimesIcon size={20} />
-								</Button>
-							</I18nLink>
+							<Button
+								component={I18nLink}
+								to={textModeUrl}
+								size="lg"
+								px="md"
+								aria-label={t`Switch to text`}
+								{...testId("portal-audio-switch-to-text-button")}
+							>
+								<ArticleNyTimesIcon size={20} />
+							</Button>
 
 							{!isStopping && chunks?.data && chunks.data.length > 0 && (
 								<Button
 									size="lg"
+									data-wrap
 									onClick={() => dispatch({ type: "confirmFinish" })}
 									leftSection={
 										<CheckIcon size={20} className="hidden sm:block" />

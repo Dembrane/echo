@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import {
+	INCOGNITO_NOTICE_VERSION,
+	incognitoNotice,
+} from "@/lib/incognitoNotice";
 import { CONSENT_VERSION, getSystemCards } from "./onboardingCards";
 
 const LANGS = [
@@ -39,6 +43,18 @@ const privacyCardText = () =>
 	);
 
 describe("CONSENT_VERSION", () => {
+	it("records the Incognito notice independently from the host’s legal basis", () => {
+		const hash = createHash("sha256")
+			.update(JSON.stringify(LANGS.map(incognitoNotice)))
+			.digest("hex");
+		const notices: Record<string, string> = {
+			"incognito-1":
+				"e7643587de81073f05fb0523146a8c852b4e3b0470639fc1a84551340b36ce02",
+			"incognito-2":
+				"2e0776aa16a17f87d341f9b858ee6b0a6d8dcc0d1fb463993cb6763e6936b176",
+		};
+		expect(hash).toBe(notices[INCOGNITO_NOTICE_VERSION]);
+	});
 	it("matches the privacy card wording it was recorded for", () => {
 		const hash = createHash("sha256").update(privacyCardText()).digest("hex");
 		expect(

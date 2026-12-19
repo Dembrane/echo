@@ -58,7 +58,7 @@ export const formatLabel = (key: string): string => {
 export const RedactedBadge = ({ type }: { type: string }) => {
 	const label = formatLabel(type);
 	return (
-		<Tooltip label={t`This information is anonymized`} withArrow>
+		<Tooltip label={t`This detail was replaced with a placeholder`} withArrow>
 			<Text
 				component="span"
 				size="sm"

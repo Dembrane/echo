@@ -97,16 +97,12 @@ it("live: the line reads the level, and reads nothing while held", () => {
 	expect(level).not.toHaveBeenCalled();
 });
 
-it("Stop takes a tap beside the pill, inside its 44 px box, once", () => {
+it("Stop handles a tap on its icon exactly once", () => {
 	const onStop = vi.fn();
 	channel({ onStop, state: "live" });
 	const stop = screen.getByTestId("portal-audio-stop-button");
-	const box = stop.closest("[data-touch-target]") as HTMLElement;
-	expect(box.className).toContain("min-h-11");
-	fireEvent.click(box);
+	fireEvent.click(stop.querySelector("svg") as SVGElement);
 	expect(onStop).toHaveBeenCalledTimes(1);
-	fireEvent.click(stop);
-	expect(onStop).toHaveBeenCalledTimes(2);
 });
 
 it("held: a disabled or loading Stop takes no tap", () => {
@@ -114,14 +110,10 @@ it("held: a disabled or loading Stop takes no tap", () => {
 	channel({ onStop, state: "held", stopDisabled: true });
 	const stop = screen.getByTestId("portal-audio-stop-button");
 	expect((stop as HTMLButtonElement).disabled).toBe(true);
-	fireEvent.click(stop.closest("[data-touch-target]") as HTMLElement);
+	fireEvent.click(stop);
 	cleanup();
 	channel({ onStop, state: "live", stopLoading: true });
-	fireEvent.click(
-		screen
-			.getByTestId("portal-audio-stop-button")
-			.closest("[data-touch-target]") as HTMLElement,
-	);
+	fireEvent.click(screen.getByTestId("portal-audio-stop-button"));
 	expect(onStop).not.toHaveBeenCalled();
 });
 

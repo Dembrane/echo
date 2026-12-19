@@ -1,15 +1,11 @@
+import type { CardBox } from "@/components/map/cards/layout";
 import { GROUP_NONE } from "../../contract/contract.gen";
 import {
 	GROUP_PAD,
 	GROUP_TITLE_MAP_SIZE,
 	GROUP_TITLE_MAX_LINES,
 } from "../../layout/columns";
-import type {
-	EngineLabels,
-	Guide,
-	ReceiptKind,
-	ReportIndex,
-} from "../../types";
+import type { EngineLabels, Guide, MapIndex, ReceiptKind } from "../../types";
 import {
 	AXIS_GAP_PX,
 	AXIS_LABEL_PX,
@@ -363,11 +359,12 @@ export function drawGuides(
 	guides: readonly Guide[],
 	cam: Camera,
 	stage: Size,
-	index: ReportIndex,
+	index: MapIndex,
 	labels: EngineLabels,
 	tokens: CanvasTokens,
 	alpha = 1,
 	hideBelow = false,
+	markerBox?: CardBox,
 ): void {
 	if (guides.length === 0 || alpha <= 0.01) return;
 
@@ -384,7 +381,7 @@ export function drawGuides(
 	ctx.save();
 	ctx.globalAlpha = alpha;
 	ctx.textBaseline = "top";
-	const timeColumns: Extract<Guide, { type: "column" }>[] = [];
+	const columns: Extract<Guide, { type: "column" }>[] = [];
 
 	for (const g of guides) {
 		if (hideBelow) {
@@ -395,6 +392,10 @@ export function drawGuides(
 		}
 		switch (g.type) {
 			case "column": {
+				if (markerBox) {
+					columns.push(g);
+					break;
+				}
 				const theme = g.themeId ? index.themes.get(g.themeId) : undefined;
 				drawGroupBox(
 					ctx,
@@ -407,7 +408,7 @@ export function drawGuides(
 					tokens,
 					axisLabelPlace(g, guides, cam),
 				);
-				if (g.timeKey) timeColumns.push(g);
+				if (g.timeKey) columns.push(g);
 				break;
 			}
 
@@ -583,9 +584,94 @@ export function drawGuides(
 		}
 	}
 
-	drawTimeLabels(ctx, timeColumns, cam, stage, labels, tokens);
+	if (markerBox)
+		drawMarkerColumns(ctx, columns, cam, stage, labels, tokens, markerBox);
+	else drawTimeLabels(ctx, columns, cam, stage, labels, tokens);
 
 	ctx.restore();
+}
+
+/** A compact column guide for dot maps. Keep headings legible at overview zoom. */
+function drawMarkerColumns(
+	ctx: CanvasRenderingContext2D,
+	columns: readonly Extract<Guide, { type: "column" }>[],
+	cam: Camera,
+	stage: Size,
+	labels: EngineLabels,
+	tokens: CanvasTokens,
+	box: CardBox,
+) {
+	if (!columns.length) return;
+	const first = columns[0];
+	const timeline = columns.some((g) => g.timeKey);
+	const top = (first.y + first.headerH) * cam.k + cam.y;
+	const bottom = (first.y + first.h) * cam.k + cam.y;
+	const center = (g: typeof first) => (g.x + g.w / 2) * cam.k + cam.x;
+	const last = columns[columns.length - 1];
+	const step = columns
+		.slice(1)
+		.reduce(
+			(min, g, i) => Math.min(min, center(g) - center(columns[i])),
+			stage.w,
+		);
+	const axis = top + (box.h * cam.k) / 2;
+	ctx.strokeStyle = tokens.controlRule;
+	ctx.lineWidth = 1;
+	ctx.beginPath();
+	if (timeline && columns.length > 1) {
+		ctx.moveTo(first.x * cam.k + cam.x, axis);
+		ctx.lineTo((last.x + last.w) * cam.k + cam.x, axis);
+	}
+	for (const [i, g] of columns.entries()) {
+		if (timeline) {
+			const lanes = Math.max(
+				1,
+				Math.round((g.w - 2 * GROUP_PAD + box.gap) / (box.w + box.gap)),
+			);
+			for (let j = 0; j < lanes; j++) {
+				const x =
+					(g.x + GROUP_PAD + box.w / 2 + j * (box.w + box.gap)) * cam.k + cam.x;
+				const rows = Math.ceil((g.counts.popcorns - j) / lanes);
+				ctx.moveTo(x, axis - 4);
+				ctx.lineTo(
+					x,
+					axis + Math.max(4, (rows - 1) * (box.h + box.gap) * cam.k),
+				);
+			}
+		} else if (i > 0) {
+			const prev = columns[i - 1];
+			const divider = ((prev.x + prev.w + g.x) * cam.k) / 2 + cam.x;
+			ctx.moveTo(divider, top - 3);
+			ctx.lineTo(divider, bottom);
+		}
+	}
+	ctx.stroke();
+	const px = step < 80 ? 13 : 15;
+	ctx.font = fontSpec(WEIGHT, px, tokens.fontFamily);
+	ctx.fillStyle = tokens.text;
+	ctx.textBaseline = "bottom";
+	const titles = columns.map((g) => resolveGuideTitle(g, labels));
+	const widest = Math.max(...titles.map((t) => measureWidth(ctx, t)));
+	const rotate = widest + 8 > step && !timeline && top > widest + 12;
+	const every = rotate ? 1 : Math.max(1, Math.ceil((widest + 8) / step));
+	const y = Math.max(px + 5, Math.min(top - 8, stage.h - 8));
+	for (let i = 0; i < columns.length; i += every) {
+		const x = center(columns[i]);
+		if (x < 0 || x > stage.w) continue;
+		ctx.save();
+		if (rotate) {
+			ctx.translate(x, y);
+			ctx.rotate(-Math.PI / 2);
+			ctx.textBaseline = "middle";
+			ctx.textAlign = "left";
+			ctx.fillText(titles[i], 0, 0);
+		} else {
+			const half = measureWidth(ctx, titles[i]) / 2 + 4;
+			ctx.textAlign = "center";
+			ctx.fillText(titles[i], Math.max(half, Math.min(x, stage.w - half)), y);
+		}
+		ctx.restore();
+	}
 }
 
 /**

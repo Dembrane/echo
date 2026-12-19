@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Button, Popover, TextInput } from "@mantine/core";
+import { Button, Group, Popover, TextInput } from "@mantine/core";
 import {
 	MagnifyingGlassIcon,
 	SlidersHorizontalIcon,
@@ -643,19 +643,18 @@ export function LegendFilter({
 		<div className={classes.bar}>
 			<Popover onChange={setOpen} opened={open} position="top-start">
 				<Popover.Target>
-					<div className={bar.group}>
-						<button
-							aria-expanded={open}
-							className={bar.btn}
-							data-active={open}
-							data-testid="report-v2-legend-filter"
-							onClick={() => setOpen((o) => !o)}
-							type="button"
-						>
-							<SlidersHorizontalIcon size={16} />
-							<span>{t`Legend and filter`}</span>
-						</button>
-					</div>
+					<Button
+						size="xs"
+						px="sm"
+						color={open ? undefined : "gray"}
+						leftSection={<SlidersHorizontalIcon size={16} />}
+						aria-expanded={open}
+						className={bar.toggle}
+						data-testid="report-v2-legend-filter"
+						onClick={() => setOpen((o) => !o)}
+					>
+						{t`Legend and filter`}
+					</Button>
 				</Popover.Target>
 				<Popover.Dropdown>
 					<div className={classes.panel}>
@@ -673,54 +672,31 @@ export function LegendFilter({
 
 						<div className={classes.section}>
 							<p className={classes.sectionHeading}>{t`Colour by`}</p>
-							<div
-								aria-label={t`Colour by`}
-								className={classes.segmentGroup}
-								role="toolbar"
-							>
-								<button
-									aria-pressed={colorBy === "theme"}
-									className={classes.segmentButton}
-									data-active={colorBy === "theme"}
-									data-testid="report-v2-color-by-theme"
-									onClick={() => onColorByChange("theme")}
-									type="button"
-								>
-									{t`Theme`}
-								</button>
-								<button
-									aria-pressed={colorBy === "conversation"}
-									className={classes.segmentButton}
-									data-active={colorBy === "conversation"}
-									data-testid="report-v2-color-by-conversation"
-									onClick={() => onColorByChange("conversation")}
-									type="button"
-								>
-									{t`Conversation`}
-								</button>
-								<button
-									aria-pressed={colorBy === "kind"}
-									className={classes.segmentButton}
-									data-active={colorBy === "kind"}
-									data-testid="report-v2-color-by-kind"
-									onClick={() => onColorByChange("kind")}
-									type="button"
-								>
-									{t`Kind`}
-								</button>
-								{facets.projects.length > 1 ? (
-									<button
-										aria-pressed={colorBy === "project"}
-										className={classes.segmentButton}
-										data-active={colorBy === "project"}
-										data-testid="report-v2-color-by-project"
-										onClick={() => onColorByChange("project")}
-										type="button"
-									>
-										{t`Project`}
-									</button>
-								) : null}
-							</div>
+							<Group gap="xs" aria-label={t`Colour by`} role="group">
+								{(
+									[
+										["theme", t`Theme`],
+										["conversation", t`Conversation`],
+										["kind", t`Kind`],
+										["project", t`Project`],
+									] as const
+								).map(([mode, label]) =>
+									mode !== "project" || facets.projects.length > 1 ? (
+										<Button
+											key={mode}
+											size="xs"
+											px="sm"
+											color={colorBy === mode ? undefined : "gray"}
+											aria-pressed={colorBy === mode}
+											className={bar.toggle}
+											data-testid={`report-v2-color-by-${mode}`}
+											onClick={() => onColorByChange(mode)}
+										>
+											{label}
+										</Button>
+									) : null,
+								)}
+							</Group>
 							{categoryMeasures.length > 0 ? (
 								<div className={classes.chipGroup}>
 									{categoryMeasures.map((measure) => {
@@ -887,28 +863,28 @@ export function LegendFilter({
 			</Popover>
 
 			{filtering ? (
-				<>
-					<div className={bar.group} data-testid="report-v2-active-filter">
-						<button
-							aria-pressed={arranged}
-							className={bar.btn}
-							data-active={arranged}
-							data-testid="report-v2-arrange-toggle"
-							onClick={() => onArrangedChange(!arranged)}
-							type="button"
-						>
-							{arranged ? t`Original positions` : t`Arrange matches`}
-						</button>
-						<button
-							className={bar.btn}
-							data-testid="report-v2-show-all"
-							onClick={onClearFilters}
-							type="button"
-						>
-							{t`Show all`}
-						</button>
-					</div>
-				</>
+				<Button.Group data-testid="report-v2-active-filter">
+					<Button
+						size="xs"
+						px="sm"
+						color={arranged ? undefined : "gray"}
+						aria-pressed={arranged}
+						className={bar.toggle}
+						data-testid="report-v2-arrange-toggle"
+						onClick={() => onArrangedChange(!arranged)}
+					>
+						{arranged ? t`Original positions` : t`Arrange matches`}
+					</Button>
+					<Button
+						size="xs"
+						px="sm"
+						color="gray"
+						data-testid="report-v2-show-all"
+						onClick={onClearFilters}
+					>
+						{t`Show all`}
+					</Button>
+				</Button.Group>
 			) : null}
 		</div>
 	);

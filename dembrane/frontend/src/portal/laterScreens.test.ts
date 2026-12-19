@@ -2,9 +2,18 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const chunkError = new Error("Failed to fetch dynamically imported module");
+vi.mock("./components/frame/AgendaSteps", () => {
+	throw chunkError;
+});
 vi.mock("./routes/ParticipantPostConversation", () => {
 	throw chunkError;
 });
+vi.mock(
+	"./components/conversation/audio/ParticipantConversationAudioContent",
+	() => {
+		throw chunkError;
+	},
+);
 vi.mock("./components/verify/ReceiptDeck", () => {
 	throw chunkError;
 });
@@ -56,10 +65,13 @@ it("finish reloads the page once when its chunk will not load", async () => {
 	expect(reload).toHaveBeenCalledTimes(1);
 });
 
-it("the receipt deck never reloads, so a live recording keeps running", async () => {
-	await expect(openLaterScreen("receiptDeck")).rejects.toBeDefined();
-	expect(reload).not.toHaveBeenCalled();
-});
+it.each(["agenda", "receiptDeck", "talk"] as const)(
+	"%s never reloads, so a live recording keeps running",
+	async (screen) => {
+		await expect(openLaterScreen(screen)).rejects.toBeDefined();
+		expect(reload).not.toHaveBeenCalled();
+	},
+);
 
 it("does not reload while offline", async () => {
 	vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);

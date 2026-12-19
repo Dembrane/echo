@@ -94,6 +94,21 @@ used up." (see [check usage, plans and invoices](./tiers-billing-and-usage.md)).
 cancelling a schedule require "Admin" or "Member"; deleting requires "Admin". See
 [reports feature reference](../../features/reports.md) for the full matrix.
 
+## Report map
+
+If "Report map" is available, open "Version history" to see earlier maps. "Generate again"
+creates a private version. The current public report stays live while you check the new one.
+
+1. Check the points for names and missing perspectives. The public map omits source quotes,
+   transcripts and participant details. A point can still contain identifying words.
+2. With publication rights, choose "Share" and "Publish". This replaces the public report and
+   may notify subscribers. If the connection drops, check the published version before retrying.
+3. "Copy link" follows the current public report. "Copy embed code" shows only that version
+   on an HTTPS page. When you replace or withdraw it, the frame stops showing it on reload.
+
+Observers can read the map and its history. External editors can prepare a private version.
+Anyone with access to the published map can copy its link.
+
 ## Related
 
 - [Reports feature reference](../../features/reports.md): full reference for generating, scheduling and publishing.

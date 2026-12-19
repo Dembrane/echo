@@ -1,16 +1,18 @@
 ---
 title: Recording your conversation
-description: How to record, pause and finish, how offline saving protects your audio, how to test your microphone or type instead, and what to do when the portal shows a warning.
+description: Record, pause, move between questions, finish or type a response.
 audience: participant
 generated_by: docs generator
 ---
 
 # Recording your conversation
 
-Press "Record", talk, press "Stop", then "Finish". The rest of this page covers typing instead,
-testing your microphone, offline safety, and what to do if a warning appears.
+Start recording and keep the screen awake. If you see "Next question", speak while the
+question is on screen. Go back to return to a previous question. You can pause with "Stop".
 
-![Participant recording screen with the Record button, text input icon, and keep-screen-lit notice](../../assets/screenshots/participant-record-screen.png)
+At the end, choose "Did we hear you right?" to [check the cards](./refining-and-verifying.md)
+if offered. Choose "Finish recording" to end the session. Wait for the confirmation before
+closing the tab. The "Stop" and "Finish" instructions below apply to the original portal.
 
 ## Before you press "Record"
 

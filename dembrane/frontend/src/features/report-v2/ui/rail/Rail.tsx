@@ -16,7 +16,7 @@ export interface RailProps {
 	index: ReportIndex;
 	selection: Selection;
 	backDepth: number;
-	activeChapter: number;
+	activeChapter: number | null;
 	onBack: () => void;
 	onBackToStory: () => void;
 	onSelect: (selection: Selection) => void;
@@ -24,7 +24,7 @@ export interface RailProps {
 	/** The map's building blocks; the theme rail's tabs follow and switch it. */
 	entityMode: EntityMode;
 	onEntityModeChange: (mode: EntityMode) => void;
-	onChapterChange: (chapterIndex: number) => void;
+	onChapterChange: (chapterIndex: number | null) => void;
 	onSurprise: () => void;
 	onShowWholeMap: () => void;
 	renderTranscript?: (conversationDbId: string) => ReactNode;

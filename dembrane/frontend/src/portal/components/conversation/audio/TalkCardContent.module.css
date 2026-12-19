@@ -1,0 +1,18 @@
+.source {
+	display: flex;
+	align-items: center;
+	gap: var(--mantine-spacing-sm);
+	color: var(--mantine-color-text);
+}
+
+.source[data-source="ai"] {
+	color: var(--app-muted);
+}
+
+/* Keep Markdown paragraphs at the question size, including after a list import. */
+div.prompt {
+	color: var(--mantine-color-text);
+	font-size: var(--mantine-font-size-lg);
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}

@@ -8,8 +8,8 @@ import type {
 	LaidOut,
 	Layouts,
 	MapEngine,
+	MapIndex,
 	NodeType,
-	ReportIndex,
 	SpotlightPlacement,
 } from "../types";
 import {
@@ -20,6 +20,7 @@ import {
 	easeCinematic,
 	fitLayout,
 	interpolate,
+	MARKER_TEXT_MIN_PX,
 	MAX_K,
 	MORPH_NODE_MS,
 	MORPH_STAGGER_MAX_MS,
@@ -189,7 +190,7 @@ export class CanvasMapEngine implements MapEngine {
 	private hiddenMemo: { base: LaidOut; key: string; result: LaidOut } | null =
 		null;
 
-	private index: ReportIndex | null = null;
+	private index: MapIndex | null = null;
 	private layouts: Layouts | null = null;
 	private labels: EngineLabels | null = null;
 	private view: EngineView | null = null;
@@ -219,6 +220,8 @@ export class CanvasMapEngine implements MapEngine {
 	private dpr = 1;
 	private cam: Camera = { k: 1, x: 0, y: 0 };
 	private camInitialized = false;
+	// Follow an automatic marker fit through a phone rotation, until a manual gesture.
+	private markerCamera?: ChapterCamera;
 	private currentTier: Tier = "phrase";
 	private lastEmittedK = Number.NaN;
 	private lastEmittedTier: Tier | null = null;
@@ -248,7 +251,10 @@ export class CanvasMapEngine implements MapEngine {
 		select: new Set(),
 	};
 
-	constructor(boxes: CardBoxes = CARD_BOXES) {
+	constructor(
+		boxes: CardBoxes = CARD_BOXES,
+		private readonly onMove?: () => void,
+	) {
 		this.boxes = boxes;
 	}
 
@@ -294,6 +300,7 @@ export class CanvasMapEngine implements MapEngine {
 				this.scheduleDraw();
 			},
 			onKeyPan: (dx, dy) => {
+				this.onMove?.();
 				this.lastGestureAt = nowMs();
 				this.camTween = null;
 				this.inertia = null;
@@ -303,8 +310,12 @@ export class CanvasMapEngine implements MapEngine {
 					y: this.cam.y + dy,
 				});
 			},
-			onKeyZoom: (factor) => this.zoomBy(factor),
+			onKeyZoom: (factor) => {
+				this.onMove?.();
+				this.zoomBy(factor);
+			},
 			onPan: (dx, dy) => {
+				this.onMove?.();
 				this.lastGestureAt = nowMs();
 				this.setCamera({
 					k: this.cam.k,
@@ -313,6 +324,7 @@ export class CanvasMapEngine implements MapEngine {
 				});
 			},
 			onPinch: (factor, midX, midY, shiftX, shiftY) => {
+				this.onMove?.();
 				this.lastGestureAt = nowMs();
 				const range = this.currentZoomRange();
 				const next = zoomAround(
@@ -330,6 +342,7 @@ export class CanvasMapEngine implements MapEngine {
 				});
 			},
 			onWheelZoom: (factor, px, py) => {
+				this.onMove?.();
 				this.lastGestureAt = nowMs();
 				const range = this.currentZoomRange();
 				const next = zoomAround(this.cam, factor, px, py, range.min, range.max);
@@ -382,7 +395,10 @@ export class CanvasMapEngine implements MapEngine {
 		this.iconHost = null;
 	}
 
-	setData(index: ReportIndex, layouts: Layouts, labels: EngineLabels): void {
+	setData(index: MapIndex, layouts: Layouts, labels: EngineLabels): void {
+		// A search can replace the points during a transition. Never finish
+		// a morph into a layout belonging to the previous set of points.
+		if (index !== this.index) this.morph = null;
 		this.index = index;
 		this.layouts = layouts;
 		this.labels = labels;
@@ -436,6 +452,7 @@ export class CanvasMapEngine implements MapEngine {
 	): void {
 		const prevView = this.view;
 		this.view = view;
+		this.markerCamera = view.markers ? opts?.camera : undefined;
 
 		const laidOut = this.currentLaidOut();
 		if (!laidOut || !this.index) {
@@ -561,6 +578,7 @@ export class CanvasMapEngine implements MapEngine {
 			typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
 		const dpr = Math.min(rawDpr, 2);
 
+		const sizeChanged = w !== this.stage.w || h !== this.stage.h;
 		this.stage = { h, w };
 		if (dpr !== this.dpr) this.cardBitmaps.clear();
 		this.dpr = dpr;
@@ -580,6 +598,9 @@ export class CanvasMapEngine implements MapEngine {
 			}
 		}
 
+		if (sizeChanged && this.view && this.markerCamera) {
+			this.setView(this.view, { animate: false, camera: this.markerCamera });
+		}
 		this.scheduleDraw();
 	}
 
@@ -651,6 +672,22 @@ export class CanvasMapEngine implements MapEngine {
 	hitTestAtScreen(px: number, py: number): string | null {
 		const wx = (px - this.cam.x) / this.cam.k;
 		const wy = (py - this.cam.y) / this.cam.k;
+		if (
+			this.view?.markers &&
+			this.cam.k * this.boxes.popcorn.w < MARKER_TEXT_MIN_PX
+		) {
+			// Use the nearest visible dot within a 44px touch target.
+			let distance = 22 / this.cam.k;
+			let nearest: string | null = null;
+			for (const card of this.drawnCards) {
+				const d = Math.hypot(wx - card.x, wy - card.y);
+				if (d <= distance) {
+					nearest = card.id;
+					distance = d;
+				}
+			}
+			return nearest;
+		}
 		return hitTestDrawn(this.drawnCards, wx, wy);
 	}
 
@@ -1037,6 +1074,7 @@ export class CanvasMapEngine implements MapEngine {
 				this.tokens,
 				1 - this.guideBlend,
 				hideBelow,
+				this.view.markers ? this.boxes.popcorn : undefined,
 			);
 		}
 		if (this.activeGuides.length > 0) {
@@ -1050,6 +1088,7 @@ export class CanvasMapEngine implements MapEngine {
 				this.tokens,
 				this.guideBlend,
 				hideBelow,
+				this.view.markers ? this.boxes.popcorn : undefined,
 			);
 		}
 
@@ -1140,8 +1179,8 @@ export class CanvasMapEngine implements MapEngine {
 	}
 }
 
-export function createMapEngine(): MapEngine {
-	return new CanvasMapEngine();
+export function createMapEngine(onMove?: () => void): MapEngine {
+	return new CanvasMapEngine(CARD_BOXES, onMove);
 }
 
 export type { DrawnCard, NodeType };

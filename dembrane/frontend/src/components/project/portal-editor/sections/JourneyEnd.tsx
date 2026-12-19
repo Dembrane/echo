@@ -1,0 +1,492 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+import {
+	Box,
+	Checkbox,
+	Divider,
+	Group,
+	Stack,
+	Switch,
+	Text,
+	Textarea,
+	TextInput,
+	UnstyledButton,
+} from "@mantine/core";
+import {
+	ArrowDownIcon,
+	ArrowUpIcon,
+	CaretDownIcon,
+	CaretRightIcon,
+} from "@phosphor-icons/react";
+import { type ReactNode, useEffect, useState } from "react";
+import { RECEIPT_KINDS, type ReceiptTemplate } from "@/lib/receiptTemplate";
+import type { JourneySettings } from "@/lib/talkCards";
+import { testId } from "@/lib/testUtils";
+import type { PortalFormValues } from "../portalForm";
+import type { CardRow } from "./cardRows";
+import styles from "./ExploreCardSettings.module.css";
+import { useFinishOptions } from "./finish";
+import { PlaylistAction, PlaylistStep, type StepKind } from "./PlaylistStep";
+import type { CardSelection, SectionProps } from "./types";
+import { useVerifyOptions } from "./verify";
+
+export type JourneyChange = Partial<
+	Pick<
+		PortalFormValues,
+		| "is_verify_enabled"
+		| "is_verify_on_finish_enabled"
+		| "is_project_invite_enabled"
+		| "is_receipt_map_shared"
+		| "receipt_template"
+	>
+> & { journey?: JourneySettings };
+
+type BuiltIn = Exclude<keyof ReceiptTemplate, "v">;
+type Review = {
+	id: string;
+	label: string;
+	hint?: string;
+	on: boolean;
+	block?: BuiltIn;
+};
+
+export function reviewRows(
+	rows: CardRow[],
+	template: ReceiptTemplate,
+	order: string[],
+): Review[] {
+	const items: Review[] = [
+		{ block: "title", id: "title", label: t`Title`, on: template.title.on },
+		{
+			block: "summary",
+			id: "summary",
+			label: t`Summary`,
+			on: template.summary.on,
+		},
+		{
+			block: "demographics",
+			id: "demographics",
+			label: t`Who took part`,
+			on: template.demographics.on,
+		},
+		{
+			block: "popcorns",
+			id: "popcorns",
+			label: t`Popcorns`,
+			on: template.popcorns.on,
+		},
+	];
+	for (const { id, host, body } of rows) {
+		if (!host?.verify || !body?.trim()) continue;
+		items.push({
+			hint:
+				host.kind === "demographics"
+					? host.fields.map((f) => f.label).join(" · ")
+					: undefined,
+			id,
+			label: body,
+			on: true,
+		});
+	}
+	const rank = (id: string) => {
+		const index = order.indexOf(id);
+		return index < 0 ? order.length : index;
+	};
+	return items.sort((a, b) => rank(a.id) - rank(b.id));
+}
+
+const reviewOptions = {
+	demographics: { highlight: "verify-who", key: "who" },
+	popcorns: { highlight: "verify-moments", key: "moments" },
+	summary: { highlight: "verify-summary", key: "topics" },
+	title: { highlight: "verify-title", key: "title" },
+} as const;
+
+type EndScreen = NonNullable<CardSelection["screen"]>;
+
+function EndStep({
+	label,
+	checked,
+	onChange,
+	disabled,
+	children,
+	description,
+	select,
+	name,
+	open,
+	onExpand,
+}: {
+	label: string;
+	checked?: boolean;
+	disabled?: boolean;
+	onChange?: (on: boolean) => void;
+	children?: ReactNode;
+	description: string;
+	select: () => void;
+	name: StepKind;
+	open?: boolean;
+	onExpand?: () => void;
+}) {
+	const expandable = !!onExpand && checked !== false;
+	return (
+		<PlaylistStep
+			id={name}
+			kind={name}
+			label={label}
+			description={description}
+			expanded={expandable ? !!open : undefined}
+			testId={`portal-editor-journey-${name}`}
+			onSelect={() => {
+				select();
+				if (expandable) onExpand?.();
+			}}
+			actions={
+				onChange && (
+					<Switch
+						checked={checked}
+						aria-label={label}
+						disabled={disabled}
+						onChange={(event) => {
+							const on = event.currentTarget.checked;
+							onChange(on);
+							if (on && !open) onExpand?.();
+							select();
+						}}
+					/>
+				)
+			}
+		>
+			{expandable && open && <Box className={styles.content}>{children}</Box>}
+		</PlaylistStep>
+	);
+}
+
+// Setting the disabled attribute on a fieldset covers the classic controls that
+// now live inside a step. Its disclosure and preview remain usable by observers.
+function Settings({
+	readOnly,
+	children,
+}: {
+	readOnly: boolean;
+	children: ReactNode;
+}) {
+	return (
+		<fieldset
+			disabled={readOnly}
+			inert={readOnly}
+			className="m-0 min-w-0 border-0 p-0"
+		>
+			<Stack gap="md">{children}</Stack>
+		</fieldset>
+	);
+}
+
+export function JourneyEnd({
+	rows,
+	props,
+	onChange,
+	onUnlink,
+}: {
+	rows: CardRow[];
+	props: SectionProps;
+	onChange: (diff: JourneyChange) => void;
+	onUnlink: (id: string) => void;
+}) {
+	const {
+		readOnly,
+		cardPreview: preview,
+		page: { values: v },
+	} = props;
+	const review = useVerifyOptions(props);
+	const finish = useFinishOptions(props);
+	const [open, setOpen] = useState<string | null>(null);
+	const [details, setDetails] = useState<BuiltIn | null>(null);
+	const expand = (name: string) => () =>
+		setOpen((previous) => (previous === name ? null : name));
+	const template = v.receipt_template;
+	const verify = v.is_verify_enabled;
+	const journey = v.portal_card_settings?.journey ?? {
+		map: template.popcorns.on,
+		order: [],
+		receipt: true,
+	};
+	const items = reviewRows(rows, template, journey.order);
+	const move = (index: number, delta: number) => {
+		const order = items.map((i) => i.id);
+		[order[index], order[index + delta]] = [order[index + delta], order[index]];
+		onChange({ journey: { ...journey, order } });
+	};
+	const toggle = (item: Review) => {
+		const block = item.block;
+		if (!block) {
+			onUnlink(item.id);
+			return;
+		}
+		const next = { ...template, [block]: { ...template[block], on: !item.on } };
+		if (block === "popcorns" && !next.popcorns.kinds.length)
+			next.popcorns.kinds = [...RECEIPT_KINDS];
+		setDetails(item.on ? null : block);
+		onChange({
+			receipt_template: next,
+			...(block === "popcorns" &&
+				item.on && { journey: { ...journey, map: false } }),
+		});
+	};
+	const select = (screen: EndScreen, highlight?: CardSelection["highlight"]) =>
+		preview?.select({ highlight, id: screen, screen, step: 0 });
+	const active = items.filter((i) => i.on);
+	const builtins = active.filter((i) => i.block);
+	const linked = active.length - builtins.length;
+	const selection = builtins.map((i) => i.label);
+	if (linked) selection.push(`+${linked}`);
+	const mapAllowed = verify && template.popcorns.on;
+
+	// Old editor bookmarks arrive at the matching playlist step.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: open the bookmarked step only on arrival.
+	useEffect(() => {
+		const hash = window.location.hash.slice(1);
+		const name = hash === "finish" ? "receipt" : hash;
+		if (!["verify", "receipt", "map", "invite"].includes(name)) return;
+		setOpen(name);
+		select(
+			name === "verify" ? "verify-deck" : name === "map" ? "map" : "receipt",
+		);
+		const frame = requestAnimationFrame(() =>
+			document.getElementById(name)?.scrollIntoView?.({ block: "start" }),
+		);
+		return () => cancelAnimationFrame(frame);
+	}, []);
+
+	return (
+		<Stack gap="lg">
+			<EndStep
+				name="verify"
+				label={t`Verify`}
+				checked={verify}
+				disabled={readOnly}
+				select={() => select("verify-deck")}
+				open={open === "verify"}
+				onExpand={expand("verify")}
+				description={
+					verify
+						? selection.join(" · ")
+						: t`Review answers together before recording ends.`
+				}
+				onChange={(on) =>
+					onChange({ is_verify_enabled: on, is_verify_on_finish_enabled: on })
+				}
+			>
+				<Stack gap="sm" className={styles.panel}>
+					<Text size="sm">
+						<Trans>Choose and order review cards</Trans>
+					</Text>
+					<Stack gap={0}>
+						{items.map((item, index) => {
+							const block = item.block;
+							const option = block ? reviewOptions[block] : null;
+							const expanded = !!block && block === details && item.on;
+							const Caret = expanded ? CaretDownIcon : CaretRightIcon;
+							return (
+								<Box
+									key={item.id}
+									className={styles.review}
+									{...testId(`portal-editor-review-${item.id}`)}
+								>
+									<Group gap="sm" wrap="nowrap" align="flex-start">
+										<Checkbox
+											mt="sm"
+											aria-label={item.label}
+											checked={item.on}
+											disabled={
+												readOnly ||
+												(item.on && !!block && builtins.length === 1)
+											}
+											onChange={() => {
+												toggle(item);
+												select(
+													"verify-deck",
+													!item.on ? option?.highlight : undefined,
+												);
+											}}
+										/>
+										{block && option && item.on ? (
+											<UnstyledButton
+												className={styles.reviewLabel}
+												aria-expanded={expanded}
+												onClick={() => {
+													setDetails(expanded ? null : block);
+													select("verify-deck", option.highlight);
+												}}
+											>
+												<Text size="sm" component="span">
+													{item.label}
+												</Text>
+												<Caret size={16} />
+											</UnstyledButton>
+										) : (
+											<Stack flex={1} miw={0} gap="xs" py="sm">
+												<Text size="sm" c={item.on ? undefined : "dimmed"}>
+													{item.label}
+												</Text>
+												{item.hint && (
+													<Text size="xs" c="dimmed">
+														{item.hint}
+													</Text>
+												)}
+											</Stack>
+										)}
+										{!readOnly && (
+											<>
+												<PlaylistAction
+													label={t`Move ${item.label} up`}
+													disabled={index === 0}
+													onClick={() => move(index, -1)}
+												>
+													<ArrowUpIcon size={16} />
+												</PlaylistAction>
+												<PlaylistAction
+													label={t`Move ${item.label} down`}
+													disabled={index === items.length - 1}
+													onClick={() => move(index, 1)}
+												>
+													<ArrowDownIcon size={16} />
+												</PlaylistAction>
+											</>
+										)}
+									</Group>
+									{expanded && option && (
+										<Box py="sm">
+											<Settings readOnly={readOnly}>
+												{review.options[option.key].body}
+												{block === "summary" && (
+													<>
+														{review.options["custom-topics"].body}
+														{props.verifyTry}
+													</>
+												)}
+											</Settings>
+										</Box>
+									)}
+								</Box>
+							);
+						})}
+					</Stack>
+					<Settings readOnly={readOnly}>{review.options.remind.body}</Settings>
+				</Stack>
+			</EndStep>
+			<Divider label={t`Recording ends here`} labelPosition="left" />
+			<EndStep
+				name="receipt"
+				label={t`Receipt`}
+				description={t`Thank you message and closing actions`}
+				select={() => select("receipt")}
+				open={open === "receipt"}
+				onExpand={expand("receipt")}
+			>
+				<Box className={styles.panel}>
+					<Settings readOnly={readOnly}>
+						<TextInput
+							label={t`Thank you title`}
+							placeholder={t`Thank you for participating`}
+							maxLength={180}
+							value={journey.thankYouTitle ?? ""}
+							onChange={(event) =>
+								onChange({
+									journey: {
+										...journey,
+										thankYouTitle: event.currentTarget.value,
+									},
+								})
+							}
+							{...testId("portal-editor-receipt-heading")}
+						/>
+						<Textarea
+							label={t`Subtitle`}
+							placeholder={t`Your response has been recorded.`}
+							autosize
+							minRows={1}
+							maxRows={6}
+							maxLength={1000}
+							value={
+								journey.thankYouSubtitle ??
+								v.default_conversation_finish_text ??
+								""
+							}
+							onChange={(event) =>
+								onChange({
+									journey: {
+										...journey,
+										thankYouSubtitle: event.currentTarget.value,
+									},
+								})
+							}
+							{...testId("portal-editor-receipt-subtitle")}
+						/>
+						<Switch
+							label={t`Record another`}
+							checked={journey.recordAnother !== false}
+							disabled={readOnly}
+							onChange={(event) =>
+								onChange({
+									journey: {
+										...journey,
+										recordAnother: event.currentTarget.checked,
+									},
+								})
+							}
+						/>
+						<Switch
+							label={t`Session QR`}
+							description={t`Let others join this project on their own device.`}
+							checked={journey.sessionQr !== false}
+							disabled={readOnly}
+							onChange={(event) =>
+								onChange({
+									journey: {
+										...journey,
+										sessionQr: event.currentTarget.checked,
+									},
+								})
+							}
+						/>
+						{props.flags.showReportNotifications &&
+							finish.options.notifications.body}
+						{finish.options.event.body}
+					</Settings>
+				</Box>
+			</EndStep>
+			<EndStep
+				name="map"
+				label={t`Map`}
+				checked={mapAllowed && journey.map}
+				disabled={readOnly || !mapAllowed}
+				open={open === "map"}
+				onExpand={expand("map")}
+				description={
+					mapAllowed
+						? t`Show approved popcorns on a map.`
+						: t`Enable Verify and Popcorns to show the map.`
+				}
+				onChange={(on) => onChange({ journey: { ...journey, map: on } })}
+				select={() => select("map")}
+			>
+				<Box className={styles.panel}>{finish.options.map.body}</Box>
+			</EndStep>
+			<EndStep
+				name="invite"
+				label={t`Create a dembrane portal`}
+				checked={verify && v.is_project_invite_enabled}
+				disabled={readOnly || !verify}
+				description={
+					verify
+						? t`Invite participants to start a project from their approved cards.`
+						: t`Enable Verify to offer this step.`
+				}
+				onChange={(on) => onChange({ is_project_invite_enabled: on })}
+				select={() => select(mapAllowed && journey.map ? "map" : "receipt")}
+			/>
+			{open === "receipt" && finish.extra}
+			{open === "verify" && review.extra}
+		</Stack>
+	);
+}

@@ -28,7 +28,8 @@ import {
 } from "@/components/project/hooks";
 import { TopicIcon, topicDescription } from "@/components/verify/topics";
 import { useLanguage } from "@/hooks/useLanguage";
-import type { ReceiptKind, VerificationTopicMetadata } from "@/lib/api";
+import type { VerificationTopicMetadata } from "@/lib/api";
+import { kindDescription, kindLabel } from "@/lib/receiptKind";
 import {
 	DEFAULT_RECEIPT_TEMPLATE,
 	fieldKey,
@@ -87,21 +88,6 @@ export const useTopicRows = (
 	);
 };
 
-/** Every popcorn kind's name. */
-const KIND_LABELS: Record<ReceiptKind, () => string> = {
-	decision: () => t`Decision`,
-	distinction: () => t`Distinction`,
-	idea: () => t`Idea`,
-	need: () => t`Need`,
-	objection: () => t`Objection`,
-	observation: () => t`Observation`,
-	practice: () => t`Practice`,
-	question: () => t`Question`,
-	todo: () => t`To do`,
-};
-
-const kindLabel = (kind: ReceiptKind): string => KIND_LABELS[kind]();
-
 const blocksOn = (r: ReceiptTemplate) =>
 	[r.title.on, r.summary.on, r.demographics.on, r.popcorns.on].filter(Boolean)
 		.length;
@@ -112,6 +98,7 @@ const blocksOn = (r: ReceiptTemplate) =>
  * the reminder at finish. The key terms the cards spell by are set in the project brief.
  */
 export const useVerifyOptions = ({
+	cardPreview,
 	project,
 	page,
 	verificationTopics,
@@ -119,6 +106,7 @@ export const useVerifyOptions = ({
 }: SectionProps): SectionContent => {
 	const { control, formState, setValue, getValues } = page.form;
 	const v = page.values;
+	const classic = project.is_card_portal_enabled === false;
 	const rows = useTopicRows(verificationTopics, v.language);
 	const custom = rows.filter((r) => r.is_custom);
 	const selected = v.verification_topics ?? [];
@@ -210,15 +198,19 @@ export const useVerifyOptions = ({
 			render={({ field }) => (
 				<Stack gap="xs">
 					<FormLabel
-						label={t`Summary focus`}
+						label={classic ? t`Topics` : t`Summary focus`}
 						isDirty={!!formState.dirtyFields.verification_topics}
 						error={formState.errors.verification_topics?.message}
 					/>
 					<Text size="sm" c="dimmed">
-						<Trans>
-							Pick what the summary should pay attention to. Everything you pick
-							shapes one summary.
-						</Trans>
+						{classic ? (
+							<Trans>Participants choose a topic to check.</Trans>
+						) : (
+							<Trans>
+								Pick what the summary should pay attention to. Everything you
+								pick shapes one summary.
+							</Trans>
+						)}
 					</Text>
 					{isVerificationTopicsLoading ? (
 						<Text size="sm" c="dimmed">
@@ -248,7 +240,12 @@ export const useVerifyOptions = ({
 										key={topic.key}
 										value={topic.key}
 										label={
-											<Group gap="xs" wrap="nowrap" component="span">
+											<Group
+												gap="xs"
+												wrap="nowrap"
+												align="flex-start"
+												component="span"
+											>
 												<TopicIcon topicKey={topic.key} size={20} />
 												<span>{topic.label}</span>
 											</Group>
@@ -287,26 +284,28 @@ export const useVerifyOptions = ({
 		label: string,
 		id: string,
 	) =>
-		receiptControl((r, change) => (
-			<Switch
-				label={
-					<FormLabel
-						label={label}
-						isDirty={!!formState.dirtyFields.receipt_template}
+		cardPreview
+			? null
+			: receiptControl((r, change) => (
+					<Switch
+						label={
+							<FormLabel
+								label={label}
+								isDirty={!!formState.dirtyFields.receipt_template}
+							/>
+						}
+						checked={r[block].on}
+						onChange={(e) => {
+							const on = e.currentTarget.checked;
+							if (!on && blocksOn(r) <= 1) {
+								toast.error(t`Keep at least one card on the receipt.`);
+								return;
+							}
+							change({ ...r, [block]: { ...r[block], on } });
+						}}
+						{...testId(id)}
 					/>
-				}
-				checked={r[block].on}
-				onChange={(e) => {
-					const on = e.currentTarget.checked;
-					if (!on && blocksOn(r) <= 1) {
-						toast.error(t`Keep at least one card on the receipt.`);
-						return;
-					}
-					change({ ...r, [block]: { ...r[block], on } });
-				}}
-				{...testId(id)}
-			/>
-		));
+				));
 
 	const promptBox = (
 		block: "title" | "popcorns",
@@ -432,12 +431,19 @@ export const useVerifyOptions = ({
 				change({ ...r, popcorns: { ...r.popcorns, kinds } });
 			}}
 		>
-			<div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+			<div
+				className="mt-3 grid gap-4"
+				style={{
+					gridTemplateColumns:
+						"repeat(auto-fit, minmax(min(100%, 14rem), 1fr))",
+				}}
+			>
 				{RECEIPT_KINDS.map((kind) => (
 					<Checkbox
 						key={kind}
 						value={kind}
 						label={kindLabel(kind)}
+						description={kindDescription(kind)}
 						{...testId(`portal-editor-receipt-kind-${kind}`)}
 					/>
 				))}
@@ -548,13 +554,17 @@ export const useVerifyOptions = ({
 				body: (
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
-							<Trans id="dashboard.dembrane.feature.verify.description">
-								Enable this feature to allow participants to verify and approve
-								"outcomes" from their submissions. This helps crystallize key
-								ideas, concerns, or summaries. After the conversation, you can
-								filter for discussions with verified outcomes and review them in
-								the overview.
-							</Trans>
+							{classic ? (
+								<Trans>
+									Groups can choose a topic, review the draft and approve it.
+								</Trans>
+							) : (
+								<Trans>
+									Participants can check, correct and approve each part of their
+									receipt. Open the conversation to see which version they
+									approved and what they changed.
+								</Trans>
+							)}
 						</Text>
 						<Controller
 							name="is_verify_enabled"
@@ -584,8 +594,8 @@ export const useVerifyOptions = ({
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
 							<Trans>
-								Short phrases from the conversation, each with a quote: needs,
-								ideas, questions and more.
+								Each popcorn captures one idea from the whole conversation.
+								Choose the types participants can review.
 							</Trans>
 						</Text>
 						{blockSwitch(
@@ -624,7 +634,7 @@ export const useVerifyOptions = ({
 										}
 									/>
 								}
-								description={t`When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip`}
+								description={t`When participants stop recording, remind them to review any unchecked cards before they finish.`}
 								checked={field.value}
 								onChange={(e) => field.onChange(e.currentTarget.checked)}
 								{...testId("portal-editor-verify-on-finish-switch")}
@@ -662,7 +672,9 @@ export const useVerifyOptions = ({
 				title: t`Title`,
 			},
 			topics: {
-				body: (
+				body: classic ? (
+					topicsList
+				) : (
 					<Stack gap="md">
 						{blockSwitch(
 							"summary",
@@ -672,13 +684,14 @@ export const useVerifyOptions = ({
 						{receipt.summary.on && topicsList}
 					</Stack>
 				),
-				summary: receipt.summary.on
-					? rows
-							.filter((r) => selected.includes(r.key))
-							.map((r) => r.label)
-							.join(", ") || t`None`
-					: t`Off`,
-				title: t`Summary`,
+				summary:
+					classic || receipt.summary.on
+						? rows
+								.filter((r) => selected.includes(r.key))
+								.map((r) => r.label)
+								.join(", ") || t`None`
+						: t`Off`,
+				title: classic ? t`Topics` : t`Summary`,
 			},
 			who: {
 				body: (

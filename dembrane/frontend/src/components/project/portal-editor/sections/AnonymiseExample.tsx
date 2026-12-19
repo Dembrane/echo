@@ -36,8 +36,9 @@ export const AnonymiseExample = () => (
 		</Stack>
 		<Text size="sm" className="app-muted">
 			<Trans>
-				Hosts read the after. The recording itself cannot be played or
-				downloaded.
+				Hosts see the transcript with placeholders. They cannot play, download
+				or retranscribe these recordings, even if Incognito mode is turned off
+				later.
 			</Trans>
 		</Text>
 	</Stack>

@@ -9,6 +9,7 @@ export const multiSpec: ReportV2Spec = {
   "version": 2,
   "meta": {
     "title": "Westbrook library hours",
+    "verifyEnabled": true,
     "language": "en",
     "generatedAt": "2026-11-30T12:00:00.000Z",
     "capped": false,
@@ -4292,6 +4293,7 @@ export const multiArtifact: ReportV2Artifact = {
   "version": 2,
   "meta": {
     "title": "Westbrook library hours",
+    "verifyEnabled": true,
     "language": "en",
     "generatedAt": "2026-11-30T12:00:00.000Z",
     "counts": {

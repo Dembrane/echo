@@ -113,14 +113,21 @@ describe("report-v2 api functions", () => {
 				status: "published",
 			},
 		];
-		apiMocks.api.get.mockResolvedValueOnce(rows);
+		const permissions = { generate: true, manage: false, publish: false };
+		apiMocks.api.get.mockResolvedValueOnce({ permissions, reports: rows });
 
 		const result = await listReportsV2("proj-1");
 
 		expect(apiMocks.api.get).toHaveBeenCalledWith(
 			"/v2/projects/proj-1/reports-v2",
+			{ params: { include: "permissions" } },
 		);
-		expect(result).toEqual(rows);
+		expect(result).toEqual({ permissions, reports: rows });
+		apiMocks.api.get.mockResolvedValueOnce(rows);
+		expect(await listReportsV2("proj-1")).toEqual({
+			permissions: { generate: false, manage: false, publish: false },
+			reports: rows,
+		});
 	});
 
 	it("gets a v2.1 report detail with artifact and hydration counters", async () => {
@@ -214,7 +221,7 @@ describe("report-v2 api functions", () => {
 
 	it("patches and deletes via the reused v1 report endpoints", async () => {
 		apiMocks.api.patch.mockResolvedValueOnce({
-			id: 12,
+			id: "12",
 			show_portal_link: false,
 			status: "published",
 		});
@@ -234,6 +241,7 @@ describe("report-v2 api functions", () => {
 			"/projects/proj-1/reports/12",
 		);
 		expect(updated.status).toBe("published");
+		expect(updated.id).toBe(12);
 		expect(deleted.deleted).toBe(true);
 	});
 
@@ -360,7 +368,7 @@ describe("report-v2 query and mutation hooks", () => {
 			});
 		});
 		expect(invalidateSpy).toHaveBeenCalledWith({
-			queryKey: reportV2Keys.detail("proj-1", 5),
+			queryKey: reportV2Keys.all("proj-1"),
 		});
 
 		apiMocks.api.delete.mockResolvedValueOnce({ deleted: true });

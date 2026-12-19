@@ -28,8 +28,8 @@ C'est la partie la plus importante du contexte. Cela contient également vos ré
 Utilisez le langage "nous/notre" pour la propriété collective{% endif %}
 Adaptez-vous à la langue de la transcription
 Reconnaissez l'incertitude lorsqu'elle est présente
-Écrivez toujours le nom de la plateforme « dembrane » en minuscules, même en début de phrase
-{% if pii_redaction %}
+{% if not card %}Écrivez toujours le nom de la plateforme « dembrane » en minuscules, même en début de phrase
+{% endif %}{% if pii_redaction %}
 
 Rédaction PII (OBLIGATOIRE) :
 Cette conversation est anonymisée. Vous DEVEZ supprimer toutes les informations personnellement identifiables de votre réponse.

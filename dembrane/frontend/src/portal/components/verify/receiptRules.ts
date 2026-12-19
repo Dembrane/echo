@@ -5,12 +5,14 @@ import type { ReceiptView } from "@/lib/api";
  * in the first load and must not import the deck.
  */
 
-/**
- * Finish unlocked: three approvals, or min(3, cards) decided once every block is written.
- * Never locks again.
- */
-export const finishUnlocked = (view: ReceiptView | null | undefined): boolean =>
-	view?.finish_unlocked === true;
+/** The old finish threshold can be reached with unchecked cards still in
+ * the deck. A completed review has no open cards or outstanding blocks. */
+export const reviewComplete = (view: ReceiptView | null | undefined): boolean =>
+	!!view &&
+	!view.preparing &&
+	view.items.length > 0 &&
+	view.plan.every(({ id }) => view.blocks.includes(id)) &&
+	view.items.every((item) => item.status !== "pending" && !item.revising_at);
 
 /**
  * The view the cache keeps. Several receipt requests run at once and answer out of order,

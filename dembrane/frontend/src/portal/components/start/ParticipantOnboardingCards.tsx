@@ -1,16 +1,28 @@
 import { Trans } from "@lingui/react/macro";
 import posthog from "posthog-js";
-// Start of Selection
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import "./ParticipantOnboardingCards.css";
-import { Anchor, Button, Checkbox, Stack, Text, Title } from "@mantine/core";
+import {
+	Anchor,
+	Button,
+	Checkbox,
+	Group,
+	Stack,
+	Text,
+	Title,
+} from "@mantine/core";
 import { Logo } from "@/components/common/Logo";
 import { PARTICIPANT_BASE_URL } from "@/config";
 import { useLanguage } from "@/hooks/useLanguage";
+import {
+	INCOGNITO_NOTICE_VERSION,
+	incognitoNotice,
+} from "@/lib/incognitoNotice";
 import { testId } from "@/lib/testUtils";
 import { cn } from "@/lib/utils";
+import { DeckProgress } from "../frame/DeckRail";
 import { CONSENT_VERSION, getSystemCards } from "./onboardingCards";
 import {
 	ParticipantInitiateForm,
@@ -74,7 +86,7 @@ const ParticipantOnboardingCards = ({
 	const [checkboxStates, setCheckboxStates] = useState<Record<string, boolean>>(
 		{},
 	);
-	const [privacySeen, setPrivacySeen] = useState(false);
+	const [privacyVersion, setPrivacyVersion] = useState<string>();
 	const [consentAccepted, setConsentAccepted] = useState(false);
 	const [animationDirection, setAnimationDirection] = useState("");
 	// The form refused to start: nothing to begin and nowhere to go back to.
@@ -110,10 +122,10 @@ const ParticipantOnboardingCards = ({
 	// Accepted only means a ticked checkbox; notice-only cards just record the version shown.
 	const consent = useMemo(
 		() =>
-			privacySeen
-				? { accepted: consentAccepted, version: CONSENT_VERSION }
+			privacyVersion
+				? { accepted: consentAccepted, version: privacyVersion }
 				: undefined,
-		[privacySeen, consentAccepted],
+		[privacyVersion, consentAccepted],
 	);
 
 	const InitiateFormComponent = useMemo(
@@ -121,10 +133,11 @@ const ParticipantOnboardingCards = ({
 			<ParticipantInitiateForm
 				project={project}
 				consent={consent}
+				incognitoSeen={privacyVersion?.endsWith(INCOGNITO_NOTICE_VERSION)}
 				onRefusedChange={setRefused}
 			/>
 		),
-		[project, consent],
+		[project, consent, privacyVersion],
 	);
 
 	// With no name and no tags to collect, the last card starts the conversation
@@ -317,7 +330,11 @@ const ParticipantOnboardingCards = ({
 			posthog.capture("consent_given", { project_id: project.id });
 		}
 		if (currentCard.type === "privacy") {
-			setPrivacySeen(true);
+			setPrivacyVersion(
+				project.anonymize_transcripts
+					? `${CONSENT_VERSION}-${INCOGNITO_NOTICE_VERSION}`
+					: CONSENT_VERSION,
+			);
 			setConsentAccepted(
 				Boolean(currentCard.checkbox && checkboxStates[`${currentSlideIndex}`]),
 			);
@@ -360,10 +377,10 @@ const ParticipantOnboardingCards = ({
 			{notice}
 
 			{/* Content area */}
-			<div className="flex flex-grow flex-col items-center justify-center p-4">
+			<div className="mx-auto flex w-full max-w-[432px] flex-grow flex-col justify-center p-4">
 				{skipOnboarding === "1" ? (
 					<Stack
-						className="w-full max-w-[400px] text-left"
+						className="w-full text-left"
 						{...testId("portal-onboarding-skip")}
 					>
 						{!nothingToAsk && !refused && (
@@ -381,7 +398,7 @@ const ParticipantOnboardingCards = ({
 						<div
 							key={currentSlideIndex}
 							className={cn(
-								"relative flex w-full max-w-[400px] flex-grow flex-col items-start justify-center gap-4",
+								"relative flex w-full flex-grow flex-col items-start justify-center gap-4",
 								`${animationDirection}`,
 							)}
 							{...testId(`portal-onboarding-slide-${currentSlideIndex}`)}
@@ -397,6 +414,11 @@ const ParticipantOnboardingCards = ({
 							{currentCard.content && (
 								<Text size="md">{currentCard.content}</Text>
 							)}
+
+							{currentCard.type === "privacy" &&
+								project.anonymize_transcripts && (
+									<Text size="sm">{incognitoNotice(language)}</Text>
+								)}
 
 							{currentCard.extraHelp && (
 								<Text size="sm" style={{ whiteSpace: "pre-line" }}>
@@ -447,17 +469,14 @@ const ParticipantOnboardingCards = ({
 						</div>
 
 						{/* A row of steps: Back on the left, Continue on the right (rules.css). */}
-						<div
-							data-steps
-							className="mt-8 flex w-full items-center justify-start gap-4"
-						>
+						<Group data-steps mt="xl" wrap="nowrap" gap="sm">
 							{currentSlideIndex > 0 && !(refused && isLastSlide) && (
 								<Button
 									onClick={prevSlide}
 									variant="subtle"
 									color="gray"
 									size="lg"
-									className={!isLastSlide ? "basis-1/2" : "w-full"}
+									className="app-flush shrink-0"
 									{...testId("portal-onboarding-back-button")}
 								>
 									<Trans id="participant.button.back">Back</Trans>
@@ -472,7 +491,8 @@ const ParticipantOnboardingCards = ({
 										currentCard.checkbox?.required &&
 										!checkboxStates[`${currentSlideIndex}`]
 									}
-									className={currentSlideIndex > 0 ? "basis-1/2" : "w-full"}
+									fullWidth={currentSlideIndex === 0}
+									data-wrap
 									{...testId("portal-onboarding-next-button")}
 								>
 									{currentCard.cta ? (
@@ -482,21 +502,15 @@ const ParticipantOnboardingCards = ({
 									)}
 								</Button>
 							)}
-						</div>
+						</Group>
 
-						<div className="mt-4 flex items-center justify-between">
-							<div className="flex space-x-2">
-								{allSlides.map((slide, index) => (
-									<div
-										key={slide.title}
-										className={`h-3 w-3 rounded-full transition-all duration-200 ${
-											index === currentSlideIndex
-												? "w-6 bg-primary-700"
-												: "bg-[var(--app-rule-color)]"
-										}`}
-									/>
-								))}
-							</div>
+						<div className="mt-4">
+							<DeckProgress
+								pips={allSlides.map((slide, index) => ({
+									id: slide.title,
+									state: index === currentSlideIndex ? "current" : "pending",
+								}))}
+							/>
 						</div>
 					</>
 				)}

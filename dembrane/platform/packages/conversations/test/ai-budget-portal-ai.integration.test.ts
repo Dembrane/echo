@@ -58,7 +58,7 @@ run("portal AI and retranscribe at the AI budget", () => {
           return "run";
         },
       } as unknown as ConversationsDeps["jobs"],
-      models: fakeModels("Tell me more about the chargers.").models,
+      models: fakeModels("Where would you put the chargers?").models,
       media: {} as Media,
       transcriber: new FakeTranscriber(),
       hub: null,
@@ -113,12 +113,59 @@ run("portal AI and retranscribe at the AI budget", () => {
     return { project, conversation };
   }
 
-  const reply = (conversation: string) =>
+  const reply = (conversation: string, slot?: Record<string, unknown>) =>
     app.request(`/api/conversations/${conversation}/get-reply`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ language: "en" }),
+      body: JSON.stringify({ language: "en", ...slot }),
     });
+
+  test("a configured Explore slot refuses missing, stale, expired and out-of-range requests before calling a model", async () => {
+    const { conversation, project } = await seed(0);
+    const card = {
+      id: newId(),
+      mode: "custom",
+      prompt: "Ask about the school.",
+      rounds: 2,
+      endsAt: null,
+      crossPollination: false,
+    };
+    const expired = { ...card, id: newId(), endsAt: NOW.toISOString() };
+    const settings = { hostImages: [], explore: [card, expired] };
+    await sql`update project set portal_card_settings=${sql.json(settings)},explore_card_positions=ARRAY[0,0] where id=${project}`;
+    takeUnscopedFakeCalls();
+    const slot = { explore_card_id: card.id, explore_round: 1 };
+    for (const bad of [
+      {},
+      { explore_card_id: card.id },
+      { explore_round: 1 },
+      { ...slot, explore_card_id: newId() },
+      { ...slot, explore_card_id: expired.id },
+      { ...slot, explore_round: 3 },
+    ]) {
+      expect((await reply(conversation, bad)).status).toBe(422);
+    }
+    const ask = async (explore_round: number) =>
+      withPayer({ ref: "conversation", id: conversation }, async () =>
+        (await reply(conversation, { ...slot, explore_round })).text(),
+      );
+    expect(await ask(2)).toContain("3:");
+    expect(fakeCalls()).toHaveLength(0);
+    const first = await ask(1);
+    expect(first).toContain("chargers");
+    expect(await ask(1)).toContain("chargers");
+    expect(fakeCalls()).toHaveLength(1);
+    // The test model repeats its first question. The second round still costs
+    // one call and gets a different, reusable prompt.
+    const second = await ask(2);
+    expect(second).toContain('8:["explore_fallback"]');
+    expect(second).not.toContain("chargers");
+    expect(await ask(2)).toBe(second);
+    expect(fakeCalls()).toHaveLength(2);
+    const rows =
+      await sql`select explore_round from conversation_reply where conversation_id=${conversation} and explore_card_id=${card.id} order by explore_round`;
+    expect(rows.map((r) => r.explore_round)).toEqual([1, 2]);
+  });
 
   test("Explore at zero budget is refused plainly and calls no model", async () => {
     const { conversation } = await seed(LIMIT);

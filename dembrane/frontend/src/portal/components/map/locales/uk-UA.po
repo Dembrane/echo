@@ -13,29 +13,86 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
 #: src/portal/components/map/PopcornMap.tsx
-#~ msgid "Back"
-#~ msgstr "Назад"
+#~ msgid "portal.map.start_own_project"
+#~ msgstr "Розпочати власний проєкт"
+
+#: src/portal/components/map/MapEntry.tsx
+msgid "After you open the map, this receipt is read-only."
+msgstr "Після відкриття мапи цей підсумок можна буде лише читати."
+
+#: src/portal/components/map/Categories.tsx
+#~ msgid "All categories"
+#~ msgstr "Усі категорії"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Back to receipt"
-msgstr "Назад до квитанції"
+msgid "Back"
+msgstr "Назад"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Here you can see this receipt's contributions and how they relate to others."
-msgstr "Тут ви можете бачити внески з цієї квитанції та їхній зв'язок з іншими."
+#~ msgid "Back to receipt"
+#~ msgstr "Назад до квитанції"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Here you can see your contributions and how they relate to each other."
-msgstr "Тут ви можете бачити ваші внески та їхній зв'язок між собою."
+msgid "Categories"
+msgstr "Категорії"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Here you can see your contributions and how they relate to others."
-msgstr "Тут ви можете бачити ваші внески та їхній зв'язок з іншими."
+#~ msgid "Choose a card to find it on the map."
+#~ msgstr "Виберіть картку, щоб знайти її на мапі."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Next"
-msgstr "Далі"
+msgid "Clear search"
+msgstr "Очистити пошук"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Close"
+msgstr "Закрити"
+
+#: src/portal/components/map/MapEntry.tsx
+msgid "Create a dembrane portal"
+msgstr "Створити портал dembrane"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Find my contributions"
+msgstr "Знайти мої внески"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Find my points"
+#~ msgstr "Мої внески"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Find this receipt"
+msgstr "Знайти цей підсумок"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Here you can see this receipt's contributions and how they relate to others."
+#~ msgstr "Тут ви можете бачити внески з цієї квитанції та їхній зв'язок з іншими."
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Here you can see your contributions and how they relate to each other."
+#~ msgstr "Тут ви можете бачити ваші внески та їхній зв'язок між собою."
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Here you can see your contributions and how they relate to others."
+#~ msgstr "Тут ви можете бачити ваші внески та їхній зв'язок з іншими."
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Map"
+msgstr "Мапа"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Map and search are limited to 300 contributions."
+msgstr "Мапу й пошук обмежено 300 внесками."
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Next"
+#~ msgstr "Далі"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "No matching contributions"
+msgstr "Відповідних внесків немає"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "No Popcorns on this map yet."
@@ -50,28 +107,45 @@ msgid "Popcorn map"
 msgstr "Мапа Popcorn"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Record another"
-msgstr "Записати ще"
+msgid "Recenter"
+msgstr "Центрувати"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Record your own"
-msgstr "Записати власний"
+#~ msgid "Record another"
+#~ msgstr "Записати ще"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "See everyone"
-msgstr "Побачити всіх"
+#~ msgid "Record your own"
+#~ msgstr "Записати власний"
+
+#: src/portal/components/map/PopcornMap.tsx
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Search contributions"
+msgstr "Шукати внески"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "See everyone"
+#~ msgstr "Побачити всіх"
 
 #: src/portal/components/map/MapEntry.tsx
 msgid "See the map"
 msgstr "Переглянути мапу"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Show the whole map"
-msgstr "Показати всю мапу"
+msgid "Show all contributions"
+msgstr "Показати всі внески"
+
+#: src/portal/components/map/Categories.tsx
+#~ msgid "Show on map"
+#~ msgstr "Показати на мапі"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Showing the 300 newest Popcorns."
-msgstr "Показано 300 найновіших Popcorns."
+#~ msgid "Show the whole map"
+#~ msgstr "Показати всю мапу"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Showing the 300 newest Popcorns."
+#~ msgstr "Показано 300 найновіших Popcorns."
 
 #: src/portal/components/map/PopcornMap.tsx
 #: src/portal/components/map/MapEntry.tsx
@@ -86,36 +160,60 @@ msgstr "Показано 300 найновіших Popcorns."
 #~ msgid "Start a dembrane project from your receipt"
 #~ msgstr "Створити проєкт dembrane на основі вашої квитанції"
 
-#. js-lingui-explicit-id
 #: src/portal/components/map/PopcornMap.tsx
-#: src/portal/components/map/MapEntry.tsx
-msgid "portal.map.start_own_project"
-msgstr "Розпочати власний проєкт"
+msgid "Tap a point to read it. Drag to move or pinch to zoom."
+msgstr "Торкніться точки, щоб прочитати текст. Перетягуйте мапу або змінюйте масштаб двома пальцями."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "This is everyone in the room so far. Pinch and pan to explore, or start your own."
-msgstr "Ось усі, хто зараз у кімнаті. Зведіть пальці та гортайте, щоб досліджувати, або розпочніть власний."
+#~ msgid "These are the contributions shared so far."
+#~ msgstr "Ось внески, якими вже поділилися."
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "This is everyone in the room so far. Pinch and pan to explore, or start your own."
+#~ msgstr "Ось усі, хто зараз у кімнаті. Зведіть пальці та гортайте, щоб досліджувати, або розпочніть власний."
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "This map is not available."
 msgstr "Ця мапа недоступна."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "You are the first on this map. Others appear here as they add theirs."
-msgstr "Ви перші на цій мапі. Інші з'являться тут, коли додадуть свої внески."
+#~ msgid "This map shows the contributions from this receipt."
+#~ msgstr "На мапі показано внески з цього підсумку."
+
+#: src/portal/components/map/PopcornMap.tsx
+#: src/portal/components/map/PopcornMap.tsx
+msgid "This receipt"
+msgstr "Цей підсумок"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Timeline"
+msgstr "Хронологія"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "You are the first on this map. Others appear here as they add theirs."
+#~ msgstr "Ви перші на цій мапі. Інші з'являться тут, коли додадуть свої внески."
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Your contributions"
+msgstr "Ваші внески"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "yours"
 msgstr "ваші"
 
-#: src/portal/components/map/PopcornMap.tsx
-msgid "Zoom in"
-msgstr "Наблизити"
+#: src/portal/components/map/Categories.tsx
+#~ msgid "Yours"
+#~ msgstr "Ваш внесок"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Zoom in further for the quote and date, or pan around your neighbours."
-msgstr "Наблизьте ще більше, щоб побачити цитату й дату, або роздивіться довкола сусідів."
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Zoom in"
+#~ msgstr "Наблизити"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Zoom out"
-msgstr "Віддалити"
+#~ msgid "Zoom in further for the quote and date, or pan around your neighbours."
+#~ msgstr "Наблизьте ще більше, щоб побачити цитату й дату, або роздивіться довкола сусідів."
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Zoom out"
+#~ msgstr "Віддалити"

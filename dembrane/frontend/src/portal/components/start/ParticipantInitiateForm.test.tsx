@@ -291,7 +291,10 @@ it("forwards consent on auto-start", async () => {
 		<I18nProvider i18n={i18n}>
 			<MantineProvider>
 				<MemoryRouter initialEntries={["/en-US/p1/start"]}>
-					<ParticipantInitiateForm project={project()} consent={consent} />
+					<ParticipantInitiateForm
+						project={project({ anonymize_transcripts: true })}
+						consent={consent}
+					/>
 				</MemoryRouter>
 			</MantineProvider>
 		</I18nProvider>,
@@ -299,11 +302,11 @@ it("forwards consent on auto-start", async () => {
 
 	await waitFor(() => expect(initiate).toHaveBeenCalledTimes(1));
 	expect(initiate).toHaveBeenCalledWith(
-		expect.objectContaining({ consent, projectId: "p1" }),
+		expect.objectContaining({ consent, incognito: true, projectId: "p1" }),
 	);
 });
 
-it("forwards consent on manual submit", async () => {
+it("keeps the protection seen before a host turned it off on manual submit", async () => {
 	const consent = { accepted: true, version: "2026-11-30" };
 	render(
 		<I18nProvider i18n={i18n}>
@@ -313,6 +316,7 @@ it("forwards consent on manual submit", async () => {
 						project={project({
 							default_conversation_ask_for_participant_name: true,
 						})}
+						incognitoSeen
 						consent={consent}
 					/>
 				</MemoryRouter>
@@ -327,7 +331,7 @@ it("forwards consent on manual submit", async () => {
 
 	await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
 	expect(mutate).toHaveBeenCalledWith(
-		expect.objectContaining({ consent, projectId: "p1" }),
+		expect.objectContaining({ consent, incognito: true, projectId: "p1" }),
 		expect.anything(),
 	);
 });

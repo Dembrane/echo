@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
-import { ActionIcon, Group, Text } from "@mantine/core";
-import { LightbulbIcon, XIcon } from "@phosphor-icons/react";
+import { Alert, Text } from "@mantine/core";
+import { LightbulbIcon } from "@phosphor-icons/react";
 import { type ReactNode, useState } from "react";
 import { testId } from "@/lib/testUtils";
 
@@ -19,49 +19,44 @@ const dismissed = (key: string) => {
  */
 export const StageTip = ({
 	storageKey,
+	fallback = null,
 	name,
 	children,
 }: {
 	storageKey: string;
+	fallback?: ReactNode;
 	/** Test id of the tip's text. */
 	name?: string;
 	children: ReactNode;
 }) => {
 	const [hidden, setHidden] = useState(() => dismissed(storageKey));
-	if (hidden) return null;
+	if (hidden) return fallback;
 	return (
-		<Group
-			gap="xs"
-			wrap="nowrap"
-			align="flex-start"
-			className="bg-[var(--app-action-tint)] py-2 ps-3 pe-1"
+		<Alert
+			color="gray"
+			bg="transparent"
+			styles={{
+				closeButton: { marginInlineStart: "var(--mantine-spacing-sm)" },
+				icon: { marginInlineEnd: "var(--mantine-spacing-sm)" },
+			}}
+			icon={<LightbulbIcon size={16} weight="light" aria-hidden />}
+			withCloseButton
+			closeButtonLabel={t({
+				id: "participant.channel.alert.dismiss",
+				message: "Dismiss",
+			})}
+			onClose={() => {
+				try {
+					sessionStorage.setItem(storageKey, "1");
+				} catch {}
+				setHidden(true);
+			}}
+			px={0}
+			py="sm"
 		>
-			<LightbulbIcon
-				size={16}
-				weight="light"
-				aria-hidden
-				className="mt-1 flex-none"
-			/>
-			<Text size="sm" className="flex-1" {...(name ? testId(name) : {})}>
+			<Text size="sm" {...(name ? testId(name) : {})}>
 				{children}
 			</Text>
-			<ActionIcon
-				variant="subtle"
-				color="gray"
-				size="md"
-				aria-label={t({
-					id: "participant.channel.alert.dismiss",
-					message: "Dismiss",
-				})}
-				onClick={() => {
-					try {
-						sessionStorage.setItem(storageKey, "1");
-					} catch {}
-					setHidden(true);
-				}}
-			>
-				<XIcon size={16} />
-			</ActionIcon>
-		</Group>
+		</Alert>
 	);
 };

@@ -68,7 +68,17 @@ export function buildMST(
 	}
 
 	edges.sort((a, b) => a.distance - b.distance);
+	return mstFromOrderedEdges(nodes, edges);
+}
 
+/** Kruskal over edges in ascending weight order, with endpoints in nodes.
+ * A receipt can reuse the server's ordering without receiving embeddings. */
+export function mstFromOrderedEdges(
+	nodes: ReadonlyArray<IdNode>,
+	edges: Iterable<Edge>,
+): Edge[] {
+	const n = nodes.length;
+	if (n < 2) return [];
 	const parent = new Map<string, string>();
 	const rank = new Map<string, number>();
 

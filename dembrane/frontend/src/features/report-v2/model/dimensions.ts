@@ -7,7 +7,7 @@ import {
 import type {
 	Group,
 	GroupDimension,
-	ReportIndex,
+	MapIndex,
 	ScoreDimension,
 	TimeDimension,
 } from "../types";
@@ -74,7 +74,7 @@ function toGroup(bucket: MutableGroup): Group {
 	};
 }
 
-function resolveTimeGroups(index: ReportIndex, dim: TimeDimension): Group[] {
+function resolveTimeGroups(index: MapIndex, dim: TimeDimension): Group[] {
 	const placedConvs = new Set<string>();
 	const placedPops = new Set<string>();
 	const groups: Group[] = [];
@@ -85,6 +85,12 @@ function resolveTimeGroups(index: ReportIndex, dim: TimeDimension): Group[] {
 		const popIds: string[] = [];
 		const popSeen = new Set<string>();
 
+		for (const pid of index.artifact.timeMembers?.get(bin.key) ?? []) {
+			if (!index.popcorns.has(pid) || placedPops.has(pid)) continue;
+			popSeen.add(pid);
+			placedPops.add(pid);
+			popIds.push(pid);
+		}
 		for (const cid of bin.conversationIds) {
 			if (!index.conversations.has(cid) || convSeen.has(cid)) continue;
 			convSeen.add(cid);
@@ -140,7 +146,7 @@ function resolveTimeGroups(index: ReportIndex, dim: TimeDimension): Group[] {
  * - Keys in `merged` fold into `_small`; nodes with no group go to `_none` (drawn last).
  */
 export function resolveGroups(
-	index: ReportIndex,
+	index: MapIndex,
 	dim: GroupDimension | TimeDimension,
 ): Group[] {
 	if (dim.kind === "time") {
@@ -415,7 +421,7 @@ export function resolveGroups(
 
 /** Returns the score record for a scale dimension (node id to score or null). */
 export function resolveScore(
-	index: ReportIndex,
+	index: MapIndex,
 	dim: ScoreDimension,
 ): Readonly<Record<string, number | null>> {
 	const measure = index.measures.get(dim.measureId);

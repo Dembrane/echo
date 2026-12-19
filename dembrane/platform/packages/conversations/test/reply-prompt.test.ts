@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { adjacentConversations, replyPrompt } from "../src/v1/reply";
+import {
+  adjacentConversations,
+  genericQuestion,
+  replyPrompt,
+  shortExploreCard,
+} from "../src/v1/reply";
 import type { V1Store } from "../src/v1/storage";
 import { conversationExcerpt, countTokens } from "../src/v1/token-count";
 
@@ -43,6 +48,24 @@ test("the approved default and brainstorm texts replace the old ones in every la
     expect(brainstorm).not.toContain("detailed_analysis");
     expect(summarize).not.toMatch(/1-3|1 až 3/);
   }
+});
+
+test("card previews and live rounds keep the same default and custom instructions", () => {
+  const draft = (mode: string, prompt: string) =>
+    replyPrompt({
+      project: {
+        ...project(mode),
+        is_card_portal_enabled: true,
+        get_reply_prompt: prompt,
+      },
+      language: "en",
+      current,
+      others: "",
+    });
+  const instruction = "Ask one open question that helps the group go deeper on their last point.";
+  expect(draft("summarize", "")).toBe(draft("custom", instruction));
+  expect(draft("custom", "Ask about the timetable.")).not.toContain(instruction);
+  expect(draft("brainstorm", "")).toContain("what if");
 });
 
 test("long live contexts keep the opening and the latest response, with an explicit gap and no broken characters", () => {
@@ -104,4 +127,31 @@ test("peer samples have a hard shared budget, exclude repeated summaries, and ne
   expect(
     (await adjacentConversations(store, "project", "self", true)).match(/Repeated theme/g),
   ).toHaveLength(1);
+});
+
+test("card questions use the portal language and rotate without a model", () => {
+  const starts = new Set<string>();
+  for (const language of ["en", "nl-NL", "de", "es", "fr", "it", "uk", "cs"]) {
+    const previous: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      const question = genericQuestion(language, previous);
+      expect(question).toMatch(/\?$/);
+      expect([...question].length).toBeLessThanOrEqual(140);
+      expect(previous).not.toContain(question);
+      previous.push(question);
+    }
+    starts.add(genericQuestion(language));
+    expect(genericQuestion(language, previous)).toBe(genericQuestion(language));
+    const prompt = replyPrompt({
+      project: { ...project("custom"), is_card_portal_enabled: true },
+      language,
+      current,
+      others: "",
+    });
+    expect(prompt).not.toContain("dembrane");
+    expect(prompt).toContain(current.transcript.trim());
+  }
+  expect(starts.size).toBe(8);
+  expect(genericQuestion("unknown")).toBe(genericQuestion("en"));
+  expect(shortExploreCard("How could DEMBRANE help?")).toBe("How could dembrane help?");
 });

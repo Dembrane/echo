@@ -22,7 +22,7 @@ import {
 	isParticipantTokenRejection,
 	participantTokenHeaders,
 } from "@/lib/participantToken";
-import { parseTalkCards } from "@/lib/talkCards";
+import { type ExploreSlot, hostCardsOf } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import {
 	useConversationChunksQuery,
@@ -35,6 +35,8 @@ import { useRefineSelectionCooldown } from "../../refine/hooks/useRefineSelectio
 import { VerifiedArtefactsList } from "../../verify/VerifiedArtefactsList";
 import type { ExploreDeckPosition } from "./ExploreQuestionDeck";
 import type { AudioOutletContext } from "./outletContext";
+import { QuestionDisclosure } from "./QuestionDisclosure";
+import type { ExploreReply } from "./talkRounds";
 
 // The deck is its own chunk, so the recording screen's first load stays small. It is
 // fetched once the recording screen is up. Card 1 is drawn here, so the recording
@@ -51,8 +53,7 @@ export const ExploreToTalk = () => {
 };
 
 /**
- * The Talk lens: Card 1 (the welcome and how to record), the host's cards, then the AI's
- * follow-ups when Explore is on. It holds the Explore chat, and moves on to Card 2 as
+ * The Talk lens: Card 1 (the welcome and how to record), the host’s ordered cards and Explore steps. It holds the Explore chat, and moves on to Card 2 as
  * recording starts when there is a Card 2 to show.
  */
 export const ParticipantConversationAudioContent = () => {
@@ -61,8 +62,15 @@ export const ParticipantConversationAudioContent = () => {
 	const navigate = useNavigate();
 	const { search } = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const { chunksLanded, flushAudio, isRecording, pause } =
-		useOutletContext<AudioOutletContext>();
+	const {
+		chunksLanded,
+		connectionHealthy,
+		finishRecording,
+		flushAudio,
+		isRecording,
+		pause,
+		speechMs,
+	} = useOutletContext<AudioOutletContext>();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 	const conversationQuery = useConversationQuery(projectId, conversationId);
 	const chunksQuery = useConversationChunksQuery(projectId, conversationId);
@@ -70,7 +78,6 @@ export const ParticipantConversationAudioContent = () => {
 	const cooldown = useRefineSelectionCooldown(conversationId);
 	const [deckPosition, setDeckPosition] = useState<ExploreDeckPosition>({
 		index: 0,
-		rated: {},
 	});
 
 	const project = projectQuery.data;
@@ -78,17 +85,24 @@ export const ParticipantConversationAudioContent = () => {
 	const getReplyOn = !!project?.is_get_reply_enabled;
 	const exploreOn = getReplyOn && !aiUnavailable;
 	const verifyOn = !!project?.is_verify_enabled && !aiUnavailable;
-	const hostCards = parseTalkCards(project?.default_conversation_description);
+	const plan = project?.portal_card_plan;
+	const hostCards = hostCardsOf(
+		project?.default_conversation_description,
+		plan,
+	);
 	const hasMore = hostCards.length > 0 || exploreOn;
 	const hasAudio =
 		(chunksLanded ?? 0) > 0 || (chunksQuery.data?.length ?? 0) > 0;
 
 	const beforeRequest = useRef<Message[] | null>(null);
+	const pendingSlot = useRef<ExploreSlot | undefined>(undefined);
+	const [completed, setCompleted] = useState<ExploreReply[]>([]);
 	const {
 		setMessages,
 		messages: echoMessages,
 		isLoading: echoIsLoading,
 		status: echoStatus,
+		stop: stopStreaming,
 		error: echoError,
 		handleSubmit,
 		data: echoData,
@@ -96,20 +110,24 @@ export const ParticipantConversationAudioContent = () => {
 		api: `${API_BASE_URL}/conversations/${conversationId}/get-reply`,
 		body: { language: iso639_1 },
 		experimental_prepareRequestBody() {
+			const slot = pendingSlot.current;
 			return {
 				language: iso639_1,
+				...(slot && { explore_card_id: slot.id, explore_round: slot.round }),
 			};
 		},
 		headers: participantTokenHeaders(conversationId),
 		initialMessages:
 			repliesQuery.data?.map((msg) => ({
+				annotations: msg.fallback ? ["explore_fallback"] : [],
 				content: msg.content_text ?? "",
 				id: String(msg.id),
 				role: msg.type === "assistant_reply" ? "assistant" : "user",
 			})) ?? [],
 		keepLastMessageOnError: false,
 		onError: (error) => {
-			// An interrupted stream is not a question the participant can rate.
+			pendingSlot.current = undefined;
+			// Only display complete follow-ups from earlier requests.
 			if (beforeRequest.current) {
 				setMessages(beforeRequest.current);
 				beforeRequest.current = null;
@@ -118,10 +136,45 @@ export const ParticipantConversationAudioContent = () => {
 				clearParticipantToken(conversationId);
 			}
 		},
-		onFinish: () => {
+		onFinish: (message) => {
+			const slot = pendingSlot.current;
+			if (slot && message.content.trim())
+				setCompleted((prev) => [...prev, { ...message, slot }]);
+			pendingSlot.current = undefined;
 			beforeRequest.current = null;
 		},
 	});
+
+	// A paused trip through Verify or a refresh can land before history has fetched.
+	// Use server slot IDs, not the ordinal of a reply: a timed card can be skipped entirely.
+	const replies: ExploreReply[] = plan?.explore.length
+		? [
+				...(repliesQuery.data ?? []).flatMap((m) =>
+					m.explore_card_id && m.explore_round && m.type === "assistant_reply"
+						? [
+								{
+									annotations: m.fallback ? ["explore_fallback"] : [],
+									content: m.content_text ?? "",
+									id: m.id,
+									role: "assistant" as const,
+									slot: { id: m.explore_card_id, round: m.explore_round },
+								},
+							]
+						: [],
+				),
+				...completed,
+			]
+		: echoMessages;
+	const lastMessage = echoMessages.at(-1);
+	if (
+		plan?.explore.length &&
+		pendingSlot.current &&
+		echoStatus === "streaming" &&
+		lastMessage?.role === "assistant" &&
+		echoMessages.length > (beforeRequest.current?.length ?? 0)
+	) {
+		replies.push({ ...lastMessage, slot: pendingSlot.current });
+	}
 
 	// Handle load status notifications (shows toast when backend reports high load)
 	const hasEchoContent =
@@ -132,6 +185,15 @@ export const ParticipantConversationAudioContent = () => {
 		hasContent: hasEchoContent,
 		isLoading: echoIsLoading,
 	});
+
+	useEffect(() => {
+		if (!conversationId) return;
+		// Cancel a live stream when leaving Talk. A paused microphone alone
+		// should not discard a question the participant is still reading.
+		return () => {
+			stopStreaming?.();
+		};
+	}, [conversationId, stopStreaming]);
 
 	const busy = echoStatus === "submitted" || echoStatus === "streaming";
 	const [flushing, setFlushing] = useState(false);
@@ -146,7 +208,65 @@ export const ParticipantConversationAudioContent = () => {
 			request.current = null;
 		};
 	}, [conversationId, isRecording, exploreOn]);
-	const ask = () => {
+	const cancelAsk = () => {
+		request.current?.abort();
+		request.current = null;
+		pendingSlot.current = undefined;
+		stopStreaming?.();
+		setFlushing(false);
+		setAudioError(undefined);
+		if (beforeRequest.current) {
+			setMessages(beforeRequest.current);
+			beforeRequest.current = null;
+		}
+	};
+	const preparation = useRef<AbortController | null>(null);
+	useEffect(() => {
+		if (
+			!conversationId ||
+			!verifyOn ||
+			!isRecording ||
+			connectionHealthy === false
+		)
+			return;
+		const active = new AbortController();
+		preparation.current = active;
+		return () => {
+			active.abort();
+			preparation.current = null;
+		};
+	}, [conversationId, verifyOn, isRecording, connectionHealthy]);
+	const prepare = (block: string, landed?: Promise<void>) => {
+		const signal = preparation.current?.signal;
+		if (!signal || !conversationId) return;
+		void Promise.resolve(landed)
+			.then(async () => {
+				if (signal.aborted) return;
+				const { prepareReview } = await import("./prepareReview");
+				await prepareReview(conversationId, block, signal);
+			})
+			.catch(() => {
+				/* The deck will retry with the final audio. */
+			});
+	};
+	const boundary = async (block?: string) => {
+		// Record the cut before changing the displayed question. A stalled
+		// MediaRecorder must not trap someone on the current question.
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		try {
+			const cut = await Promise.race([
+				flushAudio?.(),
+				new Promise<null>((resolve) => {
+					timer = setTimeout(() => resolve(null), 3000);
+				}),
+			]);
+			// Give React a chance to queue the visit's closing time.
+			if (block && cut) setTimeout(() => prepare(block, cut.landed), 0);
+		} finally {
+			clearTimeout(timer);
+		}
+	};
+	const ask = (slot?: ExploreSlot) => {
 		if (request.current || busy || flushing || !isRecording || !exploreOn)
 			return;
 		const active = new AbortController();
@@ -168,6 +288,7 @@ export const ParticipantConversationAudioContent = () => {
 					}),
 				]);
 				if (active.signal.aborted) return;
+				pendingSlot.current = slot;
 				beforeRequest.current = echoMessages;
 				cooldown.startEchoCooldown();
 				handleSubmit(undefined, { allowEmptySubmit: true });
@@ -202,15 +323,13 @@ export const ParticipantConversationAudioContent = () => {
 			setDeckPosition((p) => (p.index === 0 ? { ...p, index: 1 } : p));
 	}, [isRecording, hasMore]);
 
-	// The deck asks for the next follow-up by itself while the participant is on its last
-	// card. It may while recording with audio on the server, once the project (with its
+	// Ask only while recording with audio on the server, once the project (with its
 	// cards) and the stored replies have loaded fresh: coming back from Verify, the cache
 	// can still say none while a reply from before is already saved.
 	const historyFailed = repliesQuery.isError && !repliesQuery.data;
-	const canAsk =
+	const readyToAsk =
 		exploreOn &&
 		isRecording &&
-		hasAudio &&
 		!busy &&
 		!flushing &&
 		!cooldown.echo.isActive &&
@@ -240,21 +359,14 @@ export const ParticipantConversationAudioContent = () => {
 							? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
-This transcript will be anonymized and your host will not be able to listen to your recording.`
+Incognito mode replaces detected personal details in the transcript. No one can listen back to the recording in dembrane.`
 							: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`
 					}
 				/>
 			</Text>
-			{(hasMore || verifyOn) && (
-				<Text size="sm" c="dimmed">
-					<Trans>
-						Your host can see which questions you open, your ratings, what you
-						change and what you say while reviewing.
-					</Trans>
-				</Text>
-			)}
+			{(hasMore || verifyOn) && <QuestionDisclosure />}
 			{project && (
 				<VerifiedArtefactsList
 					conversationId={conversationId ?? ""}
@@ -319,16 +431,27 @@ This transcript will be anonymized and your host will not be able to listen to y
 					conversationId={conversationId}
 					welcome={welcome}
 					hostCards={hostCards}
+					projectId={projectId}
+					exploreCards={plan?.explore}
+					recordingStartedAt={conversationQuery.data?.recording_started_at}
+					savedReplies={repliesQuery.data}
+					onCancelAsk={cancelAsk}
+					onBoundary={isRecording ? boundary : undefined}
+					speechMs={speechMs}
+					canPrepare={verifyOn && !!(plan?.journey || plan?.hosts?.length)}
+					onPrepare={prepare}
+					explorePositions={project?.explore_card_positions}
 					exploreOn={exploreOn}
 					isRecording={isRecording}
-					messages={echoMessages}
+					messages={replies}
 					status={flushing ? "submitted" : echoStatus}
 					error={
 						historyFailed ? new Error("history") : (audioError ?? echoError)
 					}
 					waiting={!hasAudio}
 					aiUnavailable={getReplyOn && aiUnavailable}
-					canAsk={canAsk}
+					canAsk={readyToAsk && hasAudio}
+					canPrefetch={readyToAsk && connectionHealthy !== false}
 					cooldownTime={
 						cooldown.echo.isActive ? cooldown.echo.formattedTime : null
 					}
@@ -343,6 +466,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 					}
 					onPause={pause}
 					onVerify={onVerify}
+					onFinish={finishRecording}
 				/>
 			</Suspense>
 		</ErrorBoundary>

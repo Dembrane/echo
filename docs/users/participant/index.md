@@ -18,8 +18,7 @@ words.
 - [What to expect](./what-to-expect.md): every step, from opening the link to the thank-you page.
 - [Recording your conversation](./recording-your-conversation.md): how to record, pause, finish,
   type instead, and handle offline moments or warnings.
-- [Refining & verifying](./refining-and-verifying.md): the "ECHO" button, if your host switched
-  it on.
+- [Check your contribution](./refining-and-verifying.md) and see what the shared receipt contains.
 - [Your privacy & your data](./your-privacy-and-data.md): what the privacy card tells you before
   you record, and the choices you have.
 - [Your report](./your-report.md): the report your host may publish afterwards.

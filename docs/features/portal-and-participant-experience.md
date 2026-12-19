@@ -12,6 +12,17 @@ in the browser of a phone or laptop. There is no account and nothing to install.
 
 What the portal asks and shows is set by the host in the [portal editor](./portal-editor.md).
 
+## Which portal is open?
+
+If the editor shows "Playlist", [follow the card flow](../users/host/portal-walkthrough.md).
+Participants move through host questions and Explore follow-ups with "Next question".
+They can go back. After the last question, participants can review linked answers, a title,
+a summary and individual points if Verify is on. "Finish recording" opens the receipt.
+The host can add a map and an invitation to start a project.
+
+The recording controls, timed Explore and Verify button and finish options below describe
+the original portal. Existing projects keep it until a host confirms the upgrade.
+
 ## Language
 
 The portal opens in the project's language, because the link and the QR code carry it.

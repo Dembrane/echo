@@ -23,6 +23,7 @@ import {
 import {
   decideItem,
   editItem,
+  editReceipt,
   feedbackOf,
   getReceipt,
   markSeen,
@@ -198,6 +199,14 @@ describe("decisions", () => {
     expect(s.title()).toBeNull();
   });
 
+  test("the download omits participant details just like the share link", async () => {
+    const s = setup();
+    await decideItem(s.ctx, CONVERSATION, "title", { status: "approved", rev: 1 });
+    const v = await decideItem(s.ctx, CONVERSATION, "demographics", { status: "approved", rev: 1 });
+    expect(v.markdown).toContain("over 60");
+    expect(v.share_markdown).toBe("# Benches");
+  });
+
   test("the owner's view carries the share token and the approved markdown", async () => {
     const s = setup();
     const v = await decideItem(s.ctx, CONVERSATION, "title", { status: "approved", rev: 1 });
@@ -225,6 +234,76 @@ describe("decisions", () => {
     expect(s.stored().unlocked_at).toBe(T0.toISOString());
     const v = await decideItem(s.ctx, CONVERSATION, "p1", { status: "pending", rev: 1 });
     expect(v.finish_unlocked).toBe(true);
+  });
+});
+
+describe("receipt editing", () => {
+  const change = {
+    id: "title",
+    rev: 1,
+    from: "pending",
+    status: "approved",
+    edit: { text: "Benches by the library", phrase: null, rows: null },
+  } as const;
+
+  test("one write updates the title, history, decisions and approved markdown", async () => {
+    const s = setup();
+    const before = s.stored().seq;
+    const updated = await editReceipt(s.ctx, CONVERSATION, [
+      change,
+      {
+        ...change,
+        id: "summary",
+        status: "pending",
+        edit: { ...change.edit, text: "Only a draft" },
+      },
+      { ...change, id: "p1", status: "dropped", edit: null },
+    ]);
+    expect(updated.seq).toBe(before + 1);
+    expect(s.title()).toBe(change.edit.text);
+    expect(updated.markdown).toBe("# Benches by the library");
+    expect(s.stored().items[1]?.history.at(-1)).toMatchObject({ rev: 2, source: "manual_edit" });
+    expect(updated.items.find((i) => i.id === "p1")).toMatchObject({ status: "dropped", rev: 1 });
+  });
+  test("rejects duplicate, invalid or stale entries without applying the rest", async () => {
+    const s = setup();
+    const before = s.stored();
+    for (const [other, status] of [
+      [change, 400],
+      [{ ...change, id: "p1" }, 400],
+      [{ ...change, id: "summary", rev: 2 }, 409],
+      [{ ...change, id: "summary", from: "approved" }, 409],
+    ] as const) {
+      expect(await codeOf(editReceipt(s.ctx, CONVERSATION, [change, other]))).toMatchObject([
+        status,
+        expect.any(String),
+      ]);
+    }
+    expect(s.stored()).toBe(before);
+    expect(s.title()).toBeNull();
+  });
+  test("checks again under the write lock after redacting the edited fields", async () => {
+    const s = setup({ anonymize: true, spans: [{ text: "Jan de Vries", kind: "name" }] });
+    const write = s.ctx.store.mutateReceipt;
+    s.ctx.store.mutateReceipt = (...args) => {
+      const current = s.stored().items[1];
+      if (current) current.status = "dropped";
+      return write(...args);
+    };
+    expect(
+      await codeOf(
+        editReceipt(s.ctx, CONVERSATION, [
+          change,
+          {
+            ...change,
+            id: "summary",
+            edit: { ...change.edit, text: "Jan de Vries wants benches." },
+          },
+        ]),
+      ),
+    ).toEqual([409, "verify.receipt_item_changed"]);
+    expect(s.title()).toBeNull();
+    expect(JSON.stringify(s.row())).not.toContain("Jan");
   });
 });
 
@@ -371,4 +450,26 @@ test("feedback is what was cut after the card appeared and up to until", () => {
   expect(f.windows).toEqual([
     { from: "2026-12-01T10:00:00.000Z", until: "2026-12-01T10:00:30.000Z" },
   ]);
+});
+
+test("a rewrite reads only the sentences in the feedback interval and cannot recover unredacted segments", () => {
+  const chunk = {
+    id: "card",
+    timestamp: "2026-12-01T10:00:20Z",
+    transcript: "Earlier answer. Change the title.",
+    path: null,
+    segments: {
+      seconds: 20,
+      sentences: [
+        { text: "Earlier answer.", start: 2, end: 9 },
+        { text: "Change the title.", start: 12, end: 18 },
+      ],
+    },
+  };
+  const feedback = (c: typeof chunk) =>
+    feedbackOf([c], new Date("2026-12-01T10:00:10Z"), new Date("2026-12-01T10:00:20Z"));
+  expect(feedback(chunk).feedback).toBe("[2026-12-01T10:00:20.000Z] Change the title.");
+  expect(feedback({ ...chunk, transcript: "[redacted]" }).feedback).toBe(
+    "[2026-12-01T10:00:20.000Z] [redacted]",
+  );
 });

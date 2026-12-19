@@ -14,7 +14,6 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
@@ -26,7 +25,6 @@ import {
 import { TRANSCRIPT_TROUBLESHOOTING_DOCS_URL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { getVerificationArtefacts } from "@/lib/api";
 import { isReadOnlyRole } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { ExponentialProgress } from "../common/ExponentialProgress";
@@ -46,8 +44,7 @@ export const retranscribeUnavailableReason = ({
 	readOnly: boolean;
 }): string | null => {
 	if (readOnly) return t`Observers can't retranscribe conversations`;
-	if (isAnonymized)
-		return t`Retranscription not available for anonymized conversations`;
+	if (isAnonymized) return t`Retranscription is unavailable in Incognito mode`;
 	switch (blocked) {
 		case "typed":
 			return t`This conversation is text only, so there is no audio to transcribe`;
@@ -63,11 +60,13 @@ export const retranscribeUnavailableReason = ({
 export const RetranscribeConversationModalActionIcon = ({
 	conversationId,
 	conversationName,
+	hasVerifiedArtifacts = false,
 	isAnonymized = false,
 	blocked,
 }: {
 	conversationId: string;
 	conversationName: string;
+	hasVerifiedArtifacts?: boolean;
 	isAnonymized?: boolean;
 	blocked?: RetranscribeBlock | null;
 }) => {
@@ -105,6 +104,7 @@ export const RetranscribeConversationModalActionIcon = ({
 			<RetranscribeConversationModal
 				conversationId={conversationId}
 				conversationName={conversationName}
+				hasVerifiedArtifacts={hasVerifiedArtifacts}
 				opened={opened}
 				onClose={close}
 				onRefused={aiWall.openFor}
@@ -124,18 +124,19 @@ export const RetranscribeConversationModalActionIcon = ({
 export const RetranscribeConversationModal = ({
 	conversationId,
 	conversationName,
+	hasVerifiedArtifacts,
 	opened,
 	onClose,
 	onRefused,
 }: {
 	conversationId: string;
 	conversationName: string;
+	hasVerifiedArtifacts: boolean;
 	opened: boolean;
 	onClose: () => void;
 	// True when the caller answered the refusal (a used-up AI budget opens its wall).
 	onRefused?: (error: unknown) => boolean;
 }) => {
-	// this should rly be a prop im lazy
 	const { projectId, workspaceId } = useParams();
 
 	const projectQuery = useProjectById({ projectId: projectId ?? "" });
@@ -148,15 +149,6 @@ export const RetranscribeConversationModal = ({
 	);
 	const [usePiiRedaction, setUsePiiRedaction] = useState(false);
 	const [attachVerifiedArtifacts, setAttachVerifiedArtifacts] = useState(true);
-
-	const { data: artefacts } = useQuery({
-		enabled: opened && !!conversationId,
-		queryFn: () => getVerificationArtefacts(conversationId),
-		queryKey: ["verify", "conversation_artifacts", conversationId],
-	});
-
-	const hasVerifiedArtifacts =
-		artefacts?.some((art) => !!art.approved_at) ?? false;
 
 	useEffect(() => {
 		setUsePiiRedaction(projectAnonymize);
@@ -172,9 +164,8 @@ export const RetranscribeConversationModal = ({
 		let new_conversation_id: string | undefined;
 		try {
 			({ new_conversation_id } = await retranscribeMutation.mutateAsync({
-				attachVerifiedArtifacts: hasVerifiedArtifacts
-					? attachVerifiedArtifacts
-					: false,
+				attachVerifiedArtifacts:
+					hasVerifiedArtifacts && !usePiiRedaction && attachVerifiedArtifacts,
 				conversationId,
 				newConversationName: newConversationName.trim(),
 				usePiiRedaction,
@@ -253,7 +244,7 @@ export const RetranscribeConversationModal = ({
 						{...testId("transcript-retranscribe-name-input")}
 					/>
 					<Switch
-						label={t`Anonymize transcript`}
+						label={t`Use Incognito mode for the copy`}
 						description={
 							projectAnonymize
 								? t`Project default: enabled. Personal information will be replaced with placeholders. Audio playback, download, and retranscription will be disabled for the new conversation.`
@@ -266,8 +257,13 @@ export const RetranscribeConversationModal = ({
 					{hasVerifiedArtifacts && (
 						<Switch
 							label={t`Attach verified artifacts`}
-							description={t`Copy approved outcomes to the new conversation so they aren't lost when the original is deleted.`}
-							checked={attachVerifiedArtifacts}
+							description={
+								usePiiRedaction
+									? t`Approved outcomes can contain names. They stay with the original conversation when you make a copy in Incognito mode.`
+									: t`Copy approved outcomes to the new conversation so they aren't lost when the original is deleted.`
+							}
+							disabled={usePiiRedaction}
+							checked={!usePiiRedaction && attachVerifiedArtifacts}
 							onChange={(e) =>
 								setAttachVerifiedArtifacts(e.currentTarget.checked)
 							}

@@ -1,0 +1,1 @@
+ALTER TABLE "project" ALTER COLUMN "anonymize_transcripts" SET DEFAULT true;

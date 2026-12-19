@@ -123,14 +123,14 @@ describe("StoryRail scroll-spy", () => {
 		};
 	}
 
-	it("locks scrollTop <= 16 to chapter 0 and does not jump to chapter 2 on the first small scroll", () => {
+	it("keeps the cover active until the first chapter reaches the reading line", () => {
 		const flushRaf = mockRaf();
 
 		const onChapterChange = vi.fn();
 		const { rerender } = render(
 			wrap(
 				<StoryRail
-					activeChapter={0}
+					activeChapter={null}
 					index={index}
 					onChapterChange={onChapterChange}
 					onSelect={vi.fn()}
@@ -141,7 +141,7 @@ describe("StoryRail scroll-spy", () => {
 		);
 
 		const container = screen.getByTestId("report-v2-story-rail");
-		// Tall rail (900px) with a short chapter 0 (160px): 20% = 180px would sit past ch 0.
+		// Tall rail (900px) with a short cover (160px). The usual 20% would be past the cover.
 		const geom = setupScrollGeometry(
 			container,
 			900,
@@ -149,7 +149,7 @@ describe("StoryRail scroll-spy", () => {
 			flushRaf,
 		);
 
-		// Small first scroll (12px <= 16px) stays on chapter 0.
+		// Small first scroll (12px <= 16px) stays on the cover.
 		geom.scrollTo(12);
 		expect(onChapterChange).not.toHaveBeenCalled();
 
@@ -157,14 +157,14 @@ describe("StoryRail scroll-spy", () => {
 		geom.scrollTo(24);
 		expect(onChapterChange).not.toHaveBeenCalled();
 
-		// Scrolling until chapter 1's top crosses the reading line activates chapter 1.
+		// The introduction is still chapter 0 in the saved report.
 		geom.scrollTo(80);
-		expect(onChapterChange).toHaveBeenCalledWith(1);
+		expect(onChapterChange).toHaveBeenCalledWith(0);
 
 		rerender(
 			wrap(
 				<StoryRail
-					activeChapter={1}
+					activeChapter={0}
 					index={index}
 					onChapterChange={onChapterChange}
 					onSelect={vi.fn()}
@@ -176,10 +176,10 @@ describe("StoryRail scroll-spy", () => {
 		expect(geom.sections[1]?.getAttribute("data-active")).toBe("true");
 		expect(geom.sections[0]?.getAttribute("data-active")).toBe("false");
 
-		// Scrolling back to the top (<= 16px) always returns to chapter 0.
+		// Scrolling back to the top (<= 16px) always returns to the cover.
 		onChapterChange.mockClear();
 		geom.scrollTo(10);
-		expect(onChapterChange).toHaveBeenCalledWith(0);
+		expect(onChapterChange).toHaveBeenCalledWith(null);
 	});
 
 	it("suppresses scroll-spy updates for 450 ms after a next/prev button jump", () => {
@@ -191,7 +191,7 @@ describe("StoryRail scroll-spy", () => {
 		const { rerender } = render(
 			wrap(
 				<StoryRail
-					activeChapter={0}
+					activeChapter={null}
 					index={index}
 					onChapterChange={onChapterChange}
 					onSelect={vi.fn()}
@@ -211,12 +211,12 @@ describe("StoryRail scroll-spy", () => {
 
 		fireEvent.click(screen.getByTestId("report-v2-chapter-next"));
 		expect(onChapterChange).toHaveBeenCalledTimes(1);
-		expect(onChapterChange).toHaveBeenCalledWith(1);
+		expect(onChapterChange).toHaveBeenCalledWith(0);
 
 		rerender(
 			wrap(
 				<StoryRail
-					activeChapter={1}
+					activeChapter={0}
 					index={index}
 					onChapterChange={onChapterChange}
 					onSelect={vi.fn()}
@@ -235,6 +235,6 @@ describe("StoryRail scroll-spy", () => {
 		// Once 450 ms have elapsed, scroll-spy resumes.
 		now = 1500;
 		geom.scrollTo(5);
-		expect(onChapterChange).toHaveBeenCalledWith(0);
+		expect(onChapterChange).toHaveBeenCalledWith(null);
 	});
 });

@@ -11,6 +11,7 @@ import type { ReportIndex, Selection } from "../../types";
 import { fallbackChapterCopy, themeTagVar } from "../labels";
 import { RichText } from "../RichText";
 import classes from "./Rail.module.css";
+import { ReportCover } from "./ReportCover";
 
 const TOP_LOCK_PX = 16;
 const JUMP_SUPPRESS_MS = 450;
@@ -18,8 +19,8 @@ const TRIGGER_RATIO = 0.2;
 
 export interface StoryRailProps {
 	index: ReportIndex;
-	activeChapter: number;
-	onChapterChange: (chapterIndex: number) => void;
+	activeChapter: number | null;
+	onChapterChange: (chapterIndex: number | null) => void;
 	onSelect: (selection: Selection) => void;
 	onHoverNode?: (id: string | null) => void;
 	onSurprise: () => void;
@@ -37,30 +38,43 @@ export function StoryRail({
 }: StoryRailProps) {
 	useReportV2Catalog();
 	const chapters = index.artifact.chapters;
+	// The standard introduction only repeats the counts on the cover.
+	// Keep any authored introduction as the next card. Chapter links and
+	// map cues continue to use the original index in the saved report.
+	const intro = chapters[0];
+	const countsOnly = intro?.template === "intro" && !intro.title && !intro.body;
+	const offset = countsOnly ? 0 : 1;
+	const total = chapters.length + offset;
+	const activeCard =
+		activeChapter === null || !intro ? 0 : activeChapter + offset;
+	const onCardChange = useCallback(
+		(card: number) => onChapterChange(card === 0 ? null : card - offset),
+		[onChapterChange, offset],
+	);
 	const scrollRef = useRef<HTMLDivElement | null>(null);
 	const sectionRefs = useRef<(HTMLElement | null)[]>([]);
 	const suppressUntilRef = useRef(0);
 	const rafRef = useRef<number | null>(null);
-	const activeChapterRef = useRef(activeChapter);
-	activeChapterRef.current = activeChapter;
+	const activeCardRef = useRef(activeCard);
+	activeCardRef.current = activeCard;
 	const initialScrollDoneRef = useRef(false);
 
 	useEffect(() => {
 		if (initialScrollDoneRef.current) return;
 		initialScrollDoneRef.current = true;
-		if (activeChapter <= 0) return;
-		const el = sectionRefs.current[activeChapter];
+		if (activeCard <= 0) return;
+		const el = sectionRefs.current[activeCard];
 		if (el && typeof el.scrollIntoView === "function") {
 			suppressUntilRef.current = performance.now() + JUMP_SUPPRESS_MS;
 			el.scrollIntoView({ behavior: "auto", block: "start" });
 		}
-	}, [activeChapter]);
+	}, [activeCard]);
 
-	const jumpToChapter = useCallback(
+	const jumpToCard = useCallback(
 		(nextIndex: number) => {
-			if (nextIndex < 0 || nextIndex >= chapters.length) return;
+			if (nextIndex < 0 || nextIndex >= total) return;
 			suppressUntilRef.current = performance.now() + JUMP_SUPPRESS_MS;
-			onChapterChange(nextIndex);
+			onCardChange(nextIndex);
 			const el = sectionRefs.current[nextIndex];
 			if (el && typeof el.scrollIntoView === "function") {
 				const reduced = globalThis.matchMedia?.(
@@ -72,12 +86,12 @@ export function StoryRail({
 				});
 			}
 		},
-		[chapters.length, onChapterChange],
+		[total, onCardChange],
 	);
 
 	useEffect(() => {
 		const container = scrollRef.current;
-		if (!container || chapters.length <= 1) return;
+		if (!container || total <= 1) return;
 
 		const handleScroll = () => {
 			if (rafRef.current !== null) return;
@@ -86,8 +100,8 @@ export function StoryRail({
 				if (performance.now() < suppressUntilRef.current) return;
 
 				if (container.scrollTop <= TOP_LOCK_PX) {
-					if (activeChapterRef.current !== 0) {
-						onChapterChange(0);
+					if (activeCardRef.current !== 0) {
+						onCardChange(0);
 					}
 					return;
 				}
@@ -96,7 +110,7 @@ export function StoryRail({
 				const firstHeight =
 					sectionRefs.current[0]?.getBoundingClientRect().height ?? 0;
 				const baseOffset = railRect.height * TRIGGER_RATIO;
-				// Keep short intro chapters from crossing the reading line on the first small scroll.
+				// Keep a short cover active on the first small scroll.
 				const triggerOffset =
 					firstHeight > 0
 						? Math.min(baseOffset, firstHeight * 0.75)
@@ -104,7 +118,7 @@ export function StoryRail({
 				const triggerY = railRect.top + triggerOffset;
 
 				let nextActive = 0;
-				for (let i = 0; i < chapters.length; i += 1) {
+				for (let i = 0; i < total; i += 1) {
 					const el = sectionRefs.current[i];
 					if (!el) continue;
 					const rect = el.getBoundingClientRect();
@@ -114,8 +128,8 @@ export function StoryRail({
 						break;
 					}
 				}
-				if (nextActive !== activeChapterRef.current) {
-					onChapterChange(nextActive);
+				if (nextActive !== activeCardRef.current) {
+					onCardChange(nextActive);
 				}
 			});
 		};
@@ -128,10 +142,9 @@ export function StoryRail({
 				rafRef.current = null;
 			}
 		};
-	}, [chapters.length, onChapterChange]);
+	}, [total, onCardChange]);
 
-	const total = chapters.length;
-	const progressPct = total > 0 ? ((activeChapter + 1) / total) * 100 : 100;
+	const progressPct = ((activeCard + 1) / total) * 100;
 
 	return (
 		<>
@@ -146,14 +159,14 @@ export function StoryRail({
 					className={classes.chapterCounter}
 					data-testid="report-v2-chapter-counter"
 				>
-					{total > 0 ? `${activeChapter + 1} / ${total}` : "0 / 0"}
+					{`${activeCard + 1} / ${total}`}
 				</span>
 				<div className={classes.chapterNav}>
 					<Button
 						aria-label={t`Previous chapter`}
 						data-testid="report-v2-chapter-prev"
-						disabled={activeChapter <= 0}
-						onClick={() => jumpToChapter(activeChapter - 1)}
+						disabled={activeCard <= 0}
+						onClick={() => jumpToCard(activeCard - 1)}
 						size="xs"
 						variant="outline"
 					>
@@ -162,8 +175,8 @@ export function StoryRail({
 					<Button
 						aria-label={t`Next chapter`}
 						data-testid="report-v2-chapter-next"
-						disabled={activeChapter >= total - 1}
-						onClick={() => jumpToChapter(activeChapter + 1)}
+						disabled={activeCard >= total - 1}
+						onClick={() => jumpToCard(activeCard + 1)}
 						size="xs"
 						variant="outline"
 					>
@@ -177,7 +190,19 @@ export function StoryRail({
 				data-testid="report-v2-story-rail"
 				ref={scrollRef}
 			>
+				<section
+					className={classes.chapter}
+					data-active={activeCard === 0}
+					data-testid="report-v2-cover"
+					ref={(el) => {
+						sectionRefs.current[0] = el;
+					}}
+				>
+					<ReportCover artifact={index.artifact} />
+				</section>
 				{chapters.map((chapter, idx) => {
+					const card = idx + offset;
+					if (card === 0) return null;
 					const fallback =
 						chapter.title === null || chapter.body === null
 							? fallbackChapterCopy(chapter, index)
@@ -189,11 +214,11 @@ export function StoryRail({
 					return (
 						<section
 							className={classes.chapter}
-							data-active={idx === activeChapter}
+							data-active={card === activeCard}
 							data-testid={`report-v2-chapter-${chapter.id}`}
 							key={chapter.id}
 							ref={(el) => {
-								sectionRefs.current[idx] = el;
+								sectionRefs.current[card] = el;
 							}}
 						>
 							<h2 className={classes.chapterHeading}>{title}</h2>

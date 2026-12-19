@@ -32,9 +32,11 @@ import {
 } from "@/components/settings/LegalBasisCard";
 import { apiJson, postJson } from "@/lib/apiJson";
 import { errorCode } from "@/lib/errors/read";
+import { incognitoNotice } from "@/lib/incognitoNotice";
 import { privacyCardPreview } from "@/lib/privacyCards";
 
 type ProjectLegalSnapshot = {
+	anonymize_transcripts: boolean | null;
 	legal_basis: LegalBasisValue | null;
 	privacy_policy_url: string | null;
 	_legal: {
@@ -50,7 +52,7 @@ type ProjectLegalSnapshot = {
 const fetchProjectLegalSnapshot = (projectId: string) =>
 	apiJson<ProjectLegalSnapshot>(
 		`/v2/projects/${projectId}/bff?${new URLSearchParams({
-			fields: "legal_basis,privacy_policy_url",
+			fields: "legal_basis,privacy_policy_url,anonymize_transcripts",
 			include_legal: "true",
 			include_tags: "false",
 		})}`,
@@ -223,6 +225,9 @@ const ShareGateForm = ({
 					<Text size="sm" data-testid="share-gate-preview">
 						{preview?.content}
 					</Text>
+					{snapshot.anonymize_transcripts && (
+						<Text size="sm">{incognitoNotice(i18n.locale)}</Text>
+					)}
 					{preview?.checkbox && (
 						<Checkbox
 							size="xs"

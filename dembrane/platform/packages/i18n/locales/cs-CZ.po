@@ -1245,3 +1245,27 @@ msgstr "Rozhodnutí"
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.todo"
 msgstr "K vyřešení"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.moment"
+msgstr "Kdy jste si poprvé uvědomili, že se vás to týká?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.perspective"
+msgstr "Kdo by to mohl vidět jinak a proč?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.week"
+msgstr "Co byste zkusili jako první, kdybyste měli jen týden?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.unspoken"
+msgstr "Co v tomto rozhovoru zatím chybí?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.outside"
+msgstr "Co by podle vás měl pochopit někdo mimo tuto skupinu?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.rethink"
+msgstr "Co by vás přimělo změnit názor?"

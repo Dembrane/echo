@@ -12,7 +12,6 @@ import {
 	deckReducer as reduce,
 	reviseAllowed,
 	screenOf,
-	skippedCount,
 	toStamp,
 } from "./receiptDeckState";
 
@@ -159,7 +158,18 @@ describe("deck order", () => {
 });
 
 describe("waiting for blocks", () => {
-	it("waits on a card until its block and every block before it have settled", () => {
+	it("opens a ready linked answer while an earlier block is still pending", () => {
+		const id = "linked-question";
+		const v = view([title(), who({ id })], {
+			plan: [PLAN[0], { block: "demographics", id }],
+		});
+		const s = reduce(initialDeck, { ids: [id], type: "settled" });
+		expect(nextCard(s, v)).toBe(id);
+		expect(nextCard(reduce(initialDeck, { id, type: "failed" }), v)).toBe(
+			"wait",
+		);
+	});
+	it("waits on a card until its own refresh has settled", () => {
 		const s = reduce(initialDeck, { ids: ["title"], type: "settled" });
 		expect(nextCard(s, V)).toBe("title");
 		const afterTitle = reduce(s, {
@@ -287,7 +297,7 @@ describe("stamping one ahead", () => {
 		expect(toStamp(started(all), all)).toEqual([]);
 	});
 
-	it("asks for the first card before Start checking", () => {
+	it("asks for the first card while the deck loads", () => {
 		const v = view([title(), summary()]);
 		expect(toStamp(settledAll, v)).toEqual(["title"]);
 	});
@@ -505,18 +515,10 @@ describe("new cards after the done card", () => {
 	});
 });
 
-describe("skip and undo", () => {
+describe("undo", () => {
 	const decide = (id: string, kind: "approved" | "dropped" = "approved") =>
 		({ id, kind, type: "decided", ...at(V) }) as DeckEvent;
-	const skip = (id: string) => ({ id, type: "skipped", ...at(V) }) as DeckEvent;
 	const undo = { type: "undo", ...at(V, 50) } as DeckEvent;
-
-	it("skip advances and marks the pip", () => {
-		const s = reduce(started(), skip("title"));
-		expect(s.current).toBe("summary");
-		expect(railOf(s, V).pips[0]).toEqual({ id: "title", state: "skipped" });
-		expect(railOf(s, V).checked).toBe(0);
-	});
 
 	it("undo of an approval shows that card again, and the card it displaced comes next", () => {
 		const s = run(started(), decide("title"), undo);
@@ -527,10 +529,9 @@ describe("skip and undo", () => {
 	});
 
 	it("two undos walk back two cards", () => {
-		const s = run(started(), decide("title"), skip("summary"));
+		const s = run(started(), decide("title"), decide("summary"));
 		const once = reduce(s, undo);
 		expect(once.current).toBe("summary");
-		expect(once.skipped).toEqual([]);
 		const twice = reduce(once, undo);
 		expect(twice.current).toBe("title");
 		expect(canUndo(twice, V)).toBe(false);
@@ -574,21 +575,12 @@ describe("skip and undo", () => {
 	});
 
 	it("passes over a card being rewritten", () => {
-		const s = run(started(), decide("title"), skip("summary"), {
+		const s = run(started(), decide("title"), decide("summary"), {
 			id: "summary",
 			type: "reviseStarted",
 			...at(V, 3000),
 		});
 		expect(reduce(s, undo).current).toBe("title");
-	});
-
-	it("counts skipped cards that are still pending", () => {
-		const s = run(started(), skip("title"), skip("summary"));
-		expect(skippedCount(s, V)).toBe(2);
-		const titleApproved = view(
-			stamped([title({ status: "approved" }), summary()]),
-		);
-		expect(skippedCount(s, titleApproved)).toBe(1);
 	});
 });
 

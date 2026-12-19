@@ -1,54 +1,51 @@
 ---
 title: The portal editor
-description: Every setting a host has for the participant portal, page by page. Welcome, Privacy, About, Explore, Verify and Finish, with a live preview of each.
+description: Welcome, privacy, playlist and settings for the original portal.
 audience: host
 generated_by: docs generator
 ---
 
 # The portal editor
 
-The portal editor decides what participants see and how their words are handled. Open
-"Portal editor" in the project sidebar. It has its own menu with one page for each part of
-the portal, in the order participants meet them: "Welcome", "Privacy", "About", "Explore",
-"Verify" and "Finish".
+Open "Portal editor" in your project. The preview shows the participant screen for
+the setting you are changing. Observers can look but cannot change settings. Set key
+terms in [Project brief](./project-brief.md) and find the QR code on "Overview".
 
-Each page shows its options as rows, one open at a time. A closed row shows its current
-value in one line. "Next" and "Back" move through them, and clicking a row opens it. Options
-that only matter when another one is on (the name box's label, the custom title prompt, the
-custom reply prompt) appear only then.
+## Playlist
 
-Changes save automatically, a second after you stop typing. Observers can look but not
-change anything.
+New projects use [a playlist](../users/host/portal-walkthrough.md). Set the recording
+title here. Use "Add step" to add a question, a demographics step or Explore.
 
-Next to the options, a phone shows the participant screen the open option changes, with
-your changes before they are saved, and outlines the part that changes. Pick another screen
-of the page above the phone. On a phone, "Preview" opens it under the options. Explore
-replies and Verify drafts in the preview are made-up examples, labelled as such.
+| Step | What you can change |
+|---|---|
+| Host question | Add text, an image with a description, or both. Turn on "Verify this answer" to include it in the final review. |
+| Demographics | Name the fields, then decide whether participants check the answers. |
+| Explore | Set a card count, minutes from the start of the recording or step, or a deadline. Use a shared prompt or override individual rounds. Cross-pollination controls input from other conversations. |
+| Verify | Choose and order the review cards, including linked answers. Select the kinds of popcorns to look for. |
+| Receipt | Set the thank-you title and subtitle, repeat recording, QR code and event invitation. Approved items appear automatically. |
+| Map | With Verify and Popcorns on, choose whether to show the map and whether to include other conversations. |
+| Create a dembrane portal | Offer to start a new project from approved cards. Off by default. |
 
-The project's key terms are set in "[Project brief](./project-brief.md)", next to its name,
-goal and context. The Verify page shows them read-only.
-
-The QR code and the link are not in the editor. They are on the project's "Overview", in
-the "Take part" card. See [recording](./recording.md).
+Existing projects keep the original recorder until a host confirms the upgrade.
+The separate Explore controls under "Conversation cards", "Verify" page and "Finish"
+page below apply to the original portal.
 
 ## "Welcome"
 
 | Setting | What it does |
 |---|---|
 | "Language" | The language the portal opens in, the hint given to transcription, and the language of summaries. The list has English, Dutch, German, Spanish, French, Italian, Ukrainian and Czech. |
-| "Page title" | The heading on the recording screen. |
-| "Page content" | Under the title on the recording screen, after the cards. Takes formatted text. |
+| "Page title" | In the original portal, the heading above the recording. Edit the text below it in "Conversation cards". |
 | "Tutorial cards" | Which cards participants go through before they start: none (the default, privacy card only), "Basic" or "Advanced". |
 
 ## "Privacy"
 
-"Legal basis" sets which privacy card participants get (see below). "Anonymize
-transcripts" (Beta) replaces personal information in new transcripts with placeholders. It
-also switches off audio playback, audio download and retranscription for those
-conversations. Read [transcription](./transcription.md) before you switch it on. While it is
-open, the preview shows a made-up excerpt before and after.
+"Legal basis" sets the privacy card. "Incognito mode" is on for new projects by default.
+It pseudonymises recognised personal details. People can still be recognisable from context.
+Playback, downloading audio and retranscription are unavailable for these conversations.
+See [transcription](./transcription.md).
 
-## "About"
+## Names and tags in "Welcome"
 
 | Setting | What it does |
 |---|---|

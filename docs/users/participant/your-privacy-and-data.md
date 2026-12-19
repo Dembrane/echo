@@ -51,12 +51,15 @@ dembrane is ISO 27001 certified.
 
 - A language model (Gemini, on Google Vertex AI, through its EU data residency endpoint) turns
   your recording into text.
-- Your host, and the people they work with in dembrane, can read that text and listen to the
-  recording.
-- If your host switched on anonymisation (Beta), the recording screen says: "This transcript will
-  be anonymized and your host will not be able to listen to your recording." Names, email
-  addresses, phone numbers and addresses in the text are replaced with placeholders. Manual edits
-  to Verify outcomes are redacted the same way before saving.
+- Your host and their team can read the transcript. With Incognito mode on, no one can
+  play back the audio. Recognised personal details in the transcript are replaced with
+  placeholders. A story may still identify you.
+- Your host can see which cards you saw, what you said and how you corrected the text.
+  Reactions to questions can be counted separately. Skipping a card keeps it off the
+  receipt but leaves your words in the transcript.
+- Anyone with your receipt link can read the approved title, summary and popcorns.
+  Depending on your host's settings, participants may see each other's approved points
+  on a map. Check for personal details before approving.
 - A report your host publishes can be read by anyone who has the link. It contains no
   transcripts.
 

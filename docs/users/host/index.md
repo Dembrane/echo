@@ -19,6 +19,7 @@ You do not need to be technical. If you can run a meeting, you can host a dembra
 
 - [Create a project from a template or agenda](./creating-a-project.md): pick a template or drop an agenda, fill in the brief, and manage project settings.
 - [Customise the participant portal](./portal-editor.md): set the language, welcome prompt, privacy card, tags, Explore and Verify.
+- [A walkthrough of the participant portal](./portal-walkthrough.md)
 - [Collect recordings, uploads and text](./collecting-conversations.md): share the QR code or link, brief participants, handle offline recording and upload audio files.
 - [Watch a live room with Monitor](./live-monitor.md): follow who is scanning, recording or stuck whilst a session runs.
 

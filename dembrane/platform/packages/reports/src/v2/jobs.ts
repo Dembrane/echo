@@ -101,6 +101,8 @@ export const extendReportV2 = defineJob(
   z.object({
     projectId: z.string(),
     reportId: z.number().int(),
+    // Jobs queued before the publication check may only update a private map.
+    targetStatus: z.enum(["archived", "published"]).optional(),
   }),
   {
     retryLimit: 3,
@@ -1145,10 +1147,11 @@ export function extendReportV2Workflow(d: GenerateV2Deps) {
   const getV2Storage = d.ops?.v2Storage ?? (() => reportV2Storage(d.db));
 
   return async (p: ExtendV2Payload): Promise<void> => {
+    const targetStatus = p.targetStatus ?? "archived";
     const content = await runStep("guard", async () => {
       if (d.pause) await d.pause("guard");
       const row = await getV2Storage().detailInProject(p.projectId, p.reportId);
-      if (!row || (row.status !== "archived" && row.status !== "published")) return null;
+      if (!row || row.status !== targetStatus) return null;
       return row.content;
     });
     if (!content) return;
@@ -1342,6 +1345,7 @@ export function extendReportV2Workflow(d: GenerateV2Deps) {
         p.reportId,
         JSON.stringify(finalSpec),
         d.now().toISOString(),
+        targetStatus,
       );
     });
   };

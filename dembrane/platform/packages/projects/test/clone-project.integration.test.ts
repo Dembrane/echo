@@ -9,7 +9,7 @@ import { cloneProject, type ProjectDeps } from "../src/projects";
 import { DEFAULT_RECEIPT_TEMPLATE } from "../src/receipt-template";
 import { projectsStorage } from "../src/storage";
 
-// A clone keeps every project setting and the project's own verify topics.
+// A clone carries the source content and its verification topics.
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const DB = "projects_clone_test";
@@ -64,6 +64,7 @@ run("clone project", () => {
     await sql`insert into project ${sql({
       id: src,
       name: "Source",
+      is_project_invite_enabled: true,
       workspace_id: ws,
       is_conversation_allowed: true,
       selected_verification_key_list: `agreements,${topicKey}`,
@@ -87,12 +88,27 @@ run("clone project", () => {
     await database.close();
   });
 
-  test("the clone keeps every setting", async () => {
+  test("a new copy uses Incognito mode without changing a source that opted out", async () => {
+    await sql`update project set anonymize_transcripts = false where id = ${src}`;
+    try {
+      const id = await cloneProject(d, owner, src, { name: "Privacy", language: null });
+      const read = async (pid: string) =>
+        (await sql`select anonymize_transcripts from project where id = ${pid}`)[0]
+          ?.anonymize_transcripts;
+      expect(await read(id)).toBe(true);
+      expect(await read(src)).toBe(false);
+    } finally {
+      await sql`update project set anonymize_transcripts = true where id = ${src}`;
+    }
+  });
+
+  test("the clone keeps the paid event preference, with portal creation off by default", async () => {
     const id = await cloneProject(d, owner, src, { name: "Copy", language: null });
     const [row] = await sql`select * from project where id = ${id}`;
     expect(row).toMatchObject({
       ...SETTINGS,
       name: "Copy",
+      is_project_invite_enabled: false,
       host_guide: [{ title: "Welcome" }],
       receipt_template: RECEIPT_TEMPLATE,
     });

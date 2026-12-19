@@ -30,15 +30,16 @@ export const ChannelAlert = ({
 		{...testId("portal-channel-alert")}
 	>
 		<Group gap="sm" wrap="nowrap" align="center" justify="space-between">
-			<Group gap="xs" wrap="nowrap" align="center" className="min-w-0">
-				<WarningIcon size={16} weight="light" className="flex-none" />
+			<Group gap="xs" wrap="nowrap" align="flex-start" className="min-w-0">
+				<WarningIcon size={16} weight="light" className="h-[1lh] flex-none" />
 				<Text size="sm">{message}</Text>
 			</Group>
 			{actionLabel && onAction && (
 				<Button
 					variant="subtle"
-					size="compact-sm"
-					className="flex-none"
+					size="md"
+					className="shrink-0"
+					data-wrap
 					onClick={onAction}
 					{...testId("portal-channel-alert-action")}
 				>

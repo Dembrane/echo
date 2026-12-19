@@ -81,6 +81,7 @@ vi.mock("./PreviewScreens", async () => {
 	};
 	const screens = { finish: screen("finish") };
 	return {
+		CardPreviewContext: createContext({}),
 		ExploreReplyContext: createContext(null),
 		// With the way the real receipt screen's "See the map" leaves it: its share link.
 		FinishScreen: () => {
@@ -105,7 +106,7 @@ vi.mock("./PreviewScreens", async () => {
 		),
 		OpenOnWelcomeContext: createContext(false),
 		RecordingScreen: screen("recording"),
-		VerifyDeckContext: createContext({ key: "", open: false }),
+		VerifyDeckContext: createContext({ key: "" }),
 		VerifyDeckScreen: () => <Outlet />,
 	};
 });
@@ -206,7 +207,7 @@ describe("PortalPreviewApp", () => {
 });
 
 describe("the map in the preview", () => {
-	it("the host reaches the made-up map from the receipt screen", async () => {
+	it.each([null, true])("receipt map sharing set to %s", async (shared) => {
 		window.matchMedia =
 			window.matchMedia ||
 			((query: string) => ({
@@ -235,7 +236,12 @@ describe("the map in the preview", () => {
 			tags: [],
 			topics: undefined,
 			values: {
-				...portalDefaults({ id: "p1", language: "en" } as Project),
+				...portalDefaults({
+					id: "p1",
+					is_get_reply_cross_pollination_enabled: true,
+					is_receipt_map_shared: shared,
+					language: "en",
+				} as Project),
 				is_verify_enabled: true,
 				receipt_template: {
 					...DEFAULT_RECEIPT_TEMPLATE,
@@ -248,7 +254,7 @@ describe("the map in the preview", () => {
 		// The real read-only receipt, from the preview's cache.
 		fireEvent.click(await screen.findByTestId("portal-map-entry-button"));
 		const map = await screen.findByTestId("popcorn-map");
-		expect(map.dataset.nodes).toBe("12");
+		expect(map.dataset.nodes).toBe(shared ? "12" : "4");
 		expect(map.dataset.mine).toBe("4");
 	});
 });

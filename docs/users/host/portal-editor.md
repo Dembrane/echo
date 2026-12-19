@@ -1,22 +1,22 @@
 ---
 title: Customise the participant portal
-description: Configure what participants see and are asked when they open your portal link. Set the language, welcome prompt, privacy card, tags, Explore and Verify.
+description: Set the language, privacy options, questions and final review for your project.
 audience: host
 generated_by: docs generator
 ---
 
 # Customise the participant portal
 
-The portal editor controls what participants see on their phone and how their recording is handled. Open "Portal editor" in the project sidebar. Changes save automatically a second after you stop typing.
+Open "Portal editor" in your project. Changes save automatically. Observers can preview
+the settings. To share the link or QR code, return to "Overview" and find "Take part".
 
-Opening "Portal editor" replaces the project sidebar with the editor's six pages, in the order participants meet them: "Welcome", "Privacy", "About", "Explore", "Verify" and "Finish". A live phone preview sits beside the options so you can check every change before sharing.
+If you see "Playlist", open the [walkthrough](./portal-walkthrough.md) to set up questions,
+follow-ups, Verify and the receipt. A new blank project starts with an opening question,
+three Explore follow-ups and a review of the title, summary and popcorns. Templates and
+copies can have different settings.
 
-> [!TIP]
-> The QR code and share link live on the project's "Overview" page, not inside the portal editor. To get back to "Overview", click the back arrow beside "Portal editor" at the top of the sidebar, or click your project name in the top breadcrumb.
-
-![Portal editor Welcome screen with live mobile preview](../../assets/screenshots/host-portal-editor.png)
-
-For a first session, three settings matter most: "Language", "Page title" with "Page content", and your "Key terms" (which you set under "Project brief" in the project sidebar). Observers can view portal settings but cannot change them.
+If you see "Conversation cards" and separate "Verify" and "Finish" pages, your project
+still uses the original portal. You can keep it or choose "Review upgrade" between sessions.
 
 ## 1. Set the Welcome screen
 
@@ -26,9 +26,9 @@ For a first session, three settings matter most: "Language", "Page title" with "
    - This sets the portal interface language, the language of summaries and generated titles, and a hint for transcription (dembrane still transcribes whatever language is spoken).
    - The language is baked into the share link and QR code. If you change it later, share or print the new QR code.
    - Ukrainian and Czech show the tutorial and privacy cards in English. Italian portal text is translated, though the dropdown still shows the partial-language note alongside Ukrainian and Czech.
-2. "Page title": the heading at the top of the recording screen.
-3. "Page content": the formatted text under the title that stays visible whilst participants talk. Put your main question or prompt here; dembrane also reads it when writing summaries.
-4. "Tutorial cards": under "Select tutorial", choose between "Default - no tutorial (only privacy statements)", "Basic (essential tutorial slides)" or "Advanced (tips and best practices)". For a room of first-time users, "Advanced" covers background noise, internet connection and keeping the screen awake.
+2. Give the recording screen a title under "Playlist". On the original portal, set the
+   page title in "Welcome" and the formatted introduction in "Conversation cards".
+3. "Tutorial cards": under "Select tutorial", choose between "Default - no tutorial (only privacy statements)", "Basic (essential tutorial slides)" or "Advanced (tips and best practices)". For a room of first-time users, "Advanced" covers background noise, internet connection and keeping the screen awake.
 
 ## 2. Configure Privacy
 
@@ -36,21 +36,30 @@ For a first session, three settings matter most: "Language", "Page title" with "
    - "Client-managed" (default when nothing else is set): states that your organisation is responsible for how data is used, with an "I understand" button.
    - "Consent": adds a required tick box ("I consent to my conversation being recorded and processed.") and a link to your "Privacy policy URL".
    - Only workspace admins can change the legal basis or press "Override for this project". Consult your organisation's data protection lead before changing it. See [data ownership and compliance](../../features/data-ownership-and-compliance.md).
-2. "Anonymize transcripts" (Beta): switch on "Enable transcript anonymization" to replace personal details (names, emails, phone numbers, addresses) in new transcripts with placeholders such as `<redacted_name>`.
-   - Anonymised conversations have no audio playback, no audio download and cannot be retranscribed.
-   - Names you listed as key terms are replaced too.
-   - Switch this on before your session starts; it cannot be undone once processed.
+2. Check "Incognito mode" before recording. It is on by default for new projects.
+   It replaces recognised personal details in the transcript with placeholders.
+   People may still recognise a speaker from the context. No one can play back, download
+   or retranscribe these recordings. Changing the setting cannot restore earlier audio.
 
-## 3. Choose what to ask on About
+## 3. Choose what to ask in "Welcome"
 
 - "Ask for name?" (on by default): asks participants for a "Session name" before recording. Use "What the name box asks for" to customise the label (for example "Table number or group name").
 - "Tags": add tags participants can pick on the start screen, such as table numbers or workshop tracks. Separate several with commas and drag to reorder. Deleting a tag removes it from any conversations that carry it.
 - "Auto-generate titles" (Beta): writes a short topic title for each conversation after it is summarised, and assigns up to three of your existing tags. Use "Custom title prompt" to steer the style.
 - "Ask for email?": adds an optional email field on the thank you page so participants can stay in the loop.
 
+## Finish the setup
+
+With "Playlist", choose [which answers participants check](./portal-walkthrough.md).
+Use "Receipt" to set the thank-you message. The event invitation is always visible on
+a free plan. Paid workspaces can switch it off. "Create a dembrane portal" is a separate
+option and starts off.
+
+The following three steps apply to the original portal.
+
 ## 4. Enable Explore (optional, Beta)
 
-Switch on "Enable Explore" to let participants ask a language model for a written follow-up after 60 seconds of recording whilst their recording continues:
+Under "Conversation cards", switch on "Enable Explore" to let participants ask a language model for a written follow-up after 60 seconds of recording whilst their recording continues:
 
 1. Pick a "Mode": "One question", "Brainstorm ideas" or "Custom" (which opens a "Reply prompt" field).
 2. Leave "Cross-pollination" on to let replies draw on summaries of other conversations in the project, or switch it off to keep replies strictly to the participant's own conversation.

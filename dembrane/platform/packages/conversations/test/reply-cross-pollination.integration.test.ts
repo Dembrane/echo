@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createDb } from "@dembrane/db";
-import { fakeModels } from "@dembrane/llm";
+import { fakeModels, ModelRefusalError } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { FilesystemStorage } from "@dembrane/storage";
 import postgres from "postgres";
@@ -36,9 +36,9 @@ run("Explore cross-pollination", () => {
     const url = await freshDatabase(DB);
     database = createDb({ url, poolMax: 2 });
     sql = postgres(url, { max: 1, onnotice: () => {} });
-    await sql`insert into project (id, name, language, is_conversation_allowed, is_get_reply_enabled,
+    await sql`insert into project (id, name, language, is_conversation_allowed, is_get_reply_enabled, is_card_portal_enabled,
         get_reply_mode, context, default_conversation_transcript_prompt)
-      values (${project}, 'Getting around', 'en', true, true, 'summarize',
+      values (${project}, 'Getting around', 'en', true, true, false, 'summarize',
         'How people in the north of town get around.', 'Noorderkade')`;
     await sql`insert into conversation (id, project_id, participant_name, participant_email)
       values (${current}, ${project}, 'Willa Brightmoor', 'willa@example.org')`;
@@ -56,11 +56,14 @@ run("Explore cross-pollination", () => {
     await a.end();
   });
 
-  async function reply(): Promise<string> {
-    calls.length = 0;
+  let sequence = 0;
+  async function linesFor(
+    slot: { id: string; round: number } | undefined,
+    models: ReturnType<typeof fakeModels>,
+  ) {
     const d = {
       db: database.db,
-      models: fakeModels({ text: "What would change if it did not flood?", calls: calls as never }),
+      models,
       audio: new FilesystemStorage(mkdtempSync(join(tmpdir(), "reply-cross-")), "http://t"),
       audioUrls: new AudioUrls("http://t", "local"),
       logger: quiet,
@@ -68,9 +71,21 @@ run("Explore cross-pollination", () => {
     };
     const lines: string[] = [];
     await withPayer({ ref: "conversation", id: current }, async () => {
-      for await (const l of replyProtocol(d, current, "en")) lines.push(l);
+      for await (const l of replyProtocol(d, current, "en", slot)) lines.push(l);
     });
-    expect(lines.join("")).toContain("What would change");
+    return lines.join("");
+  }
+
+  async function reply(slot?: { id: string; round: number }): Promise<string> {
+    calls.length = 0;
+    const lines = await linesFor(
+      slot,
+      fakeModels({
+        text: `What would change if it did not flood for ${++sequence} days?`,
+        calls: calls as never,
+      }),
+    );
+    expect(lines).toContain("What would change");
     expect(calls).toHaveLength(1);
     return JSON.stringify(calls);
   }
@@ -96,6 +111,15 @@ run("Explore cross-pollination", () => {
     expect(payload).toContain("<name>another group</name>");
     expect(payload).toContain("<name>this conversation</name>");
     noPeople(payload);
+  });
+
+  test("a recording keeps its own anonymisation rule when project settings change", async () => {
+    await sql`update conversation set is_anonymized = true where id = ${current}`;
+    try {
+      expect(await reply()).toContain("This conversation is anonymized");
+    } finally {
+      await sql`update conversation set is_anonymized = false where id = ${current}`;
+    }
   });
 
   test("off: only this conversation, plus context and key terms", async () => {
@@ -127,6 +151,84 @@ run("Explore cross-pollination", () => {
     expect(payload).toContain("Ask the group one open question, at most 25 words");
     expect(payload).not.toContain("1-3 sentences");
     expect(payload).not.toContain("we/our");
+  });
+
+  test("each card chooses its own prompt, mode and access to other groups even after reordering", async () => {
+    const mine = {
+      id: "cc56eaee-ddf1-4803-9c70-4c5ed0081cbe",
+      mode: "custom",
+      prompt: "Ask about bus lanes.",
+      crossPollination: false,
+      rounds: 2,
+      endsAt: null,
+    };
+    const peers = {
+      ...mine,
+      id: "8c7c40e5-5f34-4dd9-9cb4-ee2c290dbf31",
+      mode: "summarize",
+      prompt: "",
+      crossPollination: true,
+      endsAt: "2026-11-10T12:15:00Z",
+    };
+    const save = async (reorder = false) => {
+      const cards = { explore: reorder ? [peers, mine] : [mine, peers], hostImages: [] };
+      await sql`update project set is_card_portal_enabled=true,portal_card_settings=${sql.json(cards)},explore_card_positions=ARRAY[0,1] where id=${project}`;
+    };
+    await save();
+    try {
+      const payload = await reply({ id: mine.id, round: 1 });
+      expect(payload).toContain(mine.prompt);
+      expect(payload).not.toContain(SAID_THERE);
+      await save(true);
+      const next = await reply({ id: peers.id, round: 1 });
+      expect(next).toContain("Ask one open question that helps the group go deeper");
+      expect(next).toContain(SAID_THERE);
+      expect(next).not.toContain(mine.prompt);
+      noPeople(next);
+      const again = await reply({ id: mine.id, round: 2 });
+      expect(again).toContain(mine.prompt);
+      expect(again).not.toContain(SAID_THERE);
+    } finally {
+      await sql`update project set is_card_portal_enabled=false,portal_card_settings=null,explore_card_positions=null where id=${project}`;
+    }
+  });
+
+  test("saves fallback questions in their round, reuses them on Back, and recovers", async () => {
+    const card = {
+      id: "db3482eb-606c-43fa-b06a-1e4fbd668374",
+      mode: "custom",
+      prompt: "Ask why.",
+      crossPollination: false,
+      rounds: 5,
+      endsAt: null,
+    };
+    const plan = { explore: [card], hostImages: [] };
+    await sql`update project set is_card_portal_enabled=true, portal_card_settings=${sql.json(plan)},explore_card_positions=ARRAY[0] where id=${project}`;
+    try {
+      const slot = (round: number) => ({ id: card.id, round });
+      const offline = fakeModels({ fail: new Error("network unavailable") });
+      const healthy = fakeModels({ text: "What would a dry crossing mean for the school?" });
+      const first = await linesFor(slot(1), offline);
+      expect(first).toContain('8:["explore_fallback"]');
+      expect(first).toContain("one moment");
+      expect(await linesFor(slot(1), healthy)).toBe(first);
+      expect(await linesFor(slot(2), fakeModels({ text: " " }))).toContain("see this differently");
+      expect(await linesFor(slot(3), fakeModels({ text: "Here is an incomplete" }))).toContain(
+        "one week",
+      );
+      expect(await linesFor(slot(4), healthy)).toContain("a dry crossing");
+      expect(await linesFor(slot(5), fakeModels({ text: () => null }))).toContain(
+        "CONTENT_POLICY_VIOLATION",
+      );
+      const refused = fakeModels({ fail: new ModelRefusalError("text_fast", "safety") });
+      expect(await linesFor(slot(5), refused)).toContain("CONTENT_POLICY_VIOLATION");
+      expect(await linesFor(slot(6), offline)).toContain("3:");
+      const rows =
+        await sql`select explore_round from conversation_reply where explore_card_id=${card.id} order by explore_round`;
+      expect(rows.map((r) => r.explore_round)).toEqual([1, 2, 3, 4]);
+    } finally {
+      await sql`update project set is_card_portal_enabled=false,portal_card_settings=null,explore_card_positions=null where id=${project}`;
+    }
   });
 
   test("a custom prompt keeps the wrapper it had", async () => {
