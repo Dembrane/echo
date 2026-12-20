@@ -107,6 +107,7 @@
 	padding-inline: calc(var(--button-height) / 2);
 }
 :root .root[data-prompt-suggestion][aria-pressed="true"] {
-	background: var(--mantine-color-cyan-6);
-	color: var(--mantine-color-graphite-6);
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
+	color: var(--app-text);
 }

@@ -33,7 +33,9 @@ vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: vi.fn(), success: vi.fn() },
 }));
 
-const message = (highlight: PreviewHighlight | null) =>
+type Tried = Parameters<typeof buildPreviewMessage>[0]["tried"];
+
+const message = (highlight: PreviewHighlight | null, tried?: Tried) =>
 	buildPreviewMessage({
 		highlight,
 		legal: null,
@@ -46,6 +48,7 @@ const message = (highlight: PreviewHighlight | null) =>
 			],
 			selected_topics: ["agreements", "actions"],
 		} as never,
+		tried,
 		values: {
 			...portalDefaults({ id: "p1", language: "en" } as Project, [
 				"agreements",
@@ -91,13 +94,13 @@ beforeAll(() => {
 		};
 });
 
-const renderDeck = (highlight: PreviewHighlight | null) => {
+const renderDeck = (highlight: PreviewHighlight | null, tried?: Tried) => {
 	const client = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
 		},
 	});
-	const m = message(highlight);
+	const m = message(highlight, tried);
 	seedPreview(client, "p1", m);
 	undo = answerRequests(client, "p1");
 	render(
@@ -194,6 +197,30 @@ it("opens directly on the title without a highlight", async () => {
 	renderDeck(null);
 	expect(await screen.findByTestId("portal-receipt-card-title")).toBeTruthy();
 	expect(screen.queryByTestId("portal-receipt-start-button")).toBeNull();
+});
+
+// The deck's example wording is hand-written; only a Try it result is the model's.
+it("tags no example summary as Generated", async () => {
+	renderDeck("verify-summary");
+	const summary = await screen.findByTestId("portal-receipt-card-summary");
+	expect(summary.querySelector("[data-model-label]")).toBeNull();
+});
+
+it("tags no example title as Generated", async () => {
+	renderDeck("verify-title");
+	const title = await screen.findByTestId("portal-receipt-card-title");
+	expect(title.querySelector("[data-model-label]")).toBeNull();
+});
+
+it("tags the summary a Try it run wrote as Generated", async () => {
+	renderDeck("verify-summary", {
+		kind: "verify",
+		result: { key: "agreements", source: "model", text: "Run the late bus." },
+	});
+	const summary = await screen.findByTestId("portal-receipt-card-summary");
+	expect(summary.querySelector("[data-model-label]")?.textContent).toBe(
+		"Generated",
+	);
 });
 
 it("draws the recording screen's frame on the Verify lens", async () => {

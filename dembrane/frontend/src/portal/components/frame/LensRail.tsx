@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import { Tabs, Text } from "@mantine/core";
-import { SealCheckIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { testId } from "@/lib/testUtils";
 
@@ -63,14 +62,7 @@ export const LensRail = ({
 					}
 					{...testId(`portal-lens-${lens.id}`)}
 				>
-					{lens.id === "verify" ? (
-						<span data-model-label className="leading-snug">
-							<SealCheckIcon size={16} className="h-[1lh]" aria-hidden />
-							{lens.label}
-						</span>
-					) : (
-						lens.label
-					)}
+					{lens.label}
 				</Tabs.Tab>
 			))}
 		</Tabs.List>

@@ -10,25 +10,12 @@
 	background: color-mix(in srgb, var(--accent) 3%, transparent);
 	border-block: var(--app-stroke) solid var(--edge);
 }
-.step:is([data-kind="explore"], [data-kind="verify"]) {
-	--accent: var(--mantine-color-cyan-6);
-	--edge: color-mix(in srgb, var(--accent) 26%, var(--app-control-rule));
-}
-.step:is([data-kind="explore"], [data-kind="verify"]) :is(:global(.mantine-Switch-root), :global(.mantine-Checkbox-root)) {
-	--app-action-fill: var(--mantine-color-cyan-6);
-	--app-on-fill: var(--mantine-color-graphite-6);
-}
-.step :is(:global(.mantine-Switch-input:checked + .mantine-Switch-track), :global(.mantine-Checkbox-input:checked)) {
-	outline: 1px solid var(--app-text);
-	outline-offset: -1px;
-}
 .action {
 	display: inline-flex;
 }
 .action [aria-pressed="true"] {
-	background: var(--mantine-color-cyan-6);
-	color: var(--mantine-color-graphite-6);
-	box-shadow: inset 0 0 0 1px currentColor;
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
 }
 .step:is([data-kind="map"], [data-kind="invite"], [data-kind="receipt"])
 	:global(.mantine-Switch-root) {
@@ -75,11 +62,6 @@
 }
 .copy:has(.description) {
 	grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
-}
-@container (min-width: 32.01rem) {
-	.copy:has([data-model-label]):has(.description) {
-		grid-template-columns: minmax(0, calc(9rem + 20px + var(--mantine-spacing-sm))) minmax(0, 1fr);
-	}
 }
 .description {
 	color: var(--mantine-color-dimmed);

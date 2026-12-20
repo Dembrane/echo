@@ -1,9 +1,10 @@
 /* One card on the deck's stage. DeckCard.module.css draws the card and its drag;
  * this file draws what is on it. Tokens only. */
 
+/* Left is Rewrite, a neutral move like its button, not the deck's red. */
 .card {
-	--deck-left-tint: color-mix(in srgb, var(--mantine-color-cyan-6) 14%, transparent);
-	--deck-left-edge: var(--mantine-color-cyan-6);
+	--deck-left-tint: var(--app-quiet);
+	--deck-left-edge: var(--app-text);
 }
 .stamp {
 	color: var(--app-muted);
@@ -22,9 +23,7 @@
 	color: var(--app-success);
 }
 .card[data-ready][data-intent="left"] .stamp {
-	color: var(--mantine-color-graphite-6);
-	background: var(--mantine-color-cyan-6);
-	padding-inline: var(--mantine-spacing-xs);
+	color: var(--app-text);
 }
 
 /* A popcorn's phrase, marked like a highlighter across its lines. */

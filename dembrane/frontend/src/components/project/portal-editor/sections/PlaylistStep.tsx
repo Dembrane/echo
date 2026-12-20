@@ -85,15 +85,11 @@ export function PlaylistStep({
 	const reorderable =
 		kind === "question" || kind === "demographics" || kind === "explore";
 	const Caret = expanded ? CaretDownIcon : CaretRightIcon;
-	const model = kind === "explore" || kind === "verify";
 	const header = (
 		<>
-			{!model && <Icon size={20} aria-hidden />}
+			<Icon size={20} aria-hidden />
 			<span className={styles.copy}>
-				<span data-model-label={model || undefined}>
-					{model && <Icon size={20} aria-hidden />}
-					{label}
-				</span>
+				<span>{label}</span>
 				{description && (
 					<span className={styles.description}>{description}</span>
 				)}

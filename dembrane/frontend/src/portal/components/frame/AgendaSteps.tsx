@@ -38,12 +38,10 @@ function Step({
 	icon: Icon,
 	label,
 	detail,
-	model,
 }: {
 	icon: Icon;
 	label: string;
 	detail?: string;
-	model?: boolean;
 }) {
 	return (
 		<li
@@ -52,7 +50,7 @@ function Step({
 		>
 			<Icon className="h-[1lh] shrink-0" size={20} aria-hidden />
 			<div className="min-w-0 [overflow-wrap:anywhere]">
-				<span data-model-label={model || undefined}>{label}</span>
+				<span>{label}</span>
 				{detail && (
 					<Text size="sm" c="dimmed" lineClamp={2}>
 						{detail}
@@ -89,7 +87,6 @@ export default function AgendaSteps({ project }: { project: AgendaProject }) {
 							icon={CompassIcon}
 							label={t`Explore`}
 							detail={exploreSummary(plan?.explore[step.index])}
-							model
 						/>
 					);
 				const { card } = step;
@@ -114,7 +111,6 @@ export default function AgendaSteps({ project }: { project: AgendaProject }) {
 					icon={SealCheckIcon}
 					label={t({ id: "participant.lens.verify", message: "Verify" })}
 					detail={t`Review and correct what you shared.`}
-					model
 				/>
 			)}
 			<Step icon={ReceiptIcon} label={t`Receipt`} />
