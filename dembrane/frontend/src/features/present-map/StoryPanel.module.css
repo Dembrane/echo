@@ -1,0 +1,46 @@
+.story {
+	border-block: var(--app-stroke) solid var(--app-rule-color);
+	padding-block: var(--mantine-spacing-sm);
+}
+
+.list {
+	padding: 0;
+	margin: 0;
+	list-style: none;
+	max-height: min(28dvh, 15rem);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: var(--mantine-spacing-xs);
+	border-top: var(--app-stroke) solid var(--app-rule-color);
+}
+
+.row[data-current] {
+	background: var(--mantine-color-default-hover);
+}
+
+.pick {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	flex: 1;
+	gap: var(--mantine-spacing-sm);
+	padding: var(--mantine-spacing-xs);
+	min-height: 2.75rem;
+}
+
+.pick:hover,
+.pick:focus-visible {
+	background: var(--mantine-color-default-hover);
+}
+
+.pick > :first-child {
+	font-variant-numeric: tabular-nums;
+}
+.pick > :last-child:not(:nth-child(2)) {
+	margin-inline-start: auto;
+}

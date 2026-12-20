@@ -1,27 +1,22 @@
 import { Plural, Trans } from "@lingui/react/macro";
 import { Button, Group, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
-import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import { useReportV2Catalog } from "@/features/report-v2/i18n";
 import { ApiRequestError } from "@/lib/errors/read";
 import { useHostSnapshot } from "./api";
 import { usePilotCatalog } from "./i18n";
-import { initialPilotView, PilotViewer } from "./viewer";
-
-function PrivateMap({ snapshot }: { snapshot: PilotSnapshot }) {
-	const [view, setView] = useState(initialPilotView);
-	return <PilotViewer snapshot={snapshot} view={view} onChange={setView} />;
-}
+import { MapWorkshop } from "./MapWorkshop";
+import { useRehearsal } from "./useRehearsal";
 
 function PilotSession({ projectId }: { projectId: string }) {
 	const { state } = useLocation();
 	const navigate = useNavigate();
 	const query = useHostSnapshot(projectId);
+	const rehearsal = useRehearsal();
 	const ready = useReportV2Catalog();
 	const pilotReady = usePilotCatalog();
 	const back = () =>
@@ -71,7 +66,7 @@ function PilotSession({ projectId }: { projectId: string }) {
 						error={query.error}
 						onRetry={() => void query.refetch()}
 					/>
-				) : query.data.points.length === 0 ? (
+				) : query.data.points.length === 0 && !rehearsal.story.steps.length ? (
 					<Text role="status">
 						<Trans>
 							There are no points to preview yet. Return after a Present result
@@ -79,7 +74,7 @@ function PilotSession({ projectId }: { projectId: string }) {
 						</Trans>
 					</Text>
 				) : (
-					<PrivateMap snapshot={query.data} />
+					<MapWorkshop snapshot={query.data} rehearsal={rehearsal} />
 				)}
 			</Stack>
 		</PageContainer>
