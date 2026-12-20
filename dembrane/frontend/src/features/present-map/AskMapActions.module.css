@@ -1,0 +1,79 @@
+.action {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--mantine-spacing-xs);
+	padding: var(--mantine-spacing-md);
+	min-width: 0;
+	height: 100%;
+	overflow-wrap: anywhere;
+}
+
+.action svg {
+	flex-shrink: 0;
+}
+
+.example {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: var(--mantine-spacing-md);
+	padding-top: var(--mantine-spacing-sm);
+	margin-top: auto;
+}
+
+.example circle:not([fill]) {
+	fill: var(--app-background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.trail {
+		stroke-dasharray: 1;
+		animation: trace 1.4s ease-out;
+	}
+
+	.turn {
+		transform-origin: center;
+		transform-box: fill-box;
+		animation: focusTurn 1.4s ease-out;
+	}
+}
+
+@keyframes trace {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes focusTurn {
+	from {
+		transform: translateX(-38px);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+
+@media (max-width: 48em) {
+	.action {
+		padding: var(--mantine-spacing-sm);
+		gap: var(--mantine-spacing-xxs, 4px);
+	}
+
+	.action > :first-child > :first-child {
+		font-size: var(--app-font-size-md);
+		line-height: var(--app-line-height-md);
+	}
+
+	.example {
+		gap: var(--mantine-spacing-sm);
+		padding-top: var(--mantine-spacing-xs);
+	}
+
+	.example svg {
+		width: 48px;
+	}
+}

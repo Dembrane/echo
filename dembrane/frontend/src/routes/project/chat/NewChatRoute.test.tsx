@@ -248,3 +248,84 @@ it("walls nothing while is_sample is still loading", async () => {
 	expect(createChat).toHaveBeenCalledTimes(1);
 	expect(screen.queryByTestId("upgrade-modal")).toBeNull();
 });
+
+vi.mock("@/features/present-map/i18n", () => ({ usePilotCatalog: () => true }));
+
+function invite({ spent = false, monitor = true } = {}) {
+	fetchMock.mockImplementation(async (url: string) => {
+		if (url.includes("/map-pilot/access")) return answer({ enabled: true });
+		if (url.includes("/monitor/summary"))
+			return answer({
+				summary: monitor ? { live: 2, not_receiving: 1, total: 3 } : null,
+			});
+		return answer(spent ? SPENT : ROOM);
+	});
+}
+const requestsTo = (path: string) =>
+	fetchMock.mock.calls.filter(([url]) => String(url).includes(path));
+
+it("does not offer pilot actions or read the Monitor on a regular project", async () => {
+	await renderRoute();
+	expect(screen.queryByText("Tell a story")).toBeNull();
+	expect(screen.queryByText("Help me with my session")).toBeNull();
+	expect(requestsTo("/monitor")).toHaveLength(0);
+});
+
+it("opens the same Map from Ask, keeping an unsent message in its tab", async () => {
+	invite();
+	await renderRoute();
+	const story = await screen.findByRole("link", { name: "Tell a story" });
+	expect(story.getAttribute("href")).toBe(
+		"/en-US/w/ws-1/projects/proj-1/present/map",
+	);
+	expect(story.getAttribute("target")).toBeNull();
+	fireEvent.change(screen.getByTestId("ask-home-input"), {
+		target: { value: "my question" },
+	});
+	expect(story.getAttribute("target")).toBe("_blank");
+	expect(story.getAttribute("rel")).toContain("noopener");
+	expect(story.getAttribute("href")).toContain("?from=ask");
+	expect(screen.getByDisplayValue("my question")).toBeTruthy();
+	expect(requestsTo("/monitor")).toHaveLength(0);
+	expect(requestsTo("/map-pilot/host")).toHaveLength(0);
+	expect(createChat).not.toHaveBeenCalled();
+});
+
+it("only reads counts on request and never sends the suggestion or starts a recording", async () => {
+	invite();
+	await renderRoute();
+	fireEvent.click(
+		await screen.findByRole("button", { name: "Help me with my session" }),
+	);
+	expect(
+		await screen.findByText(/Monitor shows a possible interruption/),
+	).toBeTruthy();
+	expect(requestsTo("/monitor")).toHaveLength(1);
+	expect(requestsTo("/monitor/summary?project_id=proj-1")).toHaveLength(1);
+	expect(requestsTo("/participant")).toHaveLength(0);
+	expect(requestsTo("/monitor/stream")).toHaveLength(0);
+	expect(screen.getByRole("link", { name: "Open Monitor" })).toBeTruthy();
+	fireEvent.click(
+		screen.getByRole("button", { name: "Draft a follow-up in Ask" }),
+	);
+	expect(screen.getByDisplayValue(/What is one question I could ask/)).toBe(
+		document.activeElement,
+	);
+	expect(screen.queryByText("Draft a follow-up in Ask")).toBeNull();
+	expect(createChat).not.toHaveBeenCalled();
+});
+
+it("still offers the Host guide with Monitor off and no AI allowance", async () => {
+	invite({ monitor: false, spent: true });
+	await renderRoute();
+	fireEvent.click(
+		await screen.findByRole("button", { name: "Help me with my session" }),
+	);
+	expect(await screen.findByText("From your Host guide")).toBeTruthy();
+	expect(
+		screen.getByRole("link", { name: "Host guide" }).getAttribute("href"),
+	).toContain("proj-1/host-guide");
+	expect(screen.queryByText("Open Monitor")).toBeNull();
+	expect(screen.queryByText("Draft a follow-up in Ask")).toBeNull();
+	expect(createChat).not.toHaveBeenCalled();
+});

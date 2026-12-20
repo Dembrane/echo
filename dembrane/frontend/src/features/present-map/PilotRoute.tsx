@@ -13,16 +13,19 @@ import { MapWorkshop } from "./MapWorkshop";
 import { useRehearsal } from "./useRehearsal";
 
 function PilotSession({ projectId }: { projectId: string }) {
-	const { state } = useLocation();
+	const { state, search } = useLocation();
+	const fromAsk =
+		state?.mapFrom === "ask" ||
+		new URLSearchParams(search).get("from") === "ask";
 	const navigate = useNavigate();
 	const query = useHostSnapshot(projectId);
 	const rehearsal = useRehearsal();
 	const ready = useReportV2Catalog();
 	const pilotReady = usePilotCatalog();
 	const back = () =>
-		state?.mapFrom === "present"
+		state?.mapFrom === "present" || state?.mapFrom === "ask"
 			? navigate(-1)
-			: navigate("../present", { replace: true });
+			: navigate(fromAsk ? "../chats/new" : "../present", { replace: true });
 	if (!ready || !pilotReady) return <BeautifulLoading />;
 	const unavailable =
 		query.error instanceof ApiRequestError &&
@@ -41,7 +44,11 @@ function PilotSession({ projectId }: { projectId: string }) {
 						leftSection={<ArrowLeftIcon aria-hidden size={18} />}
 						onClick={back}
 					>
-						<Trans>Back to Present</Trans>
+						{fromAsk ? (
+							<Trans>Back to Ask</Trans>
+						) : (
+							<Trans>Back to Present</Trans>
+						)}
 					</Button>
 				</Group>
 				{!query.isError && !!query.data?.staleConversations && (

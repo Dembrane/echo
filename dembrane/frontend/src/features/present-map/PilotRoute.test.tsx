@@ -95,6 +95,7 @@ function show(entry = origin) {
 			{
 				children: [
 					{ element: <PilotInvitation projectId="demo" />, path: "present" },
+					{ element: <div>Ask home</div>, path: "chats/new" },
 					{ element: <PilotRoute />, path: "present/map" },
 				],
 				path: "/:language/w/:workspaceId/projects/:projectId",
@@ -158,6 +159,16 @@ describe("the private Map", () => {
 			expect(router.state.location.search).toBe("?results=tensions"),
 		);
 		expect(bff.post).not.toHaveBeenCalled();
+	});
+
+	it("keeps a return to Ask available when a draft opened the rehearsal in another tab", async () => {
+		vi.mocked(bff.get).mockResolvedValue(data);
+		const { router } = show(`${pilot}?from=ask`);
+		fireEvent.click(await screen.findByRole("button", { name: "Back to Ask" }));
+		expect(await screen.findByText("Ask home")).toBeTruthy();
+		expect(router.state.location.pathname).toBe(
+			"/en-US/w/room/projects/demo/chats/new",
+		);
 	});
 
 	it("erases private content after a failed access recheck", async () => {

@@ -68,7 +68,12 @@ import {
 	useAiBudgetWall,
 } from "@/components/workspace/AiBudgetWall";
 import { FreeAllowanceBanner } from "@/components/workspace/FreeAllowanceBanner";
-import { AGENTIC_CHAT_IS_DEFAULT, ENABLE_AGENTIC_CHAT } from "@/config";
+import {
+	AGENTIC_CHAT_IS_DEFAULT,
+	ENABLE_AGENTIC_CHAT,
+	ENABLE_PRESENT,
+} from "@/config";
+import { AskMapActions } from "@/features/present-map/AskMapActions";
 import { useAllowanceApplies } from "@/hooks/useAllowanceApplies";
 import { useFreeAllowance } from "@/hooks/useFreeAllowance";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
@@ -275,6 +280,7 @@ export const NewChatRoute = () => {
 	const prefetchSuggestions = usePrefetchSuggestions();
 	const [isInitializing, setIsInitializing] = useState(false);
 	const [draft, setDraft] = useState("");
+	const composer = useRef<HTMLTextAreaElement>(null);
 	const { applies: allowanceApplies } = useAllowanceApplies(projectId);
 	const freeAllowance = useFreeAllowance(workspaceId);
 	const aiWall = useAiBudgetWall();
@@ -581,6 +587,21 @@ export const NewChatRoute = () => {
 								action="chat"
 							/>
 						)}
+						{ENABLE_PRESENT && !autoStartMode && !isPending && (
+							<AskMapActions
+								projectId={projectId}
+								workspaceId={workspaceId}
+								preserveDraft={!!draft || !!draftChatId || pickedCount > 0}
+								onDraft={
+									aiUsedUp
+										? undefined
+										: (text) => {
+												setDraft(text);
+												composer.current?.focus();
+											}
+								}
+							/>
+						)}
 						<ChatTemplatesMenuConnected
 							chatMode={modeToStart}
 							projectId={projectId}
@@ -661,6 +682,7 @@ export const NewChatRoute = () => {
 							}
 						>
 							<Textarea
+								ref={composer}
 								variant="unstyled"
 								styles={{
 									input: { backgroundColor: "transparent", resize: "none" },
