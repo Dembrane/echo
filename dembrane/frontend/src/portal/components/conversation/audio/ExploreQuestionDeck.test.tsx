@@ -276,6 +276,9 @@ it("keeps the host's cards first with saved follow-ups, and marks who each card 
 	}
 	expect(question()).toBe("And why is that?");
 	expect(kicker().textContent).toBe("SuggestedGenerated");
+	expect(kicker().querySelector("[data-model-label]")?.textContent).toBe(
+		"Generated",
+	);
 	expect(kicker().getAttribute("data-source")).toBe("ai");
 	expect(card().getAttribute("data-source")).toBe("ai");
 	expect(count()).toBe("Explore");
@@ -379,6 +382,11 @@ it("keeps an actual fallback in the deck without a Generated badge", () => {
 	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
 		"Suggested",
 	);
+	expect(
+		screen
+			.getByTestId("portal-explore-kicker")
+			.querySelector("[data-model-label]"),
+	).toBeNull();
 });
 
 it("does not automatically submit or offer to retry a refused question", () => {

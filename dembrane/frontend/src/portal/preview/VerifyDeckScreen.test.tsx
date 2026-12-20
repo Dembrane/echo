@@ -375,6 +375,9 @@ it("shows a sample AI follow-up after the host's cards, marked apart from them",
 	);
 	expect(screen.getByTestId("portal-talk-count").textContent).toBe("Explore");
 	expect(kicker().textContent).toBe("SuggestedGenerated");
+	expect(kicker().querySelector("[data-model-label]")?.textContent).toBe(
+		"Generated",
+	);
 	expect(kicker().getAttribute("data-source")).toBe("ai");
 	expect(card().getAttribute("data-source")).toBe("ai");
 });

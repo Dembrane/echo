@@ -1209,13 +1209,16 @@
 
 /* Language model steps share the brand's cyan. On paper use graphite
  * lettering on the accent, as with the mauve Beta tag. */
-[data-model-label] {
+:root [data-model-label] {
+  color: var(--mantine-color-graphite-6);
+  background: var(--mantine-color-cyan-6);
+}
+/* A badge already supplies the icon gap, padding and vertical alignment. */
+[data-model-label]:not(.mantine-Badge-root) {
   display: inline-flex;
   width: fit-content;
   align-items: flex-start;
   gap: var(--mantine-spacing-xs);
-  color: var(--mantine-color-graphite-6);
-  background: var(--mantine-color-cyan-6);
   padding-inline: var(--mantine-spacing-xs);
 }
 [data-mantine-color-scheme="dark"] [data-model-label] {

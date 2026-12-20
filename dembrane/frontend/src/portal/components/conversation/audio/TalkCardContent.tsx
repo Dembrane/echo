@@ -50,10 +50,7 @@ export const TalkCardContent = ({
 				data-source={source}
 				{...testId(`${name}-kicker`)}
 			>
-				<span
-					data-model-label={(!fromHost && !fallback) || undefined}
-					className="inline-flex items-start gap-2"
-				>
+				<span className="inline-flex items-start gap-2">
 					<Icon
 						size={20}
 						weight="light"
@@ -70,7 +67,8 @@ export const TalkCardContent = ({
 				</span>
 				{!fromHost && !fallback && (
 					<Badge
-						color="gray"
+						data-model-label
+						color="cyan"
 						ms="auto"
 						className="shrink-0"
 						leftSection={<SparkleIcon size={16} weight="light" aria-hidden />}
