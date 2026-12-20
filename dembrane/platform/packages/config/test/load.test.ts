@@ -170,3 +170,18 @@ group("media auth", () => {
     expect(() => loadConfig({ ...base, MEDIA_AUTH: "basic" })).toThrow();
   });
 });
+
+test("the private Map allowlist is empty by default, project-scoped and server-only", () => {
+  const base = {
+    APP_ENV: "test",
+    DATABASE_URL: "postgres://u@h/d",
+    AUTH_SECRET: "s".repeat(48),
+    INVITE_HASH_SECRET: "i".repeat(32),
+  };
+  const ids = ["ab234567-89ab-cdef-0123-456789abcdef", "90bcdef0-1234-5678-90ab-cdef01234567"];
+  expect(loadConfig(base).values.analysis.presentMapProjects).toEqual([]);
+  const loaded = loadConfig({ ...base, PRESENT_MAP_PROJECTS: ids.join(", ") });
+  expect(loaded.values.analysis.presentMapProjects).toEqual(ids);
+  expect(JSON.stringify(publicValues(loaded))).not.toContain(ids[0] as string);
+  expect(() => loadConfig({ ...base, PRESENT_MAP_PROJECTS: "*" })).toThrow();
+});

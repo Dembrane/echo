@@ -45,6 +45,7 @@ import {
 import type { Hub } from "@dembrane/realtime";
 import { type Context, Hono } from "hono";
 import { audienceMap, type MapStore } from "./map";
+import { type PilotDeps, pilotRoutes } from "./pilot/routes";
 import {
   adoptResults,
   availableBindings,
@@ -65,6 +66,7 @@ export interface PresentRoutesDeps extends PopcornDeps {
   readonly access: Access;
   readonly hub: () => Promise<Hub>;
   readonly map: MapStore;
+  readonly pilot?: PilotDeps;
 }
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -84,6 +86,7 @@ export function presentRoutes(deps: PresentRoutesDeps) {
   const app = new Hono<Env>();
   const base = "/api/v2/bff/present";
   const gate = () => requirePresentEnabled(d.flags);
+  app.route(`${base}/projects/:project_id/map-pilot`, pilotRoutes(d));
 
   const envelope = async (report: Row, project: Row, state: DraftState): Promise<Json> => {
     const out: Json = {

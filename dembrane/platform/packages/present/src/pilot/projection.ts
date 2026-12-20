@@ -1,0 +1,155 @@
+import { createHash } from "node:crypto";
+import { dict, isRecord, type Json, list, type readRehearsalDeck } from "@dembrane/popcorn";
+import type { PilotConversation, PilotPoint, PilotSnapshot } from "./contract";
+
+/** Only the report reader knows how receipts are stored. No raw IDs leave this boundary. */
+export interface PresentationSources {
+  conversations: {
+    dbId: string;
+    id: string;
+    title: string | null;
+    recordedAt: string | null;
+    /** Null for legacy recordings. A gated read must still match this text. */
+    acceptedText: string | null;
+  }[];
+  points: {
+    id: string;
+    conversationId: string;
+    phrase: string;
+    rev: number;
+    kind: string;
+    quote: string | null;
+  }[];
+}
+export type RehearsalDeck = Awaited<ReturnType<typeof readRehearsalDeck>>;
+
+export const opaqueKey = (...parts: unknown[]) =>
+  createHash("sha256").update(JSON.stringify(parts)).digest("base64url").slice(0, 20);
+
+export const textOf = (value: unknown) =>
+  typeof value === "string" && value.trim() ? value.trim() : null;
+
+const MAX_CONVERSATIONS = 1000;
+const MAX_POINTS = 3000;
+
+/**
+ * Resolve the live deck and approved points independently. Identical words do
+ * not establish identity or approval. Build each audience by allowlist so a
+ * later addition to a deck file cannot put private metadata on a projector.
+ */
+export function projectResults(
+  sources: PresentationSources,
+  deck: RehearsalDeck,
+  audience: PilotSnapshot["audience"],
+  canProject: boolean,
+): PilotSnapshot {
+  const host = audience === "host";
+  const points: PilotPoint[] = [];
+  const conversations: PilotConversation[] = [];
+  const seen = new Set<string>();
+  const receipts = new Map<string, PresentationSources["points"]>();
+  for (const p of sources.points) {
+    const group = receipts.get(p.conversationId);
+    if (group) group.push(p);
+    else receipts.set(p.conversationId, [p]);
+  }
+  const quotes = new Map<string, Json>();
+  if (host) {
+    for (const q of list(dict(deck?.files["quotes.json"]).quotes)) {
+      if (isRecord(q) && typeof q.id === "string") quotes.set(q.id, q);
+    }
+  }
+
+  let truncated = false;
+  for (const c of sources.conversations) {
+    const before = points.length;
+    const add = (point: Omit<PilotPoint, "revision" | "conversationId">, version: unknown) => {
+      if ((!host && !point.roomEligible) || seen.has(point.id) || !point.phrase) return;
+      if (points.length >= MAX_POINTS || conversations.length >= MAX_CONVERSATIONS) {
+        truncated = true;
+        return;
+      }
+      seen.add(point.id);
+      points.push({
+        ...point,
+        conversationId: c.id,
+        revision: opaqueKey(
+          point.id,
+          version,
+          point.phrase,
+          point.kind,
+          point.verbatim,
+          c.title,
+          c.recordedAt,
+        ),
+      });
+    };
+
+    for (const item of receipts.get(c.id) ?? []) {
+      add(
+        {
+          id: item.id,
+          phrase: item.phrase,
+          kind: item.kind,
+          origin: "receipt",
+          verified: true,
+          verbatim: false,
+          evidence: host ? item.quote : null,
+          roomEligible: canProject && !deck?.hidden.has(item.id),
+        },
+        item.rev,
+      );
+    }
+
+    const file = dict(deck?.files[`popcorn/${c.dbId}.json`]);
+    if (deck && (c.acceptedText === null || deck.matchesAcceptedText(c.dbId, c.acceptedText))) {
+      for (const item of list(file.items).filter(isRecord)) {
+        const key = textOf(item.objectId) ?? textOf(item.id);
+        const phrase = textOf(item.phrase);
+        if (!key || !phrase || item.synthetic === true) continue;
+        const quote = quotes.get(String(item.quoteId));
+        const evidence = item.quoteId
+          ? quote?.transcript === c.dbId
+            ? textOf(quote.text)
+            : null
+          : // The legacy deck may match a fallback passage by phrase. Only
+            // accept an inline source on its own original session item.
+            item.objectId
+            ? null
+            : textOf(dict(item.source).text);
+        // Keep provisional material and qualifications the room viewer cannot
+        // yet convey private. Hiding a slide never withdraws the host's result.
+        const eligible =
+          canProject &&
+          !deck.hidden.has(key) &&
+          !deck.hidden.has(String(item.id)) &&
+          file.provisional !== true &&
+          !list(item.qualifiers).length;
+        add(
+          {
+            // The shared Map chapter contract uses 12-character node IDs.
+            id: opaqueKey("present", c.id, key).slice(0, 12),
+            phrase,
+            kind: textOf(item.kind),
+            origin: "present",
+            verified: false,
+            verbatim: item.verbatim === true,
+            evidence: host ? evidence : null,
+            roomEligible: eligible,
+          },
+          [item.revisionId ?? file.revision, item.qualifiers],
+        );
+      }
+    }
+    if (points.length > before) {
+      conversations.push({
+        id: c.id,
+        title: c.title,
+        number: conversations.length + 1,
+        recordedAt: c.recordedAt,
+      });
+    }
+    if (truncated) break;
+  }
+  return { audience, conversations, points, truncated };
+}

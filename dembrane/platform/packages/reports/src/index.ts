@@ -29,6 +29,7 @@ export { PUBLIC_REPORT_V2_LIMIT, type ReportV2RoutesDeps, reportV2Routes } from 
 export {
   countEligiblePopcorns,
   readLiveSnapshot,
+  readPresentationSources,
   readReadiness,
   readSourceSnapshot,
 } from "./v2/source";

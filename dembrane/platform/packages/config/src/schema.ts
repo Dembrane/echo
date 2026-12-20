@@ -501,6 +501,10 @@ export const schema = defineSchema({
     }),
   },
   analysis: {
+    presentMapProjects: key("PRESENT_MAP_PROJECTS", list.pipe(z.array(z.guid())).default([]), {
+      description:
+        "Project IDs invited to the private Map rehearsal in Present. Empty by default. This does not enable report generation, publication or participant sharing.",
+    }),
     enablePresent: key("ENABLE_PRESENT", bool.default(true), {
       description:
         "Present rollout switch. Off hides host edits of analysis results (reword, roll back, withdraw) with a 404.",

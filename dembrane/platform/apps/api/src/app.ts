@@ -56,7 +56,7 @@ import { analysisMapStore, presentRoutes, publicAudienceMap } from "@dembrane/pr
 import { environmentName, pricingRoutes } from "@dembrane/pricing";
 import { projectRoutes, projectSetupRoutes } from "@dembrane/projects";
 import { sharedHub } from "@dembrane/realtime";
-import { reportRoutes } from "@dembrane/reports";
+import { readPresentationSources, reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
@@ -443,7 +443,16 @@ export function buildApp(deps: Deps) {
     },
     deps.db,
   );
-  const presentDeps = { ...popcorn, access: deps.access, hub, map };
+  const presentDeps = {
+    ...popcorn,
+    access: deps.access,
+    hub,
+    map,
+    pilot: {
+      projects: deps.config.analysis.presentMapProjects,
+      readSources: (id: string) => readPresentationSources(deps.db, id),
+    },
+  };
   app.route("/", presentRoutes(presentDeps));
   app.route("/", publicRoutes({ ...popcorn, hub, audienceMap: publicAudienceMap(presentDeps) }));
   // Before the accounts routes: a demo's draft deck sits under their demo paths.

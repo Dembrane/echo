@@ -40,6 +40,7 @@ import {
   resolvePresentationSettings,
   syntheticFrameLocked,
   translationTargets,
+  voiceHostNote,
 } from "./settings";
 import {
   freshState,
@@ -58,6 +59,7 @@ import {
   START_TICK,
 } from "./storage";
 import { pySplit } from "./text";
+import { fingerprint } from "./tick/run";
 import { translatedBundle } from "./translate";
 
 /**
@@ -810,6 +812,62 @@ export function bookPublish(
     d.logger.warn({ err, loop_id: loopId }, "popcorn deck: publishing read not booked"),
   );
   return true;
+}
+
+/**
+ * An explicit rehearsal reads only what already exists. In particular it must
+ * not assemble an old project's first snapshot, queue a publishing tick or fall
+ * back to an old loop after a store failure. Leave presentation hides visible
+ * to the editor so they can be marked private. Withdrawals always apply.
+ */
+export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: boolean) {
+  const projectId = String(project.id);
+  const report = await d.store.popcornReport(projectId);
+  if (!report) return null;
+  const [loop, config, snapshot] = await Promise.all([
+    d.store.loopForReport(String(report.id)),
+    d.store.latestConfig(String(report.id)),
+    d.deck.currentDeck(projectId),
+  ]);
+  if (!loop || !config) return null;
+  const settings = resolvePresentationSettings(
+    normalizeSettings(config.popcorn_settings, orStr(report.user_instructions, "Popcorn")),
+    project,
+  );
+  const state = normalizeState(loop.popcorn_state);
+  const objects = snapshot ? await d.deck.deckObjects(projectId, snapshot.id, true) : NO_OBJECTS;
+  const base = buildBundle({
+    state,
+    settings,
+    report,
+    project: projectJson(project),
+    host,
+    participantBaseUrl: d.participantBaseUrl,
+    now: d.now(),
+  });
+  const current = applyPublishedObjects(base, objects, { settings, project, host });
+  const bound = await applyResultBindings(current, { settings, projectId, deck: d.deck });
+  const bundle = withoutObjects(
+    translatedBundle(bound, state, settings),
+    await d.deck.excludedObjectIds(projectId),
+  );
+  // A host may have just hidden a point while the previous screen is live.
+  // Project only what both the published deck and the draft permit.
+  const draft = dict(dict(dict(config.popcorn_settings)._present_draft).settings);
+  const hidden = new Set([
+    ...list(dict(settings.presentation).hidden_items).map(String),
+    ...list(dict(draft.presentation).hidden_items).map(String),
+  ]);
+  return {
+    files: dict(bundle.files),
+    hidden,
+    // A changed accepted text invalidates the previous read even if the old
+    // session still has a file for this conversation.
+    matchesAcceptedText(id: string, text: string) {
+      const expected = fingerprint(`${strip(text)}\x1f${voiceHostNote(settings.voice)}`);
+      return !!strip(text) && dict(dict(state.conversations)[id]).fingerprint === expected;
+    },
+  };
 }
 
 export async function bundleForReport(
