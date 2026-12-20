@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-21 00:13+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: cs-CZ\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: query.data.staleConversations
+#: src/features/present-map/PilotRoute.tsx
+msgid "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
+msgstr "{0, plural, one {Jeden rozhovor se změnil. Předchozí výroky v Present zůstanou skryté do další analýzy.} few {Změnily se # rozhovory. Předchozí výroky v Present zůstanou skryté do další analýzy.} other {Změnilo se # rozhovorů. Předchozí výroky v Present zůstanou skryté do další analýzy.}}"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Back to Present"
+msgstr "Zpět na Prezentovat"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Only part of this project fits on the Map. Counts cover the points shown here."
+msgstr "Na mapu se vejde jen část projektu. Počty zahrnují pouze zde zobrazené body."
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Private Map"
+msgstr "Soukromá mapa"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
+msgstr "Zatím není co zobrazit. Vraťte se, až bude k dispozici výsledek z Present nebo schválený klíčový bod."
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "This private preview is unavailable for this project or account."
+msgstr "Tento soukromý náhled není pro tento projekt nebo účet dostupný."
+
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Try the Map privately"
+msgstr "Vyzkoušet mapu soukromě"
