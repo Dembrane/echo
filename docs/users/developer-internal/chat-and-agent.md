@@ -11,6 +11,8 @@ generated_by: docs generator
 
 For what a host sees, read [chat and Ask](../../features/chat-and-ask.md).
 
+For projects in the [private Map pilot](./private-map-release.md), Ask also has two shortcuts. “Tell a story” opens the private rehearsal. “Help me with my session” shows a suggestion based on the Host guide or the counts from `GET /api/v2/bff/conversations/monitor/summary`. Neither shortcut calls a model. A follow-up becomes a chat request only when the host sends it.
+
 ## The two paths
 
 | | Plain chat | The assistant |
@@ -57,9 +59,9 @@ When a run ends and nobody has the chat open, the person who asked gets an in-ap
 - It runs on the model group named by `AGENTIC_MODEL_GROUP`, which defaults to `multi_modal_pro`.
 - One turn may run 600 seconds (`AGENTIC_RUN_TIMEOUT_SECONDS`). A worker runs 8 turns at once (`AGENTIC_TURN_CONCURRENCY`). The `agentic.stuck-runs` schedule monitors stuck runs and releases them when `RELEASE_STUCK_AGENT_RUNS` is enabled.
 - Safety caps: 150 tool calls per turn and 1,500 per run. The plan and progress tools do not count. The agent's own repetition guard normally ends a runaway turn first.
-- Each step resends the turn so far, and the provider does no prompt caching, so what a call is sent is kept small. Long tool results (4,000 characters or more: transcripts, long lists, searches with summaries) from before the newest step that looked something up go as a one-line stand-in naming the tool, its arguments, the participant and the result's size; plan and progress calls do not count as a step, and snippet searches stay whole because they carry the quotes an answer is built from; the model calls the tool again to reread one (at most twice per call in a turn). The run's stored events, which the dashboard replays, keep every result whole.
-- Reading budget: once a question has looked something up, a model call whose input would pass 60,000 tokens by the local estimate (`AGENTIC_READING_BUDGET_TOKENS`, 0 turns it off) is told to answer with what it has and is offered no tools, so the turn ends with that answer.
-- Lookup model: on Scaleway, a step starts on `AGENTIC_LOOKUP_MODEL` (default `deepseek-v4.1-flash-1017`, `off` turns it off, other providers never use it) and stays there only if it calls a tool. A step it answers instead, or one whose request is over 30,000 tokens or comes after its tenth step in the question, runs on the account's smart model, which writes the answer; an answer the lookup model starts is stopped and not shown. If the lookup model fails, the group's own models behind it take the call, as for any model.
+- Each step resends the turn so far. The assistant condenses results of 4,000 characters or more from before the latest lookup to a line with the tool, arguments, participant and result size. Planning and progress updates do not count as lookups. Snippets retain the quotes. The assistant can reread each condensed result twice per turn. The dashboard replays the full stored results.
+- After a lookup, a request estimated to exceed `AGENTIC_READING_BUDGET_TOKENS` (60,000 by default) must answer from the material already available. That call receives no tools. Set the limit to `0` to disable it.
+- On supported accounts, `AGENTIC_LOOKUP_MODEL` (default `deepseek-v4.1-flash-1017`) can choose tools for the first ten steps up to 30,000 input tokens per request. Set it to `off` to use the account’s main model throughout. That model handles larger and later requests and writes the answer. If the lookup model starts answering, its draft is discarded and the step runs again on the main model. A failed lookup falls back to the model group.
 - Selected conversations are a focus, not a preload. The assistant reads what it needs with tools, so the context budget of plain chat does not apply.
 - The first message of a run carries the project name, the workspace's "Assistant context", the project context and the project goal.
 

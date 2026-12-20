@@ -3,7 +3,7 @@ title: Overzicht voor interne ontwikkelaars
 description: Oriëntatie voor engineers die aan de codebase van dembrane werken. De stack op één scherm, de indeling van de repository, en een kaart van de gidsen in dit deel.
 audience: developer-internal
 generated_by: docs generator
-source_hash: sha256:176cfbf0e0c506ee42e06fa9b3202ccf4879d324719fa838200e6fbadfba90ed
+source_hash: sha256:f5e17236c8d87134510e4e36834ddd8aa22a373eb0940b860483ec26db3669ef
 ---
 
 # Overzicht voor interne ontwikkelaars
@@ -50,6 +50,7 @@ Koppel je met dembrane of draai je het zelf, begin dan bij de [gids voor externe
 | Een wijziging uitbrengen | [Deployment en releases](./deployment-and-releases.nl-NL.md) |
 | Supporttickets uitbrengen | [Supporttickets uitbrengen](./support-ticketing-release.nl-NL.md) |
 | Upgrade, opname en delen controleren | [Het kaartportaal uitbrengen](./card-portal-release.nl-NL.md) |
+| Een oefening en het zaalscherm testen | [De privékaart uitbrengen](./private-map-release.nl-NL.md) |
 | Een pagina van deze documentatie wijzigen | [De documentatie onderhouden](./maintaining-docs.nl-NL.md) |
 
 ## De bestanden die beslissen
