@@ -1,20 +1,35 @@
 import { Trans } from "@lingui/react/macro";
-import { Stack, Text } from "@mantine/core";
+import { Button, Group, Stack, Switch, Text } from "@mantine/core";
 import { useMemo, useState } from "react";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
+import { RoomPreview } from "./room/RoomPreview";
 import { StoryPanel } from "./StoryPanel";
 import { captureStep, resolveStep } from "./story";
 import type { useRehearsal } from "./useRehearsal";
 import { initialPilotView, PilotViewer } from "./viewer";
 
 export function MapWorkshop({
+	projectId,
 	snapshot,
 	rehearsal,
 }: {
 	snapshot: PilotSnapshot;
+	projectId: string;
 	rehearsal: ReturnType<typeof useRehearsal>;
 }) {
 	const [view, setView] = useState(initialPilotView);
+	const [preview, setPreview] = useState(false);
+	const [roomOnly, setRoomOnly] = useState(false);
+	const eligible = useMemo(() => {
+		const points = snapshot.points.filter((p) => p.roomEligible);
+		const ids = new Set(points.map((p) => p.conversationId));
+		return {
+			...snapshot,
+			conversations: snapshot.conversations.filter((c) => ids.has(c.id)),
+			points,
+		};
+	}, [snapshot]);
+	const filtered = roomOnly ? eligible : snapshot;
 	const { story, following, dispatch } = rehearsal;
 	const step = story.steps.find((s) => s.chapter.id === story.activeId);
 	const resolved = useMemo(
@@ -22,9 +37,19 @@ export function MapWorkshop({
 		[step, snapshot],
 	);
 	const draft = useMemo(
-		() => (following ? null : captureStep(snapshot, view, "draft")),
-		[snapshot, view, following],
+		() => (following ? null : captureStep(filtered, view, "draft")),
+		[filtered, view, following],
 	);
+	if (preview && step)
+		return (
+			<RoomPreview
+				snapshot={snapshot}
+				projectId={projectId}
+				story={story}
+				onStep={(id) => dispatch({ id, type: "select" })}
+				onExit={() => setPreview(false)}
+			/>
+		);
 	return (
 		<Stack gap="sm">
 			<StoryPanel
@@ -47,6 +72,26 @@ export function MapWorkshop({
 						: null
 				}
 			/>
+			{following && resolved?.roomEligible && (
+				<Group>
+					<Button size="sm" onClick={() => setPreview(true)}>
+						<Trans>Preview for the room</Trans>
+					</Button>
+				</Group>
+			)}
+			{!following &&
+				(roomOnly ||
+					(eligible.points.length > 0 &&
+						eligible.points.length < snapshot.points.length)) && (
+					<Switch
+						checked={roomOnly}
+						onChange={(event) => {
+							setRoomOnly(event.currentTarget.checked);
+							setView({ ...view, playback: false, selectedId: null });
+						}}
+						label={<Trans>Only show points available to the room</Trans>}
+					/>
+				)}
 			{following && resolved && !resolved.roomEligible && (
 				<Text c="dimmed" size="sm">
 					<Trans>
@@ -71,7 +116,7 @@ export function MapWorkshop({
 					onChange={() => {}}
 				/>
 			) : (
-				<PilotViewer snapshot={snapshot} view={view} onChange={setView} />
+				<PilotViewer snapshot={filtered} view={view} onChange={setView} />
 			)}
 		</Stack>
 	);

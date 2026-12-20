@@ -15,6 +15,7 @@ import { ProjectOverviewLayout } from "./components/layout/ProjectOverviewLayout
 import { WorkspaceLayout } from "./components/layout/WorkspaceLayout";
 import { ProjectAccessGuard } from "./components/project/ProjectAccessGuard";
 import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "./config";
+import { mapScreenPath } from "./features/present-map/paths";
 import { LegacyProjectRedirect } from "./routes/project/LegacyProjectRedirect";
 import { NewProjectRedirect } from "./routes/project/NewProjectRedirect";
 import { ProjectHomeRoute } from "./routes/project/ProjectHomeRoute";
@@ -114,6 +115,10 @@ const CanvasRoute = createLazyNamedRoute(
 const PopcornRoute = createLazyNamedRoute(
 	() => import("./routes/project/popcorn/PopcornRoute"),
 	"PopcornRoute",
+);
+const MapRoomScreen = createLazyNamedRoute(
+	() => import("./features/present-map/room/RoomScreen"),
+	"RoomScreen",
 );
 const PilotRoute = createLazyNamedRoute(
 	() => import("./features/present-map/PilotRoute"),
@@ -478,6 +483,7 @@ export const mainRouter = createBrowserRouter([
 					path: "/present/screen/:presentationId",
 				},
 				{ element: <AudienceScreenRoute />, path: "/present/public/:token" },
+				{ element: <MapRoomScreen />, path: mapScreenPath },
 			]
 		: []),
 	{

@@ -74,7 +74,11 @@ function PilotSession({ projectId }: { projectId: string }) {
 						</Trans>
 					</Text>
 				) : (
-					<MapWorkshop snapshot={query.data} rehearsal={rehearsal} />
+					<MapWorkshop
+						projectId={projectId}
+						snapshot={query.data}
+						rehearsal={rehearsal}
+					/>
 				)}
 			</Stack>
 		</PageContainer>

@@ -87,7 +87,7 @@ export function stepReferences({
 		layout: chapter.viewId === "timeline" ? "timeline" : "columns",
 		playback,
 		revisions,
-		selectedId: chapter.stage.focusIds[0] ?? null,
+		selectedId: chapter.stage.focusIds.at(0) ?? null,
 		stepId: chapter.id,
 	} as const;
 }

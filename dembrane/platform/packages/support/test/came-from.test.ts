@@ -331,6 +331,7 @@ describe("every dashboard path is named for staff", () => {
     "/password-reset",
     "/present/public/:token",
     "/present/screen/:presentationId",
+    "/present/screen/map",
     "/projects",
     "/projects/:projectId/*",
     "/projects/new",

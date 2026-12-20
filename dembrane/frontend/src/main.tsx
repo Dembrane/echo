@@ -16,6 +16,7 @@ import {
 	POSTHOG_UI_HOST,
 	USE_PARTICIPANT_ROUTER,
 } from "./config";
+import { mapScreenPath } from "./features/present-map/paths";
 import { recoverFromChunkFailure } from "./lib/appVersion";
 import { holdDraftsAtStart } from "./lib/authCacheBoundary";
 import { errorFilter } from "./lib/errorFilter";
@@ -25,7 +26,13 @@ import { loadMainRouter, participantRouter } from "./Router";
 
 // With analytics switched off PostHog is never initialised: no request, script or cookie.
 // The portal preview (ECHO-1060) never counts as a visit, so it never starts it either.
-if (ANALYTICS_ENABLED && !IS_PORTAL_PREVIEW && !IS_REPORT_EMBED)
+// A room pairing code must stay inside this browser.
+if (
+	ANALYTICS_ENABLED &&
+	!IS_PORTAL_PREVIEW &&
+	!IS_REPORT_EMBED &&
+	window.location.pathname !== mapScreenPath
+)
 	posthog.init(POSTHOG_TOKEN, {
 		api_host: POSTHOG_HOST,
 		// Strips the receipt share token from every URL, drops known browser noise and
