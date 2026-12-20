@@ -62,6 +62,7 @@ export {
   rateLimit,
   readiness,
   readRehearsalDeck,
+  readStakeholderFiles,
   requireUnlockedFrame,
   retargetTranslation,
   rotatePublicToken,

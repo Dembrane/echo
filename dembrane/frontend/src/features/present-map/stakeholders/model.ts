@@ -1,20 +1,8 @@
-/** How a group is evidenced: its people spoke, others named it, or a language model inferred it. */
-export type Rung = "voiced" | "named" | "inferred" | "unknown";
-
-/** One project's existing stakeholder results, as Analysis hands them over. IDs are opaque
- * and local to this payload: they key the views and are never shown. */
-export interface StakeholderData {
-	conversationCount: number;
-	stakeholders: Array<{ id: string; name: string; rung: Rung }>;
-	relations: Array<{
-		id: string;
-		between: [string, string];
-		label: string;
-		quoteIds: string[];
-	}>;
-	quotes: Array<{ id: string; conversationId: string; text: string }>;
-}
-
+import type {
+	StakeholderRung as Rung,
+	StakeholderData,
+} from "@/features/report-v2/contract/present-map.gen";
+export type { StakeholderData, Rung };
 export type Relation = StakeholderData["relations"][number];
 export type Quote = StakeholderData["quotes"][number];
 
@@ -68,10 +56,5 @@ export function buildCells(data: StakeholderData) {
 		cell.conversations = new Set(cell.quotes.map((q) => q.conversationId)).size;
 		cell.shared = cell.quotes.some((q) => (pairsOf.get(q.id)?.size ?? 0) > 1);
 	}
-	// A neutral number per conversation, in the order the passages arrive.
-	const conversationNo = new Map<string, number>();
-	for (const q of data.quotes)
-		if (!conversationNo.has(q.conversationId))
-			conversationNo.set(q.conversationId, conversationNo.size + 1);
-	return { cells, conversationNo, pairsOf };
+	return { cells, pairsOf };
 }

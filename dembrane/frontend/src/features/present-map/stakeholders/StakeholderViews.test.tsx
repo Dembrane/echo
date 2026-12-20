@@ -41,6 +41,7 @@ afterEach(cleanup);
 // [board, staff]; r9 cites nothing. Table 1 (c1) is cited by no relation.
 const q = (id: string, conversationId: string, text: string) => ({
 	conversationId,
+	conversationNumber: Number(conversationId.slice(1)),
 	id,
 	text,
 });
@@ -191,7 +192,7 @@ describe("StakeholderViews", () => {
 	it("draws a half grid that tells cited, uncited and empty pairs apart", () => {
 		show(WORKSHOP);
 		const grid = screen.getByRole("table", {
-			name: "Conversations cited for each pair of groups, out of 5 conversations.",
+			name: "Conversations cited for each pair of groups",
 		});
 		expect(within(grid).getAllByRole("button")).toHaveLength(10);
 		expect(within(grid).getAllByText("No relationship found")).toHaveLength(5);
@@ -233,7 +234,8 @@ describe("StakeholderViews", () => {
 		);
 		const text = panel().textContent ?? "";
 		expect(text).toContain("Grants are rent with extra homework.");
-		expect(text).toContain("1 conversation cited, out of 5.");
+		expect(text).toContain("1 conversation cited");
+		expect(text).toContain("Conversation 03");
 		expect(text).toContain("Spoke for themselves");
 		expect(text).toContain("Named by others");
 		expect(text).toContain("“the reports land on staff”");
@@ -323,6 +325,32 @@ describe("StakeholderViews", () => {
 		expect(screen.getAllByText("No relationship found")).toHaveLength(5);
 	});
 
+	it("keeps long network labels readable through a numbered key", () => {
+		const data = {
+			...WORKSHOP,
+			stakeholders: [
+				...WORKSHOP.stakeholders,
+				{
+					id: "s7",
+					name: "National association of neighbourhood groups",
+					rung: "named" as const,
+				},
+			],
+		};
+		const { container } = show(data);
+		fireEvent.click(screen.getByRole("radio", { name: "Network" }));
+		const diagram = container.querySelector(
+			"svg[viewBox='0 0 100 100']",
+		)?.parentElement;
+		expect(diagram?.textContent).toBe("1234567");
+		expect(
+			screen.getByText("National association of neighbourhood groups")
+				.textContent,
+		).toContain("7 ");
+		expect(
+			screen.getByRole("button", { name: /^The board · Funders,/ }),
+		).toBeTruthy();
+	});
 	it("renders nothing without two groups to pair", () => {
 		const { container } = show({
 			...WORKSHOP,

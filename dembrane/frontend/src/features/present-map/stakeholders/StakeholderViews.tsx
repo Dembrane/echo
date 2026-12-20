@@ -30,11 +30,12 @@ const heat = (count: number, total: number) =>
 	}) as CSSProperties;
 
 /** Groups on an even circle, as percentages of a square box. */
-// ponytail: on a phone twelve groups' names overlap (six fit, a desktop fits twelve).
-// The grid stays the reading view; stagger the names if larger projects are common.
-const onCircle = (i: number, n: number) => {
+const onCircle = (i: number, n: number, compact: boolean) => {
 	const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
-	return { x: 50 + 33 * Math.cos(angle), y: 50 + 38 * Math.sin(angle) };
+	return {
+		x: 50 + (compact ? 42 : 33) * Math.cos(angle),
+		y: 50 + (compact ? 42 : 38) * Math.sin(angle),
+	};
 };
 
 /** The stakeholder pairs of one project as a half grid of conversations cited, with a
@@ -48,7 +49,7 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 	const groups = data.stakeholders;
 	if (groups.length < 2) return null;
 
-	const { cells, conversationNo, pairsOf } = buildCells(data);
+	const { cells, pairsOf } = buildCells(data);
 	const pairs = [...cells.values()];
 	const cell = selected ? cells.get(selected) : undefined;
 	// On a phone the passages sit below the views: render them, then bring them into sight.
@@ -71,11 +72,21 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 			unknown: t`Not recorded`,
 			voiced: t`Spoke for themselves`,
 		})[rung] ?? t`Not recorded`;
+	const compact = groups.length > 6 || groups.some((g) => g.name.length > 26);
+	const marker = (i: number) =>
+		compact && view === "network" ? (
+			<span aria-hidden="true" className={classes.number}>
+				{i + 1}{" "}
+			</span>
+		) : null;
 	const people = (list: StakeholderData["stakeholders"]) => (
 		<dl className={classes.names}>
 			{list.map((g) => (
 				<div key={g.id}>
-					<dt>{g.name}</dt>
+					<dt>
+						{marker(groups.indexOf(g))}
+						{g.name}
+					</dt>
 					<dd>{rungLabel(g.rung)}</dd>
 				</div>
 			))}
@@ -172,39 +183,49 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 		</>
 	);
 
-	const points = groups.map((_, i) => onCircle(i, groups.length));
+	const points = groups.map((_, i) => onCircle(i, groups.length, compact));
 	const network = (
 		<div className={classes.network}>
-			<div aria-hidden="true" className={classes.diagram}>
-				<svg
-					aria-hidden="true"
-					preserveAspectRatio="none"
-					viewBox="0 0 100 100"
+			<div className={classes.viewport} aria-hidden="true">
+				<div
+					className={classes.diagram}
+					style={
+						compact
+							? { minWidth: Math.max(216, groups.length * 16) }
+							: undefined
+					}
 				>
-					{pairs.map((c) => (
-						<line
-							data-selected={selected === c.key || undefined}
-							key={c.key}
-							vectorEffect="non-scaling-stroke"
-							x1={points[c.a].x}
-							x2={points[c.b].x}
-							y1={points[c.a].y}
-							y2={points[c.b].y}
-						/>
-					))}
-				</svg>
-				{groups.map((g, i) => (
-					<span
-						className={classes.node}
-						data-selected={
-							(cell && (cell.a === i || cell.b === i)) || undefined
-						}
-						key={g.id}
-						style={{ left: `${points[i].x}%`, top: `${points[i].y}%` }}
+					<svg
+						aria-hidden="true"
+						preserveAspectRatio="none"
+						viewBox="0 0 100 100"
 					>
-						{g.name}
-					</span>
-				))}
+						{pairs.map((c) => (
+							<line
+								data-selected={selected === c.key || undefined}
+								data-uncited={c.conversations === 0 || undefined}
+								key={c.key}
+								vectorEffect="non-scaling-stroke"
+								x1={points[c.a].x}
+								x2={points[c.b].x}
+								y1={points[c.a].y}
+								y2={points[c.b].y}
+							/>
+						))}
+					</svg>
+					{groups.map((g, i) => (
+						<span
+							className={classes.node}
+							data-selected={
+								(cell && (cell.a === i || cell.b === i)) || undefined
+							}
+							key={g.id}
+							style={{ left: `${points[i].x}%`, top: `${points[i].y}%` }}
+						>
+							{compact ? i + 1 : g.name}
+						</span>
+					))}
+				</div>
 			</div>
 			<ul aria-label={t`Relationships`} className={classes.pairs}>
 				{pairs.map((c) => (
@@ -212,10 +233,15 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 						<UnstyledButton
 							aria-pressed={selected === c.key}
 							className={`app-do app-choice ${classes.item}`}
+							aria-label={describe(c)}
 							data-selected={selected === c.key || undefined}
 							onClick={() => select(c.key)}
 						>
-							<span>{pairName(c)}</span>
+							<span>
+								{marker(c.a)}
+								{groups[c.a].name} · {marker(c.b)}
+								{groups[c.b].name}
+							</span>
 							<Text c="dimmed" component="span" size="xs">
 								{[cited(c), c.shared && sharedWords]
 									.filter(Boolean)
@@ -250,13 +276,24 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 			/>
 			<div>
 				<Text id={summaryId} size="sm">
-					{t`Conversations cited for each pair of groups, out of ${plural(data.conversationCount, { one: "# conversation", other: "# conversations" })}.`}
+					{t`Conversations cited for each pair of groups`}
 				</Text>
 				<Text c="dimmed" size="xs">
-					{t`Each conversation counts once, however many people spoke, so a count is not a vote. A language model found these relationships and chose the passages. Check that a passage supports a relationship before you rely on it.`}
+					{t`A language model identified these relationships. Each conversation counts once per pair. Read the passages to check what they support.`}
 				</Text>
 			</div>
-			{view === "grid" ? grid : network}
+			{view === "grid" ? (
+				grid
+			) : (
+				<>
+					{pairs.some((c) => !c.conversations) && (
+						<Text size="xs" c="dimmed">
+							{t`A dashed line means no passage was cited for that relationship.`}
+						</Text>
+					)}
+					{network}
+				</>
+			)}
 			<section
 				aria-label={t`Cited passages`}
 				className={classes.panel}
@@ -272,20 +309,22 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 				) : (
 					<>
 						{people([groups[cell.a], groups[cell.b]])}
-						{cell.relations.map((r) => (
-							<Text key={r.id} size="sm">
-								{t`A language model described this relationship as “${r.label}”.`}
-							</Text>
-						))}
+						{cell.relations
+							.filter((r) => r.label)
+							.map((r) => (
+								<Text key={r.id} size="sm">
+									{t`A language model described this relationship as “${r.label}”.`}
+								</Text>
+							))}
 						<Text c="dimmed" size="xs">
 							{cell.conversations
-								? t`${plural(cell.conversations, { one: "# conversation", other: "# conversations" })} cited, out of ${data.conversationCount}.`
+								? cited(cell)
 								: t`No passage is cited for this relationship. Check the conversations before you rely on it.`}
 						</Text>
 						{[...byConversation].map(([id, quotes]) => (
 							<div className={classes.source} key={id}>
 								<Text c="dimmed" size="xs">
-									{t`Conversation ${conversationNo.get(id)}`}
+									{t`Conversation ${String(quotes[0].conversationNumber).padStart(2, "0")}`}
 								</Text>
 								{quotes.map((q) => {
 									const others = [...(pairsOf.get(q.id) ?? [])].filter(

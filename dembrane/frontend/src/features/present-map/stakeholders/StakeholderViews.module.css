@@ -1,6 +1,7 @@
 .root {
 	display: flex;
 	flex-direction: column;
+	container-type: inline-size;
 	gap: 16px;
 	min-width: 0;
 }
@@ -147,12 +148,21 @@
 	width: 24px;
 }
 
+.viewport {
+	overflow: auto;
+	min-width: 0;
+}
+.number {
+	color: var(--app-muted);
+	font-variant-numeric: tabular-nums;
+}
 .network {
+	grid-template-columns: minmax(0, 1fr);
 	display: grid;
 	gap: 16px;
 }
 
-@media (min-width: 48em) {
+@container (min-width: 48em) {
 	.network {
 		align-items: start;
 		grid-template-columns: minmax(0, 36rem) minmax(16rem, 28rem);
@@ -180,6 +190,9 @@
 	stroke-width: 1;
 }
 
+.diagram line[data-uncited] {
+	stroke-dasharray: 4 4;
+}
 .diagram line[data-selected] {
 	stroke: var(--app-action);
 	stroke-width: 3;
