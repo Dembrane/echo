@@ -61,7 +61,8 @@ export function projectResults(
   }
 
   let truncated = false;
-  for (const c of sources.conversations) {
+  let staleConversations = 0;
+  for (const [index, c] of sources.conversations.entries()) {
     const before = points.length;
     const add = (point: Omit<PilotPoint, "revision" | "conversationId">, version: unknown) => {
       if ((!host && !point.roomEligible) || seen.has(point.id) || !point.phrase) return;
@@ -95,14 +96,17 @@ export function projectResults(
           verified: true,
           verbatim: false,
           evidence: host ? item.quote : null,
-          roomEligible: canProject && !deck?.hidden.has(item.id),
+          // Approval alone cannot create a presentation or grant its audience access.
+          roomEligible: canProject && !!deck && !deck.hidden.has(item.id),
         },
         item.rev,
       );
     }
 
     const file = dict(deck?.files[`popcorn/${c.dbId}.json`]);
-    if (deck && (c.acceptedText === null || deck.matchesAcceptedText(c.dbId, c.acceptedText))) {
+    if (deck && c.acceptedText !== null && !deck.matchesAcceptedText(c.dbId, c.acceptedText)) {
+      if (list(file.items).length) staleConversations++;
+    } else if (deck) {
       for (const item of list(file.items).filter(isRecord)) {
         const key = textOf(item.objectId) ?? textOf(item.id);
         const phrase = textOf(item.phrase);
@@ -145,11 +149,18 @@ export function projectResults(
       conversations.push({
         id: c.id,
         title: c.title,
-        number: conversations.length + 1,
-        recordedAt: c.recordedAt,
+        // Keep Present's numbering even when the room omits an entire conversation.
+        number: index + 1,
+        recordedAt: host ? c.recordedAt : (c.recordedAt?.slice(0, 10) ?? null),
       });
     }
     if (truncated) break;
   }
-  return { audience, conversations, points, truncated };
+  return {
+    audience,
+    conversations,
+    points,
+    truncated,
+    ...(host && staleConversations ? { staleConversations } : {}),
+  };
 }

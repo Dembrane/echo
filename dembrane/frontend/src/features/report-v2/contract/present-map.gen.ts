@@ -34,4 +34,6 @@ export interface PilotSnapshot {
   conversations: PilotConversation[];
   points: PilotPoint[];
   truncated: boolean;
+  /** Private only. Existing phrases no longer matched the accepted transcript. */
+  staleConversations?: number;
 }

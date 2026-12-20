@@ -218,6 +218,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       expect(r.status).toBe(200);
       expect(r.headers.get("Cache-Control")).toContain("no-store");
       const host = (await r.json()) as PilotSnapshot;
+      expect(host.staleConversations).toBe(1);
       expect(host.conversations.map((c) => c.title)).toEqual([null, "A place to sit"]);
       expect(host.points).toHaveLength(5);
       expect(host.points[0]).toMatchObject({
@@ -235,6 +236,8 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       expect(host.points[0]?.id).not.toBe(host.points[4]?.id);
       const room = (await (await a.request(`${url}/room?audience=host`)).json()) as PilotSnapshot;
       expect(room.points).toHaveLength(3);
+      expect(room).not.toHaveProperty("staleConversations");
+      for (const c of room.conversations) expect(c.recordedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(room.points[0]?.revision).toBe(host.points[0]?.revision);
       for (const secret of ["PRIVATE_", project, legacy, entered])
         expect(JSON.stringify(room)).not.toContain(secret);
@@ -246,6 +249,8 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         expect(next.points).toHaveLength(1);
         expect(next.conversations).toHaveLength(1);
         expect(next.conversations[0]?.id).toBe(host.conversations[1]?.id);
+        expect(next.conversations[0]?.number).toBe(2);
+        expect(next.conversations[0]?.number).toBe(host.conversations[1]?.number);
       } finally {
         withdrawn.clear();
       }

@@ -22,11 +22,13 @@ const receipt = {
 };
 const sources: PresentationSources = { conversations: [conversation], points: [receipt] };
 
-test("a missing deck needs no default and title changes invalidate a saved step", () => {
-  const read = (input: PresentationSources) => projectResults(input, null, "room", true).points[0]!;
+test("a missing deck needs no default, holds receipts back from the room and still detects edits", () => {
+  const read = (input: PresentationSources) => projectResults(input, null, "host", true).points[0]!;
   const point = read(sources);
-  expect(point.evidence).toBeNull();
+  expect(point.evidence).toBe("Private passage");
   expect(point.verified).toBe(true);
+  expect(point.roomEligible).toBe(false);
+  expect(projectResults(sources, null, "room", true).points).toEqual([]);
   for (const changed of [
     { ...sources, conversations: [{ ...conversation, title: "Better seating" }] },
     { ...sources, points: [{ ...receipt, rev: 2 }] },
@@ -74,7 +76,7 @@ test("a saved selection cannot resolve against orphaned or duplicate items", () 
   const snapshot = projectResults(
     { ...sources, points: [receipt, receipt, { ...receipt, id: "other", conversationId: "gone" }] },
     null,
-    "room",
+    "host",
     true,
   );
   expect(snapshot.points.map((p) => p.id)).toEqual(["a"]);

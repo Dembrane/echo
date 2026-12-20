@@ -203,6 +203,11 @@ export function fingerprint(text: string): string {
   return sha1Hex(text).slice(0, 16);
 }
 
+/** Rehearsal and publication must agree on which transcript the phrases describe. */
+export function readingFingerprint(text: string, hostNote: string): string {
+  return fingerprint(`${text.trim()}\x1f${hostNote}`);
+}
+
 /**
  * What the model reads of a conversation: all of it, or on a runaway recording its most
  * recent `cap` characters from the next line break.
@@ -1518,7 +1523,7 @@ export async function runPopcornTick(
     const transcripts = await gatherTranscripts(d, projectId, actingUser);
     for (const t of transcripts) {
       // The whole transcript and the voice: a change of either re-reads the conversation.
-      t.fingerprint = fingerprint(`${t.text}\x1f${hostNote}`);
+      t.fingerprint = readingFingerprint(String(t.text), hostNote);
       t.window = modelWindow(String(t.text));
     }
 

@@ -59,7 +59,7 @@ import {
   START_TICK,
 } from "./storage";
 import { pySplit } from "./text";
-import { fingerprint } from "./tick/run";
+import { readingFingerprint } from "./tick/run";
 import { translatedBundle } from "./translate";
 
 /**
@@ -835,7 +835,8 @@ export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: bool
     project,
   );
   const state = normalizeState(loop.popcorn_state);
-  const objects = snapshot ? await d.deck.deckObjects(projectId, snapshot.id, true) : NO_OBJECTS;
+  if (isSyntheticSession(state)) return null;
+  const objects = snapshot ? await d.deck.deckObjects(projectId, snapshot.id, "all") : NO_OBJECTS;
   const base = buildBundle({
     state,
     settings,
@@ -846,9 +847,10 @@ export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: bool
     now: d.now(),
   });
   const current = applyPublishedObjects(base, objects, { settings, project, host });
-  const bound = await applyResultBindings(current, { settings, projectId, deck: d.deck });
+  // Result bindings select stakeholder and tension slides. Neither is part
+  // of the point projection, so there is no reason to read those snapshots.
   const bundle = withoutObjects(
-    translatedBundle(bound, state, settings),
+    translatedBundle(current, state, settings),
     await d.deck.excludedObjectIds(projectId),
   );
   // A host may have just hidden a point while the previous screen is live.
@@ -864,8 +866,8 @@ export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: bool
     // A changed accepted text invalidates the previous read even if the old
     // session still has a file for this conversation.
     matchesAcceptedText(id: string, text: string) {
-      const expected = fingerprint(`${strip(text)}\x1f${voiceHostNote(settings.voice)}`);
-      return !!strip(text) && dict(dict(state.conversations)[id]).fingerprint === expected;
+      const expected = readingFingerprint(text, voiceHostNote(settings.voice));
+      return !!text.trim() && dict(dict(state.conversations)[id]).fingerprint === expected;
     },
   };
 }
