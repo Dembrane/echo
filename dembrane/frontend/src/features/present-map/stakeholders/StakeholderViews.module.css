@@ -1,0 +1,281 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.switch {
+	align-self: flex-start;
+}
+
+/* The grid scrolls in its own box, so the names on both edges can stick. */
+.scroll {
+	max-height: 70vh;
+	max-width: 100%;
+	overflow: auto;
+}
+
+.grid {
+	border-collapse: separate;
+	border-spacing: 4px;
+}
+
+.grid th,
+.corner {
+	background: var(--app-background);
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	line-height: var(--app-line-height-xs);
+}
+
+/* Column names run upwards, so a phone fits five columns of a 44px touch target. */
+.col {
+	padding: 8px 0 4px;
+	position: sticky;
+	top: 0;
+	vertical-align: bottom;
+	z-index: 1;
+}
+
+.col span {
+	display: block;
+	margin: 0 auto;
+	max-height: 10rem;
+	overflow-wrap: break-word;
+	transform: rotate(180deg);
+	writing-mode: vertical-rl;
+}
+
+/* Row names wrap instead of truncating, and stay at the left while the cells scroll. */
+.row {
+	left: 0;
+	max-width: 9rem;
+	min-width: 6rem;
+	padding: 0 8px 0 0;
+	position: sticky;
+	text-align: left;
+	z-index: 1;
+}
+
+.corner {
+	left: 0;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+
+.cell {
+	padding: 0;
+}
+
+/* Every cell is a box. Pressable pairs take the control grey of something you do;
+ * a pair with no relationship found keeps the faint rule. */
+.pair,
+.empty {
+	align-items: center;
+	border: var(--app-stroke) solid var(--app-control-rule);
+	box-sizing: border-box;
+	color: var(--app-text);
+	display: flex;
+	font-size: var(--app-font-size-sm);
+	height: 44px;
+	justify-content: center;
+	width: 44px;
+}
+
+.empty {
+	border-color: var(--app-rule-color);
+}
+
+.pair[data-cited] {
+	background: color-mix(
+		in srgb,
+		var(--app-text) var(--heat),
+		var(--app-surface)
+	);
+}
+
+.pair:hover {
+	border-color: var(--app-text);
+}
+
+.pair[aria-pressed="true"] {
+	border-color: var(--app-action);
+	outline: var(--app-stroke) solid var(--app-action);
+}
+
+.pair:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: 2px;
+}
+
+.mark {
+	font-size: var(--app-font-size-xs);
+	line-height: 1;
+	vertical-align: super;
+}
+
+.legend .mark {
+	text-align: center;
+	vertical-align: baseline;
+	width: 24px;
+}
+
+.legend {
+	color: var(--app-muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: var(--app-font-size-xs);
+	gap: 8px 24px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.legend li {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+}
+
+.legend .pair,
+.legend .empty {
+	font-size: var(--app-font-size-xs);
+	height: 24px;
+	width: 24px;
+}
+
+.network {
+	display: grid;
+	gap: 16px;
+}
+
+@media (min-width: 48em) {
+	.network {
+		align-items: start;
+		grid-template-columns: minmax(0, 36rem) minmax(16rem, 28rem);
+	}
+}
+
+/* Lines stretch with the box; the names are text at their own size on top. */
+.diagram {
+	aspect-ratio: 1;
+	max-width: 36rem;
+	position: relative;
+	width: 100%;
+}
+
+.diagram svg {
+	height: 100%;
+	inset: 0;
+	overflow: visible;
+	position: absolute;
+	width: 100%;
+}
+
+.diagram line {
+	stroke: var(--app-control-rule);
+	stroke-width: 1;
+}
+
+.diagram line[data-selected] {
+	stroke: var(--app-action);
+	stroke-width: 3;
+}
+
+.node {
+	background: var(--app-surface);
+	border-block: var(--app-stroke) solid var(--app-rule-color);
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+	line-height: var(--app-line-height-xs);
+	max-width: 34%;
+	overflow-wrap: break-word;
+	padding: 4px;
+	position: absolute;
+	text-align: center;
+	transform: translate(-50%, -50%);
+	width: max-content;
+}
+
+.node[data-selected] {
+	border-color: var(--app-action);
+}
+
+.pairs {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.item {
+	display: flex;
+	flex-direction: column;
+	font-size: var(--app-font-size-sm);
+	padding: 8px 16px;
+	width: 100%;
+}
+
+.panel {
+	border-top: var(--app-stroke) solid var(--app-rule-color);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 16px;
+}
+
+.names {
+	display: grid;
+	font-size: var(--app-font-size-sm);
+	gap: 4px 16px;
+	grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+	margin: 0;
+}
+
+.names div {
+	display: contents;
+}
+
+.names dd {
+	color: var(--app-muted);
+	margin: 0;
+}
+
+.source {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.passage {
+	margin: 0;
+}
+
+.passage blockquote {
+	border-left: 2px solid var(--app-control-rule);
+	color: var(--app-text);
+	font-size: var(--app-font-size-sm);
+	line-height: var(--app-line-height-md);
+	margin: 0;
+	padding: 8px 16px;
+}
+
+.passage figcaption {
+	color: var(--app-muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: var(--app-font-size-xs);
+	gap: 4px 16px;
+	padding: 4px 0 0 16px;
+}
+
+.key {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
