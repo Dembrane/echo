@@ -39,6 +39,10 @@ msgstr "{count, plural, one {# ключова думка} few {# ключові 
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# ключова думка} few {# ключові думки} many {# ключових думок} other {# ключової думки}}"
 
+#: src/features/present-map/AskMapActions.tsx
+msgid "A bench in the shade, with room for a wheelchair"
+msgstr "Лавка в затінку з місцем для крісла колісного"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "A dashed line means no passage was cited for that relationship."
 msgstr "Пунктирна лінія означає, що для цього зв’язку не наведено жодного уривка."
@@ -69,12 +73,28 @@ msgid "Arrange"
 msgstr "Упорядкувати"
 
 #: src/features/present-map/PilotRoute.tsx
+msgid "Back to Ask"
+msgstr "Назад до Ask"
+
+#: src/features/present-map/PilotRoute.tsx
 msgid "Back to Present"
 msgstr "До розділу «Презентувати»"
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Back to rehearsal"
 msgstr "Назад до репетиції"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Based on the latest Monitor counts"
+msgstr "За останніми даними Монітора"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Before closing, ask which part of the conversation people most want others to understand."
+msgstr "На завершення запитайте, яку частину розмови учасники найбільше хочуть донести до інших."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Before you begin, check that everyone knows what will be recorded and who can see it."
+msgstr "Перш ніж почати, переконайтеся, що всі знають, що саме записуватиметься і хто зможе це побачити."
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Checking the room screen…"
@@ -84,6 +104,10 @@ msgstr "Перевіряємо екран у залі…"
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Checking this view…"
 msgstr "Перевіряємо цей вигляд…"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Choose points on the Map and rehearse in private."
+msgstr "Виберіть точки на карті й проведіть приватну репетицію."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
@@ -143,17 +167,42 @@ msgstr "Відхилити репетицію"
 msgid "Discard this rehearsal?"
 msgstr "Відхилити цю репетицію?"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Draft a follow-up in Ask"
+msgstr "Підготувати уточнення в Ask"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Перетягуйте для переміщення. Змінюйте масштаб двома пальцями або прокручуванням."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Example"
+msgstr "Приклад"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Дослідити карту"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "From your Host guide"
+msgstr "З вашого посібника ведучого"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Get one private suggestion from your guide or Monitor."
+msgstr "Отримайте приватну пораду з посібника або Монітора."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Give everyone a moment to think, then invite someone who hasn’t spoken yet to add a different view."
+msgstr "Дайте всім час подумати, а тоді запросіть когось, хто ще не говорив, поділитися іншим поглядом."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Grid"
 msgstr "Сітка"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "Help me with my session"
+msgstr "Допоможіть мені провести сесію"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Hide evidence"
@@ -192,6 +241,10 @@ msgstr "Фраза наживо"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Map"
 msgstr "Мапа"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Monitor shows a possible interruption. Check which devices need help before moving on."
+msgstr "Монітор показує можливе переривання. Перш ніж продовжити, перевірте, які пристрої потребують уваги."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Move step {order} down"
@@ -281,6 +334,10 @@ msgstr "На карті вміщується лише частина проєк�
 msgid "Only show points available to the room"
 msgstr "Показувати лише думки, доступні для показу в залі"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Open Monitor"
+msgstr "Відкрити Монітор"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
 msgstr "Думки в часі"
@@ -359,6 +416,10 @@ msgstr "Виберіть ключову думку, щоб прочитати ї
 msgid "Select a pair to read the passages cited for it."
 msgstr "Виберіть пару, щоб прочитати цитовані уривки."
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Session tip"
+msgstr "Порада для сесії"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Shares a passage with another pair"
 msgstr "Має спільний уривок з іншою парою"
@@ -383,6 +444,14 @@ msgstr "Показати історію"
 msgid "Show this step in a separate window on this computer. The room follows when you change steps."
 msgstr "Покажіть цей крок в окремому вікні на цьому комп’ютері. Коли ви зміните крок, екран у залі оновиться."
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Some recordings are still being transcribed. Ask the room what should be kept while you wait."
+msgstr "Деякі записи ще розшифровуються. Поки чекаєте, запитайте в учасників, що варто зберегти."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Some recordings show errors. Open Monitor to check which ones need attention."
+msgstr "Деякі записи містять помилки. Відкрийте Монітор, щоб перевірити, які саме."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
 msgstr "Говорили від свого імені"
@@ -394,6 +463,15 @@ msgstr "Зв’язки між зацікавленими сторонами"
 #: src/features/present-map/StoryPanel.tsx
 msgid "Story"
 msgstr "Історія"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "Tell a story"
+msgstr "Розповісти історію"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Tell a story (opens in a new tab to keep your draft)"
+msgstr "Розповісти історію (відкриється в новій вкладці, щоб зберегти чернетку)"
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "The room screen did not respond. Allow pop-ups and try again."
@@ -479,6 +557,14 @@ msgstr "Вигляд"
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Waiting for the room screen…"
 msgstr "Очікуємо на екран у залі…"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "What is one question I could ask the room to bring out a point we might have missed? Use the available conversations and explain why."
+msgstr "Яке одне запитання я можу поставити учасникам, щоб виявити те, що ми могли пропустити? Спирайся на наявні розмови та поясни свій вибір."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Who hasn’t had a chance to speak yet?"
+msgstr "Хто ще не мав нагоди висловитися?"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"

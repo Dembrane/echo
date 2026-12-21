@@ -39,6 +39,10 @@ msgstr "{count, plural, one {# Kernaussage} other {# Kernaussagen}}"
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# Kernaussage} other {# Kernaussagen}}"
 
+#: src/features/present-map/AskMapActions.tsx
+msgid "A bench in the shade, with room for a wheelchair"
+msgstr "Eine Bank im Schatten mit Platz für einen Rollstuhl"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "A dashed line means no passage was cited for that relationship."
 msgstr "Eine gestrichelte Linie bedeutet, dass für diese Beziehung keine Textstelle zitiert wurde."
@@ -69,12 +73,28 @@ msgid "Arrange"
 msgstr "Anordnen"
 
 #: src/features/present-map/PilotRoute.tsx
+msgid "Back to Ask"
+msgstr "Zurück zu „Fragen“"
+
+#: src/features/present-map/PilotRoute.tsx
 msgid "Back to Present"
 msgstr "Zurück zu „Präsentieren“"
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Back to rehearsal"
 msgstr "Zurück zur Probe"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Based on the latest Monitor counts"
+msgstr "Anhand der letzten Zahlen aus „Überwachen“"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Before closing, ask which part of the conversation people most want others to understand."
+msgstr "Frag zum Abschluss, was andere aus dem Gespräch unbedingt verstehen sollten."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Before you begin, check that everyone knows what will be recorded and who can see it."
+msgstr "Prüfe zuerst, ob alle wissen, was aufgezeichnet wird und wer es sehen kann."
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Checking the room screen…"
@@ -84,6 +104,10 @@ msgstr "Präsentationsbildschirm wird geprüft…"
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Checking this view…"
 msgstr "Ansicht wird geprüft…"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Choose points on the Map and rehearse in private."
+msgstr "Wähle Punkte auf der Karte und übe für dich."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
@@ -143,17 +167,42 @@ msgstr "Probe verwerfen"
 msgid "Discard this rehearsal?"
 msgstr "Diese Probe verwerfen?"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Draft a follow-up in Ask"
+msgstr "Rückfrage in „Fragen“ entwerfen"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Zum Verschieben ziehen. Zum Zoomen zwei Finger bewegen oder scrollen."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Example"
+msgstr "Beispiel"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Karte erkunden"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "From your Host guide"
+msgstr "Aus deinem Host-Leitfaden"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Get one private suggestion from your guide or Monitor."
+msgstr "Erhalte einen persönlichen Tipp aus dem Host-Leitfaden oder aus „Überwachen“."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Give everyone a moment to think, then invite someone who hasn’t spoken yet to add a different view."
+msgstr "Gib allen kurz Zeit zum Nachdenken. Bitte dann jemanden, der noch nichts gesagt hat, um eine andere Sichtweise."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Grid"
 msgstr "Raster"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "Help me with my session"
+msgstr "Hilf mir bei meiner Sitzung"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Hide evidence"
@@ -192,6 +241,10 @@ msgstr "Live-Aussage"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Map"
 msgstr "Karte"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Monitor shows a possible interruption. Check which devices need help before moving on."
+msgstr "„Überwachen“ meldet eine mögliche Unterbrechung. Prüfe vor dem Fortfahren, welche Geräte Hilfe brauchen."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Move step {order} down"
@@ -281,6 +334,10 @@ msgstr "Auf die Karte passt nur ein Teil dieses Projekts. Gezählt werden die hi
 msgid "Only show points available to the room"
 msgstr "Nur Punkte zeigen, die der Saal sehen darf"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Open Monitor"
+msgstr "„Überwachen“ öffnen"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
 msgstr "Punkte im Zeitverlauf"
@@ -359,6 +416,10 @@ msgstr "Wähle eine Kernaussage aus, um sie zu lesen."
 msgid "Select a pair to read the passages cited for it."
 msgstr "Wählen Sie ein Paar aus, um die zitierten Textstellen zu lesen."
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Session tip"
+msgstr "Tipp für die Sitzung"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Shares a passage with another pair"
 msgstr "Teilt eine Textstelle mit einem anderen Paar"
@@ -383,6 +444,14 @@ msgstr "Geschichte einblenden"
 msgid "Show this step in a separate window on this computer. The room follows when you change steps."
 msgstr "Zeige diesen Schritt in einem eigenen Fenster auf diesem Computer. Beim Wechsel zum nächsten Schritt folgt der Saal."
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Some recordings are still being transcribed. Ask the room what should be kept while you wait."
+msgstr "Einige Aufnahmen werden noch transkribiert. Frag in der Zwischenzeit, was unbedingt festgehalten werden sollte."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Some recordings show errors. Open Monitor to check which ones need attention."
+msgstr "Bei einigen Aufnahmen sind Fehler aufgetreten. Öffne „Überwachen“, um zu sehen, welche du prüfen solltest."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
 msgstr "Haben selbst gesprochen"
@@ -394,6 +463,15 @@ msgstr "Beziehungen zwischen Interessengruppen"
 #: src/features/present-map/StoryPanel.tsx
 msgid "Story"
 msgstr "Story"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "Tell a story"
+msgstr "Eine Geschichte erzählen"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Tell a story (opens in a new tab to keep your draft)"
+msgstr "Eine Geschichte erzählen (öffnet einen neuen Tab, damit dein Entwurf erhalten bleibt)"
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "The room screen did not respond. Allow pop-ups and try again."
@@ -479,6 +557,14 @@ msgstr "Ansicht"
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Waiting for the room screen…"
 msgstr "Warten auf den Präsentationsbildschirm…"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "What is one question I could ask the room to bring out a point we might have missed? Use the available conversations and explain why."
+msgstr "Mit welcher Frage an die Runde könnte ich einen Punkt aufgreifen, den wir vielleicht übersehen haben? Nutze die verfügbaren Gespräche und begründe deine Wahl."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Who hasn’t had a chance to speak yet?"
+msgstr "Wer ist noch nicht zu Wort gekommen?"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"

@@ -39,6 +39,10 @@ msgstr "{count, plural, one {# klíčový bod} few {# klíčové body} many {# k
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# klíčový bod} few {# klíčové body} many {# klíčového bodu} other {# klíčových bodů}}"
 
+#: src/features/present-map/AskMapActions.tsx
+msgid "A bench in the shade, with room for a wheelchair"
+msgstr "Lavička ve stínu s místem pro vozík"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "A dashed line means no passage was cited for that relationship."
 msgstr "Přerušovaná čára znamená, že pro tento vztah nebyla citována žádná pasáž."
@@ -69,12 +73,28 @@ msgid "Arrange"
 msgstr "Uspořádat"
 
 #: src/features/present-map/PilotRoute.tsx
+msgid "Back to Ask"
+msgstr "Zpět do Ask"
+
+#: src/features/present-map/PilotRoute.tsx
 msgid "Back to Present"
 msgstr "Zpět na Prezentovat"
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Back to rehearsal"
 msgstr "Zpět ke zkoušce"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Based on the latest Monitor counts"
+msgstr "Podle posledních údajů z Monitoru"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Before closing, ask which part of the conversation people most want others to understand."
+msgstr "Před koncem se zeptejte, kterou část rozhovoru by podle účastníků měli ostatní především pochopit."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Before you begin, check that everyone knows what will be recorded and who can see it."
+msgstr "Než začnete, ověřte, že všichni vědí, co se bude nahrávat a kdo k tomu bude mít přístup."
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Checking the room screen…"
@@ -84,6 +104,10 @@ msgstr "Kontrola obrazovky v sále…"
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Checking this view…"
 msgstr "Kontrola tohoto zobrazení…"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Choose points on the Map and rehearse in private."
+msgstr "Vyberte body na mapě a vyzkoušejte si prezentaci v soukromí."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
@@ -143,17 +167,42 @@ msgstr "Zahodit zkoušku"
 msgid "Discard this rehearsal?"
 msgstr "Zahodit tuto zkoušku?"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Draft a follow-up in Ask"
+msgstr "Připravit doplňující otázku v Ask"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Tažením se posunete, dvěma prsty nebo kolečkem změníte měřítko."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Example"
+msgstr "Příklad"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Prozkoumat mapu"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "From your Host guide"
+msgstr "Z vašeho průvodce pro hostitele"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Get one private suggestion from your guide or Monitor."
+msgstr "Získejte soukromý tip z průvodce nebo Monitoru."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Give everyone a moment to think, then invite someone who hasn’t spoken yet to add a different view."
+msgstr "Dejte všem chvilku na rozmyšlenou. Pak vyzvěte někoho, kdo ještě nemluvil, aby nabídl jiný pohled."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Grid"
 msgstr "Mřížka"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "Help me with my session"
+msgstr "Pomozte mi se setkáním"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Hide evidence"
@@ -192,6 +241,10 @@ msgstr "Živý výrok"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Map"
 msgstr "Mapa"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Monitor shows a possible interruption. Check which devices need help before moving on."
+msgstr "Monitor hlásí možné přerušení. Než budete pokračovat, ověřte, která zařízení potřebují pomoc."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Move step {order} down"
@@ -281,6 +334,10 @@ msgstr "Na mapu se vejde jen část projektu. Počty zahrnují pouze zde zobraze
 msgid "Only show points available to the room"
 msgstr "Zobrazit jen body, které smí vidět publikum"
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Open Monitor"
+msgstr "Otevřít Monitor"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
 msgstr "Body v čase"
@@ -359,6 +416,10 @@ msgstr "Vyberte klíčový bod a přečtěte si ho."
 msgid "Select a pair to read the passages cited for it."
 msgstr "Výběrem dvojice si přečtete citované pasáže."
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Session tip"
+msgstr "Tip pro setkání"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Shares a passage with another pair"
 msgstr "Sdílí pasáž s jinou dvojicí"
@@ -383,6 +444,14 @@ msgstr "Zobrazit příběh"
 msgid "Show this step in a separate window on this computer. The room follows when you change steps."
 msgstr "Zobrazte tento krok v samostatném okně na tomto počítači. Obrazovka v sále bude sledovat vaše kroky."
 
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Some recordings are still being transcribed. Ask the room what should be kept while you wait."
+msgstr "Některé nahrávky se ještě přepisují. Mezitím se zeptejte účastníků, co by se mělo zachovat."
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "Some recordings show errors. Open Monitor to check which ones need attention."
+msgstr "U některých nahrávek se vyskytly chyby. Otevřete Monitor a podívejte se, které vyžadují pozornost."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
 msgstr "Mluvili sami za sebe"
@@ -394,6 +463,15 @@ msgstr "Vztahy mezi zúčastněnými stranami"
 #: src/features/present-map/StoryPanel.tsx
 msgid "Story"
 msgstr "Příběh"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "Tell a story"
+msgstr "Vyprávět příběh"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Tell a story (opens in a new tab to keep your draft)"
+msgstr "Vyprávět příběh (otevře se na nové kartě, aby se zachoval koncept)"
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "The room screen did not respond. Allow pop-ups and try again."
@@ -479,6 +557,14 @@ msgstr "Zobrazení"
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Waiting for the room screen…"
 msgstr "Čekání na obrazovku v sále…"
+
+#: src/features/present-map/SessionSuggestion.tsx
+msgid "What is one question I could ask the room to bring out a point we might have missed? Use the available conversations and explain why."
+msgstr "Jakou jednu otázku bych mohl položit účastníkům, aby se ukázalo, co nám možná uniklo? Vycházej z dostupných rozhovorů a vysvětli proč."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Who hasn’t had a chance to speak yet?"
+msgstr "Kdo ještě neměl příležitost promluvit?"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"
