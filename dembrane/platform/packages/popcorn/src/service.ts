@@ -22,6 +22,7 @@ import {
   type Json,
   list,
   orStr,
+  parseDt,
   pyEqual,
   pyIso,
   strip,
@@ -866,8 +867,19 @@ export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: bool
     ...list(dict(settings.presentation).hidden_items).map(String),
     ...list(dict(draft.presentation).hidden_items).map(String),
   ]);
+  // Only a genuinely running, as yet empty deck is waiting for its opening
+  // phrase. Hiding or withdrawing the last phrase is a different state.
+  const until = parseDt(loop.expires_at);
+  const opening =
+    loop.status === "active" &&
+    (!until || d.now() < until) &&
+    !Object.entries(dict(current.files)).some(
+      ([name, file]) => name.startsWith("popcorn/") && list(dict(file).items).length > 0,
+    );
+  const display = opening && host ? await withWaiting(d, bundle, state, projectId) : bundle;
   return {
-    files: dict(bundle.files),
+    files: dict(display.files),
+    ...(opening ? { opening: true as const } : {}),
     hidden,
     // A changed accepted text invalidates the previous read even if the old
     // session still has a file for this conversation.

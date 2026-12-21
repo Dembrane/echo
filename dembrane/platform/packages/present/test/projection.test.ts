@@ -22,6 +22,81 @@ const receipt = {
 };
 const sources: PresentationSources = { conversations: [conversation], points: [receipt] };
 
+test("the live opening describes activity to the host without disclosing counts to the room", () => {
+  const deck: RehearsalDeck = {
+    files: { "session.json": { waiting: { recording: 11, being_read: 2 } } },
+    opening: true,
+    hidden: new Set(),
+    matchesAcceptedText: () => true,
+  };
+  const empty = { ...sources, points: [] };
+  expect(projectResults(empty, deck, "host", true).awaiting).toBe("reading");
+  expect(projectResults(empty, deck, "host", false).awaiting).toBeUndefined();
+  expect(projectResults(empty, deck, "room", true)).toEqual({
+    audience: "room",
+    awaiting: "first",
+    conversations: [],
+    points: [],
+    truncated: false,
+  });
+  expect(projectResults(sources, deck, "room", true).awaiting).toBeUndefined();
+  expect(projectResults(empty, null, "room", true).awaiting).toBeUndefined();
+});
+
+test("precise point and conversation times never reach the room or change its references", () => {
+  const deck: RehearsalDeck = {
+    files: {
+      "session.json": { transcripts: [{ id: "raw", duration: 123.5, label: "PRIVATE" }] },
+      "popcorn/raw.json": {
+        items: [
+          { id: "p1", phrase: "Open the hall", at: "2026-03-15T10:52:00+02:00" },
+          { id: "p2", phrase: "Every Sunday", at: "PRIVATE" },
+        ],
+      },
+    },
+    hidden: new Set(),
+    matchesAcceptedText: () => true,
+  };
+  const host = projectResults(sources, deck, "host", true);
+  const room = projectResults(sources, deck, "room", true);
+  expect(host.conversations[0]?.durationSeconds).toBe(123.5);
+  expect(host.points[1]?.spokenAt).toBe("2026-03-15T08:52:00.000Z");
+  expect(host.points[2]?.spokenAt).toBeUndefined();
+  expect(JSON.stringify(room)).not.toMatch(/PRIVATE|spokenAt|durationSeconds|08:52/);
+  expect(room.points.map((p) => p.revision)).toEqual(host.points.map((p) => p.revision));
+});
+
+test("the question-form flag applies only to live phrases and only once", () => {
+  const deck: RehearsalDeck = {
+    files: {
+      "popcorn/raw.json": {
+        items: [
+          {
+            id: "why",
+            phrase: "Why now",
+            question: true,
+            translations: [{ language: "nl", text: "Waarom nu" }],
+          },
+          { id: "when", phrase: "When?", question: true },
+          { id: "where", phrase: "أين؟", question: true },
+          { id: "what", phrase: "We wonder what happens next", kind: "question" },
+        ],
+      },
+    },
+    hidden: new Set(),
+    matchesAcceptedText: () => true,
+  };
+  const { points } = projectResults(sources, deck, "room", true);
+  expect(points.map((p) => p.phrase)).toEqual([
+    receipt.phrase,
+    "Why now?",
+    "When?",
+    "أين؟",
+    "We wonder what happens next",
+  ]);
+  expect(points[1]?.translations?.[0]?.text).toBe("Waarom nu?");
+});
+
 test("language faces follow one visible phrase without translated evidence or internal keys", () => {
   const translated = { language: "nl", text: "Een bank in de schaduw" };
   const original = {

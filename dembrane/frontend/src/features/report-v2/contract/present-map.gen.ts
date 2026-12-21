@@ -13,6 +13,8 @@ export interface PilotConversation {
   number: number;
   title: string | null;
   recordedAt: string | null;
+  /** Private timing for the host's playable timeline. */
+  durationSeconds?: number;
 }
 
 export interface PilotPoint {
@@ -28,6 +30,8 @@ export interface PilotPoint {
   kind: string | null;
   verified: boolean;
   verbatim: boolean;
+  /** Precise timing, when supplied, stays on the private instrument. */
+  spokenAt?: string;
   /** Existing translations of this phrase. These are never verbatim evidence. */
   translations?: { language: string; text: string }[];
   /** Only the private view can carry a supporting passage. */
@@ -42,6 +46,8 @@ export interface PilotSnapshot {
   truncated: boolean;
   /** Private only. Existing phrases no longer matched the accepted transcript. */
   staleConversations?: number;
+  /** Only the host sees the reason. No counts or identities reach the room. */
+  awaiting?: "first" | "recording" | "reading";
 }
 
 /** Host-only, drawn from stored results. Never part of a room snapshot. */
