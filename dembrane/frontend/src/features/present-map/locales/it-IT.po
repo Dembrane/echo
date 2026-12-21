@@ -374,6 +374,10 @@ msgstr "Fine dell’intervallo"
 msgid "Except: {name}"
 msgstr "Tranne {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Esci dalla modalità a schermo intero"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Esplora la mappa"
@@ -421,6 +425,10 @@ msgstr "Stai seguendo la storia"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
 msgstr "Attriti"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Schermo intero"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Go back"

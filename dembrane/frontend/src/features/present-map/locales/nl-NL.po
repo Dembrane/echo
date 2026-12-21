@@ -374,6 +374,10 @@ msgstr "Einde van tijdvenster"
 msgid "Except: {name}"
 msgstr "Behalve {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Volledig scherm sluiten"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Kaart verkennen"
@@ -421,6 +425,10 @@ msgstr "Je volgt het verhaal"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
 msgstr "Wrijving"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Volledig scherm"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Go back"

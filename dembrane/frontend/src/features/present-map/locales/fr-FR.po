@@ -374,6 +374,10 @@ msgstr "Fin de la période"
 msgid "Except: {name}"
 msgstr "Sauf {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Quitter le plein écran"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Explorer la carte"
@@ -421,6 +425,10 @@ msgstr "Suivi du récit"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
 msgstr "Frictions"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Plein écran"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Go back"

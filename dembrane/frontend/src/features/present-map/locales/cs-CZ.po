@@ -374,6 +374,10 @@ msgstr "Konec časového úseku"
 msgid "Except: {name}"
 msgstr "Kromě „{name}“"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Ukončit režim celé obrazovky"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Prozkoumat mapu"
@@ -421,6 +425,10 @@ msgstr "Sledujete příběh"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
 msgstr "Třecí plochy"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Celá obrazovka"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Go back"

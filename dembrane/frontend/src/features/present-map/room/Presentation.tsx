@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { ReportV2 } from "@/features/report-v2/ui/ReportV2";
 import type { StartingTurn } from "../presentation/Popcorn";
 import { ReportReader } from "../presentation/ReportReader";
@@ -10,6 +10,7 @@ import classes from "./Presentation.module.css";
 import type { RoomContent, RoomPosition } from "./roomFrame";
 
 interface Props {
+	projector?: ReactNode;
 	content: RoomContent;
 	turn?: StartingTurn;
 	receive?: RoomPosition | null;
@@ -30,13 +31,18 @@ export function Presentation(props: Props) {
 	}, [waiting, count]);
 	if (waiting || count)
 		return (
-			<output className={classes.opening} data-testid="room-opening">
-				{waiting ? (
-					<Trans>Waiting for the first key point.</Trans>
-				) : (
-					<span>{count}</span>
+			<div className={classes.opening}>
+				{props.projector && (
+					<div className={classes.sizeControl}>{props.projector}</div>
 				)}
-			</output>
+				<output data-testid="room-opening">
+					{waiting ? (
+						<Trans>Waiting for the first key point.</Trans>
+					) : (
+						<span>{count}</span>
+					)}
+				</output>
+			</div>
 		);
 	return <Reading {...props} />;
 }

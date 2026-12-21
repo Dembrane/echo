@@ -17,7 +17,13 @@
 	height: 100dvh;
 	overflow: hidden;
 }
+.sizeControl {
+	position: absolute;
+	inset-block-start: 12px;
+	inset-inline-end: 12px;
+}
 .opening {
+	position: relative;
 	background: var(--app-background);
 	display: grid;
 	align-items: center;
@@ -30,7 +36,7 @@
 	line-height: 1.15;
 	text-wrap: balance;
 }
-.opening span {
+.opening output > span {
 	font-size: clamp(80px, 22vmin, 240px);
 	font-variant-numeric: tabular-nums;
 }

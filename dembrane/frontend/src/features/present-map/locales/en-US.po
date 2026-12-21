@@ -374,6 +374,10 @@ msgstr "End of time window"
 msgid "Except: {name}"
 msgstr "Except: {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Exit fullscreen"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Explore the Map"
@@ -421,6 +425,10 @@ msgstr "Following story"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
 msgstr "Friction"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Full screen"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Go back"

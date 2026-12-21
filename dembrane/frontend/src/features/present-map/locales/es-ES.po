@@ -374,6 +374,10 @@ msgstr "Fin del intervalo"
 msgid "Except: {name}"
 msgstr "Excepto {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Salir de pantalla completa"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Explorar el mapa"
@@ -421,6 +425,10 @@ msgstr "Siguiendo la historia"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
 msgstr "Fricción"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Pantalla completa"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Go back"

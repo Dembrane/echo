@@ -210,7 +210,14 @@ export function ReportReader({
 		}
 		setFormat(to);
 	};
-	const detach = () => {
+	const detach = (event: { target: EventTarget }) => {
+		// Making the projector full screen changes only this display. The
+		// audience should keep following the presenter through the resize.
+		if (
+			event.target instanceof Element &&
+			event.target.closest("[data-room-display]")
+		)
+			return;
 		if (!broadcast && receive && !browsing) {
 			setInherited(receive.subset);
 			setBrowsing(true);
@@ -387,7 +394,7 @@ export function ReportReader({
 			onWheelCapture={detach}
 			onKeyDownCapture={(e) => {
 				if (!["Tab", "Shift", "Alt", "Meta", "Control"].includes(e.key))
-					detach();
+					detach(e);
 			}}
 		>
 			{readerControls}

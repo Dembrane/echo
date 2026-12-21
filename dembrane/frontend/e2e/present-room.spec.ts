@@ -97,6 +97,11 @@ test("only a paired screen reads the room and a withdrawn point clears it", asyn
 	const viewer = room.getByTestId("room-reader");
 	await expect(viewer).toContainText("A bench in the shade");
 	await expect(viewer.getByTestId("focus-slide")).toBeVisible();
+	if (await room.evaluate(() => document.fullscreenEnabled)) {
+		await viewer.getByRole("button", { name: "Full screen" }).click();
+		await viewer.getByRole("button", { name: "Exit fullscreen" }).click();
+		await expect(viewer.getByTestId("focus-slide")).toBeVisible();
+	}
 	await viewer.getByTestId("presentation-map").click();
 	await expect(viewer.getByTestId("presentation-story")).toBeVisible();
 	await viewer.getByTestId("presentation-story").click();

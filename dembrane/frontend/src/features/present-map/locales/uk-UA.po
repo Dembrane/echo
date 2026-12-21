@@ -374,6 +374,10 @@ msgstr "Кінець проміжку часу"
 msgid "Except: {name}"
 msgstr "Крім «{name}»"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Вийти з повноекранного режиму"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Дослідити карту"
@@ -421,6 +425,10 @@ msgstr "Ви стежите за історією"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
 msgstr "Суперечності"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "На весь екран"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Go back"
