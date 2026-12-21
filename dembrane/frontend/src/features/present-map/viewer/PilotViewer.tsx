@@ -36,6 +36,10 @@ import {
 	useRef,
 	useState,
 } from "react";
+import {
+	RECEIPT_KINDS,
+	type ReceiptKind,
+} from "@/features/report-v2/contract/contract.gen";
 import type {
 	PilotPoint,
 	PilotSnapshot,
@@ -43,7 +47,11 @@ import type {
 import { TAP_K } from "@/features/report-v2/engine/camera";
 import { useReportV2Catalog } from "@/features/report-v2/i18n";
 import { CARD_BOXES } from "@/features/report-v2/layout/compute";
-import type { ChapterCamera, EngineView } from "@/features/report-v2/types";
+import type {
+	ChapterCamera,
+	EngineView,
+	MapCanvasProps,
+} from "@/features/report-v2/types";
 import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { MapCanvas } from "@/features/report-v2/ui/MapCanvas";
 import { kindLabel } from "@/lib/receiptKind";
@@ -63,7 +71,7 @@ export interface PilotViewerProps {
 	snapshot: PilotSnapshot;
 	view: PilotView;
 	onChange: (view: PilotView) => void;
-	/** A room: explore freely, with no private evidence and nothing to edit. */
+	/** A rehearsal or room step. Only the presenter controls the view. */
 	readOnly?: boolean;
 }
 
@@ -81,10 +89,19 @@ const Mark = ({ icon: I, children }: { icon: Icon; children: ReactNode }) => (
 	</span>
 );
 
-/** On a phone the switches scroll sideways. Starting playback brings its steps into view. */
-const reveal = (step: HTMLElement | null) => {
-	const row = step?.parentElement;
-	if (row) row.scrollLeft = row.scrollWidth;
+const pointKind = (kind: ReceiptKind) =>
+	RECEIPT_KINDS.includes(kind) ? kindLabel(kind) : t`Key point`;
+
+const pointLabels: MapCanvasProps["pointLabels"] = {
+	counts: (points, conversations) =>
+		[
+			plural(points, { one: "# key point", other: "# key points" }),
+			plural(conversations, {
+				one: "# conversation",
+				other: "# conversations",
+			}),
+		].join(" · "),
+	kind: pointKind,
 };
 
 /** One point as its card reads: number and kind, the words, then what is known about them. */
@@ -193,7 +210,10 @@ function Viewer({
 		() => playOrder(index, viewId, entity),
 		[index, viewId, entity],
 	);
-	const total = (entity === "points" ? full.popcorns : full.conversations).size;
+	const total =
+		entity === "points"
+			? snapshot.points.length
+			: snapshot.conversations.length;
 	const found = `${order.length} / ${total}`;
 	// The server may send part of a project, and the map leaves out what it cannot place.
 	const partial =
@@ -314,7 +334,7 @@ function Viewer({
 		return day ? formatDay(day, locale) : t`No date`;
 	};
 	const placeOf = (id: string) =>
-		`${index.popcorns.get(id)?.code} · ${kindLabel(kindOf(pointOf(id)))}`;
+		`${index.popcorns.get(id)?.code} · ${pointKind(kindOf(pointOf(id)))}`;
 	const homeOf = (id: string) => index.popcorns.get(id)?.conversationId ?? "";
 	const members = current ? (index.conversationMembers.get(current) ?? []) : [];
 	const count = members.length;
@@ -326,144 +346,160 @@ function Viewer({
 
 	return (
 		<section
-			className={classes.root}
+			className={`${classes.root} ph-no-capture`}
 			aria-label={t`Map`}
-			onKeyDownCapture={onKeys}
+			onKeyDownCapture={host ? onKeys : undefined}
+			data-fixed={!host || undefined}
 			{...testId("present-map-viewer")}
 		>
-			<div className={classes.tools}>
-				<TextInput
-					type="search"
-					ref={searchField}
-					autoComplete="off"
-					className={`${classes.search} ph-no-capture`}
-					aria-label={t`Search the map`}
-					placeholder={t`Search the map`}
-					value={view.query}
-					onChange={(event) => change({ query: event.currentTarget.value })}
-					leftSection={<MagnifyingGlassIcon size={16} aria-hidden />}
-					leftSectionPointerEvents="none"
-					rightSectionWidth={
-						view.query ? `calc(${found.length}ch + 40px)` : undefined
-					}
-					rightSection={
-						view.query && (
-							<Group gap="xs" wrap="nowrap" ms="auto">
+			{host && (
+				<div className={classes.tools}>
+					<TextInput
+						type="search"
+						ref={searchField}
+						autoComplete="off"
+						className={`${classes.search} ph-no-capture`}
+						aria-label={t`Search the map`}
+						placeholder={t`Search the map`}
+						value={view.query}
+						onChange={(event) => change({ query: event.currentTarget.value })}
+						leftSection={<MagnifyingGlassIcon size={16} aria-hidden />}
+						leftSectionPointerEvents="none"
+						rightSectionWidth={
+							view.query ? `calc(${found.length}ch + 40px)` : undefined
+						}
+						rightSection={
+							view.query && (
+								<Group gap="xs" wrap="nowrap" ms="auto">
+									<Text
+										component="output"
+										size="sm"
+										c="dimmed"
+										className="whitespace-nowrap tabular-nums"
+									>
+										{found}
+									</Text>
+									<CloseButton
+										icon={<XIcon size={16} aria-hidden />}
+										aria-label={t`Clear search`}
+										onClick={() => {
+											change({ query: "" });
+											searchField.current?.focus();
+										}}
+									/>
+								</Group>
+							)
+						}
+						{...testId("present-map-search")}
+					/>
+					<div className={classes.switches}>
+						<SegmentedControl
+							aria-label={t`Show`}
+							value={entity}
+							onChange={(value) => show(value as PilotView["entity"])}
+							data={[
+								{ label: t`Key points`, value: "points" },
+								{ label: t`Conversations`, value: "conversations" },
+							]}
+						/>
+						<SegmentedControl
+							aria-label={t`Arrange`}
+							value={view.layout}
+							onChange={(value) =>
+								change({ layout: value as PilotView["layout"] })
+							}
+							data={[
+								{ label: t`Columns`, value: "columns" },
+								{ label: t`Timeline`, value: "timeline" },
+							]}
+						/>
+						<Button
+							color={playback ? undefined : "gray"}
+							className={classes.toggle}
+							aria-pressed={playback}
+							disabled={!playback && !order.length}
+							leftSection={<PlayIcon size={16} aria-hidden />}
+							onClick={(event) => {
+								// Safari leaves focus outside the viewer after a click. Keep
+								// arrow keys available as soon as the presenter starts playback.
+								event.currentTarget.focus({ preventScroll: true });
+								play(!playback);
+							}}
+							{...testId("present-map-playback")}
+						>
+							<Trans>One at a time</Trans>
+						</Button>
+						{/* aria-disabled, not disabled: a button that is disabled while it has the
+					    focus drops the keys pressed after it. */}
+						{playback && (
+							<>
+								<ActionIcon
+									aria-label={t`Previous`}
+									aria-disabled={at <= 0}
+									data-disabled={at <= 0 || undefined}
+									onClick={() => step(at - 1)}
+								>
+									<CaretLeftIcon size={20} aria-hidden />
+								</ActionIcon>
 								<Text
 									component="output"
 									size="sm"
-									c="dimmed"
 									className="whitespace-nowrap tabular-nums"
+									{...testId("present-map-position")}
 								>
-									{found}
+									{at + 1} / {order.length}
 								</Text>
-								<CloseButton
-									icon={<XIcon size={16} aria-hidden />}
-									aria-label={t`Clear search`}
-									onClick={() => {
-										change({ query: "" });
-										searchField.current?.focus();
-									}}
-								/>
-							</Group>
-						)
-					}
-					{...testId("present-map-search")}
-				/>
-				<div className={classes.switches}>
-					<SegmentedControl
-						aria-label={t`Show`}
-						value={entity}
-						onChange={(value) => show(value as PilotView["entity"])}
-						data={[
-							{ label: t`Key points`, value: "points" },
-							{ label: t`Conversations`, value: "conversations" },
-						]}
-					/>
-					<SegmentedControl
-						aria-label={t`Arrange`}
-						value={view.layout}
-						onChange={(value) =>
-							change({ layout: value as PilotView["layout"] })
-						}
-						data={[
-							{ label: t`Columns`, value: "columns" },
-							{ label: t`Timeline`, value: "timeline" },
-						]}
-					/>
-					<Button
-						color={playback ? undefined : "gray"}
-						className={classes.toggle}
-						aria-pressed={playback}
-						disabled={!playback && !order.length}
-						leftSection={<PlayIcon size={16} aria-hidden />}
-						onClick={() => play(!playback)}
-						{...testId("present-map-playback")}
-					>
-						<Trans>One at a time</Trans>
-					</Button>
-					{/* aria-disabled, not disabled: a button that is disabled while it has the
-					    focus drops the keys pressed after it. */}
-					{playback && (
-						<>
-							<ActionIcon
-								aria-label={t`Previous`}
-								aria-disabled={at <= 0}
-								data-disabled={at <= 0 || undefined}
-								onClick={() => step(at - 1)}
-							>
-								<CaretLeftIcon size={20} aria-hidden />
-							</ActionIcon>
-							<Text
-								component="output"
-								size="sm"
-								className="whitespace-nowrap tabular-nums"
-								{...testId("present-map-position")}
-							>
-								{at + 1} / {order.length}
-							</Text>
-							<ActionIcon
-								ref={reveal}
-								aria-label={t`Next`}
-								aria-disabled={at >= order.length - 1}
-								data-disabled={at >= order.length - 1 || undefined}
-								onClick={() => step(at + 1)}
-							>
-								<CaretRightIcon size={20} aria-hidden />
-							</ActionIcon>
-						</>
-					)}
-					<ActionIcon
-						ms="auto"
-						aria-label={t`Recenter`}
-						title={t`Recenter`}
-						aria-disabled={moved !== framing}
-						data-disabled={moved !== framing || undefined}
-						onClick={() => setMoved(null)}
-					>
-						<CornersOutIcon size={20} aria-hidden />
-					</ActionIcon>
+								<ActionIcon
+									aria-label={t`Next`}
+									aria-disabled={at >= order.length - 1}
+									data-disabled={at >= order.length - 1 || undefined}
+									onClick={() => step(at + 1)}
+								>
+									<CaretRightIcon size={20} aria-hidden />
+								</ActionIcon>
+							</>
+						)}
+						<ActionIcon
+							ms="auto"
+							aria-label={t`Recenter`}
+							title={t`Recenter`}
+							aria-disabled={moved !== framing}
+							data-disabled={moved !== framing || undefined}
+							onClick={() => setMoved(null)}
+						>
+							<CornersOutIcon size={20} aria-hidden />
+						</ActionIcon>
+					</div>
 				</div>
-			</div>
+			)}
 			{partial && (
-				<Text size="sm" c="dimmed">
-					<Trans>This map shows part of the project.</Trans>
+				<Text size="sm" c="dimmed" role="status">
+					<Trans>
+						Only part of this project fits on the Map. Counts cover the points
+						shown here.
+					</Trans>
 				</Text>
 			)}
-			<div className={classes.body}>
+			<div
+				className={classes.body}
+				data-overview={(!host && !current) || undefined}
+			>
 				<div
 					ref={stage.ref}
+					inert={!host}
 					className={classes.stage}
 					{...testId("present-map-stage")}
 				>
 					{order.length > 0 ? (
 						<MapCanvas
+							pointLabels={pointLabels}
 							index={index}
 							view={mapView}
 							camera={moved === framing ? undefined : camera}
 							label={`${hint} ${t`Drag to move, pinch or scroll to zoom.`}`}
-							onMove={() => setMoved(framing)}
+							onMove={host ? () => setMoved(framing) : undefined}
 							onSelect={(id) => {
+								if (!host) return;
 								setMoved(null);
 								// During playback a tap beside the cards keeps the item on screen.
 								if (id || !playback) change({ selectedId: id });
@@ -487,10 +523,10 @@ function Viewer({
 					{...testId("present-map-detail")}
 				>
 					{!current ? (
-						order.length > 0 && <Text c="dimmed">{hint}</Text>
+						host && order.length > 0 && <Text c="dimmed">{hint}</Text>
 					) : (
 						<>
-							{!playback && (
+							{host && !playback && (
 								<CloseButton
 									className={classes.close}
 									icon={<XIcon size={16} aria-hidden />}

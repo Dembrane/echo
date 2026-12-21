@@ -206,7 +206,7 @@ describe("PilotViewer", () => {
 		expect(view().selectedId).toBe("c");
 		expect(map().view.selectedId).toBe("c");
 		// An old project: the numbered label, a real phrase and what is known about it.
-		expect(within(detail()).getByText("12.1 · Popcorn")).toBeTruthy();
+		expect(within(detail()).getByText("12.1 · Key point")).toBeTruthy();
 		expect(
 			within(detail()).getByText("Conversation 12 · Dec 1, 2026"),
 		).toBeTruthy();
@@ -254,14 +254,15 @@ describe("PilotViewer", () => {
 			{ snapshot: { ...snapshot, audience: "room" as const } },
 		]) {
 			cleanup();
-			hit.mockReturnValue("b");
-			await open(room);
-			tap();
+			const { onChange } = await open({ ...room, view: { selectedId: "b" } });
 			expect(within(detail()).getByText(/We need shade/)).toBeTruthy();
 			expect(screen.queryByTestId("present-map-evidence-toggle")).toBeNull();
+			expect(screen.queryByTestId("present-map-search")).toBeNull();
+			expect(screen.queryByTestId("present-map-playback")).toBeNull();
+			expect(screen.queryByLabelText("Clear selection")).toBeNull();
 			hit.mockReturnValue("c");
 			tap();
-			expect(within(detail()).getByText("Visit the café")).toBeTruthy();
+			expect(onChange).not.toHaveBeenCalled();
 			expect(document.body.textContent).not.toContain("private passage");
 			expect(document.body.textContent).not.toContain("Not shown in the room");
 		}
@@ -317,6 +318,7 @@ describe("PilotViewer", () => {
 		const position = () =>
 			screen.getByTestId("present-map-position").textContent;
 		fireEvent.click(button("One at a time"));
+		expect(document.activeElement).toBe(button("One at a time"));
 		// The view names the first item: a room that follows it shows the same one.
 		expect(view()).toMatchObject({ playback: true, selectedId: "a" });
 		expect(position()).toBe("1 / 3");
@@ -416,7 +418,7 @@ describe("PilotViewer", () => {
 
 	it("says what is missing on an empty or partial map", async () => {
 		const partial = () =>
-			screen.queryByText("This map shows part of the project.");
+			screen.queryByText(/Only part of this project fits on the Map/);
 		await open();
 		expect(partial()).toBeNull();
 		cleanup();

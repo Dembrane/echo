@@ -888,7 +888,12 @@ export function computeGroupColumns(
 
 		return style === "wrap"
 			? packWrappedColumns(specs, boxes.conversation)
-			: packSingleRowColumns(specs, boxes.conversation, opts?.maxColsPerGroup);
+			: packSingleRowColumns(
+					specs,
+					boxes.conversation,
+					opts?.maxColsPerGroup,
+					opts?.maxRowsPerColumn,
+				);
 	}
 
 	// Both mode: group each column's Popcorns under their Conversation card when the

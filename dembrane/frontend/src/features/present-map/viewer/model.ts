@@ -23,7 +23,7 @@ import type {
 	PopcornNode,
 } from "@/features/report-v2/types";
 
-/** What the viewer shows. Plain data: it can be kept in an address, a story step or a room. */
+/** What the viewer shows. The query stays private to this tab. */
 export interface PilotView {
 	layout: "columns" | "timeline";
 	entity: "points" | "conversations";
@@ -52,7 +52,7 @@ const fold = (text: string) =>
 
 interface Shown {
 	conversation: PilotConversation;
-	/** "04": as wide as the highest number, so codes sort like numbers. */
+	/** "04": with leading zeroes for single digits, stable across searches. */
 	code: string;
 	/** The conversation's points that match, each with its code, "04.2". */
 	points: { point: PilotPoint; code: string }[];
@@ -69,14 +69,13 @@ function shown(snapshot: PilotSnapshot, query: string): Shown[] {
 		const key = fold(text);
 		return terms.every((term) => key.includes(term));
 	};
-	// ponytail: the map lays out at most SCREEN_ITEM_MAX cards of a type, so a larger project
-	// shows its first conversations and their first points, and a search looks through those.
-	// Page or group them when projects outgrow this.
+	// The renderer has a card budget. Apply it to matching points so a search
+	// can still find the last result in a larger snapshot.
 	const conversations = snapshot.conversations.slice(0, SCREEN_ITEM_MAX);
-	const width = Math.max(2, ...conversations.map((c) => `${c.number}`.length));
+
 	const rows = new Map<string, Shown & { name: string; count: number }>();
 	for (const conversation of conversations) {
-		const code = `${conversation.number}`.padStart(width, "0");
+		const code = `${conversation.number}`.padStart(2, "0");
 		rows.set(conversation.id, {
 			code,
 			conversation,
@@ -90,14 +89,14 @@ function shown(snapshot: PilotSnapshot, query: string): Shown[] {
 		const row = rows.get(point.conversationId);
 		// A point without its conversation has no label to stand beside, so it is left out.
 		if (!row) continue;
-		if (room === 0) break;
-		room -= 1;
 		row.count += 1;
-		if (matches(`${point.phrase} ${row.name}`))
+		if (room && matches(`${point.phrase} ${row.name}`)) {
 			row.points.push({ code: `${row.code}.${row.count}`, point });
+			room -= 1;
+		}
 	}
 	return [...rows.values()].filter(
-		(row) => row.points.length > 0 || matches(row.name),
+		(row) => row.points.length > 0 || (!row.count && matches(row.name)),
 	);
 }
 
@@ -142,7 +141,7 @@ export const worded = ({ phrase, verbatim }: PilotPoint) =>
 	verbatim && !/^["“„«‘']/.test(phrase.trim()) ? t`“${phrase}”` : phrase;
 
 const KINDS: readonly string[] = RECEIPT_KINDS;
-/** A missing or newer kind. The map draws no icon for it and names it "Popcorn". */
+/** A missing or newer kind. The map draws no icon for it and names it "Key point". */
 export const kindOf = (point: PilotPoint) =>
 	(KINDS.includes(point.kind ?? "") ? point.kind : "popcorn") as ReceiptKind;
 
@@ -251,12 +250,10 @@ export function pilotIndex(
 	});
 	return buildIndex({
 		conversations,
+		// Keep days and kinds in reading order on a single horizontal axis.
+		fitColumnTitles: true,
 		// Marks this as a map that tells verified points from unverified ones.
 		host: true,
-		// Key points stand in one row of columns, as on the portal's map, whatever the number
-		// of kinds or days. A column takes another lane beside its first once it is this tall.
-		// ponytail: the square root keeps the row near a wide screen's shape. Give the layout
-		// the stage's shape when a phone needs taller columns.
 		maxRowsPerColumn: Math.ceil(Math.sqrt(popcorns.length)),
 		measures: [],
 		popcorns,
@@ -268,8 +265,6 @@ export function pilotIndex(
 				["conversations"],
 				by("status", [status.verified, status.unverified, status.empty]),
 			),
-			// ponytail: one column a day. From eight columns on, the map wraps conversations
-			// into rows of days. Group by week or month when projects record on more days.
 			grid(
 				"days",
 				["popcorns", "conversations"],

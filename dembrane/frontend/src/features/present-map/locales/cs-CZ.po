@@ -13,31 +13,194 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/features/present-map/viewer/model.ts
+msgid "“{phrase}”"
+msgstr "„{phrase}“"
+
 #. placeholder {0}: query.data.staleConversations
 #: src/features/present-map/PilotRoute.tsx
 msgid "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
 msgstr "{0, plural, one {Jeden rozhovor se změnil. Předchozí výroky v Present zůstanou skryté do další analýzy.} few {Změnily se # rozhovory. Předchozí výroky v Present zůstanou skryté do další analýzy.} other {Změnilo se # rozhovorů. Předchozí výroky v Present zůstanou skryté do další analýzy.}}"
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{conversations, plural, one {# conversation} other {# conversations}}"
+msgstr "{conversations, plural, one {# konverzace} few {# konverzace} many {# konverzace} other {# konverzací}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{count, plural, one {# key point} other {# key points}}"
+msgstr "{count, plural, one {# klíčový bod} few {# klíčové body} many {# klíčového bodu} other {# klíčových bodů}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{points, plural, one {# key point} other {# key points}}"
+msgstr "{points, plural, one {# klíčový bod} few {# klíčové body} many {# klíčového bodu} other {# klíčových bodů}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Arrange"
+msgstr "Uspořádat"
+
 #: src/features/present-map/PilotRoute.tsx
 msgid "Back to Present"
 msgstr "Zpět na Prezentovat"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Clear search"
+msgstr "Clear search"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Clear selection"
+msgstr "Zrušit výběr"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Columns"
+msgstr "Sloupce"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Conversation {code}"
+msgstr "Rozhovor {code}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Conversations"
+msgstr "Rozhovory"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Drag to move, pinch or scroll to zoom."
+msgstr "Tažením se posunete, dvěma prsty nebo kolečkem změníte měřítko."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Hide evidence"
+msgstr "Skrýt zdroj"
+
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Keep using Present"
+msgstr "Dál používat Prezentovat"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Key point"
+msgstr "Klíčový bod"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Key points"
+msgstr "Klíčové body"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Live phrase"
+msgstr "Živý výrok"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Map"
+msgstr "Mapa"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Next"
+msgstr "Next"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No conversations to show yet."
+msgstr "Zatím nejsou žádné rozhovory k zobrazení."
+
+#: src/features/present-map/viewer/model.ts
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No date"
+msgstr "Bez data"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No key points to show yet."
+msgstr "Zatím nejsou žádné klíčové body k zobrazení."
+
+#: src/features/present-map/viewer/model.ts
+msgid "No key points yet"
+msgstr "Zatím žádné klíčové body"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Not shown in the room"
+msgstr "Nezobrazuje se v sále"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Not verified"
+msgstr "Neověřeno"
+
+#: src/features/present-map/viewer/model.ts
+msgid "Not verified yet"
+msgstr "Zatím neověřeno"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Nothing matches this search."
+msgstr "Tomuto hledání nic neodpovídá."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "One at a time"
+msgstr "Jedna po druhé"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "Na mapu se vejde jen část projektu. Počty zahrnují pouze zde zobrazené body."
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Previous"
+msgstr "Předchozí"
+
 #: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotInvitation.tsx
 msgid "Private Map"
 msgstr "Soukromá mapa"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Recenter"
+msgstr "Vycentrovat"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Search the map"
+msgstr "Hledat na mapě"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Select a conversation to read its key points."
+msgstr "Vyberte rozhovor a přečtěte si jeho klíčové body."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Select a key point to read it."
+msgstr "Vyberte klíčový bod a přečtěte si ho."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Show"
+msgstr "Show"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Show evidence"
+msgstr "Zobrazit zdroj"
 
 #: src/features/present-map/PilotRoute.tsx
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
 msgstr "Zatím není co zobrazit. Vraťte se, až bude k dispozici výsledek z Present nebo schválený klíčový bod."
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+#~ msgid "This map shows part of the project."
+#~ msgstr "Tato mapa zobrazuje část projektu."
+
 #: src/features/present-map/PilotRoute.tsx
 msgid "This private preview is unavailable for this project or account."
 msgstr "Tento soukromý náhled není pro tento projekt nebo účet dostupný."
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Timeline"
+msgstr "Časová osa"
+
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Try the Map privately"
 msgstr "Vyzkoušet mapu soukromě"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Verified by the participant"
+msgstr "Ověřeno účastníkem"
+
+#: src/features/present-map/viewer/model.ts
+msgid "With verified points"
+msgstr "S ověřenými klíčovými body"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Word for word"
+msgstr "Doslova"

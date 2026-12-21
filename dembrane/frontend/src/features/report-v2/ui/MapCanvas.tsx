@@ -65,6 +65,7 @@ function kindLabel(kind: ReceiptKind): string {
  * camera events, and hosts the hidden Phosphor kind icons rasterised into sprites.
  */
 export function MapCanvas({
+	pointLabels,
 	index,
 	view,
 	camera,
@@ -110,8 +111,9 @@ export function MapCanvas({
 			theme: (id: string) => index.themes.get(id)?.title ?? id,
 			timeBin: (key: string) => timeBinLabel(key, locale),
 			untitledConversation: (code: string) => t`Conversation ${code}`,
+			...pointLabels,
 		};
-	}, [i18n.locale, index.themes]);
+	}, [i18n.locale, index.themes, pointLabels]);
 
 	// Mount one engine for the component's lifetime.
 	useEffect(() => {

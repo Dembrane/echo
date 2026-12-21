@@ -15,19 +15,7 @@ import { initialPilotView, PilotViewer } from "./viewer";
 
 function PrivateMap({ snapshot }: { snapshot: PilotSnapshot }) {
 	const [view, setView] = useState(initialPilotView);
-	return (
-		<Stack gap="sm">
-			{snapshot.truncated && (
-				<Text size="sm" role="status">
-					<Trans>
-						Only part of this project fits on the Map. Counts cover the points
-						shown here.
-					</Trans>
-				</Text>
-			)}
-			<PilotViewer snapshot={snapshot} view={view} onChange={setView} />
-		</Stack>
-	);
+	return <PilotViewer snapshot={snapshot} view={view} onChange={setView} />;
 }
 
 function PilotSession({ projectId }: { projectId: string }) {

@@ -178,9 +178,8 @@ export function poleLabelRect(
  */
 function screenLabelRects(guides: readonly Guide[], cam: Camera): ScreenRect[] {
 	const rects: ScreenRect[] = [];
-	const outside = axisLabelsOutside(cam.k);
 	for (const g of guides) {
-		const axis = outside ? axisLabelPlace(g, guides, cam) : null;
+		const axis = axisLabelPlace(g, guides, cam);
 		if (axis) {
 			rects.push(axis.rect);
 			continue;
@@ -213,7 +212,7 @@ const AXIS_LINE_PX = AXIS_LABEL_PX * 1.24;
  * header, "rowHeader" left of a matrix row.
  */
 export interface AxisLabel {
-	place: "above" | "beside" | "inHeader" | "rowHeader";
+	place: "above" | "beside" | "inHeader" | "rowHeader" | "vertical";
 	rect: ScreenRect;
 }
 
@@ -240,6 +239,27 @@ export function axisLabelPlace(
 	guides: readonly Guide[],
 	cam: Camera,
 ): AxisLabel | null {
+	// A single row needs no collision scan. Reserve the same space here
+	// as the renderer uses, so fitting the whole Map also fits its labels.
+	if (g.type === "column" && g.axisIndex !== undefined && !g.timeKey) {
+		const b = screenBox(g, cam);
+		const width = b.right - b.left;
+		if (width >= 112) return { place: "above", rect: aboveRect(b) };
+		// Leave at least one line between successive dates on a dense timeline.
+		const stride = Math.max(1, Math.ceil(AXIS_LINE_PX / Math.max(1, width)));
+		if (g.axisIndex % stride !== 0) return null;
+		const centre = (b.left + b.right) / 2;
+		const bottom = b.top - AXIS_GAP_PX;
+		return {
+			place: "vertical",
+			rect: {
+				bottom,
+				left: centre - AXIS_LABEL_PX / 2,
+				right: centre + AXIS_LABEL_PX / 2,
+				top: bottom - 112,
+			},
+		};
+	}
 	if (!axisLabelsOutside(cam.k)) return null;
 	if (g.type === "header") {
 		const b = screenBox(g, cam);

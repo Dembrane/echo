@@ -304,6 +304,18 @@ function drawAxisLabel(
 	color: string | null,
 	tokens: CanvasTokens,
 ): void {
+	if (place === "vertical") {
+		ctx.save();
+		ctx.translate((rect.left + rect.right) / 2, rect.bottom);
+		ctx.rotate(-Math.PI / 2);
+		ctx.font = fontSpec(WEIGHT, AXIS_LABEL_PX, tokens.fontFamily);
+		ctx.fillStyle = tokens.text;
+		ctx.textAlign = "left";
+		ctx.textBaseline = "middle";
+		ctx.fillText(title, 0, 0, rect.bottom - rect.top);
+		ctx.restore();
+		return;
+	}
 	const side = AXIS_LABEL_PX * 0.6;
 	const leftAligned = place === "above" || place === "inHeader";
 	const right = rect.right - (color && !leftAligned ? side + AXIS_GAP_PX : 0);

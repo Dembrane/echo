@@ -4,7 +4,11 @@ import type {
 	PilotPoint,
 	PilotSnapshot,
 } from "@/features/report-v2/contract/present-map.gen";
-import { computeLayouts } from "@/features/report-v2/layout/compute";
+import { axisLabelPlace, fitLayout } from "@/features/report-v2/engine/camera";
+import {
+	CARD_BOXES,
+	computeLayouts,
+} from "@/features/report-v2/layout/compute";
 import { buildIndex } from "@/features/report-v2/model/index";
 import { SCREEN_ITEM_MAX } from "@/features/report-v2/model/screen";
 import type { EntityMode, Guide } from "@/features/report-v2/types";
@@ -116,7 +120,7 @@ describe("visiblePointIds", () => {
 		).toEqual(search("cafe"));
 	});
 
-	it("keeps to the cards the map can lay out, and searches those", () => {
+	it("limits what the map draws but searches the full snapshot", () => {
 		const keys = Array.from({ length: SCREEN_ITEM_MAX + 2 }, (_, i) => i);
 		const large: PilotSnapshot = {
 			...snapshot,
@@ -134,13 +138,24 @@ describe("visiblePointIds", () => {
 		expect(visiblePointIds(large, initialPilotView)).toEqual([
 			...index.popcorns.keys(),
 		]);
-		// The first point the map leaves out is not found either.
+		// A matching point past the initial screen limit is still reachable.
 		expect(
 			visiblePointIds(large, {
 				...initialPilotView,
 				query: `p${SCREEN_ITEM_MAX}`,
 			}),
-		).toEqual([]);
+		).toEqual([`p${SCREEN_ITEM_MAX}`]);
+		const overflow = pilotIndex(
+			{
+				...large,
+				points: large.points.map((p, i) =>
+					i >= SCREEN_ITEM_MAX ? { ...p, conversationId: "c1" } : p,
+				),
+			},
+			"",
+			"en",
+		);
+		expect(overflow.conversations.has("c1")).toBe(false);
 		const layouts = computeLayouts(index);
 		expect(layouts.get("kinds")?.popcorns?.nodes.has("p0")).toBe(true);
 		expect(layouts.get("status")?.conversations?.nodes.has("c0")).toBe(true);
@@ -252,10 +267,26 @@ describe("pilotIndex", () => {
 			"en",
 		);
 		const layouts = computeLayouts(many);
-		for (const viewId of ["kinds", "days"]) {
-			const boxes = columns(layouts.get(viewId)?.popcorns?.guides);
+		for (const layout of [
+			layouts.get("kinds")?.popcorns,
+			layouts.get("days")?.popcorns,
+			layouts.get("days")?.conversations,
+		]) {
+			if (!layout) throw Error("missing layout");
+			const boxes = columns(layout.guides);
 			expect(boxes).toHaveLength(10);
 			expect(new Set(boxes.map((box) => box.y)).size).toBe(1);
+			const camera = fitLayout(layout, CARD_BOXES, false, { h: 320, w: 300 });
+			let edge = 0;
+			for (const box of boxes) {
+				const label = axisLabelPlace(box, layout.guides, camera);
+				if (!label) throw Error("missing title");
+				expect(label.place).toBe("vertical");
+				expect(label.rect.left).toBeGreaterThanOrEqual(edge);
+				expect(label.rect.top).toBeGreaterThanOrEqual(0);
+				edge = label.rect.right;
+				expect(edge).toBeLessThan(300);
+			}
 		}
 	});
 

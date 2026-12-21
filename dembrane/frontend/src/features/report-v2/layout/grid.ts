@@ -35,11 +35,17 @@ export function computeGrid(
 			const groups = resolveGroups(index, x);
 			if (x.kind === "group" && x.by === "theme")
 				return computeThemeColumns(index, groups, mode, boxes);
-			const { maxRowsPerColumn } = index.artifact;
-			if (maxRowsPerColumn && mode === "popcorns") {
-				return computeGroupColumns(index, groups, mode, boxes, "row", {
+			const { maxRowsPerColumn, fitColumnTitles } = index.artifact;
+			if ((maxRowsPerColumn && mode === "popcorns") || fitColumnTitles) {
+				const layout = computeGroupColumns(index, groups, mode, boxes, "row", {
 					maxRowsPerColumn,
 				});
+				if (fitColumnTitles) {
+					let column = 0;
+					for (const guide of layout.guides)
+						if (guide.type === "column") guide.axisIndex = column++;
+				}
+				return layout;
 			}
 			if (x.kind === "time") {
 				return computeGroupColumns(index, groups, mode, boxes, "row", {

@@ -22,22 +22,26 @@
 .search input::-webkit-search-cancel-button {
 	display: none;
 }
-/* Where the switches do not fit, as on a phone, they stay one row that scrolls sideways:
-   the map keeps the height. The padding is room for a focus ring. */
 .switches {
 	flex: 1 1 auto;
+	flex-wrap: wrap;
 	min-width: 0;
-	margin: calc(-1 * var(--mantine-spacing-1));
-	padding: var(--mantine-spacing-1);
-	overflow-x: auto;
-	scrollbar-width: none;
 }
-.switches::-webkit-scrollbar {
-	display: none;
-}
+
 .switches > * {
-	flex: none;
+	max-width: 100%;
 }
+
+@container (max-width: 32rem) {
+	.search {
+		max-width: none;
+	}
+
+	.switches :global(.mantine-SegmentedControl-root) {
+		flex: 1 1 13rem;
+	}
+}
+
 .toggle[aria-pressed="true"] {
 	background: var(--app-action-tint);
 }
@@ -167,4 +171,12 @@
 	.close {
 		inset-inline-end: var(--mantine-spacing-sm);
 	}
+}
+
+.root[data-fixed] .body[data-overview] {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.root[data-fixed] .detail:empty {
+	display: none;
 }
