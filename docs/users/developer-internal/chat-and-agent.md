@@ -11,7 +11,9 @@ generated_by: docs generator
 
 For what a host sees, read [chat and Ask](../../features/chat-and-ask.md).
 
-For projects in the [private Map pilot](./private-map-release.md), Ask also has two shortcuts. “Tell a story” opens the private rehearsal. “Help me with my session” shows a suggestion based on the Host guide or the counts from `GET /api/v2/bff/conversations/monitor/summary`. Neither shortcut calls a model. A follow-up becomes a chat request only when the host sends it.
+Hosts in the [private Map pilot](./private-map-release.md) can keep Ask open beside a project page. “Ask about this” stages a question and lists the source conversations. On Send, the API resolves the selected points or citations again, checks project access and attaches the conversations to the chat. The model can use the full transcripts of attached conversations.
+
+The shortcuts can open Popcorn, a stakeholder heatmap or a saved story without creating a chat. “Help me with my session” uses the Host guide or counts from `GET /api/v2/bff/conversations/monitor/summary`. These actions make no model request.
 
 ## The two paths
 

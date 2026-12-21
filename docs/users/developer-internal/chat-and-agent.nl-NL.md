@@ -3,7 +3,7 @@ title: Chat en de assistent
 description: Hoe gewone chat en de assistent werken in de code. De packages chats en agentic, waar een antwoord en een beurt draaien, de tools en limieten van de assistent, en de bestanden om te lezen.
 audience: developer-internal
 generated_by: docs generator
-source_hash: sha256:5e64517ed96283ee4e1753b64de50692252bcff8d160883f427023d43bcfe07f
+source_hash: sha256:3f3ac58334406ab87799231332a42bc2ff775cee80176cdc72403d72a5f5dc03
 ---
 
 # Chat en de assistent
@@ -12,7 +12,9 @@ source_hash: sha256:5e64517ed96283ee4e1753b64de50692252bcff8d160883f427023d43bcf
 
 Wat een host ziet, lees je bij [chat en Stel vraag](../../features/chat-and-ask.nl-NL.md).
 
-Voor projecten in de [proef met de privékaart](./private-map-release.nl-NL.md) heeft “Stel vraag” ook twee snelkoppelingen. “Vertel een verhaal” opent de oefening. “Help me met mijn sessie” geeft een tip op basis van de hostgids of de cijfers uit `GET /api/v2/bff/conversations/monitor/summary`. Geen van beide opties roept een model aan. Een vervolgvraag gaat pas naar de chat als de host die verstuurt.
+Hosts in de [proef met de privékaart](./private-map-release.nl-NL.md) kunnen “Stel vraag” naast een projectpagina openhouden. “Vraag hierover” zet een vraag klaar en toont de brongesprekken. Bij het verzenden zoekt de API de geselecteerde punten of citaten opnieuw op, controleert de toegang tot het project en voegt de gesprekken toe aan de chat. Het model kan de volledige transcripten van de toegevoegde gesprekken gebruiken.
+
+Met de snelkoppelingen open je Popcorn, de heatmap van belanghebbenden of een opgeslagen verhaal zonder een chat te maken. “Help me met mijn sessie” gebruikt de gids voor hosts of aantallen uit `GET /api/v2/bff/conversations/monitor/summary`. Deze acties doen geen beroep op een taalmodel.
 
 ## De twee paden
 

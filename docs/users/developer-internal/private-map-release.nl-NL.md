@@ -1,82 +1,78 @@
 ---
 title: De privékaart uitbrengen
-description: Nodig een testproject uit, oefen een verhaal, controleer het zaalscherm en trek de toegang in.
+description: Nodig een testproject uit, controleer de schermen voor de host en de zaal en trek de toegang in.
 audience: developer-internal
-source_hash: sha256:9bd5d8f54a0586d60589f67927b072e0c5e87f6a1370a25246cd97bad93505a4
+source_hash: sha256:9565f2440db341ea2395f2c51a554a48d0516ad18f4e38a1bbf1f8b41db4955b
 ---
 
 # De privékaart uitbrengen
 
-Breng de API en het dashboard samen uit met een lege lijst
-`PRESENT_MAP_PROJECTS`. Houd de uitnodiging los van de
-[release van het kaartportaal](./card-portal-release.nl-NL.md). Een host kan de
-kaart uitproberen met een bestaand portaal. Een portaalupgrade verandert de
-lijst met uitgenodigde projecten niet.
+Laat `PRESENT_MAP_PROJECTS` leeg tijdens de uitrol. Voer migratie
+`0080_expand_project_map_stories.sql` uit voordat je de API en het dashboard
+uitrolt. De migratie maakt de tabel `project_map_story_revision` aan. Bestaande
+gesprekken, rapporten en presentaties blijven behouden. De
+[uitrol van het kaartportaal](./card-portal-release.nl-NL.md) staat hier los van.
+Een project kan met beide portalen de kaart uitproberen.
 
 ## Eén testproject uitnodigen
 
-Gebruik verzonnen opnames. Houd één project buiten de lijst ter vergelijking.
-Bewaar voor beide projecten de gebruikelijke presentatielink, een link naar
-een gepubliceerd rapport en een ingesloten rapport.
+Gebruik fictieve opnamen. Laat een tweede project buiten de proef. Bewaar voor
+beide projecten de gewone presentatielink, een link naar een gepubliceerd
+rapport en een ingesloten rapport.
 
-1. Laat `ENABLE_PRESENT` aanstaan. Voeg de UUID van het testproject toe aan de
-   API-instelling `PRESENT_MAP_PROJECTS`. Scheid meerdere UUID’s met komma’s.
-   Pas de configuratie toe op alle API-instanties.
+1. Zet `ENABLE_PRESENT` aan en voeg de UUID van het testproject toe aan
+   `PRESENT_MAP_PROJECTS` op alle API-instanties. Scheid meerdere UUID's met komma's.
 2. Meld je aan als host die het project mag bewerken, rapporten mag bekijken
-   en gesprekken mag lezen. Controleer of de uitnodiging verschijnt in
-   “Presenteren” en “Stel vraag”. Controleer ook met een waarnemer, een
-   afgemelde bezoeker en het project buiten de lijst. Zij mogen de
-   privéresultaten ook via een directe aanvraag niet kunnen openen.
-3. Gebruik voor de projectie een project met een bestaande presentatie en
-   toestemming om te delen. De host moet rapporten mogen publiceren. Dat
-   deelnemers een punt hebben goedgekeurd, geeft op zich geen toestemming
-   om het te projecteren.
+   en gesprekken mag lezen. Overzicht moet nog steeds als eerste openen. Open
+   Map in de zijbalk en “Stel vraag” in de bovenbalk. Controleer de oorspronkelijke
+   links en het tweede project.
+3. Probeer de privélinks als waarnemer en als bezoeker die niet is aangemeld.
+   Beiden mogen geen resultaten ontvangen. Om te projecteren moet de host ook
+   rapporten mogen publiceren. Er moet al een presentatie zijn en delen moet
+   toegestaan zijn.
+4. Test het gepubliceerde verhaal in een omgeving waar de bètaversie van de
+   rapportkaart beschikbaar is in de API en het dashboard. De uitnodiging
+   verandert de instelling voor de rapportkaart in productie niet.
 
-## Een sessie doorlopen
-
-1. Kies bij de resultaten in “Presenteren” voor “Probeer de kaart privé uit”
-   of ga in “Stel vraag” naar “Vertel een verhaal”. Controleer een oudere
-   opname en een geverifieerd overzicht. Een gesprek zonder goedgekeurde
-   titel krijgt een nummer. Een zin uit de presentatie blijft gescheiden van
-   een geverifieerd punt, ook als de woorden overeenkomen.
-2. Zoek een verzoek om een bankje in de schaduw. Kies “Deze weergave aan het
-   verhaal toevoegen”. Voeg een tweede weergave toe die laat zien waarom de
-   doorgang voor rolstoelen vrij moet blijven. Verplaats een stap, maak de
-   wijziging ongedaan en oefen. Laat het tabblad open. Als je weggaat of de
-   pagina vernieuwt, verdwijnt de oefening.
-3. Open in de analyse “Relaties tussen belanghebbenden” als er resultaten
-   zijn. Volg een paar met bronvermelding van het raster naar het netwerk.
-   Het getal telt de afzonderlijke gesprekken die bij dat paar worden
-   aangehaald. Eén passage kan bij meerdere paren horen. Een lege cel zegt
-   niets over het bestaan van een relatie tussen de groepen.
-4. Probeer in “Stel vraag” de optie “Help me met mijn sessie”. Controleer of
-   de host de gids kan gebruiken als “Monitoren” uitstaat. Als “Monitoren”
-   aanstaat, kan de tip de laatste cijfers gebruiken. Een opgestelde vraag
-   blijft in het invoerveld totdat je die verstuurt.
-
-De kaart openen, oefenen en een sessietip opvragen mogen geen presentatie,
-opname, analyseopdracht, modelaanvraag of publicatie starten. Controleer of een
-geplande presentatie nog werkt en de drie bewaarde links hetzelfde doen als
-voorheen.
-
-## De projectie controleren
-
-Gebruik twee vensters in dezelfde browser op dezelfde computer. Blijf
-aangemeld. Breid het bureaublad uit en zet alleen het zaalvenster op de
-projector. Houd het dashboard en de privébronnen op het scherm van de host.
+## De sessie van de host controleren
 
 | Actie | Verwacht resultaat |
 |---|---|
-| Verberg een punt in “Presenteren” en neem het op in een oefening. | De stap is privé. De host kan een nieuwe weergave maken met “Alleen punten tonen die de zaal mag zien”. |
-| Kies “Voorbeeld voor de zaal” en daarna “Tonen in de zaal”. | Een apart venster toont de gecontroleerde weergave. Ga naar de volgende stap en controleer of het scherm volgt. Het antwoord van de API voor de zaal bevat geen privépassages, labels van de host of exacte opnametijden. |
-| Trek een bron in, wijzig een bron, trek toegang in of verbreek de verbinding van de presentator. | De getoonde stap verdwijnt zodra de volgende controle mislukt. Het scherm controleert elke vijf seconden en wordt na tien seconden zonder signaal van de presentator leeggemaakt. |
-| Kies “Scherm wissen”. | Het zaalscherm wordt leeggemaakt. De host behoudt de oefening. |
+| Open Popcorn via “Stel vraag”. Pauzeer, open Tijdlijn en kies een stip. | De zin en de stip hebben de kleur van het gesprek. Als je in Lijst een zin of een heel gesprek verbergt, verandert alleen deze selectie. |
+| Open een zin, volg een verwant punt en kies “Toon op kaart”. Ga terug. | De kaart selecteert het punt. Popcorn gaat terug naar het moment waarop je pauzeerde. Bij “Mogelijke bron” komen woorden overeen. Controleer de betekenis. |
+| Kies Belanghebbenden. Volg een paar vanuit de heatmap naar de dia. | Het getal telt de afzonderlijke gesprekken die voor dit paar worden aangehaald. Een lege cel bewijst niet dat de groepen geen relatie hebben. De fragmenten blijven privé. |
+| Kies “Vraag hierover” en controleer de bronnen. Ga naar een andere pagina in het project. | Je concept blijft open binnen het project. Bij verzending worden de genoemde gesprekken met hun transcripten toegevoegd. Als een bron verandert, moet je die opnieuw selecteren. |
+| Kies “Help me met mijn sessie”. | Staat Monitor uit, dan kan de host de gids gebruiken. Staat Monitor aan, dan kan de suggestie actuele aantallen gebruiken. Een conceptvraag opstellen doet geen beroep op een taalmodel. |
+| Kies bij twee verschillende weergaven “Aan verhaal toevoegen”. Verplaats een stap, maak de wijziging ongedaan, sla op en open de “Verhalenbibliotheek” via “Stel vraag”. | De opgeslagen versie herstelt de bronselectie. Als een bron is ingetrokken of gewijzigd, is de bijbehorende stap niet meer beschikbaar. |
+| Bewerk dezelfde versie in twee tabbladen en sla beide wijzigingen op. | Bij de tweede poging kun je een kopie opslaan. Beide hosts kunnen de eerdere versie openen. Het verhaal en de sprekersnotities blijven binnen het projectteam. |
+
+## Het zaalscherm controleren
+
+Gebruik twee vensters in dezelfde browsersessie op één computer. Breid het
+bureaublad uit en projecteer alleen het zaalscherm. Houd het dashboard en de
+privéfragmenten op het scherm van de host.
+
+1. Verberg een punt in de presentatie en neem het op in een oefening. Die
+   stap moet privé blijven. Gebruik “Beschikbaar voor de zaal” om een selectie
+   te maken die de host mag projecteren.
+2. Start de presentatie vanaf de volledige kaart. Vergelijk “Gepubliceerd
+   verhaal” en “Livekaart” als beide beschikbaar zijn. Nieuwe punten horen
+   op de livekaart. Een opgeslagen stap en een gepubliceerd verhaal behouden
+   elk hun eigen bronnen.
+3. Kies “Tonen in de zaal”. Blader door de hoofdstukken, zoom in, ga naar
+   Popcorn en pauzeer. Het andere venster volgt. Verken de kaart in dat venster,
+   ga op het scherm van de host verder en kies “Presentator weer volgen” in de zaal.
+4. Controleer het API-antwoord voor de zaal en de berichten tussen de vensters.
+   Het zaalscherm haalt zelf de toegestane gegevens op. Privéfragmenten,
+   sprekersnotities, precieze spreektijden en zoektermen blijven buiten beeld.
+5. Trek een geselecteerde bron of de toegang in. Het zaalscherm controleert
+   de toegang om de vijf seconden en wist de weergave zodra een controle mislukt.
+   Het scherm wordt ook gewist na tien seconden zonder signaal van de presentator.
 
 ## Toegang intrekken
 
-Verschijnt er privémateriaal of blijft een verouderde stap zichtbaar, wis het
-scherm dan meteen en sluit het zaalvenster. Verwijder het project uit
-`PRESENT_MAP_PROJECTS` op alle API-instanties. Controleer de privé-URL’s opnieuw
-en ga terug naar het gebruikelijke presentatiescherm. Je kunt een uitnodiging
-intrekken zonder het project te wijzigen, het rapport te publiceren of
-gegevens te migreren.
+Verschijnt er privémateriaal of blijft een verouderde stap zichtbaar, kies dan
+“Scherm wissen” en sluit het zaalvenster onmiddellijk. Verwijder het project uit
+`PRESENT_MAP_PROJECTS` op alle API-instanties. Controleer of de privélinks geen
+toegang meer geven en de oorspronkelijke presentatielinks nog werken. Laat de
+tabel met versies staan om het opgeslagen werk te behouden.
