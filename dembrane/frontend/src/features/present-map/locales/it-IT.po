@@ -18,15 +18,23 @@ msgid "“{phrase}”"
 msgstr "«{phrase}»"
 
 #. placeholder {0}: c.conversations
+#. placeholder {0}: cell.conversations
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "{0, plural, one {# conversation cited} other {# conversations cited}}"
 msgstr "{0, plural, one {# conversazione citata} other {# conversazioni citate}}"
+
+#. placeholder {0}: branches.length
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "{0, plural, one {# key point} other {# key points}}"
+msgstr "{0, plural, one {# punto chiave} other {# punti chiave}}"
 
 #. placeholder {0}: query.data.staleConversations
 #: src/features/present-map/PilotRoute.tsx
 msgid "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
 msgstr "{0, plural, one {Una conversazione è cambiata. Le frasi precedenti in Present restano nascoste fino alla prossima analisi.} other {Sono cambiate # conversazioni. Le frasi precedenti in Present restano nascoste fino alla prossima analisi.}}"
 
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "{conversations, plural, one {# conversation} other {# conversations}}"
 msgstr "{conversations, plural, one {# conversazione} other {# conversazioni}}"
@@ -35,9 +43,36 @@ msgstr "{conversations, plural, one {# conversazione} other {# conversazioni}}"
 msgid "{count, plural, one {# key point} other {# key points}}"
 msgstr "{count, plural, one {# punto chiave} other {# punti chiave}}"
 
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "{eligible, plural, one {# contribution} other {# contributions}}"
+msgstr "{eligible, plural, one {# contributo} other {# contributi}}"
+
+#. placeholder {0}: items.length
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "{eligible} of {0}"
+msgstr "{eligible} di {0}"
+
+#: src/features/present-map/workspace/Playback.tsx
+msgid "{n} seconds"
+msgstr "{n} secondi"
+
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# punto chiave} other {# punti chiave}}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "{stepCount, plural, one {# step} other {# steps}}"
+msgstr "{stepCount, plural, one {# passaggio} other {# passaggi}}"
+
+#: src/features/present-map/workspace/sequence.ts
+#: src/features/present-map/workspace/sequence.ts
+msgid "A closer look"
+msgstr "Da vicino"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "A conversation is being recorded."
+msgstr "È in corso la registrazione di una conversazione."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "A dashed line means no passage was cited for that relationship."
@@ -49,8 +84,13 @@ msgid "A language model described this relationship as “{0}”."
 msgstr "Un modello linguistico ha descritto questa relazione come «{0}»."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "A language model identified these relationships. Each conversation counts once per pair. Read the passages to check what they support."
 msgstr "Un modello linguistico ha individuato queste relazioni. Ogni conversazione conta una volta per coppia. Leggi i passaggi per verificare cosa dimostrano."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "A newer version exists. Save your changes as a copy or open the latest version in the library."
+msgstr "Esiste una versione più recente. Salva le modifiche in una copia o apri l’ultima versione nella raccolta."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "A passage here is also cited for another pair"
@@ -60,49 +100,175 @@ msgstr "Un passaggio è citato anche per un’altra coppia"
 msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
 msgstr "Una fonte è cambiata o è stata rimossa. Scegli una nuova vista sulla mappa per questo passaggio."
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "A source changed. Replace or remove the affected step before saving."
+msgstr "Una fonte è cambiata. Sostituisci o rimuovi il passaggio interessato prima di salvare."
+
+#: src/features/present-map/workspace/sequence.ts
+msgid "A starting point"
+msgstr "Un punto di partenza"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Add steps to story"
+msgstr "Aggiungi passaggi alla storia"
+
 #: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
 msgid "Add this view to story"
 msgstr "Aggiungi questa vista alla storia"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Add to story"
+msgstr "Aggiungi alla storia"
+
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "All key points"
+msgstr "Tutti i punti chiave"
+
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/presentation/KindLegend.tsx
+msgid "All types"
+msgstr "Tutti i tipi"
+
+#: src/features/present-map/workspace/sequence.ts
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "Another conversation"
+msgstr "Altra conversazione"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Archived report"
+msgstr "Rapporto archiviato"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Argument map"
+msgstr "Mappa delle argomentazioni"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Arrange"
 msgstr "Disponi"
 
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Ask"
+msgstr "Ask"
+
+#: src/features/present-map/MapWorkshop.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Ask about this"
+msgstr "Fai una domanda al riguardo"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Available to the room"
+msgstr "Disponibile per la sala"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Back to Ask"
+msgstr "Torna ad Ask"
+
 #: src/features/present-map/PilotRoute.tsx
 msgid "Back to Present"
 msgstr "Torna a Presenta"
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Back to story"
+msgstr "Torna alla storia"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Browse results"
+msgstr "Esplora i risultati"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "By conversation"
+msgstr "Per conversazione"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "By type"
+msgstr "Per tipo"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "By verification"
+msgstr "Per stato di verifica"
+
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Library.tsx
+msgid "Cancel"
+msgstr "Annulla"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Cards"
+msgstr "Schede"
+
+#: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
 msgstr "Passaggi citati"
 
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Clear filters"
+msgstr "Cancella filtri"
+
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Clear search"
 msgstr "Cancella ricerca"
 
+#: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Clear selection"
 msgstr "Annulla selezione"
+
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Clear type filter"
+msgstr "Rimuovi il filtro per tipo"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Close"
+msgstr "Chiudi"
+
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Close slides"
+msgstr "Chiudi le diapositive"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Columns"
 msgstr "Colonne"
 
+#: src/features/present-map/workspace/Browse.tsx
+msgid "Connected by shared words"
+msgstr "Collegati da parole in comune"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Conversation"
+msgstr "Conversazione"
+
 #. placeholder {0}: String(quotes[0].conversationNumber).padStart(2, "0")
+#. placeholder {0}: q.conversationNumber
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Conversation {0}"
 msgstr "Conversazione {0}"
 
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/selection.ts
+#: src/features/present-map/workspace/selection.ts
+#: src/features/present-map/workspace/Browse.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/sequence.ts
+#: src/features/present-map/presentation/MapSlide.tsx
 msgid "Conversation {code}"
 msgstr "Conversazione {code}"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Conversation {number}"
-msgstr "Conversazione {number}"
+#~ msgid "Conversation {number}"
+#~ msgstr "Conversazione {number}"
 
 #: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
 msgid "Conversations"
 msgstr "Conversazioni"
 
@@ -111,6 +277,7 @@ msgid "Conversations cited"
 msgstr "Conversazioni citate"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Conversations cited for each pair of groups"
 msgstr "Conversazioni citate per ogni coppia di gruppi"
 
@@ -118,62 +285,238 @@ msgstr "Conversazioni citate per ogni coppia di gruppi"
 msgid "Conversations over time"
 msgstr "Conversazioni nel tempo"
 
-#: src/features/present-map/useRehearsal.tsx
-msgid "Discard rehearsal"
-msgstr "Scarta la prova"
+#: src/features/present-map/workspace/Library.tsx
+msgid "Copy private link to this step"
+msgstr "Copia il link privato a questo passaggio"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Could not open this story."
+msgstr "Impossibile aprire questa storia."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Could not save this story. Your changes are still here."
+msgstr "Impossibile salvare questa storia. Le modifiche sono ancora qui."
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Details"
+msgstr "Dettagli"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Discard"
+msgstr "Scarta"
 
 #: src/features/present-map/useRehearsal.tsx
-msgid "Discard this rehearsal?"
-msgstr "Scartare questa prova?"
+msgid "Discard changes"
+msgstr "Elimina modifiche"
+
+#: src/features/present-map/useRehearsal.tsx
+#~ msgid "Discard rehearsal"
+#~ msgstr "Scarta la prova"
+
+#: src/features/present-map/useRehearsal.tsx
+#~ msgid "Discard this rehearsal?"
+#~ msgstr "Scartare questa prova?"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Discard unsaved changes?"
+msgstr "Eliminare le modifiche non salvate?"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Dismiss"
+msgstr "Ignora"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Done"
+msgstr "Fatto"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Trascina per spostarti. Pizzica o scorri per cambiare lo zoom."
 
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Each colour is a conversation. Quotation marks mean the words match the transcript. Other phrases may be paraphrases."
+msgstr "Ogni colore rappresenta una conversazione. Le parole tra virgolette corrispondono alla trascrizione. Le altre frasi possono essere parafrasi."
+
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/StoryPanel.tsx
+msgid "Edit step"
+msgstr "Modifica passaggio"
+
+#: src/features/present-map/presentation/Keys.tsx
+msgid "End of time window"
+msgstr "Fine dell’intervallo"
+
+#: src/features/present-map/presentation/KindLegend.tsx
+msgid "Except: {name}"
+msgstr "Tranne {name}"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Esplora la mappa"
+
+#: src/features/present-map/workspace/Browse.tsx
+msgid "Explore these key points"
+msgstr "Esplora questi punti chiave"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Explore what else came up in the cited conversations. Other points may be unrelated to this pair."
+msgstr "Scopri cos’altro è emerso nelle conversazioni citate. Gli altri punti potrebbero non riguardare questa coppia."
+
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Filter"
+msgstr "Filtra"
+
+#: src/features/present-map/presentation/KindLegend.tsx
+msgid "Filter by type"
+msgstr "Filtra per tipo"
+
+#: src/features/present-map/presentation/Popcorn.tsx
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Find a contribution"
+msgstr "Cerca un contributo"
+
+#: src/features/present-map/presentation/MapSlide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "Find a slide"
+msgstr "Cerca una diapositiva"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Fit map"
+msgstr "Adatta mappa"
+
+#: src/features/present-map/presentation/MapSlide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "Follow this point"
+msgstr "Segui questo punto"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Following story"
+msgstr "Stai seguendo la storia"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Friction"
+msgstr "Attriti"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Go back"
+msgstr "Go back"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Go forward"
+msgstr "Avanti"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Grid"
 msgstr "Griglia"
 
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Heatmap"
+msgstr "Mappa di calore"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Hide evidence"
 msgstr "Nascondi fonte"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Desk.tsx
 msgid "Hide story"
 msgstr "Nascondi la storia"
 
+#: src/features/present-map/presentation/Keys.tsx
+msgid "Hover over a dot to play it. Drag the handles to choose a time window."
+msgstr "Passa il puntatore su un punto per mostrare il contributo. Trascina le maniglie per scegliere un intervallo."
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "How are stakeholders connected?"
+msgstr "Come sono collegate le parti interessate?"
+
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "In order"
+msgstr "In ordine"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Inferred by a language model"
 msgstr "Dedotto da un modello linguistico"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Keep a view of the whole Map or select one contribution. Each step remembers what was on screen."
+msgstr "Salva una vista dell’intera mappa o seleziona un contributo. Ogni passaggio conserva ciò che era sullo schermo."
+
 #: src/features/present-map/useRehearsal.tsx
-msgid "Keep rehearsing"
-msgstr "Continua la prova"
+msgid "Keep editing"
+msgstr "Continua a modificare"
+
+#: src/features/present-map/useRehearsal.tsx
+#~ msgid "Keep rehearsing"
+#~ msgstr "Continua la prova"
 
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Keep using Present"
 msgstr "Continua con Presenta"
 
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Key"
+msgstr "Legenda"
+
+#: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Key point"
 msgstr "Punto chiave"
 
 #: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Key points"
 msgstr "Punti chiave"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Key points appear here when someone approves one or Present has a result."
+msgstr "I punti chiave appariranno qui quando qualcuno ne approva uno o quando Present ha un risultato."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Key points by conversation"
+msgstr "Punti chiave per conversazione"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Library"
+msgstr "Raccolta"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Lines join items that share words. They can still express opposing views."
+msgstr "Le linee collegano elementi con parole in comune. Possono esprimere opinioni opposte."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Link copied"
+msgstr "Link copiato"
+
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "Linked on the Map"
+msgstr "Collegato sulla mappa"
+
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "List"
+msgstr "Elenco"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Live phrase"
 msgstr "Frase in diretta"
 
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Live phrases"
+msgstr "Frasi in diretta"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Map"
 msgstr "Mappa"
+
+#: src/features/present-map/workspace/selection.ts
+msgid "Map selection"
+msgstr "Selezione della mappa"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Move step {order} down"
@@ -183,21 +526,43 @@ msgstr "Sposta il passaggio {order} in basso"
 msgid "Move step {order} up"
 msgstr "Sposta il passaggio {order} in alto"
 
+#: src/features/present-map/presentation/Keys.tsx
+msgid "Move time window"
+msgstr "Sposta l’intervallo"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Named by others"
 msgstr "Menzionati da altri"
 
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Network"
 msgstr "Rete"
 
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Library.tsx
+msgid "New story"
+msgstr "Nuova storia"
+
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/workspace/Playback.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/Keys.tsx
 msgid "Next"
 msgstr "Next"
+
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Next slide"
+msgstr "Diapositiva successiva"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Next step"
 msgstr "Passaggio successivo"
+
+#: src/features/present-map/presentation/Stage.tsx
+msgid "No contributions in this selection."
+msgstr "Nessun contributo nella selezione."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "No conversations to show yet."
@@ -216,6 +581,15 @@ msgstr "Non ci sono ancora punti chiave da mostrare."
 msgid "No key points yet"
 msgstr "Ancora nessun punto chiave"
 
+#: src/features/present-map/presentation/Popcorn.tsx
+#: src/features/present-map/presentation/Keys.tsx
+msgid "No matches"
+msgstr "Nessun risultato"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "No passage cited"
+msgstr "Nessun passaggio citato"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "No passage is cited for this relationship. Check the conversations before you rely on it."
 msgstr "Per questa relazione non è citato alcun passaggio. Controlla le conversazioni prima di darla per certa."
@@ -228,8 +602,17 @@ msgstr "Nessuna relazione trovata"
 msgid "No relationship found, which does not mean there is none"
 msgstr "Nessuna relazione trovata, ma potrebbe comunque esistere"
 
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "No slides match your search."
+msgstr "Nessuna diapositiva corrisponde alla ricerca."
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "No stakeholder relationships are available yet. Run the stakeholder analysis in Present to see the cited conversations here."
+msgstr "Non ci sono ancora relazioni tra le parti interessate. Avvia l’analisi delle parti interessate in Present per vedere qui le conversazioni citate."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Not recorded"
 msgstr "Non registrato"
 
@@ -237,8 +620,11 @@ msgstr "Non registrato"
 msgid "Not shown in the room"
 msgstr "Non visibile in sala"
 
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
 msgid "Not verified"
 msgstr "Non verificato"
 
@@ -254,17 +640,105 @@ msgstr "Nessun risultato per questa ricerca."
 msgid "One at a time"
 msgstr "Una alla volta"
 
+#: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "La mappa mostra solo una parte del progetto. I conteggi si riferiscono ai punti visibili qui."
 
 #: src/features/present-map/StoryPanel.tsx
+msgid "Only visible to the project team."
+msgstr "Visibile solo al gruppo di progetto."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Only your project team can open this story. Speaker notes stay off the room screen."
+msgstr "Solo il tuo gruppo di progetto può aprire questa storia. Le note del relatore non appaiono sullo schermo della sala."
+
+#: src/features/present-map/presentation/KindLegend.tsx
+msgid "Only: {name}"
+msgstr "Solo {name}"
+
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Open"
+msgstr "Apri"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Open argument map"
+msgstr "Apri la mappa degli argomenti"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Open report map"
+msgstr "Apri la mappa del rapporto"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Open slides"
+msgstr "Apri le diapositive"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Opportunity"
+msgstr "Opportunità"
+
+#: src/features/present-map/workspace/Playback.tsx
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Pause"
+msgstr "Pausa"
+
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Play"
+msgstr "Riproduci"
+
+#: src/features/present-map/presentation/Keys.tsx
+msgid "Play a contribution"
+msgstr "Riproduci un contributo"
+
+#: src/features/present-map/workspace/Playback.tsx
+msgid "Play automatically"
+msgstr "Riproduci automaticamente"
+
+#: src/features/present-map/workspace/Playback.tsx
+msgid "Play from start"
+msgstr "Riproduci dall’inizio"
+
+#: src/features/present-map/workspace/Playback.tsx
+msgid "Playback speed"
+msgstr "Velocità di riproduzione"
+
+#: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
 msgstr "Punti nel tempo"
 
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Popcorn"
+msgstr "Popcorn"
+
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Possible source"
+msgstr "Possibile fonte"
+
+#. placeholder {0}: c.label
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Possible source · {0}"
+msgstr "Possibile fonte · {0}"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Power"
+msgstr "Potere"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Present is reading the first conversations."
+msgstr "Present sta leggendo le prime conversazioni."
+
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/workspace/Playback.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/Keys.tsx
 msgid "Previous"
 msgstr "Precedente"
+
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Previous slide"
+msgstr "Diapositiva precedente"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Previous step"
@@ -274,10 +748,31 @@ msgstr "Passaggio precedente"
 msgid "Private"
 msgstr "Privata"
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Private link"
+msgstr "Link privato"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Private link copied"
+msgstr "Link privato copiato"
+
 #: src/features/present-map/PilotRoute.tsx
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Private Map"
 msgstr "Mappa privata"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Project stories"
+msgstr "Storie del progetto"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Published story"
+msgstr "Storia pubblicata"
+
+#. placeholder {0}: c.label
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Read passage from {0}"
+msgstr "Leggi il passaggio da {0}"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
@@ -285,8 +780,8 @@ msgid "Recenter"
 msgstr "Ricentra"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Rehearsal, kept in this tab"
-msgstr "Prova conservata in questa scheda"
+#~ msgid "Rehearsal, kept in this tab"
+#~ msgstr "Prova conservata in questa scheda"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Rehearse from start"
@@ -305,15 +800,90 @@ msgstr "Relazioni"
 msgid "Remove step {order}"
 msgstr "Rimuovi il passaggio {order}"
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Rename story"
+msgstr "Rinomina storia"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Report map"
+msgstr "Mappa del report"
+
+#: src/features/present-map/presentation/Keys.tsx
+msgid "Reset window"
+msgstr "Ripristina intervallo"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Results"
+msgstr "Risultati"
+
 #: src/features/present-map/StoryPanel.tsx
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Desk.tsx
 msgid "Resume"
 msgstr "Riprendi"
 
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Return to slide"
+msgstr "Torna alla diapositiva"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Risk"
+msgstr "Rischio"
+
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "Same conversation"
+msgstr "Stessa conversazione"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save"
+msgstr "Salva"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save a copy"
+msgstr "Salva una copia"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save a story to reopen it here with your project team."
+msgstr "Salva una storia per riaprirla qui con il gruppo di progetto."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save story"
+msgstr "Salva storia"
+
+#. placeholder {0}: saved.version + 1
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save version {0}"
+msgstr "Salva versione {0}"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Search conversations"
+msgstr "Search conversations"
+
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Search the map"
 msgstr "Cerca sulla mappa"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "See conversations"
+msgstr "Vedi conversazioni"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "See key points"
+msgstr "Vedi punti chiave"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "See relationship"
+msgstr "Vedi relazione"
+
+#: src/features/present-map/workspace/Browse.tsx
+#: src/features/present-map/presentation/Slide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "See this conversation"
+msgstr "Vedi questa conversazione"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Select a conversation to read its key points."
@@ -327,59 +897,180 @@ msgstr "Seleziona un punto chiave per leggerlo."
 msgid "Select a pair to read the passages cited for it."
 msgstr "Seleziona una coppia per leggere i passaggi citati."
 
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Select a phrase or a conversation to hide it from playback. Select again to bring it back."
+msgstr "Seleziona una frase o una conversazione per nasconderla durante la riproduzione. Selezionala di nuovo per mostrarla."
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Selection"
+msgstr "Selezione"
+
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Shared words"
+msgstr "Parole in comune"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Shares a passage with another pair"
 msgstr "Condivide un passaggio con un’altra coppia"
 
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Show"
 msgstr "Show"
+
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Show all"
+msgstr "Mostra tutto"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Show evidence"
 msgstr "Mostra fonte"
 
+#: src/features/present-map/workspace/Browse.tsx
+msgid "Show more"
+msgstr "Mostra altro"
+
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "Show on Map"
+msgstr "Mostra sulla mappa"
+
 #: src/features/present-map/StoryPanel.tsx
-msgid "Show story"
-msgstr "Mostra la storia"
+#~ msgid "Show story"
+#~ msgstr "Mostra la storia"
+
+#: src/features/present-map/presentation/Popcorn.tsx
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Shuffle"
+msgstr "Casuale"
+
+#. placeholder {0}: first + j + 1
+#: src/features/present-map/presentation/Slide.tsx
+msgid "Slide {0} of {length}"
+msgstr "Diapositiva {0} di {length}"
+
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Slides"
+msgstr "Diapositive"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Source changed"
+msgstr "Fonte modificata"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Speaker notes"
+msgstr "Note del relatore"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Spoke for themselves"
 msgstr "Hanno parlato a nome proprio"
+
+#: src/features/present-map/presentation/Popcorn.tsx
+msgid "Stage"
+msgstr "Palco"
 
 #: src/features/present-map/StakeholderResults.tsx
 msgid "Stakeholder relationships"
 msgstr "Relazioni tra le parti interessate"
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Stakeholder relationships could not be loaded."
+msgstr "Impossibile caricare le relazioni tra le parti interessate."
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Stakeholders"
+msgstr "Parti interessate"
+
+#: src/features/present-map/presentation/Keys.tsx
+msgid "Start of time window"
+msgstr "Inizio dell’intervallo"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Steady"
+msgstr "Stabile"
+
 #: src/features/present-map/StoryPanel.tsx
+msgid "Step {order} options"
+msgstr "Opzioni del passaggio {order}"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Step title"
+msgstr "Titolo del passaggio"
+
+#: src/features/present-map/workspace/Playback.tsx
+msgid "Stop"
+msgstr "Pausa"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Stories could not be loaded."
+msgstr "Impossibile caricare le storie."
+
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
 msgid "Story"
 msgstr "Storia"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Story options"
+msgstr "Opzioni della storia"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Story title"
+msgstr "Titolo della storia"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Strained"
+msgstr "Tesa"
+
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Suggest a sequence"
+msgstr "Suggerisci una sequenza"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Suggested story"
+msgstr "Storia suggerita"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
 msgstr "Per queste coppie è citato lo stesso passaggio. Verifica quali relazioni sostiene."
 
 #: src/features/present-map/PilotRoute.tsx
-msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
-msgstr "Non ci sono ancora punti da visualizzare. Torna quando sarà disponibile un risultato di Present o un punto chiave approvato."
+#~ msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
+#~ msgstr "Non ci sono ancora punti da visualizzare. Torna quando sarà disponibile un risultato di Present o un punto chiave approvato."
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "These steps use the current selection. You can edit each one after adding it."
+msgstr "Questi passaggi usano la selezione attuale. Puoi modificarli dopo averli aggiunti."
 
 #: src/features/present-map/useRehearsal.tsx
-msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
-msgstr "Se esci, perderai questi passaggi. La presentazione e i risultati resteranno invariati."
+#~ msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
+#~ msgstr "Se esci, perderai questi passaggi. La presentazione e i risultati resteranno invariati."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
 #~ msgstr "Questa mappa mostra una parte del progetto."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/Slide.tsx
+msgid "This passage shares words with the phrase. Check whether it refers to the same thing."
+msgstr "Questo passaggio contiene parole della frase. Verifica che si riferisca alla stessa cosa."
 
 #: src/features/present-map/PilotRoute.tsx
 msgid "This private preview is unavailable for this project or account."
 msgstr "L’anteprima privata non è disponibile per questo progetto o account."
 
 #: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/workspace/AskPanel.tsx
 msgid "This rehearsal is full. Remove a step to add another."
 msgstr "La prova è al completo. Rimuovi un passaggio per aggiungerne un altro."
 
 #: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/MapWorkshop.tsx
 msgid "This step has changed"
 msgstr "Questo passaggio è cambiato"
 
@@ -387,9 +1078,35 @@ msgstr "Questo passaggio è cambiato"
 msgid "This step is private because some of its sources cannot be shown in the room."
 msgstr "Questo passaggio è privato perché alcune fonti non possono essere mostrate in sala."
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "This story is unavailable for this project or account."
+msgstr "Questa storia non è disponibile per questo progetto o account."
+
+#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/Popcorn.tsx
+#: src/features/present-map/presentation/Popcorn.tsx
 msgid "Timeline"
 msgstr "Cronologia"
+
+#: src/features/present-map/workspace/Tools.tsx
+msgid "Topics"
+msgstr "Argomenti"
+
+#. placeholder {0}: face.language
+#: src/features/present-map/presentation/Stage.tsx
+msgid "Translation · {0}"
+msgstr "Traduzione · {0}"
+
+#: src/features/present-map/presentation/Stage.tsx
+msgid "Translation · {language}"
+msgstr "Traduzione · {language}"
+
+#: src/features/present-map/MapWorkshop.tsx
+#: src/features/present-map/MapWorkshop.tsx
+#: src/features/present-map/workspace/Library.tsx
+msgid "Try again"
+msgstr "Riprova"
 
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Try the Map privately"
@@ -399,15 +1116,114 @@ msgstr "Prova la mappa in privato"
 msgid "Undo"
 msgstr "Undo"
 
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Unowned"
+msgstr "Senza responsabile"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Unsaved changes"
+msgstr "Unsaved changes"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Unsaved changes to this story will be lost. Saved versions will stay in the library."
+msgstr "Le modifiche non salvate a questa storia andranno perse. Le versioni salvate rimarranno nella raccolta."
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Use selection"
+msgstr "Usa selezione"
+
+#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/workspace/Browse.tsx
+msgid "Verified"
+msgstr "Verificato"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
 msgid "Verified by the participant"
 msgstr "Verificato dal partecipante"
+
+#. placeholder {0}: r.id
+#: src/features/present-map/workspace/Library.tsx
+msgid "Version {0}"
+msgstr "Versione {0}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Version {version}"
+msgstr "Versione {version}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Version {version} · Project team only"
+msgstr "Versione {version} · Solo gruppo di progetto"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Version history"
+msgstr "Cronologia delle versioni"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "View"
 msgstr "Vista"
 
+#: src/features/present-map/PilotRoute.tsx
+msgid "Waiting for the first key point."
+msgstr "In attesa del primo punto chiave."
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "What came up over time?"
+msgstr "Cos’è emerso nel tempo?"
+
+#: src/features/present-map/workspace/selection.ts
+msgid "What comes up across these conversations? Show where experiences differ and cite the passages."
+msgstr "Cosa emerge da queste conversazioni? Mostra dove le esperienze differiscono e cita i passaggi."
+
+#: src/features/present-map/workspace/sequence.ts
+msgid "What could we try?"
+msgstr "Cosa potremmo provare?"
+
+#: src/features/present-map/workspace/sequence.ts
+msgid "What did people bring up?"
+msgstr "Quali temi sono emersi?"
+
+#: src/features/present-map/workspace/selection.ts
+msgid "What did people want to change in this conversation? Keep their own words and include reservations."
+msgstr "Cosa volevano cambiare le persone in questa conversazione? Usa le loro parole e includi le riserve espresse."
+
+#: src/features/present-map/workspace/sequence.ts
+msgid "What do people need?"
+msgstr "Di cosa hanno bisogno le persone?"
+
+#: src/features/present-map/workspace/selection.ts
+msgid "What do these conversations tell us about {first} and {second}? Distinguish what people said themselves from what others said about them."
+msgstr "Cosa ci dicono queste conversazioni su {first} e {second}? Distingui le loro parole da ciò che altri hanno detto su di loro."
+
+#: src/features/present-map/workspace/sequence.ts
+msgid "What gives people pause?"
+msgstr "Cosa fa esitare le persone?"
+
+#: src/features/present-map/workspace/sequence.ts
+msgid "What is still open?"
+msgstr "Cosa resta da chiarire?"
+
+#: src/features/present-map/workspace/selection.ts
+msgid "What led to this point? What conditions or disagreements should we keep with it?"
+msgstr "Come è emerso questo punto? Quali condizioni o divergenze vanno tenute presenti?"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "What would you like to explore?"
+msgstr "What would you like to explore?"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Where should the story begin?"
+msgstr "Da dove dovrebbe iniziare la storia?"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Which objections were raised?"
+msgstr "Quali obiezioni sono state sollevate?"
+
+#: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"
 msgstr "Chi ha parlato"
@@ -420,3 +1236,11 @@ msgstr "Con punti chiave verificati"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Word for word"
 msgstr "Parola per parola"
+
+#: src/features/present-map/presentation/MapSlide.tsx
+msgid "Words in common"
+msgstr "Parole in comune"
+
+#: src/features/present-map/presentation/StakeholderSlide.tsx
+msgid "Working well"
+msgstr "Funziona bene"

@@ -1,0 +1,338 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+import { Button, Group, Text, Tooltip } from "@mantine/core";
+import {
+	BookmarkSimpleIcon,
+	BookOpenIcon,
+	CaretRightIcon,
+	ChatCircleDotsIcon,
+	XIcon,
+} from "@phosphor-icons/react";
+import { type ReactNode, useEffect, useRef } from "react";
+import { useProjectAsk } from "@/features/ask/ProjectAsk";
+import { kindLabel } from "@/lib/receiptKind";
+import type { PilotView } from "../viewer/model";
+import type { MapLayers } from "../viewer/PilotViewer";
+import { matchesScope, type Panel, type Place, type Trail } from "./navigation";
+import { Playback } from "./Playback";
+import {
+	Arrangements,
+	EntityPicker,
+	Footer,
+	facetLabel,
+	SearchTools,
+	Tool,
+} from "./Tools";
+import classes from "./workspace.module.css";
+
+export interface DeskLayers {
+	stage: ReactNode;
+	detail?: ReactNode;
+	results?: ReactNode;
+}
+interface Props {
+	layers: DeskLayers;
+	map: MapLayers;
+	place: Place;
+	trail: Trail;
+	visit: (patch: Partial<Place>, replace?: boolean) => void;
+	clear: () => void;
+	history: (direction: "back" | "forward") => void;
+	pickEntity: (entity: PilotView["entity"] | "stakeholders") => void;
+	panel: Panel;
+	setPanel: (panel: Panel) => void;
+	kinds: ReadonlySet<string>;
+	storyContent: ReactNode;
+	historyOpen: boolean;
+	proposal: ReactNode;
+	askHere?: () => void;
+	hasStory: boolean;
+	following: boolean;
+	onFollow: (on: boolean) => void;
+	onAdd: (() => void) | null;
+}
+
+export function Desk({
+	layers,
+	map,
+	place,
+	trail,
+	visit,
+	clear,
+	history,
+	pickEntity,
+	panel,
+	setPanel,
+	kinds,
+	storyContent,
+	historyOpen,
+	proposal,
+	askHere,
+	hasStory,
+	following,
+	onFollow,
+	onAdd,
+}: Props) {
+	const { view, people, focus, facet, kind } = place;
+	const ask = useProjectAsk();
+	const playback = !people && view.playback;
+	const selected = people
+		? people === "slides"
+			? null
+			: place.pair
+		: map.current;
+	const opened = panel === "details" && !layers.detail ? null : panel;
+	const rail = useRef<HTMLDivElement>(null);
+	const toggle = (key: Panel) => setPanel(panel === key ? null : key);
+	const hide = () => setPanel(null);
+	const clearSelection = () => {
+		visit({ pair: null, view: { ...view, playback: false, selectedId: null } });
+		setPanel(null);
+	};
+	useEffect(() => {
+		const onEscape = (e: KeyboardEvent) => {
+			if (
+				e.key !== "Escape" ||
+				e.defaultPrevented ||
+				(e.target as HTMLElement)?.closest?.(
+					"input,textarea,[role=dialog],[role=menu],[data-project-ask]",
+				)
+			)
+				return;
+			if (
+				playback &&
+				!document.querySelector("[data-testid=focus-deck][data-below]")
+			)
+				map.play(false);
+			else if (opened) hide();
+			else if (selected) clearSelection();
+		};
+		window.addEventListener("keydown", onEscape);
+		return () => window.removeEventListener("keydown", onEscape);
+	});
+	const label =
+		opened === "library"
+			? historyOpen
+				? t`Version history`
+				: t`Library`
+			: opened === "story"
+				? t`Story`
+				: opened === "results"
+					? people
+						? t`Who spoke`
+						: t`Results`
+					: opened === "ask"
+						? t`Ask`
+						: people
+							? t`Cited passages`
+							: view.entity === "points"
+								? t`Key point`
+								: t`Conversation`;
+	const mapAsk = () => (ask.enabled ? ask.open() : setPanel("ask"));
+	const showStory = () => {
+		setPanel("story");
+		if (ask.opened && rail.current?.clientWidth === 0) ask.close();
+	};
+	const resume = () => {
+		onFollow(true);
+		showStory();
+	};
+	const add = onAdd && (
+		<Tooltip label={t`Add this view to story`} openDelay={350}>
+			<Button
+				color="gray"
+				variant="subtle"
+				size="sm"
+				onClick={onAdd}
+				leftSection={<BookmarkSimpleIcon size={17} aria-hidden />}
+				aria-label={t`Add this view to story`}
+				className={classes.add}
+			>
+				<Trans>Add to story</Trans>
+			</Button>
+		</Tooltip>
+	);
+	return (
+		<div
+			className={classes.desk}
+			data-panel={opened || undefined}
+			data-playback={playback || undefined}
+		>
+			<header className={classes.header}>
+				<EntityPicker place={place} onSelect={pickEntity} />
+				<div className={classes.actions}>
+					{!ask.enabled && (
+						<Tool icon={ChatCircleDotsIcon} label={t`Ask`} action={mapAsk} />
+					)}
+					{opened !== "story" && opened !== "details" && add}
+					<Button
+						size="sm"
+						color="gray"
+						variant="subtle"
+						leftSection={<BookOpenIcon size={18} aria-hidden />}
+						onClick={() => toggle("story")}
+						aria-expanded={opened === "story"}
+					>
+						<Trans>Story</Trans>
+					</Button>
+				</div>
+			</header>
+			<div className={classes.body} data-split={!!opened || undefined}>
+				<div className={classes.work}>
+					{!playback && (
+						<div className={classes.controls}>
+							<SearchTools
+								trail={{ ...trail, here: place }}
+								onVisit={visit}
+								history={history}
+								back={!!trail.back.length}
+								forward={!!trail.forward.length}
+								kinds={kinds}
+								results={opened === "results"}
+								openResults={() => toggle("results")}
+							/>
+							<Arrangements
+								place={place}
+								onVisit={(patch) => {
+									visit(patch);
+									if (patch.people === "slides") hide();
+								}}
+							/>
+						</div>
+					)}
+					{(matchesScope(place) ||
+						map.partial ||
+						(hasStory && opened !== "story") ||
+						(selected && opened !== "details" && !playback)) && (
+						<div className={classes.strip}>
+							{following ? (
+								<Text size="xs" c="dimmed">
+									<Trans>Following story</Trans>
+								</Text>
+							) : (
+								<>
+									{focus && (
+										<Text size="xs">
+											<Trans>Selection</Trans>
+										</Text>
+									)}
+									{facet !== "all" && (
+										<Text size="xs">{facetLabel(facet)}</Text>
+									)}
+									{kind && (
+										<Text size="xs">
+											{kindLabel(kind as Parameters<typeof kindLabel>[0])}
+										</Text>
+									)}
+									{matchesScope(place) && (
+										<Button
+											size="xs"
+											color="gray"
+											variant="subtle"
+											leftSection={<XIcon size={14} aria-hidden />}
+											onClick={clear}
+										>
+											<Trans>Clear filters</Trans>
+										</Button>
+									)}
+								</>
+							)}
+							{selected && opened !== "details" && !playback && (
+								<Button
+									size="xs"
+									variant="subtle"
+									color="gray"
+									onClick={() => setPanel("details")}
+								>
+									<Trans>Details</Trans>
+								</Button>
+							)}
+							{map.partial && (
+								<Text role="status" c="dimmed" size="xs">
+									<Trans>
+										Only part of this project fits on the Map. Counts cover the
+										points shown here.
+									</Trans>
+								</Text>
+							)}
+							{hasStory && opened !== "story" && (
+								<Button
+									size="xs"
+									ms="auto"
+									variant="subtle"
+									color="gray"
+									rightSection={<CaretRightIcon size={14} aria-hidden />}
+									onClick={resume}
+								>
+									<Trans>Resume</Trans>
+								</Button>
+							)}
+						</div>
+					)}
+					<div className={classes.stage} data-people={!!people || undefined}>
+						{layers.stage}
+					</div>
+					{!people &&
+						(playback ? (
+							<Playback map={map} />
+						) : (
+							view.layout !== "popcorn" && (
+								<Footer
+									view={view}
+									map={map}
+									onBrowse={() => toggle("results")}
+									popcorn={() => {
+										visit({ view: { ...view, layout: "popcorn" } });
+										hide();
+									}}
+								/>
+							)
+						))}
+				</div>
+				{opened && (
+					<aside aria-label={label} className={classes.rail}>
+						<header className={classes.railTop}>
+							<Text size="lg">{label}</Text>
+							<Group gap="xs" wrap="nowrap">
+								{opened === "details" && askHere && (
+									<Tool
+										icon={ChatCircleDotsIcon}
+										action={askHere}
+										label={t`Ask about this`}
+									/>
+								)}
+								<Tool
+									icon={XIcon}
+									label={
+										opened === "story"
+											? t`Hide story`
+											: opened === "details"
+												? t`Clear selection`
+												: t`Close`
+									}
+									action={opened === "details" ? clearSelection : hide}
+								/>
+							</Group>
+						</header>
+						<div
+							key={`${opened}-${opened === "details" ? (selected ?? "") : ""}`}
+							className={classes.railContent}
+							ref={rail}
+						>
+							{opened === "story" || opened === "library"
+								? storyContent
+								: opened === "details"
+									? layers.detail
+									: opened === "results"
+										? layers.results
+										: proposal}
+						</div>
+						{opened === "details" && add && (
+							<footer className={classes.railBottom}>{add}</footer>
+						)}
+					</aside>
+				)}
+			</div>
+		</div>
+	);
+}

@@ -1,0 +1,196 @@
+import { i18n } from "@lingui/core";
+import { beforeAll, describe, expect, it } from "vitest";
+import type {
+	PilotSnapshot,
+	StakeholderData,
+} from "@/features/report-v2/contract/present-map.gen";
+import {
+	tinyArtifact,
+	tinyPublicArtifact,
+} from "@/features/report-v2/contract/tiny.gen";
+import { buildIndex } from "@/features/report-v2/model/index";
+import {
+	arrival,
+	inScope,
+	navigation,
+	restrict,
+	resultSet,
+	scopedPeople,
+	start,
+	switchEntity,
+} from "./navigation";
+import { preparePoints, reportSelection } from "./selection";
+
+const index = buildIndex(tinyArtifact);
+const snapshot: PilotSnapshot = {
+	audience: "host",
+	conversations: tinyArtifact.conversations.map(({ id, title }, n) => ({
+		id,
+		number: n + 1,
+		recordedAt: null,
+		title,
+	})),
+	points: tinyArtifact.popcorns.map((p) => ({
+		conversationId: p.conversationId,
+		evidence: "unpublished transcript",
+		id: p.id,
+		kind: p.kind,
+		origin: "receipt",
+		phrase: p.phrase,
+		revision: "abcdefghijklmnopqrst",
+		roomEligible: true,
+		verbatim: false,
+		verified: p.verified,
+	})),
+	truncated: false,
+};
+const [one, two] = snapshot.points;
+if (!one || !two || one.conversationId !== two.conversationId)
+	throw new Error("Two points in one conversation required.");
+const view = { ...start.view, layout: "popcorn" as const, selectedId: one.id };
+const ids = new Set([one.id]);
+beforeAll(() => {
+	i18n.loadAndActivate({ locale: "en-US", messages: {} });
+});
+
+describe("moving between the Map and its subjects", () => {
+	it("opens a named surface, ignores URL text, and keeps browser detours out of a story", () => {
+		const entry = arrival("?view=popcorn&query=secret&selectedId=anything");
+		expect(entry.trail.here.view).toMatchObject({
+			layout: "popcorn",
+			query: "",
+			selectedId: null,
+		});
+		expect(arrival("?story=a&panel=results").panel).toBe("story");
+		const picked = navigation(entry.trail, { patch: { view }, type: "visit" });
+		const source = switchEntity(snapshot, view, "conversations");
+		expect(source.selectedId).toBe(one.conversationId);
+		const second = navigation(picked, {
+			patch: { view: source },
+			type: "visit",
+		});
+		const back = navigation(second, { type: "back" });
+		expect(back.here.view).toEqual(view);
+		expect(navigation(back, { type: "forward" }).here.view).toEqual(source);
+		expect(
+			navigation(back, { patch: { kind: "need" }, type: "visit" }).forward,
+		).toHaveLength(0);
+		expect(
+			switchEntity(
+				snapshot,
+				{ ...source, query: "unpublished transcript" },
+				"points",
+			).selectedId,
+		).toBeNull();
+	});
+	it("intersects an active crop, type and search, never searching private passages", () => {
+		const restricted = restrict(snapshot, { points: [one.id, two.id] });
+		expect(restricted.conversations).toHaveLength(1);
+		expect(
+			resultSet(restricted, { ...view, query: "unpublished transcript" })
+				.points,
+		).toHaveLength(0);
+		const narrowed = inScope(restricted, {
+			...start,
+			facet: "verified",
+			focus: { points: [one.id] },
+			kind: one.kind,
+		});
+		expect(narrowed.points).toEqual([one]);
+		expect(restrict(restricted, { points: [] }).conversations).toEqual([]);
+		expect(
+			inScope(narrowed, { ...start, facet: "unverified" }).points,
+		).toHaveLength(0);
+	});
+	it("drops uncited relationships and claims about who spoke when working in a subset", () => {
+		const data: StakeholderData = {
+			conversationCount: 2,
+			quotes: [
+				{
+					conversationId: one.conversationId,
+					conversationNumber: 1,
+					id: "a",
+					text: "We walk",
+				},
+				{
+					conversationId: "another",
+					conversationNumber: 2,
+					id: "b",
+					text: "They ride",
+				},
+			],
+			relations: [
+				{
+					between: ["s", "r"],
+					detail: "Whole project",
+					id: "e",
+					label: "Journey",
+					quoteIds: ["a", "b"],
+				},
+				{ between: ["s", "r"], id: "f", label: "Routes", quoteIds: ["b"] },
+			],
+			stakeholders: [
+				{ id: "s", name: "Neighbours", role: "Private role", rung: "voiced" },
+				{ id: "r", name: "Riders", rung: "named" },
+			],
+		};
+		const filtered = scopedPeople(
+			data,
+			restrict(snapshot, { points: [one.id] }),
+			true,
+		);
+		expect(filtered.relations).toEqual([
+			{ between: ["s", "r"], id: "e", label: "Journey", quoteIds: ["a"] },
+		]);
+		expect(filtered.stakeholders[0]).toEqual({
+			id: "s",
+			name: "Neighbours",
+			rung: "unknown",
+		});
+		expect(filtered.conversationCount).toBe(1);
+		expect(filtered.quotes).toEqual(data.quotes.slice(0, 1));
+		expect(scopedPeople(data, snapshot, false)).toBe(data);
+	});
+});
+
+describe("staging a Map selection in Ask", () => {
+	it("uses only the selected reference, with a source label and no passage", () => {
+		const selection = reportSelection(index, snapshot, ids, view);
+		expect(selection?.focus).toEqual({
+			refs: [{ id: one.id, revision: one.revision }],
+			type: "points",
+		});
+		expect(selection?.count).toBe(1);
+		expect(selection?.sources).toEqual([snapshot.conversations[0]?.title]);
+		expect(selection?.prompt).toContain(one.phrase);
+		expect(selection?.prompt).not.toContain(`“${one.phrase}”`);
+		expect(JSON.stringify(selection)).not.toContain("unpublished transcript");
+	});
+	it("never broadens a stale or public selection on a newer project", () => {
+		for (const change of [
+			{ phrase: "new wording" },
+			{ kind: "changed" },
+			{ verified: false },
+			{ conversationId: "moved" },
+		]) {
+			expect(
+				reportSelection(
+					index,
+					{ ...snapshot, points: [{ ...one, ...change }] },
+					ids,
+					view,
+				),
+			).toBeNull();
+		}
+		expect(
+			reportSelection(index, snapshot, new Set([...ids, "missing"]), view),
+		).toBeNull();
+		expect(
+			reportSelection(buildIndex(tinyPublicArtifact), snapshot, ids, view),
+		).toBeNull();
+		expect(
+			reportSelection(index, { ...snapshot, audience: "room" }, ids, view),
+		).toBeNull();
+		expect(preparePoints({ ...snapshot, conversations: [] }, view)).toBeNull();
+	});
+});

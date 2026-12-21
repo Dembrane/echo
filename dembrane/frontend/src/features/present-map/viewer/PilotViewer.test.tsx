@@ -238,9 +238,7 @@ describe("PilotViewer", () => {
 	});
 
 	it("shows the host the evidence within two taps, and never to a room", async () => {
-		const hit = vi
-			.spyOn(CanvasMapEngine.prototype, "hitTestAtScreen")
-			.mockReturnValue("b");
+		vi.spyOn(CanvasMapEngine.prototype, "hitTestAtScreen").mockReturnValue("b");
 		await open();
 		tap();
 		expect(screen.queryByTestId("present-map-evidence")).toBeNull();
@@ -260,12 +258,40 @@ describe("PilotViewer", () => {
 			expect(screen.queryByTestId("present-map-search")).toBeNull();
 			expect(screen.queryByTestId("present-map-playback")).toBeNull();
 			expect(screen.queryByLabelText("Clear selection")).toBeNull();
-			hit.mockReturnValue("c");
-			tap();
+			expect(screen.queryByTestId("present-map-stage")).toBeNull();
+			expect(screen.getAllByText("Verified by the participant")).toHaveLength(
+				1,
+			);
+			fireEvent.click(detail());
 			expect(onChange).not.toHaveBeenCalled();
 			expect(document.body.textContent).not.toContain("private passage");
 			expect(document.body.textContent).not.toContain("Not shown in the room");
 		}
+	});
+
+	it("rejects a host snapshot on a projector even if the caller asks for a read-only view", () => {
+		const { container } = render(
+			<I18nProvider i18n={i18n}>
+				<PilotViewer
+					snapshot={snapshot}
+					view={initialPilotView}
+					readOnly
+					projector
+					onChange={vi.fn()}
+				/>
+			</I18nProvider>,
+		);
+		expect(container.childElementCount).toBe(0);
+	});
+
+	it("keeps the Map for an overview and leaves control with the presenter", async () => {
+		const { onChange, map } = await open({ readOnly: true });
+		expect(canvas()).toBeTruthy();
+		expect(map().view.compactPoints).toBe(true);
+		expect(map().view.refitOnResize).toBe(true);
+		vi.spyOn(CanvasMapEngine.prototype, "hitTestAtScreen").mockReturnValue("b");
+		tap();
+		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it("keeps the reader's place between key points and conversations", async () => {
