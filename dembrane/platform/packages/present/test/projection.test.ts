@@ -181,7 +181,10 @@ test("a dangling or mismatched quote never supplies a passage, and private condi
     roomEligible: false,
   });
   expect(host.points[2]?.roomEligible).toBe(false);
+  expect(host.points[0]?.possibleSource).toBeUndefined();
+  expect(host.points[3]).toMatchObject({ evidence: "Why I think so", possibleSource: true });
   const room = projectResults(sources, deck, "room", true);
+  expect(room.points.every((p) => !("possibleSource" in p))).toBe(true);
   expect(room.points.map((p) => p.phrase)).toEqual([receipt.phrase, "Another idea"]);
   expect(host.points.map((p) => p.number)).toEqual([1, 3, 4, 2]);
   expect(room.points.map((p) => p.number)).toEqual([1, 2]);

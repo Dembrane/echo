@@ -36,6 +36,8 @@ export interface PilotPoint {
   translations?: { language: string; text: string }[];
   /** Only the private view can carry a supporting passage. */
   evidence: string | null;
+  /** The closest paragraph by shared words, not a citation for this phrase. */
+  possibleSource?: true;
   roomEligible: boolean;
 }
 

@@ -187,6 +187,7 @@ export function projectResults(
             ...(spokenAt ? { spokenAt } : {}),
             ...(translations.length ? { translations } : {}),
             evidence: host ? evidence : null,
+            ...(host && evidence && !item.quoteId ? { possibleSource: true as const } : {}),
             roomEligible: eligible,
           },
           [
