@@ -5,10 +5,11 @@ import {
 	RECEIPT_KINDS,
 	type ReceiptKind,
 } from "@/features/report-v2/contract/contract.gen";
-import type {
-	PilotConversation,
-	PilotPoint,
-	PilotSnapshot,
+import {
+	MAP_LAYOUTS,
+	type PilotConversation,
+	type PilotPoint,
+	type PilotSnapshot,
 } from "@/features/report-v2/contract/present-map.gen";
 import {
 	sortConversations,
@@ -22,10 +23,13 @@ import type {
 	MapIndex,
 	PopcornNode,
 } from "@/features/report-v2/types";
+import { linkIndex } from "./sharedWords";
+
+export { MAP_LAYOUTS };
 
 /** What the viewer shows. The query stays private to this tab. */
 export interface PilotView {
-	layout: "columns" | "timeline";
+	layout: (typeof MAP_LAYOUTS)[number];
 	entity: "points" | "conversations";
 	/** A point's id or a conversation's id, depending on `entity`. */
 	selectedId: string | null;
@@ -91,7 +95,10 @@ function shown(snapshot: PilotSnapshot, query: string): Shown[] {
 		if (!row) continue;
 		row.count += 1;
 		if (room && matches(`${point.phrase} ${row.name}`)) {
-			row.points.push({ code: `${row.code}.${row.count}`, point });
+			row.points.push({
+				code: `${row.code}.${point.number ?? row.count}`,
+				point,
+			});
 			room -= 1;
 		}
 	}
@@ -149,7 +156,15 @@ export const viewIdOf = ({
 	layout,
 	entity,
 }: Pick<PilotView, "layout" | "entity">) =>
-	layout === "timeline" ? "days" : entity === "points" ? "kinds" : "status";
+	layout === "timeline"
+		? "days"
+		: layout === "popcorn"
+			? "connections"
+			: layout !== "columns"
+				? layout
+				: entity === "points"
+					? "kinds"
+					: "status";
 
 /**
  * The snapshot as the report map reads it. Columns sort points by kind and conversations by
@@ -160,6 +175,7 @@ export function pilotIndex(
 	snapshot: PilotSnapshot,
 	query: string,
 	locale: string,
+	withConnections = false,
 ) {
 	const rows = shown(snapshot, query);
 	const days = [
@@ -248,6 +264,7 @@ export function pilotIndex(
 		kind: "group",
 		order,
 	});
+	if (withConnections) linkIndex(popcorns, conversations);
 	return buildIndex({
 		conversations,
 		// Keep days and kinds in reading order on a single horizontal axis.
@@ -257,8 +274,28 @@ export function pilotIndex(
 		maxRowsPerColumn: Math.ceil(Math.sqrt(popcorns.length)),
 		measures: [],
 		popcorns,
+		standaloneConversations: true,
 		themes: [],
 		views: [
+			...(withConnections
+				? [
+						{
+							entityModes: ["popcorns", "conversations"] as EntityMode[],
+							id: "connections",
+							origin: "base" as const,
+							title: null,
+							type: "tree" as const,
+						},
+					]
+				: []),
+			{
+				entityModes: ["popcorns", "conversations"],
+				id: "frames",
+				order: conversations.map((c) => c.id),
+				origin: "base",
+				title: null,
+				type: "frames",
+			},
 			grid("kinds", ["popcorns"], { by: "kind", kind: "group" }),
 			grid(
 				"status",
@@ -281,6 +318,11 @@ export function playOrder(
 	entity: PilotView["entity"],
 ): string[] {
 	const view = index.viewById.get(viewId);
+	if (view?.type === "tree" || view?.type === "frames") {
+		return entity === "points"
+			? [...index.popcorns.keys()]
+			: [...index.conversations.keys()];
+	}
 	if (view?.type !== "grid" || view.x.kind !== "group") return [];
 	return resolveGroups(index, view.x).flatMap((group) =>
 		entity === "points"

@@ -15,6 +15,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import { bff } from "@/lib/bff";
 import { ApiRequestError } from "@/lib/errors/read";
+import { openConfirm } from "@/lib/openConfirm";
 import { PilotInvitation } from "./PilotInvitation";
 import { PilotRoute } from "./PilotRoute";
 
@@ -26,18 +27,7 @@ vi.mock("@/features/report-v2/i18n", () => ({
 vi.mock("@/components/common/BeautifulLoading", () => ({
 	BeautifulLoading: () => null,
 }));
-vi.mock("./viewer", () => ({
-	initialPilotView: {
-		entity: "points",
-		layout: "columns",
-		playback: false,
-		query: "",
-		selectedId: null,
-	},
-	PilotViewer: ({ snapshot }: { snapshot: PilotSnapshot }) => (
-		<div>{snapshot.points[0]?.phrase}</div>
-	),
-}));
+vi.mock("@/lib/openConfirm", () => ({ openConfirm: vi.fn() }));
 
 const data: PilotSnapshot = {
 	audience: "host",
@@ -62,6 +52,12 @@ const data: PilotSnapshot = {
 };
 
 beforeAll(() => {
+	vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+	globalThis.ResizeObserver ||= class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	} as unknown as typeof ResizeObserver;
 	i18n.load("en-US", {});
 	i18n.activate("en-US");
 	window.matchMedia = vi.fn().mockImplementation((media) => ({
@@ -90,6 +86,7 @@ function show(entry = origin) {
 			{
 				children: [
 					{ element: <PilotInvitation projectId="demo" />, path: "present" },
+					{ element: <div>Ask home</div>, path: "chats/new" },
 					{ element: <PilotRoute />, path: "present/map" },
 				],
 				path: "/:language/w/:workspaceId/projects/:projectId",
@@ -143,7 +140,7 @@ describe("the private Map", () => {
 		fireEvent.click(
 			await screen.findByRole("link", { name: "Try the Map privately" }),
 		);
-		expect(await screen.findByText("Keep the benches")).toBeTruthy();
+		expect(await screen.findByText(/Keep the benches/)).toBeTruthy();
 		expect(router.state.location.pathname).toBe(pilot);
 		expect(bff.get).toHaveBeenCalledWith(
 			"/present/projects/demo/map-pilot/host",
@@ -155,19 +152,29 @@ describe("the private Map", () => {
 		expect(bff.post).not.toHaveBeenCalled();
 	});
 
+	it("keeps a return to Ask available when a draft opened the rehearsal in another tab", async () => {
+		vi.mocked(bff.get).mockResolvedValue(data);
+		const { router } = show(`${pilot}?from=ask`);
+		fireEvent.click(await screen.findByRole("button", { name: "Back to Ask" }));
+		expect(await screen.findByText("Ask home")).toBeTruthy();
+		expect(router.state.location.pathname).toBe(
+			"/en-US/w/room/projects/demo/chats/new",
+		);
+	});
+
 	it("erases private content after a failed access recheck", async () => {
 		vi.mocked(bff.get)
 			.mockResolvedValueOnce(data)
 			.mockRejectedValue(new ApiRequestError(403, {}));
 		const { client } = show(pilot);
-		expect(await screen.findByText("Keep the benches")).toBeTruthy();
+		expect(await screen.findByText(/Keep the benches/)).toBeTruthy();
 		await client.invalidateQueries({
 			queryKey: ["project", "demo", "map-pilot"],
 		});
 		expect(
 			await screen.findByText(/unavailable for this project/),
 		).toBeTruthy();
-		expect(screen.queryByText("Keep the benches")).toBeNull();
+		expect(screen.queryByText(/Keep the benches/)).toBeNull();
 	});
 
 	it("explains why the previous phrases disappeared without starting a new analysis", async () => {
@@ -176,6 +183,70 @@ describe("the private Map", () => {
 		expect(await screen.findByText(/2 conversations changed/)).toBeTruthy();
 		expect(bff.post).not.toHaveBeenCalled();
 	});
+	it("rehearses without writes and warns before leaving", async () => {
+		vi.mocked(bff.get).mockImplementation(async (path) =>
+			path.endsWith("/access") ? { enabled: true } : data,
+		);
+		const { router } = show();
+		fireEvent.click(
+			await screen.findByRole("link", { name: "Try the Map privately" }),
+		);
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Add this view to story" }),
+		);
+		fireEvent.click(
+			screen.getByRole("button", { name: "Rehearse from start" }),
+		);
+		expect(screen.getByText("1 / 1")).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Hide story" }));
+		expect(screen.getByText(/Keep the benches/)).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+		expect(screen.getByText("1 / 1")).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Back to Present" }));
+		await waitFor(() => expect(openConfirm).toHaveBeenCalledTimes(1));
+		expect(router.state.location.pathname).toBe(pilot);
+		vi.mocked(openConfirm).mock.calls.at(-1)?.[0].onCancel?.();
+		await waitFor(() =>
+			expect(
+				[...router.state.blockers.values()].every((b) => b.state !== "blocked"),
+			).toBe(true),
+		);
+		expect(screen.getByText("1 / 1")).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Back to Present" }));
+		await waitFor(() => expect(openConfirm).toHaveBeenCalledTimes(2));
+		vi.mocked(openConfirm).mock.calls.at(-1)?.[0].onConfirm?.();
+		await waitFor(() =>
+			expect(router.state.location.search).toBe("?results=tensions"),
+		);
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+	it("withholds a selected step when its last point is withdrawn", async () => {
+		vi.mocked(bff.get).mockResolvedValue(data);
+		const { client } = show(pilot);
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Add this view to story" }),
+		);
+		fireEvent.click(
+			screen.getByRole("button", { name: "Rehearse from start" }),
+		);
+		vi.mocked(bff.get).mockResolvedValue({
+			...data,
+			conversations: [],
+			points: [],
+		});
+		await client.invalidateQueries({
+			queryKey: ["project", "demo", "map-pilot"],
+		});
+		expect(
+			await screen.findByText(/source changed or was removed/),
+		).toBeTruthy();
+		expect(screen.queryByText(/Keep the benches/)).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Step 1 options" }));
+		expect(
+			await screen.findByRole("menuitem", { name: "Remove step 1" }),
+		).toBeTruthy();
+	});
+
 	it("leaves an empty project unchanged", async () => {
 		vi.mocked(bff.get).mockResolvedValue({
 			...data,
@@ -183,7 +254,12 @@ describe("the private Map", () => {
 			points: [],
 		});
 		show(pilot);
-		expect(await screen.findByText(/no points to preview/)).toBeTruthy();
+		expect(await screen.findByText(/Key points appear here/)).toBeTruthy();
+		expect(
+			screen
+				.getByRole("link", { name: "Open argument map" })
+				.getAttribute("href"),
+		).toBe("/en-US/w/room/projects/demo/map");
 		expect(bff.post).not.toHaveBeenCalled();
 	});
 });

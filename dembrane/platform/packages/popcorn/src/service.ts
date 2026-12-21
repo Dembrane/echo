@@ -22,6 +22,7 @@ import {
   type Json,
   list,
   orStr,
+  parseDt,
   pyEqual,
   pyIso,
   strip,
@@ -849,8 +850,14 @@ export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: bool
   const current = applyPublishedObjects(base, objects, { settings, project, host });
   // Result bindings select stakeholder and tension slides. Neither is part
   // of the point projection, so there is no reason to read those snapshots.
+  const translated = translatedBundle(current, state, settings);
+  // Show the requested language faces on a phrase, but use the original
+  // passage for the host's source check. Withdrawals apply to both.
   const bundle = withoutObjects(
-    translatedBundle(current, state, settings),
+    {
+      ...translated,
+      files: { ...dict(translated.files), "quotes.json": dict(current.files)["quotes.json"] },
+    },
     await d.deck.excludedObjectIds(projectId),
   );
   // A host may have just hidden a point while the previous screen is live.
@@ -860,8 +867,19 @@ export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: bool
     ...list(dict(settings.presentation).hidden_items).map(String),
     ...list(dict(draft.presentation).hidden_items).map(String),
   ]);
+  // Only a genuinely running, as yet empty deck is waiting for its opening
+  // phrase. Hiding or withdrawing the last phrase is a different state.
+  const until = parseDt(loop.expires_at);
+  const opening =
+    loop.status === "active" &&
+    (!until || d.now() < until) &&
+    !Object.entries(dict(current.files)).some(
+      ([name, file]) => name.startsWith("popcorn/") && list(dict(file).items).length > 0,
+    );
+  const display = opening && host ? await withWaiting(d, bundle, state, projectId) : bundle;
   return {
-    files: dict(bundle.files),
+    files: dict(display.files),
+    ...(opening ? { opening: true as const } : {}),
     hidden,
     // A changed accepted text invalidates the previous read even if the old
     // session still has a file for this conversation.

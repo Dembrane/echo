@@ -50,8 +50,13 @@ export const bff = {
 		if (!res.ok) throw await parseError(res);
 		return (await res.json()) as T;
 	},
-	async get<T = unknown>(path: string, params?: Params): Promise<T> {
+	async get<T = unknown>(
+		path: string,
+		params?: Params,
+		options?: Pick<RequestInit, "signal" | "cache">,
+	): Promise<T> {
 		const res = await fetch(buildUrl(path, params), {
+			...options,
 			credentials: "include",
 		});
 		if (!res.ok) throw await parseError(res);

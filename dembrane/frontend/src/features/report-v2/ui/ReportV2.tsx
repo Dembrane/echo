@@ -30,8 +30,8 @@ import {
 } from "../model/screen";
 import { pickSurprise } from "../model/surprise";
 import type {
-	ChapterCamera,
 	ColorBy,
+	DisplayCamera,
 	EngineView,
 	EntityMode,
 	Filters,
@@ -48,6 +48,7 @@ import { Hud, type ZoomFeed } from "./Hud";
 import { LegendFilter } from "./LegendFilter";
 import { conversationTitle, kindLabel, reportTitle, viewLabel } from "./labels";
 import { MapCanvas } from "./MapCanvas";
+import { MapViewSwitcher } from "./MapViewSwitcher";
 import classes from "./ReportV2.module.css";
 import { Rail } from "./rail/Rail";
 import bar from "./StageBar.module.css";
@@ -59,6 +60,7 @@ import {
 	selectionToNodeCode,
 } from "./state";
 import { TopBar } from "./TopBar";
+import { usePresentationCamera } from "./usePresentationCamera";
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
 const EMPTY_IDS: readonly string[] = [];
@@ -102,6 +104,7 @@ export function ReportV2(props: ReportV2Props) {
 
 function LoadedReport({
 	artifact,
+	reader,
 	reportKey,
 	renderTranscript,
 	portalHref,
@@ -113,6 +116,9 @@ function LoadedReport({
 	initialChapter,
 }: ReportV2Props) {
 	const { i18n } = useLingui();
+	const isolated = reader?.mode === "room";
+	const embedded = !!reader;
+	const localSeen = useRef(new Set<string>());
 
 	const index = useMemo(() => buildIndex(artifact), [artifact]);
 	const reducer = useCallback(
@@ -124,7 +130,9 @@ function LoadedReport({
 		initialViewState(artifact, {
 			initialChapter,
 			initialEntityMode,
-			initialNodeCode: readHashNodeCode() ?? initialNodeCode,
+			initialNodeCode: isolated
+				? initialNodeCode
+				: (readHashNodeCode() ?? initialNodeCode),
 			initialViewId,
 		}),
 	);
@@ -143,7 +151,7 @@ function LoadedReport({
 	const lastUserColorByRef = useRef<ColorBy>("theme");
 	const hasPaintedRef = useRef(false);
 	const zoomFeed = useRef<ZoomFeed>({ k: 1, write: null });
-	const [camera, setCamera] = useState<ChapterCamera | undefined>(() => {
+	const [camera, setCamera] = useState<DisplayCamera | undefined>(() => {
 		if (
 			state.selection.type === "popcorn" ||
 			state.selection.type === "conversation"
@@ -199,6 +207,7 @@ function LoadedReport({
 
 	// Keep #node=<code> synced with node selections via history.replaceState.
 	useEffect(() => {
+		if (isolated) return;
 		const code = selectionToNodeCode(index, state.selection);
 		if (
 			state.selection.type === "popcorn" ||
@@ -208,11 +217,11 @@ function LoadedReport({
 		} else if (state.selection.type === "none") {
 			writeHashNodeCode(null);
 		}
-	}, [index, state.selection]);
+	}, [index, state.selection, isolated]);
 
 	// Listen for hashchange to follow external deep links.
 	useEffect(() => {
-		if (typeof window === "undefined") return;
+		if (isolated || typeof window === "undefined") return;
 		const onHashChange = () => {
 			const code = readHashNodeCode();
 			if (!code) {
@@ -229,7 +238,7 @@ function LoadedReport({
 		};
 		window.addEventListener("hashchange", onHashChange);
 		return () => window.removeEventListener("hashchange", onHashChange);
-	}, [artifact]);
+	}, [artifact, isolated]);
 
 	// Clear rail hover when switching selections so unmounted buttons never leave a stale hover.
 	useEffect(() => {
@@ -241,6 +250,12 @@ function LoadedReport({
 	useEffect(() => {
 		if (typeof window === "undefined") return;
 		const onKeyDown = (event: KeyboardEvent) => {
+			if (
+				event.defaultPrevented ||
+				document.querySelector("[role=dialog]") ||
+				(event.target as HTMLElement)?.closest?.("[data-project-ask]")
+			)
+				return;
 			if (event.key === "Escape" && state.selection.type !== "none") {
 				dispatch({ type: "CLEAR_SELECTION" });
 				if (state.treeGroup) {
@@ -273,6 +288,11 @@ function LoadedReport({
 			? groupTree
 			: null;
 	const viewId = subset ? "mst" : state.viewId;
+	const playIds = useMemo(() => {
+		if (!embedded) return null;
+		if (!subset) return matchResult?.all ?? null;
+		return new Set([...subset.popcorns.keys(), ...subset.conversations.keys()]);
+	}, [embedded, matchResult, subset]);
 	const activeView = index.viewById.get(viewId) ?? index.views[0];
 	const offeredModes = activeView ? viewModes(activeView) : ENTITY_MODES;
 	const counts = useMemo(
@@ -425,7 +445,9 @@ function LoadedReport({
 					: matchIds
 				: null,
 			belowHorizon,
+			captions: embedded && (viewId === "mst" || viewId === "connections"),
 			colorBy: state.colorBy,
+			compactPoints: embedded,
 			entityMode: entityMode,
 			focusIds,
 			hiddenTypes,
@@ -433,12 +455,14 @@ function LoadedReport({
 			highlightIds,
 			linkedIds,
 			matchIds,
+			refitOnResize: embedded,
 			selectedId,
 			spotlightIds,
 			viewId,
 		};
 	}, [
 		artifact.chapters,
+		embedded,
 		index.conversationMembers,
 		index.conversations,
 		index.popcorns,
@@ -605,6 +629,7 @@ function LoadedReport({
 			positions: engineRef.current?.positions() ?? new Map(),
 			recentThemes: recentThemesRef.current,
 			reportKey,
+			seen: isolated ? localSeen.current : undefined,
 		});
 		if (!picked) return;
 		const pickedType = index.typeOf.get(picked.id);
@@ -613,7 +638,15 @@ function LoadedReport({
 				? { id: picked.id, type: "conversation" }
 				: { id: picked.id, type: "popcorn" };
 		handleSelect(nextSelection);
-	}, [handleSelect, index, matchResult, reportKey, shown, state.selection]);
+	}, [
+		handleSelect,
+		index,
+		matchResult,
+		reportKey,
+		shown,
+		state.selection,
+		isolated,
+	]);
 
 	const handleShowWholeMap = useCallback(() => {
 		setUserPickedView(true);
@@ -700,9 +733,11 @@ function LoadedReport({
 			spotlightIds: [...all(engineView.spotlightIds)],
 		};
 	}, [engineView, index, mapIndex]);
-	const mapCamera = useMemo<ChapterCamera | undefined>(
+	const mapCamera = useMemo<DisplayCamera | undefined>(
 		() =>
-			subset && (camera?.type !== "closeup" || !subset.popcorns.has(camera.id))
+			subset &&
+			camera?.type !== "manual" &&
+			(camera?.type !== "closeup" || !subset.popcorns.has(camera.id))
 				? { type: "fit_all" }
 				: camera?.type === "closeup" && mapIndex !== index
 					? { ...camera, id: onMap(index, mapIndex)(camera.id) }
@@ -710,108 +745,176 @@ function LoadedReport({
 		[camera, index, mapIndex, subset],
 	);
 
-	return (
-		<div className={classes.shell} data-testid="report-v2-root">
-			<TopBar
-				onViewChange={handleViewChange}
-				portalHref={portalHref}
-				title={reportTitle(artifact.meta.title)}
-				topBarActions={topBarActions}
-				viewId={viewId}
+	const presentation = usePresentationCamera(
+		engineRef,
+		mapView,
+		mapCamera,
+		!!reader,
+	);
+	const header = embedded ? (
+		<div className={classes.presentViews}>
+			<MapViewSwitcher
 				views={index.views}
+				viewId={viewId}
+				onViewChange={handleViewChange}
+				labelFor={(view) =>
+					view.id === "mst" ? t`Connections` : viewLabel(view)
+				}
 			/>
-
-			{notice ? <div className={classes.notice}>{notice}</div> : null}
-
-			<div className={classes.workspace}>
-				<section className={classes.stage}>
-					<div className={classes.canvasArea}>
-						<MapCanvas
-							animate={animate}
-							camera={mapCamera}
-							engineRef={handleEngineRef}
-							index={mapIndex}
-							label={
-								subset
-									? t`Map of the selected ${subset.popcorns.size} Popcorns`
-									: canvasLabel
-							}
-							onCamera={handleCameraUpdate}
-							onSelect={handleCanvasSelect}
-							view={mapView}
-						/>
-					</div>
-
-					{screenNote ? (
-						<p className={bar.note} data-testid="report-v2-screen-note">
-							{screenNote}
-						</p>
-					) : null}
-
-					<div aria-label={t`Map controls`} className={bar.bar} role="toolbar">
-						<LegendFilter
-							arranged={state.arranged}
-							colorBy={state.colorBy}
-							filters={state.filters}
-							index={index}
-							matchResult={matchResult}
-							onArrangedChange={handleArrangedChange}
-							onClearFilters={handleClearFilters}
-							onColorByChange={handleColorByChange}
-							onHoverTheme={handleHoverNode}
-							onSelectProject={(id) => handleSelect({ id, type: "project" })}
-							onSelectConversation={(id) =>
-								handleSelect({ id, type: "conversation" })
-							}
-							onSelectTheme={(id) => handleSelect({ id, type: "theme" })}
-							onUpdateFilters={handleUpdateFilters}
-						/>
-						{subset && (
-							<Button
-								size="xs"
-								px="sm"
-								color="gray"
-								className="shrink-0"
-								data-testid="report-v2-leave-tree"
-								onClick={() => handleCanvasSelect(null)}
-							>{t`Show the whole map`}</Button>
-						)}
-						<EntityToggle
-							layers={offeredLayers(offeredModes)}
-							notes={layerNotes}
-							onToggle={handleToggleLayer}
-							shown={shown}
-						/>
-
-						<Hud
-							onFit={handleFit}
-							onZoomIn={handleZoomIn}
-							onZoomOut={handleZoomOut}
-							zoomFeed={zoomFeed}
-						/>
-					</div>
-				</section>
-
-				<div className={classes.railSlot}>
-					<Rail
-						activeChapter={atCover ? null : state.chapter}
-						backDepth={state.back.length}
-						entityMode={entityMode}
-						index={index}
-						onBack={() => dispatch({ type: "BACK" })}
-						onBackToStory={() => dispatch({ type: "CLEAR_SELECTION" })}
-						onChapterChange={handleChapterChange}
-						onEntityModeChange={handleEntityModeChange}
-						onHoverNode={handleHoverNode}
-						onSelect={handleSelect}
-						onShowWholeMap={handleShowWholeMap}
-						onSurprise={handleSurprise}
-						renderTranscript={renderTranscript}
-						selection={state.selection}
-					/>
-				</div>
+		</div>
+	) : (
+		<TopBar
+			onViewChange={handleViewChange}
+			portalHref={portalHref}
+			title={reportTitle(artifact.meta.title)}
+			topBarActions={topBarActions}
+			viewId={viewId}
+			views={index.views}
+		/>
+	);
+	const map = (
+		<section className={classes.stage}>
+			<div className={classes.canvasArea}>
+				<MapCanvas
+					animate={animate}
+					camera={mapCamera}
+					engineRef={handleEngineRef}
+					index={mapIndex}
+					label={
+						subset
+							? t`Map of the selected ${subset.popcorns.size} Popcorns`
+							: canvasLabel
+					}
+					onCamera={handleCameraUpdate}
+					onMove={presentation.moved}
+					onSelect={handleCanvasSelect}
+					view={mapView}
+				/>
 			</div>
 
+			{screenNote ? (
+				<p className={bar.note} data-testid="report-v2-screen-note">
+					{screenNote}
+				</p>
+			) : null}
+
+			<div
+				aria-label={t`Map controls`}
+				className={bar.bar}
+				data-embedded={embedded || undefined}
+				role="toolbar"
+			>
+				<LegendFilter
+					arranged={state.arranged}
+					colorBy={state.colorBy}
+					filters={state.filters}
+					index={index}
+					matchResult={matchResult}
+					onArrangedChange={handleArrangedChange}
+					onClearFilters={handleClearFilters}
+					onColorByChange={handleColorByChange}
+					onHoverTheme={handleHoverNode}
+					onSelectProject={(id) => handleSelect({ id, type: "project" })}
+					onSelectConversation={(id) =>
+						handleSelect({ id, type: "conversation" })
+					}
+					onSelectTheme={(id) => handleSelect({ id, type: "theme" })}
+					onUpdateFilters={handleUpdateFilters}
+				/>
+				{subset && (
+					<Button
+						size="xs"
+						px="sm"
+						color="gray"
+						className="shrink-0"
+						data-testid="report-v2-leave-tree"
+						onClick={() => handleCanvasSelect(null)}
+					>{t`Show the whole map`}</Button>
+				)}
+				<EntityToggle
+					compact={embedded}
+					layers={offeredLayers(offeredModes)}
+					notes={layerNotes}
+					onToggle={handleToggleLayer}
+					shown={shown}
+				/>
+
+				<Hud
+					onFit={() => {
+						handleFit();
+						presentation.moved?.();
+					}}
+					onZoomIn={() => {
+						handleZoomIn();
+						presentation.moved?.();
+					}}
+					onZoomOut={() => {
+						handleZoomOut();
+						presentation.moved?.();
+					}}
+					zoomFeed={zoomFeed}
+				/>
+			</div>
+		</section>
+	);
+	const rail = (
+		<Rail
+			activeChapter={atCover ? null : state.chapter}
+			backDepth={state.back.length}
+			entityMode={entityMode}
+			index={index}
+			onBack={() => dispatch({ type: "BACK" })}
+			onBackToStory={() => dispatch({ type: "CLEAR_SELECTION" })}
+			onChapterChange={handleChapterChange}
+			onEntityModeChange={handleEntityModeChange}
+			onHoverNode={handleHoverNode}
+			onSelect={handleSelect}
+			onShowWholeMap={handleShowWholeMap}
+			onSurprise={handleSurprise}
+			renderTranscript={renderTranscript}
+			selection={state.selection}
+		/>
+	);
+	const content = reader ? (
+		reader.render({
+			camera: presentation.current,
+			chapter: atCover ? null : state.chapter,
+			entity: entityMode,
+			follow: (position) => {
+				if (!isolated) return;
+				setAtCover(position.atCover);
+				setUserPickedView(position.picked);
+				dispatch({ state: position.state, type: "FOLLOW" });
+				setCamera(position.camera);
+			},
+			header,
+			index,
+			map,
+			matches: playIds,
+			picked: userPickedView,
+			rail,
+			select: handleSelect,
+			setEntity: handleEntityModeChange,
+			state,
+			viewId,
+		})
+	) : (
+		<>
+			{header}
+			{notice ? <div className={classes.notice}>{notice}</div> : null}
+			<div className={classes.workspace}>
+				{map}
+				<div className={classes.railSlot}>{rail}</div>
+			</div>
+		</>
+	);
+	return (
+		<div
+			className={classes.shell}
+			data-present={embedded || undefined}
+			data-testid="report-v2-root"
+		>
+			{content}
 			<div
 				aria-atomic="true"
 				aria-live="polite"

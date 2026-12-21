@@ -7,6 +7,7 @@ export { generateTitle } from "./llm";
 export { renderPrompt } from "./prompts/render";
 export { distinctIdFor } from "./reply";
 export { type ChatRoutesDeps, chatDeps, chatRoutes } from "./routes";
+export { conversationFocus } from "./service";
 export {
   type AttachedConversation,
   type ChatRow,

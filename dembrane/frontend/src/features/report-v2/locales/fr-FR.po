@@ -372,6 +372,10 @@ msgstr "Comparaison de {x} et {y} sur la carte."
 msgid "Comparing two dimensions side by side across the map."
 msgstr "Comparaison côte à côte de deux dimensions sur la carte."
 
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Connections"
+msgstr "Liens"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Conversation"
 msgstr "Conversation"
@@ -586,6 +590,8 @@ msgstr "plus grand groupe {pct} %"
 #~ msgid "Layouts"
 #~ msgstr "Dispositions"
 
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Legend and filter"
 msgstr "Légende et filtre"

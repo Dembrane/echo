@@ -791,6 +791,7 @@ body:has(.quote-veil.show) .pop { animation-play-state: paused; }
                            screen (toned down once: it came at the room too hard)
    74-90%  --- Land ---    back down, a squash
    90-100% settled at its tilt */
+/* shared motion start */
 @keyframes kernel {
   0%   { opacity: 0; transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)) scale(0); animation-timing-function: cubic-bezier(0.2, 1.7, 0.4, 1); }
   8%   { opacity: 1; transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)) scale(1); animation-timing-function: ease-in-out; }
@@ -835,6 +836,7 @@ body:has(.quote-veil.show) .pop { animation-play-state: paused; }
   100% { transform: translate(-50%, -50%) perspective(1100px) translateZ(0px) rotate(calc(var(--tilt, 0deg) * -1)) rotateX(0deg) scale(1); }
 }
 
+/* shared motion end */
 /* the count to the first popcorn, then a spinner if it is late */
 .popcorn-waiting .countdown { font-size: clamp(64px, 9vw, 160px); font-weight: 300; line-height: 1; color: var(--graphite); display: inline-block; animation: count-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes count-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }

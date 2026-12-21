@@ -1,10 +1,38 @@
 import { useQuery } from "@tanstack/react-query";
-import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
+import type {
+	PilotSnapshot,
+	StakeholderData,
+} from "@/features/report-v2/contract/present-map.gen";
 import { bff } from "@/lib/bff";
 import { ApiRequestError } from "@/lib/errors/read";
 
 export const pilotPath = (projectId: string) =>
 	`/present/projects/${encodeURIComponent(projectId)}/map-pilot`;
+
+export function useStakeholders(
+	projectId: string,
+	enabled: boolean,
+	slides = false,
+) {
+	const url = `${pilotPath(projectId)}/stakeholders`;
+	return useQuery({
+		enabled,
+		gcTime: 0,
+		networkMode: "always",
+		queryFn: () =>
+			bff.get<StakeholderData>(slides ? `${url}?view=slides` : url),
+		queryKey: [
+			"project",
+			projectId,
+			"map-pilot",
+			"stakeholders",
+			slides ? "slides" : "pairs",
+		],
+		refetchInterval: enabled ? 15_000 : false,
+		refetchOnWindowFocus: "always",
+		retry: false,
+	});
+}
 
 type PilotAccess = { enabled: boolean; canProject: boolean };
 
@@ -33,7 +61,7 @@ export function useHostSnapshot(projectId: string) {
 			return result;
 		},
 		queryKey: ["project", projectId, "map-pilot", "host"],
-		refetchInterval: 15_000,
+		refetchInterval: ({ state }) => (state.data?.awaiting ? 5000 : 15_000),
 		refetchOnWindowFocus: "always",
 		retry: false,
 	});

@@ -29,7 +29,10 @@ export function popcornVerification(
 	index: MapIndex,
 	popcorn: PopcornNode,
 ): Verification {
-	return index.isHost && !popcorn.verified ? "unverified" : "verified";
+	return (index.isHost || index.artifact.standaloneConversations) &&
+		!popcorn.verified
+		? "unverified"
+		: "verified";
 }
 
 export function conversationVerification(
@@ -60,6 +63,7 @@ export interface AvailableFilterFacets {
 
 export function hasActiveFilters(filters: Filters): boolean {
 	return (
+		filters.resultIds !== undefined ||
 		filters.themeIds.length > 0 ||
 		filters.kinds.length > 0 ||
 		filters.conversationIds.length > 0 ||
@@ -187,6 +191,19 @@ export function matchFilters(
 	filters: Filters,
 ): FilterMatchResult | null {
 	if (!hasActiveFilters(filters)) return null;
+	if (filters.resultIds) {
+		const popcorns = new Set(
+			filters.resultIds.filter((id) => index.popcorns.has(id)),
+		);
+		const conversations = new Set(
+			filters.resultIds.filter((id) => index.conversations.has(id)),
+		);
+		return {
+			all: new Set([...popcorns, ...conversations]),
+			conversations,
+			popcorns,
+		};
+	}
 
 	const query = filters.query.trim().toLowerCase();
 	const bucketGroups = groupBucketsByMeasure(filters.buckets);

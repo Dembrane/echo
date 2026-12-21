@@ -1,10 +1,12 @@
 import { t } from "@lingui/core/macro";
 import { Button } from "@mantine/core";
+import { ChatCircleIcon, FolderIcon, PopcornIcon } from "@phosphor-icons/react";
 import { useReportV2Catalog } from "../i18n";
 import type { NodeType } from "../types";
 import classes from "./StageBar.module.css";
 
 export interface EntityToggleProps {
+	compact?: boolean;
 	/** The types of card the view offers, finest first. */
 	layers: readonly NodeType[];
 	/** The types the map shows; null when none fits on the screen. */
@@ -20,6 +22,7 @@ export interface EntityToggleProps {
  * so the reader can ask for it (the bar then says why it is not shown), but reads as disabled.
  */
 export function EntityToggle({
+	compact,
 	layers,
 	shown,
 	notes,
@@ -38,6 +41,12 @@ export function EntityToggle({
 		<Button.Group aria-label={t`Show on the map`} className="shrink-0">
 			{layers.map((layer) => {
 				const on = shown?.includes(layer) ?? false;
+				const Icon =
+					layer === "conversation"
+						? ChatCircleIcon
+						: layer === "popcorn"
+							? PopcornIcon
+							: FolderIcon;
 				return (
 					<Button
 						size="xs"
@@ -49,10 +58,14 @@ export function EntityToggle({
 						data-testid={`report-v2-layer-${layer}`}
 						key={layer}
 						onClick={() => onToggle(layer)}
-						title={notes?.get(layer)}
+						title={notes?.get(layer) ?? (compact ? label(layer) : undefined)}
+						aria-label={label(layer)}
 						type="button"
 					>
-						{label(layer)}
+						{compact && (
+							<Icon aria-hidden size={17} className={classes.smallIcon} />
+						)}
+						<span className={classes.fullLabel}>{label(layer)}</span>
 					</Button>
 				);
 			})}

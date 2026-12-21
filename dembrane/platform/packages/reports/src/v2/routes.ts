@@ -53,6 +53,38 @@ export interface ReportV2RoutesDeps {
   readonly ops?: ReportV2RoutesOps;
 }
 
+/** Shared by the room and the public link. Each read checks the version is
+ * still published and hydrates it with the current consented material. */
+export async function publishedReport(
+  db: Db,
+  projectId: string,
+  reportId: number,
+  ops?: ReportV2RoutesOps,
+): Promise<PublicReportV2> {
+  const store = ops?.storage ?? reportV2Storage(db);
+  const getLiveSnapshot = ops?.readLiveSnapshot ?? readLiveSnapshot;
+  const hydrate = ops?.hydrateReportV2 ?? hydrateReportV2;
+  const toPublic = ops?.toPublicArtifact ?? toPublicArtifact;
+  const row = await store.publishedPublic(projectId, reportId);
+  if (!row) throw new NotFoundError("participant.report_not_found");
+
+  const spec = parseStored(row.content);
+  if (!spec) throw new NotFoundError("participant.report_not_found");
+  // A map of several projects is never public (decision B); publishing refuses it too.
+  if (spec.projects) throw new NotFoundError("participant.report_not_found");
+
+  const live = await getLiveSnapshot(db, projectId);
+  const hydrated = hydrate(spec, verifiedLive(live));
+  const publicArtifact = toPublic(hydrated.artifact);
+
+  return {
+    id: Number(row.id),
+    project_id: row.project_id,
+    show_portal_link: row.is_share_gate_pending ? false : Boolean(row.show_portal_link),
+    artifact: publicArtifact,
+  };
+}
+
 /**
  * Dashboard (3.9, 6.1) and public (6.2) HTTP routes for Report v2. Mounted by `reportRoutes`.
  */
@@ -62,7 +94,6 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
   const getReadiness = d.ops?.readReadiness ?? readReadiness;
   const getLiveSnapshot = d.ops?.readLiveSnapshot ?? readLiveSnapshot;
   const hydrate = d.ops?.hydrateReportV2 ?? hydrateReportV2;
-  const toPublic = d.ops?.toPublicArtifact ?? toPublicArtifact;
   const now = d.now ?? (() => new Date());
   const app = new Hono<Env>();
 
@@ -280,26 +311,9 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
     if (!Number.isSafeInteger(reportId) || reportId <= 0) {
       throw new NotFoundError("participant.report_not_found");
     }
-    const row = await store.publishedPublic(projectId, reportId);
-    if (!row) throw new NotFoundError("participant.report_not_found");
-
-    const spec = parseStored(row.content);
-    if (!spec) throw new NotFoundError("participant.report_not_found");
-    // A map of several projects is never public (decision B); publishing refuses it too.
-    if (spec.projects) throw new NotFoundError("participant.report_not_found");
-
-    const live = await getLiveSnapshot(d.db, projectId);
-    const hydrated = hydrate(spec, verifiedLive(live));
-    const publicArtifact = toPublic(hydrated.artifact);
-
+    const payload = await publishedReport(d.db, projectId, reportId, d.ops);
     // Every load must apply the current publication and consent checks.
     c.header("Cache-Control", "private, no-store");
-    const payload: PublicReportV2 = {
-      id: Number(row.id),
-      project_id: row.project_id,
-      show_portal_link: row.is_share_gate_pending ? false : Boolean(row.show_portal_link),
-      artifact: publicArtifact,
-    };
     return c.json(payload);
   });
 

@@ -320,6 +320,11 @@ describe("pilotIndex", () => {
 			"04.2",
 		);
 	});
+
+	it("keeps the original point number when a step shows one point on its own", () => {
+		const step = { ...snapshot, points: [point("b", "c4", { number: 2 })] };
+		expect(pilotIndex(step, "", "en").popcorns.get("b")?.code).toBe("04.2");
+	});
 });
 
 describe("playOrder", () => {

@@ -51,6 +51,7 @@ import type {
 	ChapterCamera,
 	EngineView,
 	MapCanvasProps,
+	MapEngine,
 } from "@/features/report-v2/types";
 import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { MapCanvas } from "@/features/report-v2/ui/MapCanvas";
@@ -67,18 +68,42 @@ import {
 } from "./model";
 import classes from "./PilotViewer.module.css";
 
+export interface MapLayers {
+	zoomFeed: { current: import("@/features/report-v2/ui/Hud").ZoomFeed };
+	stage: ReactNode;
+	detail: ReactNode;
+	legend: ReactNode;
+	order: string[];
+	index: import("@/features/report-v2/types").MapIndex;
+	partial: boolean;
+	current: string | null;
+	step: (at: number) => void;
+	show: (entity: PilotView["entity"]) => void;
+	play: (on: boolean) => void;
+	recenter: () => void;
+	zoom: (factor: number) => void;
+	hover: (id: string | null) => void;
+}
+
 export interface PilotViewerProps {
+	/** The editor and the audience share the same camera and rendering. */
+	renderWorkspace?: (layers: MapLayers) => ReactNode;
+	emphasis?: ReadonlySet<string>;
+
 	snapshot: PilotSnapshot;
 	view: PilotView;
 	onChange: (view: PilotView) => void;
 	/** A rehearsal or room step. Only the presenter controls the view. */
 	readOnly?: boolean;
+	/** Use the entire room window. The preview shares the same step layout. */
+	projector?: boolean;
 }
 
 /** A Present snapshot on the report map's canvas: columns or a timeline, of points or conversations. */
 export function PilotViewer(props: PilotViewerProps) {
 	// The canvas takes its words from the report map's catalog when it mounts.
 	const ready = useReportV2Catalog();
+	if (props.projector && props.snapshot.audience !== "room") return null;
 	return ready ? <Viewer {...props} /> : <Loader size="sm" />;
 }
 
@@ -88,6 +113,7 @@ const Mark = ({ icon: I, children }: { icon: Icon; children: ReactNode }) => (
 		{children}
 	</span>
 );
+const noMarks = new Set<string>();
 
 const pointKind = (kind: ReceiptKind) =>
 	RECEIPT_KINDS.includes(kind) ? kindLabel(kind) : t`Key point`;
@@ -123,7 +149,12 @@ function Point({
 	return (
 		<>
 			<Mark icon={KIND_ICON[kind] ?? PopcornIcon}>{place}</Mark>
-			<p className={classes.phrase}>{worded(point)}</p>
+			<p
+				className={classes.phrase}
+				data-long={point.phrase.length > 140 || undefined}
+			>
+				{worded(point)}
+			</p>
 			{home && <Mark icon={ChatCircleIcon}>{home}</Mark>}
 			<div className={classes.marks}>
 				{point.verified ? (
@@ -163,6 +194,14 @@ function Point({
 					>
 						{open ? <Trans>Hide evidence</Trans> : <Trans>Show evidence</Trans>}
 					</Button>
+					{open && point.possibleSource && (
+						<Text size="sm">
+							<Trans>
+								This passage shares words with the phrase. Check whether it
+								refers to the same thing.
+							</Trans>
+						</Text>
+					)}
 					{open && (
 						<blockquote
 							className={`${classes.evidence} ph-no-capture`}
@@ -182,6 +221,9 @@ function Viewer({
 	view,
 	onChange,
 	readOnly = false,
+	projector = false,
+	renderWorkspace,
+	emphasis,
 }: PilotViewerProps) {
 	const { locale } = useLingui().i18n;
 	const { entity, playback } = view;
@@ -190,14 +232,27 @@ function Viewer({
 	const stage = useElementSize<HTMLDivElement>();
 
 	const query = useDeferredValue(view.query);
+	const engine = useRef<MapEngine | null>(null);
+	const zoomFeed = useRef<import("@/features/report-v2/ui/Hud").ZoomFeed>({
+		k: 1,
+		write: null,
+	});
+	// Share the index across arrangements for animated transitions. On larger
+	// projects settle a tree only when requested, leaving the grid immediate.
+	const connections =
+		view.layout === "connections" ||
+		view.layout === "popcorn" ||
+		(!!renderWorkspace && snapshot.points.length <= 160);
+
 	const full = useMemo(
-		() => pilotIndex(snapshot, "", locale),
-		[snapshot, locale],
+		() => pilotIndex(snapshot, "", locale, connections),
+		[snapshot, locale, connections],
 	);
 	// Lay the matches out on their own. The whole map keeps its index, and so its layouts.
 	const index = useMemo(
-		() => (query.trim() ? pilotIndex(snapshot, query, locale) : full),
-		[snapshot, query, locale, full],
+		() =>
+			query.trim() ? pilotIndex(snapshot, query, locale, connections) : full,
+		[snapshot, query, locale, full, connections],
 	);
 	const byId = useMemo(
 		() => new Map(snapshot.points.map((point) => [point.id, point])),
@@ -227,6 +282,10 @@ function Viewer({
 			? view.selectedId
 			: null;
 	const current = selected ?? (playback ? (order[0] ?? null) : null);
+	// In the editor, a selection keeps its context on the Map. During a
+	// rehearsal or projection the selected words are the whole step.
+	const focused =
+		(!host || (Boolean(renderWorkspace) && playback)) && current !== null;
 	const at = current === null ? -1 : order.indexOf(current);
 
 	// The camera follows the view until the reader moves the map, and again once the view changes.
@@ -249,21 +308,30 @@ function Viewer({
 		() => ({
 			arrangeIds: null,
 			belowHorizon: "dim",
-			colorBy: "none",
+			captions: true,
+			colorBy: entity === "points" ? "kind" : "none",
+			compactPoints: true,
 			entityMode: entity === "points" ? "popcorns" : "conversations",
 			// One at a time, and a fitted card: the rest of the map steps back.
 			focusIds: current && (playback || tight) ? new Set([current]) : null,
 			highlightEdges: [],
-			highlightIds: new Set<string>(),
+			highlightIds: emphasis ?? new Set<string>(),
+			markers:
+				viewId === "connections" && entity === "points" ? noMarks : undefined,
 			matchIds: null,
+			refitOnResize: true,
 			selectedId: current,
 			spotlightIds: [],
 			viewId,
 		}),
-		[entity, playback, tight, current, viewId],
+		[entity, playback, tight, current, viewId, emphasis],
 	);
 
 	const change = (patch: Partial<PilotView>) => onChange({ ...view, ...patch });
+	// A new search starts at the matching overview. A selection that just
+	// disappeared must not decide which points go into the next story step.
+	const search = (value: string) =>
+		change({ playback: false, query: value, selectedId: null });
 	// Starting names the first item, so every screen that follows this view shows the same
 	// one. Stopping keeps the item on screen selected.
 	const play = (on: boolean) =>
@@ -342,12 +410,185 @@ function Viewer({
 			: t`Select a conversation to read its key points.`;
 	const shown = [...index.popcorns.keys()].map(pointOf);
 
+	const stageLayer = !focused && (
+		<div
+			ref={stage.ref}
+			inert={!host}
+			className={classes.stage}
+			data-fill={renderWorkspace ? true : undefined}
+			{...testId("present-map-stage")}
+		>
+			{order.length > 0 ? (
+				<MapCanvas
+					projector={projector}
+					engineRef={(instance) => {
+						engine.current = instance;
+					}}
+					onCamera={({ k }) => {
+						zoomFeed.current.k = k;
+						zoomFeed.current.write?.(k);
+					}}
+					pointLabels={pointLabels}
+					index={index}
+					view={mapView}
+					camera={moved === framing ? undefined : camera}
+					label={
+						host
+							? `${hint} ${t`Drag to move, pinch or scroll to zoom.`}`
+							: t`Map`
+					}
+					onMove={host ? () => setMoved(framing) : undefined}
+					onSelect={(id) => {
+						if (!host) return;
+						setMoved(null);
+						// During playback a tap beside the cards keeps the item on screen.
+						if (id || !playback) change({ selectedId: id });
+					}}
+				/>
+			) : (
+				<Text className={classes.empty} role="status">
+					{view.query.trim() ? (
+						<Trans>Nothing matches this search.</Trans>
+					) : entity === "points" ? (
+						<Trans>No key points to show yet.</Trans>
+					) : (
+						<Trans>No conversations to show yet.</Trans>
+					)}
+				</Text>
+			)}
+		</div>
+	);
+	const detail = (
+		<aside
+			className={classes.detail}
+			data-inspector={renderWorkspace ? true : undefined}
+			aria-live="polite"
+			{...testId("present-map-detail")}
+		>
+			{!current ? (
+				host && order.length > 0 && <Text c="dimmed">{hint}</Text>
+			) : (
+				<>
+					{host && !renderWorkspace && !playback && (
+						<CloseButton
+							className={classes.close}
+							icon={<XIcon size={16} aria-hidden />}
+							aria-label={t`Clear selection`}
+							onClick={() => change({ selectedId: null })}
+						/>
+					)}
+					{entity === "points" ? (
+						<Point
+							key={current}
+							point={pointOf(current)}
+							place={placeOf(current)}
+							home={`${nameOf(homeOf(current))} · ${dayOf(homeOf(current))}`}
+							host={host}
+						/>
+					) : (
+						<>
+							<Mark icon={ChatCircleIcon}>
+								{`${index.conversations.get(current)?.code} · ${dayOf(current)} · ${plural(
+									count,
+									{ one: "# key point", other: "# key points" },
+								)}`}
+							</Mark>
+							<p
+								className={classes.phrase}
+								data-long={nameOf(current).length > 140 || undefined}
+							>
+								{nameOf(current)}
+							</p>
+							<ul className={classes.list}>
+								{members.map((id) => (
+									<li key={id}>
+										<Point
+											point={pointOf(id)}
+											place={placeOf(id)}
+											host={host}
+										/>
+									</li>
+								))}
+							</ul>
+						</>
+					)}
+				</>
+			)}
+		</aside>
+	);
+	const screenList = !focused && (
+		<ul className="sr-only">
+			{order.map((id) => (
+				<li key={id}>
+					{entity === "points"
+						? `${placeOf(id)} · ${worded(pointOf(id))}, ${nameOf(homeOf(id))}`
+						: `${nameOf(id)}, ${dayOf(id)}, ${index.conversations.get(id)?.summary ?? ""}`}
+				</li>
+			))}
+		</ul>
+	);
+	const legend = !focused && (
+		<div className={classes.marks}>
+			{shown.some((point) => point.verified) && (
+				<span className={classes.mark}>
+					<span className={classes.rule} aria-hidden />
+					<Trans>Verified by the participant</Trans>
+				</span>
+			)}
+			{shown.some((point) => !point.verified) && (
+				<span className={classes.mark}>
+					<span className={classes.rule} data-dashed aria-hidden />
+					<Trans>Not verified</Trans>
+				</span>
+			)}
+			{shown.some((point) => point.verbatim) && (
+				<Mark icon={QuotesIcon}>
+					<Trans>Word for word</Trans>
+				</Mark>
+			)}
+		</div>
+	);
+	if (renderWorkspace && host)
+		return renderWorkspace({
+			current,
+			detail: current && !focused ? detail : null,
+			hover: (id) => engine.current?.setExternalHover(id),
+			index,
+			legend,
+			order,
+			partial,
+			play,
+			recenter: () => {
+				setMoved(null);
+				engine.current?.fitAll();
+			},
+			show,
+			stage: (
+				<section
+					className={classes.embedded}
+					aria-label={t`Map`}
+					onKeyDownCapture={onKeys}
+					{...testId("present-map-viewer")}
+				>
+					{focused ? detail : stageLayer}
+					{screenList}
+				</section>
+			),
+			step,
+			zoom: (factor) => {
+				setMoved(framing);
+				engine.current?.zoomBy(factor);
+			},
+			zoomFeed,
+		});
 	return (
 		<section
 			className={`${classes.root} ph-no-capture`}
 			aria-label={t`Map`}
 			onKeyDownCapture={host ? onKeys : undefined}
 			data-fixed={!host || undefined}
+			data-projector={projector || undefined}
+			data-focused={focused || undefined}
 			{...testId("present-map-viewer")}
 		>
 			{host && (
@@ -360,7 +601,7 @@ function Viewer({
 						aria-label={t`Search the map`}
 						placeholder={t`Search the map`}
 						value={view.query}
-						onChange={(event) => change({ query: event.currentTarget.value })}
+						onChange={(event) => search(event.currentTarget.value)}
 						leftSection={<MagnifyingGlassIcon size={16} aria-hidden />}
 						leftSectionPointerEvents="none"
 						rightSectionWidth={
@@ -381,7 +622,7 @@ function Viewer({
 										icon={<XIcon size={16} aria-hidden />}
 										aria-label={t`Clear search`}
 										onClick={() => {
-											change({ query: "" });
+											search("");
 											searchField.current?.focus();
 										}}
 									/>
@@ -480,122 +721,12 @@ function Viewer({
 					</Trans>
 				</Text>
 			)}
-			<div
-				className={classes.body}
-				data-overview={(!host && !current) || undefined}
-			>
-				<div
-					ref={stage.ref}
-					inert={!host}
-					className={classes.stage}
-					{...testId("present-map-stage")}
-				>
-					{order.length > 0 ? (
-						<MapCanvas
-							pointLabels={pointLabels}
-							index={index}
-							view={mapView}
-							camera={moved === framing ? undefined : camera}
-							label={`${hint} ${t`Drag to move, pinch or scroll to zoom.`}`}
-							onMove={host ? () => setMoved(framing) : undefined}
-							onSelect={(id) => {
-								if (!host) return;
-								setMoved(null);
-								// During playback a tap beside the cards keeps the item on screen.
-								if (id || !playback) change({ selectedId: id });
-							}}
-						/>
-					) : (
-						<Text className={classes.empty} role="status">
-							{view.query.trim() ? (
-								<Trans>Nothing matches this search.</Trans>
-							) : entity === "points" ? (
-								<Trans>No key points to show yet.</Trans>
-							) : (
-								<Trans>No conversations to show yet.</Trans>
-							)}
-						</Text>
-					)}
-				</div>
-				<aside
-					className={classes.detail}
-					aria-live="polite"
-					{...testId("present-map-detail")}
-				>
-					{!current ? (
-						host && order.length > 0 && <Text c="dimmed">{hint}</Text>
-					) : (
-						<>
-							{host && !playback && (
-								<CloseButton
-									className={classes.close}
-									icon={<XIcon size={16} aria-hidden />}
-									aria-label={t`Clear selection`}
-									onClick={() => change({ selectedId: null })}
-								/>
-							)}
-							{entity === "points" ? (
-								<Point
-									key={current}
-									point={pointOf(current)}
-									place={placeOf(current)}
-									home={`${nameOf(homeOf(current))} · ${dayOf(homeOf(current))}`}
-									host={host}
-								/>
-							) : (
-								<>
-									<Mark icon={ChatCircleIcon}>
-										{`${index.conversations.get(current)?.code} · ${dayOf(current)} · ${plural(
-											count,
-											{ one: "# key point", other: "# key points" },
-										)}`}
-									</Mark>
-									<p className={classes.phrase}>{nameOf(current)}</p>
-									<ul className={classes.list}>
-										{members.map((id) => (
-											<li key={id}>
-												<Point
-													point={pointOf(id)}
-													place={placeOf(id)}
-													host={host}
-												/>
-											</li>
-										))}
-									</ul>
-								</>
-							)}
-						</>
-					)}
-				</aside>
+			<div className={classes.body}>
+				{stageLayer}
+				{detail}
 			</div>
-			<div className={classes.marks}>
-				{shown.some((point) => point.verified) && (
-					<span className={classes.mark}>
-						<span className={classes.rule} aria-hidden />
-						<Trans>Verified by the participant</Trans>
-					</span>
-				)}
-				{shown.some((point) => !point.verified) && (
-					<span className={classes.mark}>
-						<span className={classes.rule} data-dashed aria-hidden />
-						<Trans>Not verified</Trans>
-					</span>
-				)}
-				{shown.some((point) => point.verbatim) && (
-					<Mark icon={QuotesIcon}>
-						<Trans>Word for word</Trans>
-					</Mark>
-				)}
-			</div>
-			<ul className="sr-only">
-				{order.map((id) => (
-					<li key={id}>
-						{entity === "points"
-							? `${placeOf(id)} · ${worded(pointOf(id))}, ${nameOf(homeOf(id))}`
-							: `${nameOf(id)}, ${dayOf(id)}, ${index.conversations.get(id)?.summary ?? ""}`}
-					</li>
-				))}
-			</ul>
+			{legend}
+			{screenList}
 		</section>
 	);
 }
