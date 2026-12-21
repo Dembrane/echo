@@ -76,6 +76,7 @@
   "/w/:workspaceId/projects/:projectId/portal/:section/:option?",
   "/w/:workspaceId/projects/:projectId/present",
   "/w/:workspaceId/projects/:projectId/present/:presentationId/edit",
+  "/w/:workspaceId/projects/:projectId/present/map",
   "/w/:workspaceId/projects/:projectId/report",
   "/w/:workspaceId/projects/:projectId/report/map",
   "/w/:workspaceId/projects/:projectId/sharing",

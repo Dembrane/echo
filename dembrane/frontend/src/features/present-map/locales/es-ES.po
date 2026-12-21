@@ -1,0 +1,206 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-21 00:13+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es-ES\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/features/present-map/viewer/model.ts
+msgid "“{phrase}”"
+msgstr "«{phrase}»"
+
+#. placeholder {0}: query.data.staleConversations
+#: src/features/present-map/PilotRoute.tsx
+msgid "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
+msgstr "{0, plural, one {Una conversación ha cambiado. Sus frases en Present se ocultan hasta el próximo análisis.} other {Han cambiado # conversaciones. Sus frases en Present se ocultan hasta el próximo análisis.}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{conversations, plural, one {# conversation} other {# conversations}}"
+msgstr "{conversations, plural, one {# conversación} other {# conversaciones}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{count, plural, one {# key point} other {# key points}}"
+msgstr "{count, plural, one {# punto clave} other {# puntos clave}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{points, plural, one {# key point} other {# key points}}"
+msgstr "{points, plural, one {# punto clave} other {# puntos clave}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Arrange"
+msgstr "Organizar"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Back to Present"
+msgstr "Volver a Presentar"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Clear search"
+msgstr "Borrar búsqueda"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Clear selection"
+msgstr "Borrar selección"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Columns"
+msgstr "Columnas"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Conversation {code}"
+msgstr "Conversación {code}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Conversations"
+msgstr "Conversaciones"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Drag to move, pinch or scroll to zoom."
+msgstr "Arrastra para moverte. Pellizca o desplázate para cambiar el zoom."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Hide evidence"
+msgstr "Ocultar fuente"
+
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Keep using Present"
+msgstr "Seguir usando Presentar"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Key point"
+msgstr "Punto clave"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Key points"
+msgstr "Puntos clave"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Live phrase"
+msgstr "Frase en directo"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Map"
+msgstr "Mapa"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Next"
+msgstr "Siguiente"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No conversations to show yet."
+msgstr "Aún no hay conversaciones que mostrar."
+
+#: src/features/present-map/viewer/model.ts
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No date"
+msgstr "Sin fecha"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No key points to show yet."
+msgstr "Aún no hay puntos clave que mostrar."
+
+#: src/features/present-map/viewer/model.ts
+msgid "No key points yet"
+msgstr "Aún sin puntos clave"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Not shown in the room"
+msgstr "No se muestra en la sala"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Not verified"
+msgstr "Sin verificar"
+
+#: src/features/present-map/viewer/model.ts
+msgid "Not verified yet"
+msgstr "Aún sin verificar"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Nothing matches this search."
+msgstr "No hay resultados para esta búsqueda."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "One at a time"
+msgstr "Uno a la vez"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Only part of this project fits on the Map. Counts cover the points shown here."
+msgstr "En el mapa solo cabe una parte del proyecto. Las cifras corresponden a los puntos que se muestran aquí."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Previous"
+msgstr "Anterior"
+
+#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Private Map"
+msgstr "Mapa privado"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Recenter"
+msgstr "Centrar"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Search the map"
+msgstr "Buscar en el mapa"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Select a conversation to read its key points."
+msgstr "Selecciona una conversación para leer sus puntos clave."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Select a key point to read it."
+msgstr "Selecciona un punto clave para leerlo."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Show"
+msgstr "Mostrar"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Show evidence"
+msgstr "Mostrar fuente"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
+msgstr "Aún no hay puntos que mostrar. Vuelve cuando haya un resultado de Present o un punto clave aprobado."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#~ msgid "This map shows part of the project."
+#~ msgstr "Este mapa muestra una parte del proyecto."
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "This private preview is unavailable for this project or account."
+msgstr "Esta vista previa privada no está disponible para este proyecto o cuenta."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Timeline"
+msgstr "Cronología"
+
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Try the Map privately"
+msgstr "Probar el mapa en privado"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Verified by the participant"
+msgstr "Verificado por el participante"
+
+#: src/features/present-map/viewer/model.ts
+msgid "With verified points"
+msgstr "Con puntos clave verificados"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Word for word"
+msgstr "Palabra por palabra"

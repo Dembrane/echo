@@ -16,6 +16,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced/**",
 				"<rootDir>/src/portal/components/map/**",
 				"<rootDir>/src/features/report-v2/**",
+				"<rootDir>/src/features/present-map/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -61,6 +62,11 @@ const config: LinguiConfig = {
 			// loaded when one of them opens (src/features/report-v2/i18n.ts).
 			include: ["<rootDir>/src/features/report-v2"],
 			path: "<rootDir>/src/features/report-v2/locales/{locale}",
+		},
+		{
+			// Invited hosts load the Map tools only when they use them.
+			include: ["<rootDir>/src/features/present-map"],
+			path: "<rootDir>/src/features/present-map/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

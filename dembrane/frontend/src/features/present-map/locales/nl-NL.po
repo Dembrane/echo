@@ -1,0 +1,206 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-21 00:13+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: nl-NL\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/features/present-map/viewer/model.ts
+msgid "“{phrase}”"
+msgstr "‘{phrase}’"
+
+#. placeholder {0}: query.data.staleConversations
+#: src/features/present-map/PilotRoute.tsx
+msgid "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
+msgstr "{0, plural, one {Eén gesprek is gewijzigd. De eerdere uitspraken uit Present zijn verborgen tot de volgende analyse.} other {# gesprekken zijn gewijzigd. De eerdere uitspraken uit Present zijn verborgen tot de volgende analyse.}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{conversations, plural, one {# conversation} other {# conversations}}"
+msgstr "{conversations, plural, one {# gesprek} other {# gesprekken}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{count, plural, one {# key point} other {# key points}}"
+msgstr "{count, plural, one {# kernpunt} other {# kernpunten}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "{points, plural, one {# key point} other {# key points}}"
+msgstr "{points, plural, one {# kernpunt} other {# kernpunten}}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Arrange"
+msgstr "Rangschikken"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Back to Present"
+msgstr "Terug naar Presenteren"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Clear search"
+msgstr "Zoekopdracht wissen"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Clear selection"
+msgstr "Selectie wissen"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Columns"
+msgstr "Kolommen"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Conversation {code}"
+msgstr "Gesprek {code}"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Conversations"
+msgstr "Gesprekken"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Drag to move, pinch or scroll to zoom."
+msgstr "Sleep om te bewegen. Knijp of scrol om te zoomen."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Hide evidence"
+msgstr "Bron verbergen"
+
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Keep using Present"
+msgstr "Presenteren blijven gebruiken"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Key point"
+msgstr "Kernpunt"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Key points"
+msgstr "Kernpunten"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Live phrase"
+msgstr "Live uitspraak"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Map"
+msgstr "Kaart"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Next"
+msgstr "Volgende"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No conversations to show yet."
+msgstr "Er zijn nog geen gesprekken om te tonen."
+
+#: src/features/present-map/viewer/model.ts
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No date"
+msgstr "Geen datum"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "No key points to show yet."
+msgstr "Er zijn nog geen kernpunten om te tonen."
+
+#: src/features/present-map/viewer/model.ts
+msgid "No key points yet"
+msgstr "Nog geen kernpunten"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Not shown in the room"
+msgstr "Niet zichtbaar in de zaal"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Not verified"
+msgstr "Niet geverifieerd"
+
+#: src/features/present-map/viewer/model.ts
+msgid "Not verified yet"
+msgstr "Nog niet geverifieerd"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Nothing matches this search."
+msgstr "Geen resultaten voor deze zoekopdracht."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "One at a time"
+msgstr "Eén tegelijk"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Only part of this project fits on the Map. Counts cover the points shown here."
+msgstr "Er past maar een deel van dit project op de kaart. De aantallen gaan over de punten die je hier ziet."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Previous"
+msgstr "Vorige"
+
+#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Private Map"
+msgstr "Privékaart"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Recenter"
+msgstr "Centreren"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Search the map"
+msgstr "Zoek op de kaart"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Select a conversation to read its key points."
+msgstr "Kies een gesprek om de kernpunten te lezen."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Select a key point to read it."
+msgstr "Kies een kernpunt om het te lezen."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Show"
+msgstr "Toon"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Show evidence"
+msgstr "Bron tonen"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
+msgstr "Er zijn nog geen punten om te bekijken. Kom terug zodra er een resultaat uit Present of een goedgekeurd kernpunt is."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#~ msgid "This map shows part of the project."
+#~ msgstr "Deze kaart toont een deel van het project."
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "This private preview is unavailable for this project or account."
+msgstr "Dit privévoorbeeld is niet beschikbaar voor dit project of account."
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Timeline"
+msgstr "Tijdlijn"
+
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Try the Map privately"
+msgstr "Probeer de kaart privé uit"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Verified by the participant"
+msgstr "Geverifieerd door de deelnemer"
+
+#: src/features/present-map/viewer/model.ts
+msgid "With verified points"
+msgstr "Met geverifieerde kernpunten"
+
+#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Word for word"
+msgstr "Woord voor woord"

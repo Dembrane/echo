@@ -115,6 +115,10 @@ const PopcornRoute = createLazyNamedRoute(
 	() => import("./routes/project/popcorn/PopcornRoute"),
 	"PopcornRoute",
 );
+const PilotRoute = createLazyNamedRoute(
+	() => import("./features/present-map/PilotRoute"),
+	"PilotRoute",
+);
 const PresentRoute = createLazyNamedRoute(
 	() => import("./routes/project/present/PresentRoute"),
 	"PresentRoute",
@@ -381,6 +385,7 @@ const projectRouteChildren = [
 					...(ENABLE_PRESENT
 						? [
 								{ element: <PresentRoute />, path: "present" },
+								{ element: <PilotRoute />, path: "present/map" },
 								{
 									element: <PresentRoute />,
 									path: "present/:presentationId/edit",

@@ -1,0 +1,189 @@
+// @vitest-environment jsdom
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
+import { bff } from "@/lib/bff";
+import { ApiRequestError } from "@/lib/errors/read";
+import { PilotInvitation } from "./PilotInvitation";
+import { PilotRoute } from "./PilotRoute";
+
+vi.mock("@/lib/bff", () => ({ bff: { get: vi.fn(), post: vi.fn() } }));
+vi.mock("./i18n", () => ({ usePilotCatalog: () => true }));
+vi.mock("@/features/report-v2/i18n", () => ({
+	useReportV2Catalog: () => true,
+}));
+vi.mock("@/components/common/BeautifulLoading", () => ({
+	BeautifulLoading: () => null,
+}));
+vi.mock("./viewer", () => ({
+	initialPilotView: {
+		entity: "points",
+		layout: "columns",
+		playback: false,
+		query: "",
+		selectedId: null,
+	},
+	PilotViewer: ({ snapshot }: { snapshot: PilotSnapshot }) => (
+		<div>{snapshot.points[0]?.phrase}</div>
+	),
+}));
+
+const data: PilotSnapshot = {
+	audience: "host",
+	conversations: [
+		{ id: "convABC12345", number: 4, recordedAt: null, title: null },
+	],
+	points: [
+		{
+			conversationId: "convABC12345",
+			evidence: null,
+			id: "p123456789ab",
+			kind: null,
+			origin: "present",
+			phrase: "Keep the benches",
+			revision: "v1",
+			roomEligible: true,
+			verbatim: false,
+			verified: false,
+		},
+	],
+	truncated: false,
+};
+
+beforeAll(() => {
+	i18n.load("en-US", {});
+	i18n.activate("en-US");
+	window.matchMedia = vi.fn().mockImplementation((media) => ({
+		addEventListener() {},
+		matches: false,
+		media,
+		removeEventListener() {},
+	}));
+});
+afterEach(() => {
+	cleanup();
+	sessionStorage.removeItem("present-map-introduction-seen");
+	vi.clearAllMocks();
+	vi.mocked(bff.get).mockReset();
+});
+
+const origin = "/en-US/w/room/projects/demo/present?results=tensions";
+const pilot = "/en-US/w/room/projects/demo/present/map";
+
+function show(entry = origin) {
+	const client = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
+	const router = createMemoryRouter(
+		[
+			{
+				children: [
+					{ element: <PilotInvitation projectId="demo" />, path: "present" },
+					{ element: <PilotRoute />, path: "present/map" },
+				],
+				path: "/:language/w/:workspaceId/projects/:projectId",
+			},
+		],
+		{ initialEntries: [entry] },
+	);
+	render(
+		<I18nProvider i18n={i18n}>
+			<MantineProvider>
+				<QueryClientProvider client={client}>
+					<RouterProvider router={router} />
+				</QueryClientProvider>
+			</MantineProvider>
+		</I18nProvider>,
+	);
+	return { client, router };
+}
+
+describe("the private Map", () => {
+	it("keeps an uninvited project on the existing page without fetching results", async () => {
+		vi.mocked(bff.get).mockResolvedValue({ enabled: false });
+		const { client } = show();
+		await waitFor(() => expect(client.isFetching()).toBe(0));
+		expect(screen.queryByRole("link")).toBeNull();
+		expect(bff.get).toHaveBeenCalledTimes(1);
+		expect(bff.get).toHaveBeenCalledWith(
+			"/present/projects/demo/map-pilot/access",
+		);
+	});
+
+	it("can decline without leaving Present, starting a read or losing access to the Map", async () => {
+		vi.mocked(bff.get).mockResolvedValue({ enabled: true });
+		const { router } = show();
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Keep using Present" }),
+		);
+		const link = await screen.findByRole("link", { name: "Private Map" });
+		expect(link.getAttribute("href")).toBe(pilot);
+		expect(screen.queryByText("Try the Map privately")).toBeNull();
+		expect(router.state.location.search).toBe("?results=tensions");
+		expect(bff.get).toHaveBeenCalledTimes(1);
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+
+	it("opens only the host projection and restores the previous results tab", async () => {
+		vi.mocked(bff.get).mockImplementation(async (path) =>
+			path.endsWith("/access") ? { enabled: true } : data,
+		);
+		const { router } = show();
+		fireEvent.click(
+			await screen.findByRole("link", { name: "Try the Map privately" }),
+		);
+		expect(await screen.findByText("Keep the benches")).toBeTruthy();
+		expect(router.state.location.pathname).toBe(pilot);
+		expect(bff.get).toHaveBeenCalledWith(
+			"/present/projects/demo/map-pilot/host",
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Back to Present" }));
+		await waitFor(() =>
+			expect(router.state.location.search).toBe("?results=tensions"),
+		);
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+
+	it("erases private content after a failed access recheck", async () => {
+		vi.mocked(bff.get)
+			.mockResolvedValueOnce(data)
+			.mockRejectedValue(new ApiRequestError(403, {}));
+		const { client } = show(pilot);
+		expect(await screen.findByText("Keep the benches")).toBeTruthy();
+		await client.invalidateQueries({
+			queryKey: ["project", "demo", "map-pilot"],
+		});
+		expect(
+			await screen.findByText(/unavailable for this project/),
+		).toBeTruthy();
+		expect(screen.queryByText("Keep the benches")).toBeNull();
+	});
+
+	it("explains why the previous phrases disappeared without starting a new analysis", async () => {
+		vi.mocked(bff.get).mockResolvedValue({ ...data, staleConversations: 2 });
+		show(pilot);
+		expect(await screen.findByText(/2 conversations changed/)).toBeTruthy();
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+	it("leaves an empty project unchanged", async () => {
+		vi.mocked(bff.get).mockResolvedValue({
+			...data,
+			conversations: [],
+			points: [],
+		});
+		show(pilot);
+		expect(await screen.findByText(/no points to preview/)).toBeTruthy();
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+});

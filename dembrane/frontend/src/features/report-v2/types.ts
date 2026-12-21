@@ -76,6 +76,8 @@ export type MapSource = Pick<
 > & {
 	/** Stack groups side by side, starting another column under the same heading after this many points. */
 	maxRowsPerColumn?: number;
+	/** Keep each group on one axis, with its title above it even when zoomed out. */
+	fitColumnTitles?: boolean;
 	/** Direct time-bin membership when the source provides days without linking people or conversations. */
 	timeMembers?: ReadonlyMap<string, readonly string[]>;
 };
@@ -159,6 +161,8 @@ export interface LaidOutNode extends MapPoint {
 export type Guide =
 	| {
 			type: "column";
+			/** A single row with screen-sized labels. The index spaces out very dense dates. */
+			axisIndex?: number;
 			x: number;
 			y: number;
 			w: number;
@@ -350,6 +354,8 @@ export interface MapEngine {
 
 /** Props of `ui/MapCanvas.tsx`: the React wrapper around one `MapEngine`. */
 export interface MapCanvasProps {
+	/** Override the vocabulary for a host surface that calls Popcorns key points. */
+	pointLabels?: Pick<EngineLabels, "counts" | "kind">;
 	/** User panning or zooming, excluding programmed camera moves. */
 	onMove?: () => void;
 	index: MapIndex;

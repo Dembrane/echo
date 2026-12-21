@@ -1,0 +1,182 @@
+/* The viewer arranges itself by the width it is given, not by the window's. */
+.root {
+	container-type: inline-size;
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-sm);
+	color: var(--app-text);
+}
+.tools,
+.switches {
+	display: flex;
+	align-items: center;
+	gap: var(--mantine-spacing-sm);
+}
+.tools {
+	flex-wrap: wrap;
+}
+.search {
+	flex: 1 1 240px;
+	max-width: 400px;
+}
+.search input::-webkit-search-cancel-button {
+	display: none;
+}
+.switches {
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	min-width: 0;
+}
+
+.switches > * {
+	max-width: 100%;
+}
+
+@container (max-width: 32rem) {
+	.search {
+		max-width: none;
+	}
+
+	.switches :global(.mantine-SegmentedControl-root) {
+		flex: 1 1 13rem;
+	}
+}
+
+.toggle[aria-pressed="true"] {
+	background: var(--app-action-tint);
+}
+
+/* The map keeps its size when a selection opens, so its camera stays where it was put. */
+.body {
+	--stage-height: clamp(280px, 46dvh, 480px);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	border-block: var(--app-stroke) solid var(--app-rule-color);
+}
+.stage {
+	position: relative;
+	height: var(--stage-height);
+	overflow: hidden;
+	overscroll-behavior: contain;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+.empty {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	padding: var(--mantine-spacing-md);
+	color: var(--app-muted);
+}
+
+.detail,
+.list,
+.list li {
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-sm);
+}
+.detail {
+	position: relative;
+	padding: var(--mantine-spacing-md) 0;
+	border-top: var(--app-stroke) solid var(--app-rule-color);
+	overflow-wrap: anywhere;
+}
+.detail:empty {
+	display: none;
+}
+.phrase {
+	margin: 0;
+	font-size: var(--app-font-size-lg);
+	line-height: var(--app-line-height-lg);
+}
+.list {
+	margin: 0;
+	padding: 0;
+	gap: var(--mantine-spacing-md);
+	list-style: none;
+}
+.list li {
+	padding-top: var(--mantine-spacing-md);
+	border-top: var(--app-stroke) solid var(--app-rule-color);
+}
+.list .phrase {
+	font-size: var(--app-font-size-md);
+	line-height: var(--app-line-height-md);
+}
+
+.marks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+.mark {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: var(--mantine-spacing-xs);
+	color: var(--app-muted);
+	font-size: var(--app-font-size-sm);
+	line-height: var(--app-line-height-sm);
+}
+/* The icon stands on the first line when the words wrap. */
+.mark svg {
+	flex: none;
+	margin-top: calc((1lh - 1em) / 2);
+}
+.close {
+	position: absolute;
+	top: var(--mantine-spacing-sm);
+	inset-inline-end: 0;
+}
+/* The first line makes room for the close button. */
+.close + .mark {
+	padding-inline-end: var(--mantine-spacing-xl);
+}
+/* A card's top rule as the map draws it: solid when verified, dashed when not. */
+.rule {
+	align-self: center;
+	width: var(--mantine-spacing-md);
+	border-top: var(--app-stroke) solid var(--app-control-rule);
+}
+.rule[data-dashed] {
+	border-top: var(--app-stroke) dashed var(--app-muted);
+}
+.evidence {
+	margin: 0;
+	padding-inline-start: var(--mantine-spacing-sm);
+	border-inline-start: 2px solid var(--app-rule-color);
+	color: var(--app-muted);
+	font-size: var(--app-font-size-sm);
+	line-height: var(--app-line-height-sm);
+	user-select: text;
+}
+
+/* With room for both, the selection reads beside the map. */
+@container (min-width: 880px) {
+	.body {
+		--stage-height: clamp(360px, 68dvh, 760px);
+		grid-template-columns: minmax(0, 1fr) 360px;
+	}
+	.detail {
+		max-height: var(--stage-height);
+		padding: var(--mantine-spacing-md);
+		border-top: 0;
+		border-inline-start: var(--app-stroke) solid var(--app-rule-color);
+		overflow-y: auto;
+	}
+	.detail:empty {
+		display: flex;
+	}
+	.close {
+		inset-inline-end: var(--mantine-spacing-sm);
+	}
+}
+
+.root[data-fixed] .body[data-overview] {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.root[data-fixed] .detail:empty {
+	display: none;
+}
