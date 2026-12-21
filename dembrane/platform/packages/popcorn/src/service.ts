@@ -849,8 +849,14 @@ export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: bool
   const current = applyPublishedObjects(base, objects, { settings, project, host });
   // Result bindings select stakeholder and tension slides. Neither is part
   // of the point projection, so there is no reason to read those snapshots.
+  const translated = translatedBundle(current, state, settings);
+  // Show the requested language faces on a phrase, but use the original
+  // passage for the host's source check. Withdrawals apply to both.
   const bundle = withoutObjects(
-    translatedBundle(current, state, settings),
+    {
+      ...translated,
+      files: { ...dict(translated.files), "quotes.json": dict(current.files)["quotes.json"] },
+    },
     await d.deck.excludedObjectIds(projectId),
   );
   // A host may have just hidden a point while the previous screen is live.

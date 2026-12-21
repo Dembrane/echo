@@ -1,14 +1,38 @@
-import { NotFoundError } from "@dembrane/core";
-import { type Env, requireUser } from "@dembrane/http";
+import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
+import { type Env, requireUser, type Signed } from "@dembrane/http";
 import { allows, projectWith, readRehearsalDeck, readStakeholderFiles } from "@dembrane/popcorn";
 import { type Context, Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { PresentRoutesDeps } from "../routes";
+import { MapFocus } from "./contract";
 import { type PresentationSources, projectResults } from "./projection";
 
 import { projectCitations } from "./stakeholders";
+import { listStories, readStory, saveStory, storyId, versionOf } from "./stories";
 
 export interface PilotDeps {
   readonly projects: readonly string[];
+  readonly readPublished?: (
+    projectId: string,
+    reportId: number,
+  ) => Promise<{
+    popcorns: readonly {
+      id: string;
+      conversationId: string;
+      phrase: string;
+      verified: boolean;
+      quote: string | null;
+      demographics: readonly unknown[];
+    }[];
+    conversations: readonly { id: string; demographics: readonly unknown[] }[];
+    projects?: readonly unknown[] | undefined;
+  }>;
+  readonly focusChat?: (
+    who: Signed,
+    chatId: string,
+    projectId: string,
+    ids: string[],
+  ) => Promise<number>;
   readonly readSources: (projectId: string) => Promise<PresentationSources>;
 }
 
@@ -53,6 +77,86 @@ export function pilotRoutes(d: PresentRoutesDeps) {
     return { who, id, project, pilot: d.pilot };
   };
 
+  const hostSnapshot = async ({ pilot, project, id }: Awaited<ReturnType<typeof authorize>>) => {
+    const [sources, deck] = await Promise.all([
+      pilot.readSources(id),
+      readRehearsalDeck(d, project, true),
+    ]);
+    return projectResults(sources, deck, "host", false);
+  };
+  app.post("/chats/:chat/focus", bodyLimit({ maxSize: 400_000 }), async (c) => {
+    const { who, pilot, project, id } = await authorize(c);
+    const chat = c.req.param("chat");
+    if (!pilot.focusChat || !isUuid(chat)) throw missing();
+    const input = MapFocus.safeParse(await c.req.json<unknown>().catch(() => null));
+    if (!input.success) throw new ValidationError("map.invalid_request");
+    const selection = input.data;
+    const sources = await pilot.readSources(id);
+    const changed = () => new ConflictError("map.selection_other_snapshot");
+    const ids = new Set<string>();
+    if (selection.type === "points") {
+      const current = projectResults(
+        sources,
+        await readRehearsalDeck(d, project, true),
+        "host",
+        false,
+      );
+      const points = new Map(current.points.map((p) => [p.id, p]));
+      for (const ref of selection.refs) {
+        const point = points.get(ref.id);
+        if (!point || point.revision !== ref.revision) throw changed();
+        ids.add(point.conversationId);
+      }
+    } else {
+      const current = projectCitations(await readStakeholderFiles(d, id), sources);
+      const quotes = new Map(current.quotes.map((q) => [q.id, q.conversationId]));
+      for (const ref of selection.ids) {
+        const conversation = quotes.get(ref);
+        if (!conversation) throw changed();
+        ids.add(conversation);
+      }
+    }
+    const picked = sources.conversations.filter((c) => ids.has(c.id)).map((c) => c.dbId);
+    if (picked.length !== ids.size || picked.length > 1000) throw changed();
+    const focused = await pilot.focusChat(who, chat, id, picked);
+    return c.json({ focused, requested: ids.size });
+  });
+  app.get("/stories", async (c) => {
+    const { id } = await authorize(c);
+    return c.json(await listStories(d.db, id));
+  });
+  app.get("/stories/:story/versions", async (c) => {
+    const { id } = await authorize(c);
+    return c.json(await listStories(d.db, id, storyId(c.req.param("story"))));
+  });
+  app.get("/stories/:story", async (c) => {
+    const auth = await authorize(c);
+    return c.json(
+      await readStory(
+        d.db,
+        auth.id,
+        storyId(c.req.param("story")),
+        versionOf(c.req.query("version")),
+        () => hostSnapshot(auth),
+      ),
+    );
+  });
+  app.put("/stories/:story", bodyLimit({ maxSize: 4 * 1024 * 1024 }), async (c) => {
+    const auth = await authorize(c);
+    const input = await c.req.json<unknown>().catch(() => null);
+    return c.json(
+      await saveStory(
+        d.db,
+        auth.id,
+        storyId(c.req.param("story")),
+        auth.who.directusUserId,
+        input,
+        () => hostSnapshot(auth),
+      ),
+      201,
+    );
+  });
+
   for (const audience of ["host", "room"] as const) {
     app.get(`/${audience}`, async (c) => {
       const { who, id, project, pilot } = await authorize(c);
@@ -64,7 +168,44 @@ export function pilotRoutes(d: PresentRoutesDeps) {
         pilot.readSources(id),
         readRehearsalDeck(d, project, audience === "host"),
       ]);
-      return c.json(projectResults(sources, deck, audience, canProject));
+      const snapshot = projectResults(sources, deck, audience, canProject);
+      if (audience === "room" && c.req.query("report") !== undefined) {
+        const reportId = versionOf(c.req.query("report"));
+        if (!reportId || !pilot.readPublished) throw missing();
+        const report = await pilot.readPublished(id, reportId);
+        // A public link and a live room can have different exclusions. Never
+        // widen the room to include a point the presenter has hidden.
+        const allowed = new Map(snapshot.points.map((p) => [p.id, p]));
+        const sessions = new Set(snapshot.conversations.map((c) => c.id));
+        if (
+          report.projects?.length ||
+          !report.popcorns.length ||
+          report.popcorns.some((p) => {
+            const current = allowed.get(p.id);
+            return (
+              !current?.verified ||
+              !p.verified ||
+              p.quote !== null ||
+              p.demographics.length > 0 ||
+              current.conversationId !== p.conversationId ||
+              current.phrase !== p.phrase
+            );
+          }) ||
+          report.conversations.some((c) => !sessions.has(c.id) || c.demographics.length > 0)
+        )
+          throw missing();
+        const published = new Set(report.popcorns.map((point) => point.id));
+        const included = new Set(report.conversations.map((session) => session.id));
+        // A room showing a published report must not receive the additional
+        // words or titles that have arrived since it was published.
+        return c.json({
+          ...snapshot,
+          points: snapshot.points.filter((p) => published.has(p.id)),
+          conversations: snapshot.conversations.filter((c) => included.has(c.id)),
+          report,
+        });
+      }
+      return c.json(snapshot);
     });
   }
   // The citation grid is private to Analysis. Do not mount it as an audience.

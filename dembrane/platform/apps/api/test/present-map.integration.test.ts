@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import type { Access, Policy } from "@dembrane/access";
+import { type ChatRoutesDeps, chatDeps, conversationFocus } from "@dembrane/chats";
 import { ForbiddenError, newId } from "@dembrane/core";
 import { createDb, createTestDatabase } from "@dembrane/db";
 import { type PopcornDeps, popcornDeps } from "@dembrane/popcorn";
@@ -31,7 +32,12 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
     let reads = 0;
     let deny: Policy | undefined;
 
-    const app = (projects: string[] = [project], signedIn = true, present = true) => {
+    const app = (
+      projects: string[] = [project],
+      signedIn = true,
+      present = true,
+      readPublished?: NonNullable<PresentRoutesDeps["pilot"]>["readPublished"],
+    ) => {
       const d = popcornDeps({
         db: database.db,
         flags: { present, canvas: true },
@@ -83,6 +89,15 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
           map: {} as PresentRoutesDeps["map"],
           pilot: {
             projects,
+            ...(readPublished ? { readPublished } : {}),
+            focusChat: conversationFocus(
+              chatDeps({
+                ...d,
+                access,
+                capture: (() => {}) as unknown as ChatRoutesDeps["capture"],
+                models: {} as ChatRoutesDeps["models"],
+              }),
+            ),
             readSources: async (id) => {
               reads++;
               return readPresentationSources(database.db, id);
@@ -288,6 +303,176 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         withdrawn.clear();
       }
       expect(writes).toEqual([]);
+    });
+
+    test("the published room reads only its report, intersected with current room permission", async () => {
+      const current = (await (await app().request(`${url}/room`)).json()) as PilotSnapshot;
+      const point = current.points.find((p) => p.verified);
+      if (!point) throw new Error("Missing verified point");
+      const item = {
+        id: point.id,
+        conversationId: point.conversationId,
+        phrase: point.phrase,
+        verified: true,
+        quote: null as string | null,
+        demographics: [] as string[],
+      };
+      const session = { id: point.conversationId, demographics: [] as string[] };
+      const report = { popcorns: [item], conversations: [session] };
+      let calls = 0;
+      const a = app([project], true, true, async (id, version) => {
+        expect(id).toBe(project);
+        expect(version).toBe(17);
+        calls++;
+        return report;
+      });
+      const read = () => a.request(`${url}/room?report=17`);
+      expect((await a.request(`${url}/room?report=bogus`)).status).toBe(404);
+      expect((await app().request(`${url}/room?report=17`)).status).toBe(404);
+      try {
+        deny = "report:publish";
+        expect((await read()).status).toBe(404);
+      } finally {
+        deny = undefined;
+      }
+      expect(calls).toBe(0);
+      const response = await read();
+      expect(response.status).toBe(200);
+      expect(response.headers.get("Cache-Control")).toContain("no-store");
+      const body = (await response.json()) as PilotSnapshot;
+      expect(body.points.map((p) => p.id)).toEqual([point.id]);
+      expect(body.conversations.map((c) => c.id)).toEqual([session.id]);
+      expect(body).toHaveProperty("report", report);
+      expect(JSON.stringify(body)).not.toContain("PRIVATE_");
+      for (const patch of [
+        { id: "missing" },
+        { phrase: "Changed" },
+        { verified: false },
+        { quote: "PRIVATE_QUOTE" },
+        { demographics: ["PRIVATE_VALUE"] },
+        { conversationId: "other" },
+      ]) {
+        report.popcorns = [{ ...item, ...patch }];
+        expect((await read()).status).toBe(404);
+      }
+      report.popcorns = [item];
+      report.conversations = [{ ...session, demographics: ["PRIVATE_VALUE"] }];
+      expect((await read()).status).toBe(404);
+    });
+
+    test("saves private story versions without freezing sources or overwriting another host", async () => {
+      const a = app();
+      const host = (await (await a.request(`${url}/host`)).json()) as PilotSnapshot;
+      const point = host.points[0];
+      if (!point) throw new Error("Missing test point");
+      const step = {
+        stepId: newId(),
+        entity: "points",
+        layout: "connections",
+        playback: false,
+        ids: [point.id],
+        revisions: [point.revision],
+        selectedId: point.id,
+        title: "Where to wait",
+        body: "Host note",
+      };
+      const path = `${url}/stories/${newId()}`;
+      const save = (baseVersion: number, title: string, steps: unknown[] = [step]) =>
+        a.request(path, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ baseVersion, title, steps }),
+        });
+      expect((await app([]).request(path)).status).toBe(404);
+      expect((await app([project], false).request(`${url}/stories`)).status).toBe(401);
+      expect((await save(0, "Invalid", [{ ...step, passage: "secret" }])).status).toBe(422);
+      expect((await save(0, "Invalid", [step, step])).status).toBe(422);
+      expect((await save(0, "Invalid", [{ ...step, selectedId: "aaaaaaaaaaaa" }])).status).toBe(
+        409,
+      );
+      expect((await save(0, "Invalid", [{ ...step, revisions: ["b".repeat(20)] }])).status).toBe(
+        409,
+      );
+      expect((await save(2, "Gap")).status).toBe(409);
+      const first = await save(0, "Bus stop");
+      expect(first.status).toBe(201);
+      expect(await first.json()).toMatchObject({ version: 1, title: "Bus stop", stepCount: 1 });
+      const concurrent = await Promise.all([save(1, "Version A"), save(1, "Version B")]);
+      expect(concurrent.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect((await save(1, "Old tab")).status).toBe(409);
+      const list = await a.request(`${url}/stories`);
+      expect(list.headers.get("Cache-Control")).toContain("no-store");
+      expect(await list.json()).toMatchObject([{ version: 2, stepCount: 1 }]);
+      const history = await (await a.request(`${path}/versions`)).json();
+      expect(history).toMatchObject([{ version: 2 }, { version: 1 }]);
+      expect(JSON.stringify(history)).not.toContain("Host note");
+      const firstRead = await (await a.request(`${path}?version=1`)).json();
+      expect(firstRead).toMatchObject({ title: "Bus stop", steps: [step] });
+      for (const secret of ["PRIVATE_", project, legacy, entered, point.phrase])
+        expect(JSON.stringify(firstRead)).not.toContain(secret);
+      expect((await a.request(`${path}?version=3`)).status).toBe(404);
+      expect((await a.request(`${path}?version=-1`)).status).toBe(404);
+      try {
+        withdrawn.add("visible");
+        const redacted = await (await a.request(path)).json();
+        expect(redacted).toMatchObject({ version: 2, steps: [{ body: null, title: null }] });
+        expect((await save(2, "Changed")).status).toBe(409);
+        deny = "project:update";
+        expect((await save(2, "Forbidden")).status).toBe(403);
+        expect((await a.request(path)).status).toBe(403);
+        expect((await a.request(`${url}/stories`)).status).toBe(403);
+        expect((await a.request(`${path}/versions`)).status).toBe(403);
+      } finally {
+        withdrawn.clear();
+        deny = undefined;
+      }
+      expect(writes).toEqual([]);
+    });
+
+    test("Ask rechecks points and passages, attaches each conversation once and respects private threads", async () => {
+      const a = app();
+      const sql = database.client;
+      const [chatId, privateId, otherChat] = [newId(), newId(), newId()];
+      await sql`insert into project_chat (id, project_id, chat_mode, is_private, user_created)
+        values (${chatId},${project},'agentic',true,${person}),
+          (${privateId},${project},'agentic',true,null),
+          (${otherChat},${other},'agentic',false,null)`;
+      await sql`insert into conversation_chunk (id, conversation_id, timestamp, transcript)
+        values (${newId()}, ${legacy}, now(), 'Private words')`;
+      const { points } = (await (await a.request(`${url}/host`)).json()) as PilotSnapshot;
+      const { quotes } = (await (await a.request(`${url}/stakeholders`)).json()) as {
+        quotes: { id: string }[];
+      };
+      const send = (payload: unknown, target = chatId) =>
+        a.request(`${url}/chats/${target}/focus`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      const selected = {
+        type: "points",
+        refs: points.slice(0, 2).map(({ id, revision }) => ({ id, revision })),
+      };
+      const cited = { type: "passages", ids: quotes.map((q) => q.id) };
+      expect((await send({ ...selected, project_id: other })).status).toBe(422);
+      expect((await send({ type: "passages", ids: ["x".repeat(20)] })).status).toBe(409);
+      expect((await send(selected, privateId)).status).toBe(404);
+      expect((await send(selected, otherChat)).status).toBe(403);
+      try {
+        withdrawn.add("visible");
+        expect((await send(selected)).status).toBe(409);
+        deny = "conversation:read";
+        expect((await send(cited)).status).toBe(403);
+      } finally {
+        withdrawn.clear();
+        deny = undefined;
+      }
+      const attachments = () =>
+        sql`select conversation_id from project_chat_conversation where project_chat_id=${chatId}`;
+      expect(await attachments()).toHaveLength(0);
+      expect(await (await send(selected)).json()).toEqual({ focused: 1, requested: 1 });
+      expect(await (await send(cited)).json()).toEqual({ focused: 1, requested: 1 });
+      expect([...(await attachments())]).toEqual([{ conversation_id: legacy }]);
     });
 
     test("only signed-in Analysis gets current citations, with one key for the same passage", async () => {

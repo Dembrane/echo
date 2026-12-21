@@ -39,6 +39,8 @@ export function projectCitations(files: Json, sources: PresentationSources): Sta
     people.set(rawId, {
       id: opaqueKey("stakeholder", rawId),
       name,
+      ...(textOf(person.role) ? { role: textOf(person.role) as string } : {}),
+      ...(textOf(person.stake) ? { stake: textOf(person.stake) as string } : {}),
       rung: rung === "voiced" || rung === "named" || rung === "inferred" ? rung : "unknown",
     });
   }
@@ -61,7 +63,39 @@ export function projectCitations(files: Json, sources: PresentationSources): Sta
     const id = opaqueKey("pair", label, ...[a.id, b.id].sort());
     let pair = pairs.get(id);
     if (!pair) {
-      pair = { id, between: [a.id, b.id], label, quoteIds: [] };
+      // Only carry the description and ratings with their complete supporting set.
+      // A filtered or newly withdrawn source must not leave uncited notes behind.
+      const described = ids.length > 0 && found.length === ids.length;
+      const aspects = list(raw.aspects)
+        .filter(isRecord)
+        .flatMap((aspect) => {
+          const quoteIds = list(aspect.quoteIds).flatMap(
+            (key) => passages.get(String(key))?.id ?? [],
+          );
+          const kind = textOf(aspect.kind),
+            note = textOf(aspect.note);
+          return kind && note && quoteIds.length && quoteIds.length === list(aspect.quoteIds).length
+            ? [{ kind, note, quoteIds }]
+            : [];
+        });
+      pair = {
+        id,
+        between: [a.id, b.id],
+        label,
+        quoteIds: [],
+        ...(described && textOf(raw.detail) ? { detail: textOf(raw.detail) as string } : {}),
+        ...(described && typeof raw.sentiment === "number" && Math.abs(raw.sentiment) <= 1
+          ? { sentiment: raw.sentiment }
+          : {}),
+        ...(described &&
+        typeof raw.intensity === "number" &&
+        raw.intensity >= 0 &&
+        raw.intensity <= 1
+          ? { intensity: raw.intensity }
+          : {}),
+        ...(described && raw.unowned === true ? { unowned: true } : {}),
+        ...(described && aspects.length ? { aspects } : {}),
+      };
       pairs.set(id, pair);
     }
     for (const passage of found) {

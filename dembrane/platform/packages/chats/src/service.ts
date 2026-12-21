@@ -263,6 +263,26 @@ export async function addContext(d: ChatDeps, who: Signed, chatId: string, body:
   return EMPTY_ADD;
 }
 
+/** Other surfaces can focus an existing chat without receiving participant
+ * names or conversation records. This uses the same checks as the picker. */
+export function conversationFocus(d: ChatDeps) {
+  return async (who: Signed, chatId: string, projectId: string, ids: string[]) => {
+    const result = await addContext(d, who, chatId, {
+      conversation_id: null,
+      conversation_ids: ids,
+      select_all: null,
+      project_id: projectId,
+      tag_ids: null,
+      verified_only: null,
+      search_text: null,
+    });
+    const present = (result.skipped ?? []).filter(
+      (item) => item.reason === "already_in_context",
+    ).length;
+    return (result.added?.length ?? 0) + present;
+  };
+}
+
 export async function deleteContext(
   d: ChatDeps,
   who: Signed,

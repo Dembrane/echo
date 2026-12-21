@@ -32,6 +32,30 @@ export const textOf = (value: unknown) =>
 const MAX_CONVERSATIONS = 1000;
 const MAX_POINTS = 3000;
 
+/** Reuse the deck's language choices. Never project its translation cache,
+ * source keys, transcript ids or item metadata. */
+function languageFaces(item: Json, original: string) {
+  const stack = list(item.translations);
+  const candidates = stack.length
+    ? stack
+    : [{ language: item.translation_language, text: item.translation }];
+  const result = new Map<string, string>();
+  for (const entry of candidates) {
+    const { language, text } = dict(entry);
+    const phrase = textOf(text);
+    if (
+      typeof language !== "string" ||
+      !/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(language) ||
+      !phrase ||
+      phrase === original ||
+      result.has(language)
+    )
+      continue;
+    result.set(language, phrase);
+  }
+  return [...result].map(([language, text]) => ({ language, text }));
+}
+
 /**
  * Resolve the live deck and approved points independently. Identical words do
  * not establish identity or approval. Build each audience by allowlist so a
@@ -111,6 +135,7 @@ export function projectResults(
         const key = textOf(item.objectId) ?? textOf(item.id);
         const phrase = textOf(item.phrase);
         if (!key || !phrase || item.synthetic === true) continue;
+        const translations = languageFaces(item, phrase);
         const quote = quotes.get(String(item.quoteId));
         const evidence = item.quoteId
           ? quote?.transcript === c.dbId
@@ -138,10 +163,15 @@ export function projectResults(
             origin: "present",
             verified: false,
             verbatim: item.verbatim === true,
+            ...(translations.length ? { translations } : {}),
             evidence: host ? evidence : null,
             roomEligible: eligible,
           },
-          [item.revisionId ?? file.revision, item.qualifiers],
+          [
+            item.revisionId ?? file.revision,
+            item.qualifiers,
+            ...(translations.length ? [translations] : []),
+          ],
         );
       }
     }

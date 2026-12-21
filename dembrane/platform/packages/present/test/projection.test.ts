@@ -22,6 +22,46 @@ const receipt = {
 };
 const sources: PresentationSources = { conversations: [conversation], points: [receipt] };
 
+test("language faces follow one visible phrase without translated evidence or internal keys", () => {
+  const translated = { language: "nl", text: "Een bank in de schaduw" };
+  const original = {
+    id: "bench",
+    phrase: "A bench in the shade",
+    verbatim: true,
+    source: { text: "PRIVATE_SOURCE" },
+  };
+  const read = (item: unknown, hidden = false) =>
+    projectResults(
+      { ...sources, points: [] },
+      {
+        files: { "popcorn/raw.json": { revision: 1, items: [item] } },
+        hidden: new Set(hidden ? ["bench"] : []),
+        matchesAcceptedText: () => false,
+      },
+      "room",
+      true,
+    ).points;
+  const item = {
+    ...original,
+    translations: [
+      { ...translated, source_key: "PRIVATE" },
+      { language: "fr", text: original.phrase },
+      { language: "<bad>", text: "PRIVATE" },
+      { ...translated, text: "duplicate" },
+    ],
+  };
+  expect(read(item)).toHaveLength(1);
+  expect(read(item)[0]?.translations).toEqual([translated]);
+  expect(read(item, true)).toHaveLength(0);
+  expect(JSON.stringify(read(item))).not.toContain("PRIVATE");
+  expect(read(item)[0]?.id).toBe(read(original)[0]?.id);
+  expect(read(item)[0]?.revision).not.toBe(read(original)[0]?.revision);
+  expect(
+    read({ ...original, translation: translated.text, translation_language: "nl" })[0]
+      ?.translations,
+  ).toEqual([translated]);
+});
+
 test("a missing deck needs no default, holds receipts back from the room and still detects edits", () => {
   const read = (input: PresentationSources) => projectResults(input, null, "host", true).points[0]!;
   const point = read(sources);
