@@ -33,6 +33,9 @@ Present link, a published report link and an embedded report for each.
 
 | Action | Expected result |
 |---|---|
+| Choose Present in the sidebar. Switch back to Map with a selection and an unsaved story. | The invited project plays Popcorn. The selection and draft survive. In the other project Present still opens the editor. |
+| Open Live analysis, inspect the menu and close it. | Opening the controls starts no work. “Analyse once” requests one read of the project. Scheduling a live session requires a separate choice. Map filters do not limit analysis. |
+| Open the presentation editor and choose “Play Popcorn” beside the audience preview. | The private stage opens. Existing presentation links still show the configured room screen. |
 | Open Popcorn in Ask. Pause, open Timeline and select a dot. | The phrase and dot share a conversation colour. In List, hiding a phrase or a whole conversation changes this selection only. |
 | Open a phrase, follow a related point and choose “Show on Map”. Go back. | The Map selects the point. Popcorn remembers the paused turn. A “Possible source” is a word match that needs checking. |
 | Choose Stakeholders. Follow a pair from the heatmap into its slide. | The count is the number of distinct conversations cited for that pair. An empty cell cannot establish that two groups have no relationship. The passages stay private. |
@@ -47,13 +50,14 @@ Use two windows in one signed-in browser on the same computer. Extend the
 desktop and put only the room window on the projector. Keep the dashboard
 and private evidence on the host's screen.
 
-1. Hide a point in Present and include it in a rehearsal. The step must stay
+1. Hide a point in the presentation editor and include it in a rehearsal. The step must stay
    private. Use “Available to the room” for a selection the host can project.
 2. From the full Map, choose Present. Compare “Published story” with “Live Map”
    if both are available. New points belong to the live view. A saved step
    and a published story keep their own sources.
 3. Choose “Show in room”. Move across chapters, zoom, switch to Popcorn and
-   pause. The other window should follow. Explore in that window, advance on
+   pause. The other window should follow even when you switch it to full screen.
+   Explore in that window, advance on
    the host's screen and choose “Rejoin presenter” in the room.
 4. Inspect the room response and window messages. The room reads its own
    eligible data. Private passages, speaker notes, precise speech times and

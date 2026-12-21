@@ -2,7 +2,7 @@
 title: De privékaart uitbrengen
 description: Nodig een testproject uit, controleer de schermen voor de host en de zaal en trek de toegang in.
 audience: developer-internal
-source_hash: sha256:9565f2440db341ea2395f2c51a554a48d0516ad18f4e38a1bbf1f8b41db4955b
+source_hash: sha256:a4fa58356fa2127ea285499723e4bd3370f814eeb57fe30ef6220f61cd98659d
 ---
 
 # De privékaart uitbrengen
@@ -38,6 +38,9 @@ rapport en een ingesloten rapport.
 
 | Actie | Verwacht resultaat |
 |---|---|
+| Kies “Presenteren” in de zijbalk. Ga met een selectie en een onopgeslagen verhaal terug naar de kaart. | In het testproject start Popcorn. De selectie en het concept blijven behouden. In het andere project opent de presentatie-editor. |
+| Open “Liveanalyse”, bekijk het menu en sluit het. | Er start geen analyse. “Eenmalig analyseren” leest het project één keer. Een liveanalyse inplannen is een aparte keuze. De kaartfilters beperken de analyse niet. |
+| Open de presentatie-editor en kies “Popcorn afspelen” bij de voorbeeldweergave. | Popcorn opent privé. Bestaande presentatielinks blijven het ingestelde zaalscherm tonen. |
 | Open Popcorn via “Stel vraag”. Pauzeer, open Tijdlijn en kies een stip. | De zin en de stip hebben de kleur van het gesprek. Als je in Lijst een zin of een heel gesprek verbergt, verandert alleen deze selectie. |
 | Open een zin, volg een verwant punt en kies “Toon op kaart”. Ga terug. | De kaart selecteert het punt. Popcorn gaat terug naar het moment waarop je pauzeerde. Bij “Mogelijke bron” komen woorden overeen. Controleer de betekenis. |
 | Kies Belanghebbenden. Volg een paar vanuit de heatmap naar de dia. | Het getal telt de afzonderlijke gesprekken die voor dit paar worden aangehaald. Een lege cel bewijst niet dat de groepen geen relatie hebben. De fragmenten blijven privé. |
@@ -52,7 +55,7 @@ Gebruik twee vensters in dezelfde browsersessie op één computer. Breid het
 bureaublad uit en projecteer alleen het zaalscherm. Houd het dashboard en de
 privéfragmenten op het scherm van de host.
 
-1. Verberg een punt in de presentatie en neem het op in een oefening. Die
+1. Verberg een punt in de presentatie-editor en neem het op in een oefening. Die
    stap moet privé blijven. Gebruik “Beschikbaar voor de zaal” om een selectie
    te maken die de host mag projecteren.
 2. Start de presentatie vanaf de volledige kaart. Vergelijk “Gepubliceerd
@@ -60,7 +63,8 @@ privéfragmenten op het scherm van de host.
    op de livekaart. Een opgeslagen stap en een gepubliceerd verhaal behouden
    elk hun eigen bronnen.
 3. Kies “Tonen in de zaal”. Blader door de hoofdstukken, zoom in, ga naar
-   Popcorn en pauzeer. Het andere venster volgt. Verken de kaart in dat venster,
+   Popcorn en pauzeer. Het andere venster volgt ook op volledig scherm.
+   Verken de kaart in dat venster,
    ga op het scherm van de host verder en kies “Presentator weer volgen” in de zaal.
 4. Controleer het API-antwoord voor de zaal en de berichten tussen de vensters.
    Het zaalscherm haalt zelf de toegestane gegevens op. Privéfragmenten,
