@@ -186,6 +186,8 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
               {
                 between: ["office", "board"],
                 label: "Maintenance",
+                detail: "A private reading of this pair.",
+                sentiment: 0.5,
                 aspects: [{ quoteIds: ["shared"] }],
               },
               {
@@ -496,6 +498,11 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       expect(result.conversationCount).toBe(2);
       expect(result.quotes).toHaveLength(1);
       expect(result.quotes[0]).toMatchObject({ text: "PRIVATE_PASSAGE", conversationNumber: 1 });
+      expect(JSON.stringify(result)).not.toContain("A private reading");
+      const slides = await a.request(`${url}/stakeholders?view=slides`);
+      expect(slides.headers.get("Cache-Control")).toContain("no-store");
+      expect(await slides.text()).toContain("A private reading");
+      expect((await app([]).request(`${url}/stakeholders?view=slides`)).status).toBe(404);
       for (const pair of result.relations) expect(pair.quoteIds).toEqual([result.quotes[0]!.id]);
       for (const text of [
         "PRIVATE_CONTEXT",

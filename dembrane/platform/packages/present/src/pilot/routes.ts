@@ -215,7 +215,11 @@ export function pilotRoutes(d: PresentRoutesDeps) {
       pilot.readSources(id),
       readStakeholderFiles(d, id),
     ]);
-    const data = projectCitations(files, sources);
+    const data = projectCitations(
+      files,
+      sources,
+      c.req.query("view") === "slides" ? "slides" : "pairs",
+    );
     if (c.req.query("availability") === "1")
       return c.json({ available: data.stakeholders.length >= 2 });
     return c.json(data);

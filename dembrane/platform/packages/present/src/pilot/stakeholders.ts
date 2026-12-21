@@ -6,8 +6,13 @@ type RosterEntry = StakeholderData["stakeholders"][number];
 type Relation = StakeholderData["relations"][number];
 type Passage = StakeholderData["quotes"][number];
 
-/** Private Analysis uses distinct conversations cited, never inferred intensity. */
-export function projectCitations(files: Json, sources: PresentationSources): StakeholderData {
+/** Only the private slides need the interpretation. The heatmap always
+ * counts distinct conversations, independently of any inferred intensity. */
+export function projectCitations(
+  files: Json,
+  sources: PresentationSources,
+  view: "pairs" | "slides" = "pairs",
+): StakeholderData {
   const conversations = new Map(
     sources.conversations.map((c, index) => [c.dbId, { ...c, number: index + 1 }]),
   );
@@ -35,12 +40,14 @@ export function projectCitations(files: Json, sources: PresentationSources): Sta
     if (!rawId || !name) continue;
     const cited = list(person.quoteIds);
     if (cited.length && !cited.some((k) => passages.has(String(k)))) continue;
-    const rung = dict(person.evidence).rung;
+    const complete = cited.every((k) => passages.has(String(k)));
+    const describe = view === "slides" && complete && cited.length > 0;
+    const rung = complete ? dict(person.evidence).rung : "unknown";
     people.set(rawId, {
       id: opaqueKey("stakeholder", rawId),
       name,
-      ...(textOf(person.role) ? { role: textOf(person.role) as string } : {}),
-      ...(textOf(person.stake) ? { stake: textOf(person.stake) as string } : {}),
+      ...(describe && textOf(person.role) ? { role: textOf(person.role) as string } : {}),
+      ...(describe && textOf(person.stake) ? { stake: textOf(person.stake) as string } : {}),
       rung: rung === "voiced" || rung === "named" || rung === "inferred" ? rung : "unknown",
     });
   }
@@ -59,25 +66,24 @@ export function projectCitations(files: Json, sources: PresentationSources): Sta
     const found = ids.flatMap((key) => passages.get(String(key)) ?? []);
     // A withdrawn citation cannot turn a relationship into a new, uncited claim.
     if (ids.length && !found.length) continue;
-    const label = textOf(raw.label) ?? "";
+    const complete = found.length === ids.length;
+    const label = complete ? (textOf(raw.label) ?? "") : "";
     const id = opaqueKey("pair", label, ...[a.id, b.id].sort());
     let pair = pairs.get(id);
     if (!pair) {
       // Only carry the description and ratings with their complete supporting set.
       // A filtered or newly withdrawn source must not leave uncited notes behind.
-      const described = ids.length > 0 && found.length === ids.length;
-      const aspects = list(raw.aspects)
-        .filter(isRecord)
-        .flatMap((aspect) => {
-          const quoteIds = list(aspect.quoteIds).flatMap(
-            (key) => passages.get(String(key))?.id ?? [],
-          );
-          const kind = textOf(aspect.kind),
-            note = textOf(aspect.note);
-          return kind && note && quoteIds.length && quoteIds.length === list(aspect.quoteIds).length
-            ? [{ kind, note, quoteIds }]
-            : [];
-        });
+      const described = view === "slides" && ids.length > 0 && complete;
+      const aspects = (described ? list(raw.aspects) : []).filter(isRecord).flatMap((aspect) => {
+        const quoteIds = list(aspect.quoteIds).flatMap(
+          (key) => passages.get(String(key))?.id ?? [],
+        );
+        const kind = textOf(aspect.kind),
+          note = textOf(aspect.note);
+        return kind && note && quoteIds.length && quoteIds.length === list(aspect.quoteIds).length
+          ? [{ kind, note, quoteIds }]
+          : [];
+      });
       pair = {
         id,
         between: [a.id, b.id],
