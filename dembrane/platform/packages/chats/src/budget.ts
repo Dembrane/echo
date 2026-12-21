@@ -1,4 +1,4 @@
-import type { ModelLimits } from "@dembrane/llm";
+import { estimateTokens, type ModelLimits } from "@dembrane/llm";
 
 /**
  * The fewest answer tokens a chat reply is sent with. Production chat answers, 60 days to
@@ -154,3 +154,33 @@ export function noteOf(plan: FitPlan): ContextNote | null {
 export const CONTEXT_NOTE_PREFIX = "context_fit:";
 export const contextNoteText = (n: ContextNote) =>
   `${CONTEXT_NOTE_PREFIX}summarized=${n.summarized},omitted=${n.omitted},earlier=${n.earlier}`;
+
+/**
+ * What the context bar and the add-context limit measure with, in tokens of the model the
+ * chat's replies go to. A reply is planned by `fitChat` from exact estimates of the rendered
+ * text; the bar and the limit see only the conversations' stored counts (cl100k, as
+ * `countMessageTokens`), so they convert with the estimate's usual size per such token
+ * and leave the room a reply keeps for its instructions.
+ */
+export const CHAT_FIXED_ESTIMATE = 4_000;
+export const ESTIMATE_PER_COUNTED_TOKEN = 1.15;
+/** Tokens a conversation's entry takes beyond its text: the template's tags and fields. */
+const ENTRY_OVERHEAD = 80;
+
+/** The room for conversations and history in a reply to this model: the bar's 100%. */
+export const contentBudget = (limits: ModelLimits): number =>
+  Math.max(1, Math.min(limits.maxInput, limits.maxTotal - CHAT_MIN_OUTPUT) - CHAT_FIXED_ESTIMATE);
+
+/** A stored (cl100k) count as the estimate a reply is planned with. */
+export const forModel = (counted: number): number =>
+  Math.ceil(counted * ESTIMATE_PER_COUNTED_TOKEN);
+
+/** A conversation's summary as it would sit in the prompt, in the same estimate; null when it has none. */
+export function summaryCost(summary: string | null | undefined): number | null {
+  const text = (summary ?? "").trim();
+  return text ? estimateTokens(text) + ENTRY_OVERHEAD : null;
+}
+
+/** The least a conversation takes in a reply: read as its summary when that is less than reading it whole. */
+export const leastCost = (full: number, summary: number | null): number =>
+  summary === null ? full : Math.min(full, summary);

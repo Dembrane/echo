@@ -151,6 +151,11 @@ msgstr "{0, plural, one {# konverzace se nahrává} few {# konverzace se nahráv
 msgid "{0, plural, one {# conversation will be hidden along with it.} other {# conversations will be hidden along with it.}}"
 msgstr "{0, plural, one {# conversation will be hidden along with it.} other {# conversations will be hidden along with it.}}"
 
+#. placeholder {0}: summarized.size
+#: src/components/chat/ChatContextProgress.tsx
+msgid "{0, plural, one {# conversation will be read as a summary, without its exact words.} other {# conversations will be read as summaries, without their exact words.}}"
+msgstr "{0, plural, one {# rozhovor se přečte jako shrnutí, bez přesných slov.} few {# rozhovory se přečtou jako shrnutí, bez přesných slov.} other {# rozhovorů se přečte jako shrnutí, bez přesných slov.}}"
+
 #. placeholder {0}: counts.conversations
 #. placeholder {0}: p.conversation_count
 #. placeholder {0}: project.conversations_count ?? project?.conversations?.length ?? 0
@@ -354,6 +359,11 @@ msgstr "{0, plural, one {Využívá se # rozhovor:} few {Využívají se # rozho
 #: src/components/chat/References.tsx
 msgid "{0}"
 msgstr "{0}"
+
+#. placeholder {0}: m.conversation_participant_name ?? ""
+#: src/components/chat/ChatContextProgress.tsx
+msgid "{0} - read as a summary"
+msgstr "{0} - přečteno jako shrnutí"
 
 #. placeholder {0}: methodology.name
 #: src/components/methodology/ProjectMethodologySection.tsx
@@ -864,6 +874,10 @@ msgstr "{newErrors, plural, one {# konverzaci se nepodařilo přepsat.} few {# k
 #: src/components/chat/CanvasSuggestionCard.tsx
 msgid "{nextCadence} min"
 msgstr "{nextCadence} min"
+
+#: src/components/chat/ChatContextProgress.tsx
+msgid "{omittedCount, plural, one {# conversation will be left out.} other {# conversations will be left out.}}"
+msgstr "{omittedCount, plural, one {# rozhovor bude vynechán.} few {# rozhovory budou vynechány.} other {# rozhovorů bude vynecháno.}}"
 
 #: src/features/support/staff/labels.ts
 msgid "{org} (unplaced)"

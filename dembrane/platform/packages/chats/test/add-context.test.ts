@@ -1,11 +1,20 @@
 import { describe, expect, test } from "bun:test";
+import { limitsOf } from "@dembrane/llm";
+import { contentBudget, ESTIMATE_PER_COUNTED_TOKEN } from "../src/budget";
 import { addContext } from "../src/service";
-import { MAX_CHAT_CONTEXT_LENGTH } from "../src/tokens";
 import { fakeDeps, host, P1 } from "./fakes";
 
 const CHAT = "c3000000-0000-4000-8000-000000000009";
 
-function setup(mode: string, counts: Record<string, number>, rows: Record<string, unknown>[]) {
+/** The room in stored (cl100k) tokens glm-5.3's replies leave for conversations. */
+const ROOM = Math.floor(contentBudget(limitsOf("glm-5.3")) / ESTIMATE_PER_COUNTED_TOKEN);
+
+function setup(
+  mode: string,
+  counts: Record<string, number>,
+  rows: Record<string, unknown>[],
+  summaries: Record<string, string> = {},
+) {
   const attached: string[][] = [];
   const store = {
     chat: async () => ({
@@ -32,8 +41,9 @@ function setup(mode: string, counts: Record<string, number>, rows: Record<string
       new Map(ids.filter((i) => i in counts).map((i) => [i, counts[i] as number])),
     liveConversation: async () => null,
     listWithFilters: async () => rows,
+    summaries: async (ids: string[]) => new Map(ids.map((i) => [i, summaries[i] ?? null])),
   };
-  return { d: fakeDeps({ store, reads }), attached };
+  return { d: fakeDeps({ store, reads, limits: "glm-5.3" }), attached };
 }
 
 const body = {
@@ -48,10 +58,10 @@ const body = {
 
 describe("add-context budget", () => {
   test("walks the budget once, in order, and reports every skip reason", async () => {
-    const half = Math.floor(MAX_CHAT_CONTEXT_LENGTH * 0.45);
+    const half = Math.floor(ROOM * 0.45);
     const { d, attached } = setup(
       "deep_dive",
-      { in: 0, stamped: 0, a: half, b: half, c: half, long: MAX_CHAT_CONTEXT_LENGTH + 1 },
+      { in: 0, stamped: 0, a: half, b: half, c: half, long: ROOM + 1000 },
       [
         { id: "in", participant_name: "In" },
         { id: "stamped", participant_name: "S", is_over_cap: true },
@@ -79,6 +89,27 @@ describe("add-context budget", () => {
     );
     expect(res.context_limit_reached).toBe(true);
     expect(res.total_processed).toBe(8);
+  });
+
+  test("a chat takes conversations past what fits whole while their summaries still fit", async () => {
+    const big = Math.floor(ROOM * 0.6);
+    const rows = ["a", "b", "c", "d"].map((id) => ({ id, participant_name: id.toUpperCase() }));
+    const sizes = { in: 0, a: big, b: big, c: big, d: big };
+    // Whole, only the first fits (the second would make 120% of the room): without summaries the chat is full.
+    const bare = setup("deep_dive", sizes, rows);
+    const r1 = await addContext(bare.d, host, CHAT, body);
+    expect(r1.added?.map((r) => r.conversation_id)).toEqual(["a"]);
+    expect(r1.context_limit_reached).toBe(true);
+    // With a summary each, all four are taken: a reply reads three of them as summaries.
+    const summarized = setup("deep_dive", sizes, rows, {
+      a: "A short summary.",
+      b: "A short summary.",
+      c: "A short summary.",
+      d: "A short summary.",
+    });
+    const r2 = await addContext(summarized.d, host, CHAT, body);
+    expect(r2.added?.map((r) => r.conversation_id)).toEqual(["a", "b", "c", "d"]);
+    expect(r2.context_limit_reached).toBe(false);
   });
 
   test("agentic chats skip the budget and never count tokens", async () => {
