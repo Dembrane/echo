@@ -73,6 +73,7 @@ beforeAll(() => {
 });
 afterEach(() => {
 	cleanup();
+	sessionStorage.removeItem("present-map-introduction-seen");
 	vi.clearAllMocks();
 	vi.mocked(bff.get).mockReset();
 });
@@ -118,6 +119,20 @@ describe("the private Map", () => {
 		expect(bff.get).toHaveBeenCalledWith(
 			"/present/projects/demo/map-pilot/access",
 		);
+	});
+
+	it("can decline without leaving Present, starting a read or losing access to the Map", async () => {
+		vi.mocked(bff.get).mockResolvedValue({ enabled: true });
+		const { router } = show();
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Keep using Present" }),
+		);
+		const link = await screen.findByRole("link", { name: "Private Map" });
+		expect(link.getAttribute("href")).toBe(pilot);
+		expect(screen.queryByText("Try the Map privately")).toBeNull();
+		expect(router.state.location.search).toBe("?results=tensions");
+		expect(bff.get).toHaveBeenCalledTimes(1);
+		expect(bff.post).not.toHaveBeenCalled();
 	});
 
 	it("opens only the host projection and restores the previous results tab", async () => {
