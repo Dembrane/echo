@@ -29,7 +29,7 @@ import { captureStep } from "../story";
 import { initialPilotView } from "../viewer";
 import { RoomPreview } from "./RoomPreview";
 import { RoomScreen } from "./RoomScreen";
-import { frameFor, RoomFrame, resolveRoom } from "./roomFrame";
+import { frameFor, openingFrame, RoomFrame, resolveRoom } from "./roomFrame";
 import { ROOM_REFRESH_MS, ROOM_TIMEOUT_MS, useRoomRead } from "./useRoomRead";
 
 vi.mock("@/lib/bff", () => ({ bff: { get: vi.fn(), post: vi.fn() } }));
@@ -45,14 +45,16 @@ vi.mock("../viewer", () => ({
 		query: "",
 		selectedId: null,
 	},
-	PilotViewer: ({
-		snapshot,
-		readOnly,
+	visiblePointIds: (snapshot: PilotSnapshot) =>
+		snapshot.points.map((p) => p.id),
+}));
+vi.mock("./Presentation", () => ({
+	Presentation: ({
+		content: { snapshot },
 	}: {
-		snapshot: PilotSnapshot;
-		readOnly?: boolean;
+		content: { snapshot: PilotSnapshot };
 	}) => {
-		if (!readOnly || snapshot.audience !== "room")
+		if (snapshot.audience !== "room")
 			throw new Error("The room can only display its own read-only view");
 		return (
 			<article>
@@ -62,8 +64,6 @@ vi.mock("../viewer", () => ({
 			</article>
 		);
 	},
-	visiblePointIds: (snapshot: PilotSnapshot) =>
-		snapshot.points.map((p) => p.id),
 }));
 
 const projectId = "12345678-4321-4123-a321-0123456789ab";
@@ -213,6 +213,43 @@ async function pair() {
 }
 
 describe("the same-computer room screen", () => {
+	it("admits a waiting screen only for the explicit opening of a live stage", () => {
+		const opening = openingFrame(projectId);
+		const waiting = {
+			...room,
+			awaiting: "first" as const,
+			conversations: [],
+			points: [],
+		};
+		expect(RoomFrame.safeParse(opening).success).toBe(true);
+		expect(RoomFrame.safeParse({ ...opening, live: undefined }).success).toBe(
+			false,
+		);
+		expect(resolveRoom(frame, waiting)).toBeNull();
+		expect(resolveRoom(opening, waiting)?.snapshot.points).toHaveLength(0);
+		expect(
+			resolveRoom(opening, { ...waiting, awaiting: "reading" }),
+		).toBeNull();
+		expect(
+			resolveRoom(opening, { ...waiting, awaiting: undefined }),
+		).toBeNull();
+		expect(resolveRoom(opening, room)?.snapshot.points).toEqual(room.points);
+		expect(
+			resolveRoom(opening, {
+				...room,
+				points: room.points.map((p) => ({ ...p, spokenAt: "PRIVATE" })),
+			}),
+		).toBeNull();
+		expect(
+			resolveRoom(opening, {
+				...room,
+				conversations: room.conversations.map((c) => ({
+					...c,
+					durationSeconds: 30,
+				})),
+			}),
+		).toBeNull();
+	});
 	it("only transmits references and refuses host, changed, duplicated, hidden or contaminated data", () => {
 		expect(RoomFrame.safeParse({ ...frame, body: "PRIVATE" }).success).toBe(
 			false,
@@ -233,6 +270,7 @@ describe("the same-computer room screen", () => {
 			{ revision: "other" },
 			{ roomEligible: false },
 			{ evidence: "PRIVATE" },
+			{ possibleSource: true as const },
 		])
 			expect(
 				resolveRoom(frame, {

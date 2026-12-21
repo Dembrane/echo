@@ -12,6 +12,8 @@ export interface SurpriseOptions {
 	/** Active filter matches for the active building block, or null for all nodes. */
 	matchIds: ReadonlySet<string> | null;
 	reportKey: string;
+	/** An ephemeral viewing session keeps its history only in memory. */
+	seen?: Set<string>;
 	currentId: string | null;
 	/** Recent themes visited, newest last. */
 	recentThemes: readonly string[];
@@ -163,7 +165,7 @@ export function pickSurprise(
 	const pool = buildPool(options.index, options.entityMode, options.matchIds);
 	if (pool.length === 0) return null;
 
-	const seen = readSeenIds(options.reportKey);
+	const seen = options.seen ?? readSeenIds(options.reportKey);
 	let unseen = pool.filter((item) => !seen.has(item.id));
 
 	if (unseen.length === 0) {
@@ -193,6 +195,6 @@ export function pickSurprise(
 	if (!chosen) return null;
 
 	seen.add(chosen.id);
-	writeSeenIds(options.reportKey, seen);
+	if (!options.seen) writeSeenIds(options.reportKey, seen);
 	return chosen;
 }

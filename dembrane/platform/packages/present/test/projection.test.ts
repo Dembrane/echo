@@ -22,6 +22,121 @@ const receipt = {
 };
 const sources: PresentationSources = { conversations: [conversation], points: [receipt] };
 
+test("the live opening describes activity to the host without disclosing counts to the room", () => {
+  const deck: RehearsalDeck = {
+    files: { "session.json": { waiting: { recording: 11, being_read: 2 } } },
+    opening: true,
+    hidden: new Set(),
+    matchesAcceptedText: () => true,
+  };
+  const empty = { ...sources, points: [] };
+  expect(projectResults(empty, deck, "host", true).awaiting).toBe("reading");
+  expect(projectResults(empty, deck, "host", false).awaiting).toBeUndefined();
+  expect(projectResults(empty, deck, "room", true)).toEqual({
+    audience: "room",
+    awaiting: "first",
+    conversations: [],
+    points: [],
+    truncated: false,
+  });
+  expect(projectResults(sources, deck, "room", true).awaiting).toBeUndefined();
+  expect(projectResults(empty, null, "room", true).awaiting).toBeUndefined();
+});
+
+test("precise point and conversation times never reach the room or change its references", () => {
+  const deck: RehearsalDeck = {
+    files: {
+      "session.json": { transcripts: [{ id: "raw", duration: 123.5, label: "PRIVATE" }] },
+      "popcorn/raw.json": {
+        items: [
+          { id: "p1", phrase: "Open the hall", at: "2026-03-15T10:52:00+02:00" },
+          { id: "p2", phrase: "Every Sunday", at: "PRIVATE" },
+        ],
+      },
+    },
+    hidden: new Set(),
+    matchesAcceptedText: () => true,
+  };
+  const host = projectResults(sources, deck, "host", true);
+  const room = projectResults(sources, deck, "room", true);
+  expect(host.conversations[0]?.durationSeconds).toBe(123.5);
+  expect(host.points[1]?.spokenAt).toBe("2026-03-15T08:52:00.000Z");
+  expect(host.points[2]?.spokenAt).toBeUndefined();
+  expect(JSON.stringify(room)).not.toMatch(/PRIVATE|spokenAt|durationSeconds|08:52/);
+  expect(room.points.map((p) => p.revision)).toEqual(host.points.map((p) => p.revision));
+});
+
+test("the question-form flag applies only to live phrases and only once", () => {
+  const deck: RehearsalDeck = {
+    files: {
+      "popcorn/raw.json": {
+        items: [
+          {
+            id: "why",
+            phrase: "Why now",
+            question: true,
+            translations: [{ language: "nl", text: "Waarom nu" }],
+          },
+          { id: "when", phrase: "When?", question: true },
+          { id: "where", phrase: "أين؟", question: true },
+          { id: "what", phrase: "We wonder what happens next", kind: "question" },
+        ],
+      },
+    },
+    hidden: new Set(),
+    matchesAcceptedText: () => true,
+  };
+  const { points } = projectResults(sources, deck, "room", true);
+  expect(points.map((p) => p.phrase)).toEqual([
+    receipt.phrase,
+    "Why now?",
+    "When?",
+    "أين؟",
+    "We wonder what happens next",
+  ]);
+  expect(points[1]?.translations?.[0]?.text).toBe("Waarom nu?");
+});
+
+test("language faces follow one visible phrase without translated evidence or internal keys", () => {
+  const translated = { language: "nl", text: "Een bank in de schaduw" };
+  const original = {
+    id: "bench",
+    phrase: "A bench in the shade",
+    verbatim: true,
+    source: { text: "PRIVATE_SOURCE" },
+  };
+  const read = (item: unknown, hidden = false) =>
+    projectResults(
+      { ...sources, points: [] },
+      {
+        files: { "popcorn/raw.json": { revision: 1, items: [item] } },
+        hidden: new Set(hidden ? ["bench"] : []),
+        matchesAcceptedText: () => false,
+      },
+      "room",
+      true,
+    ).points;
+  const item = {
+    ...original,
+    translations: [
+      { ...translated, source_key: "PRIVATE" },
+      { language: "fr", text: original.phrase },
+      { language: "<bad>", text: "PRIVATE" },
+      { ...translated, text: "duplicate" },
+    ],
+  };
+  expect(read(item)).toHaveLength(1);
+  expect(read(item)[0]?.translations).toEqual([translated]);
+  expect(read(item, true)).toHaveLength(0);
+  expect(JSON.stringify(read(item))).not.toContain("PRIVATE");
+  expect(read(item)[0]?.id).toBe(read(original)[0]?.id);
+  expect(read(item)[0]?.revision).not.toBe(read(original)[0]?.revision);
+  expect(
+    read({ ...original, translation: translated.text, translation_language: "nl" })[0]
+      ?.translations,
+  ).toEqual([translated]);
+});
+
 test("a missing deck needs no default, holds receipts back from the room and still detects edits", () => {
   const read = (input: PresentationSources) => projectResults(input, null, "host", true).points[0]!;
   const point = read(sources);
@@ -66,7 +181,10 @@ test("a dangling or mismatched quote never supplies a passage, and private condi
     roomEligible: false,
   });
   expect(host.points[2]?.roomEligible).toBe(false);
+  expect(host.points[0]?.possibleSource).toBeUndefined();
+  expect(host.points[3]).toMatchObject({ evidence: "Why I think so", possibleSource: true });
   const room = projectResults(sources, deck, "room", true);
+  expect(room.points.every((p) => !("possibleSource" in p))).toBe(true);
   expect(room.points.map((p) => p.phrase)).toEqual([receipt.phrase, "Another idea"]);
   expect(host.points.map((p) => p.number)).toEqual([1, 3, 4, 2]);
   expect(room.points.map((p) => p.number)).toEqual([1, 2]);

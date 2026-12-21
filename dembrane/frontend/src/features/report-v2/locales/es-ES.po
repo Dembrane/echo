@@ -372,6 +372,14 @@ msgstr "Comparando {x} frente a {y} en el mapa."
 msgid "Comparing two dimensions side by side across the map."
 msgstr "Comparando dos dimensiones lado a lado en el mapa."
 
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Connections"
+msgstr "Conexiones"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Contributions withdrawn"
+msgstr "Aportaciones retiradas"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Conversation"
 msgstr "Conversación"
@@ -586,6 +594,8 @@ msgstr "grupo mayor {pct}%"
 #~ msgid "Layouts"
 #~ msgstr "Diseños"
 
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Legend and filter"
 msgstr "Leyenda y filtro"
@@ -881,6 +891,10 @@ msgstr "Error al generar el informe"
 #: src/features/report-v2/routes/ReportShare.tsx
 msgid "Report map"
 msgstr "Mapa del informe"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Report options"
+msgstr "Opciones del informe"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
 msgid "Report story"

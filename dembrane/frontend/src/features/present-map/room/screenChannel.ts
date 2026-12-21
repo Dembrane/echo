@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { mapScreenPath as screenPath } from "../paths";
-import { RoomFrame } from "./roomFrame";
+import { RoomFrame, RoomPosition } from "./roomFrame";
 
 const HEARTBEAT = 2000;
 const LEASE = 10_000;
@@ -14,7 +20,8 @@ export type Status =
 	| "lost"
 	| "unavailable";
 type ToScreen =
-	| { type: "frame"; frame: RoomFrame | null }
+	| { type: "frame"; frame: RoomFrame | null; position?: RoomPosition | null }
+	| { type: "position"; id: string; position: RoomPosition }
 	| { type: "beat"; id: string | null }
 	| { type: "end" };
 type ToPresenter =
@@ -36,6 +43,7 @@ export function useProjector(frame: RoomFrame | null) {
 	const [status, setStatus] = useState<Status | null>(null);
 	const channel = useRef<BroadcastChannel | null>(null);
 	const current = useRef(frame);
+	const position = useRef<RoomPosition | null>(null);
 	const interval = useRef<number | undefined>(undefined);
 	const send = useCallback(
 		(message: ToScreen) => channel.current?.postMessage(message),
@@ -49,12 +57,30 @@ export function useProjector(frame: RoomFrame | null) {
 		setStatus(null);
 	}, [send]);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		current.current = frame;
+		position.current = null;
 		if (!channel.current) return;
 		setStatus(frame ? "checking" : "blank");
 		send({ frame, type: "frame" });
 	}, [frame, send]);
+
+	// Browsing a chapter shouldn't re-fetch the artifact or tear down its stage.
+	const move = useCallback(
+		(value: RoomPosition) => {
+			const parsed = RoomPosition.safeParse(value);
+			if (!parsed.success || !current.current) return;
+			if (JSON.stringify(parsed.data) === JSON.stringify(position.current))
+				return;
+			position.current = parsed.data;
+			send({
+				id: current.current.stepId,
+				position: parsed.data,
+				type: "position",
+			});
+		},
+		[send],
+	);
 
 	useEffect(() => {
 		window.addEventListener("pagehide", close);
@@ -83,7 +109,11 @@ export function useProjector(frame: RoomFrame | null) {
 			}
 			if (data?.type === "hello") {
 				last = Date.now();
-				send({ frame: current.current, type: "frame" });
+				send({
+					frame: current.current,
+					position: position.current,
+					type: "frame",
+				});
 			}
 			if (
 				data?.type === "ack" &&
@@ -114,6 +144,7 @@ export function useProjector(frame: RoomFrame | null) {
 	return {
 		active: status !== null && status !== "lost" && status !== "unavailable",
 		close,
+		move,
 		open,
 		status,
 	};
@@ -121,6 +152,7 @@ export function useProjector(frame: RoomFrame | null) {
 
 export function useScreenFrame(nonce: string) {
 	const [frame, setFrame] = useState<RoomFrame | null>(null);
+	const [position, setPosition] = useState<RoomPosition | null>(null);
 	const channel = useRef<BroadcastChannel | null>(null);
 	const lastReply = useRef<ToPresenter>({ type: "hello" });
 	const send = useCallback((message: ToPresenter) => {
@@ -135,6 +167,7 @@ export function useScreenFrame(nonce: string) {
 		let last = Date.now();
 		const clear = () => {
 			setFrame(null);
+			setPosition(null);
 			lastReply.current = { type: "hello" };
 		};
 		const end = () => {
@@ -160,10 +193,23 @@ export function useScreenFrame(nonce: string) {
 				}
 				return;
 			}
+			if (message?.type === "position") {
+				if (
+					lastReply.current.type !== "ack" ||
+					message.id !== lastReply.current.id
+				)
+					return;
+				const value = RoomPosition.safeParse(message.position);
+				if (value.success) setPosition(value.data);
+				return;
+			}
 			if (message?.type !== "frame") return;
 			last = Date.now();
 			const parsed = RoomFrame.safeParse(message.frame);
 			const next = parsed.success ? parsed.data : null;
+			setPosition(
+				next ? (RoomPosition.safeParse(message.position).data ?? null) : null,
+			);
 			setFrame(next);
 			send({
 				id: next?.stepId ?? null,
@@ -194,5 +240,5 @@ export function useScreenFrame(nonce: string) {
 		},
 		[frame, send],
 	);
-	return { acknowledge, frame };
+	return { acknowledge, frame, position };
 }

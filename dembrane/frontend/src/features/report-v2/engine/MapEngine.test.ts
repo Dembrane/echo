@@ -479,6 +479,32 @@ describe("CanvasMapEngine in jsdom", () => {
 		expect(measure(400, 540, true)).toBeCloseTo(measure(400, 540, false));
 	});
 
+	it("follows a manual camera in map space and can return to the whole map", () => {
+		const engine = createMapEngine();
+		engine.mount(
+			document.createElement("canvas"),
+			document.createElement("div"),
+		);
+		const index = buildIndex(tinyArtifact);
+		engine.setData(index, computeLayouts(index), stubLabels);
+		const view = makeView();
+		engine.setView(view, {
+			animate: false,
+			camera: { type: "manual", x: 530, y: 260, zoom: 1 },
+		});
+		const position = engine.readingPosition?.();
+		expect(position?.moving).toBe(false);
+		expect(position?.camera.type).toBe("manual");
+		if (position?.camera.type === "manual") {
+			expect(position.camera.x).toBeCloseTo(530);
+			expect(position.camera.y).toBeCloseTo(260);
+			expect(position.camera.zoom).toBeCloseTo(1);
+		}
+		engine.fitAll(false);
+		expect(engine.readingPosition?.()?.camera).toEqual({ type: "fit_all" });
+		engine.destroy();
+	});
+
 	it("constructs, mounts, transitions views, arranges matches, emits camera events, and destroys without throwing", () => {
 		const engine = createMapEngine();
 		expect(engine).toBeInstanceOf(CanvasMapEngine);

@@ -372,6 +372,14 @@ msgstr "{x} vergelijken met {y} over de kaart."
 msgid "Comparing two dimensions side by side across the map."
 msgstr "Twee dimensies naast elkaar vergelijken over de kaart."
 
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Connections"
+msgstr "Verbanden"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Contributions withdrawn"
+msgstr "Bijdragen ingetrokken"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Conversation"
 msgstr "Gesprek"
@@ -586,6 +594,8 @@ msgstr "grootste groep {pct}%"
 #~ msgid "Layouts"
 #~ msgstr "Indelingen"
 
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Legend and filter"
 msgstr "Legenda en filter"
@@ -881,6 +891,10 @@ msgstr "Rapport genereren mislukt"
 #: src/features/report-v2/routes/ReportShare.tsx
 msgid "Report map"
 msgstr "Rapportkaart"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Report options"
+msgstr "Rapportopties"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
 msgid "Report story"

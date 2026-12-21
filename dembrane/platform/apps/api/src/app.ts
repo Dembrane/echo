@@ -16,7 +16,7 @@ import { posthogCapture } from "@dembrane/analytics";
 import { AUTH_CLIENT_IP_HEADER } from "@dembrane/auth";
 import { billingRoutes, mollieWebhookRoutes } from "@dembrane/billing";
 import { canvasRoutes } from "@dembrane/canvas";
-import { chatRoutes } from "@dembrane/chats";
+import { chatDeps, chatRoutes, conversationFocus } from "@dembrane/chats";
 import {
   AudioUrls,
   type ConversationsDeps,
@@ -56,7 +56,7 @@ import { analysisMapStore, presentRoutes, publicAudienceMap } from "@dembrane/pr
 import { environmentName, pricingRoutes } from "@dembrane/pricing";
 import { projectRoutes, projectSetupRoutes } from "@dembrane/projects";
 import { sharedHub } from "@dembrane/realtime";
-import { readPresentationSources, reportRoutes } from "@dembrane/reports";
+import { publishedReport, readPresentationSources, reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
@@ -450,6 +450,9 @@ export function buildApp(deps: Deps) {
     map,
     pilot: {
       projects: deps.config.analysis.presentMapProjects,
+      readPublished: async (id: string, reportId: number) =>
+        (await publishedReport(deps.db, id, reportId)).artifact,
+      focusChat: conversationFocus(chatDeps({ ...deps, capture })),
       readSources: (id: string) => readPresentationSources(deps.db, id),
     },
   };

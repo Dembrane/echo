@@ -18,7 +18,7 @@ import { GROUP_TITLE_MAP_SIZE } from "../layout/columns";
 import type { CardBoxes } from "../layout/compute";
 import type {
 	Bounds,
-	ChapterCamera,
+	DisplayCamera,
 	EngineView,
 	Guide,
 	LaidOut,
@@ -488,7 +488,7 @@ export function effectiveBounds(
 
 /** Computes the camera transform for a semantic chapter camera directive. */
 export function resolveChapterCamera(
-	target: ChapterCamera,
+	target: DisplayCamera,
 	view: EngineView,
 	laidOut: LaidOut,
 	index: MapIndex,
@@ -497,6 +497,22 @@ export function resolveChapterCamera(
 ): Camera {
 	const hideBelow = view.belowHorizon === "hide";
 	const fitAll = () => fitLayout(laidOut, boxes, hideBelow, stage, 36);
+
+	if (target.type === "manual") {
+		const fit = fitAll();
+		const anchor = target.anchor ? laidOut.nodes.get(target.anchor) : undefined;
+		if (target.anchor && (!anchor || (hideBelow && anchor.below))) return fit;
+		const range = zoomRange(fit.k);
+		const k = Math.max(range.min, Math.min(range.max, target.zoom * fit.k));
+		return centreAt(
+			{
+				x: (anchor?.x ?? 0) + target.x,
+				y: (anchor?.y ?? 0) + target.y,
+			},
+			k,
+			stage,
+		);
+	}
 
 	if (target.type === "fit_all") {
 		return fitAll();

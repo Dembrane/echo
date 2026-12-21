@@ -8,7 +8,13 @@ import {
 	UnstyledButton,
 	VisuallyHidden,
 } from "@mantine/core";
-import { type CSSProperties, useId, useRef, useState } from "react";
+import {
+	type CSSProperties,
+	type ReactNode,
+	useId,
+	useRef,
+	useState,
+} from "react";
 import { flushSync } from "react-dom";
 import {
 	buildCells,
@@ -40,10 +46,29 @@ const onCircle = (i: number, n: number, compact: boolean) => {
 
 /** The stakeholder pairs of one project as a half grid of conversations cited, with a
  * network of the same pairs. The selected pair, and its passages, stay across views. */
-export function StakeholderViews({ data }: { data: StakeholderData }) {
+export function StakeholderViews({
+	data,
+	workspace,
+}: {
+	data: StakeholderData;
+	workspace?: {
+		view: View;
+		selected: string | null;
+		onSelect: (key: string) => void;
+		onConversation: (id: string) => void;
+		render: (layers: {
+			stage: ReactNode;
+			detail: ReactNode;
+			key: ReactNode;
+		}) => ReactNode;
+	};
+}) {
 	const { t } = useLingui();
-	const [view, setView] = useState<View>("grid");
-	const [selected, setSelected] = useState<string | null>(null);
+	const [localView, setView] = useState<View>("grid");
+	const [localSelection, setSelected] = useState<string | null>(null);
+	const view = workspace?.view ?? localView;
+	const selected = workspace ? workspace.selected : localSelection;
+	const [hover, setHover] = useState<string | null>(null);
 	const summaryId = useId();
 	const panelRef = useRef<HTMLElement>(null);
 	const groups = data.stakeholders;
@@ -51,9 +76,14 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 
 	const { cells, pairsOf } = buildCells(data);
 	const pairs = [...cells.values()];
+	const highlight = cells.get(hover ?? selected ?? "");
 	const cell = selected ? cells.get(selected) : undefined;
 	// On a phone the passages sit below the views: render them, then bring them into sight.
 	const select = (key: string) => {
+		if (workspace) {
+			workspace.onSelect(key);
+			return;
+		}
 		flushSync(() => setSelected(key));
 		panelRef.current?.scrollIntoView?.({ block: "nearest" });
 	};
@@ -95,6 +125,10 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 	const pairButton = (c: Cell) => (
 		<UnstyledButton
 			aria-label={describe(c)}
+			onPointerEnter={() => setHover(c.key)}
+			onPointerLeave={() => setHover(null)}
+			onFocus={() => setHover(c.key)}
+			onBlur={() => setHover(null)}
 			aria-pressed={selected === c.key}
 			className={classes.pair}
 			data-cited={c.conversations > 0 || undefined}
@@ -121,8 +155,13 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 					<thead>
 						<tr>
 							<td className={classes.corner} />
-							{groups.slice(0, -1).map((g) => (
-								<th className={classes.col} key={g.id} scope="col">
+							{groups.slice(0, -1).map((g, i) => (
+								<th
+									data-lit={highlight?.a === i || undefined}
+									className={classes.col}
+									key={g.id}
+									scope="col"
+								>
 									<span>{g.name}</span>
 								</th>
 							))}
@@ -131,7 +170,11 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 					<tbody>
 						{groups.slice(1).map((row, r) => (
 							<tr key={row.id}>
-								<th className={classes.row} scope="row">
+								<th
+									data-lit={highlight?.b === r + 1 || undefined}
+									className={classes.row}
+									scope="row"
+								>
 									{row.name}
 								</th>
 								{groups.slice(0, r + 1).map((col) => {
@@ -234,6 +277,10 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 							aria-pressed={selected === c.key}
 							className={`app-do app-choice ${classes.item}`}
 							aria-label={describe(c)}
+							onPointerEnter={() => setHover(c.key)}
+							onPointerLeave={() => setHover(null)}
+							onFocus={() => setHover(c.key)}
+							onBlur={() => setHover(null)}
 							data-selected={selected === c.key || undefined}
 							onClick={() => select(c.key)}
 						>
@@ -261,6 +308,112 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 			q,
 		]);
 
+	const detail = (
+		<section
+			aria-label={t`Cited passages`}
+			className={classes.panel}
+			data-inset={workspace ? true : undefined}
+			ref={panelRef}
+		>
+			<VisuallyHidden aria-live="polite">
+				{cell ? describe(cell) : ""}
+			</VisuallyHidden>
+			{!cell ? (
+				<Text c="dimmed" size="sm">
+					{t`Select a pair to read the passages cited for it.`}
+				</Text>
+			) : (
+				<>
+					{people([groups[cell.a], groups[cell.b]])}
+					{cell.relations
+						.filter((r) => r.label)
+						.map((r) => (
+							<Text key={r.id} size="sm">
+								{t`A language model described this relationship as “${r.label}”.`}
+							</Text>
+						))}
+					<Text c="dimmed" size="xs">
+						{cell.conversations
+							? cited(cell)
+							: t`No passage is cited for this relationship. Check the conversations before you rely on it.`}
+					</Text>
+					{[...byConversation].map(([id, quotes]) => (
+						<div className={classes.source} key={id}>
+							<Text c="dimmed" size="xs">
+								{workspace ? (
+									<Anchor
+										component="button"
+										type="button"
+										size="sm"
+										onClick={() => workspace.onConversation(id)}
+									>{t`Conversation ${String(quotes[0].conversationNumber).padStart(2, "0")}`}</Anchor>
+								) : (
+									t`Conversation ${String(quotes[0].conversationNumber).padStart(2, "0")}`
+								)}
+							</Text>
+							{quotes.map((q) => {
+								const others = [...(pairsOf.get(q.id) ?? [])].filter(
+									(k) => k !== cell.key,
+								);
+								return (
+									<figure className={classes.passage} key={q.id}>
+										<blockquote dir="auto">{q.text}</blockquote>
+										{others.length > 0 && (
+											<figcaption>
+												{t`The same passage is cited for these pairs. Check which relationships it supports.`}
+												{others.map((k) => {
+													const other = cells.get(k);
+													return (
+														other && (
+															<Anchor
+																component="button"
+																key={k}
+																onClick={() => select(k)}
+																size="xs"
+																type="button"
+															>
+																{pairName(other)}
+															</Anchor>
+														)
+													);
+												})}
+											</figcaption>
+										)}
+									</figure>
+								);
+							})}
+						</div>
+					))}
+				</>
+			)}
+		</section>
+	);
+	const roster = (
+		<section className={classes.key}>
+			<Title order={5}>{t`Who spoke`}</Title>
+			{people(groups)}
+		</section>
+	);
+	if (workspace)
+		return workspace.render({
+			detail: cell ? detail : null,
+			key: roster,
+			stage: (
+				<div className={`${classes.root} ph-no-capture`} data-integrated>
+					<div className={classes.heading}>
+						<Text
+							id={summaryId}
+							size="lg"
+						>{t`Conversations cited for each pair of groups`}</Text>
+						<Text
+							size="sm"
+							c="dimmed"
+						>{t`A language model identified these relationships. Each conversation counts once per pair. Read the passages to check what they support.`}</Text>
+					</div>
+					{view === "grid" ? grid : network}
+				</div>
+			),
+		});
 	return (
 		<div className={`${classes.root} ph-no-capture`}>
 			<SegmentedControl
@@ -294,78 +447,8 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 					{network}
 				</>
 			)}
-			<section
-				aria-label={t`Cited passages`}
-				className={classes.panel}
-				ref={panelRef}
-			>
-				<VisuallyHidden aria-live="polite">
-					{cell ? describe(cell) : ""}
-				</VisuallyHidden>
-				{!cell ? (
-					<Text c="dimmed" size="sm">
-						{t`Select a pair to read the passages cited for it.`}
-					</Text>
-				) : (
-					<>
-						{people([groups[cell.a], groups[cell.b]])}
-						{cell.relations
-							.filter((r) => r.label)
-							.map((r) => (
-								<Text key={r.id} size="sm">
-									{t`A language model described this relationship as “${r.label}”.`}
-								</Text>
-							))}
-						<Text c="dimmed" size="xs">
-							{cell.conversations
-								? cited(cell)
-								: t`No passage is cited for this relationship. Check the conversations before you rely on it.`}
-						</Text>
-						{[...byConversation].map(([id, quotes]) => (
-							<div className={classes.source} key={id}>
-								<Text c="dimmed" size="xs">
-									{t`Conversation ${String(quotes[0].conversationNumber).padStart(2, "0")}`}
-								</Text>
-								{quotes.map((q) => {
-									const others = [...(pairsOf.get(q.id) ?? [])].filter(
-										(k) => k !== cell.key,
-									);
-									return (
-										<figure className={classes.passage} key={q.id}>
-											<blockquote dir="auto">{q.text}</blockquote>
-											{others.length > 0 && (
-												<figcaption>
-													{t`The same passage is cited for these pairs. Check which relationships it supports.`}
-													{others.map((k) => {
-														const other = cells.get(k);
-														return (
-															other && (
-																<Anchor
-																	component="button"
-																	key={k}
-																	onClick={() => select(k)}
-																	size="xs"
-																	type="button"
-																>
-																	{pairName(other)}
-																</Anchor>
-															)
-														);
-													})}
-												</figcaption>
-											)}
-										</figure>
-									);
-								})}
-							</div>
-						))}
-					</>
-				)}
-			</section>
-			<section className={classes.key}>
-				<Title order={5}>{t`Who spoke`}</Title>
-				{people(groups)}
-			</section>
+			{detail}
+			{roster}
 		</div>
 	);
 }

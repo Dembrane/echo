@@ -561,6 +561,13 @@
       "when": 1797525198942,
       "tag": "0079_expand_receipt_map_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1797844193084,
+      "tag": "0080_expand_project_map_stories",
+      "breakpoints": true
     }
   ]
 }
