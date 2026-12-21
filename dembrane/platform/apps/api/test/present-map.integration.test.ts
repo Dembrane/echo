@@ -154,6 +154,38 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         version: 2,
         run: 1,
         order: [legacy, held, deleted, entered],
+        analysis: {
+          stakeholders: {
+            stakeholders: [
+              { id: "org", name: "Neighbours", evidence: { rung: "voiced" }, quoteIds: ["shared"] },
+              { id: "board", name: "Council", evidence: { rung: "named" } },
+              { id: "office", name: "Office", evidence: { rung: "inferred" } },
+              { id: "former", name: "PRIVATE_DELETED_GROUP", quoteIds: ["gone"] },
+            ],
+            relations: [
+              {
+                between: ["org", "board"],
+                label: "A bench",
+                aspects: [{ quoteIds: ["shared", "gone"] }],
+              },
+              {
+                between: ["office", "board"],
+                label: "Maintenance",
+                aspects: [{ quoteIds: ["shared"] }],
+              },
+              {
+                between: ["org", "office"],
+                label: "PRIVATE_STALE",
+                aspects: [{ quoteIds: ["old"] }],
+              },
+            ],
+          },
+        },
+        quotes: [
+          { id: "shared", transcript: legacy, text: "PRIVATE_PASSAGE", context: "PRIVATE_CONTEXT" },
+          { id: "gone", transcript: deleted, text: "PRIVATE_OLD" },
+          { id: "old", transcript: entered, text: "PRIVATE_STALE" },
+        ],
         conversations: {
           [legacy]: {
             done: true,
@@ -203,6 +235,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         });
         expect((await a.request(`${url}/host`)).status).toBe(403);
         deny = "conversation:read";
+        expect((await a.request(`${url}/stakeholders`)).status).toBe(403);
         expect((await a.request(`${url}/host`)).status).toBe(403);
         deny = "report:publish";
         expect((await a.request(`${url}/room`)).status).toBe(404);
@@ -251,6 +284,51 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         expect(next.conversations[0]?.id).toBe(host.conversations[1]?.id);
         expect(next.conversations[0]?.number).toBe(2);
         expect(next.conversations[0]?.number).toBe(host.conversations[1]?.number);
+      } finally {
+        withdrawn.clear();
+      }
+      expect(writes).toEqual([]);
+    });
+
+    test("only signed-in Analysis gets current citations, with one key for the same passage", async () => {
+      const a = app();
+      expect((await app([]).request(`${url}/stakeholders`)).status).toBe(404);
+      expect((await app([project], false).request(`${url}/stakeholders`)).status).toBe(401);
+      expect(await (await a.request(`${url}/stakeholders?availability=1`)).json()).toEqual({
+        available: true,
+      });
+      const response = await a.request(`${url}/stakeholders`);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("Cache-Control")).toContain("no-store");
+      const result = (await response.json()) as {
+        conversationCount: number;
+        stakeholders: unknown[];
+        relations: { quoteIds: string[] }[];
+        quotes: { id: string }[];
+      };
+      expect(result.stakeholders).toHaveLength(3);
+      expect(result.relations).toHaveLength(2);
+      expect(result.conversationCount).toBe(2);
+      expect(result.quotes).toHaveLength(1);
+      expect(result.quotes[0]).toMatchObject({ text: "PRIVATE_PASSAGE", conversationNumber: 1 });
+      for (const pair of result.relations) expect(pair.quoteIds).toEqual([result.quotes[0]!.id]);
+      for (const text of [
+        "PRIVATE_CONTEXT",
+        "PRIVATE_DELETED_GROUP",
+        "PRIVATE_STALE",
+        legacy,
+        project,
+      ])
+        expect(JSON.stringify(result)).not.toContain(text);
+      expect(await (await a.request(`${url}/room`)).text()).not.toContain("Neighbours");
+      try {
+        withdrawn.add("board");
+        const next = (await (await a.request(`${url}/stakeholders`)).json()) as {
+          relations: unknown[];
+          quotes: unknown[];
+        };
+        expect(next.relations).toEqual([]);
+        expect(next.quotes).toEqual([]);
       } finally {
         withdrawn.clear();
       }

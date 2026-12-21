@@ -1,9 +1,11 @@
 import { NotFoundError } from "@dembrane/core";
 import { type Env, requireUser } from "@dembrane/http";
-import { allows, projectWith, readRehearsalDeck } from "@dembrane/popcorn";
+import { allows, projectWith, readRehearsalDeck, readStakeholderFiles } from "@dembrane/popcorn";
 import { type Context, Hono } from "hono";
 import type { PresentRoutesDeps } from "../routes";
 import { type PresentationSources, projectResults } from "./projection";
+
+import { projectCitations } from "./stakeholders";
 
 export interface PilotDeps {
   readonly projects: readonly string[];
@@ -65,5 +67,17 @@ export function pilotRoutes(d: PresentRoutesDeps) {
       return c.json(projectResults(sources, deck, audience, canProject));
     });
   }
+  // The citation grid is private to Analysis. Do not mount it as an audience.
+  app.get("/stakeholders", async (c) => {
+    const { id, pilot } = await authorize(c);
+    const [sources, files] = await Promise.all([
+      pilot.readSources(id),
+      readStakeholderFiles(d, id),
+    ]);
+    const data = projectCitations(files, sources);
+    if (c.req.query("availability") === "1")
+      return c.json({ available: data.stakeholders.length >= 2 });
+    return c.json(data);
+  });
   return app;
 }

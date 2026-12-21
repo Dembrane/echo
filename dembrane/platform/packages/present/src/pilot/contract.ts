@@ -35,3 +35,13 @@ export interface PilotSnapshot {
   /** Private only. Existing phrases no longer matched the accepted transcript. */
   staleConversations?: number;
 }
+
+/** Host-only, drawn from stored results. Never part of a room snapshot. */
+export type StakeholderRung = "voiced" | "named" | "inferred" | "unknown";
+
+export interface StakeholderData {
+  conversationCount: number;
+  stakeholders: { id: string; name: string; rung: StakeholderRung }[];
+  relations: { id: string; between: [string, string]; label: string; quoteIds: string[] }[];
+  quotes: { id: string; conversationId: string; conversationNumber: number; text: string }[];
+}

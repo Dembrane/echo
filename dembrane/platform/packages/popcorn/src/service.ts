@@ -952,3 +952,33 @@ export function popcornFlags(config: {
 }): PopcornFlags {
   return { present: config.analysis.enablePresent, canvas: config.canvas.enabled };
 }
+
+/** Analysis follows the current project, independently of a presentation's
+ * pinned slides, translations or local hides. No first read or publication. */
+export async function readStakeholderFiles(d: PopcornDeps, projectId: string): Promise<Json> {
+  const snapshot = await d.deck.currentDeck(projectId);
+  const objects = snapshot ? await d.deck.deckObjects(projectId, snapshot.id, true) : NO_OBJECTS;
+  if (!objects.ownsStakeholders) {
+    const report = await d.store.popcornReport(projectId);
+    if (!report) return {};
+    const loop = await d.store.loopForReport(String(report.id));
+    const state = normalizeState(loop?.popcorn_state);
+    const slide = dict(state.analysis).stakeholders;
+    if (!isRecord(slide) || isSyntheticSession(state)) return {};
+    const files = { "stakeholders.json": slide, "quotes.json": { quotes: state.quotes } };
+    // Keep unavailable quote references long enough for the eligibility
+    // filter to distinguish a withdrawal from an originally uncited claim.
+    return dict(withoutObjects({ files }, await d.deck.excludedObjectIds(projectId)).files);
+  }
+  const gallery = applyPublishedObjects(
+    { files: {} },
+    {
+      ...NO_OBJECTS,
+      ownsStakeholders: objects.ownsStakeholders,
+      stakeholders: objects.stakeholders,
+      relations: objects.relations,
+    },
+    { settings: { tabs: { stakeholders: true } }, project: { id: projectId }, host: true },
+  );
+  return dict(withoutObjects(gallery, await d.deck.excludedObjectIds(projectId)).files);
+}

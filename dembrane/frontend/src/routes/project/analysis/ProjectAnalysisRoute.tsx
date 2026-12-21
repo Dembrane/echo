@@ -57,6 +57,7 @@ import {
 	AiBudgetWall,
 	useAiBudgetWall,
 } from "@/components/workspace/AiBudgetWall";
+import { StakeholderResults } from "@/features/present-map/StakeholderResults";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { aiBudgetDetails } from "@/lib/freeTier";
 import { openConfirm } from "@/lib/openConfirm";
@@ -158,6 +159,17 @@ function ResultsView({
 					<Trans>Open map</Trans>
 				</Button>
 			</Group>
+			{membership === "active" &&
+				(!type || type === "stakeholder") &&
+				!query &&
+				!objects.isError &&
+				objects.canEdit && (
+					<StakeholderResults
+						key={type ?? "all"}
+						projectId={projectId}
+						expanded={type === "stakeholder"}
+					/>
+				)}
 			{objects.isError && (
 				// useResultsList folds several queries and exposes no error object
 				// for ErrorNotice, so this is the plain inline alert.
