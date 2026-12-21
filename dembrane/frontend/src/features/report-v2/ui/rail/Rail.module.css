@@ -234,6 +234,7 @@
 	font-weight: 320;
 	line-height: var(--app-line-height-md);
 	margin: 8px 0 16px;
+	white-space: pre-line;
 }
 
 .quote {

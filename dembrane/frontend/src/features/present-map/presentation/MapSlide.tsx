@@ -10,7 +10,7 @@ import { wordsInCommon } from "../viewer/sharedWords";
 import { Items } from "../workspace/Browse";
 import { type Branch, type Citation, Slide, type Subject } from "./Slide";
 import classes from "./Slide.module.css";
-import { marker } from "./sequence";
+import { marker, openingLine } from "./sequence";
 
 export interface MapSlideProps {
 	index: MapIndex;
@@ -158,6 +158,36 @@ export function subjectOf({
 			tags: KIND_ICON[p.kind] ? [kindLabel(p.kind)] : [],
 		});
 	}
+	// When an approved summary is the whole slide, keep its opening words
+	// in the same place they occupied in Popcorn. Never drop a qualification
+	// from a line shortened for the stage.
+	if (
+		index.artifact.standaloneConversations &&
+		!contents.length &&
+		c.provenance === "verified" &&
+		(c.title || c.summary)
+	) {
+		const lines = c.summary?.split(/\r?\n/) ?? [];
+		const lead = !c.title && c.summary ? openingLine(c.summary) : "";
+		const complete = !!lead && lines[0]?.trimEnd().endsWith(lead);
+		const rest = complete ? lines.slice(1) : lines;
+		return {
+			basis: [
+				c.title || complete ? t`Conversation ${c.code}` : null,
+				t`Verified by the participant`,
+			]
+				.filter(Boolean)
+				.join(" · "),
+			branches,
+			id: c.id,
+			intro:
+				rest.length === 1
+					? rest[0]?.replace(/^[-*•]\s+/u, "")
+					: rest.join("\n").trim(),
+			marker: marker(Number(c.code) || 1),
+			name: c.title || (complete ? lead : caption(c.id)),
+		};
+	}
 	return {
 		basis: plural(branches.length, {
 			one: "# key point",
@@ -189,9 +219,13 @@ function SlideIndex({
 		? order.filter((id) => {
 				const p = index.popcorns.get(id);
 				const c = index.conversations.get(p?.conversationId ?? id);
-				return [p?.phrase, c?.title, c?.code, p?.code].some((s) =>
-					s?.toLocaleLowerCase().includes(words),
-				);
+				return [
+					p?.phrase,
+					c?.title,
+					p ? undefined : c?.summary,
+					c?.code,
+					p?.code,
+				].some((s) => s?.toLocaleLowerCase().includes(words));
 			})
 		: order;
 	return (

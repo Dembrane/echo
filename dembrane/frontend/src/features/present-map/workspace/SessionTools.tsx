@@ -68,7 +68,7 @@ export function SessionTools({ compact = false }: { compact?: boolean }) {
 							label={progress ? `${editorLabel} · ${progress}` : editorLabel}
 							openDelay={250}
 							multiline
-							maw="min(20rem, 90vw)"
+							maw="clamp(0rem, 90vw, 20rem)"
 						>
 							<ActionIcon
 								aria-label={editorLabel}
@@ -83,8 +83,9 @@ export function SessionTools({ compact = false }: { compact?: boolean }) {
 							</ActionIcon>
 						</Tooltip>
 						<Tooltip label={liveLabel} openDelay={250}>
-							<ActionIcon
-								size="lg"
+							<Button
+								size="sm"
+								className={styles.liveAction}
 								variant="subtle"
 								color="gray"
 								aria-label={liveLabel}
@@ -93,7 +94,8 @@ export function SessionTools({ compact = false }: { compact?: boolean }) {
 								onClick={() => setOpened(true)}
 							>
 								<BroadcastIcon size={19} aria-hidden />
-							</ActionIcon>
+								<span className={styles.liveLabel}>{liveLabel}</span>
+							</Button>
 						</Tooltip>
 					</>
 				) : (

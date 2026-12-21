@@ -191,6 +191,57 @@ describe("moving between the Map and its subjects", () => {
 });
 
 describe("staging a Map selection in Ask", () => {
+	it("keeps a second conversation without points available in Conversations and Ask", () => {
+		const row = {
+			id: "standalone12",
+			number: 200,
+			recordedAt: null,
+			revision: one.revision,
+			summary: "Evening service matters.",
+			title: null,
+		};
+		const mixed = {
+			...snapshot,
+			conversations: [...snapshot.conversations, row],
+		};
+		const all = { ...start.view, entity: "conversations" as const };
+		expect(resultSet(mixed, all).conversations).toContain(row);
+		expect(resultSet(mixed, start.view).conversations).not.toContain(row);
+		const hit = resultSet(mixed, { ...all, query: "Evening service" });
+		expect(hit.conversations).toEqual([row]);
+		expect(hit.points).toEqual([]);
+		expect(preparePoints(mixed, { ...all, selectedId: row.id })?.focus).toEqual(
+			{ refs: [{ id: row.id, revision: row.revision }], type: "conversations" },
+		);
+		expect(preparePoints(mixed, all)).toBeNull();
+	});
+	it("stages just the approved conversation reference before any points exist", () => {
+		const row = {
+			...snapshot.conversations[0],
+			revision: one.revision,
+			summary: "A private source.",
+		};
+		const opening = { ...snapshot, conversations: [row], points: [] };
+		const target = { entity: "conversations" as const, selectedId: row.id };
+		const selection = preparePoints(opening, target);
+		expect(selection?.focus).toEqual({
+			refs: [{ id: row.id, revision: row.revision }],
+			type: "conversations",
+		});
+		expect(selection?.count).toBe(1);
+		expect(JSON.stringify(selection)).not.toContain(row.summary);
+		expect(preparePoints({ ...opening, audience: "room" }, target)).toBeNull();
+		expect(
+			preparePoints(
+				{ ...opening, conversations: [{ ...row, revision: undefined }] },
+				target,
+			),
+		).toBeNull();
+		expect(
+			preparePoints(opening, { ...target, selectedId: "missing" }),
+		).toBeNull();
+	});
+
 	it("uses only the selected reference, with a source label and no passage", () => {
 		const selection = reportSelection(index, snapshot, ids, view);
 		expect(selection?.focus).toEqual({

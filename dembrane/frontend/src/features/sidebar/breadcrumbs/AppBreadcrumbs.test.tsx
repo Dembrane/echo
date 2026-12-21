@@ -82,6 +82,15 @@ it.each(["/release-notes", "/en-US/release-notes?year=2025"])(
 	},
 );
 
+it("keeps the breadcrumb on the chosen shortcut in the shared Map workspace", () => {
+	const map = "/en-US/w/work/projects/project/present/map";
+	show(map);
+	expect(crumbs()).toMatch(/Map$/);
+	cleanup();
+	show(`${map}?view=popcorn`);
+	expect(crumbs()).toMatch(/Present$/);
+});
+
 it("labels /w/new as Create workspace, matching the page heading", () => {
 	show("/en-US/w/new?organisationId=org-1");
 	expect(screen.getByText("Create workspace")).toBeTruthy();

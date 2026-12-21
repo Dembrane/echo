@@ -7,6 +7,47 @@
 	background: var(--app-background);
 	color: var(--app-text);
 }
+.waiting {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 10px clamp(16px, 2cqi, 32px);
+}
+.invitation {
+	display: flex;
+	gap: clamp(24px, 4cqi, 64px);
+	align-items: center;
+	margin: auto;
+	padding-block: 32px;
+}
+.invitation h2 {
+	font-size: clamp(28px, 3.8cqi, 56px);
+	line-height: 1.1;
+	letter-spacing: -0.035em;
+	max-width: 20ch;
+	text-wrap: balance;
+}
+.invitation p {
+	max-width: 39ch;
+	font-size: clamp(17px, 1.65cqi, 28px);
+	line-height: 1.4;
+	text-wrap: pretty;
+}
+.code {
+	flex-shrink: 0;
+	width: min(32cqi, 46dvh, 360px);
+}
+@container workspace (max-width: 44rem) {
+	.invitation {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.code {
+		width: min(65cqi, 30dvh, 240px);
+	}
+}
 .desk {
 	--line: var(--app-stroke) solid var(--app-rule-color);
 	--gutter: clamp(12px, 1.8cqi, 24px);
@@ -58,6 +99,18 @@
 }
 .actions .session :global(.mantine-ActionIcon-root) {
 	padding-inline: 0;
+}
+.liveLabel {
+	margin-inline-start: 8px;
+}
+@container workspace (max-width: 62rem) {
+	.actions .session .liveAction {
+		width: var(--button-height);
+		padding-inline: 0;
+	}
+	.liveLabel {
+		display: none;
+	}
 }
 .entities {
 	border: 0;

@@ -8,6 +8,8 @@ export interface PresentationSources {
     dbId: string;
     id: string;
     title: string | null;
+    summary?: string | null;
+    textIds?: string[];
     recordedAt: string | null;
     /** Null for legacy recordings. A gated read must still match this text. */
     acceptedText: string | null;
@@ -78,6 +80,7 @@ export function projectResults(
   deck: RehearsalDeck,
   audience: PilotSnapshot["audience"],
   canProject: boolean,
+  conversationOpening = false,
 ): PilotSnapshot {
   const host = audience === "host";
   const points: PilotPoint[] = [];
@@ -217,6 +220,43 @@ export function projectResults(
     }
     if (truncated) break;
   }
+  // An approved title or summary can arrive before any key point. Keep it
+  // as a conversation. It cannot count as a point, support an old story or
+  // replace material that was deliberately hidden from the audience.
+  const canOpenConversations =
+    !points.length &&
+    !sources.points.length &&
+    canProject &&
+    !!deck &&
+    !staleConversations &&
+    deck.beforeFirstPhrase &&
+    !sources.conversations.some((c) =>
+      [c.dbId, c.id, ...(c.textIds ?? [])].some((id) => deck.hidden.has(id)),
+    );
+  // Give key points first use of the screen budget. A title in a different
+  // conversation should still be there when the host returns to Conversations.
+  if (!truncated && (host || (conversationOpening && canOpenConversations))) {
+    const represented = new Set(conversations.map((c) => c.id));
+    for (const [index, c] of sources.conversations.entries()) {
+      if (represented.has(c.id) || (!c.title && !c.summary)) continue;
+      if (conversations.length >= MAX_CONVERSATIONS) {
+        truncated = true;
+        break;
+      }
+      conversations.push({
+        id: c.id,
+        number: index + 1,
+        recordedAt: host ? c.recordedAt : (c.recordedAt?.slice(0, 10) ?? null),
+        title: c.title,
+        ...(c.summary ? { summary: c.summary } : {}),
+        ...(host
+          ? { revision: opaqueKey("receipt", c.id, c.textIds, c.title, c.summary, c.recordedAt) }
+          : {}),
+      });
+    }
+    if (represented.size && represented.size !== conversations.length)
+      conversations.sort((a, b) => a.number - b.number);
+  }
   const pending = host ? dict(session.waiting) : {};
   const awaiting =
     Number(pending.being_read) > 0
@@ -226,7 +266,12 @@ export function projectResults(
         : "first";
   return {
     audience,
-    ...(deck?.opening && canProject && !points.length && !staleConversations ? { awaiting } : {}),
+    ...(deck?.opening && canProject && !conversations.length && !staleConversations
+      ? { awaiting }
+      : {}),
+    ...(host && canOpenConversations && conversations.length
+      ? { canOpenConversations: true as const }
+      : {}),
     conversations,
     points,
     truncated,

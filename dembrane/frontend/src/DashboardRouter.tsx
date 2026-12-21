@@ -15,6 +15,7 @@ import { ProjectOverviewLayout } from "./components/layout/ProjectOverviewLayout
 import { WorkspaceLayout } from "./components/layout/WorkspaceLayout";
 import { ProjectAccessGuard } from "./components/project/ProjectAccessGuard";
 import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "./config";
+import { PilotRoute } from "./features/present-map/PilotRoute";
 import { LegacyProjectRedirect } from "./routes/project/LegacyProjectRedirect";
 import { NewProjectRedirect } from "./routes/project/NewProjectRedirect";
 import { ProjectHomeRoute } from "./routes/project/ProjectHomeRoute";
@@ -118,10 +119,6 @@ const PopcornRoute = createLazyNamedRoute(
 const MapRoomScreen = createLazyNamedRoute(
 	() => import("./features/present-map/room/RoomScreen"),
 	"RoomScreen",
-);
-const PilotRoute = createLazyNamedRoute(
-	() => import("./features/present-map/PilotRoute"),
-	"PilotRoute",
 );
 const PresentRoute = createLazyNamedRoute(
 	() => import("./routes/project/present/PresentRoute"),

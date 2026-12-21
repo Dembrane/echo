@@ -74,6 +74,20 @@ export function programSelection(
 	return selection;
 }
 
+/** A short, literal opening for a summary without a title. The complete
+ * approved text stays on its slide, including any qualifications. */
+export function openingLine(summary: string) {
+	const line = (summary.trim().split(/\r?\n/, 1)[0] ?? "").replace(
+		/^[-*•]\s+/u,
+		"",
+	);
+	const chars = Array.from(line);
+	if (chars.length <= 160) return line;
+	const lead = chars.slice(0, 159).join("");
+	const end = lead.lastIndexOf(" ");
+	return `${(end >= 80 ? lead.slice(0, end) : lead).trimEnd()}…`;
+}
+
 export function piecesOf(
 	index: MapIndex,
 	entity: "points" | "conversations",
@@ -92,8 +106,24 @@ export function piecesOf(
 			marker: marker(Number(code) || 1),
 		};
 		if (entity === "conversations") {
-			if (!allowed || allowed.has(c.id))
-				result.push({ ...common, id: c.id, label, text: c.title || label });
+			if (!allowed || allowed.has(c.id)) {
+				const summary = times.get(c.id)?.summary;
+				const first = index.popcorns.get(
+					index.conversationMembers
+						.get(c.id)
+						?.find((id) => !allowed || allowed.has(id)) ?? "",
+				);
+				result.push({
+					...common,
+					id: c.id,
+					label,
+					text:
+						c.title ||
+						(summary && openingLine(summary)) ||
+						first?.phrase ||
+						label,
+				});
+			}
 		} else {
 			const members = index.conversationMembers.get(c.id) ?? [];
 			const duration = times.get(c.id)?.durationSeconds;

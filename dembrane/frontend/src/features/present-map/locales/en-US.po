@@ -30,7 +30,7 @@ msgid "{0, plural, one {# key point} other {# key points}}"
 msgstr "{0, plural, one {# key point} other {# key points}}"
 
 #. placeholder {0}: query.data.staleConversations
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
 msgstr "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
 
@@ -78,7 +78,7 @@ msgstr "{stepCount, plural, one {# step} other {# steps}}"
 msgid "A closer look"
 msgstr "A closer look"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "A conversation is being recorded."
 msgstr "A conversation is being recorded."
 
@@ -149,6 +149,10 @@ msgstr "All types"
 msgid "Another conversation"
 msgstr "Another conversation"
 
+#: src/features/present-map/PilotSession.tsx
+msgid "Approved titles, summaries and key points appear here automatically."
+msgstr "Approved titles, summaries and key points appear here automatically."
+
 #: src/features/present-map/workspace/Library.tsx
 msgid "Archived report"
 msgstr "Archived report"
@@ -176,11 +180,11 @@ msgstr "Ask about this"
 msgid "Available to the room"
 msgstr "Available to the room"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Back to Ask"
 msgstr "Back to Ask"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Back to Present"
 msgstr "Back to Present"
 
@@ -293,9 +297,11 @@ msgstr "Conversation"
 
 #. placeholder {0}: String(quotes[0].conversationNumber).padStart(2, "0")
 #. placeholder {0}: q.conversationNumber
+#. placeholder {0}: c.code
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
 msgid "Conversation {0}"
 msgstr "Conversation {0}"
 
@@ -558,8 +564,8 @@ msgid "Key points"
 msgstr "Key points"
 
 #: src/features/present-map/PilotRoute.tsx
-msgid "Key points appear here when someone approves one or Present has a result."
-msgstr "Key points appear here when someone approves one or Present has a result."
+#~ msgid "Key points appear here when someone approves one or Present has a result."
+#~ msgstr "Key points appear here when someone approves one or Present has a result."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Key points by conversation"
@@ -755,6 +761,10 @@ msgstr "Only part of this project fits on the Map. Counts cover the points shown
 msgid "Only show points available to the room"
 msgstr "Only show points available to the room"
 
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Only the full set of approved conversations can open in a room with sharing enabled."
+msgstr "Only the full set of approved conversations can open in a room with sharing enabled."
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Only visible to the project team."
 msgstr "Only visible to the project team."
@@ -775,17 +785,21 @@ msgstr "Open"
 msgid "Open a contribution to see which conversation it came from and what else came up."
 msgstr "Open a contribution to see which conversation it came from and what else came up."
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Open argument map"
 msgstr "Open argument map"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Open live Popcorn"
 msgstr "Open live Popcorn"
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Open Monitor"
 msgstr "Open Monitor"
+
+#: src/features/present-map/PilotSession.tsx
+msgid "Open participant portal"
+msgstr "Open participant portal"
 
 #: src/features/present-map/workspace/Library.tsx
 msgid "Open report map"
@@ -845,8 +859,12 @@ msgid "Playback speed"
 msgstr "Playback speed"
 
 #: src/features/present-map/workspace/LiveAnalysis.tsx
-msgid "Playback uses existing points. A new analysis also reads conversations outside your current selection."
-msgstr "Playback uses existing points. A new analysis also reads conversations outside your current selection."
+#~ msgid "Playback uses existing points. A new analysis also reads conversations outside your current selection."
+#~ msgstr "Playback uses existing points. A new analysis also reads conversations outside your current selection."
+
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+msgid "Playback uses existing results. A new analysis also reads conversations outside your current selection."
+msgstr "Playback uses existing results. A new analysis also reads conversations outside your current selection."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
@@ -882,7 +900,7 @@ msgstr "Prepare a question about what the group could do next."
 msgid "Present"
 msgstr "Present"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Present is reading the first conversations."
 msgstr "Present is reading the first conversations."
 
@@ -926,7 +944,7 @@ msgstr "Private link"
 msgid "Private link copied"
 msgstr "Private link copied"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Private Map"
 msgstr "Private Map"
@@ -1049,6 +1067,10 @@ msgstr "Save story"
 msgid "Save version {0}"
 msgstr "Save version {0}"
 
+#: src/features/present-map/PilotSession.tsx
+msgid "Scan to join this project"
+msgstr "Scan to join this project"
+
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Search conversations"
 msgstr "Search conversations"
@@ -1105,6 +1127,18 @@ msgstr "Selection"
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Session tip"
 msgstr "Session tip"
+
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+#~ msgid "Set up a presentation to choose when to analyse this project. You can keep playing the results you already have."
+#~ msgstr "Set up a presentation to choose when to analyse this project. You can keep playing the results you already have."
+
+#: src/features/present-map/workspace/PresentationSetup.tsx
+msgid "Set up a private presentation to preview what the room will see. You choose when to share or run an analysis."
+msgstr "Set up a private presentation to preview what the room will see. You choose when to share or run an analysis."
+
+#: src/features/present-map/workspace/PresentationSetup.tsx
+msgid "Set up presentation"
+msgstr "Set up presentation"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
@@ -1333,7 +1367,7 @@ msgstr "This browser could not open a room screen. You can still rehearse privat
 msgid "This passage shares words with the phrase. Check whether it refers to the same thing."
 msgstr "This passage shares words with the phrase. Check whether it refers to the same thing."
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "This private preview is unavailable for this project or account."
 msgstr "This private preview is unavailable for this project or account."
 
@@ -1432,6 +1466,7 @@ msgstr "Verified"
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
 msgid "Verified by the participant"
 msgstr "Verified by the participant"
 
@@ -1458,10 +1493,15 @@ msgstr "Version history"
 msgid "View"
 msgstr "View"
 
+#: src/features/present-map/PilotSession.tsx
+#: src/features/present-map/room/Presentation.tsx
+msgid "Waiting for the first contribution."
+msgstr "Waiting for the first contribution."
+
 #: src/features/present-map/PilotRoute.tsx
 #: src/features/present-map/room/Presentation.tsx
-msgid "Waiting for the first key point."
-msgstr "Waiting for the first key point."
+#~ msgid "Waiting for the first key point."
+#~ msgstr "Waiting for the first key point."
 
 #: src/features/present-map/room/RoomControls.tsx
 msgid "Waiting for the room screen…"

@@ -9,7 +9,7 @@ export {
   requirePolicy,
   requirePresentEnabled,
 } from "./access";
-export { buildBundle } from "./bundle";
+export { buildBundle, participantUrl } from "./bundle";
 export { analysisDeck, type DeckAnalysis } from "./deck";
 export {
   type DemoInput,

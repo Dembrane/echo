@@ -19,11 +19,12 @@ export function roomArtifact(
 	const { view, snapshot } = content;
 	const { artifact: source } = pilotIndex(snapshot, "", locale, true);
 	const { popcorns } = source;
+	const conversationsOnly = !popcorns.length && !!source.conversations.length;
 	// In the workshop a conversation's lead phrase can serve as its card
 	// preview. It is not a summary approved by those who took part.
 	const conversations = source.conversations.map((c) => ({
 		...c,
-		summary: null,
+		summary: c.popcornIds.length ? null : c.summary,
 	}));
 	const pointOf = new Map(snapshot.points.map((p) => [p.id, p]));
 	const chapters = suggestSequence(snapshot, view).map(
@@ -64,22 +65,31 @@ export function roomArtifact(
 			rootId: popcorns[0]?.id ?? "",
 			title: t`What people shared`,
 			vectorSource: "lexical",
-			verifyEnabled: popcorns.some((p) => p.verified),
+			verifyEnabled: conversationsOnly || popcorns.some((p) => p.verified),
 		},
 		popcorns,
 		standaloneConversations: true,
 		themes: [],
 		version: 2,
-		views: source.views.map((v) => ({
-			...v,
-			title:
-				v.id === "days"
-					? t`Timeline`
-					: v.id === "status"
-						? t`Verification`
-						: v.id === "connections"
-							? t`Shared words`
-							: v.title,
-		})),
+		views: source.views
+			.filter(
+				(v) =>
+					!conversationsOnly ||
+					(v.entityModes.includes("conversations") && v.id !== "status"),
+			)
+			.map((v) => ({
+				...v,
+				...(conversationsOnly
+					? { entityModes: ["conversations" as const] }
+					: {}),
+				title:
+					v.id === "days"
+						? t`Timeline`
+						: v.id === "status"
+							? t`Verification`
+							: v.id === "connections"
+								? t`Shared words`
+								: v.title,
+			})),
 	};
 }

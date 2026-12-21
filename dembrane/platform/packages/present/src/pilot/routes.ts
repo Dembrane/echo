@@ -1,6 +1,12 @@
 import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
 import { type Env, requireUser, type Signed } from "@dembrane/http";
-import { allows, projectWith, readRehearsalDeck, readStakeholderFiles } from "@dembrane/popcorn";
+import {
+  allows,
+  participantUrl,
+  projectWith,
+  readRehearsalDeck,
+  readStakeholderFiles,
+} from "@dembrane/popcorn";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { PresentRoutesDeps } from "../routes";
@@ -94,18 +100,19 @@ export function pilotRoutes(d: PresentRoutesDeps) {
     const sources = await pilot.readSources(id);
     const changed = () => new ConflictError("map.selection_other_snapshot");
     const ids = new Set<string>();
-    if (selection.type === "points") {
+    if (selection.type !== "passages") {
       const current = projectResults(
         sources,
         await readRehearsalDeck(d, project, true),
         "host",
         false,
       );
-      const points = new Map(current.points.map((p) => [p.id, p]));
+      const entries = selection.type === "points" ? current.points : current.conversations;
+      const byId = new Map(entries.map((item) => [item.id, item] as const));
       for (const ref of selection.refs) {
-        const point = points.get(ref.id);
-        if (!point || point.revision !== ref.revision) throw changed();
-        ids.add(point.conversationId);
+        const item = byId.get(ref.id);
+        if (!item || item.revision !== ref.revision) throw changed();
+        ids.add("conversationId" in item ? item.conversationId : item.id);
       }
     } else {
       const current = projectCitations(await readStakeholderFiles(d, id), sources);
@@ -168,7 +175,11 @@ export function pilotRoutes(d: PresentRoutesDeps) {
         pilot.readSources(id),
         readRehearsalDeck(d, project, audience === "host"),
       ]);
-      const snapshot = projectResults(sources, deck, audience, canProject);
+      const conversations =
+        audience === "room" &&
+        c.req.query("opening") === "conversations" &&
+        c.req.query("report") === undefined;
+      const snapshot = projectResults(sources, deck, audience, canProject, conversations);
       if (audience === "room" && c.req.query("report") !== undefined) {
         const reportId = versionOf(c.req.query("report"));
         if (!reportId || !pilot.readPublished) throw missing();
@@ -204,6 +215,15 @@ export function pilotRoutes(d: PresentRoutesDeps) {
           conversations: snapshot.conversations.filter((c) => included.has(c.id)),
           report,
         });
+      }
+      if (
+        audience === "host" &&
+        !snapshot.conversations.length &&
+        canProject &&
+        !project.is_sample
+      ) {
+        const joinUrl = participantUrl(project, d.participantBaseUrl);
+        if (joinUrl) snapshot.joinUrl = joinUrl;
       }
       return c.json(snapshot);
     });

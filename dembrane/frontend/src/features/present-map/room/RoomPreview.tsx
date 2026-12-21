@@ -59,7 +59,7 @@ export function RoomPreview({
 	);
 	const reportId = published ? report : undefined;
 	const frame = useMemo(() => {
-		if (opening) return openingFrame(projectId);
+		if (opening) return openingFrame(projectId, "conversations");
 		const source = eligible && selected ? frameFor(projectId, selected) : null;
 		if (!source) return null;
 		return reportId

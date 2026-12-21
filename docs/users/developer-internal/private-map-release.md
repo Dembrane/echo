@@ -34,6 +34,9 @@ Present link, a published report link and an embedded report for each.
 | Action | Expected result |
 |---|---|
 | Choose Present in the sidebar. Switch back to Map with a selection and an unsaved story. | The invited project plays Popcorn. The selection and draft survive. In the other project Present still opens the editor. |
+| Open Present before anyone has contributed. | A host who can share an open portal sees its QR code. Sample projects, closed portals and projects with sharing locked show no code. |
+| Approve only a title or summary. Open live Popcorn in the room, then approve a key point. | The conversation plays without adding a key point to the count. The first key point takes over on the next refresh. Saving a story or projecting a filtered selection requires key points. |
+| In a project with approved contributions and no presentation, open the locked Present button or Live analysis. Choose “Set up presentation”. | Setup creates a private presentation. Playback continues. Showing the preview in the room and starting analysis each require a separate action. |
 | Open Live analysis, inspect the menu and close it. | Opening the controls starts no work. “Analyse once” requests one read of the project. Scheduling a live session requires a separate choice. Map filters do not limit analysis. |
 | Open the presentation editor and choose “Play Popcorn” beside the audience preview. | The private stage opens. Existing presentation links still show the configured room screen. |
 | Open Popcorn in Ask. Pause, open Timeline and select a dot. | The phrase and dot share a conversation colour. In List, hiding a phrase or a whole conversation changes this selection only. |

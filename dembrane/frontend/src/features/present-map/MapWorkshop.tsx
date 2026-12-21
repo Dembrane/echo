@@ -37,7 +37,12 @@ import { ProjectRoom, RoomPreview } from "./room/RoomPreview";
 import { StoryPanel } from "./StoryPanel";
 import { StakeholderViews } from "./stakeholders";
 import { buildCells } from "./stakeholders/model";
-import { captureStep, type RehearsalStep, resolveStep } from "./story";
+import {
+	captureStep,
+	initialStory,
+	type RehearsalStep,
+	resolveStep,
+} from "./story";
 import type { useRehearsal } from "./useRehearsal";
 import { type PilotView, PilotViewer } from "./viewer";
 import type { MapLayers } from "./viewer/PilotViewer";
@@ -118,7 +123,9 @@ export function MapWorkshop({
 		setProposal(null);
 	}, [rehearsal.opened]);
 	const [proposal, setProposal] = useState<RehearsalStep[] | null>(null);
-	const [preview, setPreview] = useState<RehearsalStep | "story" | null>(null);
+	const [preview, setPreview] = useState<
+		RehearsalStep | "story" | "conversations" | null
+	>(null);
 	const ask = useProjectAsk();
 	const { story, following, dispatch, onFollow } = rehearsal;
 	const { here } = trail;
@@ -128,6 +135,8 @@ export function MapWorkshop({
 		[step, snapshot],
 	);
 	const onStage = !!(following && resolved);
+	const conversationsOnly =
+		!snapshot.points.length && snapshot.conversations.length > 0;
 	const place: Place = onStage
 		? {
 				...here,
@@ -139,12 +148,30 @@ export function MapWorkshop({
 				people: null,
 				view: resolved.view,
 			}
-		: here;
+		: conversationsOnly && here.view.entity === "points"
+			? {
+					...here,
+					view: {
+						...here.view,
+						entity: "conversations",
+						playback: false,
+						selectedId: null,
+					},
+				}
+			: here;
 	const view = place.view;
 	const scope = useMemo(() => inScope(snapshot, here), [snapshot, here]);
 	const active = onStage ? resolved.snapshot : scope;
 	const shown = useMemo(() => resultSet(active, view), [active, view]);
 	const filteredPlace = matchesScope(place);
+	const canOpenConversations =
+		!!snapshot.canOpenConversations &&
+		conversationsOnly &&
+		!place.people &&
+		!following &&
+		!filteredPlace &&
+		!view.selectedId &&
+		!view.playback;
 	const people = useStakeholders(
 		projectId,
 		!!place.people,
@@ -388,6 +415,19 @@ export function MapWorkshop({
 			}}
 		/>
 	);
+	if (preview === "conversations") {
+		return (
+			<RoomPreview
+				opening
+				turn={turn}
+				snapshot={snapshot}
+				projectId={projectId}
+				story={initialStory}
+				onStep={() => {}}
+				onExit={() => setPreview(null)}
+			/>
+		);
+	}
 	if (preview) {
 		const activeStory =
 			preview === "story"
@@ -414,7 +454,8 @@ export function MapWorkshop({
 				? currentTurn(sessions[stageEntity])
 				: undefined,
 		);
-		if (following && step) setPreview("story");
+		if (canOpenConversations && !crop) setPreview("conversations");
+		else if (following && step) setPreview("story");
 		else if (draft) setPreview(draft);
 	};
 	const follow = (next: boolean) => {
@@ -526,10 +567,12 @@ export function MapWorkshop({
 					}}
 					kinds={new Set(snapshot.points.flatMap((p) => p.kind ?? []))}
 					present={present}
+					conversationsOnly={conversationsOnly}
 					roomReady={
-						following
+						(canOpenConversations && !crop) ||
+						(following
 							? !!resolved?.roomEligible
-							: !!(draft && resolveStep(draft, snapshot)?.roomEligible)
+							: !!(draft && resolveStep(draft, snapshot)?.roomEligible))
 					}
 					storyContent={storyContent}
 					historyOpen={!!versions}

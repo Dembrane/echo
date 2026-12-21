@@ -7,8 +7,12 @@ import type {
 	PilotSnapshot,
 } from "@/features/report-v2/contract/present-map.gen";
 import { SCREEN_ITEM_MAX } from "@/features/report-v2/model/screen";
-import { initialPilotView, type PilotView, visiblePointIds } from "./viewer";
-import { MAP_LAYOUTS } from "./viewer/model";
+import {
+	initialPilotView,
+	MAP_LAYOUTS,
+	type PilotView,
+	visibleSnapshot,
+} from "./viewer/model";
 
 /**
  * A rehearsal is a list of report map chapters with an exact revision for
@@ -26,18 +30,23 @@ export function captureStep(
 	view: PilotView,
 	id: string,
 ): RehearsalStep | null {
-	const visible = new Set(visiblePointIds(snapshot, view));
-	const points = snapshot.points.filter(
+	const visible = visibleSnapshot(snapshot, view);
+	// A slide opened from Popcorn keeps its playable neighbours. A single
+	// selection on the Map still captures just that selection.
+	const single =
+		view.layout === "popcorn" && view.playback ? null : view.selectedId;
+	const points = visible.points.filter(
 		(p) =>
-			visible.has(p.id) &&
-			// A slide opened from Popcorn keeps its playable neighbours. A
-			// single selection on the Map still captures just that selection.
-			(!view.selectedId ||
-				(view.layout === "popcorn" && view.playback) ||
-				(view.entity === "points" ? p.id : p.conversationId) ===
-					view.selectedId),
+			!single ||
+			(view.entity === "points" ? p.id : p.conversationId) === single,
 	);
 	if (!points.length) return null;
+	// A saved chapter currently refers to point revisions. Do not silently
+	// omit a conversation that only has an approved title or summary.
+	if (view.entity === "conversations" && !single) {
+		const represented = new Set(points.map((p) => p.conversationId));
+		if (visible.conversations.some((c) => !represented.has(c.id))) return null;
+	}
 	return fromStoryStep(
 		{
 			body: null,

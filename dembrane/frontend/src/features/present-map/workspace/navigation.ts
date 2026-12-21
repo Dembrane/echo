@@ -162,9 +162,7 @@ export function inScope(
 	});
 }
 
-export function resultSet(snapshot: PilotSnapshot, view: PilotView) {
-	return restrict(snapshot, { points: visiblePointIds(snapshot, view) });
-}
+export { visibleSnapshot as resultSet } from "../viewer/model";
 
 /** A cell cites passages. The bridge to the other views is their conversations,
  * never an assertion that all points in those conversations support the relationship. */

@@ -22,6 +22,60 @@ const receipt = {
 };
 const sources: PresentationSources = { conversations: [conversation], points: [receipt] };
 
+test("the first approved title or summary plays as a conversation, never as a made-up point", () => {
+  const deck: RehearsalDeck = {
+    files: {},
+    beforeFirstPhrase: true,
+    opening: true,
+    hidden: new Set(),
+    matchesAcceptedText: () => true,
+  };
+  const ready = {
+    conversations: [
+      conversation,
+      { ...conversation, id: "two", title: "Where to wait", textIds: ["title-ref"] },
+      {
+        ...conversation,
+        id: "three",
+        summary: "The evening bus needs a stop.",
+        recordedAt: "2026-10-12T10:00:00Z",
+      },
+    ],
+    points: [],
+  };
+  const host = projectResults(ready, deck, "host", true);
+  expect(host.points).toEqual([]);
+  expect(host.awaiting).toBeUndefined();
+  expect(host.canOpenConversations).toBe(true);
+  expect(host.conversations.map((c) => c.number)).toEqual([2, 3]);
+  expect(projectResults(ready, null, "host", false).conversations).toEqual(host.conversations);
+  expect(projectResults(ready, deck, "room", true).conversations).toEqual([]);
+  const audience = projectResults(ready, deck, "room", true, true);
+  expect(audience.conversations).toEqual([
+    { id: "two", title: "Where to wait", recordedAt: null, number: 2 },
+    {
+      id: "three",
+      title: null,
+      summary: "The evening bus needs a stop.",
+      recordedAt: "2026-10-12",
+      number: 3,
+    },
+  ]);
+  expect(projectResults(ready, null, "room", true, true).conversations).toEqual([]);
+  expect(projectResults(ready, deck, "room", false, true).conversations).toEqual([]);
+  const mixed = projectResults({ ...ready, points: [receipt] }, deck, "host", true);
+  expect(mixed.points).toHaveLength(1);
+  expect(mixed.conversations.map((c) => c.number)).toEqual([1, 2, 3]);
+  expect(mixed.canOpenConversations).toBeUndefined();
+  expect(mixed.conversations[2]?.revision).toBe(host.conversations[1]?.revision);
+  expect(
+    projectResults({ ...ready, points: [receipt] }, deck, "room", true, true).conversations,
+  ).toEqual([{ id: "opaque", title: null, recordedAt: null, number: 1 }]);
+  deck.hidden.add("title-ref");
+  expect(projectResults(ready, deck, "host", true).canOpenConversations).toBeUndefined();
+  expect(projectResults(ready, deck, "room", true, true).conversations).toEqual([]);
+});
+
 test("the live opening describes activity to the host without disclosing counts to the room", () => {
   const deck: RehearsalDeck = {
     files: { "session.json": { waiting: { recording: 11, being_read: 2 } } },

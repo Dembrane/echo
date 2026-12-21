@@ -17,6 +17,7 @@ import {
 	AiBudgetWall,
 	useAiBudgetWall,
 } from "@/components/workspace/AiBudgetWall";
+import { PresentationSetup } from "./PresentationSetup";
 
 function AnalysisActions({
 	projectId,
@@ -54,8 +55,8 @@ function AnalysisActions({
 			/>
 			<Text size="sm">
 				<Trans>
-					Playback uses existing points. A new analysis also reads conversations
-					outside your current selection.
+					Playback uses existing results. A new analysis also reads
+					conversations outside your current selection.
 				</Trans>
 			</Text>
 			{settings.public && (
@@ -110,6 +111,8 @@ export default function LiveAnalysis({ projectId }: { projectId: string }) {
 		<Stack align="start" gap="md">
 			{presentation && can_edit ? (
 				<AnalysisActions projectId={projectId} presentation={presentation} />
+			) : can_edit ? (
+				<PresentationSetup projectId={projectId} />
 			) : (
 				<Text size="sm">
 					<Trans>

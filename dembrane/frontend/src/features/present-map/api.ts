@@ -61,7 +61,9 @@ export function useHostSnapshot(projectId: string) {
 			return result;
 		},
 		queryKey: ["project", projectId, "map-pilot", "host"],
-		refetchInterval: ({ state }) => (state.data?.awaiting ? 5000 : 15_000),
+		// A receipt can arrive before a host ever starts a live analysis.
+		refetchInterval: ({ state }) =>
+			state.data && !state.data.points.length ? 5000 : 15_000,
 		refetchOnWindowFocus: "always",
 		retry: false,
 	});

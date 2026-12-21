@@ -15,6 +15,7 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { resetProcesses, trackProcess } from "@/features/processes/store";
 import { bff } from "@/lib/bff";
 import LiveAnalysis from "./LiveAnalysis";
+import RoomSetup from "./PresentationSetup";
 import { SessionTools } from "./SessionTools";
 
 vi.mock("@/lib/bff", () => ({ bff: { get: vi.fn(), post: vi.fn() } }));
@@ -105,12 +106,72 @@ function open(session: object | null, canEdit = true) {
 
 const prepared = { id: "stage", settings: { public: true } };
 
+it.each([
+	{ canProject: true, offerSetup: true, session: null },
+	{ canProject: false, offerSetup: false, session: null },
+	{ canProject: true, offerSetup: false, session: prepared },
+])(
+	"offers a private preview from Present only on an unconfigured project with sharing enabled ($canProject, $offerSetup)",
+	async ({ canProject, session, offerSetup }) => {
+		vi.mocked(bff.get).mockImplementation(async (path) =>
+			path.endsWith("/access")
+				? { canProject, enabled: true }
+				: { can_edit: true, presentation: session },
+		);
+		const client = new QueryClient();
+		const invalidate = vi.spyOn(client, "invalidateQueries");
+		render(
+			<I18nProvider i18n={i18n}>
+				<MantineProvider env="test">
+					<QueryClientProvider client={client}>
+						<MemoryRouter initialEntries={["/projects/sample"]}>
+							<Routes>
+								<Route
+									path="/projects/:projectId"
+									element={<RoomSetup enabled>Private selection</RoomSetup>}
+								/>
+							</Routes>
+						</MemoryRouter>
+					</QueryClientProvider>
+				</MantineProvider>
+			</I18nProvider>,
+		);
+		const options = { name: "Set up presentation" };
+		if (!offerSetup) {
+			expect(await screen.findByText("Private selection")).toBeTruthy();
+			expect(screen.queryByRole("button", options)).toBeNull();
+			expect(bff.get).toHaveBeenCalledTimes(canProject ? 2 : 1);
+			expect(bff.post).not.toHaveBeenCalled();
+			return;
+		}
+		const setup = await screen.findByRole("button", options);
+		expect(bff.post).not.toHaveBeenCalled();
+		vi.mocked(bff.post).mockResolvedValueOnce(prepared);
+		fireEvent.click(setup);
+		await waitFor(() =>
+			expect(invalidate).toHaveBeenCalledWith({
+				queryKey: ["project", "sample", "map-pilot", "host"],
+			}),
+		);
+		expect(bff.post).toHaveBeenCalledExactlyOnceWith(
+			"/present/projects/sample/default",
+		);
+	},
+);
+
 it("reads the current presentation without creating a session or running a model", async () => {
 	open(null);
-	await screen.findByText(/Open the presentation editor/);
+	const setup = await screen.findByRole("button", {
+		name: "Set up presentation",
+	});
 	expect(bff.get).toHaveBeenCalledWith("/present/projects/sample");
 	expect(bff.post).not.toHaveBeenCalled();
-	expect(screen.queryByRole("button")).toBeNull();
+	vi.mocked(bff.post).mockResolvedValueOnce(prepared);
+	fireEvent.click(setup);
+	await screen.findByRole("button", { name: "Analyse once" });
+	expect(bff.post).toHaveBeenCalledExactlyOnceWith(
+		"/present/projects/sample/default",
+	);
 });
 it("defaults to one read and warns when results may appear on a public screen", async () => {
 	open(prepared);

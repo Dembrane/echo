@@ -48,7 +48,13 @@ export function useRoomRead(frame: RoomFrame | null, projector = false) {
 			try {
 				const response = await bff.get<PilotSnapshot>(
 					`${pilotPath(frame.projectId)}/room`,
-					frame.reportId ? { report: frame.reportId } : undefined,
+					frame.reportId
+						? { report: frame.reportId }
+						: frame.live &&
+								!frame.ids.length &&
+								frame.entity === "conversations"
+							? { opening: "conversations" }
+							: undefined,
 					{ cache: "no-store", signal: request.signal },
 				);
 				if (active && !request.signal.aborted) {

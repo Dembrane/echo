@@ -30,7 +30,7 @@ msgid "{0, plural, one {# key point} other {# key points}}"
 msgstr "{0, plural, one {# klíčový bod} few {# klíčové body} other {# klíčových bodů}}"
 
 #. placeholder {0}: query.data.staleConversations
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
 msgstr "{0, plural, one {Jeden rozhovor se změnil. Předchozí výroky v Present zůstanou skryté do další analýzy.} few {Změnily se # rozhovory. Předchozí výroky v Present zůstanou skryté do další analýzy.} other {Změnilo se # rozhovorů. Předchozí výroky v Present zůstanou skryté do další analýzy.}}"
 
@@ -78,7 +78,7 @@ msgstr "{stepCount, plural, one {# krok} few {# kroky} other {# kroků}}"
 msgid "A closer look"
 msgstr "Podrobněji"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "A conversation is being recorded."
 msgstr "Právě se nahrává rozhovor."
 
@@ -149,6 +149,10 @@ msgstr "Všechny typy"
 msgid "Another conversation"
 msgstr "Jiný rozhovor"
 
+#: src/features/present-map/PilotSession.tsx
+msgid "Approved titles, summaries and key points appear here automatically."
+msgstr "Schválené názvy, shrnutí a klíčové body se tu zobrazí automaticky."
+
 #: src/features/present-map/workspace/Library.tsx
 msgid "Archived report"
 msgstr "Archivovaná zpráva"
@@ -176,11 +180,11 @@ msgstr "Zeptat se na to"
 msgid "Available to the room"
 msgstr "Dostupné pro publikum"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Back to Ask"
 msgstr "Zpět do Ask"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Back to Present"
 msgstr "Zpět na Prezentovat"
 
@@ -293,9 +297,11 @@ msgstr "Rozhovor"
 
 #. placeholder {0}: String(quotes[0].conversationNumber).padStart(2, "0")
 #. placeholder {0}: q.conversationNumber
+#. placeholder {0}: c.code
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
 msgid "Conversation {0}"
 msgstr "Rozhovor {0}"
 
@@ -558,8 +564,8 @@ msgid "Key points"
 msgstr "Klíčové body"
 
 #: src/features/present-map/PilotRoute.tsx
-msgid "Key points appear here when someone approves one or Present has a result."
-msgstr "Klíčové body se tu objeví, jakmile někdo některý schválí nebo bude k dispozici výsledek v Present."
+#~ msgid "Key points appear here when someone approves one or Present has a result."
+#~ msgstr "Klíčové body se tu objeví, jakmile někdo některý schválí nebo bude k dispozici výsledek v Present."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Key points by conversation"
@@ -755,6 +761,10 @@ msgstr "Na mapu se vejde jen část projektu. Počty zahrnují pouze zde zobraze
 msgid "Only show points available to the room"
 msgstr "Zobrazit jen body, které smí vidět publikum"
 
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Only the full set of approved conversations can open in a room with sharing enabled."
+msgstr "Když je sdílení zapnuté, můžete v sále zobrazit jen všechny schválené rozhovory najednou."
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Only visible to the project team."
 msgstr "Vidí pouze projektový tým."
@@ -775,17 +785,21 @@ msgstr "Otevřít"
 msgid "Open a contribution to see which conversation it came from and what else came up."
 msgstr "Otevřete příspěvek a zjistěte, z kterého rozhovoru pochází a co dalšího v něm zaznělo."
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Open argument map"
 msgstr "Otevřít mapu argumentů"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Open live Popcorn"
 msgstr "Otevřít Popcorn živě"
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Open Monitor"
 msgstr "Otevřít Monitor"
+
+#: src/features/present-map/PilotSession.tsx
+msgid "Open participant portal"
+msgstr "Otevřít portál účastníků"
 
 #: src/features/present-map/workspace/Library.tsx
 msgid "Open report map"
@@ -845,8 +859,12 @@ msgid "Playback speed"
 msgstr "Rychlost přehrávání"
 
 #: src/features/present-map/workspace/LiveAnalysis.tsx
-msgid "Playback uses existing points. A new analysis also reads conversations outside your current selection."
-msgstr "Přehrávání ukazuje stávající body. Nová analýza zahrne i rozhovory mimo aktuální výběr."
+#~ msgid "Playback uses existing points. A new analysis also reads conversations outside your current selection."
+#~ msgstr "Přehrávání ukazuje stávající body. Nová analýza zahrne i rozhovory mimo aktuální výběr."
+
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+msgid "Playback uses existing results. A new analysis also reads conversations outside your current selection."
+msgstr "Při přehrávání se použijí stávající výsledky. Nová analýza zahrne i rozhovory mimo váš aktuální výběr."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
@@ -882,7 +900,7 @@ msgstr "Připravte otázku o dalším kroku skupiny."
 msgid "Present"
 msgstr "Prezentovat"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "Present is reading the first conversations."
 msgstr "Present čte první rozhovory."
 
@@ -926,7 +944,7 @@ msgstr "Soukromý odkaz"
 msgid "Private link copied"
 msgstr "Soukromý odkaz zkopírován"
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Private Map"
 msgstr "Soukromá mapa"
@@ -1049,6 +1067,10 @@ msgstr "Uložit příběh"
 msgid "Save version {0}"
 msgstr "Uložit verzi {0}"
 
+#: src/features/present-map/PilotSession.tsx
+msgid "Scan to join this project"
+msgstr "Naskenujte pro připojení k tomuto projektu"
+
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Search conversations"
 msgstr "Search conversations"
@@ -1105,6 +1127,18 @@ msgstr "Výběr"
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Session tip"
 msgstr "Tip pro setkání"
+
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+#~ msgid "Set up a presentation to choose when to analyse this project. You can keep playing the results you already have."
+#~ msgstr "Nastavte prezentaci a zvolte, kdy se má tento projekt analyzovat. Dosavadní výsledky můžete dál přehrávat."
+
+#: src/features/present-map/workspace/PresentationSetup.tsx
+msgid "Set up a private presentation to preview what the room will see. You choose when to share or run an analysis."
+msgstr "Nastavte si soukromou prezentaci a podívejte se, co lidé v sále uvidí. O tom, kdy ji nasdílíte nebo spustíte analýzu, rozhodujete vy."
+
+#: src/features/present-map/workspace/PresentationSetup.tsx
+msgid "Set up presentation"
+msgstr "Nastavit prezentaci"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
@@ -1333,7 +1367,7 @@ msgstr "V tomto prohlížeči se nepodařilo otevřít obrazovku pro sál. V sou
 msgid "This passage shares words with the phrase. Check whether it refers to the same thing."
 msgstr "Tato pasáž obsahuje slova z dané věty. Zkontrolujte, zda se týká stejné věci."
 
-#: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/PilotSession.tsx
 msgid "This private preview is unavailable for this project or account."
 msgstr "Tento soukromý náhled není pro tento projekt nebo účet dostupný."
 
@@ -1432,6 +1466,7 @@ msgstr "Ověřeno"
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
+#: src/features/present-map/presentation/MapSlide.tsx
 msgid "Verified by the participant"
 msgstr "Ověřeno účastníkem"
 
@@ -1458,10 +1493,15 @@ msgstr "Historie verzí"
 msgid "View"
 msgstr "Zobrazení"
 
+#: src/features/present-map/PilotSession.tsx
+#: src/features/present-map/room/Presentation.tsx
+msgid "Waiting for the first contribution."
+msgstr "Čekáme na první příspěvek."
+
 #: src/features/present-map/PilotRoute.tsx
 #: src/features/present-map/room/Presentation.tsx
-msgid "Waiting for the first key point."
-msgstr "Čekáme na první klíčový bod."
+#~ msgid "Waiting for the first key point."
+#~ msgstr "Čekáme na první klíčový bod."
 
 #: src/features/present-map/room/RoomControls.tsx
 msgid "Waiting for the room screen…"

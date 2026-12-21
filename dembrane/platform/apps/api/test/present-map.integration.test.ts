@@ -307,6 +307,83 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       expect(writes).toEqual([]);
     });
 
+    test("an explicit opening can use just approved receipt text, then clears on withdrawal", async () => {
+      const a = app();
+      const sql = database.client;
+      const [original] =
+        await sql`select popcorn_state::text as state from agent_loop where report_id=11`;
+      const [approved] =
+        await sql`select receipt::text as receipt from conversation_artifact where conversation_id=${entered} and key='receipt'`;
+      const items = [
+        {
+          block: "summary",
+          id: "s",
+          status: "approved",
+          text: "Evening passengers need a sheltered seat.",
+        },
+        { block: "title", id: "t", status: "pending", text: "PRIVATE_TITLE" },
+        { block: "abridged_transcript", id: "a", status: "approved", text: "PRIVATE_TRANSCRIPT" },
+        { block: "summary", id: "d", status: "dropped", text: "PRIVATE_DROPPED" },
+      ];
+      const read = async (target: string) =>
+        (await (await a.request(`${url}/${target}`)).json()) as PilotSnapshot;
+      try {
+        await sql`update agent_loop set popcorn_state='{}' where report_id=11`;
+        await sql`update conversation_artifact set receipt=${JSON.stringify({ v: 2, items })} where conversation_id=${entered} and key='receipt'`;
+        const host = await read("host");
+        expect(host.points).toHaveLength(0);
+        expect(host.conversations).toHaveLength(1);
+        expect(host.conversations[0]).toMatchObject({ title: null, summary: items[0]?.text });
+        expect(host.canOpenConversations).toBe(true);
+        expect(host.joinUrl).toBeUndefined();
+        expect((await read("room")).conversations).toEqual([]);
+        const room = await read("room?opening=conversations");
+        expect(room.conversations).toHaveLength(1);
+        expect(room.conversations[0]?.summary).toBe(items[0]?.text);
+        expect(room.conversations[0]?.revision).toBeUndefined();
+        for (const secret of ["PRIVATE_", project, entered, held, deleted]) {
+          expect(JSON.stringify([host, room])).not.toContain(secret);
+        }
+        const chatId = newId();
+        await sql`insert into project_chat (id, project_id, chat_mode, is_private, user_created)
+          values (${chatId},${project},'agentic',true,${person})`;
+        await sql`insert into conversation_chunk (id, conversation_id, timestamp, transcript)
+          values (${newId()}, ${entered}, now(), 'Private words')`;
+        const refs = host.conversations.map(({ id, revision }) => ({ id, revision }));
+        const focus = () =>
+          a.request(`${url}/chats/${chatId}/focus`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "conversations", refs }),
+          });
+        expect(await (await focus()).json()).toEqual({ focused: 1, requested: 1 });
+        expect([
+          ...(await sql`select conversation_id from project_chat_conversation where project_chat_id=${chatId}`),
+        ]).toEqual([{ conversation_id: entered }]);
+        await sql`update conversation_artifact set receipt=jsonb_set(receipt, '{items,0,text}', '"A changed summary"'::jsonb) where conversation_id=${entered} and key='receipt'`;
+        expect((await focus()).status).toBe(409);
+        await sql`update conversation_artifact set approved_at=null where conversation_id=${entered} and key='receipt'`;
+        expect((await focus()).status).toBe(409);
+        expect((await read("room?opening=conversations")).conversations).toEqual([]);
+        const empty = await read("host");
+        expect(empty.conversations).toEqual([]);
+        expect(empty.joinUrl).toBe(
+          `https://portal.example.test/en-US/${project}/start?utm_source=popcorn_qr`,
+        );
+        expect((await read("room?opening=conversations")).joinUrl).toBeUndefined();
+        await sql`update project set is_share_gate_pending=true where id=${project}`;
+        expect((await read("host")).joinUrl).toBeUndefined();
+        await sql`update project set is_share_gate_pending=false,is_conversation_allowed=false where id=${project}`;
+        expect((await read("host")).joinUrl).toBeUndefined();
+        await sql`update project set is_conversation_allowed=true,is_sample=true where id=${project}`;
+        expect((await read("host")).joinUrl).toBeUndefined();
+      } finally {
+        await sql`update project set is_share_gate_pending=false,is_conversation_allowed=true,is_sample=false where id=${project}`;
+        await sql`update agent_loop set popcorn_state=${original?.state} where report_id=11`;
+        await sql`update conversation_artifact set receipt=${approved?.receipt}, approved_at=now() where conversation_id=${entered} and key='receipt'`;
+      }
+    });
+
     test("the published room reads only its report, intersected with current room permission", async () => {
       const current = (await (await app().request(`${url}/room`)).json()) as PilotSnapshot;
       const point = current.points.find((p) => p.verified);

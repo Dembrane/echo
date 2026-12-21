@@ -60,6 +60,29 @@ const focus = mustCapture(
 );
 
 describe("private Map rehearsal", () => {
+	it("does not capture only part of a mixed conversation selection", () => {
+		const mixed = {
+			...sample,
+			conversations: [
+				sample.conversations[0],
+				{ ...sample.conversations[1], summary: "Provide evening service." },
+			],
+			points: [sample.points[0]],
+		};
+		const view = { ...initialPilotView, entity: "conversations" as const };
+		expect(captureStep(mixed, view, "both")).toBeNull();
+		expect(
+			captureStep(mixed, { ...view, selectedId: "secondroom02" }, "summary"),
+		).toBeNull();
+		expect(
+			mustCapture(mixed, { ...view, selectedId: "conversation" }, "point")
+				.chapter.sourcePopcornIds,
+		).toEqual(["point0000001"]);
+		expect(
+			mustCapture(mixed, initialPilotView, "points").chapter.sourcePopcornIds,
+		).toEqual(["point0000001"]);
+	});
+
 	it("opens the right slide in a Popcorn step without losing neighbours or clearing privacy restrictions", () => {
 		const view = {
 			...initialPilotView,

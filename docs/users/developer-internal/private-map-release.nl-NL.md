@@ -2,7 +2,7 @@
 title: De privékaart uitbrengen
 description: Nodig een testproject uit, controleer de schermen voor de host en de zaal en trek de toegang in.
 audience: developer-internal
-source_hash: sha256:a4fa58356fa2127ea285499723e4bd3370f814eeb57fe30ef6220f61cd98659d
+source_hash: sha256:a30759732ff26f413b5865bebb517a845b77c7c2c88606496d728ca1ad262ca9
 ---
 
 # De privékaart uitbrengen
@@ -39,6 +39,9 @@ rapport en een ingesloten rapport.
 | Actie | Verwacht resultaat |
 |---|---|
 | Kies “Presenteren” in de zijbalk. Ga met een selectie en een onopgeslagen verhaal terug naar de kaart. | In het testproject start Popcorn. De selectie en het concept blijven behouden. In het andere project opent de presentatie-editor. |
+| Open Presenteren voordat iemand iets heeft bijgedragen. | Een host die een geopend portaal mag delen, ziet de QR-code. Bij voorbeeldprojecten, gesloten portalen en projecten waarvoor delen is geblokkeerd, verschijnt geen code. |
+| Keur alleen een titel of samenvatting goed. Toon live Popcorn in de zaal en keur daarna een kernpunt goed. | Het gesprek verschijnt zonder dat het aantal kernpunten stijgt. Bij de volgende verversing verschijnt het eerste kernpunt. Voor het opslaan van een verhaal of het projecteren van een gefilterde selectie zijn kernpunten nodig. |
+| Kies in een project met goedgekeurde bijdragen en zonder presentatie de knop “Presenteren” met het slotje of open “Liveanalyse”. Kies “Presentatie instellen”. | Er wordt een privépresentatie aangemaakt. Het afspelen gaat door. De host kiest apart wanneer de presentatie in de zaal verschijnt en wanneer de analyse begint. |
 | Open “Liveanalyse”, bekijk het menu en sluit het. | Er start geen analyse. “Eenmalig analyseren” leest het project één keer. Een liveanalyse inplannen is een aparte keuze. De kaartfilters beperken de analyse niet. |
 | Open de presentatie-editor en kies “Popcorn afspelen” bij de voorbeeldweergave. | Popcorn opent privé. Bestaande presentatielinks blijven het ingestelde zaalscherm tonen. |
 | Open Popcorn via “Stel vraag”. Pauzeer, open Tijdlijn en kies een stip. | De zin en de stip hebben de kleur van het gesprek. Als je in Lijst een zin of een heel gesprek verbergt, verandert alleen deze selectie. |

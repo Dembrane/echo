@@ -1,6 +1,14 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Group, Popover, Stack, Text, Tooltip } from "@mantine/core";
+import {
+	Button,
+	Group,
+	Loader,
+	Popover,
+	Stack,
+	Text,
+	Tooltip,
+} from "@mantine/core";
 import {
 	BookmarkSimpleIcon,
 	BookOpenIcon,
@@ -10,7 +18,7 @@ import {
 	ProjectorScreenIcon,
 	XIcon,
 } from "@phosphor-icons/react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
 import { useProjectAsk } from "@/features/ask/ProjectAsk";
 import { kindLabel } from "@/lib/receiptKind";
 import type { PilotView } from "../viewer/model";
@@ -27,6 +35,8 @@ import {
 	Tool,
 } from "./Tools";
 import classes from "./workspace.module.css";
+
+const RoomSetup = lazy(() => import("./PresentationSetup"));
 
 export interface DeskLayers {
 	stage: ReactNode;
@@ -47,6 +57,7 @@ interface Props {
 	kinds: ReadonlySet<string>;
 	present: () => void;
 	roomReady: boolean;
+	conversationsOnly: boolean;
 	storyContent: ReactNode;
 	historyOpen: boolean;
 	proposal: ReactNode;
@@ -71,6 +82,7 @@ export function Desk({
 	kinds,
 	present,
 	roomReady,
+	conversationsOnly,
 	storyContent,
 	historyOpen,
 	proposal,
@@ -176,7 +188,11 @@ export function Desk({
 			data-playback={playback || undefined}
 		>
 			<header className={classes.header}>
-				<EntityPicker place={place} onSelect={pickEntity} />
+				<EntityPicker
+					place={place}
+					onSelect={pickEntity}
+					conversationsOnly={conversationsOnly}
+				/>
 				<div className={classes.actions}>
 					{ask.enabled && <SessionTools compact />}
 					{!ask.enabled && (
@@ -196,7 +212,7 @@ export function Desk({
 					{roomReady ? (
 						project
 					) : (
-						<Popover position="bottom-end" width="min(20rem,85vw)" withArrow>
+						<Popover position="bottom-end" width={352} withArrow>
 							<Popover.Target>
 								<Button
 									color="gray"
@@ -206,37 +222,50 @@ export function Desk({
 									<Trans>Present</Trans>
 								</Button>
 							</Popover.Target>
-							<Popover.Dropdown>
-								<Stack gap="sm">
-									<Text size="sm">
-										{people ? (
-											<Trans>
-												Stakeholder relationships and their passages stay
-												private. Select a pair and open its key points to choose
-												what to show.
-											</Trans>
-										) : (
-											<Trans>
-												Some of this view is private. Choose points cleared for
-												the room to preview them before presenting.
-											</Trans>
-										)}
-									</Text>
-									{!people && (
-										<Button
-											color="gray"
-											size="sm"
-											onClick={() =>
-												visit({
-													facet: "room",
-													view: { ...view, playback: false, selectedId: null },
-												})
-											}
-										>
-											<Trans>Only show points available to the room</Trans>
-										</Button>
-									)}
-								</Stack>
+							<Popover.Dropdown maw="calc(100vw - 24px)">
+								<Suspense fallback={<Loader size="sm" />}>
+									<RoomSetup enabled={!people}>
+										<Stack gap="sm">
+											<Text size="sm">
+												{people ? (
+													<Trans>
+														Stakeholder relationships and their passages stay
+														private. Select a pair and open its key points to
+														choose what to show.
+													</Trans>
+												) : conversationsOnly ? (
+													<Trans>
+														Only the full set of approved conversations can open
+														in a room with sharing enabled.
+													</Trans>
+												) : (
+													<Trans>
+														Some of this view is private. Choose points cleared
+														for the room to preview them before presenting.
+													</Trans>
+												)}
+											</Text>
+											{!people && !conversationsOnly && (
+												<Button
+													color="gray"
+													size="sm"
+													onClick={() =>
+														visit({
+															facet: "room",
+															view: {
+																...view,
+																playback: false,
+																selectedId: null,
+															},
+														})
+													}
+												>
+													<Trans>Only show points available to the room</Trans>
+												</Button>
+											)}
+										</Stack>
+									</RoomSetup>
+								</Suspense>
 							</Popover.Dropdown>
 						</Popover>
 					)}
@@ -247,6 +276,7 @@ export function Desk({
 					{!playback && (
 						<div className={classes.controls}>
 							<SearchTools
+								conversationsOnly={conversationsOnly}
 								trail={{ ...trail, here: place }}
 								onVisit={visit}
 								history={history}

@@ -23,6 +23,7 @@ import {
 	type DrawnCard,
 	drawNodes,
 	type RenderNode,
+	wrapTextCached,
 } from "./nodes";
 
 const stubLabels: EngineLabels = {
@@ -116,6 +117,26 @@ function makeView(overrides: Partial<EngineView> = {}): EngineView {
 		...overrides,
 	};
 }
+
+describe("conversation summaries", () => {
+	it("keeps list items on separate lines and signals a clipped summary", () => {
+		const { ctx } = createRecordingContext();
+		const wrap = (lines: number) =>
+			wrapTextCached(
+				ctx,
+				"- More seats.\r\n\n- A shelter.",
+				400,
+				lines,
+				"c1",
+				"summary",
+				14,
+				new Map(),
+			);
+		expect(wrap(3)).toEqual(["- More seats.", "- A shelter."]);
+		expect(wrap(2)).toEqual(["- More seats.", "- A shelter."]);
+		expect(wrap(1)).toEqual(["- More seats..."]);
+	});
+});
 
 describe("CardBitmapCache", () => {
 	afterEach(() => vi.restoreAllMocks());

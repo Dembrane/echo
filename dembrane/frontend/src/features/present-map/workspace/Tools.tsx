@@ -93,6 +93,7 @@ export const facetLabel = (facet: Place["facet"]) =>
 	})[facet];
 
 export function SearchTools({
+	conversationsOnly,
 	trail,
 	onVisit,
 	history,
@@ -103,6 +104,7 @@ export function SearchTools({
 	openResults,
 }: {
 	trail: Trail;
+	conversationsOnly: boolean;
 	onVisit: (patch: Partial<Place>, replace?: boolean) => void;
 	history: (direction: "back" | "forward") => void;
 	back: boolean;
@@ -193,62 +195,64 @@ export function SearchTools({
 				}
 				{...testId("present-map-search")}
 			/>
-			<Menu position="bottom-end" withinPortal>
-				<Menu.Target>
-					<ActionIcon
-						aria-label={t`Filter`}
-						title={t`Filter`}
-						aria-pressed={active}
-						variant="subtle"
-						color="gray"
-						size="lg"
-						className={classes.tool}
-					>
-						<FunnelSimpleIcon size={19} aria-hidden />
-					</ActionIcon>
-				</Menu.Target>
-				<Menu.Dropdown>
-					{(["all", "verified", "unverified", "room", "live"] as const).map(
-						(f) => (
-							<Menu.Item
-								key={f}
-								onClick={() => filter({ facet: f })}
-								rightSection={
-									f === facet ? <CheckIcon size={16} aria-hidden /> : null
-								}
-							>
-								{facetLabel(f)}
-							</Menu.Item>
-						),
-					)}
-					{!!kinds.size && (
-						<>
-							<Menu.Divider />
-							<Menu.Item
-								onClick={() => filter({ kind: null })}
-								rightSection={
-									!kind ? <CheckIcon size={16} aria-hidden /> : null
-								}
-							>{t`All types`}</Menu.Item>
-							{RECEIPT_KINDS.filter((k) => kinds.has(k)).map((k) => {
-								const I = KIND_ICON[k];
-								return (
-									<Menu.Item
-										key={k}
-										leftSection={<I size={16} aria-hidden />}
-										rightSection={
-											kind === k ? <CheckIcon size={16} aria-hidden /> : null
-										}
-										onClick={() => filter({ kind: k })}
-									>
-										{kindLabel(k)}
-									</Menu.Item>
-								);
-							})}
-						</>
-					)}
-				</Menu.Dropdown>
-			</Menu>
+			{!conversationsOnly && (
+				<Menu position="bottom-end" withinPortal>
+					<Menu.Target>
+						<ActionIcon
+							aria-label={t`Filter`}
+							title={t`Filter`}
+							aria-pressed={active}
+							variant="subtle"
+							color="gray"
+							size="lg"
+							className={classes.tool}
+						>
+							<FunnelSimpleIcon size={19} aria-hidden />
+						</ActionIcon>
+					</Menu.Target>
+					<Menu.Dropdown>
+						{(["all", "verified", "unverified", "room", "live"] as const).map(
+							(f) => (
+								<Menu.Item
+									key={f}
+									onClick={() => filter({ facet: f })}
+									rightSection={
+										f === facet ? <CheckIcon size={16} aria-hidden /> : null
+									}
+								>
+									{facetLabel(f)}
+								</Menu.Item>
+							),
+						)}
+						{!!kinds.size && (
+							<>
+								<Menu.Divider />
+								<Menu.Item
+									onClick={() => filter({ kind: null })}
+									rightSection={
+										!kind ? <CheckIcon size={16} aria-hidden /> : null
+									}
+								>{t`All types`}</Menu.Item>
+								{RECEIPT_KINDS.filter((k) => kinds.has(k)).map((k) => {
+									const I = KIND_ICON[k];
+									return (
+										<Menu.Item
+											key={k}
+											leftSection={<I size={16} aria-hidden />}
+											rightSection={
+												kind === k ? <CheckIcon size={16} aria-hidden /> : null
+											}
+											onClick={() => filter({ kind: k })}
+										>
+											{kindLabel(k)}
+										</Menu.Item>
+									);
+								})}
+							</>
+						)}
+					</Menu.Dropdown>
+				</Menu>
+			)}
 			<Tool
 				icon={ListBulletsIcon}
 				label={t`Browse results`}
@@ -262,8 +266,10 @@ export function SearchTools({
 export function EntityPicker({
 	place,
 	onSelect,
+	conversationsOnly,
 }: {
 	place: Place;
+	conversationsOnly: boolean;
 	onSelect: (entity: PilotView["entity"] | "stakeholders") => void;
 }) {
 	const selected = place.people ? "stakeholders" : place.view.entity;
@@ -275,20 +281,22 @@ export function EntityPicker({
 					["conversations", ChatCircleIcon, t`Conversations`],
 					["stakeholders", UsersThreeIcon, t`Stakeholders`],
 				] as const
-			).map(([v, I, label]) => (
-				<Button
-					color="gray"
-					size="sm"
-					key={v}
-					variant="subtle"
-					aria-pressed={v === selected}
-					onClick={() => onSelect(v)}
-					leftSection={<I aria-hidden size={18} />}
-					{...testId(`map-${v}`)}
-				>
-					{label}
-				</Button>
-			))}
+			)
+				.filter(([v]) => !conversationsOnly || v !== "points")
+				.map(([v, I, label]) => (
+					<Button
+						color="gray"
+						size="sm"
+						key={v}
+						variant="subtle"
+						aria-pressed={v === selected}
+						onClick={() => onSelect(v)}
+						leftSection={<I aria-hidden size={18} />}
+						{...testId(`map-${v}`)}
+					>
+						{label}
+					</Button>
+				))}
 		</fieldset>
 	);
 }
@@ -445,13 +453,13 @@ export function Footer({
 					conversations={index.conversations.size}
 				/>
 			</Button>
-			<Popover position="top-start" width="min(21rem, 90vw)" withArrow>
+			<Popover position="top-start" width={336} withArrow>
 				<Popover.Target>
 					<Button size="xs" color="gray" variant="subtle">
 						<Trans>Key</Trans>
 					</Button>
 				</Popover.Target>
-				<Popover.Dropdown>
+				<Popover.Dropdown maw="calc(100vw - 24px)">
 					{map.legend}
 					{view.layout === "connections" && (
 						<Text size="sm" mt="xs">

@@ -331,7 +331,7 @@ export function ReportReader({
 					</Button>
 				))}
 			</Group>
-			{format !== "map" && (
+			{format !== "map" && index.popcorns.size > 0 && (
 				<Button
 					color="gray"
 					variant="subtle"

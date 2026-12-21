@@ -239,10 +239,13 @@ function Viewer({
 	});
 	// Share the index across arrangements for animated transitions. On larger
 	// projects settle a tree only when requested, leaving the grid immediate.
+	// Popcorn only needs the order. Build shared-word links when the host
+	// opens a related slide or the map, never on the way to the first phrase.
 	const connections =
-		view.layout === "connections" ||
-		view.layout === "popcorn" ||
-		(!!renderWorkspace && snapshot.points.length <= 160);
+		view.layout === "popcorn"
+			? playback
+			: view.layout === "connections" ||
+				(!!renderWorkspace && snapshot.points.length <= 160);
 
 	const full = useMemo(
 		() => pilotIndex(snapshot, "", locale, connections),
@@ -262,8 +265,9 @@ function Viewer({
 	const pointOf = (id: string) => byId.get(id) as PilotPoint;
 	const viewId = viewIdOf(view);
 	const order = useMemo(
-		() => playOrder(index, viewId, entity),
-		[index, viewId, entity],
+		() =>
+			playOrder(index, view.layout === "popcorn" ? "frames" : viewId, entity),
+		[index, viewId, view.layout, entity],
 	);
 	const total =
 		entity === "points"
@@ -499,6 +503,11 @@ function Viewer({
 							>
 								{nameOf(current)}
 							</p>
+							{!members.length && index.conversations.get(current)?.summary && (
+								<Text style={{ whiteSpace: "pre-line" }}>
+									{index.conversations.get(current)?.summary}
+								</Text>
+							)}
 							<ul className={classes.list}>
 								{members.map((id) => (
 									<li key={id}>

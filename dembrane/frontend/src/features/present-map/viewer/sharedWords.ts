@@ -88,6 +88,9 @@ export function linkIndex(
 		conversations.map((c) => ({
 			parts: [
 				part(c.title),
+				// With points, the summary field previews the lead phrase. Only
+				// standalone conversations have an independent, approved summary.
+				...(!c.popcornIds.length && c.summary ? [part(c.summary)] : []),
 				...c.popcornIds.map((id) => part(byId.get(id) ?? "")),
 			],
 		})),

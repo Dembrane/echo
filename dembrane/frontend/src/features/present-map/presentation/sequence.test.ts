@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { accepts, cycle } from "./KindLegend";
 import { intersects, type Space } from "./placement";
 import { Player, programOf } from "./player";
-import { marker, type Piece, Sequence, timeline } from "./sequence";
+import {
+	marker,
+	openingLine,
+	type Piece,
+	Sequence,
+	timeline,
+} from "./sequence";
 
 const item = (id: string, group: string, at = ""): Piece => ({
 	at,
@@ -23,6 +29,26 @@ const space: Space = {
 };
 
 describe("Room playback", () => {
+	it("opens directly on the first pop and keeps the original build-up for later turns", () => {
+		const player = new Player();
+		player.update(rows, "time", space, false);
+		player.advance(500);
+		expect(player.live[0]).toMatchObject({ entering: false, id: a.id });
+		player.advance(2000);
+		player.advance(500);
+		expect(player.live[1]).toMatchObject({ entering: true, id: b.id });
+		player.advance(850);
+		expect(player.live[1]?.entering).toBe(false);
+	});
+
+	it("uses an actual line of the approved summary when a title is missing", () => {
+		expect(openingLine("- A quiet wait.\n- No shelter.")).toBe("A quiet wait.");
+		const long = "A longer wait ".repeat(20);
+		const excerpt = openingLine(long);
+		expect(excerpt.length).toBeLessThanOrEqual(160);
+		expect(excerpt.endsWith("…")).toBe(true);
+		expect(long.startsWith(excerpt.slice(0, -1))).toBe(true);
+	});
 	it("starts a separate preview at the paused turn using only authorised ids", () => {
 		const live = new Player();
 		live.update(rows, "time", space, false, c.id);

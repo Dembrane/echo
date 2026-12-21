@@ -84,7 +84,7 @@ function shown(snapshot: PilotSnapshot, query: string): Shown[] {
 			code,
 			conversation,
 			count: 0,
-			name: `${conversation.title ?? ""} ${code}`,
+			name: `${conversation.title ?? ""} ${conversation.summary ?? ""} ${code}`,
 			points: [],
 		});
 	}
@@ -118,6 +118,22 @@ export function visiblePointIds(
 	return shown(snapshot, view.query).flatMap((row) =>
 		row.points.map(({ point }) => point.id),
 	);
+}
+
+export function visibleSnapshot(
+	snapshot: PilotSnapshot,
+	view: PilotView,
+): PilotSnapshot {
+	const rows = shown(snapshot, view.query);
+	return {
+		...snapshot,
+		conversations: rows.flatMap((row) =>
+			view.entity === "conversations" || row.points.length
+				? [row.conversation]
+				: [],
+		),
+		points: rows.flatMap((row) => row.points.map(({ point }) => point)),
+	};
 }
 
 /** The day in a recording's timestamp, "2026-12-18", or null when it is missing or unreadable. */
@@ -237,7 +253,7 @@ export function pilotIndex(
 			recordedAt: day ?? "",
 			similar: [],
 			// A real phrase beside "Conversation 04".
-			summary: lead ? worded(lead) : null,
+			summary: lead ? worded(lead) : (row.conversation.summary ?? null),
 			tags: [],
 			textKey: "",
 			themeIds: [],
@@ -271,7 +287,9 @@ export function pilotIndex(
 		fitColumnTitles: true,
 		// Marks this as a map that tells verified points from unverified ones.
 		host: true,
-		maxRowsPerColumn: Math.ceil(Math.sqrt(popcorns.length)),
+		maxRowsPerColumn: Math.ceil(
+			Math.sqrt(popcorns.length || conversations.length || 1),
+		),
 		measures: [],
 		popcorns,
 		standaloneConversations: true,

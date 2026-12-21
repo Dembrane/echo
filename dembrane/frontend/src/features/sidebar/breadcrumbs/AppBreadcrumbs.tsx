@@ -142,7 +142,8 @@ export const AppBreadcrumbs = () => {
 	const openTicket = supportNew ? "" : (supportTicketId ?? "");
 	const ticketQuery = useMyTicket(openTicket);
 	const { view, params } = useSidebarView();
-	const { pathname } = useLocation();
+	const { pathname, search } = useLocation();
+	const presenting = new URLSearchParams(search).get("view") === "popcorn";
 	const isPopcornPath = pathname
 		.replace(/\/$/, "")
 		.endsWith("/library/popcorn");
@@ -312,7 +313,9 @@ export const AppBreadcrumbs = () => {
 				}
 				const section = params.section;
 				if (section === "present/map") {
-					out.push({ label: PROJECT_SECTION_LABELS.map });
+					out.push({
+						label: presenting ? t`Present` : PROJECT_SECTION_LABELS.map,
+					});
 				} else if (section === "conversations" && params.conversationId) {
 					// Detail page: link back to the conversations list first.
 					out.push({
@@ -416,6 +419,7 @@ export const AppBreadcrumbs = () => {
 		chatQuery.data,
 		canvasQuery.data?.name,
 		isPopcornPath,
+		presenting,
 		isReleaseNotesPage,
 		support,
 		t,

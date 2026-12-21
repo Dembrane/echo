@@ -12298,6 +12298,7 @@ msgstr "Uw ervaring voorbereiden"
 #: src/routes/project/present/PresentRoute.tsx
 #: src/routes/project/present/PresentRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/sharing/PresentButton.tsx
 msgid "Present"
 msgstr "Presenteren"

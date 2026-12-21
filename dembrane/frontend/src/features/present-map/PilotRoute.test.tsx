@@ -19,8 +19,13 @@ import { ApiRequestError } from "@/lib/errors/read";
 import { openConfirm } from "@/lib/openConfirm";
 import { PilotInvitation } from "./PilotInvitation";
 import { PilotRoute } from "./PilotRoute";
+// Compile the lazy player with the test module. The first navigation should
+// exercise Suspense and the request, without timing the test runner's bundler.
+import "./PilotSession";
 
 vi.mock("@/lib/bff", () => ({ bff: { get: vi.fn(), post: vi.fn() } }));
+// Exercise the real invitation link without asking jsdom to draw its canvas.
+vi.mock("react-qrcode-logo", () => ({ QRCode: () => null }));
 vi.mock("./i18n", () => ({ usePilotCatalog: () => true }));
 vi.mock("@/features/report-v2/i18n", () => ({
 	useReportV2Catalog: () => true,
@@ -233,6 +238,63 @@ describe("the private Map", () => {
 		);
 		expect(bff.post).not.toHaveBeenCalled();
 	});
+	it("starts with approved conversation text and picks up the first points without asking for analysis", async () => {
+		const summary = "A seat where the first bus stops.";
+		vi.mocked(bff.get).mockResolvedValue({
+			...data,
+			canOpenConversations: true,
+			conversations: [{ ...data.conversations[0], summary }],
+			points: [],
+		});
+		const { client } = show(`${pilot}?view=popcorn`);
+		expect(await screen.findByTestId("map-popcorn")).toBeTruthy();
+		expect(
+			screen.getByTestId("map-conversations").getAttribute("aria-pressed"),
+		).toBe("true");
+		expect(screen.queryByTestId("map-points")).toBeNull();
+		expect(screen.getByTestId("map-present")).toBeTruthy();
+		expect(screen.getAllByText(summary).length).toBeGreaterThan(0);
+		expect(bff.get).toHaveBeenCalledTimes(1);
+		vi.mocked(bff.get).mockResolvedValue(data);
+		await act(async () => {
+			await client.invalidateQueries({
+				queryKey: ["project", "demo", "map-pilot"],
+			});
+		});
+		expect(
+			(await screen.findByTestId("map-points")).getAttribute("aria-pressed"),
+		).toBe("true");
+		expect(screen.queryByText(summary)).toBeNull();
+		expect(screen.getAllByText("Keep the benches").length).toBeGreaterThan(0);
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+
+	it("shows the host a way to join only while invited and waiting for the first contribution", async () => {
+		vi.mocked(bff.get).mockResolvedValue({
+			...data,
+			conversations: [],
+			joinUrl: "https://portal.example.test/hello",
+			points: [],
+		});
+		const { client } = show(`${pilot}?view=popcorn`);
+		expect(
+			(
+				await screen.findByRole("link", { name: "Open participant portal" })
+			).getAttribute("href"),
+		).toBe("https://portal.example.test/hello");
+		vi.mocked(bff.get).mockResolvedValue(data);
+		await act(async () => {
+			await client.invalidateQueries({
+				queryKey: ["project", "demo", "map-pilot"],
+			});
+		});
+		expect(await screen.findByTestId("map-popcorn")).toBeTruthy();
+		expect(
+			screen.queryByRole("link", { name: "Open participant portal" }),
+		).toBeNull();
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+
 	it("withholds a selected step when its last point is withdrawn", async () => {
 		vi.mocked(bff.get).mockResolvedValue(data);
 		const { client } = show(pilot);
@@ -267,7 +329,9 @@ describe("the private Map", () => {
 			points: [],
 		});
 		show(pilot);
-		expect(await screen.findByText(/Key points appear here/)).toBeTruthy();
+		expect(
+			await screen.findByText(/Approved titles, summaries and key points/),
+		).toBeTruthy();
 		expect(
 			screen
 				.getByRole("link", { name: "Open argument map" })

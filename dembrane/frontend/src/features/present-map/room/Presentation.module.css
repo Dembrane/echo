@@ -36,10 +36,6 @@
 	line-height: 1.15;
 	text-wrap: balance;
 }
-.opening output > span {
-	font-size: clamp(80px, 22vmin, 240px);
-	font-variant-numeric: tabular-nums;
-}
 .reader {
 	container: reader / size;
 }

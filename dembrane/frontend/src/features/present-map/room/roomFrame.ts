@@ -44,7 +44,7 @@ export const RoomFrame = z
 				: frame.live === true &&
 					!frame.revisions.length &&
 					frame.layout === "popcorn" &&
-					frame.entity === "points" &&
+					frame.stepId === "opening" &&
 					!frame.playback &&
 					!frame.selectedId,
 	);
@@ -90,9 +90,12 @@ export const RoomPosition = z.strictObject({
 export type RoomPosition = z.infer<typeof RoomPosition>;
 export type RoomContent = ResolvedStep & { report?: PublicReportV2Artifact };
 
-export function openingFrame(projectId: string): RoomFrame {
+export function openingFrame(
+	projectId: string,
+	entity: RoomFrame["entity"] = "points",
+): RoomFrame {
 	return {
-		entity: "points",
+		entity,
 		ids: [],
 		layout: "popcorn",
 		live: true,
@@ -136,7 +139,17 @@ export function resolveRoom(
 ): RoomContent | null {
 	if (raw?.audience !== "room" || (frame.live && frame.reportId)) return null;
 	const { report: published, ...snapshot } = raw;
+	const conversationsOnly =
+		frame.live &&
+		!frame.ids.length &&
+		frame.entity === "conversations" &&
+		!frame.reportId &&
+		frame.stepId === "opening";
 	if (
+		snapshot.canOpenConversations !== undefined ||
+		snapshot.joinUrl !== undefined ||
+		((!conversationsOnly || snapshot.points.length) &&
+			snapshot.conversations.some((c) => c.summary !== undefined)) ||
 		snapshot.points.some(
 			(p) =>
 				!p.roomEligible ||
@@ -144,12 +157,37 @@ export function resolveRoom(
 				p.possibleSource !== undefined ||
 				p.spokenAt !== undefined,
 		) ||
-		snapshot.conversations.some((c) => c.durationSeconds !== undefined)
+		snapshot.conversations.some(
+			(c) => c.durationSeconds !== undefined || c.revision !== undefined,
+		)
 	)
 		return null;
 	// Only the deliberate opening of a live stage may remain on a waiting
 	// screen. A withdrawn or expired selection must always clear the screen.
 	if (!snapshot.points.length) {
+		if (conversationsOnly && snapshot.conversations.length) {
+			if (
+				published !== undefined ||
+				snapshot.awaiting ||
+				frame.layout !== "popcorn" ||
+				snapshot.conversations.some(
+					(c) =>
+						(!c.title?.trim() && !c.summary?.trim()) ||
+						(c.recordedAt !== null &&
+							!/^\d{4}-\d{2}-\d{2}$/.test(c.recordedAt)),
+				)
+			)
+				return null;
+			return {
+				roomEligible: true,
+				snapshot,
+				view: {
+					...initialPilotView,
+					entity: "conversations",
+					layout: "popcorn",
+				},
+			};
+		}
 		if (
 			!frame.live ||
 			frame.ids.length ||
@@ -173,6 +211,7 @@ export function resolveRoom(
 		frame.live || frame.reportId
 			? {
 					...frame,
+					...(conversationsOnly ? { entity: "points" as const } : {}),
 					ids: snapshot.points.map((p) => p.id),
 					revisions: snapshot.points.map((p) => p.revision),
 				}

@@ -187,22 +187,32 @@ export function wrapTextCached(
 		return [];
 	}
 
-	const words = trimmed.split(/\s+/);
+	// A receipt summary can be a list. A line break must end the current
+	// item even when the next one would fit beside it.
+	const words =
+		field === "summary"
+			? (trimmed.match(/\n|\S+/g) ?? [])
+			: trimmed.split(/\s+/);
 	const lines: string[] = [];
 	let current = "";
+	let truncated = false;
 
 	for (const word of words) {
 		const candidate = current ? `${current} ${word}` : word;
-		if (ctx.measureText(candidate).width <= bucketW || !current) {
+		if (
+			word !== "\n" &&
+			(!current || ctx.measureText(candidate).width <= bucketW)
+		) {
 			current = candidate;
 			continue;
 		}
-		lines.push(current);
+		if (current) lines.push(current);
 		if (lines.length >= maxLines) {
+			truncated = true;
 			current = "";
 			break;
 		}
-		current = word;
+		current = word === "\n" ? "" : word;
 	}
 	if (current && lines.length < maxLines) {
 		lines.push(current);
@@ -211,9 +221,9 @@ export function wrapTextCached(
 	// Ellipsize last line if text was truncated or still wider than bucketW.
 	if (lines.length > 0) {
 		const lastIdx = lines.length - 1;
-		const consumedWords = lines.join(" ").split(/\s+/).length;
-		const truncated = consumedWords < words.length;
-		let line = truncated ? `${lines[lastIdx]}...` : lines[lastIdx];
+		let line = truncated
+			? `${lines[lastIdx].replace(/\.+$/, "")}...`
+			: lines[lastIdx];
 		while (line.length > 4 && ctx.measureText(line).width > bucketW) {
 			line = `${line.slice(0, -4).trimEnd()}...`;
 		}
@@ -632,9 +642,14 @@ function drawConversationContent(
 	ctx.textBaseline = "top";
 	ctx.fillStyle = tokens.muted;
 	ctx.font = fontSpec(WEIGHT, 14, tokens.fontFamily);
+	// A receipt can precede its first key point. Use the date in that
+	// case. On a report count the full list even if the Map shows a subset.
+	const detail =
+		index.artifact.standaloneConversations && !conv.popcornIds.length
+			? labels.timeBin(conv.createdAt.slice(0, 10))
+			: labels.counts(conv.popcornIds.length, 1);
 	ctx.fillText(
-		// The conversation's own list: a big report's map may hold only some of its Popcorns.
-		`${conv.code} · ${labels.counts(conv.popcornIds.length, 1)}`,
+		detail ? `${conv.code} · ${detail}` : conv.code,
 		left + pad,
 		cursorY,
 		innerW,
