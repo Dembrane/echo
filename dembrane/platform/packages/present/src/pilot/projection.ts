@@ -146,6 +146,12 @@ export function projectResults(
       }
     }
     if (points.length > before) {
+      // Number the room subset first. The same point keeps its label in a
+      // single-point step, and no gaps on the projector disclose hidden items.
+      let number = 0;
+      const current = points.slice(before);
+      for (const point of current) if (point.roomEligible) point.number = ++number;
+      for (const point of current) if (!point.roomEligible) point.number = ++number;
       conversations.push({
         id: c.id,
         title: c.title,

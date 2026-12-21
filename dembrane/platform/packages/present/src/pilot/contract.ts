@@ -13,6 +13,8 @@ export interface PilotConversation {
 
 export interface PilotPoint {
   id: string;
+  /** Position within this conversation before filtering or selecting one story step. */
+  number?: number;
   /** Changes with the wording or its supporting version. */
   revision: string;
   conversationId: string;

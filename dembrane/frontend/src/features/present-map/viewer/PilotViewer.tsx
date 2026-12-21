@@ -264,6 +264,10 @@ function Viewer({
 	);
 
 	const change = (patch: Partial<PilotView>) => onChange({ ...view, ...patch });
+	// A new search starts at the matching overview. A selection that just
+	// disappeared must not decide which points go into the next story step.
+	const search = (value: string) =>
+		change({ playback: false, query: value, selectedId: null });
 	// Starting names the first item, so every screen that follows this view shows the same
 	// one. Stopping keeps the item on screen selected.
 	const play = (on: boolean) =>
@@ -360,7 +364,7 @@ function Viewer({
 						aria-label={t`Search the map`}
 						placeholder={t`Search the map`}
 						value={view.query}
-						onChange={(event) => change({ query: event.currentTarget.value })}
+						onChange={(event) => search(event.currentTarget.value)}
 						leftSection={<MagnifyingGlassIcon size={16} aria-hidden />}
 						leftSectionPointerEvents="none"
 						rightSectionWidth={
@@ -381,7 +385,7 @@ function Viewer({
 										icon={<XIcon size={16} aria-hidden />}
 										aria-label={t`Clear search`}
 										onClick={() => {
-											change({ query: "" });
+											search("");
 											searchField.current?.focus();
 										}}
 									/>

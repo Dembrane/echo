@@ -56,6 +56,14 @@ msgstr "Tyto vztahy určil jazykový model. Každý rozhovor se pro každou dvoj
 msgid "A passage here is also cited for another pair"
 msgstr "Jedna z pasáží je citována také pro jinou dvojici"
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
+msgstr "Zdroj se změnil nebo byl odstraněn. Vyberte na mapě pro tento krok nové zobrazení."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Add this view to story"
+msgstr "Přidat toto zobrazení do příběhu"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Arrange"
 msgstr "Uspořádat"
@@ -89,6 +97,11 @@ msgstr "Rozhovor {0}"
 msgid "Conversation {code}"
 msgstr "Rozhovor {code}"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Conversation {number}"
+msgstr "Rozhovor {number}"
+
+#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Conversations"
 msgstr "Rozhovory"
@@ -101,9 +114,25 @@ msgstr "Citované rozhovory"
 msgid "Conversations cited for each pair of groups"
 msgstr "Citované rozhovory pro každou dvojici skupin"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Conversations over time"
+msgstr "Rozhovory v čase"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Discard rehearsal"
+msgstr "Zahodit zkoušku"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Discard this rehearsal?"
+msgstr "Zahodit tuto zkoušku?"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Tažením se posunete, dvěma prsty nebo kolečkem změníte měřítko."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Explore the Map"
+msgstr "Prozkoumat mapu"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Grid"
@@ -113,9 +142,17 @@ msgstr "Mřížka"
 msgid "Hide evidence"
 msgstr "Skrýt zdroj"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Hide story"
+msgstr "Skrýt příběh"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Inferred by a language model"
 msgstr "Odvozeno jazykovým modelem"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Keep rehearsing"
+msgstr "Pokračovat ve zkoušce"
 
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Keep using Present"
@@ -125,6 +162,7 @@ msgstr "Dál používat Prezentovat"
 msgid "Key point"
 msgstr "Klíčový bod"
 
+#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Key points"
 msgstr "Klíčové body"
@@ -137,6 +175,14 @@ msgstr "Živý výrok"
 msgid "Map"
 msgstr "Mapa"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Move step {order} down"
+msgstr "Posunout krok {order} dolů"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Move step {order} up"
+msgstr "Posunout krok {order} nahoru"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Named by others"
 msgstr "Zmíněni ostatními"
@@ -148,6 +194,10 @@ msgstr "Síť"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Next"
 msgstr "Next"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Next step"
+msgstr "Další krok"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "No conversations to show yet."
@@ -208,9 +258,21 @@ msgstr "Jedna po druhé"
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "Na mapu se vejde jen část projektu. Počty zahrnují pouze zde zobrazené body."
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Points over time"
+msgstr "Body v čase"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Previous"
 msgstr "Předchozí"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Previous step"
+msgstr "Předchozí krok"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Private"
+msgstr "Soukromá"
 
 #: src/features/present-map/PilotRoute.tsx
 #: src/features/present-map/PilotInvitation.tsx
@@ -222,6 +284,14 @@ msgstr "Soukromá mapa"
 msgid "Recenter"
 msgstr "Vycentrovat"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Rehearsal, kept in this tab"
+msgstr "Zkouška pouze v této kartě"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Rehearse from start"
+msgstr "Zkusit od začátku"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Relationship found, no passage cited"
@@ -230,6 +300,15 @@ msgstr "Vztah nalezen bez citované pasáže"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Relationships"
 msgstr "Vztahy"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Remove step {order}"
+msgstr "Odebrat krok {order}"
+
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/StoryPanel.tsx
+msgid "Resume"
+msgstr "Resume"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
@@ -260,6 +339,10 @@ msgstr "Show"
 msgid "Show evidence"
 msgstr "Zobrazit zdroj"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Show story"
+msgstr "Zobrazit příběh"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
 msgstr "Mluvili sami za sebe"
@@ -267,6 +350,10 @@ msgstr "Mluvili sami za sebe"
 #: src/features/present-map/StakeholderResults.tsx
 msgid "Stakeholder relationships"
 msgstr "Vztahy mezi zúčastněnými stranami"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Story"
+msgstr "Příběh"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
@@ -276,6 +363,10 @@ msgstr "Pro tyto dvojice je citována stejná pasáž. Ověřte, které vztahy d
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
 msgstr "Zatím není co zobrazit. Vraťte se, až bude k dispozici výsledek z Present nebo schválený klíčový bod."
 
+#: src/features/present-map/useRehearsal.tsx
+msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
+msgstr "Při odchodu o tyto kroky přijdete. Prezentace a výsledky zůstanou beze změny."
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
 #~ msgstr "Tato mapa zobrazuje část projektu."
@@ -284,6 +375,18 @@ msgstr "Zatím není co zobrazit. Vraťte se, až bude k dispozici výsledek z P
 msgid "This private preview is unavailable for this project or account."
 msgstr "Tento soukromý náhled není pro tento projekt nebo účet dostupný."
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "This rehearsal is full. Remove a step to add another."
+msgstr "Zkouška je plná. Chcete-li přidat další krok, jeden odeberte."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "This step has changed"
+msgstr "Tento krok se změnil"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "This step is private because some of its sources cannot be shown in the room."
+msgstr "Tento krok je soukromý, protože některé zdroje nelze ukázat publiku."
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Timeline"
 msgstr "Časová osa"
@@ -291,6 +394,10 @@ msgstr "Časová osa"
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Try the Map privately"
 msgstr "Vyzkoušet mapu soukromě"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Undo"
+msgstr "Undo"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx

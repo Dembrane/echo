@@ -56,6 +56,14 @@ msgstr "Мовна модель виявила ці зв’язки. Для ко
 msgid "A passage here is also cited for another pair"
 msgstr "Один з уривків наведено й для іншої пари"
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
+msgstr "Джерело змінили або видалили. Виберіть на карті інший вигляд для цього кроку."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Add this view to story"
+msgstr "Додати цей вигляд до історії"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Arrange"
 msgstr "Упорядкувати"
@@ -89,6 +97,11 @@ msgstr "Розмова {0}"
 msgid "Conversation {code}"
 msgstr "Розмова {code}"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Conversation {number}"
+msgstr "Розмова {number}"
+
+#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Conversations"
 msgstr "Розмови"
@@ -101,9 +114,25 @@ msgstr "Цитовані розмови"
 msgid "Conversations cited for each pair of groups"
 msgstr "Цитовані розмови для кожної пари груп"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Conversations over time"
+msgstr "Розмови в часі"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Discard rehearsal"
+msgstr "Відхилити репетицію"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Discard this rehearsal?"
+msgstr "Відхилити цю репетицію?"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Перетягуйте для переміщення. Змінюйте масштаб двома пальцями або прокручуванням."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Explore the Map"
+msgstr "Дослідити карту"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Grid"
@@ -113,9 +142,17 @@ msgstr "Сітка"
 msgid "Hide evidence"
 msgstr "Приховати джерело"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Hide story"
+msgstr "Приховати історію"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Inferred by a language model"
 msgstr "Висновок мовної моделі"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Keep rehearsing"
+msgstr "Продовжити репетицію"
 
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Keep using Present"
@@ -125,6 +162,7 @@ msgstr "Залишитися в розділі «Презентувати»"
 msgid "Key point"
 msgstr "Ключова думка"
 
+#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Key points"
 msgstr "Ключові думки"
@@ -137,6 +175,14 @@ msgstr "Фраза наживо"
 msgid "Map"
 msgstr "Мапа"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Move step {order} down"
+msgstr "Перемістити крок {order} вниз"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Move step {order} up"
+msgstr "Перемістити крок {order} вгору"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Named by others"
 msgstr "Згадані іншими"
@@ -148,6 +194,10 @@ msgstr "Мережа"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Next"
 msgstr "Next"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Next step"
+msgstr "Наступний крок"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "No conversations to show yet."
@@ -208,9 +258,21 @@ msgstr "По одній"
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "На карті вміщується лише частина проєкту. Підрахунки стосуються показаних тут пунктів."
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Points over time"
+msgstr "Думки в часі"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Previous"
 msgstr "Попередній"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Previous step"
+msgstr "Попередній крок"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Private"
+msgstr "Приватна"
 
 #: src/features/present-map/PilotRoute.tsx
 #: src/features/present-map/PilotInvitation.tsx
@@ -222,6 +284,14 @@ msgstr "Приватна карта"
 msgid "Recenter"
 msgstr "Центрувати"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Rehearsal, kept in this tab"
+msgstr "Репетиція лише в цій вкладці"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Rehearse from start"
+msgstr "Репетирувати з початку"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Relationship found, no passage cited"
@@ -230,6 +300,15 @@ msgstr "Зв’язок знайдено, але уривок не наведе�
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Relationships"
 msgstr "Зв’язки"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Remove step {order}"
+msgstr "Вилучити крок {order}"
+
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/StoryPanel.tsx
+msgid "Resume"
+msgstr "Resume"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
@@ -260,6 +339,10 @@ msgstr "Show"
 msgid "Show evidence"
 msgstr "Показати джерело"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Show story"
+msgstr "Показати історію"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
 msgstr "Говорили від свого імені"
@@ -267,6 +350,10 @@ msgstr "Говорили від свого імені"
 #: src/features/present-map/StakeholderResults.tsx
 msgid "Stakeholder relationships"
 msgstr "Зв’язки між зацікавленими сторонами"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Story"
+msgstr "Історія"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
@@ -276,6 +363,10 @@ msgstr "Той самий уривок наведено для цих пар. П
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
 msgstr "Ще немає тез для перегляду. Поверніться, коли з’явиться результат у Present або схвалена ключова теза."
 
+#: src/features/present-map/useRehearsal.tsx
+msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
+msgstr "Якщо ви вийдете, ці кроки буде втрачено. Презентація та результати не зміняться."
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
 #~ msgstr "Ця карта показує частину проєкту."
@@ -284,6 +375,18 @@ msgstr "Ще немає тез для перегляду. Поверніться
 msgid "This private preview is unavailable for this project or account."
 msgstr "Для цього проєкту або облікового запису приватний перегляд недоступний."
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "This rehearsal is full. Remove a step to add another."
+msgstr "Репетиція заповнена. Вилучіть крок, щоб додати інший."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "This step has changed"
+msgstr "Цей крок змінився"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "This step is private because some of its sources cannot be shown in the room."
+msgstr "Цей крок приватний, бо деякі джерела не можна показувати в залі."
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Timeline"
 msgstr "Хронологія"
@@ -291,6 +394,10 @@ msgstr "Хронологія"
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Try the Map privately"
 msgstr "Спробувати карту приватно"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Undo"
+msgstr "Undo"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx

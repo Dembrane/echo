@@ -120,6 +120,12 @@ describe("private Map rehearsal", () => {
 		).toEqual(["point0000001"]);
 	});
 
+	it("keeps a partial project notice on an overview but not on a single example", () => {
+		const partial = { ...sample, truncated: true };
+		expect(resolveStep(overview, partial)?.snapshot.truncated).toBe(true);
+		expect(resolveStep(focus, partial)?.snapshot.truncated).toBe(false);
+	});
+
 	it("bounds the story and undo history and keeps the selected item identifiable", () => {
 		let state = initialStory;
 		for (let i = 0; i < CHAPTER_MAX + 2; i++) {

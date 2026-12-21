@@ -56,6 +56,14 @@ msgstr "Un modelo de lenguaje identificó estas relaciones. Cada conversación c
 msgid "A passage here is also cited for another pair"
 msgstr "Un fragmento se cita también para otra pareja"
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
+msgstr "Una fuente ha cambiado o se ha eliminado. Elige otra vista del mapa para este paso."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Add this view to story"
+msgstr "Añadir esta vista a la historia"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Arrange"
 msgstr "Organizar"
@@ -89,6 +97,11 @@ msgstr "Conversación {0}"
 msgid "Conversation {code}"
 msgstr "Conversación {code}"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Conversation {number}"
+msgstr "Conversación {number}"
+
+#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Conversations"
 msgstr "Conversaciones"
@@ -101,9 +114,25 @@ msgstr "Conversaciones citadas"
 msgid "Conversations cited for each pair of groups"
 msgstr "Conversaciones citadas para cada pareja de grupos"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Conversations over time"
+msgstr "Conversaciones a lo largo del tiempo"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Discard rehearsal"
+msgstr "Descartar ensayo"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Discard this rehearsal?"
+msgstr "¿Descartar este ensayo?"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Arrastra para moverte. Pellizca o desplázate para cambiar el zoom."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Explore the Map"
+msgstr "Explorar el mapa"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Grid"
@@ -113,9 +142,17 @@ msgstr "Cuadrícula"
 msgid "Hide evidence"
 msgstr "Ocultar fuente"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Hide story"
+msgstr "Ocultar historia"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Inferred by a language model"
 msgstr "Inferido por un modelo de lenguaje"
+
+#: src/features/present-map/useRehearsal.tsx
+msgid "Keep rehearsing"
+msgstr "Seguir ensayando"
 
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Keep using Present"
@@ -125,6 +162,7 @@ msgstr "Seguir usando Presentar"
 msgid "Key point"
 msgstr "Punto clave"
 
+#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Key points"
 msgstr "Puntos clave"
@@ -137,6 +175,14 @@ msgstr "Frase en directo"
 msgid "Map"
 msgstr "Mapa"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Move step {order} down"
+msgstr "Bajar el paso {order}"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Move step {order} up"
+msgstr "Subir el paso {order}"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Named by others"
 msgstr "Mencionados por otras personas"
@@ -148,6 +194,10 @@ msgstr "Red"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Next"
 msgstr "Siguiente"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Next step"
+msgstr "Paso siguiente"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "No conversations to show yet."
@@ -208,9 +258,21 @@ msgstr "Uno a la vez"
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "En el mapa solo cabe una parte del proyecto. Las cifras corresponden a los puntos que se muestran aquí."
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Points over time"
+msgstr "Puntos a lo largo del tiempo"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Previous"
 msgstr "Anterior"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Previous step"
+msgstr "Paso anterior"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Private"
+msgstr "Privado"
 
 #: src/features/present-map/PilotRoute.tsx
 #: src/features/present-map/PilotInvitation.tsx
@@ -222,6 +284,14 @@ msgstr "Mapa privado"
 msgid "Recenter"
 msgstr "Centrar"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Rehearsal, kept in this tab"
+msgstr "Ensayo guardado en esta pestaña"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Rehearse from start"
+msgstr "Ensayar desde el principio"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Relationship found, no passage cited"
@@ -230,6 +300,15 @@ msgstr "Relación encontrada sin fragmentos citados"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Relationships"
 msgstr "Relaciones"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Remove step {order}"
+msgstr "Quitar el paso {order}"
+
+#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/StoryPanel.tsx
+msgid "Resume"
+msgstr "Reanudar"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
@@ -260,6 +339,10 @@ msgstr "Mostrar"
 msgid "Show evidence"
 msgstr "Mostrar fuente"
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "Show story"
+msgstr "Mostrar historia"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
 msgstr "Hablaron en su propio nombre"
@@ -267,6 +350,10 @@ msgstr "Hablaron en su propio nombre"
 #: src/features/present-map/StakeholderResults.tsx
 msgid "Stakeholder relationships"
 msgstr "Relaciones entre las partes interesadas"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Story"
+msgstr "Historia"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
@@ -276,6 +363,10 @@ msgstr "Se cita el mismo fragmento para estas parejas. Comprueba qué relaciones
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
 msgstr "Aún no hay puntos que mostrar. Vuelve cuando haya un resultado de Present o un punto clave aprobado."
 
+#: src/features/present-map/useRehearsal.tsx
+msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
+msgstr "Al salir, perderás estos pasos. Tu presentación y tus resultados no cambiarán."
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
 #~ msgstr "Este mapa muestra una parte del proyecto."
@@ -284,6 +375,18 @@ msgstr "Aún no hay puntos que mostrar. Vuelve cuando haya un resultado de Prese
 msgid "This private preview is unavailable for this project or account."
 msgstr "Esta vista previa privada no está disponible para este proyecto o cuenta."
 
+#: src/features/present-map/StoryPanel.tsx
+msgid "This rehearsal is full. Remove a step to add another."
+msgstr "Este ensayo está lleno. Quita un paso para añadir otro."
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "This step has changed"
+msgstr "Este paso ha cambiado"
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "This step is private because some of its sources cannot be shown in the room."
+msgstr "Este paso es privado porque algunas fuentes no pueden mostrarse en la sala."
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Timeline"
 msgstr "Cronología"
@@ -291,6 +394,10 @@ msgstr "Cronología"
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Try the Map privately"
 msgstr "Probar el mapa en privado"
+
+#: src/features/present-map/StoryPanel.tsx
+msgid "Undo"
+msgstr "Deshacer"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx

@@ -310,6 +310,16 @@ describe("PilotViewer", () => {
 		expect(drawn()).toEqual(["a", "b", "c"]);
 	});
 
+	it("starts a new search on the matching overview, without carrying a hidden selection into a step", async () => {
+		const { view } = await open({ view: { playback: true, selectedId: "c" } });
+		fireEvent.change(screen.getByRole("searchbox"), {
+			target: { value: "square" },
+		});
+		expect(view()).toMatchObject({ playback: false, selectedId: null });
+		expect(visiblePointIds(snapshot, view())).toEqual(["a", "b"]);
+		expect(screen.queryByTestId("present-map-position")).toBeNull();
+	});
+
 	it("steps through one item at a time with buttons and keys", async () => {
 		const hit = vi
 			.spyOn(CanvasMapEngine.prototype, "hitTestAtScreen")

@@ -3,6 +3,7 @@ import {
 	type Chapter,
 } from "@/features/report-v2/contract/contract.gen";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
+import { SCREEN_ITEM_MAX } from "@/features/report-v2/model/screen";
 import { initialPilotView, type PilotView, visiblePointIds } from "./viewer";
 
 /**
@@ -122,7 +123,14 @@ export function resolveReferences(
 		return null;
 	return {
 		roomEligible: points.every((p) => p.roomEligible),
-		snapshot: { ...snapshot, conversations, points, truncated: false },
+		snapshot: {
+			...snapshot,
+			conversations,
+			points,
+			truncated:
+				!selectedId &&
+				(snapshot.truncated || snapshot.points.length > SCREEN_ITEM_MAX),
+		},
 		view: { ...initialPilotView, entity, layout, playback, selectedId },
 	};
 }

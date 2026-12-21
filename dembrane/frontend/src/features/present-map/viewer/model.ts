@@ -91,7 +91,10 @@ function shown(snapshot: PilotSnapshot, query: string): Shown[] {
 		if (!row) continue;
 		row.count += 1;
 		if (room && matches(`${point.phrase} ${row.name}`)) {
-			row.points.push({ code: `${row.code}.${row.count}`, point });
+			row.points.push({
+				code: `${row.code}.${point.number ?? row.count}`,
+				point,
+			});
 			room -= 1;
 		}
 	}
