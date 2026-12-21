@@ -7,7 +7,7 @@ import type { Status, useProjector } from "./screenChannel";
 function statusText(status: Status) {
 	switch (status) {
 		case "ready":
-			return t`This step is on the room screen.`;
+			return t`This view is on the room screen.`;
 		case "opening":
 			return t`Waiting for the room screen…`;
 		case "checking":
@@ -15,7 +15,7 @@ function statusText(status: Status) {
 		case "lost":
 			return t`The room screen did not respond. Allow pop-ups and try again.`;
 		case "unavailable":
-			return t`This browser could not open a room screen. You can still rehearse privately.`;
+			return t`This browser could not open a room screen. Your map is still private.`;
 		case "blank":
 			return t`The room screen is clear.`;
 	}

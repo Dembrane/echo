@@ -146,6 +146,8 @@ describe("moving between the Map and its subjects", () => {
 			selectedId: null,
 		});
 		expect(arrival("?story=a&panel=results").panel).toBe("story");
+		expect(arrival("?views=a&viewIndex=2").panel).toBe("story");
+		expect(arrival("?panel=views").panel).toBe("story");
 		const picked = navigation(entry.trail, { patch: { view }, type: "visit" });
 		const source = switchEntity(snapshot, view, "conversations");
 		expect(source.selectedId).toBe(one.conversationId);

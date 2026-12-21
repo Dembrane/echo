@@ -40,6 +40,7 @@ msgstr "{0, plural, one {Une conversation a changé. Ses extraits dans Present s
 msgid "{0} of {1} on map"
 msgstr "{0} sur {1} sur la carte"
 
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/pointLabels.ts
 msgid "{conversations, plural, one {# conversation} other {# conversations}}"
@@ -78,14 +79,19 @@ msgstr "{n} secondes"
 msgid "{name} (opens in a new tab to keep your draft)"
 msgstr "{name} (s’ouvre dans un nouvel onglet pour conserver votre brouillon)"
 
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/pointLabels.ts
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# point clé} other {# points clés}}"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "{stepCount, plural, one {# step} other {# steps}}"
-msgstr "{stepCount, plural, one {# étape} other {# étapes}}"
+#~ msgid "{stepCount, plural, one {# step} other {# steps}}"
+#~ msgstr "{stepCount, plural, one {# étape} other {# étapes}}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "{stepCount, plural, one {# view} other {# views}}"
+msgstr "{stepCount, plural, one {# vue} other {# vues}}"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "A bench in the shade, with room for a wheelchair"
@@ -135,30 +141,49 @@ msgid "A passage here is also cited for another pair"
 msgstr "Un passage est aussi cité pour une autre paire"
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
-msgstr "Une source a changé ou a été retirée. Choisissez une nouvelle vue sur la carte pour cette étape."
+#~ msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
+#~ msgstr "Une source a changé ou a été retirée. Choisissez une nouvelle vue sur la carte pour cette étape."
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "A source changed or was removed. Replace this view."
+msgstr "Une source a été modifiée ou supprimée. Remplacez cette vue."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "A source changed. Replace or remove the affected step before saving."
-msgstr "Une source a changé. Remplacez ou supprimez l’étape concernée avant d’enregistrer."
+#~ msgid "A source changed. Replace or remove the affected step before saving."
+#~ msgstr "Une source a changé. Remplacez ou supprimez l’étape concernée avant d’enregistrer."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "A source changed. Replace or remove the affected view before saving."
+msgstr "Une source a changé. Remplacez ou supprimez la vue concernée avant d’enregistrer."
 
 #: src/features/present-map/workspace/sequence.ts
 msgid "A starting point"
 msgstr "Un point de départ"
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Add steps to story"
-msgstr "Ajouter les étapes au récit"
+#~ msgid "Add steps to story"
+#~ msgstr "Ajouter les étapes au récit"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Add this view to story"
-msgstr "Ajouter cette vue au récit"
+#~ msgid "Add this view to story"
+#~ msgstr "Ajouter cette vue au récit"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Add to story"
-msgstr "Ajouter au récit"
+#~ msgid "Add to story"
+#~ msgstr "Ajouter au récit"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Add view"
+msgstr "Ajouter une vue"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Add views"
+msgstr "Ajouter des vues"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
@@ -247,21 +272,33 @@ msgstr "Visible en salle"
 msgid "Back to Ask"
 msgstr "Retour à Demander"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Back to map"
+msgstr "Retour à la carte"
+
 #: src/features/present-map/PilotSession.tsx
 msgid "Back to Present"
 msgstr "Retour à Présenter"
 
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "Back to rehearsal"
-msgstr "Retour à la répétition"
+#~ msgid "Back to rehearsal"
+#~ msgstr "Retour à la répétition"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Back to story"
-msgstr "Retour au récit"
+#~ msgid "Back to story"
+#~ msgstr "Retour au récit"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Back to views"
+msgstr "Retour aux vues"
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Based on the latest Monitor counts"
 msgstr "D’après les derniers chiffres du suivi"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Based on your selection. You can edit each view."
+msgstr "Ces vues s’appuient sur votre sélection. Vous pouvez modifier chacune d’elles."
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Before closing, ask which part of the conversation people most want others to understand."
@@ -280,6 +317,10 @@ msgstr "Les deux"
 msgid "Browse results"
 msgstr "Parcourir les résultats"
 
+#: src/features/present-map/AskMapActions.tsx
+msgid "Build a report"
+msgstr "Créer un rapport"
+
 #: src/features/present-map/workspace/Tools.tsx
 msgid "By conversation"
 msgstr "Par conversation"
@@ -292,7 +333,7 @@ msgstr "Par type"
 msgid "By verification"
 msgstr "Par statut de vérification"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Library.tsx
 msgid "Cancel"
 msgstr "Annuler"
@@ -312,8 +353,12 @@ msgid "Checking this view…"
 msgstr "Vérification de cette vue…"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Choose points on the Map and rehearse in private."
-msgstr "Choisissez des points sur la carte et répétez en privé."
+#~ msgid "Choose points on the Map and rehearse in private."
+#~ msgstr "Choisissez des points sur la carte et répétez en privé."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Choose views on the map and turn them into a report."
+msgstr "Sélectionnez des vues sur la carte pour en faire un rapport."
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "Cited passage"
@@ -392,7 +437,7 @@ msgstr "Conversation"
 msgid "Conversation {0}"
 msgstr "Conversation {0}"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/selection.ts
 #: src/features/present-map/workspace/selection.ts
 #: src/features/present-map/workspace/Browse.tsx
@@ -406,7 +451,6 @@ msgstr "Conversation {code}"
 #~ msgid "Conversation {number}"
 #~ msgstr "Conversation {number}"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ViewSettings.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
@@ -422,25 +466,41 @@ msgstr "Conversations citées"
 msgid "Conversations cited for each pair of groups"
 msgstr "Conversations citées pour chaque paire de groupes"
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Conversations over time"
-msgstr "Conversations dans le temps"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Conversations over time"
+#~ msgstr "Conversations dans le temps"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Copy private link to this step"
-msgstr "Copier le lien privé vers cette étape"
+#~ msgid "Copy private link to this step"
+#~ msgstr "Copier le lien privé vers cette étape"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Copy private link to this view"
+msgstr "Copier le lien privé vers cette vue"
 
 #: src/features/present-map/workspace/ReportQuestion.tsx
 msgid "Could not add the Map selection. Your message has not been sent."
 msgstr "Impossible d’ajouter la sélection de la carte. Votre message n’a pas été envoyé."
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Could not load views."
+msgstr "Impossible de charger les vues."
+
 #: src/features/present-map/MapWorkshop.tsx
-msgid "Could not open this story."
-msgstr "Impossible d’ouvrir ce récit."
+msgid "Could not open these views."
+msgstr "Impossible d’ouvrir ces vues."
+
+#: src/features/present-map/MapWorkshop.tsx
+#~ msgid "Could not open this story."
+#~ msgstr "Impossible d’ouvrir ce récit."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Could not save this story. Your changes are still here."
-msgstr "Impossible d’enregistrer ce récit. Vos modifications sont toujours là."
+#~ msgid "Could not save this story. Your changes are still here."
+#~ msgstr "Impossible d’enregistrer ce récit. Vos modifications sont toujours là."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Could not save your views. Your changes are still here."
+msgstr "Impossible d’enregistrer vos vues. Vos modifications sont toujours là."
 
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
@@ -453,7 +513,7 @@ msgstr "Détails"
 msgid "Discard"
 msgstr "Abandonner"
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Discard changes"
 msgstr "Ignorer les modifications"
 
@@ -465,7 +525,7 @@ msgstr "Ignorer les modifications"
 #~ msgid "Discard this rehearsal?"
 #~ msgstr "Abandonner cette répétition ?"
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Discard unsaved changes?"
 msgstr "Abandonner les modifications non enregistrées ?"
 
@@ -473,7 +533,7 @@ msgstr "Abandonner les modifications non enregistrées ?"
 msgid "Dismiss"
 msgstr "Ignorer"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Done"
 msgstr "Terminé"
 
@@ -491,8 +551,13 @@ msgstr "Chaque couleur représente une conversation. Les mots entre guillemets r
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/StoryPanel.tsx
-msgid "Edit step"
-msgstr "Modifier l’étape"
+#~ msgid "Edit step"
+#~ msgstr "Modifier l’étape"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Edit view"
+msgstr "Modifier la vue"
 
 #: src/features/present-map/presentation/Keys.tsx
 msgid "End of time window"
@@ -514,7 +579,7 @@ msgstr "Quitter le plein écran"
 msgid "Explore nearby"
 msgstr "Explorer les points proches"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Explore the Map"
 msgstr "Explorer la carte"
 
@@ -560,8 +625,8 @@ msgid "Follow this point"
 msgstr "Suivre ce point"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Following story"
-msgstr "Suivi du récit"
+#~ msgid "Following story"
+#~ msgstr "Suivi du récit"
 
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
@@ -618,8 +683,12 @@ msgid "Hide evidence"
 msgstr "Masquer la source"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Hide story"
-msgstr "Masquer le récit"
+#~ msgid "Hide story"
+#~ msgstr "Masquer le récit"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Hide views"
+msgstr "Masquer les vues"
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Hold still to explore this group"
@@ -647,10 +716,10 @@ msgid "Inspect"
 msgstr "Examiner"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Keep a view of the whole Map or select one contribution. Each step remembers what was on screen."
-msgstr "Gardez une vue de toute la carte ou sélectionnez une contribution. Chaque étape conserve la vue affichée."
+#~ msgid "Keep a view of the whole Map or select one contribution. Each step remembers what was on screen."
+#~ msgstr "Gardez une vue de toute la carte ou sélectionnez une contribution. Chaque étape conserve la vue affichée."
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Keep editing"
 msgstr "Continuer à modifier"
 
@@ -671,7 +740,6 @@ msgstr "Légende"
 msgid "Key point"
 msgstr "Point clé"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "Key points"
@@ -681,9 +749,9 @@ msgstr "Points clés"
 #~ msgid "Key points appear here when someone approves one or Present has a result."
 #~ msgstr "Les points clés s’affichent ici dès qu’une personne en approuve un ou que Present produit un résultat."
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Key points by conversation"
-msgstr "Points clés par conversation"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Key points by conversation"
+#~ msgstr "Points clés par conversation"
 
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "Layout"
@@ -750,16 +818,24 @@ msgid "Monitor shows a possible interruption. Check which devices need help befo
 msgstr "Le suivi indique une interruption possible. Vérifiez quels appareils nécessitent une intervention avant de continuer."
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Move step {order} down"
-msgstr "Descendre l’étape {order}"
+#~ msgid "Move step {order} down"
+#~ msgstr "Descendre l’étape {order}"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Move step {order} up"
-msgstr "Remonter l’étape {order}"
+#~ msgid "Move step {order} up"
+#~ msgstr "Remonter l’étape {order}"
 
 #: src/features/present-map/presentation/Keys.tsx
 msgid "Move time window"
 msgstr "Déplacer la période"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Move view {order} down"
+msgstr "Déplacer la vue {order} vers le bas"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Move view {order} up"
+msgstr "Déplacer la vue {order} vers le haut"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/presentation/StakeholderSlide.tsx
@@ -781,8 +857,13 @@ msgstr "Les nouveaux résultats peuvent apparaître dans la présentation publiq
 
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/workspace/Library.tsx
-msgid "New story"
-msgstr "Nouveau récit"
+msgid "New sequence"
+msgstr "Nouvelle séquence"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "New story"
+#~ msgstr "Nouveau récit"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/workspace/Playback.tsx
@@ -797,8 +878,12 @@ msgid "Next slide"
 msgstr "Diapositive suivante"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Next step"
-msgstr "Étape suivante"
+#~ msgid "Next step"
+#~ msgstr "Étape suivante"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Next view"
+msgstr "Vue suivante"
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
@@ -910,13 +995,17 @@ msgstr "Afficher uniquement les points diffusables dans la salle"
 msgid "Only the full set of approved conversations can open in a room with sharing enabled."
 msgstr "Lorsque le partage est activé, vous pouvez uniquement afficher l’ensemble des conversations approuvées dans la salle."
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Only visible to the project team."
 msgstr "Visible uniquement par l’équipe du projet."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Only your project team can open this story. Speaker notes stay off the room screen."
-msgstr "Seule l’équipe de votre projet peut ouvrir ce récit. Les notes de présentation restent masquées sur l’écran de la salle."
+msgid "Only your project team can open these views. Speaker notes stay out of presentations and reports."
+msgstr "Seule l’équipe du projet peut ouvrir ces vues. Les notes de présentation restent en dehors des présentations et des rapports."
+
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "Only your project team can open this story. Speaker notes stay off the room screen."
+#~ msgstr "Seule l’équipe de votre projet peut ouvrir ce récit. Les notes de présentation restent masquées sur l’écran de la salle."
 
 #: src/features/present-map/presentation/KindLegend.tsx
 msgid "Only: {name}"
@@ -957,6 +1046,10 @@ msgstr "Ouvrir le portail des participants"
 #: src/features/present-map/workspace/Library.tsx
 msgid "Open report map"
 msgstr "Ouvrir la carte du rapport"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Open saved views or revisit an earlier version."
+msgstr "Ouvrez les vues enregistrées ou consultez une version antérieure."
 
 #: src/features/present-map/MapWorkshop.tsx
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
@@ -1032,11 +1125,10 @@ msgstr "Vitesse de lecture"
 msgid "Playback uses existing results. A new analysis also reads conversations outside your current selection."
 msgstr "La lecture utilise les résultats existants. Une nouvelle analyse inclut aussi les conversations en dehors de votre sélection actuelle."
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Points over time"
-msgstr "Points dans le temps"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Points over time"
+#~ msgstr "Points dans le temps"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/presentation/PresentationBar.tsx
@@ -1102,10 +1194,14 @@ msgid "Previous slide"
 msgstr "Diapositive précédente"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Previous step"
-msgstr "Étape précédente"
+#~ msgid "Previous step"
+#~ msgstr "Étape précédente"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Previous view"
+msgstr "Vue précédente"
+
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Private"
 msgstr "Privée"
 
@@ -1123,13 +1219,18 @@ msgid "Private Map"
 msgstr "Carte privée"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Project stories"
-msgstr "Récits du projet"
+#~ msgid "Project stories"
+#~ msgstr "Récits du projet"
 
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "Published story"
-msgstr "Récit publié"
+msgid "Published report"
+msgstr "Rapport publié"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+#~ msgid "Published story"
+#~ msgstr "Récit publié"
 
 #: src/features/present-map/AskMapActions.tsx
 msgid "Quick group feedback"
@@ -1154,8 +1255,8 @@ msgstr "Recentrer"
 #~ msgstr "Répétition conservée dans cet onglet"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Rehearse from start"
-msgstr "Répéter depuis le début"
+#~ msgid "Rehearse from start"
+#~ msgstr "Répéter depuis le début"
 
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
@@ -1172,17 +1273,30 @@ msgstr "Relation trouvée, aucun passage cité"
 msgid "Relationships"
 msgstr "Relations"
 
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Remove a view to add another."
+msgstr "Supprimez une vue pour en ajouter une autre."
+
 #: src/features/present-map/StoryPanel.tsx
-msgid "Remove step {order}"
-msgstr "Supprimer l’étape {order}"
+#~ msgid "Remove step {order}"
+#~ msgstr "Supprimer l’étape {order}"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Remove view {order}"
+msgstr "Supprimer la vue {order}"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Rename story"
-msgstr "Renommer le récit"
+msgid "Rename sequence"
+msgstr "Renommer la séquence"
+
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "Rename story"
+#~ msgstr "Renommer le récit"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Reopen a saved story or revisit an earlier version."
-msgstr "Rouvrez un récit enregistré ou consultez une version antérieure."
+#~ msgid "Reopen a saved story or revisit an earlier version."
+#~ msgstr "Rouvrez un récit enregistré ou consultez une version antérieure."
 
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/workspace/Library.tsx
@@ -1199,8 +1313,8 @@ msgstr "Résultats"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Resume"
-msgstr "Reprendre"
+#~ msgid "Resume"
+#~ msgstr "Reprendre"
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Resume motion"
@@ -1238,21 +1352,42 @@ msgid "Save a copy"
 msgstr "Enregistrer une copie"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Save a story to reopen it here with your project team."
-msgstr "Enregistrez un récit pour le rouvrir ici avec l’équipe du projet."
+#~ msgid "Save a story to reopen it here with your project team."
+#~ msgstr "Enregistrez un récit pour le rouvrir ici avec l’équipe du projet."
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Save and generate title"
 msgstr "Enregistrer et générer un titre"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Save story"
-msgstr "Enregistrer le récit"
+#~ msgid "Save story"
+#~ msgstr "Enregistrer le récit"
 
 #. placeholder {0}: saved.version + 1
 #: src/features/present-map/workspace/Library.tsx
 msgid "Save version {0}"
 msgstr "Enregistrer la version {0}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save views"
+msgstr "Enregistrer les vues"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save views to open them here with your project team."
+msgstr "Enregistrez des vues pour les ouvrir ici avec votre équipe."
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Save what’s on the map. Arrange your views, then let dembrane write a report for you to review."
+msgstr "Enregistrez ce que vous voyez sur la carte. Organisez vos vues, puis laissez dembrane rédiger un rapport à relire."
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Saved views"
+msgstr "Vues enregistrées"
 
 #: src/features/present-map/PilotSession.tsx
 msgid "Scan to join this project"
@@ -1323,6 +1458,10 @@ msgstr "Sélection"
 msgid "Sequence"
 msgstr "Séquence"
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Sequence name"
+msgstr "Nom de la séquence"
+
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Session tip"
 msgstr "Conseil pour la séance"
@@ -1339,7 +1478,6 @@ msgstr "Créez une présentation privée pour voir ce qui sera projeté dans la 
 msgid "Set up presentation"
 msgstr "Configurer la présentation"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/room/artifact.ts
 msgid "Shared words"
@@ -1422,11 +1560,11 @@ msgstr "Des erreurs sont signalées sur certains enregistrements. Ouvrez le suiv
 msgid "Source"
 msgstr "Source"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Source changed"
 msgstr "Source modifiée"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Speaker notes"
 msgstr "Notes de présentation"
 
@@ -1468,12 +1606,12 @@ msgid "Steady"
 msgstr "Stable"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Step {order} options"
-msgstr "Options de l’étape {order}"
+#~ msgid "Step {order} options"
+#~ msgstr "Options de l’étape {order}"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Step title"
-msgstr "Titre de l’étape"
+#~ msgid "Step title"
+#~ msgstr "Titre de l’étape"
 
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Stop"
@@ -1484,8 +1622,8 @@ msgstr "Arrêter"
 #~ msgstr ""
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Stories could not be loaded."
-msgstr "Impossible de charger les récits."
+#~ msgid "Stories could not be loaded."
+#~ msgstr "Impossible de charger les récits."
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
@@ -1495,21 +1633,21 @@ msgstr "Impossible de charger les récits."
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
-msgid "Story"
-msgstr "Récit"
+#~ msgid "Story"
+#~ msgstr "Récit"
 
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/AskMapActions.tsx
-msgid "Story library"
-msgstr "Bibliothèque de récits"
+#~ msgid "Story library"
+#~ msgstr "Bibliothèque de récits"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Story options"
-msgstr "Options du récit"
+#~ msgid "Story options"
+#~ msgstr "Options du récit"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Story title"
-msgstr "Titre du récit"
+#~ msgid "Story title"
+#~ msgstr "Titre du récit"
 
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Strained"
@@ -1517,16 +1655,25 @@ msgstr "Tendue"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Suggest a sequence"
-msgstr "Suggérer un ordre"
+#~ msgid "Suggest a sequence"
+#~ msgstr "Suggérer un ordre"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Suggest views"
+msgstr "Suggérer des vues"
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Suggested story"
-msgstr "Récit suggéré"
+#~ msgid "Suggested story"
+#~ msgstr "Récit suggéré"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Suggested views"
+msgstr "Vues suggérées"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Tell a story"
-msgstr "Raconter une histoire"
+#~ msgid "Tell a story"
+#~ msgstr "Raconter une histoire"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "Tell a story (opens in a new tab to keep your draft)"
@@ -1565,16 +1712,24 @@ msgid "These arguments have no map positions."
 msgstr "Ces arguments n’ont pas de position sur la carte."
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "These steps use the current selection. You can edit each one after adding it."
-msgstr "Ces étapes utilisent la sélection actuelle. Vous pouvez les modifier après les avoir ajoutées."
+#~ msgid "These steps use the current selection. You can edit each one after adding it."
+#~ msgstr "Ces étapes utilisent la sélection actuelle. Vous pouvez les modifier après les avoir ajoutées."
 
 #: src/features/present-map/useRehearsal.tsx
 #~ msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
 #~ msgstr "Si vous quittez la page, ces étapes seront perdues. Votre présentation et vos résultats resteront inchangés."
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "These views are unavailable for this project or account."
+msgstr "Ces vues ne sont pas disponibles pour ce projet ou ce compte."
+
 #: src/features/present-map/room/RoomControls.tsx
-msgid "This browser could not open a room screen. You can still rehearse privately."
-msgstr "Ce navigateur n’a pas pu ouvrir l’écran de la salle. Vous pouvez continuer à répéter en privé."
+#~ msgid "This browser could not open a room screen. You can still rehearse privately."
+#~ msgstr "Ce navigateur n’a pas pu ouvrir l’écran de la salle. Vous pouvez continuer à répéter en privé."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "This browser could not open a room screen. Your map is still private."
+msgstr "Ce navigateur n’a pas pu ouvrir l’écran de la salle. Votre carte reste privée."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
@@ -1591,8 +1746,8 @@ msgstr "Cet aperçu privé n’est pas disponible pour ce projet ou ce compte."
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "This rehearsal is full. Remove a step to add another."
-msgstr "Cette répétition est complète. Retirez une étape pour en ajouter une autre."
+#~ msgid "This rehearsal is full. Remove a step to add another."
+#~ msgstr "Cette répétition est complète. Retirez une étape pour en ajouter une autre."
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "This selection could not be laid out. Try a smaller set."
@@ -1600,24 +1755,36 @@ msgstr "Impossible de disposer ces éléments. Essayez une sélection plus petit
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This step has changed"
-msgstr "Cette étape a changé"
+#~ msgid "This step has changed"
+#~ msgstr "Cette étape a changé"
 
 #: src/features/present-map/room/RoomControls.tsx
-msgid "This step is on the room screen."
-msgstr "Cette étape est affichée dans la salle."
+#~ msgid "This step is on the room screen."
+#~ msgstr "Cette étape est affichée dans la salle."
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This step is private because some of its sources cannot be shown in the room."
-msgstr "Cette étape est privée, car certaines sources ne peuvent pas être diffusées dans la salle."
+#~ msgid "This step is private because some of its sources cannot be shown in the room."
+#~ msgstr "Cette étape est privée, car certaines sources ne peuvent pas être diffusées dans la salle."
 
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "This step is private or has changed. Its contents cannot be shown in the room."
-msgstr "Cette étape est privée ou a changé. Son contenu ne peut pas être diffusé dans la salle."
+#~ msgid "This step is private or has changed. Its contents cannot be shown in the room."
+#~ msgstr "Cette étape est privée ou a changé. Son contenu ne peut pas être diffusé dans la salle."
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This story is unavailable for this project or account."
-msgstr "Ce récit n’est pas disponible pour ce projet ou ce compte."
+#~ msgid "This story is unavailable for this project or account."
+#~ msgstr "Ce récit n’est pas disponible pour ce projet ou ce compte."
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "This view includes material that cannot be shown in the room."
+msgstr "Cette vue contient des éléments qui ne peuvent pas être affichés dans la salle."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "This view is on the room screen."
+msgstr "Cette vue est affichée sur l’écran de la salle."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This view is private or has changed. It cannot be shown in the room."
+msgstr "Cette vue est privée ou a changé. Elle ne peut pas être diffusée dans la salle."
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "This view is unavailable. Check your connection, access and source material."
@@ -1659,7 +1826,7 @@ msgstr "Réessayer"
 #~ msgid "Try the Map privately"
 #~ msgstr "Essayer la carte en privé"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Undo"
 msgstr "Annuler"
 
@@ -1672,8 +1839,8 @@ msgid "Unsaved changes"
 msgstr "Modifications non enregistrées"
 
 #: src/features/present-map/useRehearsal.tsx
-msgid "Unsaved changes to this story will be lost. Saved versions will stay in the library."
-msgstr "Les modifications non enregistrées de ce récit seront perdues. Les versions enregistrées resteront dans la bibliothèque."
+#~ msgid "Unsaved changes to this story will be lost. Saved versions will stay in the library."
+#~ msgstr "Les modifications non enregistrées de ce récit seront perdues. Les versions enregistrées resteront dans la bibliothèque."
 
 #: src/features/present-map/workspace/ReportQuestion.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
@@ -1720,9 +1887,37 @@ msgstr "Historique des versions"
 msgid "View"
 msgstr "Vue"
 
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "View {order} options"
+msgstr "Options de la vue {order}"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "View library"
+msgstr "Bibliothèque de vues"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "View options"
+msgstr "Options de la vue"
+
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "View settings"
 msgstr "Paramètres d’affichage"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/MapWorkshop.tsx
+msgid "View source changed"
+msgstr "La source de la vue a changé"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "View title"
+msgstr "Titre de la vue"
+
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+msgid "Views"
+msgstr "Vues"
 
 #: src/features/present-map/PilotSession.tsx
 #: src/features/present-map/room/Presentation.tsx
@@ -1799,12 +1994,16 @@ msgid "What would you like to explore?"
 msgstr "Qu’est-ce que tu veux explorer ?"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Where should the story begin?"
-msgstr "Où commencer le récit ?"
+#~ msgid "Where should the story begin?"
+#~ msgstr "Où commencer le récit ?"
 
 #: src/features/present-map/workspace/AskPanel.tsx
 msgid "Which objections were raised?"
 msgstr "Quelles objections ont été soulevées ?"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Which view should readers see first?"
+msgstr "Quelle vue présenter d’abord aux lecteurs ?"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "Who hasn’t had a chance to speak yet?"
@@ -1835,3 +2034,7 @@ msgstr "Fonctionne bien"
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "You can keep exploring while the arguments are prepared."
 msgstr "Vous pouvez continuer à explorer pendant la préparation des arguments."
+
+#: src/features/present-map/useSavedViews.tsx
+msgid "You’ll lose your changes to these views. Saved versions stay in the library."
+msgstr "Vos modifications de ces vues seront perdues. Les versions enregistrées resteront dans la bibliothèque."

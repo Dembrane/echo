@@ -266,7 +266,7 @@ const requestsTo = (path: string) =>
 
 it("does not offer pilot actions or read the Monitor on a regular project", async () => {
 	await renderRoute();
-	expect(screen.queryByText("Tell a story")).toBeNull();
+	expect(screen.queryByText("Build a report")).toBeNull();
 	expect(screen.queryByText("Help me with my session")).toBeNull();
 	expect(requestsTo("/monitor")).toHaveLength(0);
 });
@@ -274,9 +274,9 @@ it("does not offer pilot actions or read the Monitor on a regular project", asyn
 it("opens the same Map from Ask, keeping an unsent message in its tab", async () => {
 	invite();
 	await renderRoute();
-	const story = await screen.findByRole("link", { name: "Tell a story" });
+	const story = await screen.findByRole("link", { name: "Build a report" });
 	expect(story.getAttribute("href")).toBe(
-		"/en-US/w/ws-1/projects/proj-1/present/map?panel=story",
+		"/en-US/w/ws-1/projects/proj-1/present/map?panel=views",
 	);
 	expect(story.getAttribute("target")).toBeNull();
 	fireEvent.change(screen.getByTestId("ask-home-input"), {

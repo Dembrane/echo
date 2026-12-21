@@ -15,24 +15,38 @@ import {
 } from "./viewer/model";
 
 /**
- * A rehearsal is a list of report map chapters with an exact revision for
+ * A view sequence is a list of report map chapters with an exact revision for
  * every point. The saved source set replaces the search
  * string, which can contain names or private notes, on both screens.
  */
-export interface RehearsalStep {
+export interface SavedView {
 	chapter: Chapter;
 	revisions: string[];
 	playback: boolean;
+}
+
+/** A click inspects a marker. Only filters and “Show only these” narrow a
+ * saved map. Slides deliberately keep the item that the host put on screen. */
+export function captureView(
+	snapshot: PilotSnapshot,
+	view: PilotView,
+	id: string,
+) {
+	return captureStep(
+		snapshot,
+		view.playback ? view : { ...view, selectedId: null },
+		id,
+	);
 }
 
 export function captureStep(
 	snapshot: PilotSnapshot,
 	view: PilotView,
 	id: string,
-): RehearsalStep | null {
+): SavedView | null {
 	const visible = visibleSnapshot(snapshot, view);
-	// A slide opened from Popcorn keeps its playable neighbours. A single
-	// selection on the Map still captures just that selection.
+	// A slide opened from Popcorn keeps its playable neighbours. Direct
+	// projection of a single item must never include neighbouring points.
 	const single =
 		view.layout === "popcorn" && view.playback ? null : view.selectedId;
 	const points = visible.points.filter(
@@ -66,7 +80,7 @@ export function captureStep(
 export function fromStoryStep(
 	input: MapStoryStep,
 	snapshot: PilotSnapshot,
-): RehearsalStep {
+): SavedView {
 	const { stepId: id, body, title, ...view } = input;
 	const included = new Set(input.ids);
 	const conversationIds = [
@@ -87,9 +101,10 @@ export function fromStoryStep(
 			sourcePopcornIds: input.ids,
 			stage: {
 				belowHorizon: "hide",
-				camera: view.selectedId
-					? { id: view.selectedId, type: "closeup" }
-					: { type: "fit_all" },
+				camera:
+					view.playback && view.selectedId
+						? { id: view.selectedId, type: "closeup" }
+						: { type: "fit_all" },
 				colorBy: view.entity === "points" ? "kind" : "none",
 				entityMode: view.entity === "points" ? "popcorns" : "conversations",
 				filter: {},
@@ -112,7 +127,7 @@ export function fromStoryStep(
 	};
 }
 
-export function toStoryStep(step: RehearsalStep): MapStoryStep {
+export function toStoryStep(step: SavedView): MapStoryStep {
 	return {
 		...stepReferences(step),
 		body: step.chapter.body,
@@ -127,11 +142,7 @@ export interface ResolvedStep {
 }
 
 /** No writing or private filters are needed to reconstruct a saved view. */
-export function stepReferences({
-	chapter,
-	revisions,
-	playback,
-}: RehearsalStep) {
+export function stepReferences({ chapter, revisions, playback }: SavedView) {
 	return {
 		entity:
 			chapter.stage.entityMode === "conversations" ? "conversations" : "points",
@@ -189,7 +200,7 @@ export function resolveReferences(
 }
 
 export function resolveStep(
-	step: RehearsalStep,
+	step: SavedView,
 	snapshot: PilotSnapshot,
 ): ResolvedStep | null {
 	const result = resolveReferences(stepReferences(step), snapshot);
@@ -201,12 +212,16 @@ export function resolveStep(
 		: null;
 }
 
-export type Order = { steps: RehearsalStep[]; activeId: string | null };
-export type Rehearsal = Order & { undo: Order[] };
-export const initialStory: Rehearsal = { activeId: null, steps: [], undo: [] };
+export type Order = { steps: SavedView[]; activeId: string | null };
+export type SavedViewSequence = Order & { undo: Order[] };
+export const initialStory: SavedViewSequence = {
+	activeId: null,
+	steps: [],
+	undo: [],
+};
 export type Change =
-	| { type: "add"; step: RehearsalStep }
-	| { type: "append"; steps: RehearsalStep[] }
+	| { type: "add"; step: SavedView }
+	| { type: "append"; steps: SavedView[] }
 	| { type: "edit"; id: string; title: string | null; body: string | null }
 	| { type: "load"; order: Order }
 	| { type: "remove"; id: string }
@@ -214,7 +229,10 @@ export type Change =
 	| { type: "select"; id: string }
 	| { type: "undo" };
 
-export function storyReducer(state: Rehearsal, change: Change): Rehearsal {
+export function storyReducer(
+	state: SavedViewSequence,
+	change: Change,
+): SavedViewSequence {
 	const { steps, activeId, undo } = state;
 	if (change.type === "load") return { ...change.order, undo: [] };
 	const record = (next: Order) => ({

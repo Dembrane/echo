@@ -181,7 +181,7 @@
 	display: none;
 }
 
-/* A selected step has a single reading surface in rehearsal and in the room. */
+/* Use one reading surface for a selected slide, including in the room. */
 .root[data-focused] .detail {
 	border: none;
 	max-height: none;

@@ -787,12 +787,20 @@ msgid "Participants verified {checkedPoints} and {checkedSummaries}."
 msgstr "Учасники перевірили {checkedPoints} і {checkedSummaries}."
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Planning the story"
-msgstr "Планування історії"
+msgid "Planning the report"
+msgstr "Планування звіту"
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Planning the story around {views}"
-msgstr "Планування історії на основі {views}"
+msgid "Planning the report around {views}"
+msgstr "Планування звіту на основі {views}"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Planning the story"
+#~ msgstr "Планування історії"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Planning the story around {views}"
+#~ msgstr "Планування історії на основі {views}"
 
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "Please check back later or contact the project owner for more information."
@@ -901,8 +909,12 @@ msgid "Report options"
 msgstr "Параметри звіту"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
-msgid "Report story"
-msgstr "Історія звіту"
+#~ msgid "Report story"
+#~ msgstr "Історія звіту"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Report views"
+msgstr "Подання звіту"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "rows"
@@ -980,8 +992,8 @@ msgid "Starting report generation"
 msgstr "Початок створення звіту"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
-msgid "Story"
-msgstr "Історія"
+#~ msgid "Story"
+#~ msgstr "Історія"
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "strongest cell {rounded} times the expected"
@@ -1041,8 +1053,12 @@ msgstr "Карта, розгорнута на {bins} часових кроків
 #~ msgstr ""
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
-msgstr "Мапа не змінюється. З варіантом «Лише перевірені Popcorns» текст транскрипції не потрапляє в історію."
+msgid "The map stays the same. Choose verified key points to keep transcripts out of the report."
+msgstr "Карта не зміниться. Виберіть підтверджені ключові тези, щоб не включати стенограми до звіту."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
+#~ msgstr "Мапа не змінюється. З варіантом «Лише перевірені Popcorns» текст транскрипції не потрапляє в історію."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Their Popcorns join this map, coloured and filtered by project. A map of several projects cannot be shared yet."
@@ -1151,8 +1167,12 @@ msgid "Try again"
 msgstr "Спробувати знову"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
-msgstr "Перетворіть підтверджені Popcorns та розмови цього проєкту на інтерактивну мапу з історією, якою можна поділитися."
+#~ msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
+#~ msgstr "Перетворіть підтверджені Popcorns та розмови цього проєкту на інтерактивну мапу з історією, якою можна поділитися."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Turn verified key points and conversations into a report with interactive views."
+msgstr "Створіть звіт з інтерактивними поданнями на основі перевірених ключових тез і розмов."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Two Popcorns from different themes echo each other across the map."
@@ -1193,6 +1213,7 @@ msgid "View"
 msgstr "Подання"
 
 #: src/features/report-v2/ui/MapViewSwitcher.tsx
+#: src/features/report-v2/ui/rail/Rail.tsx
 msgid "Views"
 msgstr "Подання"
 
@@ -1222,8 +1243,12 @@ msgstr "Що ще треба перевірити"
 #~ msgstr "Де це було сказано"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Write the story from"
-msgstr "Писати історію на основі"
+msgid "Write the report from"
+msgstr "Джерела звіту"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Write the story from"
+#~ msgstr "Писати історію на основі"
 
 #. placeholder {0}: event.detail.done
 #. placeholder {1}: event.detail.total
@@ -1232,8 +1257,12 @@ msgid "Writing {0} of {1}"
 msgstr "Запис: {0} з {1}"
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Writing the story"
-msgstr "Створення історії"
+msgid "Writing the report"
+msgstr "Написання звіту"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Writing the story"
+#~ msgstr "Створення історії"
 
 #: src/features/report-v2/ui/Hud.tsx
 msgid "Zoom in"

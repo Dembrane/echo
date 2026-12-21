@@ -5,9 +5,9 @@ import {
 } from "@/features/report-v2/contract/contract.gen";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import {
-	type RehearsalStep,
 	type ResolvedStep,
 	resolveReferences,
+	type SavedView,
 	stepReferences,
 } from "../story";
 import { initialPilotView, MAP_LAYOUTS } from "../viewer/model";
@@ -124,10 +124,7 @@ export function reportFrame(projectId: string, reportId: number): RoomFrame {
 	};
 }
 
-export function frameFor(
-	projectId: string,
-	step: RehearsalStep,
-): RoomFrame | null {
+export function frameFor(projectId: string, step: SavedView): RoomFrame | null {
 	const parsed = RoomFrame.safeParse({ projectId, ...stepReferences(step) });
 	return parsed.success ? parsed.data : null;
 }

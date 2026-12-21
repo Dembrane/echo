@@ -139,17 +139,13 @@ describe("the private Map", () => {
 	it("keeps a private draft when the host changes from Map to Present and back", async () => {
 		vi.mocked(bff.get).mockResolvedValue(data);
 		const { router } = show(pilot);
-		fireEvent.click(
-			await screen.findByRole("button", { name: "Add this view to story" }),
-		);
+		fireEvent.click(await screen.findByRole("button", { name: "Add view" }));
 		await act(() => router.navigate(`${pilot}?view=popcorn`));
 		expect(await screen.findByTestId("map-popcorn")).toBeTruthy();
 		await act(() => router.navigate(pilot));
 		await waitFor(() => expect(screen.queryByTestId("map-popcorn")).toBeNull());
-		fireEvent.click(screen.getByRole("button", { name: "Story" }));
-		expect(
-			screen.getByRole("button", { name: "Rehearse from start" }),
-		).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Saved views" }));
+		expect(screen.getByTestId("saved-view-1")).toBeTruthy();
 		expect(openConfirm).not.toHaveBeenCalled();
 		expect(bff.post).not.toHaveBeenCalled();
 	});
@@ -204,7 +200,7 @@ describe("the private Map", () => {
 		expect(bff.post).not.toHaveBeenCalled();
 	});
 
-	it("keeps a return to Ask available when a draft opened the rehearsal in another tab", async () => {
+	it("keeps a return to Ask available when a draft opened views in another tab", async () => {
 		vi.mocked(bff.get).mockResolvedValue(data);
 		const { router } = show(`${pilot}?from=ask`);
 		fireEvent.click(await screen.findByRole("button", { name: "Back to Ask" }));
@@ -235,22 +231,18 @@ describe("the private Map", () => {
 		expect(await screen.findByText(/2 conversations changed/)).toBeTruthy();
 		expect(bff.post).not.toHaveBeenCalled();
 	});
-	it("rehearses without writes and warns before leaving", async () => {
+	it("previews views without writes and warns before leaving", async () => {
 		vi.mocked(bff.get).mockImplementation(async (path) =>
 			path.endsWith("/access") ? { enabled: true } : data,
 		);
 		const { router } = show();
 		fireEvent.click(await screen.findByRole("link", { name: "Private Map" }));
-		fireEvent.click(
-			await screen.findByRole("button", { name: "Add this view to story" }),
-		);
-		fireEvent.click(
-			screen.getByRole("button", { name: "Rehearse from start" }),
-		);
+		fireEvent.click(await screen.findByRole("button", { name: "Add view" }));
+		fireEvent.click(screen.getByTestId("saved-view-1"));
 		expect(screen.getByText("1 / 1")).toBeTruthy();
-		fireEvent.click(screen.getByRole("button", { name: "Hide story" }));
+		fireEvent.click(screen.getByRole("button", { name: "Hide views" }));
 		expect(screen.getByText(/Keep the benches/)).toBeTruthy();
-		fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+		fireEvent.click(screen.getByRole("button", { name: "Saved views" }));
 		expect(screen.getByText("1 / 1")).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Back to Present" }));
 		await waitFor(() => expect(openConfirm).toHaveBeenCalledTimes(1));
@@ -329,15 +321,11 @@ describe("the private Map", () => {
 		expect(bff.post).not.toHaveBeenCalled();
 	});
 
-	it("withholds a selected step when its last point is withdrawn", async () => {
+	it("withholds a selected view when its last point is withdrawn", async () => {
 		vi.mocked(bff.get).mockResolvedValue(data);
 		const { client } = show(pilot);
-		fireEvent.click(
-			await screen.findByRole("button", { name: "Add this view to story" }),
-		);
-		fireEvent.click(
-			screen.getByRole("button", { name: "Rehearse from start" }),
-		);
+		fireEvent.click(await screen.findByRole("button", { name: "Add view" }));
+		fireEvent.click(screen.getByTestId("saved-view-1"));
 		vi.mocked(bff.get).mockResolvedValue({
 			...data,
 			conversations: [],
@@ -350,9 +338,9 @@ describe("the private Map", () => {
 			await screen.findByText(/source changed or was removed/),
 		).toBeTruthy();
 		expect(screen.queryByText(/Keep the benches/)).toBeNull();
-		fireEvent.click(screen.getByRole("button", { name: "Step 1 options" }));
+		fireEvent.click(screen.getByRole("button", { name: "View 1 options" }));
 		expect(
-			await screen.findByRole("menuitem", { name: "Remove step 1" }),
+			await screen.findByRole("menuitem", { name: "Remove view 1" }),
 		).toBeTruthy();
 	});
 

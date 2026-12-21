@@ -42,22 +42,23 @@ import {
 } from "./presentation/StakeholderSlide";
 import { piecesOf } from "./presentation/sequence";
 import { ProjectRoom, RoomPreview } from "./room/RoomPreview";
-import { StoryPanel } from "./StoryPanel";
+import { SavedViewsPanel } from "./SavedViewsPanel";
 import { StakeholderViews } from "./stakeholders";
 import { buildCells } from "./stakeholders/model";
 import {
 	captureStep,
+	captureView,
 	initialStory,
-	type RehearsalStep,
 	resolveStep,
+	type SavedView,
 } from "./story";
-import type { useRehearsal } from "./useRehearsal";
+import type { useSavedViews } from "./useSavedViews";
 import { type PilotView, PilotViewer } from "./viewer";
 import type { MapLayers } from "./viewer/PilotViewer";
 import { AskPanel, type AskPanelProps } from "./workspace/AskPanel";
 import { Inspector, Items } from "./workspace/Browse";
 import { Desk, type DeskLayers } from "./workspace/Desk";
-import { Library, StoryActions } from "./workspace/Library";
+import { Library, SavedViewActions } from "./workspace/Library";
 import {
 	arrival,
 	carryStageSelection,
@@ -124,29 +125,34 @@ function WorkshopPopcorn({
 export function MapWorkshop({
 	projectId,
 	snapshot,
-	rehearsal,
+	savedViews,
 }: {
 	snapshot: PilotSnapshot;
 	projectId: string;
-	rehearsal: ReturnType<typeof useRehearsal>;
+	savedViews: ReturnType<typeof useSavedViews>;
 }) {
 	const location = useLocation();
 	const [entry] = useState(() => arrival(location.search));
 	const [trail, go] = useReducer(navigation, entry.trail);
 	const [panel, setPanel] = useState<Panel>(entry.panel);
 	const [versions, setVersions] = useState<string | null>(null);
+	const viewsPanel = useRef<HTMLDivElement>(null);
+	const coversMap = useCallback(() => {
+		const panel = viewsPanel.current?.closest("aside");
+		return !!panel && getComputedStyle(panel).position === "absolute";
+	}, []);
 	useEffect(() => {
-		if (!rehearsal.opened) return;
+		if (!savedViews.opened) return;
 		setVersions(null);
-		setPanel("story");
+		setPanel(coversMap() ? null : "story");
 		setProposal(null);
-	}, [rehearsal.opened]);
-	const [proposal, setProposal] = useState<RehearsalStep[] | null>(null);
+	}, [savedViews.opened, coversMap]);
+	const [proposal, setProposal] = useState<SavedView[] | null>(null);
 	const [preview, setPreview] = useState<
-		RehearsalStep | "story" | "conversations" | null
+		SavedView | "story" | "conversations" | null
 	>(null);
 	const ask = useProjectAsk();
-	const { story, following, dispatch, onFollow } = rehearsal;
+	const { story, following, dispatch, onFollow } = savedViews;
 	const { here } = trail;
 	const step = story.steps.find((s) => s.chapter.id === story.activeId);
 	const resolved = useMemo(
@@ -166,7 +172,11 @@ export function MapWorkshop({
 				kind: null,
 				pair: null,
 				people: null,
-				view: resolved.view,
+				// A historical bookmark can still carry a selected marker.
+				// Keep its exact sources but open the map at their full extent.
+				view: resolved.view.playback
+					? resolved.view
+					: { ...resolved.view, selectedId: null },
 			}
 		: conversationsOnly && here.view.entity === "points"
 			? {
@@ -239,7 +249,7 @@ export function MapWorkshop({
 	useEffect(() => {
 		if (!isPopcorn) setCrop(null);
 	}, [isPopcorn]);
-	// The keyboard, Ask, rehearsal and projection all act on the same set.
+	// The keyboard, Ask, views and projection all act on the same set.
 	// The player itself retains the full list so hidden pieces can be restored.
 	const playable = useMemo(
 		() =>
@@ -287,8 +297,19 @@ export function MapWorkshop({
 				: captureStep(playable, target, "draft"),
 		[place.people, place.argument, following, playable, target],
 	);
+	const viewDraft = useMemo(
+		() =>
+			!target.selectedId || target.playback
+				? draft
+				: place.people || place.argument || following
+					? null
+					: captureView(playable, target, "draft"),
+		[draft, target, playable, place.people, place.argument, following],
+	);
 	const visit = (patch: Partial<Place>, replace = false) => {
 		if (following) onFollow(false);
+		if (patch.view && patch.view.layout !== view.layout && panel === "details")
+			setPanel(null);
 		const next = carryStageSelection(place, patch, stageEntity, crop);
 		go({
 			patch: onStage ? { ...place, ...next } : next,
@@ -303,7 +324,7 @@ export function MapWorkshop({
 		if (lastEntry.current === location.key) return;
 		lastEntry.current = location.key;
 		const params = new URLSearchParams(location.search);
-		if (params.has("story")) return;
+		if (params.has("views") || params.has("story")) return;
 		const destination = arrival(location.search);
 		if (destination.panel) {
 			setPanel(destination.panel);
@@ -327,6 +348,7 @@ export function MapWorkshop({
 						: view.entity,
 				layout: next.view.layout,
 				playback: false,
+				selectedId: null,
 			},
 		});
 	});
@@ -409,12 +431,12 @@ export function MapWorkshop({
 		setPanel(selectedId ? "details" : "results");
 	};
 	const add =
-		draft && story.steps.length < CHAPTER_MAX
+		viewDraft && story.steps.length < CHAPTER_MAX
 			? () => {
 					dispatch({
 						step: {
-							...draft,
-							chapter: { ...draft.chapter, id: crypto.randomUUID() },
+							...viewDraft,
+							chapter: { ...viewDraft.chapter, id: crypto.randomUUID() },
 						},
 						type: "add",
 					});
@@ -437,7 +459,12 @@ export function MapWorkshop({
 				argument: null,
 				pair: null,
 				people: null,
-				view: { ...view, layout: "timeline", playback: false },
+				view: {
+					...view,
+					layout: "timeline",
+					playback: false,
+					selectedId: null,
+				},
 			});
 			setPanel(null);
 		} else {
@@ -512,21 +539,22 @@ export function MapWorkshop({
 		else if (draft) setPreview(draft);
 	};
 	const follow = (next: boolean) => {
+		if (next && coversMap()) setPanel(null);
 		if (!next && onStage) visit(place);
 		else onFollow(next);
 	};
 	const storyContent = (
-		<Stack gap="md">
-			{(rehearsal.failure === "open" || rehearsal.failure === "missing") && (
+		<Stack ref={viewsPanel} gap="md">
+			{(savedViews.failure === "open" || savedViews.failure === "missing") && (
 				<Stack gap="xs">
 					<Text size="sm" role="alert">
-						{rehearsal.failure === "open"
-							? t`Could not open this story.`
-							: t`This story is unavailable for this project or account.`}
+						{savedViews.failure === "open"
+							? t`Could not open these views.`
+							: t`These views are unavailable for this project or account.`}
 					</Text>
 					<Group gap="xs">
-						{rehearsal.failure === "open" && (
-							<Button size="sm" onClick={rehearsal.retry}>
+						{savedViews.failure === "open" && (
+							<Button size="sm" onClick={savedViews.retry}>
 								<Trans>Try again</Trans>
 							</Button>
 						)}
@@ -534,7 +562,7 @@ export function MapWorkshop({
 							size="sm"
 							variant="subtle"
 							color="gray"
-							onClick={rehearsal.dismiss}
+							onClick={savedViews.dismiss}
 						>
 							<Trans>Dismiss</Trans>
 						</Button>
@@ -544,21 +572,21 @@ export function MapWorkshop({
 			{panel === "library" ? (
 				<Library
 					projectId={projectId}
-					session={rehearsal}
+					session={savedViews}
 					history={versions}
 					back={() => setPanel("story")}
 				/>
 			) : (
 				<>
-					<StoryActions
-						session={rehearsal}
+					<SavedViewActions
+						session={savedViews}
 						library={(id) => {
 							setVersions(id);
 							setPanel("library");
 						}}
 					/>
-					<StoryPanel
-						key={rehearsal.opened}
+					<SavedViewsPanel
+						key={savedViews.opened}
 						snapshot={snapshot}
 						story={story}
 						dispatch={dispatch}
@@ -569,17 +597,13 @@ export function MapWorkshop({
 					/>
 					{following && !resolved && (
 						<Text role="status" size="sm">
-							<Trans>
-								A source changed or was removed. Explore the Map to choose a new
-								view for this step.
-							</Trans>
+							<Trans>A source changed or was removed. Replace this view.</Trans>
 						</Text>
 					)}
 					{following && resolved && !resolved.roomEligible && (
 						<Text c="dimmed" size="sm">
 							<Trans>
-								This step is private because some of its sources cannot be shown
-								in the room.
+								This view includes material that cannot be shown in the room.
 							</Trans>
 						</Text>
 					)}
@@ -610,7 +634,7 @@ export function MapWorkshop({
 		};
 		const desk = (layers: DeskLayers) => (
 			<>
-				<LoadingOverlay visible={rehearsal.loading} />
+				<LoadingOverlay visible={savedViews.loading} />
 				<Desk
 					proposal={askPanel}
 					askHere={askHere}
@@ -663,9 +687,6 @@ export function MapWorkshop({
 					}
 					storyContent={storyContent}
 					historyOpen={!!versions}
-					hasStory={!!step}
-					following={following}
-					onFollow={follow}
 					onAdd={add}
 				/>
 			</>
@@ -904,6 +925,7 @@ export function MapWorkshop({
 					(view.layout === "local" ? (
 						<Suspense fallback={<Loader size="sm" />}>
 							<LocalPieces
+								key={sessionKey}
 								index={map.index}
 								entity={view.entity}
 								snapshot={active}
@@ -1010,7 +1032,7 @@ export function MapWorkshop({
 				/>
 			),
 			stage: unavailable ? (
-				<Text role="status" p="lg">{t`This step has changed`}</Text>
+				<Text role="status" p="lg">{t`View source changed`}</Text>
 			) : (
 				presentation
 			),
@@ -1020,6 +1042,7 @@ export function MapWorkshop({
 		<>
 			{ask.host && ask.opened && createPortal(askPanel, ask.host)}
 			<PilotViewer
+				overviewKey={onStage ? `${savedViews.opened}/${sessionKey}` : undefined}
 				snapshot={active}
 				view={view}
 				onChange={select}

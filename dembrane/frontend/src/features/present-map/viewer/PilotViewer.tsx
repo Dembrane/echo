@@ -83,12 +83,14 @@ export interface MapLayers {
 export interface PilotViewerProps {
 	/** The editor and the audience share the same camera and rendering. */
 	renderWorkspace?: (layers: MapLayers) => ReactNode;
+	/** Distinguish two saved overviews that use the same layout. */
+	overviewKey?: string;
 	emphasis?: ReadonlySet<string>;
 
 	snapshot: PilotSnapshot;
 	view: PilotView;
 	onChange: (view: PilotView) => void;
-	/** A rehearsal or room step. Only the presenter controls the view. */
+	/** Only the presenter controls this view. */
 	readOnly?: boolean;
 	/** Use the entire room window. The preview shares the same step layout. */
 	projector?: boolean;
@@ -203,6 +205,7 @@ function Viewer({
 	readOnly = false,
 	projector = false,
 	renderWorkspace,
+	overviewKey,
 	emphasis,
 }: PilotViewerProps) {
 	const { locale } = useLingui().i18n;
@@ -272,14 +275,21 @@ function Viewer({
 			? view.selectedId
 			: null;
 	const current = selected ?? (playback ? (order[0] ?? null) : null);
-	// In the editor, a selection keeps its context on the Map. During a
-	// rehearsal or projection the selected words are the whole step.
+	// In the editor, a selection keeps its context on the Map. During
+	// playback or projection the selected words fill the view.
 	const focused =
 		(!host || (Boolean(renderWorkspace) && playback)) && current !== null;
 	const at = current === null ? -1 : order.indexOf(current);
 
 	// The camera follows the view until the reader moves the map, and again once the view changes.
-	const framing = `${viewId} ${entity} ${current} ${playback} ${query}`;
+	const framing = JSON.stringify([
+		overviewKey,
+		viewId,
+		entity,
+		current,
+		playback,
+		query,
+	]);
 	const [moved, setMoved] = useState<string | null>(null);
 	// Only use the usual tap zoom when the whole card fits on the stage.
 	const box =

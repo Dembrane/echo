@@ -40,6 +40,7 @@ msgstr "{0, plural, one {Змінилася # розмова. Її попере�
 msgid "{0} of {1} on map"
 msgstr "{0} з {1} на мапі"
 
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/pointLabels.ts
 msgid "{conversations, plural, one {# conversation} other {# conversations}}"
@@ -78,14 +79,19 @@ msgstr "{n} с"
 msgid "{name} (opens in a new tab to keep your draft)"
 msgstr "{name} (відкриється в новій вкладці, щоб зберегти чернетку)"
 
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/pointLabels.ts
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# ключова думка} few {# ключові думки} many {# ключових думок} other {# ключової думки}}"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "{stepCount, plural, one {# step} other {# steps}}"
-msgstr "{stepCount, plural, one {# крок} few {# кроки} many {# кроків} other {# кроку}}"
+#~ msgid "{stepCount, plural, one {# step} other {# steps}}"
+#~ msgstr "{stepCount, plural, one {# крок} few {# кроки} many {# кроків} other {# кроку}}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "{stepCount, plural, one {# view} other {# views}}"
+msgstr "{stepCount, plural, one {# подання} few {# подання} many {# подань} other {# подання}}"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "A bench in the shade, with room for a wheelchair"
@@ -135,30 +141,49 @@ msgid "A passage here is also cited for another pair"
 msgstr "Один з уривків наведено й для іншої пари"
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
-msgstr "Джерело змінили або видалили. Виберіть на карті інший вигляд для цього кроку."
+#~ msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
+#~ msgstr "Джерело змінили або видалили. Виберіть на карті інший вигляд для цього кроку."
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "A source changed or was removed. Replace this view."
+msgstr "Джерело змінено або вилучено. Замініть це подання."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "A source changed. Replace or remove the affected step before saving."
-msgstr "Джерело змінилося. Замініть або видаліть відповідний крок перед збереженням."
+#~ msgid "A source changed. Replace or remove the affected step before saving."
+#~ msgstr "Джерело змінилося. Замініть або видаліть відповідний крок перед збереженням."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "A source changed. Replace or remove the affected view before saving."
+msgstr "Джерело змінено. Замініть або вилучіть відповідне подання перед збереженням."
 
 #: src/features/present-map/workspace/sequence.ts
 msgid "A starting point"
 msgstr "Відправна точка"
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Add steps to story"
-msgstr "Додати кроки до історії"
+#~ msgid "Add steps to story"
+#~ msgstr "Додати кроки до історії"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Add this view to story"
-msgstr "Додати цей вигляд до історії"
+#~ msgid "Add this view to story"
+#~ msgstr "Додати цей вигляд до історії"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Add to story"
-msgstr "Додати до історії"
+#~ msgid "Add to story"
+#~ msgstr "Додати до історії"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Add view"
+msgstr "Додати подання"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Add views"
+msgstr "Додати подання"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
@@ -247,21 +272,33 @@ msgstr "Доступно для аудиторії"
 msgid "Back to Ask"
 msgstr "Назад до Ask"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Back to map"
+msgstr "Назад до карти"
+
 #: src/features/present-map/PilotSession.tsx
 msgid "Back to Present"
 msgstr "До розділу «Презентувати»"
 
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "Back to rehearsal"
-msgstr "Назад до репетиції"
+#~ msgid "Back to rehearsal"
+#~ msgstr "Назад до репетиції"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Back to story"
-msgstr "Назад до історії"
+#~ msgid "Back to story"
+#~ msgstr "Назад до історії"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Back to views"
+msgstr "Назад до подань"
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Based on the latest Monitor counts"
 msgstr "За останніми даними Монітора"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Based on your selection. You can edit each view."
+msgstr "На основі вашого вибору. Кожне подання можна змінити."
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Before closing, ask which part of the conversation people most want others to understand."
@@ -280,6 +317,10 @@ msgstr "Обидва"
 msgid "Browse results"
 msgstr "Переглянути результати"
 
+#: src/features/present-map/AskMapActions.tsx
+msgid "Build a report"
+msgstr "Створити звіт"
+
 #: src/features/present-map/workspace/Tools.tsx
 msgid "By conversation"
 msgstr "За розмовою"
@@ -292,7 +333,7 @@ msgstr "За типом"
 msgid "By verification"
 msgstr "За станом перевірки"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Library.tsx
 msgid "Cancel"
 msgstr "Скасувати"
@@ -312,8 +353,12 @@ msgid "Checking this view…"
 msgstr "Перевіряємо цей вигляд…"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Choose points on the Map and rehearse in private."
-msgstr "Виберіть точки на карті й проведіть приватну репетицію."
+#~ msgid "Choose points on the Map and rehearse in private."
+#~ msgstr "Виберіть точки на карті й проведіть приватну репетицію."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Choose views on the map and turn them into a report."
+msgstr "Виберіть подання на мапі й створіть з них звіт."
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "Cited passage"
@@ -392,7 +437,7 @@ msgstr "Розмова"
 msgid "Conversation {0}"
 msgstr "Розмова {0}"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/selection.ts
 #: src/features/present-map/workspace/selection.ts
 #: src/features/present-map/workspace/Browse.tsx
@@ -406,7 +451,6 @@ msgstr "Розмова {code}"
 #~ msgid "Conversation {number}"
 #~ msgstr "Розмова {number}"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ViewSettings.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
@@ -422,25 +466,41 @@ msgstr "Цитовані розмови"
 msgid "Conversations cited for each pair of groups"
 msgstr "Цитовані розмови для кожної пари груп"
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Conversations over time"
-msgstr "Розмови в часі"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Conversations over time"
+#~ msgstr "Розмови в часі"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Copy private link to this step"
-msgstr "Скопіювати приватне посилання на цей крок"
+#~ msgid "Copy private link to this step"
+#~ msgstr "Скопіювати приватне посилання на цей крок"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Copy private link to this view"
+msgstr "Скопіювати приватне посилання на це подання"
 
 #: src/features/present-map/workspace/ReportQuestion.tsx
 msgid "Could not add the Map selection. Your message has not been sent."
 msgstr "Не вдалося додати вибране на мапі. Повідомлення не надіслано."
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Could not load views."
+msgstr "Не вдалося завантажити подання."
+
 #: src/features/present-map/MapWorkshop.tsx
-msgid "Could not open this story."
-msgstr "Не вдалося відкрити цю історію."
+msgid "Could not open these views."
+msgstr "Не вдалося відкрити ці подання."
+
+#: src/features/present-map/MapWorkshop.tsx
+#~ msgid "Could not open this story."
+#~ msgstr "Не вдалося відкрити цю історію."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Could not save this story. Your changes are still here."
-msgstr "Не вдалося зберегти історію. Ваші зміни залишилися на сторінці."
+#~ msgid "Could not save this story. Your changes are still here."
+#~ msgstr "Не вдалося зберегти історію. Ваші зміни залишилися на сторінці."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Could not save your views. Your changes are still here."
+msgstr "Не вдалося зберегти подання. Ваші зміни залишилися тут."
 
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
@@ -453,7 +513,7 @@ msgstr "Подробиці"
 msgid "Discard"
 msgstr "Скасувати"
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Discard changes"
 msgstr "Скасувати зміни"
 
@@ -465,7 +525,7 @@ msgstr "Скасувати зміни"
 #~ msgid "Discard this rehearsal?"
 #~ msgstr "Відхилити цю репетицію?"
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Discard unsaved changes?"
 msgstr "Скасувати незбережені зміни?"
 
@@ -473,7 +533,7 @@ msgstr "Скасувати незбережені зміни?"
 msgid "Dismiss"
 msgstr "Відхилити"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Done"
 msgstr "Готово"
 
@@ -491,8 +551,13 @@ msgstr "Кожен колір позначає окрему розмову. Сл
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/StoryPanel.tsx
-msgid "Edit step"
-msgstr "Змінити крок"
+#~ msgid "Edit step"
+#~ msgstr "Змінити крок"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Edit view"
+msgstr "Змінити подання"
 
 #: src/features/present-map/presentation/Keys.tsx
 msgid "End of time window"
@@ -514,7 +579,7 @@ msgstr "Вийти з повноекранного режиму"
 msgid "Explore nearby"
 msgstr "Дослідити сусідні точки"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Explore the Map"
 msgstr "Дослідити карту"
 
@@ -560,8 +625,8 @@ msgid "Follow this point"
 msgstr "Перейти до цієї думки"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Following story"
-msgstr "Ви стежите за історією"
+#~ msgid "Following story"
+#~ msgstr "Ви стежите за історією"
 
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
@@ -618,8 +683,12 @@ msgid "Hide evidence"
 msgstr "Приховати джерело"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Hide story"
-msgstr "Приховати історію"
+#~ msgid "Hide story"
+#~ msgstr "Приховати історію"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Hide views"
+msgstr "Приховати подання"
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Hold still to explore this group"
@@ -647,10 +716,10 @@ msgid "Inspect"
 msgstr "Переглянути"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Keep a view of the whole Map or select one contribution. Each step remembers what was on screen."
-msgstr "Збережіть вигляд усієї мапи або виберіть один внесок. Кожен крок зберігає те, що було на екрані."
+#~ msgid "Keep a view of the whole Map or select one contribution. Each step remembers what was on screen."
+#~ msgstr "Збережіть вигляд усієї мапи або виберіть один внесок. Кожен крок зберігає те, що було на екрані."
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Keep editing"
 msgstr "Продовжити редагування"
 
@@ -671,7 +740,6 @@ msgstr "Легенда"
 msgid "Key point"
 msgstr "Ключова думка"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "Key points"
@@ -681,9 +749,9 @@ msgstr "Ключові думки"
 #~ msgid "Key points appear here when someone approves one or Present has a result."
 #~ msgstr "Ключові думки з’являться тут, щойно хтось підтвердить одну з них або в Present буде результат."
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Key points by conversation"
-msgstr "Ключові думки за розмовами"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Key points by conversation"
+#~ msgstr "Ключові думки за розмовами"
 
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "Layout"
@@ -750,16 +818,24 @@ msgid "Monitor shows a possible interruption. Check which devices need help befo
 msgstr "Монітор показує можливе переривання. Перш ніж продовжити, перевірте, які пристрої потребують уваги."
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Move step {order} down"
-msgstr "Перемістити крок {order} вниз"
+#~ msgid "Move step {order} down"
+#~ msgstr "Перемістити крок {order} вниз"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Move step {order} up"
-msgstr "Перемістити крок {order} вгору"
+#~ msgid "Move step {order} up"
+#~ msgstr "Перемістити крок {order} вгору"
 
 #: src/features/present-map/presentation/Keys.tsx
 msgid "Move time window"
 msgstr "Перемістити проміжок часу"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Move view {order} down"
+msgstr "Перемістити подання {order} вниз"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Move view {order} up"
+msgstr "Перемістити подання {order} вгору"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/presentation/StakeholderSlide.tsx
@@ -781,8 +857,13 @@ msgstr "Нові результати можуть з’явитися в пуб
 
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/workspace/Library.tsx
-msgid "New story"
-msgstr "Нова історія"
+msgid "New sequence"
+msgstr "Нова послідовність"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "New story"
+#~ msgstr "Нова історія"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/workspace/Playback.tsx
@@ -797,8 +878,12 @@ msgid "Next slide"
 msgstr "Наступний слайд"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Next step"
-msgstr "Наступний крок"
+#~ msgid "Next step"
+#~ msgstr "Наступний крок"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Next view"
+msgstr "Наступне подання"
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
@@ -910,13 +995,17 @@ msgstr "Показувати лише думки, доступні для пок
 msgid "Only the full set of approved conversations can open in a room with sharing enabled."
 msgstr "Коли спільний доступ увімкнено, у залі можна показати лише всі підтверджені розмови разом."
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Only visible to the project team."
 msgstr "Видно лише команді проєкту."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Only your project team can open this story. Speaker notes stay off the room screen."
-msgstr "Лише команда вашого проєкту може відкрити цю історію. На екрані в залі не видно нотаток доповідача."
+msgid "Only your project team can open these views. Speaker notes stay out of presentations and reports."
+msgstr "Лише команда проєкту може відкрити ці подання. Нотатки доповідача не потрапляють у презентації та звіти."
+
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "Only your project team can open this story. Speaker notes stay off the room screen."
+#~ msgstr "Лише команда вашого проєкту може відкрити цю історію. На екрані в залі не видно нотаток доповідача."
 
 #: src/features/present-map/presentation/KindLegend.tsx
 msgid "Only: {name}"
@@ -957,6 +1046,10 @@ msgstr "Відкрити портал учасників"
 #: src/features/present-map/workspace/Library.tsx
 msgid "Open report map"
 msgstr "Відкрити мапу звіту"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Open saved views or revisit an earlier version."
+msgstr "Відкрийте збережені подання або перегляньте попередню версію."
 
 #: src/features/present-map/MapWorkshop.tsx
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
@@ -1032,11 +1125,10 @@ msgstr "Швидкість відтворення"
 msgid "Playback uses existing results. A new analysis also reads conversations outside your current selection."
 msgstr "Під час показу використовуються наявні результати. Новий аналіз також охопить розмови поза поточною вибіркою."
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Points over time"
-msgstr "Думки в часі"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Points over time"
+#~ msgstr "Думки в часі"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/presentation/PresentationBar.tsx
@@ -1102,10 +1194,14 @@ msgid "Previous slide"
 msgstr "Попередній слайд"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Previous step"
-msgstr "Попередній крок"
+#~ msgid "Previous step"
+#~ msgstr "Попередній крок"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Previous view"
+msgstr "Попереднє подання"
+
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Private"
 msgstr "Приватна"
 
@@ -1123,13 +1219,18 @@ msgid "Private Map"
 msgstr "Приватна карта"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Project stories"
-msgstr "Історії проєкту"
+#~ msgid "Project stories"
+#~ msgstr "Історії проєкту"
 
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "Published story"
-msgstr "Опублікована історія"
+msgid "Published report"
+msgstr "Опублікований звіт"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+#~ msgid "Published story"
+#~ msgstr "Опублікована історія"
 
 #: src/features/present-map/AskMapActions.tsx
 msgid "Quick group feedback"
@@ -1154,8 +1255,8 @@ msgstr "Центрувати"
 #~ msgstr "Репетиція лише в цій вкладці"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Rehearse from start"
-msgstr "Репетирувати з початку"
+#~ msgid "Rehearse from start"
+#~ msgstr "Репетирувати з початку"
 
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
@@ -1172,17 +1273,30 @@ msgstr "Зв’язок знайдено, але уривок не наведе�
 msgid "Relationships"
 msgstr "Зв’язки"
 
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Remove a view to add another."
+msgstr "Вилучіть одне подання, щоб додати інше."
+
 #: src/features/present-map/StoryPanel.tsx
-msgid "Remove step {order}"
-msgstr "Вилучити крок {order}"
+#~ msgid "Remove step {order}"
+#~ msgstr "Вилучити крок {order}"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Remove view {order}"
+msgstr "Вилучити подання {order}"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Rename story"
-msgstr "Перейменувати історію"
+msgid "Rename sequence"
+msgstr "Перейменувати послідовність"
+
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "Rename story"
+#~ msgstr "Перейменувати історію"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Reopen a saved story or revisit an earlier version."
-msgstr "Відкрийте збережену історію або перегляньте попередню версію."
+#~ msgid "Reopen a saved story or revisit an earlier version."
+#~ msgstr "Відкрийте збережену історію або перегляньте попередню версію."
 
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/workspace/Library.tsx
@@ -1199,8 +1313,8 @@ msgstr "Результати"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Resume"
-msgstr "Resume"
+#~ msgid "Resume"
+#~ msgstr "Resume"
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Resume motion"
@@ -1238,21 +1352,42 @@ msgid "Save a copy"
 msgstr "Зберегти копію"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Save a story to reopen it here with your project team."
-msgstr "Збережіть історію, щоб знову відкрити її тут разом із командою проєкту."
+#~ msgid "Save a story to reopen it here with your project team."
+#~ msgstr "Збережіть історію, щоб знову відкрити її тут разом із командою проєкту."
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Save and generate title"
 msgstr "Зберегти і створити заголовок"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Save story"
-msgstr "Зберегти історію"
+#~ msgid "Save story"
+#~ msgstr "Зберегти історію"
 
 #. placeholder {0}: saved.version + 1
 #: src/features/present-map/workspace/Library.tsx
 msgid "Save version {0}"
 msgstr "Зберегти версію {0}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save views"
+msgstr "Зберегти подання"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save views to open them here with your project team."
+msgstr "Збережіть подання, щоб відкривати їх тут з командою проєкту."
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Save what’s on the map. Arrange your views, then let dembrane write a report for you to review."
+msgstr "Збережіть те, що бачите на мапі. Упорядкуйте подання, а dembrane підготує звіт для вашого перегляду."
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Saved views"
+msgstr "Збережені подання"
 
 #: src/features/present-map/PilotSession.tsx
 msgid "Scan to join this project"
@@ -1323,6 +1458,10 @@ msgstr "Вибір"
 msgid "Sequence"
 msgstr "Послідовність"
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Sequence name"
+msgstr "Назва послідовності"
+
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Session tip"
 msgstr "Порада для сесії"
@@ -1339,7 +1478,6 @@ msgstr "Налаштуйте приватну презентацію, щоб п�
 msgid "Set up presentation"
 msgstr "Налаштувати презентацію"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/room/artifact.ts
 msgid "Shared words"
@@ -1422,11 +1560,11 @@ msgstr "Деякі записи містять помилки. Відкрийт�
 msgid "Source"
 msgstr "Джерело"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Source changed"
 msgstr "Джерело змінилося"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Speaker notes"
 msgstr "Нотатки доповідача"
 
@@ -1468,12 +1606,12 @@ msgid "Steady"
 msgstr "Стабільні"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Step {order} options"
-msgstr "Параметри кроку {order}"
+#~ msgid "Step {order} options"
+#~ msgstr "Параметри кроку {order}"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Step title"
-msgstr "Назва кроку"
+#~ msgid "Step title"
+#~ msgstr "Назва кроку"
 
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Stop"
@@ -1484,8 +1622,8 @@ msgstr "Зупинити"
 #~ msgstr ""
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Stories could not be loaded."
-msgstr "Не вдалося завантажити історії."
+#~ msgid "Stories could not be loaded."
+#~ msgstr "Не вдалося завантажити історії."
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
@@ -1495,21 +1633,21 @@ msgstr "Не вдалося завантажити історії."
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
-msgid "Story"
-msgstr "Історія"
+#~ msgid "Story"
+#~ msgstr "Історія"
 
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/AskMapActions.tsx
-msgid "Story library"
-msgstr "Бібліотека історій"
+#~ msgid "Story library"
+#~ msgstr "Бібліотека історій"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Story options"
-msgstr "Параметри історії"
+#~ msgid "Story options"
+#~ msgstr "Параметри історії"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Story title"
-msgstr "Назва історії"
+#~ msgid "Story title"
+#~ msgstr "Назва історії"
 
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Strained"
@@ -1517,16 +1655,25 @@ msgstr "Напружені"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Suggest a sequence"
-msgstr "Запропонувати послідовність"
+#~ msgid "Suggest a sequence"
+#~ msgstr "Запропонувати послідовність"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Suggest views"
+msgstr "Запропонувати подання"
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Suggested story"
-msgstr "Запропонована історія"
+#~ msgid "Suggested story"
+#~ msgstr "Запропонована історія"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Suggested views"
+msgstr "Запропоновані подання"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Tell a story"
-msgstr "Розповісти історію"
+#~ msgid "Tell a story"
+#~ msgstr "Розповісти історію"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "Tell a story (opens in a new tab to keep your draft)"
@@ -1565,16 +1712,24 @@ msgid "These arguments have no map positions."
 msgstr "Ці аргументи не мають позиції на мапі."
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "These steps use the current selection. You can edit each one after adding it."
-msgstr "Ці кроки використовують поточний вибір. Після додавання кожен крок можна змінити."
+#~ msgid "These steps use the current selection. You can edit each one after adding it."
+#~ msgstr "Ці кроки використовують поточний вибір. Після додавання кожен крок можна змінити."
 
 #: src/features/present-map/useRehearsal.tsx
 #~ msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
 #~ msgstr "Якщо ви вийдете, ці кроки буде втрачено. Презентація та результати не зміняться."
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "These views are unavailable for this project or account."
+msgstr "Ці подання недоступні для цього проєкту або облікового запису."
+
 #: src/features/present-map/room/RoomControls.tsx
-msgid "This browser could not open a room screen. You can still rehearse privately."
-msgstr "Цей браузер не зміг відкрити екран для залу. Ви можете продовжити приватну репетицію."
+#~ msgid "This browser could not open a room screen. You can still rehearse privately."
+#~ msgstr "Цей браузер не зміг відкрити екран для залу. Ви можете продовжити приватну репетицію."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "This browser could not open a room screen. Your map is still private."
+msgstr "Браузер не зміг відкрити екран зали. Ваша карта залишається приватною."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
@@ -1591,8 +1746,8 @@ msgstr "Для цього проєкту або облікового запис�
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "This rehearsal is full. Remove a step to add another."
-msgstr "Репетиція заповнена. Вилучіть крок, щоб додати інший."
+#~ msgid "This rehearsal is full. Remove a step to add another."
+#~ msgstr "Репетиція заповнена. Вилучіть крок, щоб додати інший."
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "This selection could not be laid out. Try a smaller set."
@@ -1600,24 +1755,36 @@ msgstr "Не вдалося розмістити вибрані елементи
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This step has changed"
-msgstr "Цей крок змінився"
+#~ msgid "This step has changed"
+#~ msgstr "Цей крок змінився"
 
 #: src/features/present-map/room/RoomControls.tsx
-msgid "This step is on the room screen."
-msgstr "Цей крок показано на екрані в залі."
+#~ msgid "This step is on the room screen."
+#~ msgstr "Цей крок показано на екрані в залі."
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This step is private because some of its sources cannot be shown in the room."
-msgstr "Цей крок приватний, бо деякі джерела не можна показувати в залі."
+#~ msgid "This step is private because some of its sources cannot be shown in the room."
+#~ msgstr "Цей крок приватний, бо деякі джерела не можна показувати в залі."
 
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "This step is private or has changed. Its contents cannot be shown in the room."
-msgstr "Цей крок приватний або змінився. Його вміст не можна показати в залі."
+#~ msgid "This step is private or has changed. Its contents cannot be shown in the room."
+#~ msgstr "Цей крок приватний або змінився. Його вміст не можна показати в залі."
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This story is unavailable for this project or account."
-msgstr "Ця історія недоступна для цього проєкту чи облікового запису."
+#~ msgid "This story is unavailable for this project or account."
+#~ msgstr "Ця історія недоступна для цього проєкту чи облікового запису."
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "This view includes material that cannot be shown in the room."
+msgstr "Це подання містить матеріали, які не можна показувати в залі."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "This view is on the room screen."
+msgstr "Цей вигляд на екрані зали."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This view is private or has changed. It cannot be shown in the room."
+msgstr "Цей вигляд приватний або змінений. Його не можна показувати в залі."
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "This view is unavailable. Check your connection, access and source material."
@@ -1659,7 +1826,7 @@ msgstr "Спробувати ще раз"
 #~ msgid "Try the Map privately"
 #~ msgstr "Спробувати карту приватно"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Undo"
 msgstr "Undo"
 
@@ -1672,8 +1839,8 @@ msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
 #: src/features/present-map/useRehearsal.tsx
-msgid "Unsaved changes to this story will be lost. Saved versions will stay in the library."
-msgstr "Незбережені зміни в цій історії буде втрачено. Збережені версії залишаться в бібліотеці."
+#~ msgid "Unsaved changes to this story will be lost. Saved versions will stay in the library."
+#~ msgstr "Незбережені зміни в цій історії буде втрачено. Збережені версії залишаться в бібліотеці."
 
 #: src/features/present-map/workspace/ReportQuestion.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
@@ -1720,9 +1887,37 @@ msgstr "Історія версій"
 msgid "View"
 msgstr "Вигляд"
 
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "View {order} options"
+msgstr "Параметри подання {order}"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "View library"
+msgstr "Бібліотека подань"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "View options"
+msgstr "Параметри подання"
+
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "View settings"
 msgstr "Налаштування вигляду"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/MapWorkshop.tsx
+msgid "View source changed"
+msgstr "Джерело подання змінено"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "View title"
+msgstr "Назва подання"
+
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+msgid "Views"
+msgstr "Подання"
 
 #: src/features/present-map/PilotSession.tsx
 #: src/features/present-map/room/Presentation.tsx
@@ -1799,12 +1994,16 @@ msgid "What would you like to explore?"
 msgstr "What would you like to explore?"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Where should the story begin?"
-msgstr "З чого почати історію?"
+#~ msgid "Where should the story begin?"
+#~ msgstr "З чого почати історію?"
 
 #: src/features/present-map/workspace/AskPanel.tsx
 msgid "Which objections were raised?"
 msgstr "Які заперечення лунали?"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Which view should readers see first?"
+msgstr "Що читачі мають побачити спочатку?"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "Who hasn’t had a chance to speak yet?"
@@ -1835,3 +2034,7 @@ msgstr "Працює добре"
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "You can keep exploring while the arguments are prepared."
 msgstr "Поки готуються аргументи, ви можете продовжувати дослідження."
+
+#: src/features/present-map/useSavedViews.tsx
+msgid "You’ll lose your changes to these views. Saved versions stay in the library."
+msgstr "Зміни цих подань буде втрачено. Збережені версії залишаться в бібліотеці."

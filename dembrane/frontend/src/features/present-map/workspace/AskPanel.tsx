@@ -17,17 +17,17 @@ import {
 } from "@phosphor-icons/react";
 import { CHAPTER_MAX } from "@/features/report-v2/contract/contract.gen";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
-import { stepLabel } from "../StoryPanel";
-import { type RehearsalStep, resolveStep } from "../story";
+import { stepLabel } from "../SavedViewsPanel";
+import { resolveStep, type SavedView } from "../story";
 import { Totals } from "./Tools";
 import classes from "./workspace.module.css";
 
 export interface AskPanelProps {
 	snapshot: PilotSnapshot;
 	open: (action: "people" | "timeline" | "objections" | "draft") => void;
-	proposal: RehearsalStep[] | null;
+	proposal: SavedView[] | null;
 	dismiss: () => void;
-	accept: (steps: RehearsalStep[]) => void;
+	accept: (steps: SavedView[]) => void;
 	used: number;
 	focus?: () => void;
 	focusLabel?: string;
@@ -65,13 +65,10 @@ export function AskPanel({
 			{proposal ? (
 				<>
 					<Text size="lg">
-						<Trans>Suggested story</Trans>
+						<Trans>Suggested views</Trans>
 					</Text>
 					<Text size="sm" c="dimmed">
-						<Trans>
-							These steps use the current selection. You can edit each one after
-							adding it.
-						</Trans>
+						<Trans>Based on your selection. You can edit each view.</Trans>
 					</Text>
 					{proposal.map((s, i) => (
 						<div key={s.chapter.id} className={classes.proposed}>
@@ -88,9 +85,7 @@ export function AskPanel({
 					))}
 					{used + steps.length > CHAPTER_MAX && (
 						<Text size="sm">
-							<Trans>
-								This rehearsal is full. Remove a step to add another.
-							</Trans>
+							<Trans>Remove a view to add another.</Trans>
 						</Text>
 					)}
 					<Group gap="xs">
@@ -103,7 +98,7 @@ export function AskPanel({
 							}
 							onClick={() => accept(proposal)}
 						>
-							<Trans>Add steps to story</Trans>
+							<Trans>Add views</Trans>
 						</Button>
 						<Button size="sm" color="gray" variant="subtle" onClick={dismiss}>
 							<Trans>Discard</Trans>
@@ -121,7 +116,7 @@ export function AskPanel({
 								["people", GridFourIcon, t`How are stakeholders connected?`],
 								["timeline", ClockIcon, t`What came up over time?`],
 								["objections", HandPalmIcon, t`Which objections were raised?`],
-								["draft", ArticleIcon, t`Suggest a sequence`],
+								["draft", ArticleIcon, t`Suggest views`],
 							] as const
 						).map(([id, I, label]) => (
 							<UnstyledButton

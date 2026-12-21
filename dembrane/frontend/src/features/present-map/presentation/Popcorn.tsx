@@ -55,7 +55,7 @@ export function newSessions(): Record<
 	return { conversations: {}, points: {} };
 }
 
-/** Rehearsal and preview have independent clocks. Only the current turn
+/** The host and the room have independent clocks. Only the current turn
  * crosses over. The room reader looks up its own words and measures them. */
 export function currentTurn({ player, controls }: PopcornSession) {
 	if (!player || !controls) return;

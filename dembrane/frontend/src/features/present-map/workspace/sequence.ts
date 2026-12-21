@@ -3,13 +3,13 @@ import type {
 	PilotPoint,
 	PilotSnapshot,
 } from "@/features/report-v2/contract/present-map.gen";
-import { captureStep, type RehearsalStep } from "../story";
+import { captureStep, type SavedView } from "../story";
 import { initialPilotView, type PilotView } from "../viewer/model";
 
 /** An editable running order, not a conclusion or a popularity ranking.
  * Resolve the wording at display time so stale results cannot live on in a draft. */
 export function suggestSequence(snapshot: PilotSnapshot, view: PilotView) {
-	const steps: RehearsalStep[] = [];
+	const steps: SavedView[] = [];
 	const add = (scene: PilotView, title: string) => {
 		const captured = captureStep(snapshot, scene, crypto.randomUUID());
 		if (captured)

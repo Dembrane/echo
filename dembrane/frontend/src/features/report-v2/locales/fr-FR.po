@@ -787,12 +787,20 @@ msgid "Participants verified {checkedPoints} and {checkedSummaries}."
 msgstr "Les participants ont vérifié {checkedPoints} et {checkedSummaries}."
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Planning the story"
-msgstr "Planification du récit"
+msgid "Planning the report"
+msgstr "Préparation du rapport"
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Planning the story around {views}"
-msgstr "Planification du récit autour de {views}"
+msgid "Planning the report around {views}"
+msgstr "Préparation du rapport à partir de {views}"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Planning the story"
+#~ msgstr "Planification du récit"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Planning the story around {views}"
+#~ msgstr "Planification du récit autour de {views}"
 
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "Please check back later or contact the project owner for more information."
@@ -901,8 +909,12 @@ msgid "Report options"
 msgstr "Options du rapport"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
-msgid "Report story"
-msgstr "Récit du rapport"
+#~ msgid "Report story"
+#~ msgstr "Récit du rapport"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Report views"
+msgstr "Vues du rapport"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "rows"
@@ -980,8 +992,8 @@ msgid "Starting report generation"
 msgstr "Démarrage de la génération du rapport"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
-msgid "Story"
-msgstr "Récit"
+#~ msgid "Story"
+#~ msgstr "Récit"
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "strongest cell {rounded} times the expected"
@@ -1041,8 +1053,12 @@ msgstr "La carte répartie sur {bins} intervalles de temps."
 #~ msgstr ""
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
-msgstr "La carte reste la même. Avec Popcorns vérifiés uniquement, aucun texte de transcription n'entre dans l'histoire."
+msgid "The map stays the same. Choose verified key points to keep transcripts out of the report."
+msgstr "La carte reste la même. Choisissez les points clés vérifiés pour exclure les transcriptions du rapport."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
+#~ msgstr "La carte reste la même. Avec Popcorns vérifiés uniquement, aucun texte de transcription n'entre dans l'histoire."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Their Popcorns join this map, coloured and filtered by project. A map of several projects cannot be shared yet."
@@ -1151,8 +1167,12 @@ msgid "Try again"
 msgstr "Réessayer"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
-msgstr "Transformez les Popcorns et les conversations vérifiés de ce projet en une carte interactive avec un récit guidé que vous pouvez partager."
+#~ msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
+#~ msgstr "Transformez les Popcorns et les conversations vérifiés de ce projet en une carte interactive avec un récit guidé que vous pouvez partager."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Turn verified key points and conversations into a report with interactive views."
+msgstr "Créez un rapport avec des vues interactives à partir des points clés vérifiés et des conversations."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Two Popcorns from different themes echo each other across the map."
@@ -1193,6 +1213,7 @@ msgid "View"
 msgstr "Vue"
 
 #: src/features/report-v2/ui/MapViewSwitcher.tsx
+#: src/features/report-v2/ui/rail/Rail.tsx
 msgid "Views"
 msgstr "Vues"
 
@@ -1222,8 +1243,12 @@ msgstr "Ce qui reste à vérifier"
 #~ msgstr "Où cela a été dit"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Write the story from"
-msgstr "Écrire l'histoire à partir de"
+msgid "Write the report from"
+msgstr "Sources du rapport"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Write the story from"
+#~ msgstr "Écrire l'histoire à partir de"
 
 #. placeholder {0}: event.detail.done
 #. placeholder {1}: event.detail.total
@@ -1232,8 +1257,12 @@ msgid "Writing {0} of {1}"
 msgstr "Écriture de {0} sur {1}"
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Writing the story"
-msgstr "Rédaction du récit"
+msgid "Writing the report"
+msgstr "Rédaction du rapport"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Writing the story"
+#~ msgstr "Rédaction du récit"
 
 #: src/features/report-v2/ui/Hud.tsx
 msgid "Zoom in"

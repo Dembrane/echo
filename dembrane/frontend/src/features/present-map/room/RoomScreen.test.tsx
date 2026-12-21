@@ -202,7 +202,7 @@ async function pair() {
 	const display = within(audience.container);
 	expect(display.getByText("A covered bench")).toBeTruthy();
 	expect(display.queryByText("Room to pass")).toBeNull();
-	expect(screen.getByText("This step is on the room screen.")).toBeTruthy();
+	expect(screen.getByText("This view is on the room screen.")).toBeTruthy();
 	return { controller, display };
 }
 
@@ -377,7 +377,7 @@ describe("the same-computer room screen", () => {
 		await tick();
 		expect(display.queryByRole("article")).toBeNull();
 		expect(
-			screen.getByText(/This step is private or has changed/),
+			screen.getByText(/This view is private or has changed/),
 		).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Previous" }));
 		await tick();

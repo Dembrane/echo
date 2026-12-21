@@ -7,7 +7,7 @@ import { useReportsV2 } from "@/features/report-v2/api";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import { ENABLE_REPORT_V2 } from "@/features/report-v2/flag";
 import type { StartingTurn } from "../presentation/Popcorn";
-import { type Rehearsal, resolveStep } from "../story";
+import { resolveStep, type SavedViewSequence } from "../story";
 import { Presentation } from "./Presentation";
 import classes from "./Presentation.module.css";
 import { RoomControls } from "./RoomControls";
@@ -42,7 +42,7 @@ export function RoomPreview({
 	live?: boolean;
 	snapshot: PilotSnapshot;
 	projectId: string;
-	story: Rehearsal;
+	story: SavedViewSequence;
 	onStep: (id: string) => void;
 	onExit: () => void;
 }) {
@@ -86,7 +86,7 @@ export function RoomPreview({
 						screen.close();
 						onExit();
 					}}
-				>{t`Back to rehearsal`}</Button>
+				>{t`Back to map`}</Button>
 				{report && (
 					<Group gap={0} role="group" aria-label={t`Source`}>
 						<Button
@@ -95,7 +95,7 @@ export function RoomPreview({
 							variant="subtle"
 							aria-pressed={!!reportId}
 							onClick={() => setPublished(true)}
-						>{t`Published story`}</Button>
+						>{t`Published report`}</Button>
 						<Button
 							color="gray"
 							size="sm"
@@ -133,8 +133,7 @@ export function RoomPreview({
 			{!frame ? (
 				<Text role="status">
 					<Trans>
-						This step is private or has changed. Its contents cannot be shown in
-						the room.
+						This view is private or has changed. It cannot be shown in the room.
 					</Trans>
 				</Text>
 			) : read.state === "checking" ? (

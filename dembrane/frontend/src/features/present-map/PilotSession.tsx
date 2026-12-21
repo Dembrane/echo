@@ -15,7 +15,7 @@ import { MapWorkshop } from "./MapWorkshop";
 import { projectHref } from "./paths";
 import { RoomPreview } from "./room/RoomPreview";
 import { initialStory } from "./story";
-import { useRehearsal } from "./useRehearsal";
+import { useSavedViews } from "./useSavedViews";
 import { SessionTools } from "./workspace/SessionTools";
 import classes from "./workspace/workspace.module.css";
 
@@ -93,7 +93,7 @@ export function PilotSession({ projectId, query, ready }: SessionProps) {
 		new URLSearchParams(search).get("from") === "ask";
 	const navigate = useNavigate();
 	const [opening, setOpening] = useState(false);
-	const rehearsal = useRehearsal(
+	const savedViews = useSavedViews(
 		projectId,
 		query.isError ? undefined : query.data,
 	);
@@ -168,7 +168,7 @@ export function PilotSession({ projectId, query, ready }: SessionProps) {
 					/>
 				) : query.data.points.length === 0 &&
 					!query.data.conversations.length &&
-					!rehearsal.story.steps.length &&
+					!savedViews.story.steps.length &&
 					(!search || presenting) ? (
 					<Opening
 						showInvitation={presenting}
@@ -199,7 +199,7 @@ export function PilotSession({ projectId, query, ready }: SessionProps) {
 					<MapWorkshop
 						projectId={projectId}
 						snapshot={query.data}
-						rehearsal={rehearsal}
+						savedViews={savedViews}
 					/>
 				)}
 			</Stack>

@@ -159,11 +159,8 @@ function LoadedReport({
 		) {
 			return { id: state.selection.id, type: "closeup" };
 		}
-		if (!userPickedView) {
-			return (
-				artifact.chapters[state.chapter]?.stage.camera ?? { type: "fit_all" }
-			);
-		}
+		// Saved views open on the whole map. Keep their highlighted evidence,
+		// but only an explicit selection or a presenter moves in for a close-up.
 		return { type: "fit_all" };
 	});
 
@@ -569,7 +566,7 @@ function LoadedReport({
 				}
 				const chapter = artifact.chapters[state.chapter];
 				if (!userPickedView && chapter && state.viewId === chapter.viewId) {
-					setCamera(chapter.stage.camera);
+					setCamera({ type: "fit_all" });
 				}
 				return;
 			}
@@ -607,7 +604,7 @@ function LoadedReport({
 			setAtCover(target === null);
 			setUserPickedView(false);
 			dispatch({ chapter, index: chapterIndex, type: "SET_CHAPTER" });
-			setCamera(chapter.stage.camera);
+			setCamera({ type: "fit_all" });
 		},
 		[artifact.chapters],
 	);

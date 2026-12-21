@@ -389,12 +389,12 @@ export function ReportReader({
 					leftSection={<BookOpenIcon aria-hidden size={17} />}
 					data-collapse-label
 					aria-expanded={showRail}
-					aria-label={state.selection.type !== "none" ? t`Details` : t`Story`}
-					title={state.selection.type !== "none" ? t`Details` : t`Story`}
+					aria-label={state.selection.type !== "none" ? t`Details` : t`Views`}
+					title={state.selection.type !== "none" ? t`Details` : t`Views`}
 					data-testid="presentation-story"
 					onClick={() => setRail((v) => !v)}
 				>
-					{state.selection.type !== "none" ? t`Details` : t`Story`}
+					{state.selection.type !== "none" ? t`Details` : t`Views`}
 				</Button>
 			)}
 			{format === "map" && actions}

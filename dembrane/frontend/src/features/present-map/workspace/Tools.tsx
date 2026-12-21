@@ -351,7 +351,10 @@ export function WorkshopSettings({
 				onVisit(
 					layout === "grid" || layout === "network"
 						? { people: layout, peopleLayout: layout }
-						: { mapLayout: layout, view: { ...view, layout } },
+						: {
+								mapLayout: layout,
+								view: { ...view, layout, selectedId: null },
+							},
 				);
 			}}
 		/>

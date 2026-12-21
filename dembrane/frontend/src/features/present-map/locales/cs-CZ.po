@@ -40,6 +40,7 @@ msgstr "{0, plural, one {Jeden rozhovor se změnil. Předchozí výroky v Presen
 msgid "{0} of {1} on map"
 msgstr "{0} z {1} na mapě"
 
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/pointLabels.ts
 msgid "{conversations, plural, one {# conversation} other {# conversations}}"
@@ -78,14 +79,19 @@ msgstr "{n} s"
 msgid "{name} (opens in a new tab to keep your draft)"
 msgstr "{name} (otevře se na nové kartě, aby se zachoval koncept)"
 
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/pointLabels.ts
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# klíčový bod} few {# klíčové body} many {# klíčového bodu} other {# klíčových bodů}}"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "{stepCount, plural, one {# step} other {# steps}}"
-msgstr "{stepCount, plural, one {# krok} few {# kroky} other {# kroků}}"
+#~ msgid "{stepCount, plural, one {# step} other {# steps}}"
+#~ msgstr "{stepCount, plural, one {# krok} few {# kroky} other {# kroků}}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "{stepCount, plural, one {# view} other {# views}}"
+msgstr "{stepCount, plural, one {# zobrazení} few {# zobrazení} other {# zobrazení}}"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "A bench in the shade, with room for a wheelchair"
@@ -135,30 +141,49 @@ msgid "A passage here is also cited for another pair"
 msgstr "Jedna z pasáží je citována také pro jinou dvojici"
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
-msgstr "Zdroj se změnil nebo byl odstraněn. Vyberte na mapě pro tento krok nové zobrazení."
+#~ msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
+#~ msgstr "Zdroj se změnil nebo byl odstraněn. Vyberte na mapě pro tento krok nové zobrazení."
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "A source changed or was removed. Replace this view."
+msgstr "Zdroj se změnil nebo byl odebrán. Nahraďte toto zobrazení."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "A source changed. Replace or remove the affected step before saving."
-msgstr "Zdroj se změnil. Před uložením nahraďte nebo odeberte příslušný krok."
+#~ msgid "A source changed. Replace or remove the affected step before saving."
+#~ msgstr "Zdroj se změnil. Před uložením nahraďte nebo odeberte příslušný krok."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "A source changed. Replace or remove the affected view before saving."
+msgstr "Zdroj se změnil. Před uložením nahraďte nebo odeberte příslušné zobrazení."
 
 #: src/features/present-map/workspace/sequence.ts
 msgid "A starting point"
 msgstr "Výchozí bod"
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Add steps to story"
-msgstr "Přidat kroky do příběhu"
+#~ msgid "Add steps to story"
+#~ msgstr "Přidat kroky do příběhu"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Add this view to story"
-msgstr "Přidat toto zobrazení do příběhu"
+#~ msgid "Add this view to story"
+#~ msgstr "Přidat toto zobrazení do příběhu"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Add to story"
-msgstr "Přidat do příběhu"
+#~ msgid "Add to story"
+#~ msgstr "Přidat do příběhu"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Add view"
+msgstr "Přidat zobrazení"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Add views"
+msgstr "Přidat zobrazení"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
@@ -247,21 +272,33 @@ msgstr "Dostupné pro publikum"
 msgid "Back to Ask"
 msgstr "Zpět do Ask"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Back to map"
+msgstr "Zpět na mapu"
+
 #: src/features/present-map/PilotSession.tsx
 msgid "Back to Present"
 msgstr "Zpět na Prezentovat"
 
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "Back to rehearsal"
-msgstr "Zpět ke zkoušce"
+#~ msgid "Back to rehearsal"
+#~ msgstr "Zpět ke zkoušce"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Back to story"
-msgstr "Zpět na příběh"
+#~ msgid "Back to story"
+#~ msgstr "Zpět na příběh"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Back to views"
+msgstr "Zpět na zobrazení"
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Based on the latest Monitor counts"
 msgstr "Podle posledních údajů z Monitoru"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Based on your selection. You can edit each view."
+msgstr "Podle vašeho výběru. Každé zobrazení můžete upravit."
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Before closing, ask which part of the conversation people most want others to understand."
@@ -280,6 +317,10 @@ msgstr "Obojí"
 msgid "Browse results"
 msgstr "Procházet výsledky"
 
+#: src/features/present-map/AskMapActions.tsx
+msgid "Build a report"
+msgstr "Vytvořit zprávu"
+
 #: src/features/present-map/workspace/Tools.tsx
 msgid "By conversation"
 msgstr "Podle rozhovoru"
@@ -292,7 +333,7 @@ msgstr "Podle typu"
 msgid "By verification"
 msgstr "Podle stavu ověření"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Library.tsx
 msgid "Cancel"
 msgstr "Zrušit"
@@ -312,8 +353,12 @@ msgid "Checking this view…"
 msgstr "Kontrola tohoto zobrazení…"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Choose points on the Map and rehearse in private."
-msgstr "Vyberte body na mapě a vyzkoušejte si prezentaci v soukromí."
+#~ msgid "Choose points on the Map and rehearse in private."
+#~ msgstr "Vyberte body na mapě a vyzkoušejte si prezentaci v soukromí."
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Choose views on the map and turn them into a report."
+msgstr "Vyberte na mapě zobrazení a vytvořte z nich zprávu."
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "Cited passage"
@@ -392,7 +437,7 @@ msgstr "Rozhovor"
 msgid "Conversation {0}"
 msgstr "Rozhovor {0}"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/selection.ts
 #: src/features/present-map/workspace/selection.ts
 #: src/features/present-map/workspace/Browse.tsx
@@ -406,7 +451,6 @@ msgstr "Rozhovor {code}"
 #~ msgid "Conversation {number}"
 #~ msgstr "Rozhovor {number}"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ViewSettings.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
@@ -422,25 +466,41 @@ msgstr "Citované rozhovory"
 msgid "Conversations cited for each pair of groups"
 msgstr "Citované rozhovory pro každou dvojici skupin"
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Conversations over time"
-msgstr "Rozhovory v čase"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Conversations over time"
+#~ msgstr "Rozhovory v čase"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Copy private link to this step"
-msgstr "Zkopírovat soukromý odkaz na tento krok"
+#~ msgid "Copy private link to this step"
+#~ msgstr "Zkopírovat soukromý odkaz na tento krok"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Copy private link to this view"
+msgstr "Kopírovat soukromý odkaz na toto zobrazení"
 
 #: src/features/present-map/workspace/ReportQuestion.tsx
 msgid "Could not add the Map selection. Your message has not been sent."
 msgstr "Výběr z mapy se nepodařilo přidat. Zpráva nebyla odeslána."
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Could not load views."
+msgstr "Zobrazení se nepodařilo načíst."
+
 #: src/features/present-map/MapWorkshop.tsx
-msgid "Could not open this story."
-msgstr "Tento příběh se nepodařilo otevřít."
+msgid "Could not open these views."
+msgstr "Tato zobrazení se nepodařilo otevřít."
+
+#: src/features/present-map/MapWorkshop.tsx
+#~ msgid "Could not open this story."
+#~ msgstr "Tento příběh se nepodařilo otevřít."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Could not save this story. Your changes are still here."
-msgstr "Tento příběh se nepodařilo uložit. Změny na stránce zůstaly."
+#~ msgid "Could not save this story. Your changes are still here."
+#~ msgstr "Tento příběh se nepodařilo uložit. Změny na stránce zůstaly."
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Could not save your views. Your changes are still here."
+msgstr "Zobrazení se nepodařilo uložit. Změny jsou stále zachovány."
 
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
@@ -453,7 +513,7 @@ msgstr "Podrobnosti"
 msgid "Discard"
 msgstr "Discard"
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Discard changes"
 msgstr "Zahodit změny"
 
@@ -465,7 +525,7 @@ msgstr "Zahodit změny"
 #~ msgid "Discard this rehearsal?"
 #~ msgstr "Zahodit tuto zkoušku?"
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Discard unsaved changes?"
 msgstr "Zahodit neuložené změny?"
 
@@ -473,7 +533,7 @@ msgstr "Zahodit neuložené změny?"
 msgid "Dismiss"
 msgstr "Zavřít"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Done"
 msgstr "Hotovo"
 
@@ -491,8 +551,13 @@ msgstr "Každá barva představuje jeden rozhovor. Slova v uvozovkách přesně 
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/StoryPanel.tsx
-msgid "Edit step"
-msgstr "Upravit krok"
+#~ msgid "Edit step"
+#~ msgstr "Upravit krok"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Edit view"
+msgstr "Upravit zobrazení"
 
 #: src/features/present-map/presentation/Keys.tsx
 msgid "End of time window"
@@ -514,7 +579,7 @@ msgstr "Ukončit režim celé obrazovky"
 msgid "Explore nearby"
 msgstr "Prozkoumat okolí"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Explore the Map"
 msgstr "Prozkoumat mapu"
 
@@ -560,8 +625,8 @@ msgid "Follow this point"
 msgstr "Přejít na tento bod"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Following story"
-msgstr "Sledujete příběh"
+#~ msgid "Following story"
+#~ msgstr "Sledujete příběh"
 
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
@@ -618,8 +683,12 @@ msgid "Hide evidence"
 msgstr "Skrýt zdroj"
 
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Hide story"
-msgstr "Skrýt příběh"
+#~ msgid "Hide story"
+#~ msgstr "Skrýt příběh"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Hide views"
+msgstr "Skrýt zobrazení"
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Hold still to explore this group"
@@ -647,10 +716,10 @@ msgid "Inspect"
 msgstr "Prohlédnout"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Keep a view of the whole Map or select one contribution. Each step remembers what was on screen."
-msgstr "Uložte zobrazení celé mapy nebo vyberte jeden příspěvek. Každý krok si zapamatuje, co bylo na obrazovce."
+#~ msgid "Keep a view of the whole Map or select one contribution. Each step remembers what was on screen."
+#~ msgstr "Uložte zobrazení celé mapy nebo vyberte jeden příspěvek. Každý krok si zapamatuje, co bylo na obrazovce."
 
-#: src/features/present-map/useRehearsal.tsx
+#: src/features/present-map/useSavedViews.tsx
 msgid "Keep editing"
 msgstr "Keep editing"
 
@@ -671,7 +740,6 @@ msgstr "Legenda"
 msgid "Key point"
 msgstr "Klíčový bod"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "Key points"
@@ -681,9 +749,9 @@ msgstr "Klíčové body"
 #~ msgid "Key points appear here when someone approves one or Present has a result."
 #~ msgstr "Klíčové body se tu objeví, jakmile někdo některý schválí nebo bude k dispozici výsledek v Present."
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Key points by conversation"
-msgstr "Klíčové body podle rozhovoru"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Key points by conversation"
+#~ msgstr "Klíčové body podle rozhovoru"
 
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "Layout"
@@ -750,16 +818,24 @@ msgid "Monitor shows a possible interruption. Check which devices need help befo
 msgstr "Monitor hlásí možné přerušení. Než budete pokračovat, ověřte, která zařízení potřebují pomoc."
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Move step {order} down"
-msgstr "Posunout krok {order} dolů"
+#~ msgid "Move step {order} down"
+#~ msgstr "Posunout krok {order} dolů"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Move step {order} up"
-msgstr "Posunout krok {order} nahoru"
+#~ msgid "Move step {order} up"
+#~ msgstr "Posunout krok {order} nahoru"
 
 #: src/features/present-map/presentation/Keys.tsx
 msgid "Move time window"
 msgstr "Posunout časový úsek"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Move view {order} down"
+msgstr "Posunout zobrazení {order} dolů"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Move view {order} up"
+msgstr "Posunout zobrazení {order} nahoru"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/presentation/StakeholderSlide.tsx
@@ -781,8 +857,13 @@ msgstr "Nové výsledky se mohou objevit ve veřejné prezentaci."
 
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/workspace/Library.tsx
-msgid "New story"
-msgstr "Nový příběh"
+msgid "New sequence"
+msgstr "Nová sekvence"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "New story"
+#~ msgstr "Nový příběh"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/workspace/Playback.tsx
@@ -797,8 +878,12 @@ msgid "Next slide"
 msgstr "Další snímek"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Next step"
-msgstr "Další krok"
+#~ msgid "Next step"
+#~ msgstr "Další krok"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Next view"
+msgstr "Další zobrazení"
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
@@ -910,13 +995,17 @@ msgstr "Zobrazit jen body, které smí vidět publikum"
 msgid "Only the full set of approved conversations can open in a room with sharing enabled."
 msgstr "Když je sdílení zapnuté, můžete v sále zobrazit jen všechny schválené rozhovory najednou."
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Only visible to the project team."
 msgstr "Vidí pouze projektový tým."
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Only your project team can open this story. Speaker notes stay off the room screen."
-msgstr "Tento příběh může otevřít pouze váš projektový tým. Poznámky přednášejícího se na obrazovce v sále nezobrazují."
+msgid "Only your project team can open these views. Speaker notes stay out of presentations and reports."
+msgstr "Tato zobrazení může otevřít jen tým projektu. Poznámky přednášejícího se v prezentacích ani zprávách nezobrazují."
+
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "Only your project team can open this story. Speaker notes stay off the room screen."
+#~ msgstr "Tento příběh může otevřít pouze váš projektový tým. Poznámky přednášejícího se na obrazovce v sále nezobrazují."
 
 #: src/features/present-map/presentation/KindLegend.tsx
 msgid "Only: {name}"
@@ -957,6 +1046,10 @@ msgstr "Otevřít portál účastníků"
 #: src/features/present-map/workspace/Library.tsx
 msgid "Open report map"
 msgstr "Otevřít mapu zprávy"
+
+#: src/features/present-map/AskMapActions.tsx
+msgid "Open saved views or revisit an earlier version."
+msgstr "Otevřete uložená zobrazení nebo se vraťte k dřívější verzi."
 
 #: src/features/present-map/MapWorkshop.tsx
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
@@ -1032,11 +1125,10 @@ msgstr "Rychlost přehrávání"
 msgid "Playback uses existing results. A new analysis also reads conversations outside your current selection."
 msgstr "Při přehrávání se použijí stávající výsledky. Nová analýza zahrne i rozhovory mimo váš aktuální výběr."
 
-#: src/features/present-map/StoryPanel.tsx
-msgid "Points over time"
-msgstr "Body v čase"
+#: src/features/present-map/SavedViewsPanel.tsx
+#~ msgid "Points over time"
+#~ msgstr "Body v čase"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/presentation/PresentationBar.tsx
@@ -1102,10 +1194,14 @@ msgid "Previous slide"
 msgstr "Předchozí snímek"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Previous step"
-msgstr "Předchozí krok"
+#~ msgid "Previous step"
+#~ msgstr "Předchozí krok"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Previous view"
+msgstr "Předchozí zobrazení"
+
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Private"
 msgstr "Soukromá"
 
@@ -1123,13 +1219,18 @@ msgid "Private Map"
 msgstr "Soukromá mapa"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Project stories"
-msgstr "Příběhy projektu"
+#~ msgid "Project stories"
+#~ msgstr "Příběhy projektu"
 
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "Published story"
-msgstr "Zveřejněný příběh"
+msgid "Published report"
+msgstr "Zveřejněná zpráva"
+
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+#~ msgid "Published story"
+#~ msgstr "Zveřejněný příběh"
 
 #: src/features/present-map/AskMapActions.tsx
 msgid "Quick group feedback"
@@ -1154,8 +1255,8 @@ msgstr "Vycentrovat"
 #~ msgstr "Zkouška pouze v této kartě"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Rehearse from start"
-msgstr "Zkusit od začátku"
+#~ msgid "Rehearse from start"
+#~ msgstr "Zkusit od začátku"
 
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
@@ -1172,17 +1273,30 @@ msgstr "Vztah nalezen bez citované pasáže"
 msgid "Relationships"
 msgstr "Vztahy"
 
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Remove a view to add another."
+msgstr "Odeberte zobrazení, abyste mohli přidat další."
+
 #: src/features/present-map/StoryPanel.tsx
-msgid "Remove step {order}"
-msgstr "Odebrat krok {order}"
+#~ msgid "Remove step {order}"
+#~ msgstr "Odebrat krok {order}"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Remove view {order}"
+msgstr "Odebrat zobrazení {order}"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Rename story"
-msgstr "Přejmenovat příběh"
+msgid "Rename sequence"
+msgstr "Přejmenovat sekvenci"
+
+#: src/features/present-map/workspace/Library.tsx
+#~ msgid "Rename story"
+#~ msgstr "Přejmenovat příběh"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Reopen a saved story or revisit an earlier version."
-msgstr "Otevřete uložený příběh nebo se vraťte ke starší verzi."
+#~ msgid "Reopen a saved story or revisit an earlier version."
+#~ msgstr "Otevřete uložený příběh nebo se vraťte ke starší verzi."
 
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/workspace/Library.tsx
@@ -1199,8 +1313,8 @@ msgstr "Výsledky"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
-msgid "Resume"
-msgstr "Resume"
+#~ msgid "Resume"
+#~ msgstr "Resume"
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Resume motion"
@@ -1238,21 +1352,42 @@ msgid "Save a copy"
 msgstr "Uložit kopii"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Save a story to reopen it here with your project team."
-msgstr "Uložte příběh, abyste ho tu mohli znovu otevřít s projektovým týmem."
+#~ msgid "Save a story to reopen it here with your project team."
+#~ msgstr "Uložte příběh, abyste ho tu mohli znovu otevřít s projektovým týmem."
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Save and generate title"
 msgstr "Uložit a vytvořit název"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Save story"
-msgstr "Uložit příběh"
+#~ msgid "Save story"
+#~ msgstr "Uložit příběh"
 
 #. placeholder {0}: saved.version + 1
 #: src/features/present-map/workspace/Library.tsx
 msgid "Save version {0}"
 msgstr "Uložit verzi {0}"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save views"
+msgstr "Uložit zobrazení"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "Save views to open them here with your project team."
+msgstr "Uložte zobrazení a otevřete je zde spolu s týmem projektu."
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Save what’s on the map. Arrange your views, then let dembrane write a report for you to review."
+msgstr "Uložte, co vidíte na mapě. Seřaďte zobrazení a nechte dembrane napsat zprávu ke kontrole."
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Saved views"
+msgstr "Uložená zobrazení"
 
 #: src/features/present-map/PilotSession.tsx
 msgid "Scan to join this project"
@@ -1323,6 +1458,10 @@ msgstr "Výběr"
 msgid "Sequence"
 msgstr "Pořadí"
 
+#: src/features/present-map/workspace/Library.tsx
+msgid "Sequence name"
+msgstr "Název sekvence"
+
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Session tip"
 msgstr "Tip pro setkání"
@@ -1339,7 +1478,6 @@ msgstr "Nastavte si soukromou prezentaci a podívejte se, co lidé v sále uvid�
 msgid "Set up presentation"
 msgstr "Nastavit prezentaci"
 
-#: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/room/artifact.ts
 msgid "Shared words"
@@ -1422,11 +1560,11 @@ msgstr "U některých nahrávek se vyskytly chyby. Otevřete Monitor a podívejt
 msgid "Source"
 msgstr "Zdroj"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Source changed"
 msgstr "Zdroj se změnil"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Speaker notes"
 msgstr "Poznámky přednášejícího"
 
@@ -1468,12 +1606,12 @@ msgid "Steady"
 msgstr "Stabilní"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Step {order} options"
-msgstr "Možnosti kroku {order}"
+#~ msgid "Step {order} options"
+#~ msgstr "Možnosti kroku {order}"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Step title"
-msgstr "Název kroku"
+#~ msgid "Step title"
+#~ msgstr "Název kroku"
 
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Stop"
@@ -1484,8 +1622,8 @@ msgstr "Zastavit"
 #~ msgstr ""
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Stories could not be loaded."
-msgstr "Příběhy se nepodařilo načíst."
+#~ msgid "Stories could not be loaded."
+#~ msgstr "Příběhy se nepodařilo načíst."
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
@@ -1495,21 +1633,21 @@ msgstr "Příběhy se nepodařilo načíst."
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
-msgid "Story"
-msgstr "Příběh"
+#~ msgid "Story"
+#~ msgstr "Příběh"
 
 #: src/features/present-map/AskMapActions.tsx
 #: src/features/present-map/AskMapActions.tsx
-msgid "Story library"
-msgstr "Knihovna příběhů"
+#~ msgid "Story library"
+#~ msgstr "Knihovna příběhů"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Story options"
-msgstr "Možnosti příběhu"
+#~ msgid "Story options"
+#~ msgstr "Možnosti příběhu"
 
 #: src/features/present-map/workspace/Library.tsx
-msgid "Story title"
-msgstr "Název příběhu"
+#~ msgid "Story title"
+#~ msgstr "Název příběhu"
 
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Strained"
@@ -1517,16 +1655,25 @@ msgstr "Napjaté"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Suggest a sequence"
-msgstr "Navrhnout pořadí"
+#~ msgid "Suggest a sequence"
+#~ msgstr "Navrhnout pořadí"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Suggest views"
+msgstr "Navrhnout zobrazení"
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Suggested story"
-msgstr "Navržený příběh"
+#~ msgid "Suggested story"
+#~ msgstr "Navržený příběh"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Suggested views"
+msgstr "Navržená zobrazení"
 
 #: src/features/present-map/AskMapActions.tsx
-msgid "Tell a story"
-msgstr "Vyprávět příběh"
+#~ msgid "Tell a story"
+#~ msgstr "Vyprávět příběh"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "Tell a story (opens in a new tab to keep your draft)"
@@ -1565,16 +1712,24 @@ msgid "These arguments have no map positions."
 msgstr "Tyto argumenty nemají na mapě polohu."
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "These steps use the current selection. You can edit each one after adding it."
-msgstr "Tyto kroky vycházejí z aktuálního výběru. Po přidání je můžete upravit."
+#~ msgid "These steps use the current selection. You can edit each one after adding it."
+#~ msgstr "Tyto kroky vycházejí z aktuálního výběru. Po přidání je můžete upravit."
 
 #: src/features/present-map/useRehearsal.tsx
 #~ msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
 #~ msgstr "Při odchodu o tyto kroky přijdete. Prezentace a výsledky zůstanou beze změny."
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "These views are unavailable for this project or account."
+msgstr "Tato zobrazení nejsou pro tento projekt nebo účet dostupná."
+
 #: src/features/present-map/room/RoomControls.tsx
-msgid "This browser could not open a room screen. You can still rehearse privately."
-msgstr "V tomto prohlížeči se nepodařilo otevřít obrazovku pro sál. V soukromí můžete dál zkoušet."
+#~ msgid "This browser could not open a room screen. You can still rehearse privately."
+#~ msgstr "V tomto prohlížeči se nepodařilo otevřít obrazovku pro sál. V soukromí můžete dál zkoušet."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "This browser could not open a room screen. Your map is still private."
+msgstr "Prohlížeč nemohl otevřít obrazovku pro sál. Mapa je stále soukromá."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
@@ -1591,8 +1746,8 @@ msgstr "Tento soukromý náhled není pro tento projekt nebo účet dostupný."
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "This rehearsal is full. Remove a step to add another."
-msgstr "Zkouška je plná. Chcete-li přidat další krok, jeden odeberte."
+#~ msgid "This rehearsal is full. Remove a step to add another."
+#~ msgstr "Zkouška je plná. Chcete-li přidat další krok, jeden odeberte."
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "This selection could not be laid out. Try a smaller set."
@@ -1600,24 +1755,36 @@ msgstr "Tento výběr se nepodařilo uspořádat. Zkuste vybrat méně položek.
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This step has changed"
-msgstr "Tento krok se změnil"
+#~ msgid "This step has changed"
+#~ msgstr "Tento krok se změnil"
 
 #: src/features/present-map/room/RoomControls.tsx
-msgid "This step is on the room screen."
-msgstr "Tento krok je na obrazovce v sále."
+#~ msgid "This step is on the room screen."
+#~ msgstr "Tento krok je na obrazovce v sále."
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This step is private because some of its sources cannot be shown in the room."
-msgstr "Tento krok je soukromý, protože některé zdroje nelze ukázat publiku."
+#~ msgid "This step is private because some of its sources cannot be shown in the room."
+#~ msgstr "Tento krok je soukromý, protože některé zdroje nelze ukázat publiku."
 
 #: src/features/present-map/room/RoomPreview.tsx
-msgid "This step is private or has changed. Its contents cannot be shown in the room."
-msgstr "Tento krok je soukromý nebo se změnil. Jeho obsah nelze ukázat publiku."
+#~ msgid "This step is private or has changed. Its contents cannot be shown in the room."
+#~ msgstr "Tento krok je soukromý nebo se změnil. Jeho obsah nelze ukázat publiku."
 
 #: src/features/present-map/MapWorkshop.tsx
-msgid "This story is unavailable for this project or account."
-msgstr "Tento příběh není pro tento projekt nebo účet k dispozici."
+#~ msgid "This story is unavailable for this project or account."
+#~ msgstr "Tento příběh není pro tento projekt nebo účet k dispozici."
+
+#: src/features/present-map/MapWorkshop.tsx
+msgid "This view includes material that cannot be shown in the room."
+msgstr "Toto zobrazení obsahuje materiál, který nelze promítat v sále."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "This view is on the room screen."
+msgstr "Toto zobrazení je na obrazovce v sále."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This view is private or has changed. It cannot be shown in the room."
+msgstr "Toto zobrazení je soukromé nebo se změnilo. Nelze ho promítat v sále."
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "This view is unavailable. Check your connection, access and source material."
@@ -1659,7 +1826,7 @@ msgstr "Zkusit znovu"
 #~ msgid "Try the Map privately"
 #~ msgstr "Vyzkoušet mapu soukromě"
 
-#: src/features/present-map/StoryPanel.tsx
+#: src/features/present-map/SavedViewsPanel.tsx
 msgid "Undo"
 msgstr "Undo"
 
@@ -1672,8 +1839,8 @@ msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
 #: src/features/present-map/useRehearsal.tsx
-msgid "Unsaved changes to this story will be lost. Saved versions will stay in the library."
-msgstr "Neuložené změny tohoto příběhu se ztratí. Uložené verze zůstanou v knihovně."
+#~ msgid "Unsaved changes to this story will be lost. Saved versions will stay in the library."
+#~ msgstr "Neuložené změny tohoto příběhu se ztratí. Uložené verze zůstanou v knihovně."
 
 #: src/features/present-map/workspace/ReportQuestion.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
@@ -1720,9 +1887,37 @@ msgstr "Historie verzí"
 msgid "View"
 msgstr "Zobrazení"
 
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "View {order} options"
+msgstr "Možnosti zobrazení {order}"
+
+#: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/AskMapActions.tsx
+msgid "View library"
+msgstr "Knihovna zobrazení"
+
+#: src/features/present-map/workspace/Library.tsx
+msgid "View options"
+msgstr "Možnosti zobrazení"
+
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "View settings"
 msgstr "Nastavení zobrazení"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+#: src/features/present-map/MapWorkshop.tsx
+msgid "View source changed"
+msgstr "Zdroj zobrazení se změnil"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "View title"
+msgstr "Název zobrazení"
+
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+msgid "Views"
+msgstr "Zobrazení"
 
 #: src/features/present-map/PilotSession.tsx
 #: src/features/present-map/room/Presentation.tsx
@@ -1799,12 +1994,16 @@ msgid "What would you like to explore?"
 msgstr "What would you like to explore?"
 
 #: src/features/present-map/StoryPanel.tsx
-msgid "Where should the story begin?"
-msgstr "Kde by měl příběh začít?"
+#~ msgid "Where should the story begin?"
+#~ msgstr "Kde by měl příběh začít?"
 
 #: src/features/present-map/workspace/AskPanel.tsx
 msgid "Which objections were raised?"
 msgstr "Jaké námitky zazněly?"
+
+#: src/features/present-map/SavedViewsPanel.tsx
+msgid "Which view should readers see first?"
+msgstr "Které zobrazení mají čtenáři vidět jako první?"
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "Who hasn’t had a chance to speak yet?"
@@ -1835,3 +2034,7 @@ msgstr "Funguje dobře"
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "You can keep exploring while the arguments are prepared."
 msgstr "Než se připraví argumenty, můžete pokračovat v prozkoumávání."
+
+#: src/features/present-map/useSavedViews.tsx
+msgid "You’ll lose your changes to these views. Saved versions stay in the library."
+msgstr "Přijdete o úpravy těchto zobrazení. Uložené verze zůstanou v knihovně."

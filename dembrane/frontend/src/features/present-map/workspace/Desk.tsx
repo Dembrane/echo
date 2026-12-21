@@ -3,8 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { Button, Group, Loader, Popover, Stack, Text } from "@mantine/core";
 import {
 	BookmarkSimpleIcon,
-	BookOpenIcon,
-	CaretRightIcon,
+	BookmarksSimpleIcon,
 	ChatCircleDotsIcon,
 	LockSimpleIcon,
 	ProjectorScreenIcon,
@@ -61,9 +60,6 @@ interface Props {
 	historyOpen: boolean;
 	proposal: ReactNode;
 	askHere?: () => void;
-	hasStory: boolean;
-	following: boolean;
-	onFollow: (on: boolean) => void;
 	onAdd: (() => void) | null;
 }
 
@@ -87,9 +83,6 @@ export function Desk({
 	historyOpen,
 	proposal,
 	askHere,
-	hasStory,
-	following,
-	onFollow,
 	onAdd,
 }: Props) {
 	const { view, people, focus, facet, kind, argument } = place;
@@ -144,7 +137,7 @@ export function Desk({
 				? t`Version history`
 				: t`Library`
 			: opened === "story"
-				? t`Story`
+				? t`Saved views`
 				: opened === "results"
 					? people
 						? t`Who spoke`
@@ -159,14 +152,6 @@ export function Desk({
 									? t`Key point`
 									: t`Conversation`;
 	const mapAsk = () => (ask.enabled ? ask.open() : setPanel("ask"));
-	const showStory = () => {
-		setPanel("story");
-		if (ask.opened && rail.current?.clientWidth === 0) ask.close();
-	};
-	const resume = () => {
-		onFollow(true);
-		showStory();
-	};
 	const add = onAdd && (
 		<Button
 			color="gray"
@@ -174,9 +159,9 @@ export function Desk({
 			size="sm"
 			onClick={onAdd}
 			leftSection={<BookmarkSimpleIcon size={17} aria-hidden />}
-			aria-label={t`Add this view to story`}
+			aria-label={t`Add view`}
 		>
-			<Trans>Add to story</Trans>
+			<Trans>Add view</Trans>
 		</Button>
 	);
 	const project = (
@@ -213,21 +198,21 @@ export function Desk({
 						className={classes.addShortcut}
 						icon={BookmarkSimpleIcon}
 						action={onAdd}
-						label={t`Add this view to story`}
+						label={t`Add view`}
 					/>
 				)}
 				<Button
 					size="sm"
 					color="gray"
 					variant="subtle"
-					leftSection={<BookOpenIcon size={18} aria-hidden />}
+					leftSection={<BookmarksSimpleIcon size={18} aria-hidden />}
 					onClick={() => toggle("story")}
-					aria-label={t`Story`}
-					title={t`Story`}
+					aria-label={t`Saved views`}
+					title={t`Saved views`}
 					data-collapse-label
 					aria-expanded={opened === "story"}
 				>
-					<Trans>Story</Trans>
+					<Trans>Saved views</Trans>
 				</Button>
 				{roomReady ? (
 					project
@@ -320,42 +305,29 @@ export function Desk({
 						argument?.subset ||
 						argument?.query ||
 						(!privateContent && map.partial) ||
-						(hasStory && opened !== "story") ||
 						(selected && opened !== "details" && format === "map")) && (
 						<div className={classes.strip}>
-							{following ? (
-								<Text size="xs" c="dimmed">
-									<Trans>Following story</Trans>
+							{focus && (
+								<Text size="xs">
+									<Trans>Selection</Trans>
 								</Text>
-							) : (
-								<>
-									{focus && (
-										<Text size="xs">
-											<Trans>Selection</Trans>
-										</Text>
-									)}
-									{facet !== "all" && (
-										<Text size="xs">{facetLabel(facet)}</Text>
-									)}
-									{kind && (
-										<Text size="xs">
-											{kindLabel(kind as Parameters<typeof kindLabel>[0])}
-										</Text>
-									)}
-									{(matchesScope(place) ||
-										argument?.subset ||
-										argument?.query) && (
-										<Button
-											size="xs"
-											color="gray"
-											variant="subtle"
-											leftSection={<XIcon size={14} aria-hidden />}
-											onClick={clear}
-										>
-											<Trans>Clear filters</Trans>
-										</Button>
-									)}
-								</>
+							)}
+							{facet !== "all" && <Text size="xs">{facetLabel(facet)}</Text>}
+							{kind && (
+								<Text size="xs">
+									{kindLabel(kind as Parameters<typeof kindLabel>[0])}
+								</Text>
+							)}
+							{(matchesScope(place) || argument?.subset || argument?.query) && (
+								<Button
+									size="xs"
+									color="gray"
+									variant="subtle"
+									leftSection={<XIcon size={14} aria-hidden />}
+									onClick={clear}
+								>
+									<Trans>Clear filters</Trans>
+								</Button>
 							)}
 							{selected && opened !== "details" && format === "map" && (
 								<Button
@@ -374,18 +346,6 @@ export function Desk({
 										points shown here.
 									</Trans>
 								</Text>
-							)}
-							{hasStory && opened !== "story" && (
-								<Button
-									size="xs"
-									ms="auto"
-									variant="subtle"
-									color="gray"
-									rightSection={<CaretRightIcon size={14} aria-hidden />}
-									onClick={resume}
-								>
-									<Trans>Resume</Trans>
-								</Button>
 							)}
 						</div>
 					)}
@@ -425,7 +385,7 @@ export function Desk({
 									icon={XIcon}
 									label={
 										opened === "story"
-											? t`Hide story`
+											? t`Hide views`
 											: opened === "details"
 												? t`Clear selection`
 												: t`Close`

@@ -120,7 +120,7 @@ export function arrival(search: string): { trail: Trail; panel: Panel } {
 		open === "frames"
 	)
 		here.view = { ...here.view, layout: open };
-	if (params.has("story"))
+	if (panel === "views" || params.has("views") || params.has("story"))
 		return { panel: "story", trail: { back: [], forward: [], here } };
 	return {
 		panel:

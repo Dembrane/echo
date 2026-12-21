@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Button,
@@ -19,42 +19,43 @@ import {
 	DotsThreeIcon,
 	LockSimpleIcon,
 	PencilSimpleIcon,
-	PlayIcon,
 	PlusIcon,
 	TrashIcon,
 } from "@phosphor-icons/react";
 import { type Dispatch, useMemo, useState } from "react";
 import { CHAPTER_MAX } from "@/features/report-v2/contract/contract.gen";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
-import classes from "./StoryPanel.module.css";
+import classes from "./SavedViewsPanel.module.css";
 import {
 	type Change,
-	type Rehearsal,
-	type RehearsalStep,
 	type ResolvedStep,
 	resolveStep,
+	type SavedView,
+	type SavedViewSequence,
 } from "./story";
 import { arrangement, Tool } from "./workspace/Tools";
 
 export function stepLabel(resolved: ResolvedStep | null) {
-	if (!resolved) return t`This step has changed`;
+	if (!resolved) return t`View source changed`;
 	const { view, snapshot } = resolved;
 	if (view.selectedId && view.entity === "points")
-		return snapshot.points[0]?.phrase;
-	const conversation = snapshot.conversations[0];
+		return snapshot.points.find((point) => point.id === view.selectedId)
+			?.phrase;
+	const conversation = snapshot.conversations.find(
+		(item) => item.id === view.selectedId,
+	);
 	if (view.selectedId && conversation) {
 		const code = String(conversation.number).padStart(2, "0");
 		return conversation.title || t`Conversation ${code}`;
 	}
-	if (view.layout === "popcorn") return t`Popcorn`;
-	if (view.layout === "timeline")
-		return view.entity === "points"
-			? t`Points over time`
-			: t`Conversations over time`;
-	if (view.layout === "connections") return t`Shared words`;
-	if (view.layout === "frames" && view.entity === "points")
-		return t`Key points by conversation`;
-	return view.entity === "points" ? t`Key points` : t`Conversations`;
+	const points = snapshot.points.length;
+	const conversations = snapshot.conversations.length;
+	return view.entity === "points"
+		? plural(points, { one: "# key point", other: "# key points" })
+		: plural(conversations, {
+				one: "# conversation",
+				other: "# conversations",
+			});
 }
 
 function EditStep({
@@ -63,7 +64,7 @@ function EditStep({
 	cancel,
 	placeholder,
 }: {
-	step: RehearsalStep;
+	step: SavedView;
 	save: (change: Change) => void;
 	cancel: () => void;
 	placeholder?: string;
@@ -86,7 +87,7 @@ function EditStep({
 		>
 			<Stack gap="sm">
 				<TextInput
-					label={t`Step title`}
+					label={t`View title`}
 					placeholder={placeholder}
 					value={name}
 					onChange={(event) => setName(event.currentTarget.value)}
@@ -121,7 +122,7 @@ function EditStep({
 	);
 }
 
-export function StoryPanel({
+export function SavedViewsPanel({
 	snapshot,
 	story,
 	dispatch,
@@ -131,7 +132,7 @@ export function StoryPanel({
 	onDraft,
 }: {
 	snapshot: PilotSnapshot;
-	story: Rehearsal;
+	story: SavedViewSequence;
 	dispatch: Dispatch<Change>;
 	onAdd: (() => void) | null;
 	following: boolean;
@@ -152,16 +153,16 @@ export function StoryPanel({
 		onFollow(true);
 	};
 	return (
-		<Stack component="section" aria-label={t`Story`} gap="sm">
+		<Stack component="section" aria-label={t`Saved views`} gap="sm">
 			{!steps.length && (
 				<>
 					<Text size="lg">
-						<Trans>Where should the story begin?</Trans>
+						<Trans>Which view should readers see first?</Trans>
 					</Text>
 					<Text size="sm" c="dimmed">
 						<Trans>
-							Keep a view of the whole Map or select one contribution. Each step
-							remembers what was on screen.
+							Save what’s on the map. Arrange your views, then let dembrane
+							write a report for you to review.
 						</Trans>
 					</Text>
 				</>
@@ -174,13 +175,13 @@ export function StoryPanel({
 						onClick={onAdd ?? undefined}
 						leftSection={<PlusIcon aria-hidden size={16} />}
 					>
-						<Trans>Add this view to story</Trans>
+						<Trans>Add view</Trans>
 					</Button>
 				) : (
 					<Group gap={0} wrap="nowrap">
 						<Tool
 							icon={CaretLeftIcon}
-							label={t`Previous step`}
+							label={t`Previous view`}
 							disabled={index <= 0}
 							action={() => choose(index - 1)}
 						/>
@@ -189,7 +190,7 @@ export function StoryPanel({
 						</Text>
 						<Tool
 							icon={CaretRightIcon}
-							label={t`Next step`}
+							label={t`Next view`}
 							disabled={index === steps.length - 1}
 							action={() => choose(index + 1)}
 						/>
@@ -207,12 +208,12 @@ export function StoryPanel({
 			</Group>
 			{steps.length >= CHAPTER_MAX && !following && (
 				<Text size="xs" c="dimmed">
-					<Trans>This rehearsal is full. Remove a step to add another.</Trans>
+					<Trans>Remove a view to add another.</Trans>
 				</Text>
 			)}
 			{!steps.length && (
 				<Button variant="subtle" color="gray" size="sm" onClick={onDraft}>
-					<Trans>Suggest a sequence</Trans>
+					<Trans>Suggest views</Trans>
 				</Button>
 			)}
 			{steps.length > 0 && (
@@ -235,6 +236,7 @@ export function StoryPanel({
 									<div className={classes.row}>
 										<UnstyledButton
 											className={classes.pick}
+											data-testid={`saved-view-${order}`}
 											onClick={() => choose(i)}
 											aria-current={
 												following && activeId === id ? "step" : undefined
@@ -266,7 +268,7 @@ export function StoryPanel({
 													variant="subtle"
 													color="gray"
 													size="xs"
-													aria-label={t`Step ${order} options`}
+													aria-label={t`View ${order} options`}
 												>
 													<DotsThreeIcon aria-hidden size={20} />
 												</Button>
@@ -278,25 +280,25 @@ export function StoryPanel({
 														<PencilSimpleIcon aria-hidden size={16} />
 													}
 													onClick={() => setEdit(id)}
-												>{t`Edit step`}</Menu.Item>
+												>{t`Edit view`}</Menu.Item>
 												<Menu.Item
 													disabled={i === 0}
 													leftSection={<ArrowUpIcon aria-hidden size={16} />}
 													onClick={() =>
 														dispatch({ delta: -1, id, type: "move" })
 													}
-												>{t`Move step ${order} up`}</Menu.Item>
+												>{t`Move view ${order} up`}</Menu.Item>
 												<Menu.Item
 													disabled={i === steps.length - 1}
 													leftSection={<ArrowDownIcon aria-hidden size={16} />}
 													onClick={() =>
 														dispatch({ delta: 1, id, type: "move" })
 													}
-												>{t`Move step ${order} down`}</Menu.Item>
+												>{t`Move view ${order} down`}</Menu.Item>
 												<Menu.Item
 													leftSection={<TrashIcon aria-hidden size={16} />}
 													onClick={() => dispatch({ id, type: "remove" })}
-												>{t`Remove step ${order}`}</Menu.Item>
+												>{t`Remove view ${order}`}</Menu.Item>
 											</Menu.Dropdown>
 										</Menu>
 									</div>
@@ -325,7 +327,7 @@ export function StoryPanel({
 														variant="subtle"
 														className="app-flush"
 														onClick={() => setEdit(id)}
-													>{t`Edit step`}</Button>
+													>{t`Edit view`}</Button>
 												</div>
 											)
 										))}
@@ -333,33 +335,16 @@ export function StoryPanel({
 							);
 						})}
 					</ol>
-					<Group gap="xs">
-						{following ? (
-							<Button size="sm" onClick={() => onFollow(false)}>
-								<Trans>Explore the Map</Trans>
-							</Button>
-						) : (
-							<>
-								<Button
-									size="sm"
-									color="gray"
-									leftSection={<PlayIcon aria-hidden size={16} />}
-									onClick={() => choose(0)}
-								>
-									<Trans>Rehearse from start</Trans>
-								</Button>
-								{index > 0 && (
-									<Button
-										size="sm"
-										variant="subtle"
-										onClick={() => choose(index)}
-									>
-										<Trans>Resume</Trans>
-									</Button>
-								)}
-							</>
-						)}
-					</Group>
+					{following && (
+						<Button
+							size="sm"
+							color="gray"
+							variant="subtle"
+							onClick={() => onFollow(false)}
+						>
+							<Trans>Explore the Map</Trans>
+						</Button>
+					)}
 				</>
 			)}
 		</Stack>

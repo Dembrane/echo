@@ -49,9 +49,9 @@ function Actions({
 	const paths: readonly (readonly [Starter, string, string, string])[] = [
 		[
 			"story",
-			t`Tell a story`,
-			t`Choose points on the Map and rehearse in private.`,
-			"panel=story",
+			t`Build a report`,
+			t`Choose views on the map and turn them into a report.`,
+			"panel=views",
 		],
 		[
 			"popcorn",
@@ -74,8 +74,8 @@ function Actions({
 				]
 			: [
 					"library",
-					t`Story library`,
-					t`Reopen a saved story or revisit an earlier version.`,
+					t`View library`,
+					t`Open saved views or revisit an earlier version.`,
 					"panel=library",
 				],
 	];
@@ -188,7 +188,7 @@ function Actions({
 						)
 							ask.close();
 					}}
-				>{t`Story library`}</Button>
+				>{t`View library`}</Button>
 			)}
 			{open && (
 				<div id={helpId} aria-live="polite">
