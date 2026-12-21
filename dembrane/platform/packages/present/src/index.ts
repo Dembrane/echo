@@ -9,5 +9,6 @@ export {
   sanitizeMap,
   withoutNodes,
 } from "./map";
+export type { PilotSnapshot } from "./pilot/contract";
 export { type PresentRoutesDeps, presentRoutes, publicAudienceMap } from "./routes";
 export { conversationLegend } from "./service";

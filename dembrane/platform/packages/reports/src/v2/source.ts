@@ -1,7 +1,7 @@
 import { clientOf } from "@dembrane/analysis";
 import { contextForPrompt } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { usesAcceptedText } from "@dembrane/db";
+import { inRoomSql, usesAcceptedText } from "@dembrane/db";
 import { verifyStorage } from "@dembrane/verify";
 import { isUuid } from "../storage";
 import {
@@ -390,6 +390,60 @@ async function readRawConversations(db: Db, projectId: string): Promise<RawConve
        AND (c.landscape_status IS NULL OR c.landscape_entered_at IS NOT NULL)
      ORDER BY c.created_at, c.id`;
   return [...rows];
+}
+
+/**
+ * Same room gate, receipt item versions and opaque IDs as the report map. Keep
+ * old conversations with no receipt so their Present phrases still have a home.
+ * The room never needs host summaries, tags or demographics.
+ */
+export async function readPresentationSources(db: Db, projectId: string) {
+  if (!isUuid(projectId)) return { conversations: [], points: [] };
+  const sql = clientOf(db);
+  type Row = Pick<
+    RawConversationRow,
+    "conversation_id" | "recording_started_at" | "created_at" | "verified_title"
+  > & {
+    accepted_text: string | null;
+  };
+  const [conversations, rows] = await Promise.all([
+    sql<Row[]>`
+      SELECT c.id::text AS conversation_id, c.created_at, c.recording_started_at,
+             CASE WHEN c.landscape_status IS NOT NULL THEN coalesce(c.landscape_text, '') END AS accepted_text,
+             (SELECT i->>'text' FROM jsonb_array_elements(a.receipt->'items') i
+               WHERE i->>'block' = 'title' AND i->>'status' = 'approved' LIMIT 1) AS verified_title
+        FROM conversation c
+        LEFT JOIN conversation_artifact a
+               ON a.conversation_id = c.id AND a.key = 'receipt' AND a.approved_at IS NOT NULL
+       WHERE c.project_id = ${projectId} AND c.deleted_at IS NULL AND ${sql.unsafe(inRoomSql("c"))}
+       ORDER BY c.created_at, c.id`,
+    verifyStorage(db).reportPopcorns(projectId),
+  ]);
+  return {
+    conversations: conversations.map((c) => ({
+      dbId: c.conversation_id,
+      acceptedText: c.accepted_text,
+      id: conversationNodeId(projectId, c.conversation_id),
+      title: cleanText(c.verified_title, TITLE_MAX),
+      recordedAt:
+        c.recording_started_at || c.created_at
+          ? toIso(c.recording_started_at ?? c.created_at)
+          : null,
+    })),
+    points: normalizePopcorns(
+      rows.filter((r) => r.status === "approved" && r.popcorn_id),
+      {
+        anonymizeTranscripts: true,
+      },
+    ).map((p) => ({
+      id: popcornNodeId(projectId, p.conversationId, p.popcornId),
+      conversationId: conversationNodeId(projectId, p.conversationId),
+      phrase: p.phrase,
+      rev: p.rev,
+      kind: p.kind,
+      quote: p.quote,
+    })),
+  };
 }
 
 /**

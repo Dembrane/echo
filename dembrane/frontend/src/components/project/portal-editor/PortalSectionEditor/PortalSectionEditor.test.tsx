@@ -1253,6 +1253,15 @@ describe("Playlist", () => {
 			]
 		)[0].payload;
 	};
+	it("draws Explore and Verify as plain steps, without the Generated teal", () => {
+		const { container } = renderPage("explore", "mode", {
+			is_get_reply_enabled: true,
+			is_verify_enabled: true,
+		});
+		expect(container.querySelector('[data-kind="explore"]')).toBeTruthy();
+		expect(container.querySelector('[data-kind="verify"]')).toBeTruthy();
+		expect(container.querySelector("[data-model-label]")).toBeNull();
+	});
 	it("keeps a disabled map out of the preview without editing the project", () => {
 		renderPage("explore", "description");
 		expect(screen.getByRole("heading", { name: "Playlist" })).toBeTruthy();

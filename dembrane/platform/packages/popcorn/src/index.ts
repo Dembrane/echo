@@ -61,6 +61,7 @@ export {
   publishedBundle,
   rateLimit,
   readiness,
+  readRehearsalDeck,
   requireUnlockedFrame,
   retargetTranslation,
   rotatePublicToken,

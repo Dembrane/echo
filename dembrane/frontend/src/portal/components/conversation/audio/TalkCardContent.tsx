@@ -1,10 +1,11 @@
 import { Trans } from "@lingui/react/macro";
-import { Badge, Stack, Text } from "@mantine/core";
-import { CompassIcon, SparkleIcon, UserIcon } from "@phosphor-icons/react";
+import { Stack, Text } from "@mantine/core";
+import { CompassIcon, UserIcon } from "@phosphor-icons/react";
 import { Markdown } from "@/components/common/Markdown";
 import { API_BASE_URL } from "@/config";
 import type { CardImage } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
+import { GeneratedTag } from "../../frame/GeneratedTag";
 import { StageTip } from "../../frame/StageTip";
 import classes from "./TalkCardContent.module.css";
 
@@ -50,10 +51,7 @@ export const TalkCardContent = ({
 				data-source={source}
 				{...testId(`${name}-kicker`)}
 			>
-				<span
-					data-model-label={(!fromHost && !fallback) || undefined}
-					className="inline-flex items-start gap-2"
-				>
+				<span className="inline-flex items-start gap-2">
 					<Icon
 						size={20}
 						weight="light"
@@ -68,16 +66,7 @@ export const TalkCardContent = ({
 						)}
 					</Text>
 				</span>
-				{!fromHost && !fallback && (
-					<Badge
-						color="gray"
-						ms="auto"
-						className="shrink-0"
-						leftSection={<SparkleIcon size={16} weight="light" aria-hidden />}
-					>
-						<Trans id="participant.talk.source.generated">Generated</Trans>
-					</Badge>
-				)}
+				{!fromHost && !fallback && <GeneratedTag />}
 			</div>
 			{image && picture && (
 				<img

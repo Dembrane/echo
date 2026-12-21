@@ -7298,7 +7298,7 @@ msgid "Generate tensions"
 msgstr "Spanningen genereren"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkCardContent.tsx
+#: src/portal/components/frame/GeneratedTag.tsx
 msgid "participant.talk.source.generated"
 msgstr "Gegenereerd"
 

@@ -82,11 +82,11 @@ export interface DeckSnapshot {
 }
 
 export interface DeckAnalysis {
-  /** The deck's current (or a pinned) snapshot's objects; `latest`: curated kinds at their current revision. */
+  /** Resolve the pinned revisions by default, curated kinds with true and all current heads with "all". */
   deckObjects(
     projectId: string,
     snapshotId?: string | null,
-    latest?: boolean,
+    latest?: boolean | "all",
   ): Promise<DeckObjects>;
   /** Objects currently withdrawn from every audience view. */
   excludedObjectIds(projectId: string): Promise<Set<string>>;
@@ -212,7 +212,7 @@ export function analysisDeck(store: AnalysisStore): DeckAnalysis {
       });
       return scope === null || scope.writer === "analysis";
     },
-    async deckObjects(projectId, snapshotId, latest = false) {
+    async deckObjects(projectId, snapshotId, latest: boolean | "all" = false) {
       let snapshot = snapshotId
         ? await resolveSnapshot(store, { projectId, snapshotId })
         : await current(projectId);
@@ -225,14 +225,32 @@ export function analysisDeck(store: AnalysisStore): DeckAnalysis {
       const moved = latest
         ? await currentOf(
             projectId,
-            [...contents.revisions.values()].filter((r) => CURATED_TYPES.has(r.type)),
+            [...contents.revisions.values()].filter(
+              (r) => latest === "all" || CURATED_TYPES.has(r.type),
+            ),
           )
         : new Map<string, ObjectRevision>();
       const popcorn = new Map<string, DeckRevision[]>();
       const tensions: DeckRevision[] = [];
       const stakeholders: DeckRevision[] = [];
       for (const pinned of contents.revisions.values()) {
-        const rev = revision(moved.get(pinned.id) ?? pinned);
+        const head = moved.get(pinned.id);
+        let rev = revision(head ?? pinned);
+        if (head && rev.type === "popcorn" && head.provenance.origin === "authored") {
+          // Authored revisions keep source refs but replace the producer's
+          // metadata. Do not lose a hide key or make a qualified phrase public.
+          const original = dict(pinned.provenance.extra);
+          rev = {
+            ...rev,
+            extra: {
+              ...rev.extra,
+              phraseId: original.phraseId,
+              kind: original.kind,
+              qualifiers: original.qualifiers,
+              verbatim: false,
+            },
+          };
+        }
         if (rev.type === "popcorn") {
           const cid = rev.sourceConversationIds.find(Boolean) ?? pyStrOr(rev.extra.conversationId);
           if (cid) popcorn.set(cid, [...(popcorn.get(cid) ?? []), rev]);
