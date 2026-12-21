@@ -1,5 +1,8 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Center, Text } from "@mantine/core";
+import { ActionIcon, Center, Text, Tooltip } from "@mantine/core";
+import { useFullscreen } from "@mantine/hooks";
+import { ArrowsInIcon, ArrowsOutIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useReportV2Catalog } from "@/features/report-v2/i18n";
 import { usePilotCatalog } from "../i18n";
@@ -11,6 +14,7 @@ import { useRoomRead } from "./useRoomRead";
 /** A separate audience entry, outside the project shell and the dashboard's
  * data providers. An unpaired address cannot request a project or a story. */
 export function RoomScreen() {
+	const { fullscreen, toggle } = useFullscreen();
 	const [nonce] = useState(() => window.location.hash.slice(1));
 	const { frame, acknowledge, position } = useScreenFrame(nonce);
 	const read = useRoomRead(frame, true);
@@ -43,12 +47,32 @@ export function RoomScreen() {
 				</Text>
 			</Center>
 		);
+	const label = fullscreen ? t`Exit fullscreen` : t`Full screen`;
+	const sizeControl = document.fullscreenEnabled ? (
+		<Tooltip label={label} withArrow openDelay={250}>
+			<ActionIcon
+				variant="subtle"
+				size="lg"
+				color="gray"
+				aria-label={label}
+				data-room-display
+				onClick={toggle}
+			>
+				{fullscreen ? (
+					<ArrowsInIcon size={20} aria-hidden />
+				) : (
+					<ArrowsOutIcon size={20} aria-hidden />
+				)}
+			</ActionIcon>
+		</Tooltip>
+	) : undefined;
 	return (
 		<main className={classes.screen}>
 			<Presentation
 				key={`${frame?.stepId}-${frame?.reportId ?? "room"}`}
 				content={read.content}
 				receive={position}
+				projector={sizeControl}
 			/>
 		</main>
 	);

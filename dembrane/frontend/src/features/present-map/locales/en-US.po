@@ -411,6 +411,10 @@ msgstr "End of time window"
 msgid "Except: {name}"
 msgstr "Except: {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Exit fullscreen"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Explore the Map"
@@ -462,6 +466,10 @@ msgstr "Friction"
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "From your Host guide"
 msgstr "From your Host guide"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Full screen"
 
 #: src/features/present-map/AskMapActions.tsx
 msgid "Get one private suggestion from your guide or Monitor."

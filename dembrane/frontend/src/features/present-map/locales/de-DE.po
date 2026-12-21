@@ -411,6 +411,10 @@ msgstr "Ende des Zeitfensters"
 msgid "Except: {name}"
 msgstr "Außer {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Vollbild verlassen"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Karte erkunden"
@@ -462,6 +466,10 @@ msgstr "Reibung"
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "From your Host guide"
 msgstr "Aus deinem Host-Leitfaden"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Vollbild"
 
 #: src/features/present-map/AskMapActions.tsx
 msgid "Get one private suggestion from your guide or Monitor."

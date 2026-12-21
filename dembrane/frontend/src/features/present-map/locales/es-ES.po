@@ -411,6 +411,10 @@ msgstr "Fin del intervalo"
 msgid "Except: {name}"
 msgstr "Excepto {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Salir de pantalla completa"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Explorar el mapa"
@@ -462,6 +466,10 @@ msgstr "Fricción"
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "From your Host guide"
 msgstr "De tu guía del anfitrión"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Pantalla completa"
 
 #: src/features/present-map/AskMapActions.tsx
 msgid "Get one private suggestion from your guide or Monitor."

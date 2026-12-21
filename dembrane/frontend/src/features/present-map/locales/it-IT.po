@@ -411,6 +411,10 @@ msgstr "Fine dell’intervallo"
 msgid "Except: {name}"
 msgstr "Tranne {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Esci dalla modalità a schermo intero"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Esplora la mappa"
@@ -462,6 +466,10 @@ msgstr "Attriti"
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "From your Host guide"
 msgstr "Dalla tua guida per l’host"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Schermo intero"
 
 #: src/features/present-map/AskMapActions.tsx
 msgid "Get one private suggestion from your guide or Monitor."

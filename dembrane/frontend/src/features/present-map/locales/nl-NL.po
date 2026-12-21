@@ -411,6 +411,10 @@ msgstr "Einde van tijdvenster"
 msgid "Except: {name}"
 msgstr "Behalve {name}"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Volledig scherm sluiten"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Kaart verkennen"
@@ -462,6 +466,10 @@ msgstr "Wrijving"
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "From your Host guide"
 msgstr "Uit je hostgids"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "Volledig scherm"
 
 #: src/features/present-map/AskMapActions.tsx
 msgid "Get one private suggestion from your guide or Monitor."
