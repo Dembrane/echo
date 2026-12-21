@@ -50,7 +50,7 @@ Koppel je met dembrane of draai je het zelf, begin dan bij de [gids voor externe
 | Een wijziging uitbrengen | [Deployment en releases](./deployment-and-releases.nl-NL.md) |
 | Supporttickets uitbrengen | [Supporttickets uitbrengen](./support-ticketing-release.nl-NL.md) |
 | Upgrade, opname en delen controleren | [Het kaartportaal uitbrengen](./card-portal-release.nl-NL.md) |
-| Een oefening en het zaalscherm testen | [De privékaart uitbrengen](./private-map-release.nl-NL.md) |
+| Opgeslagen weergaven en het zaalscherm testen | [De privékaart uitbrengen](./private-map-release.nl-NL.md) |
 | Een pagina van deze documentatie wijzigen | [De documentatie onderhouden](./maintaining-docs.nl-NL.md) |
 
 ## De bestanden die beslissen

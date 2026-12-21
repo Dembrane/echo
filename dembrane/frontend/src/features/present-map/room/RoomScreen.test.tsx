@@ -250,6 +250,38 @@ describe("the same-computer room screen", () => {
 			}),
 		).toBeNull();
 	});
+	it("starts with the whole room, then keeps every matching point, including a lone objection", () => {
+		const result = resolveRoom(openingFrame(projectId, "conversations"), {
+			...room,
+			points: [
+				{ ...room.points[0], kind: "need" },
+				{ ...room.points[1], kind: "need" },
+				{
+					...room.points[0],
+					id: "point0000003",
+					kind: "objection",
+					phrase: "Keep the pavement clear",
+				},
+			],
+		});
+		if (!result) throw new Error("Missing room view");
+		const artifact = roomArtifact(result, "en-US");
+		const chapters = artifact.chapters;
+		expect(chapters.map((c) => c.stage.savedView?.ids.length)).toEqual([
+			3, 2, 1,
+		]);
+		expect(chapters[1].stage.savedView?.ids).toEqual(
+			room.points.map((p) => p.id),
+		);
+		expect(chapters[2].body).toBe("Keep the pavement clear");
+		expect(
+			chapters.every(
+				(c) =>
+					c.stage.camera.type === "fit_all" && c.stage.focusIds.length === 0,
+			),
+		).toBe(true);
+	});
+
 	it("offers only conversation views and uses approved summaries for shared words before the first point", () => {
 		const opening = openingFrame(projectId, "conversations");
 		const result = resolveRoom(opening, {

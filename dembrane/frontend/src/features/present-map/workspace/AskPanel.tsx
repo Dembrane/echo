@@ -19,7 +19,7 @@ import { CHAPTER_MAX } from "@/features/report-v2/contract/contract.gen";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import { stepLabel } from "../SavedViewsPanel";
 import { resolveStep, type SavedView } from "../story";
-import { Totals } from "./Tools";
+import { arrangement, Totals } from "./Tools";
 import classes from "./workspace.module.css";
 
 export interface AskPanelProps {
@@ -45,7 +45,7 @@ export function AskPanel({
 	const steps = proposal?.map((step) => resolveStep(step, snapshot)) ?? [];
 	return (
 		<Stack gap="md">
-			{focus ? (
+			{proposal ? null : focus ? (
 				<Group gap="xs" align="start">
 					<Text size="sm" lineClamp={2} style={{ flex: 1 }} dir="auto">
 						{focusLabel}
@@ -67,22 +67,44 @@ export function AskPanel({
 					<Text size="lg">
 						<Trans>Suggested views</Trans>
 					</Text>
-					<Text size="sm" c="dimmed">
-						<Trans>Based on your selection. You can edit each view.</Trans>
-					</Text>
-					{proposal.map((s, i) => (
-						<div key={s.chapter.id} className={classes.proposed}>
-							<Text size="xs" c="dimmed">
-								{String(i + 1).padStart(2, "0")}
-							</Text>
-							<Stack gap={4}>
-								<Text>{s.chapter.title}</Text>
-								<Text size="sm" c="dimmed" lineClamp={4}>
-									{stepLabel(steps[i])}
+					{steps.some((s) => !s) ? (
+						<Text size="sm" role="status">
+							<Trans>
+								Some sources changed. Ask for new views before adding them.
+							</Trans>
+						</Text>
+					) : (
+						<Text size="sm" c="dimmed">
+							<Trans>
+								You can edit these views before saving. Nothing is published.
+							</Trans>
+						</Text>
+					)}
+					{proposal.map((s, i) => {
+						const resolved = steps[i];
+						const layout =
+							resolved &&
+							arrangement(resolved.view.layout, resolved.view.entity)[1];
+						return (
+							<div key={s.chapter.id} className={classes.proposed}>
+								<Text size="xs" c="dimmed">
+									{String(i + 1).padStart(2, "0")}
 								</Text>
-							</Stack>
-						</div>
-					))}
+								<Stack gap={4}>
+									{resolved && <Text dir="auto">{s.chapter.title}</Text>}
+									{resolved && s.chapter.body && (
+										<Text size="sm" dir="auto">
+											{s.chapter.body}
+										</Text>
+									)}
+									<Text size="sm" c="dimmed" lineClamp={4}>
+										{layout && `${layout} · `}
+										{stepLabel(steps[i])}
+									</Text>
+								</Stack>
+							</div>
+						);
+					})}
 					{used + steps.length > CHAPTER_MAX && (
 						<Text size="sm">
 							<Trans>Remove a view to add another.</Trans>

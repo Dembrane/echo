@@ -9,7 +9,20 @@
  */
 export type Json = Record<string, unknown>;
 
+export interface ApprovedMap {
+  truncated: boolean;
+  points: {
+    id: string;
+    revision: string;
+    conversation: number;
+    phrase: string;
+    kind: string | null;
+  }[];
+}
+
 export interface AgentData {
+  /** Optional, invited projects only. Every read checks chat and report access. */
+  readMap?: () => Promise<ApprovedMap>;
   // ── project ─────────────────────────────────────────────────────────
   /** GET /agentic/projects/{p}/settings */
   projectSettings(): Promise<Json>;

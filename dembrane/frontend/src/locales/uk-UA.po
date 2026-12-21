@@ -12900,6 +12900,10 @@ msgstr "Зчитуємо навичку"
 msgid "Reading a transcript"
 msgstr "Зчитуємо стенограму"
 
+#: src/components/chat/agenticToolActivity.ts
+msgid "Reading approved key points"
+msgstr "Читання схвалених ключових тез"
+
 #: src/components/map/GenerationControls.tsx
 msgid "Reading conversations"
 msgstr "Зчитуємо розмови"
@@ -13902,6 +13906,10 @@ msgstr "Переглянути результати"
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Review the changed cards before saving."
 msgstr "Перевірте змінені картки перед збереженням."
+
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Review views on the Map"
+msgstr "Переглянути подання на мапі"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
@@ -15956,6 +15964,10 @@ msgstr "Запропоновані зміни тегів для вашого п�
 msgid "Suggested verification prompt"
 msgstr "Запропонований запит на перевірку"
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Suggested views"
+msgstr "Запропоновані подання"
+
 #: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Suggested:"
 msgstr "Suggested:"
@@ -15979,6 +15991,10 @@ msgstr "Пропонуємо запит на перевірку"
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting project changes"
 msgstr "Пропонуємо зміни до проєкту"
+
+#: src/components/chat/agenticToolActivity.ts
+msgid "Suggesting report views"
+msgstr "Підбір подань для звіту"
 
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting tag changes"

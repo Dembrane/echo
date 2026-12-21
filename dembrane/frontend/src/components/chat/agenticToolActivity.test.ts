@@ -8,9 +8,7 @@ import {
 	type ToolActivity,
 } from "./agenticToolActivity";
 
-const baseActivity = (
-	overrides: Partial<ToolActivity> = {},
-): ToolActivity => ({
+const baseActivity = (overrides: Partial<ToolActivity> = {}): ToolActivity => ({
 	endSeq: 2,
 	headline: "Noting this for the dembrane team",
 	id: "tool-noteInsight-call-1",
@@ -39,9 +37,7 @@ const insightOutput = (kind = "wish") =>
 
 describe("parseInsightNote", () => {
 	it("parses a noteInsight tool output into a structured note", () => {
-		const note = parseInsightNote(
-			baseActivity({ rawOutput: insightOutput() }),
-		);
+		const note = parseInsightNote(baseActivity({ rawOutput: insightOutput() }));
 		expect(note).toEqual({
 			content: "The host wants chat to open a specific dashboard tab.",
 			insightId: "insight-1",
@@ -182,6 +178,53 @@ describe("extractTopLevelToolActivity", () => {
 			name: "reachOutToDembraneSupport",
 			run_id: "call-reachOutToDembraneSupport",
 		},
+	});
+
+	it("retains complete view references beyond the text preview limit and rejects an invalid index", () => {
+		const refs = Array.from({ length: 3000 }, (_, i) => ({
+			id: String(i).padStart(12, "p"),
+			revision: String(i).padStart(20, "r"),
+		}));
+		const read = (indices: number[]) =>
+			extractTopLevelToolActivity([
+				toolEvent(1, "start", "proposeReport"),
+				{
+					...toolEvent(2, "end", "proposeReport"),
+					payload: {
+						data: {
+							output: {
+								kwargs: {
+									content: JSON.stringify({
+										project_id: "demo",
+										refs,
+										type: "map_report_proposal",
+										views: [
+											{
+												body: null,
+												entity: "points",
+												indices,
+												layout: "timeline",
+												title: "When did things change?",
+											},
+										],
+										visible_to_user: true,
+									}),
+								},
+							},
+						},
+						name: "proposeReport",
+						run_id: "call-proposeReport",
+					},
+				},
+			])[0];
+		const indices = refs.map((_, i) => i);
+		const activity = read(indices);
+		expect(activity.rawOutput).toBeNull();
+		expect(activity.report?.steps[0].ids).toEqual(refs.map((r) => r.id));
+		expect(activity.report?.steps[0].selectedId).toBeNull();
+		expect(read([...indices.slice(1), 3000]).report).toBeUndefined();
+		expect(read([...indices.slice(1), 1]).report).toBeUndefined();
+		expect(read([1, 2]).report).toBeUndefined();
 	});
 
 	it("names the ticket a logged support request became and links to it", () => {

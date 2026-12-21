@@ -133,6 +133,7 @@ import { useChat as useProjectChat } from "./hooks";
 import { InsightNoteCard } from "./InsightNoteCard";
 import { NavigationSuggestionCard } from "./NavigationSuggestionCard";
 import { ProjectUpdateSuggestionCard } from "./ProjectUpdateSuggestionCard";
+import { ReportSuggestionCard } from "./ReportSuggestionCard";
 import { TagsUpdateSuggestionCard } from "./TagsUpdateSuggestionCard";
 
 type AgenticChatPanelProps = {
@@ -1104,6 +1105,11 @@ export const AgenticChatPanel = ({
 					item: Extract<TimelineItem, { kind: "tool" }>;
 			  }
 			| {
+					kind: "report_suggestion";
+					id: string;
+					item: Extract<TimelineItem, { kind: "tool" }>;
+			  }
+			| {
 					kind: "canvas_suggestion";
 					id: string;
 					item: Extract<TimelineItem, { kind: "tool" }>;
@@ -1141,6 +1147,10 @@ export const AgenticChatPanel = ({
 			}
 			if (item.kind === "plan") {
 				nodes.push({ id: item.id, item, kind: "plan" });
+				continue;
+			}
+			if (item.report) {
+				nodes.push({ id: item.id, item, kind: "report_suggestion" });
 				continue;
 			}
 			const suggestions = tryParseTimelineSuggestion(item);
@@ -2074,6 +2084,15 @@ export const AgenticChatPanel = ({
 							) : null;
 						}
 
+						if (node.kind === "report_suggestion") {
+							return node.item.report ? (
+								<ReportSuggestionCard
+									key={node.id}
+									projectId={projectId}
+									proposal={node.item.report}
+								/>
+							) : null;
+						}
 						if (node.kind === "canvas_suggestion") {
 							const suggestion = parseCanvasSuggestion(node.item);
 							return suggestion ? (

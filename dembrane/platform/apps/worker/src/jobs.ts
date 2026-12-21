@@ -42,7 +42,7 @@ import {
   runtimeAnalysis,
   tickDeps,
 } from "@dembrane/popcorn";
-import { presentAdoption } from "@dembrane/present";
+import { approvedMapForAsk, presentAdoption } from "@dembrane/present";
 import {
   bookingInboxMessage,
   enquiryInboxMessage,
@@ -53,7 +53,7 @@ import {
 } from "@dembrane/pricing";
 import { defineJob, type JobDefinition, type Queue } from "@dembrane/queue";
 import { PostgresRateCounter, RateLimiter } from "@dembrane/ratelimit";
-import { reportsWorker } from "@dembrane/reports";
+import { readPresentationSources, reportsWorker } from "@dembrane/reports";
 import { MILLBROOK_IDS, samplesWorker } from "@dembrane/samples";
 import type { ObjectStorage } from "@dembrane/storage";
 import {
@@ -414,6 +414,17 @@ export function registrations(deps: {
       db,
       logger,
       config,
+      ...(config.analysis.enablePresent &&
+        config.reports.enableReportV2 && {
+          map: {
+            invited: (id) =>
+              config.analysis.presentMapProjects.some(
+                (project) => project.toLowerCase() === id.toLowerCase(),
+              ),
+            read: async (id, focus) =>
+              approvedMapForAsk(await readPresentationSources(db, id), focus),
+          },
+        }),
       databaseUrl: deps.databaseUrl,
       models: deps.models,
       participantEmail: config.projects.participantEmail,

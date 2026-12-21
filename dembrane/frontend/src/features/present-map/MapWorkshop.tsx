@@ -49,6 +49,7 @@ import { buildCells } from "./stakeholders/model";
 import {
 	captureStep,
 	captureView,
+	fromStoryStep,
 	initialStory,
 	resolveStep,
 	type SavedView,
@@ -154,6 +155,19 @@ export function MapWorkshop({
 		SavedView | "story" | "conversations" | null
 	>(null);
 	const ask = useProjectAsk();
+	const { proposal: incoming, received } = ask;
+	useEffect(() => {
+		if (!incoming || incoming.projectId !== projectId) return;
+		// The dock survives navigation between project pages. Only this
+		// private, current map can resolve the suggested source revisions.
+		const steps = incoming.steps.map((step) =>
+			fromStoryStep({ ...step, stepId: crypto.randomUUID() }, snapshot),
+		);
+		setProposal(steps);
+		setPreview(null);
+		setPanel("ask");
+		received(incoming);
+	}, [incoming, projectId, received, snapshot]);
 	const { story, following, dispatch, onFollow } = savedViews;
 	const { here } = trail;
 	const step = story.steps.find((s) => s.chapter.id === story.activeId);
@@ -447,8 +461,8 @@ export function MapWorkshop({
 			: null;
 	const propose = () => {
 		setProposal(suggestSequence(playable, target));
-		if (ask.enabled) ask.open();
-		else setPanel("ask");
+		if (ask.opened) ask.close();
+		setPanel("ask");
 	};
 	const action: AskPanelProps["open"] = (id) => {
 		if (id === "draft") {
@@ -482,16 +496,20 @@ export function MapWorkshop({
 	};
 	const askPanel = (
 		<AskPanel
-			snapshot={playable}
+			snapshot={proposal ? snapshot : playable}
 			focus={askHere}
 			focusLabel={interest?.label}
 			open={action}
 			proposal={proposal}
-			dismiss={() => setProposal(null)}
+			dismiss={() => {
+				setProposal(null);
+				if (panel === "ask") setPanel(null);
+			}}
 			used={story.steps.length}
 			accept={(steps) => {
 				dispatch({ steps, type: "append" });
 				setProposal(null);
+				if (ask.opened) ask.close();
 				onFollow(true);
 				setPanel("story");
 			}}

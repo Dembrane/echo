@@ -21,7 +21,7 @@ beide projecten de gewone presentatielink, een link naar een gepubliceerd
 rapport en een ingesloten rapport.
 
 1. Zet `ENABLE_PRESENT` aan en voeg de UUID van het testproject toe aan
-   `PRESENT_MAP_PROJECTS` op alle API-instanties. Scheid meerdere UUID's met komma's.
+   `PRESENT_MAP_PROJECTS` op alle API- en workerinstanties. Scheid meerdere UUID's met komma's.
 2. Meld je aan als host die het project mag bewerken, rapporten mag bekijken
    en gesprekken mag lezen. Overzicht moet nog steeds als eerste openen. Open
    Map in de zijbalk en “Stel vraag” in de bovenbalk. Controleer de oorspronkelijke
@@ -30,30 +30,34 @@ rapport en een ingesloten rapport.
    Beiden mogen geen resultaten ontvangen. Om te projecteren moet de host ook
    rapporten mogen publiceren. Er moet al een presentatie zijn en delen moet
    toegestaan zijn.
-4. Test het gepubliceerde verhaal in een omgeving waar de bètaversie van de
-   rapportkaart beschikbaar is in de API en het dashboard. De uitnodiging
-   verandert de instelling voor de rapportkaart in productie niet.
+4. Test het maken van een rapport als host met de juiste rechten. Zet
+   `ENABLE_REPORT_V2` aan op de test-API en de worker en gebruik een dashboard
+   waarin de rapportkaart beschikbaar is. De uitnodiging voor de kaart
+   verandert deze instellingen niet.
 
 ## De sessie van de host controleren
 
 | Actie | Verwacht resultaat |
 |---|---|
-| Kies “Presenteren” in de zijbalk. Ga met een selectie en een onopgeslagen verhaal terug naar de kaart. | In het testproject start Popcorn. De selectie en het concept blijven behouden. In het andere project opent de presentatie-editor. |
+| Kies “Presenteren” in de zijbalk. Ga met een selectie en niet-opgeslagen weergaven terug naar de kaart. | In het testproject start Popcorn. De selectie en het concept blijven behouden. In het andere project opent de presentatie-editor. |
 | Open Presenteren voordat iemand iets heeft bijgedragen. | Een host die een geopend portaal mag delen, ziet de QR-code. Bij voorbeeldprojecten, gesloten portalen en projecten waarvoor delen is geblokkeerd, verschijnt geen code. |
-| Keur alleen een titel of samenvatting goed. Toon live Popcorn in de zaal en keur daarna een kernpunt goed. | Het gesprek verschijnt zonder dat het aantal kernpunten stijgt. Bij de volgende verversing verschijnt het eerste kernpunt. Voor het opslaan van een verhaal of het projecteren van een gefilterde selectie zijn kernpunten nodig. |
+| Keur alleen een titel of samenvatting goed. Toon live Popcorn in de zaal en keur daarna een kernpunt goed. | Het gesprek verschijnt zonder dat het aantal kernpunten stijgt. Bij de volgende verversing verschijnt het eerste kernpunt. Voor het opslaan van een weergave of het projecteren van een gefilterde selectie zijn kernpunten nodig. |
 | Kies in een project met goedgekeurde bijdragen en zonder presentatie de knop “Presenteren” met het slotje of open “Liveanalyse”. Kies “Presentatie instellen”. | Er wordt een privépresentatie aangemaakt. Het afspelen gaat door. De host kiest apart wanneer de presentatie in de zaal verschijnt en wanneer de analyse begint. |
 | Open “Liveanalyse”, bekijk het menu en sluit het. | Er start geen analyse. “Eenmalig analyseren” leest het project één keer. Een liveanalyse inplannen is een aparte keuze. De kaartfilters beperken de analyse niet. |
-| Open “Verhaal” en daarna “Bibliotheek”. Controleer “Rapportkaart openen” en “Eerdere rapporten”. | De bibliotheek bevat opgeslagen verhalen en, als de bèta aanstaat, gepubliceerde en gearchiveerde rapportkaarten. Bestaande links naar rapporten en presentaties blijven werken. |
+| Open “Opgeslagen weergaven” en daarna “Bibliotheek”. Controleer “Rapportkaart openen” en “Eerdere rapporten”. | De bibliotheek bevat opgeslagen weergaven en, als de bèta aanstaat, gepubliceerde en gearchiveerde rapportkaarten. Bestaande links naar rapporten en presentaties blijven werken. |
 | Selecteer een kernpunt. Schakel via “Weergave-instellingen” naar Gesprekken en weer terug. Probeer Kaart, Popcorn en Dia’s op de livekaart en de rapportkaart. | Hetzelfde kernpunt blijft geselecteerd. De drie weergaven staan op één regel. De keuze voor inhoud en indeling staat in de onderste werkbalk. |
 | Kies “Lokale kaart” in “Weergave-instellingen”. Houd de muis boven een groep en kies “Bekijken”. | De groep blijft gemarkeerd als je naar de knoppen gaat. Er wordt niets opgeslagen of naar een taalmodel gestuurd. Op de livekaart behoud je met “Alleen deze tonen” de selectie in Popcorn en Dia’s. |
 | Open Popcorn via “Stel vraag”. Pauzeer, open Tijdlijn en kies een stip. | De zin en de stip hebben de kleur van het gesprek. Als je in Lijst een zin of een heel gesprek verbergt, verandert alleen deze selectie. |
 | Open een zin, volg een verwant punt en kies “Toon op kaart”. Ga terug. | De kaart selecteert het punt. Popcorn gaat terug naar het moment waarop je pauzeerde. Bij “Mogelijke bron” komen woorden overeen. Controleer de betekenis. |
-| Kies op de livekaart via “Weergave-instellingen” voor Belanghebbenden. Volg een paar vanuit de heatmap naar de dia. | Het getal telt de afzonderlijke gesprekken die voor dit paar worden aangehaald. Een lege cel bewijst niet dat de groepen geen relatie hebben. De fragmenten blijven privé. Als er nog geen resultaten zijn, vraagt “Belanghebbenden analyseren” een aparte analyse aan. Het zaalscherm blijft gelijk. |
+| Kies op de livekaart via “Weergave-instellingen” voor Belanghebbenden. Kies een trefwoord, schakel over naar “Netwerk” en open de dia. | De kleur geeft aan hoe de relatie is beoordeeld. Het trefwoord komt uit de beschrijving. Hetzelfde paar blijft geselecteerd. Open de fragmenten voor het aantal afzonderlijke gesprekken. Een leeg vak betekent dat er geen relatie is gevonden. |
+| Trek bij een paar met twee bronnen één bron in en open de heatmap opnieuw. | Het andere fragment blijft beschikbaar. De eerdere beschrijving, het trefwoord en de beoordeling verdwijnen. Als alle bronnen zijn ingetrokken, verdwijnt het paar. |
 | Kies Argumenten bij een project met een bestaande analyse. Open een gecombineerd argument in Popcorn en bekijk de dia. | Controleer de oorspronkelijke uitspraken, fragmenten en eventuele feitencheck. Goedkeuring door deelnemers staat los van de feitencheck. Argumenten en bronnen blijven buiten beeld in de zaal. “Argumenten ophalen”, “Opslaan en titel maken” en een nieuwe feitencheck vragen elk een aparte handeling. |
 | Kies “Vraag hierover” en controleer de bronnen. Ga naar een andere pagina in het project. | Je concept blijft open binnen het project. Bij verzending worden de genoemde gesprekken met hun transcripten toegevoegd. Als een bron verandert, moet je die opnieuw selecteren. |
 | Kies “Help me met mijn sessie”. | Staat Monitor uit, dan kan de host de gids gebruiken. Staat Monitor aan, dan kan de suggestie actuele aantallen gebruiken. Een conceptvraag opstellen doet geen beroep op een taalmodel. |
-| Kies bij twee verschillende weergaven “Aan verhaal toevoegen”. Verplaats een stap, maak de wijziging ongedaan, sla op en open de “Verhalenbibliotheek” via “Stel vraag”. | De opgeslagen versie herstelt de bronselectie. Als een bron is ingetrokken of gewijzigd, is de bijbehorende stap niet meer beschikbaar. |
-| Bewerk dezelfde versie in twee tabbladen en sla beide wijzigingen op. | Bij de tweede poging kun je een kopie opslaan. Beide hosts kunnen de eerdere versie openen. Het verhaal en de sprekersnotities blijven binnen het projectteam. |
+| Kies twee keer “Weergave toevoegen”. Wijzig de volgorde, maak de wijziging ongedaan, sla op en open de “Bibliotheek met weergaven” via “Stel vraag”. | Elke weergave opent met een overzicht van de selectie. Als een bron is ingetrokken of gewijzigd, is de bijbehorende weergave niet meer beschikbaar. |
+| Vraag om een geïllustreerd rapport over een vraag uit de gesprekken. Kies “Weergaven op de kaart bekijken”. | Controleer de voorgestelde indeling en bronnen. Met “Weergaven toevoegen” bewerk je de reeks zonder een rapport te maken. |
+| Kies met minstens drie verschillende goedgekeurde kernpunten “Rapport maken”. Controleer welke punten wegvallen en maak een concept. | Het concept bevat alleen geverifieerde punten en volgt de opgeslagen volgorde en indeling. Sprekersnotities blijven privé. Controleer het concept voor publicatie. |
+| Bewerk dezelfde versie in twee tabbladen en sla beide wijzigingen op. | Bij de tweede poging kun je een kopie opslaan. Beide hosts kunnen de eerdere versie openen. De weergaven en de sprekersnotities blijven binnen het projectteam. |
 
 ## Het zaalscherm controleren
 
@@ -61,12 +65,12 @@ Gebruik twee vensters in dezelfde browsersessie op één computer. Breid het
 bureaublad uit en projecteer alleen het zaalscherm. Houd het dashboard en de
 privéfragmenten op het scherm van de host.
 
-1. Verberg een punt in de presentatie-editor en neem het op in een oefening. Die
-   stap moet privé blijven. Gebruik “Beschikbaar voor de zaal” om een selectie
+1. Verberg een punt in de presentatie-editor en neem het op in een weergave. Die
+   weergave moet privé blijven. Gebruik “Beschikbaar voor de zaal” om een selectie
    te maken die de host mag projecteren.
 2. Start de presentatie vanaf de volledige kaart. Vergelijk “Gepubliceerd
-   verhaal” en “Livekaart” als beide beschikbaar zijn. Nieuwe punten horen
-   op de livekaart. Een opgeslagen stap en een gepubliceerd verhaal behouden
+   rapport” en “Livekaart” als beide beschikbaar zijn. Nieuwe punten horen
+   op de livekaart. Een opgeslagen weergave en een gepubliceerd rapport behouden
    elk hun eigen bronnen.
 3. Kies “Tonen in de zaal”. Blader door de hoofdstukken, probeer de lokale
    kaart, ga naar Popcorn en pauzeer. Het andere venster volgt ook op volledig
@@ -81,8 +85,8 @@ privéfragmenten op het scherm van de host.
 
 ## Toegang intrekken
 
-Verschijnt er privémateriaal of blijft een verouderde stap zichtbaar, kies dan
+Verschijnt er privémateriaal of blijft een verouderde weergave zichtbaar, kies dan
 “Scherm wissen” en sluit het zaalvenster onmiddellijk. Verwijder het project uit
-`PRESENT_MAP_PROJECTS` op alle API-instanties. Controleer of de privélinks geen
+`PRESENT_MAP_PROJECTS` op alle API- en workerinstanties. Controleer of de privélinks geen
 toegang meer geven en de oorspronkelijke presentatielinks nog werken. Laat de
 tabel met versies staan om het opgeslagen werk te behouden.

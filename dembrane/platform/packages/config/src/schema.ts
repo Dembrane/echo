@@ -503,7 +503,7 @@ export const schema = defineSchema({
   analysis: {
     presentMapProjects: key("PRESENT_MAP_PROJECTS", list.pipe(z.array(z.guid())).default([]), {
       description:
-        "Project IDs invited to the private Map rehearsal in Present. Empty by default. This does not enable report generation, publication or participant sharing.",
+        "Project IDs invited to the private Map. Set the same list on API and worker instances. Empty by default. Report creation and sharing require separate permissions.",
     }),
     enablePresent: key("ENABLE_PRESENT", bool.default(true), {
       description:

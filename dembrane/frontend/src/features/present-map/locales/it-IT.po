@@ -114,7 +114,6 @@ msgstr "* Un passaggio è citato anche per un’altra coppia."
 #~ msgstr "Una panchina all’ombra con spazio per una sedia a rotelle"
 
 #: src/features/present-map/workspace/sequence.ts
-#: src/features/present-map/workspace/sequence.ts
 msgid "A closer look"
 msgstr "Da vicino"
 
@@ -130,7 +129,7 @@ msgstr "Una linea tratteggiata indica che per questa relazione non è stato cita
 msgid "A language model can extract arguments and checkable claims from the project transcripts. You choose which claims to fact-check."
 msgstr "Un modello linguistico può estrarre argomenti e affermazioni verificabili dalle trascrizioni del progetto. Scegli tu quali affermazioni verificare."
 
-#. placeholder {0}: r.label
+#. placeholder {0}: r.label.replace(/[.]$/, "")
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "A language model described this relationship as “{0}”."
 msgstr "Un modello linguistico ha descritto questa relazione come «{0}»."
@@ -187,8 +186,8 @@ msgid "A source changed. Replace or remove the affected view before saving."
 msgstr "Una fonte è cambiata. Sostituisci o elimina la vista interessata prima di salvare."
 
 #: src/features/present-map/workspace/sequence.ts
-msgid "A starting point"
-msgstr "Un punto di partenza"
+#~ msgid "A starting point"
+#~ msgstr "Un punto di partenza"
 
 #: src/features/present-map/workspace/AskPanel.tsx
 #~ msgid "Add steps to story"
@@ -249,7 +248,6 @@ msgstr "Analizza le parti interessate"
 msgid "Analysis requested. The heatmap will appear here when the results are ready."
 msgstr "Analisi richiesta. La mappa di calore apparirà qui quando i risultati saranno pronti."
 
-#: src/features/present-map/workspace/sequence.ts
 #: src/features/present-map/presentation/MapSlide.tsx
 msgid "Another conversation"
 msgstr "Altra conversazione"
@@ -343,8 +341,8 @@ msgid "Based on the latest Monitor counts"
 msgstr "In base agli ultimi dati del Monitor"
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Based on your selection. You can edit each view."
-msgstr "In base alla tua selezione. Puoi modificare ogni vista."
+#~ msgid "Based on your selection. You can edit each view."
+#~ msgstr "In base alla tua selezione. Puoi modificare ogni vista."
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Before closing, ask which part of the conversation people most want others to understand."
@@ -1646,6 +1644,10 @@ msgstr "Alcune registrazioni sono ancora in fase di trascrizione. Nel frattempo,
 msgid "Some recordings show errors. Open Monitor to check which ones need attention."
 msgstr "Alcune registrazioni presentano errori. Apri Monitor per vedere quali richiedono attenzione."
 
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Some sources changed. Ask for new views before adding them."
+msgstr "Alcune fonti sono cambiate. Chiedi nuove viste prima di aggiungerle."
+
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Source"
 msgstr "Fonte"
@@ -2036,6 +2038,7 @@ msgstr "In attesa del primo contributo."
 msgid "Waiting for the room screen…"
 msgstr "In attesa dello schermo in sala…"
 
+#: src/features/present-map/workspace/sequence.ts
 #: src/features/present-map/workspace/AskPanel.tsx
 msgid "What came up over time?"
 msgstr "Cos’è emerso nel tempo?"
@@ -2136,6 +2139,10 @@ msgstr "Parole in comune"
 #: src/features/present-map/stakeholders/relationship.ts
 msgid "Working well"
 msgstr "Funziona bene"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "You can edit these views before saving. Nothing is published."
+msgstr "Puoi modificare queste viste prima di salvarle. Non verrà pubblicato nulla."
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "You can keep exploring while the arguments are prepared."

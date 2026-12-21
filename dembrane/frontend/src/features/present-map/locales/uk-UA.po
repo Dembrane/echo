@@ -114,7 +114,6 @@ msgstr "* Уривок також процитовано для іншої па�
 #~ msgstr "Лавка в затінку з місцем для крісла колісного"
 
 #: src/features/present-map/workspace/sequence.ts
-#: src/features/present-map/workspace/sequence.ts
 msgid "A closer look"
 msgstr "Детальніше"
 
@@ -130,7 +129,7 @@ msgstr "Пунктирна лінія означає, що для цього з�
 msgid "A language model can extract arguments and checkable claims from the project transcripts. You choose which claims to fact-check."
 msgstr "Мовна модель може виокремити з розшифровок проєкту аргументи й твердження, які можна перевірити. Ви вирішуєте, які твердження перевіряти."
 
-#. placeholder {0}: r.label
+#. placeholder {0}: r.label.replace(/[.]$/, "")
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "A language model described this relationship as “{0}”."
 msgstr "Мовна модель описала цей зв’язок як «{0}»."
@@ -187,8 +186,8 @@ msgid "A source changed. Replace or remove the affected view before saving."
 msgstr "Джерело змінено. Замініть або вилучіть відповідне подання перед збереженням."
 
 #: src/features/present-map/workspace/sequence.ts
-msgid "A starting point"
-msgstr "Відправна точка"
+#~ msgid "A starting point"
+#~ msgstr "Відправна точка"
 
 #: src/features/present-map/workspace/AskPanel.tsx
 #~ msgid "Add steps to story"
@@ -249,7 +248,6 @@ msgstr "Проаналізувати зацікавлені сторони"
 msgid "Analysis requested. The heatmap will appear here when the results are ready."
 msgstr "Запит на аналіз надіслано. Теплова карта з’явиться тут, коли результати будуть готові."
 
-#: src/features/present-map/workspace/sequence.ts
 #: src/features/present-map/presentation/MapSlide.tsx
 msgid "Another conversation"
 msgstr "Інша розмова"
@@ -343,8 +341,8 @@ msgid "Based on the latest Monitor counts"
 msgstr "За останніми даними Монітора"
 
 #: src/features/present-map/workspace/AskPanel.tsx
-msgid "Based on your selection. You can edit each view."
-msgstr "На основі вашого вибору. Кожне подання можна змінити."
+#~ msgid "Based on your selection. You can edit each view."
+#~ msgstr "На основі вашого вибору. Кожне подання можна змінити."
 
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Before closing, ask which part of the conversation people most want others to understand."
@@ -1646,6 +1644,10 @@ msgstr "Деякі записи ще розшифровуються. Поки ч
 msgid "Some recordings show errors. Open Monitor to check which ones need attention."
 msgstr "Деякі записи містять помилки. Відкрийте Монітор, щоб перевірити, які саме."
 
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "Some sources changed. Ask for new views before adding them."
+msgstr "Деякі джерела змінилися. Запросіть нові подання, перш ніж додавати їх."
+
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Source"
 msgstr "Джерело"
@@ -2036,6 +2038,7 @@ msgstr "Чекаємо на перший внесок."
 msgid "Waiting for the room screen…"
 msgstr "Очікуємо на екран у залі…"
 
+#: src/features/present-map/workspace/sequence.ts
 #: src/features/present-map/workspace/AskPanel.tsx
 msgid "What came up over time?"
 msgstr "Що з’явилося з часом?"
@@ -2136,6 +2139,10 @@ msgstr "Спільні слова"
 #: src/features/present-map/stakeholders/relationship.ts
 msgid "Working well"
 msgstr "Працює добре"
+
+#: src/features/present-map/workspace/AskPanel.tsx
+msgid "You can edit these views before saving. Nothing is published."
+msgstr "Ви можете відредагувати ці подання перед збереженням. Нічого не буде опубліковано."
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "You can keep exploring while the arguments are prepared."

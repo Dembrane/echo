@@ -12900,6 +12900,10 @@ msgstr "Čte se dovednost"
 msgid "Reading a transcript"
 msgstr "Čte se přepis"
 
+#: src/components/chat/agenticToolActivity.ts
+msgid "Reading approved key points"
+msgstr "Načítání schválených klíčových bodů"
+
 #: src/components/map/GenerationControls.tsx
 msgid "Reading conversations"
 msgstr "Čtení rozhovorů"
@@ -13902,6 +13906,10 @@ msgstr "Zkontrolovat výsledky"
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Review the changed cards before saving."
 msgstr "Před uložením zkontrolujte změněné karty."
+
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Review views on the Map"
+msgstr "Zkontrolovat zobrazení na mapě"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
@@ -15956,6 +15964,10 @@ msgstr "Navrhované změny štítků pro váš projekt"
 msgid "Suggested verification prompt"
 msgstr "Navrhované zadání pro ověření"
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Suggested views"
+msgstr "Navržená zobrazení"
+
 #: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Suggested:"
 msgstr "Suggested:"
@@ -15979,6 +15991,10 @@ msgstr "Navrhuje se zadání pro ověření"
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting project changes"
 msgstr "Navrhují se změny projektu"
+
+#: src/components/chat/agenticToolActivity.ts
+msgid "Suggesting report views"
+msgstr "Navrhování zobrazení pro zprávu"
 
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting tag changes"

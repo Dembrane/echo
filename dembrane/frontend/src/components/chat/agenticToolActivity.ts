@@ -1,4 +1,8 @@
 import { t } from "@lingui/core/macro";
+import {
+	parseReportProposal,
+	type ReportProposal,
+} from "@/features/ask/reportProposal";
 import type { AgenticRunEvent } from "@/lib/api";
 
 type AnyObject = Record<string, unknown>;
@@ -20,6 +24,7 @@ export type ToolActivity = {
 	rawInput: string | null;
 	rawOutput: string | null;
 	rawError: string | null;
+	report?: ReportProposal;
 };
 
 const MAX_RAW_LENGTH = 4000;
@@ -105,6 +110,10 @@ type ToolContext = {
 // the "working" pill, so they must read as something happening now.
 const buildHeadline = (toolName: string, context: ToolContext) => {
 	switch (toolName) {
+		case "readMap":
+			return t`Reading approved key points`;
+		case "proposeReport":
+			return t`Suggesting report views`;
 		case "proposeProjectUpdate":
 			return t`Suggesting project changes`;
 		case "proposeTagsUpdate":
@@ -270,11 +279,20 @@ const parseToolEvent = (event: AgenticRunEvent): ParsedToolEvent | null => {
 
 	const headline = buildHeadline(toolName, context);
 	const rawInput = formatRaw(input ?? data?.input ?? payload?.input);
-	const rawOutput = formatRaw(outputContent ?? output ?? data?.output);
+	const result = outputContent ?? output ?? data?.output;
+	// rawOutput is clipped for text previews. A proposal needs all of its
+	// source references, and none belong in a chat activity preview.
+	const isReport = toolName === "proposeReport";
+	const report =
+		isReport && status === "completed"
+			? parseReportProposal(result)
+			: undefined;
+	const rawOutput = isReport ? null : formatRaw(result);
 	const rawError = formatRaw(error ?? data?.error ?? guardrail);
 
 	return {
 		callId,
+		...(report && { report }),
 		headline,
 		link: ticket?.url ?? null,
 		rawError,
@@ -356,6 +374,7 @@ export const extractTopLevelToolActivity = (
 			rawError: parsed.rawError ?? existing.rawError,
 			rawInput: existing.rawInput ?? parsed.rawInput,
 			rawOutput: parsed.rawOutput ?? existing.rawOutput,
+			...(parsed.report && { report: parsed.report }),
 			status: parsed.status,
 			timestamp: parsed.timestamp,
 		};

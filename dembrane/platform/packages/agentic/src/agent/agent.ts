@@ -27,6 +27,7 @@ import {
 } from "./guard";
 import { createKnowledge, type Knowledge } from "./knowledge";
 import { LOOKUP_ANSWER_CHARS, LOOKUP_MAX_INPUT_TOKENS, LOOKUP_MAX_STEPS } from "./lookup";
+import { MAP_GUIDANCE } from "./map";
 import {
   formatCanvasActivitySection,
   formatMemorySection,
@@ -292,7 +293,7 @@ export function createAgent(opts: AgentOptions = {}): Agent {
 
   const budget = opts.readingBudgetTokens ?? DEFAULT_READING_BUDGET_TOKENS;
   // The tool definitions as sent, and their text for the input estimate; built once per list
-  // (two lists: canvas on or off).
+  // Each project only sees the tools enabled for it.
   const toolSets = new Map<string, { set: Record<string, Tool>; text: string }>();
   const toolSetOf = (tools: readonly ToolDef[]) => {
     const key = tools.map((t) => t.name).join(",");
@@ -460,7 +461,7 @@ export function createAgent(opts: AgentOptions = {}): Agent {
   return {
     async step(input, emit): Promise<StepResult> {
       const { ctx, data } = input;
-      const tools = toolsFor(ctx.canvasEnabled);
+      const tools = toolsFor(ctx.canvasEnabled, !!data.readMap);
       const names = new Set(tools.map((t) => t.name));
       const byName = new Map(tools.map((t) => [t.name, t]));
       const messageId = stepMessageId(ctx, input.stepIndex);
@@ -468,6 +469,7 @@ export function createAgent(opts: AgentOptions = {}): Agent {
       const [memory, canvas] = JSON.parse(await ambient(ctx, data)) as [string, string];
       const base = [
         systemPromptFor(ctx.canvasEnabled) + knowledge.promptSection(ctx.docsBaseUrl),
+        data.readMap ? MAP_GUIDANCE : "",
         memory,
         canvas,
       ]
@@ -597,9 +599,14 @@ export function createAgent(opts: AgentOptions = {}): Agent {
               toolCallId: c.id,
               name: c.name,
               input: inputArgs,
-              output,
+              output:
+                c.name === "readMap" ? { total_points: (output as Json).total_points } : output,
             });
-            return toolContent(output);
+            // The chat card needs exact references. The model only needs an
+            // acknowledgement, even for thousands of points.
+            return toolContent(
+              c.name === "proposeReport" ? { proposed: true, saved: false } : output,
+            );
           } catch (err) {
             const text = toolErrorText(err);
             await emitInOrder({

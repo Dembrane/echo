@@ -13,7 +13,7 @@ For what a host sees, read [chat and Ask](../../features/chat-and-ask.md).
 
 Hosts in the [private Map pilot](./private-map-release.md) can keep Ask open beside a project page. “Ask about this” stages a question and lists the source conversations. On Send, the API resolves the selected points or citations again, checks project access and attaches the conversations to the chat. The model can use the full transcripts of attached conversations.
 
-The shortcuts can open Popcorn, a stakeholder heatmap or a saved story without creating a chat. “Help me with my session” uses the Host guide or counts from `GET /api/v2/bff/conversations/monitor/summary`. These actions make no model request.
+The shortcuts can open Popcorn, a stakeholder heatmap or a saved view without creating a chat. “Help me with my session” uses the Host guide or counts from `GET /api/v2/bff/conversations/monitor/summary`. These actions make no model request.
 
 ## The two paths
 
@@ -69,13 +69,17 @@ When a run ends and nobody has the chat open, the person who asked gets an in-ap
 
 ### The tools
 
-There are 46 tools, and 37 when canvases are off for the project. They are defined in `packages/agentic/src/agent/tools.ts`, which is the list to trust.
+The standard set has 46 tools, or 37 with canvases off. See
+`packages/agentic/src/agent/tools.ts`. Invited Map projects with Report map
+enabled have two additional tools. Each call checks chat and project access,
+including permission to generate reports.
 
 | Group | Examples | What they do |
 |---|---|---|
 | Conversations | `listProjectConversations`, `findConversationsByKeywords`, `listConversationFullTranscript`, `grepConversationSnippets`, `getLiveConversationStatus` | List, search and read conversations, summaries and transcripts. Check live recordings. |
 | Documentation and skills | `listDocs`, `readDoc`, `grepDocs`, `readSkill` | Read the product documentation and the assistant's own skill files. |
 | Project | `getProjectSettings`, `getProjectTags`, `getPortalLink`, `listReports`, `readReport`, `readGoal`, `readChat` | Read settings, tags, the portal link, reports, the project goal and earlier chats. |
+| Map | `readMap`, `proposeReport` | Read up to 20 approved points at a time in the focused conversations or the whole project. Propose editable views using the current source versions. The host chooses whether to save, create a draft or publish. |
 | Proposals | `proposeProjectUpdate`, `proposeTagsUpdate`, `proposeCustomVerificationTopic`, `proposeGoal`, `navigateTo` | Show a card the host accepts or dismisses. `navigateTo` shows a shortcut to a page. |
 | Progress | `ack`, `updatePlan`, `sendProgressUpdate` | The plan and the progress messages. A plan has at most six steps. |
 | Memory | `readMemory`, `remember`, `amendMemory`, `forgetMemory` | Read and keep notes across chats. |

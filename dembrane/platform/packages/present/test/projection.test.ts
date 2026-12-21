@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  approvedMapForAsk,
   type PresentationSources,
   projectResults,
   type RehearsalDeck,
@@ -21,6 +22,34 @@ const receipt = {
   rev: 1,
 };
 const sources: PresentationSources = { conversations: [conversation], points: [receipt] };
+
+test("Ask gets only approved point text in focus, using the same numbers and revisions as Map", () => {
+  const project = {
+    conversations: [
+      conversation,
+      { ...conversation, id: "second", dbId: "second-db", title: "A private conversation title" },
+    ],
+    points: [
+      receipt,
+      { ...receipt, id: "other", conversationId: "second", phrase: "Save the shelter" },
+    ],
+  };
+  const map = projectResults(project, null, "host", false);
+  expect(approvedMapForAsk(project, new Set(["second-db"]))).toEqual({
+    truncated: false,
+    points: [
+      {
+        conversation: 2,
+        id: "other",
+        kind: "idea",
+        phrase: "Save the shelter",
+        revision: map.points[1]?.revision ?? "",
+      },
+    ],
+  });
+  expect(approvedMapForAsk(project, new Set()).points).toEqual([]);
+  expect(approvedMapForAsk(project, null).points).toHaveLength(2);
+});
 
 test("the first approved title or summary plays as a conversation, never as a made-up point", () => {
   const deck: RehearsalDeck = {

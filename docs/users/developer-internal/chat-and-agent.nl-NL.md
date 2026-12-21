@@ -14,7 +14,7 @@ Wat een host ziet, lees je bij [chat en Stel vraag](../../features/chat-and-ask.
 
 Hosts in de [proef met de privékaart](./private-map-release.nl-NL.md) kunnen “Stel vraag” naast een projectpagina openhouden. “Vraag hierover” zet een vraag klaar en toont de brongesprekken. Bij het verzenden zoekt de API de geselecteerde punten of citaten opnieuw op, controleert de toegang tot het project en voegt de gesprekken toe aan de chat. Het model kan de volledige transcripten van de toegevoegde gesprekken gebruiken.
 
-Met de snelkoppelingen open je Popcorn, de heatmap van belanghebbenden of een opgeslagen verhaal zonder een chat te maken. “Help me met mijn sessie” gebruikt de gids voor hosts of aantallen uit `GET /api/v2/bff/conversations/monitor/summary`. Deze acties doen geen beroep op een taalmodel.
+Met de snelkoppelingen open je Popcorn, de heatmap van belanghebbenden of een opgeslagen weergave zonder een chat te maken. “Help me met mijn sessie” gebruikt de gids voor hosts of aantallen uit `GET /api/v2/bff/conversations/monitor/summary`. Deze acties doen geen beroep op een taalmodel.
 
 ## De twee paden
 
@@ -70,13 +70,18 @@ Eindigt een run en heeft niemand de chat open, dan krijgt wie de vraag stelde ee
 
 ### De tools
 
-Er zijn 46 tools, en 37 als canvassen uit staan voor het project. Ze worden gedefinieerd in `packages/agentic/src/agent/tools.ts`, de lijst om op te vertrouwen.
+De standaardset bestaat uit 46 tools, of 37 als canvassen uitstaan. Zie
+`packages/agentic/src/agent/tools.ts`. Projecten die meedoen aan de proef en
+waarvoor de rapportkaart aanstaat, krijgen twee extra tools. Bij elke aanroep
+controleert de server de toegang tot de chat en het project, inclusief het recht
+om rapporten te maken.
 
 | Groep | Voorbeelden | Wat ze doen |
 |---|---|---|
 | Gesprekken | `listProjectConversations`, `findConversationsByKeywords`, `listConversationFullTranscript`, `grepConversationSnippets`, `getLiveConversationStatus` | Gesprekken, samenvattingen en transcripten opsommen, doorzoeken en lezen. Live opnames controleren. |
 | Documentatie en skills | `listDocs`, `readDoc`, `grepDocs`, `readSkill` | De productdocumentatie en de eigen skillbestanden van de assistent lezen. |
 | Project | `getProjectSettings`, `getProjectTags`, `getPortalLink`, `listReports`, `readReport`, `readGoal`, `readChat` | Instellingen, tags, de portallink, rapporten, het projectdoel en eerdere chats lezen. |
+| Kaart | `readMap`, `proposeReport` | Per keer maximaal 20 goedgekeurde kernpunten lezen uit de geselecteerde gesprekken of het hele project. Bewerkbare weergaven voorstellen met de huidige bronversies. De host kiest of die de weergaven opslaat, een concept maakt of het rapport publiceert. |
 | Voorstellen | `proposeProjectUpdate`, `proposeTagsUpdate`, `proposeCustomVerificationTopic`, `proposeGoal`, `navigateTo` | Een kaart tonen die de host accepteert of negeert. `navigateTo` toont een snelkoppeling naar een pagina. |
 | Voortgang | `ack`, `updatePlan`, `sendProgressUpdate` | Het plan en de voortgangsberichten. Een plan heeft hooguit zes stappen. |
 | Geheugen | `readMemory`, `remember`, `amendMemory`, `forgetMemory` | Notities over chats heen lezen en bewaren. |

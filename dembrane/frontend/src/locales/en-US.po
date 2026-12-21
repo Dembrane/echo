@@ -12904,6 +12904,10 @@ msgstr "Reading a skill"
 msgid "Reading a transcript"
 msgstr "Reading a transcript"
 
+#: src/components/chat/agenticToolActivity.ts
+msgid "Reading approved key points"
+msgstr "Reading approved key points"
+
 #: src/components/map/GenerationControls.tsx
 msgid "Reading conversations"
 msgstr "Reading conversations"
@@ -13906,6 +13910,10 @@ msgstr "Review results"
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Review the changed cards before saving."
 msgstr "Review the changed cards before saving."
+
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Review views on the Map"
+msgstr "Review views on the Map"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
@@ -15960,6 +15968,10 @@ msgstr "Suggested tag changes for your project"
 msgid "Suggested verification prompt"
 msgstr "Suggested verification prompt"
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Suggested views"
+msgstr "Suggested views"
+
 #: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Suggested:"
 msgstr "Suggested:"
@@ -15983,6 +15995,10 @@ msgstr "Suggesting a verification prompt"
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting project changes"
 msgstr "Suggesting project changes"
+
+#: src/components/chat/agenticToolActivity.ts
+msgid "Suggesting report views"
+msgstr "Suggesting report views"
 
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting tag changes"

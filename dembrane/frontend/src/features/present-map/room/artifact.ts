@@ -4,6 +4,7 @@ import type {
 	PublicReportV2Artifact,
 } from "@/features/report-v2/contract/contract.gen";
 import type { MapSource } from "@/features/report-v2/types";
+import { stepReferences } from "../story";
 import { pilotIndex, viewIdOf, worded } from "../viewer/model";
 import { suggestSequence } from "../workspace/sequence";
 import type { RoomContent } from "./roomFrame";
@@ -27,23 +28,26 @@ export function roomArtifact(
 		summary: c.popcornIds.length ? null : c.summary,
 	}));
 	const pointOf = new Map(snapshot.points.map((p) => [p.id, p]));
-	const chapters = suggestSequence(snapshot, view).map(
-		({ chapter }, i): Chapter => {
-			const point =
-				chapter.sourcePopcornIds.length === 1
-					? pointOf.get(chapter.sourcePopcornIds[0] ?? "")
-					: null;
-			return {
-				...chapter,
-				body: point
-					? worded(point)
-					: t`Open a contribution to see which conversation it came from and what else came up.`,
-				id: `live-${i}`,
-				stage: { ...chapter.stage, belowHorizon: "dim" },
-				viewId: point ? "connections" : viewIdOf(view),
-			};
-		},
-	);
+	const chapters = suggestSequence(snapshot, view).map((step, i): Chapter => {
+		const { chapter } = step;
+		const { entity, layout, ids, selectedId, playback } = stepReferences(step);
+		const point =
+			chapter.sourcePopcornIds.length === 1
+				? pointOf.get(chapter.sourcePopcornIds[0] ?? "")
+				: null;
+		return {
+			...chapter,
+			body: point
+				? worded(point)
+				: t`Open a contribution to see which conversation it came from and what else came up.`,
+			id: `live-${i}`,
+			stage: {
+				...chapter.stage,
+				savedView: { ids, layout, playback, selectedId },
+			},
+			viewId: viewIdOf({ entity, layout }),
+		};
+	});
 	return {
 		chapters,
 		conversations,

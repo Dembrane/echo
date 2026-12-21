@@ -11,8 +11,12 @@ import {
 	screen,
 	waitFor,
 } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { useEffect } from "react";
+import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { ReportSuggestionCard } from "@/components/chat/ReportSuggestionCard";
+import { ProjectAskProvider, useProjectAsk } from "@/features/ask/ProjectAsk";
+import type { ReportProposal } from "@/features/ask/reportProposal";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import { bff } from "@/lib/bff";
 import { ApiRequestError } from "@/lib/errors/read";
@@ -85,7 +89,14 @@ afterEach(() => {
 const origin = "/en-US/w/room/projects/demo/present?results=tensions";
 const pilot = "/en-US/w/room/projects/demo/present/map";
 
-function show(entry = origin) {
+function Invited() {
+	const { register } = useProjectAsk();
+	useEffect(() => {
+		register("room/demo");
+	}, [register]);
+	return <Outlet />;
+}
+function show(entry = origin, proposal?: ReportProposal) {
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
 	});
@@ -94,10 +105,24 @@ function show(entry = origin) {
 			{
 				children: [
 					{ element: <PilotInvitation projectId="demo" />, path: "present" },
-					{ element: <div>Ask home</div>, path: "chats/new" },
+					{
+						element: proposal ? (
+							<ReportSuggestionCard proposal={proposal} projectId="demo" />
+						) : (
+							<div>Ask home</div>
+						),
+						path: "chats/new",
+					},
 					{ element: <PilotRoute />, path: "present/map" },
 					{ element: <div>New report draft</div>, path: "report/map" },
 				],
+				element: proposal ? (
+					<ProjectAskProvider>
+						<Invited />
+					</ProjectAskProvider>
+				) : (
+					<Outlet />
+				),
 				path: "/:language/w/:workspaceId/projects/:projectId",
 			},
 		],
@@ -116,6 +141,81 @@ function show(entry = origin) {
 }
 
 describe("the private Map", () => {
+	it.each([false, true])(
+		"reviews Ask views against current approved points before adding them (stale: %s)",
+		async (stale) => {
+			const points: PilotSnapshot["points"] = [1, 2, 3].map((n) => ({
+				...data.points[0],
+				id: `k123456789a${n}`,
+				origin: "receipt",
+				phrase: `Bench ${n}`,
+				revision: String(n).padStart(20, "v"),
+				verified: true,
+			}));
+			const proposal: ReportProposal = {
+				projectId: "demo",
+				steps: [
+					{
+						body: "Why was the last bench removed?",
+						entity: "points",
+						ids: points.map((p) => p.id),
+						layout: "timeline",
+						playback: false,
+						revisions: points.map((p) => p.revision),
+						selectedId: null,
+						stepId: "proposed-1",
+						title: "Benches over time",
+					},
+				],
+			};
+			if (stale) points.pop();
+			vi.mocked(bff.get).mockResolvedValue({
+				...data,
+				canBuildReport: true,
+				points,
+			});
+			const { router } = show(
+				"/en-US/w/room/projects/demo/chats/new",
+				proposal,
+			);
+			fireEvent.click(
+				await screen.findByRole("button", { name: "Review views on the Map" }),
+			);
+			const add = await screen.findByRole("button", { name: "Add views" });
+			expect(router.state.location.pathname).toBe(pilot);
+			expect(router.state.location.search).toBe("");
+			expect(router.state.location.state).toBeNull();
+			expect(add.hasAttribute("disabled")).toBe(stale);
+			if (stale) {
+				expect(screen.getByText("View source changed")).toBeTruthy();
+				expect(
+					screen.queryByText("Why was the last bench removed?"),
+				).toBeNull();
+			} else {
+				expect(
+					screen.getByText("Why was the last bench removed?"),
+				).toBeTruthy();
+				fireEvent.click(add);
+				expect(
+					await screen.findByRole("button", { name: "Build a report" }),
+				).toBeTruthy();
+				expect(screen.getAllByText("Benches over time").length).toBeGreaterThan(
+					0,
+				);
+			}
+			expect(bff.put).not.toHaveBeenCalled();
+			expect(bff.post).not.toHaveBeenCalled();
+		},
+	);
+	it("keeps an Ask proposal in its own project", async () => {
+		show("/en-US/w/room/projects/demo/chats/new", {
+			projectId: "elsewhere",
+			steps: [],
+		});
+		expect(
+			screen.queryByRole("button", { name: "Review views on the Map" }),
+		).toBeNull();
+	});
 	it("asks before saving, then builds a draft from the pinned revision without private notes", async () => {
 		const verified: PilotSnapshot["points"] = [1, 2, 3].map((n) => ({
 			...data.points[0],

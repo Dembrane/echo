@@ -25,6 +25,27 @@ export interface PresentationSources {
 }
 export type RehearsalDeck = Awaited<ReturnType<typeof readRehearsalDeck>>;
 
+/** Ask can compose views from approved receipt points. The Map is still the
+ * authority for their ids and revisions. Never return the deck, notes, names,
+ * supporting quotations, timestamps or the original conversation ids. */
+export function approvedMapForAsk(sources: PresentationSources, focus: ReadonlySet<string> | null) {
+  const conversations =
+    focus === null ? sources.conversations : sources.conversations.filter((c) => focus.has(c.dbId));
+  const snapshot = projectResults({ ...sources, conversations }, null, "host", false);
+  // A focused chat still cites the numbers shown on the full map.
+  const numberOf = new Map(sources.conversations.map((c, i) => [c.id, i + 1]));
+  return {
+    truncated: snapshot.truncated,
+    points: snapshot.points.map(({ id, revision, conversationId, phrase, kind }) => ({
+      id,
+      revision,
+      conversation: numberOf.get(conversationId) ?? 0,
+      phrase,
+      kind,
+    })),
+  };
+}
+
 export const opaqueKey = (...parts: unknown[]) =>
   createHash("sha256").update(JSON.stringify(parts)).digest("base64url").slice(0, 20);
 
