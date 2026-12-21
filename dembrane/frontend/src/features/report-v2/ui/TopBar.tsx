@@ -87,7 +87,12 @@ export function TopBar({
 							aria-expanded={menuOpen}
 							data-testid="report-v2-mobile-menu"
 							leftSection={<ListIcon size={16} />}
-							onClick={() => setMenuOpen((o) => !o)}
+							onClick={(event) => {
+								// In WebKit a tap may leave focus on the page. Give Mantine
+								// a trigger to restore when the menu closes.
+								event.currentTarget.focus({ preventScroll: true });
+								setMenuOpen((o) => !o);
+							}}
 							size="sm"
 							variant="outline"
 						>

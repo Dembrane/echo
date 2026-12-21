@@ -1,11 +1,13 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Group, Text, Tooltip } from "@mantine/core";
+import { Button, Group, Popover, Stack, Text, Tooltip } from "@mantine/core";
 import {
 	BookmarkSimpleIcon,
 	BookOpenIcon,
 	CaretRightIcon,
 	ChatCircleDotsIcon,
+	LockSimpleIcon,
+	ProjectorScreenIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -42,6 +44,8 @@ interface Props {
 	panel: Panel;
 	setPanel: (panel: Panel) => void;
 	kinds: ReadonlySet<string>;
+	present: () => void;
+	roomReady: boolean;
 	storyContent: ReactNode;
 	historyOpen: boolean;
 	proposal: ReactNode;
@@ -64,6 +68,8 @@ export function Desk({
 	panel,
 	setPanel,
 	kinds,
+	present,
+	roomReady,
 	storyContent,
 	historyOpen,
 	proposal,
@@ -152,6 +158,16 @@ export function Desk({
 			</Button>
 		</Tooltip>
 	);
+	const project = (
+		<Button
+			size="sm"
+			leftSection={<ProjectorScreenIcon size={17} aria-hidden />}
+			onClick={present}
+			data-testid="map-present"
+		>
+			<Trans>Present</Trans>
+		</Button>
+	);
 	return (
 		<div
 			className={classes.desk}
@@ -175,6 +191,53 @@ export function Desk({
 					>
 						<Trans>Story</Trans>
 					</Button>
+					{roomReady ? (
+						project
+					) : (
+						<Popover position="bottom-end" width="min(20rem,85vw)" withArrow>
+							<Popover.Target>
+								<Button
+									color="gray"
+									size="sm"
+									leftSection={<LockSimpleIcon size={17} aria-hidden />}
+								>
+									<Trans>Present</Trans>
+								</Button>
+							</Popover.Target>
+							<Popover.Dropdown>
+								<Stack gap="sm">
+									<Text size="sm">
+										{people ? (
+											<Trans>
+												Stakeholder relationships and their passages stay
+												private. Select a pair and open its key points to choose
+												what to show.
+											</Trans>
+										) : (
+											<Trans>
+												Some of this view is private. Choose points cleared for
+												the room to preview them before presenting.
+											</Trans>
+										)}
+									</Text>
+									{!people && (
+										<Button
+											color="gray"
+											size="sm"
+											onClick={() =>
+												visit({
+													facet: "room",
+													view: { ...view, playback: false, selectedId: null },
+												})
+											}
+										>
+											<Trans>Only show points available to the room</Trans>
+										</Button>
+									)}
+								</Stack>
+							</Popover.Dropdown>
+						</Popover>
+					)}
 				</div>
 			</header>
 			<div className={classes.body} data-split={!!opened || undefined}>

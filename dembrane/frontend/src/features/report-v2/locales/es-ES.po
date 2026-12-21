@@ -376,6 +376,10 @@ msgstr "Comparando dos dimensiones lado a lado en el mapa."
 msgid "Connections"
 msgstr "Conexiones"
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Contributions withdrawn"
+msgstr "Aportaciones retiradas"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Conversation"
 msgstr "Conversación"
@@ -887,6 +891,10 @@ msgstr "Error al generar el informe"
 #: src/features/report-v2/routes/ReportShare.tsx
 msgid "Report map"
 msgstr "Mapa del informe"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Report options"
+msgstr "Opciones del informe"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
 msgid "Report story"

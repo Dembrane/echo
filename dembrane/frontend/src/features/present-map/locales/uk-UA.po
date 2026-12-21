@@ -155,6 +155,7 @@ msgid "Ask"
 msgstr "Ask"
 
 #: src/features/present-map/MapWorkshop.tsx
+#: src/features/present-map/workspace/ReportQuestion.tsx
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Ask about this"
 msgstr "Запитати про це"
@@ -170,6 +171,10 @@ msgstr "Назад до Ask"
 #: src/features/present-map/PilotRoute.tsx
 msgid "Back to Present"
 msgstr "До розділу «Презентувати»"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Back to rehearsal"
+msgstr "Назад до репетиції"
 
 #: src/features/present-map/workspace/Library.tsx
 msgid "Back to story"
@@ -200,6 +205,16 @@ msgstr "Скасувати"
 msgid "Cards"
 msgstr "Картки"
 
+#: src/features/present-map/room/RoomControls.tsx
+msgid "Checking the room screen…"
+msgstr "Перевіряємо екран у залі…"
+
+#: src/features/present-map/room/RoomScreen.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking this view…"
+msgstr "Перевіряємо цей вигляд…"
+
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
@@ -208,6 +223,10 @@ msgstr "Цитовані уривки"
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Clear filters"
 msgstr "Скинути фільтри"
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "Clear screen"
+msgstr "Очистити екран"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
@@ -289,6 +308,10 @@ msgstr "Розмови в часі"
 msgid "Copy private link to this step"
 msgstr "Скопіювати приватне посилання на цей крок"
 
+#: src/features/present-map/workspace/ReportQuestion.tsx
+msgid "Could not add the Map selection. Your message has not been sent."
+msgstr "Не вдалося додати вибране на мапі. Повідомлення не надіслано."
+
 #: src/features/present-map/MapWorkshop.tsx
 msgid "Could not open this story."
 msgstr "Не вдалося відкрити цю історію."
@@ -298,6 +321,7 @@ msgid "Could not save this story. Your changes are still here."
 msgstr "Не вдалося зберегти історію. Ваші зміни залишилися на сторінці."
 
 #: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 msgid "Details"
 msgstr "Подробиці"
 
@@ -350,6 +374,10 @@ msgstr "Кінець проміжку часу"
 msgid "Except: {name}"
 msgstr "Крім «{name}»"
 
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Exit fullscreen"
+msgstr "Вийти з повноекранного режиму"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Explore the Map"
 msgstr "Дослідити карту"
@@ -397,6 +425,10 @@ msgstr "Ви стежите за історією"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Friction"
 msgstr "Суперечності"
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "Full screen"
+msgstr "На весь екран"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Go back"
@@ -500,6 +532,10 @@ msgstr "Пов’язано на мапі"
 msgid "List"
 msgstr "Список"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Live Map"
+msgstr "Мапа наживо"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Live phrase"
 msgstr "Фраза наживо"
@@ -511,10 +547,12 @@ msgstr "Висловлювання наживо"
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 msgid "Map"
 msgstr "Мапа"
 
 #: src/features/present-map/workspace/selection.ts
+#: src/features/present-map/workspace/ReportQuestion.tsx
 msgid "Map selection"
 msgstr "Вибране на мапі"
 
@@ -548,6 +586,7 @@ msgstr "Нова історія"
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/workspace/Playback.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 #: src/features/present-map/presentation/Keys.tsx
 msgid "Next"
 msgstr "Next"
@@ -561,6 +600,7 @@ msgid "Next step"
 msgstr "Наступний крок"
 
 #: src/features/present-map/presentation/Stage.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 msgid "No contributions in this selection."
 msgstr "У цьому виборі немає внесків."
 
@@ -645,6 +685,10 @@ msgstr "По одній"
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "На карті вміщується лише частина проєкту. Підрахунки стосуються показаних тут пунктів."
 
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Only show points available to the room"
+msgstr "Показувати лише думки, доступні для показу в залі"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Only visible to the project team."
 msgstr "Видно лише команді проєкту."
@@ -661,9 +705,17 @@ msgstr "Лише «{name}»"
 msgid "Open"
 msgstr "Відкрити"
 
+#: src/features/present-map/room/artifact.ts
+msgid "Open a contribution to see which conversation it came from and what else came up."
+msgstr "Відкрийте внесок, щоб дізнатися, з якої він розмови і про що ще там ішлося."
+
 #: src/features/present-map/PilotRoute.tsx
 msgid "Open argument map"
 msgstr "Відкрити мапу аргументів"
+
+#: src/features/present-map/PilotRoute.tsx
+msgid "Open live Popcorn"
+msgstr "Відкрити Popcorn наживо"
 
 #: src/features/present-map/workspace/Library.tsx
 msgid "Open report map"
@@ -694,9 +746,17 @@ msgstr "Відтворити внесок"
 msgid "Play automatically"
 msgstr "Автоматичне відтворення"
 
+#: src/features/present-map/presentation/ReportReader.tsx
+msgid "Play conversation titles"
+msgstr "Показати назви розмов"
+
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Play from start"
 msgstr "Відтворити з початку"
+
+#: src/features/present-map/presentation/ReportReader.tsx
+msgid "Play key points"
+msgstr "Показати ключові думки"
 
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Playback speed"
@@ -709,6 +769,7 @@ msgstr "Думки в часі"
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 msgid "Popcorn"
 msgstr "Popcorn"
 
@@ -725,13 +786,23 @@ msgstr "Можливе джерело · {0}"
 msgid "Power"
 msgstr "Влада"
 
+#: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Present"
+msgstr "Презентувати"
+
 #: src/features/present-map/PilotRoute.tsx
 msgid "Present is reading the first conversations."
 msgstr "Present читає перші розмови."
 
+#: src/features/present-map/presentation/ReportReader.tsx
+msgid "Presentation mode"
+msgstr "Режим презентації"
+
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/workspace/Playback.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 #: src/features/present-map/presentation/Keys.tsx
 msgid "Previous"
 msgstr "Попередній"
@@ -766,6 +837,7 @@ msgid "Project stories"
 msgstr "Історії проєкту"
 
 #: src/features/present-map/workspace/Library.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Published story"
 msgstr "Опублікована історія"
 
@@ -786,6 +858,10 @@ msgstr "Центрувати"
 #: src/features/present-map/StoryPanel.tsx
 msgid "Rehearse from start"
 msgstr "Репетирувати з початку"
+
+#: src/features/present-map/presentation/ReportReader.tsx
+msgid "Rejoin presenter"
+msgstr "Повернутися до презентації"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
@@ -828,6 +904,11 @@ msgstr "Назад до слайда"
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Risk"
 msgstr "Ризик"
+
+#: src/features/present-map/room/RoomPreview.tsx
+#: src/features/present-map/room/RoomControls.tsx
+msgid "Room preview"
+msgstr "Попередній перегляд для залу"
 
 #: src/features/present-map/presentation/MapSlide.tsx
 msgid "Same conversation"
@@ -907,6 +988,7 @@ msgstr "Вибір"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/room/artifact.ts
 msgid "Shared words"
 msgstr "Спільні слова"
 
@@ -927,6 +1009,10 @@ msgstr "Показати всі"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Show evidence"
 msgstr "Показати джерело"
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "Show in room"
+msgstr "Показати в залі"
 
 #: src/features/present-map/workspace/Browse.tsx
 msgid "Show more"
@@ -952,8 +1038,17 @@ msgstr "Слайд {0} із {length}"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 msgid "Slides"
 msgstr "Слайди"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Some of this view is private. Choose points cleared for the room to preview them before presenting."
+msgstr "Частина цього подання приватна. Виберіть дозволені для показу думки, щоб переглянути їх перед презентацією."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Source"
+msgstr "Джерело"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Source changed"
@@ -975,6 +1070,10 @@ msgstr "Сцена"
 #: src/features/present-map/StakeholderResults.tsx
 msgid "Stakeholder relationships"
 msgstr "Зв’язки між зацікавленими сторонами"
+
+#: src/features/present-map/workspace/Desk.tsx
+msgid "Stakeholder relationships and their passages stay private. Select a pair and open its key points to choose what to show."
+msgstr "Зв’язки між зацікавленими сторонами й відповідні уривки залишаються приватними. Виберіть пару та відкрийте ключові думки, щоб вибрати, що показати."
 
 #: src/features/present-map/MapWorkshop.tsx
 msgid "Stakeholder relationships could not be loaded."
@@ -1011,6 +1110,7 @@ msgstr "Не вдалося завантажити історії."
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 msgid "Story"
 msgstr "Історія"
 
@@ -1035,9 +1135,25 @@ msgstr "Запропонувати послідовність"
 msgid "Suggested story"
 msgstr "Запропонована історія"
 
+#: src/features/present-map/workspace/ReportQuestion.tsx
+msgid "The Map selection changed. Select it again before sending."
+msgstr "Вибір на мапі змінився. Виберіть елементи ще раз перед надсиланням."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "The room screen did not respond. Allow pop-ups and try again."
+msgstr "Екран у залі не відповідає. Дозвольте спливні вікна й повторіть спробу."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "The room screen is clear."
+msgstr "Екран у залі очищено."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
 msgstr "Той самий уривок наведено для цих пар. Перевірте, які зв’язки він підтверджує."
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "The screen is clear."
+msgstr "Екран очищено."
 
 #: src/features/present-map/PilotRoute.tsx
 #~ msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
@@ -1050,6 +1166,10 @@ msgstr "Ці кроки використовують поточний вибір
 #: src/features/present-map/useRehearsal.tsx
 #~ msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
 #~ msgstr "Якщо ви вийдете, ці кроки буде втрачено. Презентація та результати не зміняться."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "This browser could not open a room screen. You can still rehearse privately."
+msgstr "Цей браузер не зміг відкрити екран для залу. Ви можете продовжити приватну репетицію."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
@@ -1074,16 +1194,29 @@ msgstr "Репетиція заповнена. Вилучіть крок, щоб
 msgid "This step has changed"
 msgstr "Цей крок змінився"
 
+#: src/features/present-map/room/RoomControls.tsx
+msgid "This step is on the room screen."
+msgstr "Цей крок показано на екрані в залі."
+
 #: src/features/present-map/MapWorkshop.tsx
 msgid "This step is private because some of its sources cannot be shown in the room."
 msgstr "Цей крок приватний, бо деякі джерела не можна показувати в залі."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is private or has changed. Its contents cannot be shown in the room."
+msgstr "Цей крок приватний або змінився. Його вміст не можна показати в залі."
 
 #: src/features/present-map/MapWorkshop.tsx
 msgid "This story is unavailable for this project or account."
 msgstr "Ця історія недоступна для цього проєкту чи облікового запису."
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This view is unavailable. Check your connection, access and source material."
+msgstr "Цей вигляд недоступний. Перевірте з’єднання, права доступу й джерела."
+
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/artifact.ts
 #: src/features/present-map/presentation/Popcorn.tsx
 #: src/features/present-map/presentation/Popcorn.tsx
 msgid "Timeline"
@@ -1128,9 +1261,14 @@ msgstr "Unsaved changes"
 msgid "Unsaved changes to this story will be lost. Saved versions will stay in the library."
 msgstr "Незбережені зміни в цій історії буде втрачено. Збережені версії залишаться в бібліотеці."
 
+#: src/features/present-map/workspace/ReportQuestion.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
 msgid "Use selection"
 msgstr "Використати вибране"
+
+#: src/features/present-map/room/artifact.ts
+msgid "Verification"
+msgstr "Перевірка"
 
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/workspace/Browse.tsx
@@ -1168,8 +1306,13 @@ msgid "View"
 msgstr "Вигляд"
 
 #: src/features/present-map/PilotRoute.tsx
+#: src/features/present-map/room/Presentation.tsx
 msgid "Waiting for the first key point."
 msgstr "Чекаємо на першу ключову думку."
+
+#: src/features/present-map/room/RoomControls.tsx
+msgid "Waiting for the room screen…"
+msgstr "Очікуємо на екран у залі…"
 
 #: src/features/present-map/workspace/AskPanel.tsx
 msgid "What came up over time?"
@@ -1210,6 +1353,10 @@ msgstr "Що ще потребує вирішення?"
 #: src/features/present-map/workspace/selection.ts
 msgid "What led to this point? What conditions or disagreements should we keep with it?"
 msgstr "Як виникла ця думка? Які умови чи розбіжності варто зберегти разом із нею?"
+
+#: src/features/present-map/room/artifact.ts
+msgid "What people shared"
+msgstr "Чим поділилися люди"
 
 #: src/features/present-map/workspace/AskPanel.tsx
 msgid "What would you like to explore?"

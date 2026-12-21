@@ -1,6 +1,7 @@
 import { Plural, Trans } from "@lingui/react/macro";
 import { Button, Group, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -11,6 +12,8 @@ import { useHostSnapshot } from "./api";
 import { usePilotCatalog } from "./i18n";
 import { MapWorkshop } from "./MapWorkshop";
 import { projectHref } from "./paths";
+import { RoomPreview } from "./room/RoomPreview";
+import { initialStory } from "./story";
 import { useRehearsal } from "./useRehearsal";
 import classes from "./workspace/workspace.module.css";
 
@@ -22,6 +25,7 @@ function PilotSession({ projectId }: { projectId: string }) {
 		new URLSearchParams(search).get("from") === "ask";
 	const navigate = useNavigate();
 	const query = useHostSnapshot(projectId);
+	const [opening, setOpening] = useState(false);
 	const rehearsal = useRehearsal(
 		projectId,
 		query.isError ? undefined : query.data,
@@ -88,6 +92,15 @@ function PilotSession({ projectId }: { projectId: string }) {
 						error={query.error}
 						onRetry={() => void query.refetch()}
 					/>
+				) : opening ? (
+					<RoomPreview
+						opening
+						snapshot={query.data}
+						projectId={projectId}
+						story={initialStory}
+						onStep={() => {}}
+						onExit={() => setOpening(false)}
+					/>
 				) : query.data.points.length === 0 &&
 					!rehearsal.story.steps.length &&
 					(!search ||
@@ -105,6 +118,9 @@ function PilotSession({ projectId }: { projectId: string }) {
 										<Trans>Waiting for the first key point.</Trans>
 									)}
 								</Text>
+								<Button onClick={() => setOpening(true)}>
+									<Trans>Open live Popcorn</Trans>
+								</Button>
 							</>
 						) : (
 							<Text role="status">

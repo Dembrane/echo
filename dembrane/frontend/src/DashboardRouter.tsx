@@ -115,6 +115,10 @@ const PopcornRoute = createLazyNamedRoute(
 	() => import("./routes/project/popcorn/PopcornRoute"),
 	"PopcornRoute",
 );
+const MapRoomScreen = createLazyNamedRoute(
+	() => import("./features/present-map/room/RoomScreen"),
+	"RoomScreen",
+);
 const PilotRoute = createLazyNamedRoute(
 	() => import("./features/present-map/PilotRoute"),
 	"PilotRoute",
@@ -478,6 +482,7 @@ export const mainRouter = createBrowserRouter([
 					path: "/present/screen/:presentationId",
 				},
 				{ element: <AudienceScreenRoute />, path: "/present/public/:token" },
+				{ element: <MapRoomScreen />, path: "/present/screen/map" },
 			]
 		: []),
 	{

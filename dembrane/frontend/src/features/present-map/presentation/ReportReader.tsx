@@ -1,0 +1,479 @@
+import { t } from "@lingui/core/macro";
+import { Button, Group, Text } from "@mantine/core";
+import {
+	ArrowBendUpLeftIcon,
+	BookOpenIcon,
+	CardsIcon,
+	ChatCircleIcon,
+	MapTrifoldIcon,
+	PopcornIcon,
+} from "@phosphor-icons/react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { BeautifulLoading } from "@/components/common/BeautifulLoading";
+import type { ReportSurface } from "@/features/report-v2/types";
+import { usePilotAccess } from "../api";
+import { usePilotCatalog } from "../i18n";
+import classes from "../room/Presentation.module.css";
+import { mapPosition, readPosition } from "../room/position";
+import { RoomControls } from "../room/RoomControls";
+import type { RoomContent, RoomPosition } from "../room/roomFrame";
+import { reportFrame } from "../room/roomFrame";
+import { useProjector } from "../room/screenChannel";
+import { initialPilotView } from "../viewer/model";
+import { ReportQuestion } from "../workspace/ReportQuestion";
+import { MapSlide } from "./MapSlide";
+import { newSessions, Popcorn, type StartingTurn } from "./Popcorn";
+import { Player } from "./player";
+import { piecesOf, programSelection } from "./sequence";
+
+export function DashboardReader({
+	surface,
+	actions,
+	projectId,
+	published,
+}: {
+	surface: ReportSurface;
+	actions: ReactNode;
+	projectId?: string;
+	published?: number;
+}) {
+	const access = usePilotAccess(projectId ?? "");
+	const allowed =
+		!access.isError && !!access.data?.enabled && !!access.data.canProject;
+	const frame = useMemo(
+		() =>
+			published && projectId && allowed
+				? reportFrame(projectId, published)
+				: null,
+		[projectId, published, allowed],
+	);
+	const screen = useProjector(frame);
+	useEffect(() => {
+		if (!frame && screen.active) screen.close();
+	}, [screen.active, screen.close, frame]);
+	if (!usePilotCatalog()) return <BeautifulLoading quiet />;
+	return (
+		<ReportReader
+			hostProject={
+				access.data?.enabled && !access.isError ? projectId : undefined
+			}
+			surface={surface}
+			actions={actions}
+			projector={frame && <RoomControls compact screen={screen} />}
+			broadcast={frame ? screen.move : undefined}
+		/>
+	);
+}
+
+type Playback = Pick<RoomPosition, "order" | "paused" | "cue">;
+const defaults: Playback = { cue: null, order: "shuffle", paused: false };
+
+export function ReportReader({
+	hostProject,
+	turn,
+	surface,
+	actions,
+	projector,
+	content,
+	receive,
+	broadcast,
+}: {
+	hostProject?: string;
+	turn?: StartingTurn;
+	surface: ReportSurface;
+	actions?: ReactNode;
+	projector?: ReactNode;
+	content?: RoomContent;
+	receive?: RoomPosition | null;
+	broadcast?: (position: RoomPosition) => void;
+}) {
+	const { index, state, entity, matches } = surface;
+	const initial = content?.view ?? initialPilotView;
+	const [format, setFormat] = useState<RoomPosition["surface"]>(
+		content?.report
+			? "map"
+			: initial.playback
+				? "slides"
+				: initial.layout === "popcorn"
+					? "popcorn"
+					: "map",
+	);
+	const [showRail, setRail] = useState(format === "map");
+	const [source, setSource] = useState<"points" | "conversations">(
+		initial.entity,
+	);
+	const [fromPopcorn, setFromPopcorn] = useState<RoomPosition["entity"] | null>(
+		initial.layout === "popcorn" ? initial.entity : null,
+	);
+	const [playing, setPlaying] = useState<Playback>(() =>
+		turn ? { cue: null, order: turn.order, paused: turn.paused } : defaults,
+	);
+	const [sessions] = useState(() => {
+		const memory = newSessions();
+		if (turn) memory[initial.entity].player = new Player(turn.program);
+		return memory;
+	});
+	const [rejoined, rejoin] = useState(0);
+	const [program, setProgram] = useState<RoomPosition["program"]>(null);
+	const [branch, setBranch] = useState<{
+		subject: string;
+		id: string | null;
+	} | null>(null);
+	const [scope, setScope] = useState<string[] | null>(null);
+	const [inherited, setInherited] = useState<string[] | null>(null);
+	const [browsing, setBrowsing] = useState(false);
+	const [focus, setFocus] = useState<string | null>(initial.selectedId);
+	const [railKey, reposition] = useState(0);
+	const last = useRef<RoomPosition | null>(null);
+	const remote = !!receive && !browsing;
+	const node =
+		state.selection.type === "conversation" ||
+		state.selection.type === "popcorn"
+			? state.selection.id
+			: null;
+	const points =
+		entity !== "conversations" &&
+		(entity !== "both" || state.selection.type !== "conversation");
+	const activeSource =
+		format === "map" ? (points ? "points" : "conversations") : source;
+	const stageSource =
+		format === "slides" && fromPopcorn ? fromPopcorn : activeSource;
+	const roomSubset = remote ? receive.subset : inherited;
+	const available = useMemo(
+		() => programSelection(index, matches, roomSubset),
+		[index, matches, roomSubset],
+	);
+	// Keep the full keyboard behind the slides. Only the matching phrases
+	// can play or be followed, but the host can restore one at any time.
+	const visible = useMemo(
+		() =>
+			remote || !scope ? available : programSelection(index, available, scope),
+		[index, remote, available, scope],
+	);
+	const liveSource = content?.report ? undefined : content?.snapshot;
+	const items = useMemo(
+		() => piecesOf(index, stageSource, available, liveSource),
+		[index, stageSource, available, liveSource],
+	);
+	const ordered = useMemo(() => {
+		const entries =
+			activeSource === stageSource
+				? items
+				: piecesOf(index, activeSource, visible);
+		return entries
+			.filter((p) => !visible || visible.has(p.id))
+			.map((p) => p.id);
+	}, [activeSource, stageSource, items, index, visible]);
+	const current = focus && ordered.includes(focus) ? focus : ordered[0];
+	const changeSource = (to: "points" | "conversations", id?: string) => {
+		setSource(to);
+		setFocus(id ?? null);
+		if (format === "slides") return;
+		setScope(null);
+		setInherited(null);
+		setFromPopcorn(to);
+		const controls = sessions[to].controls;
+		setPlaying(
+			controls
+				? { cue: null, order: controls.order, paused: controls.paused }
+				: defaults,
+		);
+	};
+	const swap = (to: RoomPosition["surface"]) => {
+		if (to === "map") {
+			if (current && format === "slides") {
+				if (
+					entity !== "both" &&
+					(entity === "conversations") !== (source === "conversations")
+				) {
+					surface.setEntity(source === "points" ? "popcorns" : "conversations");
+				}
+				surface.select({
+					id: current,
+					type: source === "points" ? "popcorn" : "conversation",
+				});
+			}
+			setRail(true);
+			setScope(null);
+			setInherited(null);
+			setFromPopcorn(null);
+		} else {
+			if (format === "map") {
+				changeSource(activeSource, node ?? undefined);
+				setFromPopcorn(to === "popcorn" ? activeSource : null);
+			} else if (format === "slides" && fromPopcorn) {
+				setSource(fromPopcorn);
+			} else if (format === "popcorn") {
+				setFromPopcorn(source);
+			}
+			setRail(false);
+		}
+		setFormat(to);
+	};
+	const detach = (event: { target: EventTarget }) => {
+		// Making the projector full screen changes only this display. The
+		// audience should keep following the presenter through the resize.
+		if (
+			event.target instanceof Element &&
+			event.target.closest("[data-room-display]")
+		)
+			return;
+		if (!broadcast && receive && !browsing) {
+			setInherited(receive.subset);
+			setBrowsing(true);
+		}
+	};
+	// A detour belongs to this reader only. Rejoining applies the latest
+	// position, even if several chapters went by while they looked around.
+	useEffect(() => {
+		if (!receive || !remote) return;
+		const prior = last.current;
+		if (prior === receive) return;
+		last.current = receive;
+		if (!prior || JSON.stringify(prior.map) !== JSON.stringify(receive.map)) {
+			const next = readPosition(index, receive.map);
+			if (next) surface.follow(next);
+			if (!prior || prior.map.chapter !== receive.map.chapter)
+				reposition((n) => n + 1);
+		}
+		setFocus(receive.selected);
+		setSource(receive.entity);
+		setFormat(receive.surface);
+		if (receive.surface !== "slides")
+			setFromPopcorn(receive.surface === "popcorn" ? receive.entity : null);
+		setRail(receive.rail);
+		setPlaying({
+			cue: receive.cue,
+			order: receive.order,
+			paused: receive.paused,
+		});
+	}, [receive, remote, index, surface]);
+
+	useEffect(() => {
+		if (!broadcast) return;
+		broadcast({
+			...playing,
+			branch:
+				format === "slides" && branch?.subject === current
+					? (branch?.id ?? null)
+					: null,
+			entity: activeSource,
+			map: mapPosition(surface),
+			program: format === "popcorn" ? program : null,
+			rail: showRail,
+			selected:
+				format === "map"
+					? node
+					: format === "slides"
+						? (current ?? null)
+						: focus,
+			subset: scope,
+			surface: format,
+		});
+	}, [
+		surface,
+		node,
+		activeSource,
+		format,
+		showRail,
+		current,
+		scope,
+		broadcast,
+		playing,
+		focus,
+		program,
+		branch,
+	]);
+	const previousSelection = useRef(state.selection);
+	useEffect(() => {
+		if (
+			previousSelection.current !== state.selection &&
+			state.selection.type !== "none" &&
+			!remote &&
+			format === "map"
+		)
+			setRail(true);
+		previousSelection.current = state.selection;
+	}, [state.selection, remote, format]);
+	const readerControls = (
+		<header className={classes.bar}>
+			<Group
+				gap={0}
+				wrap="nowrap"
+				aria-label={t`Presentation mode`}
+				role="group"
+			>
+				{(
+					[
+						["map", MapTrifoldIcon, t`Map`],
+						["popcorn", PopcornIcon, t`Popcorn`],
+						["slides", CardsIcon, t`Slides`],
+					] as const
+				).map(([id, Icon, label]) => (
+					<Button
+						key={id}
+						size="sm"
+						color="gray"
+						variant="subtle"
+						aria-pressed={format === id}
+						leftSection={<Icon size={17} aria-hidden />}
+						data-testid={`presentation-${id}`}
+						disabled={
+							id === "slides"
+								? !ordered.length
+								: id === "popcorn" && !items.length
+						}
+						onClick={() => {
+							if (id !== format) swap(id);
+						}}
+					>
+						{label}
+					</Button>
+				))}
+			</Group>
+			{format !== "map" && (
+				<Button
+					color="gray"
+					variant="subtle"
+					size="sm"
+					leftSection={
+						source === "points" ? (
+							<ChatCircleIcon aria-hidden size={18} />
+						) : (
+							<PopcornIcon aria-hidden size={18} />
+						)
+					}
+					onClick={() =>
+						changeSource(source === "points" ? "conversations" : "points")
+					}
+				>
+					{source === "points"
+						? t`Play conversation titles`
+						: t`Play key points`}
+				</Button>
+			)}
+			<Group gap={2} wrap="nowrap" ms="auto">
+				{browsing && receive && (
+					<Button
+						size="sm"
+						onClick={() => {
+							last.current = null;
+							setScope(null);
+							setInherited(null);
+							setBrowsing(false);
+							rejoin((n) => n + 1);
+						}}
+						leftSection={<ArrowBendUpLeftIcon aria-hidden size={16} />}
+						data-testid="room-rejoin"
+					>{t`Rejoin presenter`}</Button>
+				)}
+				{format === "map" && (
+					<Button
+						color="gray"
+						size="sm"
+						variant="subtle"
+						leftSection={<BookOpenIcon aria-hidden size={17} />}
+						aria-expanded={showRail}
+						data-testid="presentation-story"
+						onClick={() => setRail((v) => !v)}
+					>
+						{state.selection.type !== "none" ? t`Details` : t`Story`}
+					</Button>
+				)}
+				{format === "map" && actions}
+				{projector}
+			</Group>
+		</header>
+	);
+	return (
+		<div
+			className={`${classes.reader} ph-no-capture`}
+			data-testid={content ? "room-reader" : "report-reader"}
+			data-surface={format}
+			onPointerDownCapture={detach}
+			onWheelCapture={detach}
+			onKeyDownCapture={(e) => {
+				if (!["Tab", "Shift", "Alt", "Meta", "Control"].includes(e.key))
+					detach(e);
+			}}
+		>
+			{readerControls}
+			{format === "map" && hostProject && (
+				<ReportQuestion projectId={hostProject} surface={surface} />
+			)}
+			<div className={classes.sheet} hidden={format !== "map"}>
+				{surface.header}
+				<div className={classes.workspace} data-rail={showRail || undefined}>
+					{surface.map}
+					{showRail && (
+						<div className={classes.rail} key={railKey}>
+							{surface.rail}
+						</div>
+					)}
+				</div>
+			</div>
+			{(format === "popcorn" || (format === "slides" && fromPopcorn)) && (
+				<div
+					className={classes.show}
+					inert={format === "slides"}
+					aria-hidden={format === "slides" || undefined}
+				>
+					<Popcorn
+						items={items}
+						key={stageSource + rejoined}
+						session={receive ? undefined : sessions[stageSource]}
+						startId={focus}
+						suspended={format === "slides"}
+						announce={broadcast ? setProgram : undefined}
+						follow={remote ? receive.program : null}
+						onSelect={(p) => {
+							setFromPopcorn(stageSource);
+							setFocus(p.id);
+							setFormat("slides");
+						}}
+						onScope={remote ? undefined : setScope}
+						playback={playing}
+						change={setPlaying}
+					/>
+				</div>
+			)}
+			{format === "slides" && (
+				<div className={classes.slides}>
+					{current ? (
+						<MapSlide
+							entity={source}
+							actions={
+								hostProject && (
+									<ReportQuestion
+										projectId={hostProject}
+										surface={surface}
+										slide={{ entity: source, id: current }}
+									/>
+								)
+							}
+							current={current}
+							order={ordered}
+							select={setFocus}
+							allowedPoints={visible ?? undefined}
+							remoteBranch={remote ? receive.branch : undefined}
+							onBranch={
+								broadcast
+									? (id) => setBranch({ id, subject: current })
+									: undefined
+							}
+							index={index}
+							switchTo={changeSource}
+							showOnMap={() => swap("map")}
+							exit={() => swap(fromPopcorn ? "popcorn" : "map")}
+						/>
+					) : (
+						<Text
+							p="md"
+							role="status"
+						>{t`No contributions in this selection.`}</Text>
+					)}
+				</div>
+			)}
+		</div>
+	);
+}

@@ -18,12 +18,15 @@ import type { MapIndex } from "@/features/report-v2/types";
 import { useStakeholders } from "./api";
 import { MapSlide } from "./presentation/MapSlide";
 import {
+	currentTurn,
 	newSessions,
 	Popcorn,
 	type PopcornSession,
+	type StartingTurn,
 } from "./presentation/Popcorn";
 import { StakeholderSlide } from "./presentation/StakeholderSlide";
 import { piecesOf } from "./presentation/sequence";
+import { ProjectRoom, RoomPreview } from "./room/RoomPreview";
 import { StoryPanel } from "./StoryPanel";
 import { StakeholderViews } from "./stakeholders";
 import { buildCells } from "./stakeholders/model";
@@ -107,6 +110,7 @@ export function MapWorkshop({
 		setProposal(null);
 	}, [rehearsal.opened]);
 	const [proposal, setProposal] = useState<RehearsalStep[] | null>(null);
+	const [preview, setPreview] = useState<RehearsalStep | "story" | null>(null);
 	const ask = useProjectAsk();
 	const { story, following, dispatch, onFollow } = rehearsal;
 	const { here } = trail;
@@ -155,6 +159,7 @@ export function MapWorkshop({
 	const sourceIds = pair ? sourcesOf(pair) : [];
 	const [crop, setCrop] = useState<string[] | null>(null);
 	const [sessions] = useState(newSessions);
+	const [turn, setTurn] = useState<StartingTurn>();
 	const updateCrop = useCallback(
 		(ids: string[] | null) =>
 			setCrop((last) =>
@@ -340,6 +345,35 @@ export function MapWorkshop({
 			}}
 		/>
 	);
+	if (preview) {
+		const activeStory =
+			preview === "story"
+				? story
+				: { activeId: preview.chapter.id, steps: [preview], undo: [] };
+		const Reader =
+			preview !== "story" && !matchesScope(place) && !view.selectedId && !crop
+				? ProjectRoom
+				: RoomPreview;
+		return (
+			<Reader
+				turn={turn}
+				snapshot={snapshot}
+				projectId={projectId}
+				story={activeStory}
+				onStep={(id) => dispatch({ id, type: "select" })}
+				onExit={() => setPreview(null)}
+			/>
+		);
+	}
+	const present = () => {
+		setTurn(
+			isPopcorn && !view.playback && !following
+				? currentTurn(sessions[stageEntity])
+				: undefined,
+		);
+		if (following && step) setPreview("story");
+		else if (draft) setPreview(draft);
+	};
 	const follow = (next: boolean) => {
 		if (!next && onStage) visit(place);
 		else onFollow(next);
@@ -448,6 +482,12 @@ export function MapWorkshop({
 						);
 					}}
 					kinds={new Set(snapshot.points.flatMap((p) => p.kind ?? []))}
+					present={present}
+					roomReady={
+						following
+							? !!resolved?.roomEligible
+							: !!(draft && resolveStep(draft, snapshot)?.roomEligible)
+					}
 					storyContent={storyContent}
 					historyOpen={!!versions}
 					hasStory={!!step}

@@ -96,7 +96,7 @@ const queryClient = new QueryClient({
 
 export type AppRouter = ReturnType<typeof createBrowserRouter>;
 
-const audienceEntry = /^\/present\/(screen|public)\//.test(
+const audienceEntry = /^\/present\/(screen|public)\//i.test(
 	window.location.pathname,
 );
 
