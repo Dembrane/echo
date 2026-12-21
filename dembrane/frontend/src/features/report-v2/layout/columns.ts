@@ -28,21 +28,19 @@ const CHAR_WIDTH_RATIO = 0.6;
 export const GRID_TARGET_ASPECT = 1.4;
 
 /**
- * Of `candidates`, the one whose layout a GRID_TARGET_ASPECT stage fits largest; the first
+ * Of `candidates`, the one whose layout a stage of this aspect fits largest; the first
  * of equals wins, so the choice is deterministic.
  */
 export function bestFit<T>(
 	candidates: Iterable<T>,
 	size: (candidate: T) => { w: number; h: number },
+	aspect = GRID_TARGET_ASPECT,
 ): T {
 	let best: T | undefined;
 	let bestScale = -1;
 	for (const c of candidates) {
 		const { w, h } = size(c);
-		const scale = Math.min(
-			GRID_TARGET_ASPECT / Math.max(1, w),
-			1 / Math.max(1, h),
-		);
+		const scale = Math.min(aspect / Math.max(1, w), 1 / Math.max(1, h));
 		if (scale > bestScale + 1e-12) {
 			bestScale = scale;
 			best = c;

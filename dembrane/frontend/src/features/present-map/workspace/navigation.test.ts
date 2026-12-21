@@ -210,8 +210,11 @@ describe("moving between the Map and its subjects", () => {
 					between: ["s", "r"],
 					detail: "Whole project",
 					id: "e",
+					intensity: 0.82,
+					keyword: "Journey",
 					label: "Journey",
 					quoteIds: ["a", "b"],
+					sentiment: 0.72,
 				},
 				{ between: ["s", "r"], id: "f", label: "Routes", quoteIds: ["b"] },
 			],
@@ -226,8 +229,26 @@ describe("moving between the Map and its subjects", () => {
 			true,
 		);
 		expect(filtered.relations).toEqual([
-			{ between: ["s", "r"], id: "e", label: "Journey", quoteIds: ["a"] },
+			{ between: ["s", "r"], id: "e", label: "", quoteIds: ["a"] },
 		]);
+		expect(
+			scopedPeople(
+				data,
+				{
+					...snapshot,
+					conversations: [
+						...snapshot.conversations,
+						{ ...snapshot.conversations[0], id: "another" },
+					],
+				},
+				true,
+			).relations[0],
+		).toMatchObject({
+			intensity: 0.82,
+			keyword: "Journey",
+			label: "Journey",
+			sentiment: 0.72,
+		});
 		expect(filtered.stakeholders[0]).toEqual({
 			id: "s",
 			name: "Neighbours",

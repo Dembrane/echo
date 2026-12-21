@@ -11,6 +11,7 @@ import {
   nameFlags,
   pyRound2,
   QuoteBook,
+  relationshipKeyword,
   shapeStakeholders,
   transcriptMessage,
 } from "../src/recipes/popcorn-shared";
@@ -90,6 +91,25 @@ test("the retried answer becomes the payloads, relations and hashes Python publi
     );
   });
   expect(quoteRefs(["q404"], bq, keys)).toEqual([]);
+});
+
+test("short relationship keywords come from their own labels and remain optional", () => {
+  expect(relationshipKeyword({ label: "Riders on night shifts", keyword: "Night shifts" })).toEqual(
+    { keyword: "Night shifts" },
+  );
+  expect(relationshipKeyword({ label: "Riders on night shifts", keyword: "Dispute" })).toEqual({});
+  expect(relationshipKeyword({ label: "Shared bus route", keyword: "Shared bus route" })).toEqual(
+    {},
+  );
+  expect(relationshipKeyword({ label: "Riders on night shifts" })).toEqual({});
+  expect(relationshipKeyword({ label: "Shared rewards", keyword: "War" })).toEqual({});
+  expect(relationshipKeyword({ label: "Blue sky", keyword: "Sky" })).toEqual({ keyword: "Sky" });
+  expect(relationshipKeyword({ label: "Café, straat en park", keyword: "café" })).toEqual({
+    keyword: "café",
+  });
+  expect(relationshipKeyword({ label: "Світло для села", keyword: "Світло" })).toEqual({
+    keyword: "Світло",
+  });
 });
 
 test("rounding follows Python's round(x, 2)", () => {

@@ -131,7 +131,7 @@ function assembleLaidOut(
 	const nodes = new Map<string, LaidOutNode>();
 
 	if (shownMode === "popcorns") {
-		for (const pop of index.artifact.popcorns) {
+		for (const pop of index.artifact.graph?.nodes ?? index.artifact.popcorns) {
 			const pt = storedOverride(view, pop.id) ??
 				computed.get(pop.id) ?? { x: 0, y: 0 };
 			nodes.set(pop.id, {

@@ -836,11 +836,16 @@ export function MapWorkshop({
 					data={groups}
 					workspace={{
 						onConversation: (id) => openSources([id], "conversations", id),
+						onPerson: (person, showList) => {
+							visit({ pair: null, person });
+							setPanel(person || showList ? "results" : null);
+						},
 						onSelect: (key) => {
 							visit({ pair: key, person: null });
 							setPanel("details");
 						},
-						render: ({ stage, detail, key }) =>
+						person: place.person,
+						render: ({ stage, detail, key, footer }) =>
 							desk({
 								count: groups.stakeholders.length,
 								detail: pair && (
@@ -891,6 +896,7 @@ export function MapWorkshop({
 										)}
 									</Stack>
 								),
+								footer,
 								results: key,
 								stage,
 							}),

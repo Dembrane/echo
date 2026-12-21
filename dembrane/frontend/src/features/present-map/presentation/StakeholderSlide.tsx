@@ -1,4 +1,4 @@
-import { plural, t } from "@lingui/core/macro";
+import { t } from "@lingui/core/macro";
 import { type ReactNode, useMemo } from "react";
 import { StakeholderViews } from "../stakeholders";
 import {
@@ -6,69 +6,10 @@ import {
 	type Cell,
 	type StakeholderData,
 } from "../stakeholders/model";
+import { relationship, voice } from "../stakeholders/relationship";
 import { Popcorn } from "./Popcorn";
 import { type Branch, Slide } from "./Slide";
 import { marker } from "./sequence";
-
-const aspectLabel = (kind: string) => {
-	switch (kind) {
-		case "power":
-			return t`Power`;
-		case "opportunity":
-			return t`Opportunity`;
-		case "risk":
-			return t`Risk`;
-		default:
-			return kind;
-	}
-};
-
-function voice(rung: string) {
-	switch (rung) {
-		case "voiced":
-			return t`Spoke for themselves`;
-		case "named":
-			return t`Named by others`;
-		case "inferred":
-			return t`Inferred by a language model`;
-		default:
-			return t`Not recorded`;
-	}
-}
-
-function relationship(cell: Cell) {
-	const first = cell.relations[0];
-	const sentiment = first?.sentiment;
-	const tags: string[] = [];
-	let color = "var(--app-control-rule)";
-	if (sentiment !== undefined) {
-		if (sentiment < 0) {
-			tags.push(sentiment <= -0.5 ? t`Strained` : t`Friction`);
-			color = sentiment <= -0.55 ? "#ff134e" : "#ef00c0";
-		} else if (sentiment > 0) {
-			tags.push(sentiment >= 0.5 ? t`Working well` : t`Steady`);
-			color = sentiment >= 0.55 ? "#33a900" : "#009b79";
-		}
-	}
-	if (first?.unowned) tags.push(t`Unowned`);
-	for (const r of cell.relations)
-		for (const a of r.aspects ?? []) tags.push(aspectLabel(a.kind));
-	if (!tags.length)
-		tags.push(
-			cell.conversations
-				? plural(cell.conversations, {
-						one: "# conversation cited",
-						other: "# conversations cited",
-					})
-				: t`No passage cited`,
-		);
-	return {
-		color,
-		dashed: first?.unowned,
-		stroke: 1 + Math.round((first?.intensity ?? 0.25) * 4),
-		tags: [...new Set(tags)],
-	};
-}
 
 export function StakeholderPopcorn({
 	data,

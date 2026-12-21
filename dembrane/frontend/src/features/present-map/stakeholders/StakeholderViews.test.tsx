@@ -10,10 +10,22 @@ import {
 	within,
 } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { linkAt } from "@/features/report-v2/engine/draw/graph";
+import { CARD_BOXES } from "@/features/report-v2/layout/compute";
+import { computeMstPositions } from "@/features/report-v2/layout/mst";
+import { buildIndex } from "@/features/report-v2/model/index";
 import { StakeholderViews } from ".";
+import { stakeholderGraph } from "./Network";
+import { relationship, toneOf } from "./relationship";
+
+vi.mock("@/features/report-v2/i18n", () => ({
+	useReportV2Catalog: () => true,
+}));
+
 import { buildCells, pairKey, type StakeholderData } from "./model";
 
 beforeAll(() => {
+	vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 	i18n.load("en", {});
 	i18n.activate("en");
 	globalThis.ResizeObserver ??= class {
@@ -107,8 +119,10 @@ const WORKSHOP: StakeholderData = {
 		{
 			between: ["s4", "s6"],
 			id: "r7",
+			keyword: "Money",
 			label: "answers for the money",
 			quoteIds: ["q6"],
+			sentiment: -0.8,
 		},
 		{
 			between: ["s4", "s3"],
@@ -125,8 +139,10 @@ const WORKSHOP: StakeholderData = {
 		{
 			between: ["s3", "s5"],
 			id: "r10",
+			keyword: "Café",
 			label: "the café faces the street",
 			quoteIds: ["q3", "q7"],
+			sentiment: 0.65,
 		},
 	],
 	stakeholders: [
@@ -188,28 +204,107 @@ describe("buildCells", () => {
 	});
 });
 
+describe("relationship colour and wording", () => {
+	it("keeps the original scale and never averages opposing assessments into neutral", () => {
+		expect([-0.55, -0.15, 0, 0.15, 0.55].map(toneOf)).toEqual([
+			"strained",
+			"friction",
+			"neutral",
+			"steady",
+			"working",
+		]);
+		const { cells } = buildCells(WORKSHOP);
+		const cell = cells.get(pairKey("s4", "s6"));
+		if (!cell) throw new Error("Missing fixture relationship");
+		expect(relationship(cell)).toMatchObject({
+			keyword: "Money",
+			tone: "strained",
+		});
+		expect(
+			relationship({
+				...cell,
+				relations: [
+					...cell.relations,
+					{ ...cell.relations[0], sentiment: 0.8 },
+				],
+			}),
+		).toMatchObject({ keyword: "Mixed", tone: undefined });
+		expect(relationship({ ...cell, quotes: [] })).toMatchObject({
+			tone: undefined,
+		});
+	});
+
+	it("uses only documented links, even with multiple cycles and an isolated group", () => {
+		const { cells } = buildCells(WORKSHOP);
+		const graph = stakeholderGraph(
+			[
+				...WORKSHOP.stakeholders,
+				{ id: "s7", name: "Volunteers", rung: "named" },
+			],
+			[...cells.values()],
+		);
+		expect(graph.links).toHaveLength(10);
+		expect(graph.links.some((l) => l.a === "s7" || l.b === "s7")).toBe(false);
+		expect(graph.links.find((l) => l.keyword === "Money")).toMatchObject({
+			color: "#ff134e",
+		});
+		expect(graph.links.find((l) => l.id === pairKey("s2", "s3"))).toMatchObject(
+			{ color: undefined, dashed: true },
+		);
+		const index = buildIndex({
+			conversations: [],
+			graph,
+			measures: [],
+			popcorns: [],
+			themes: [],
+			views: [],
+		});
+		const placed = computeMstPositions(index, "popcorns", CARD_BOXES);
+		expect(
+			new Set([...placed.values()].map(({ x, y }) => [x, y].join(","))).size,
+		).toBe(7);
+		expect(index.popcorns.size).toBe(0);
+		expect(index.popcornEdges).toHaveLength(0);
+	});
+
+	it("hits a line at every zoom but not its extension or an invisible end", () => {
+		const points = new Map([
+			["a", { alpha: 1, x: 0, y: 0 }],
+			["b", { alpha: 1, x: 120, y: 0 }],
+		]);
+		const links = [
+			{ a: "a", b: "b", distance: 0.5, id: "edge", keyword: "Routes" },
+		];
+		expect(linkAt(links, points, 60, 8, 1)).toBe("edge");
+		expect(linkAt(links, points, 60, 8, 2)).toBeNull();
+		expect(linkAt(links, points, 140, 0, 1)).toBeNull();
+		points.set("a", { alpha: 0, x: 0, y: 0 });
+		expect(linkAt(links, points, 60, 0, 1)).toBeNull();
+	});
+});
+
 describe("StakeholderViews", () => {
 	it("draws a half grid that tells cited, uncited and empty pairs apart", () => {
 		show(WORKSHOP);
 		const grid = screen.getByRole("table", {
-			name: "Conversations cited for each pair of groups",
+			name: "Stakeholder relationships",
 		});
 		expect(within(grid).getAllByRole("button")).toHaveLength(10);
 		expect(within(grid).getAllByText("No relationship found")).toHaveLength(5);
 		expect(
 			within(grid).getByRole("button", {
-				name: "The board · Funders, 1 conversation cited, Shares a passage with another pair",
+				name: "The board · Funders, Money, Strained, 1 conversation cited, Shares a passage with another pair",
 			}).textContent,
-		).toBe("1*");
+		).toBe("Money*");
 		expect(
 			within(grid).getByRole("button", {
-				name: "Staff and programme team · Neighbours and the street, 2 conversations cited",
+				name: "Staff and programme team · Neighbours and the street, Café, Working well, 2 conversations cited",
 			}).textContent,
-		).toBe("2");
+		).toBe("Café");
 		const uncited = within(grid).getByRole("button", {
-			name: "Anchor organisations · Staff and programme team, Relationship found, no passage cited",
+			name: /^Anchor organisations · Staff and programme team, .*Relationship found, no passage cited/,
 		});
-		expect(uncited.textContent).toBe("");
+		expect(uncited.hasAttribute("data-tone")).toBe(false);
 		fireEvent.click(uncited);
 		expect(panel().textContent).toContain(
 			"No passage is cited for this relationship.",
@@ -325,7 +420,7 @@ describe("StakeholderViews", () => {
 		expect(screen.getAllByText("No relationship found")).toHaveLength(5);
 	});
 
-	it("keeps long network labels readable through a numbered key", () => {
+	it("uses the shared map canvas and keeps long or isolated names in the key", () => {
 		const data = {
 			...WORKSHOP,
 			stakeholders: [
@@ -339,14 +434,13 @@ describe("StakeholderViews", () => {
 		};
 		const { container } = show(data);
 		fireEvent.click(screen.getByRole("radio", { name: "Network" }));
-		const diagram = container.querySelector(
-			"svg[viewBox='0 0 100 100']",
-		)?.parentElement;
-		expect(diagram?.textContent).toBe("1234567");
 		expect(
-			screen.getByText("National association of neighbourhood groups")
-				.textContent,
-		).toContain("7 ");
+			screen.getByRole("img", { name: "Stakeholder network" }).tagName,
+		).toBe("CANVAS");
+		expect(container.querySelector("svg[viewBox='0 0 100 100']")).toBeNull();
+		expect(
+			screen.getByText("National association of neighbourhood groups"),
+		).toBeTruthy();
 		expect(
 			screen.getByRole("button", { name: /^The board · Funders,/ }),
 		).toBeTruthy();

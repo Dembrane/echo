@@ -17,6 +17,7 @@ import type {
 	EngineLabels,
 	EngineView,
 	MapIndex,
+	MapNote,
 	NodeType,
 	PopcornNode,
 	ReportProject,
@@ -84,13 +85,7 @@ export function cardContent(
 	return tier === "detail" ? "detail" : "phrase";
 }
 
-/** A note with its own icon and title, such as a private argument.
- * Only display text belongs in the drawing pass. */
-export interface MapNote extends Pick<PopcornNode, "id" | "phrase"> {
-	label: string;
-	icon: string;
-	tint: keyof CanvasTokens["tags"];
-}
+export type { MapNote } from "../../types";
 
 export interface RenderNode {
 	note?: MapNote;
@@ -469,7 +464,7 @@ function drawPopcornContent(
 		: Math.max(8, Math.min(12, sw * 0.06));
 	const innerW = sw - pad * 2;
 	if (innerW < 24) return;
-	const maxPx = px(detail ? 15 : TITLE_MAX_PX);
+	const maxPx = px(note ? 21 : detail ? 15 : TITLE_MAX_PX);
 	const minPx = px(TITLE_MIN_PX);
 
 	const label = note ? pop.label : labels.kind(pop.kind);
@@ -1177,7 +1172,7 @@ function drawCard(
 	ctx.restore();
 }
 
-export function markerRadius(box: CardBox, k: number, minimum = 3) {
+export function markerRadius(box: Pick<CardBox, "h">, k: number, minimum = 3) {
 	return Math.max(minimum, Math.min(18, box.h * k * 0.43));
 }
 
@@ -1351,7 +1346,7 @@ export function drawNodes(
 				// Compact markers keep their identity colour as the icon comes into view.
 				ctx.fillStyle = marked
 					? tokens.actionTint
-					: local
+					: local || node.note
 						? cardTint(node, view.colorBy, index, tokens, conversationTints)
 						: view.colorBy === "kind" && kind
 							? tokens.tags[kindColorToken(kind)]

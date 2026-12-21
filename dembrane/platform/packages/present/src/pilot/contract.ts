@@ -76,6 +76,7 @@ export interface StakeholderData {
     id: string;
     between: [string, string];
     label: string;
+    keyword?: string;
     quoteIds: string[];
     detail?: string;
     sentiment?: number;

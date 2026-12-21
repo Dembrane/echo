@@ -13,7 +13,7 @@ export interface Cell {
 	b: number;
 	relations: Relation[];
 	quotes: Quote[];
-	/** Distinct conversations among the cited passages, the number the cell prints. */
+	/** Distinct conversations behind the relationship, available in the detail. */
 	conversations: number;
 	/** A passage cited here is cited for another pair too. */
 	shared: boolean;

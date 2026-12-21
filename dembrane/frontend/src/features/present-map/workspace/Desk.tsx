@@ -39,6 +39,7 @@ export interface DeskLayers {
 	stage: ReactNode;
 	detail?: ReactNode;
 	results?: ReactNode;
+	footer?: ReactNode;
 }
 interface Props {
 	layers: DeskLayers;
@@ -140,7 +141,7 @@ export function Desk({
 				? t`Saved views`
 				: opened === "results"
 					? people
-						? t`Who spoke`
+						? t`Stakeholders`
 						: t`Results`
 					: opened === "ask"
 						? t`Ask`
@@ -354,7 +355,10 @@ export function Desk({
 					</div>
 					{privateContent || (playback && !map.current) ? (
 						(format === "map" || !playable) && (
-							<footer className={classes.footer}>{settings}</footer>
+							<footer className={classes.footer}>
+								{settings}
+								{layers.footer}
+							</footer>
 						)
 					) : playback ? (
 						<Playback map={map} />

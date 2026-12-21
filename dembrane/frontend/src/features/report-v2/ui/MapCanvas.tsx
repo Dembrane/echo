@@ -13,6 +13,7 @@ import {
 	PopcornIcon,
 	QuestionIcon,
 	SignpostIcon,
+	UsersThreeIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef } from "react";
 import { RECEIPT_KINDS, type ReceiptKind } from "../contract/contract.gen";
@@ -77,6 +78,9 @@ export function MapIcons() {
 			</span>
 			<span data-sprite="conversation">
 				<ChatCircleIcon size={20} weight="light" />
+			</span>
+			<span data-sprite="people">
+				<UsersThreeIcon size={20} weight="light" />
 			</span>
 		</>
 	);

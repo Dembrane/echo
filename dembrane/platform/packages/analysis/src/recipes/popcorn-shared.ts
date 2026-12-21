@@ -66,10 +66,26 @@ export const STAKEHOLDERS_SCHEMA: Json = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["between", "label", "intensity", "sentiment", "unowned", "detail", "aspects"],
+        required: [
+          "between",
+          "label",
+          "keyword",
+          "intensity",
+          "sentiment",
+          "unowned",
+          "detail",
+          "aspects",
+        ],
         properties: {
           between: { type: "array", minItems: 2, items: { type: "string", maxLength: 48 } },
           label: { type: "string", minLength: 3, maxLength: 70 },
+          keyword: {
+            type: "string",
+            minLength: 1,
+            maxLength: 24,
+            description:
+              "For the heatmap, copy one concrete word or two adjacent words from label in its original language. Name what connects the groups, for example rent or night shifts.",
+          },
           intensity: { type: "number", minimum: 0, maximum: 1 },
           sentiment: { type: "number", minimum: -1, maximum: 1 },
           unowned: { type: "boolean" },
@@ -233,6 +249,26 @@ export function pyRound2(x: number): number {
   return Number(x.toFixed(2));
 }
 
+const wordBoundary = new Intl.Segmenter("und", { granularity: "word" });
+
+/** A short title is a consecutive part of the existing description, in its
+ * own language. Matching a substring like "war" in "reward" is not enough. */
+export function relationshipKeyword(r: Json): { keyword?: string } {
+  if (typeof r.keyword !== "string" || typeof r.label !== "string") return {};
+  const keyword = normalizeText(r.keyword);
+  if (!keyword || keyword.length > 24 || keyword.split(" ").length > 2) return {};
+  const label = norm(r.label).normalize("NFC");
+  const needle = norm(keyword).normalize("NFC");
+  const segments = wordBoundary.segment(label);
+  for (const word of segments) {
+    if (!word.isWordLike || !label.startsWith(needle, word.index)) continue;
+    const end = word.index + needle.length;
+    const last = segments.containing(end - 1);
+    if (last?.isWordLike && last.index + last.segment.length === end) return { keyword };
+  }
+  return {};
+}
+
 export function shapeStakeholders(
   raw: Json,
   book: QuoteBook,
@@ -278,6 +314,7 @@ export function shapeStakeholders(
       id: `r${relations.length + 1}`,
       between: [...(ids as string[])],
       label: r.label,
+      ...relationshipKeyword(r),
       intensity: pyRound2(Number(r.intensity)),
       sentiment: pyRound2(Number(r.sentiment)),
       unowned: Boolean(r.unowned),

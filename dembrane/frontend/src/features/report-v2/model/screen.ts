@@ -51,7 +51,7 @@ export function layerCounts(
 	if (!match) {
 		return {
 			conversation: index.conversations.size,
-			popcorn: index.popcorns.size,
+			popcorn: index.artifact?.graph?.nodes.length ?? index.popcorns.size,
 			project: index.projects.size,
 		};
 	}

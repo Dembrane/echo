@@ -73,7 +73,9 @@ export function projectCitations(
     if (!pair) {
       // Only carry the description and ratings with their complete supporting set.
       // A filtered or newly withdrawn source must not leave uncited notes behind.
-      const described = view === "slides" && ids.length > 0 && complete;
+      const supported = ids.length > 0 && complete;
+      const described = view === "slides" && supported;
+      const keyword = supported ? textOf(raw.keyword) : null;
       const aspects = (described ? list(raw.aspects) : []).filter(isRecord).flatMap((aspect) => {
         const quoteIds = list(aspect.quoteIds).flatMap(
           (key) => passages.get(String(key))?.id ?? [],
@@ -88,12 +90,13 @@ export function projectCitations(
         id,
         between: [a.id, b.id],
         label,
+        ...(keyword && keyword.length <= 24 ? { keyword } : {}),
         quoteIds: [],
         ...(described && textOf(raw.detail) ? { detail: textOf(raw.detail) as string } : {}),
-        ...(described && typeof raw.sentiment === "number" && Math.abs(raw.sentiment) <= 1
+        ...(supported && typeof raw.sentiment === "number" && Math.abs(raw.sentiment) <= 1
           ? { sentiment: raw.sentiment }
           : {}),
-        ...(described &&
+        ...(supported &&
         typeof raw.intensity === "number" &&
         raw.intensity >= 0 &&
         raw.intensity <= 1

@@ -53,6 +53,7 @@ export function drawCaptions(
 	const point = index.popcorns.get(n.id);
 	const conversation = index.conversations.get(n.id);
 	const text =
+		index.artifact?.graph?.nodes.find((note) => note.id === n.id)?.phrase ||
 		point?.phrase ||
 		conversation?.title ||
 		(conversation && labels.untitledConversation(conversation.code));

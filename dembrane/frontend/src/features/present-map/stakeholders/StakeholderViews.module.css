@@ -2,239 +2,172 @@
 	display: flex;
 	flex-direction: column;
 	container-type: inline-size;
-	gap: 16px;
+	gap: 12px;
 	min-width: 0;
 }
-
+.root[data-integrated] {
+	height: 100%;
+	min-height: 0;
+	align-items: safe center;
+	justify-content: safe center;
+}
+.root[data-layout="grid"] {
+	padding: clamp(8px, 2%, 24px);
+	container-type: size;
+}
 .switch {
 	align-self: flex-start;
 }
-
-/* The grid scrolls in its own box, so the names on both edges can stick. */
 .scroll {
-	/* Keep the screen reader labels inside the scrollable table as well. */
+	--square: clamp(72px, 10.5cqi, 96px);
 	position: relative;
-	max-height: 70vh;
 	max-width: 100%;
+	max-height: 70vh;
+	min-height: 0;
 	overflow: auto;
+	overscroll-behavior: contain;
 }
-
+.root[data-integrated] .scroll {
+	--square: clamp(76px, min(12cqi, 12.5cqb), 108px);
+	max-height: 100%;
+}
 .grid {
 	border-collapse: separate;
 	border-spacing: 4px;
 }
-
 .grid th,
 .corner {
 	background: var(--app-background);
 	color: var(--app-text);
-	font-size: var(--app-font-size-xs);
+	font-size: var(--app-font-size-sm);
 	font-weight: 320;
-	line-height: var(--app-line-height-xs);
+	line-height: 1.2;
+	overflow-wrap: anywhere;
 }
-
-/* Column names run upwards, so a phone fits five columns of a 44px touch target. */
 .col {
-	padding: 8px 0 4px;
+	padding: 4px 2px 6px;
 	position: sticky;
 	top: 0;
 	vertical-align: bottom;
 	z-index: 1;
+	text-align: center;
 }
-
 .col span {
 	display: block;
-	margin: 0 auto;
-	max-height: 10rem;
-	overflow-wrap: break-word;
-	transform: rotate(180deg);
-	writing-mode: vertical-rl;
+	width: calc(var(--square) - 4px);
 }
-
-/* Row names wrap instead of truncating, and stay at the left while the cells scroll. */
 .row {
 	left: 0;
-	max-width: 9rem;
-	min-width: 6rem;
-	overflow-wrap: anywhere;
-	padding: 0 8px 0 0;
+	min-width: 6.5rem;
+	max-width: 10rem;
+	padding-inline-end: 12px;
 	position: sticky;
 	text-align: left;
 	z-index: 1;
 }
-
-/* Keep five touch columns visible on a phone even inside the results accordion. */
-@container (max-width: 22rem) {
-	.grid {
-		border-spacing: 2px;
-	}
-
-	/* Wider grids already scroll. Leave their names room to wrap at words. */
-	.grid:not(:has(thead th:nth-child(7))) .row {
-		min-width: 4.5rem;
-		max-width: clamp(4.5rem, calc(100cqw - 234px), 7rem);
-		padding-right: 4px;
-	}
+.grid th[data-lit] {
+	color: var(--app-action);
 }
-
 .corner {
 	left: 0;
 	position: sticky;
 	top: 0;
 	z-index: 2;
 }
-
 .cell {
 	padding: 0;
 }
-
-/* Every cell is a box. Pressable pairs take the control grey of something you do;
- * a pair with no relationship found keeps the faint rule. */
 .pair,
 .empty {
-	align-items: center;
-	border: var(--app-stroke) solid var(--app-control-rule);
-	box-sizing: border-box;
-	color: var(--app-text);
 	display: flex;
-	font-size: var(--app-font-size-sm);
-	height: 44px;
+	box-sizing: border-box;
+	align-items: center;
 	justify-content: center;
-	width: 44px;
+	width: var(--square);
+	height: var(--square);
+	color: var(--app-text);
+	border: var(--app-stroke) solid var(--app-rule-color);
 }
-
-.empty {
-	border-color: var(--app-rule-color);
+.pair {
+	position: relative;
+	background: color-mix(in srgb, var(--relation) 26%, var(--app-surface));
+	border-color: color-mix(in srgb, var(--relation) 58%, var(--app-surface));
+	box-shadow: inset 0 3px var(--relation);
+	padding: 8px 3px;
+	text-align: center;
+	font-size: clamp(12px, calc(var(--square) * 0.156), 16px);
+	line-height: 1.17;
+	overflow-wrap: anywhere;
 }
-
-.pair[data-cited] {
-	background: color-mix(
-		in srgb,
-		var(--app-text) var(--heat),
-		var(--app-surface)
-	);
+.pair:not([data-cited]) {
+	border: var(--app-stroke) dashed var(--app-muted);
+	box-shadow: none;
 }
-
-.pair:hover {
-	border-color: var(--app-text);
-}
-
-.pair[aria-pressed="true"] {
-	border-color: var(--app-action);
-	outline: var(--app-stroke) solid var(--app-action);
-}
-
+.pair:hover,
+.pair[aria-pressed="true"],
 .pair:focus-visible {
-	outline: 2px solid var(--app-action);
-	outline-offset: 2px;
+	outline: 2px solid var(--app-text);
+	outline-offset: 0;
 }
-
 .mark {
+	position: absolute;
+	top: 6px;
+	right: 5px;
 	font-size: var(--app-font-size-xs);
 	line-height: 1;
-	vertical-align: super;
 }
-
-.legend .mark {
-	line-height: 24px;
-	text-align: center;
-	vertical-align: baseline;
-	width: 24px;
-}
-
 .legend {
-	color: var(--app-muted);
 	display: flex;
-	flex-wrap: wrap;
-	font-size: var(--app-font-size-xs);
-	gap: 8px 24px;
 	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.legend li {
-	align-items: flex-start;
-	display: flex;
-	gap: 8px;
-}
-
-.legend .pair,
-.legend .empty {
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px 16px;
 	font-size: var(--app-font-size-xs);
-	height: 24px;
-	width: 24px;
-}
-
-.viewport {
-	overflow: auto;
-	min-width: 0;
-}
-.number {
 	color: var(--app-muted);
-	font-variant-numeric: tabular-nums;
+	padding: 0;
+	margin: 0;
 }
-.network {
-	grid-template-columns: minmax(0, 1fr);
-	display: grid;
-	gap: 16px;
+.tone,
+.legend li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
 }
-
-@container (min-width: 48em) {
-	.network {
-		align-items: start;
-		grid-template-columns: minmax(0, 36rem) minmax(16rem, 28rem);
-	}
+.swatch {
+	background-color: var(--app-control-rule);
+	width: 12px;
+	height: 12px;
+	flex-shrink: 0;
 }
-
-/* Lines stretch with the box; the names are text at their own size on top. */
-.diagram {
-	aspect-ratio: 1;
-	max-width: 36rem;
+.explanation {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.map {
 	position: relative;
 	width: 100%;
+	height: clamp(280px, 54vh, 600px);
 }
-
-.diagram svg {
+.root[data-integrated] .map {
 	height: 100%;
-	inset: 0;
-	overflow: visible;
-	position: absolute;
-	width: 100%;
 }
-
-.diagram line {
-	stroke: var(--app-control-rule);
-	stroke-width: 1;
+@container (max-width: 34rem) {
+	.grid {
+		border-spacing: 3px;
+	}
+	.grid th {
+		font-size: var(--app-font-size-xs);
+	}
+	.row {
+		min-width: 5.5rem;
+		max-width: 6rem;
+		padding-inline-end: 6px;
+	}
+	.legend {
+		gap: 4px 10px;
+	}
 }
-
-.diagram line[data-uncited] {
-	stroke-dasharray: 4 4;
-}
-.diagram line[data-selected] {
-	stroke: var(--app-action);
-	stroke-width: 3;
-}
-
-.node {
-	background: var(--app-surface);
-	border-block: var(--app-stroke) solid var(--app-rule-color);
-	color: var(--app-text);
-	font-size: var(--app-font-size-xs);
-	line-height: var(--app-line-height-xs);
-	max-width: 34%;
-	overflow-wrap: break-word;
-	padding: 4px;
-	position: absolute;
-	text-align: center;
-	transform: translate(-50%, -50%);
-	width: max-content;
-}
-
-.node[data-selected] {
-	border-color: var(--app-action);
-}
-
 .pairs {
 	display: flex;
 	flex-direction: column;
@@ -248,7 +181,8 @@
 	display: flex;
 	flex-direction: column;
 	font-size: var(--app-font-size-sm);
-	padding: 8px 16px;
+	padding: 8px 12px;
+	border-inline-start: 3px solid var(--relation);
 	width: 100%;
 }
 
@@ -311,49 +245,6 @@
 	gap: 8px;
 }
 
-.root[data-integrated] {
-	--cell-size: clamp(44px, 8cqi, 80px);
-	display: flex;
-	height: 100%;
-	min-height: 0;
-	padding: clamp(12px, 3%, 40px);
-	align-items: safe center;
-	justify-content: safe center;
-	gap: clamp(12px, 2.5vh, 32px);
-	overflow: auto;
-}
-.heading {
-	width: min(100%, 46rem);
-}
-.root[data-integrated] .scroll {
-	flex-shrink: 0;
-	min-height: 0;
-	max-height: 100%;
-}
-.root[data-integrated] .cell > * {
-	width: var(--cell-size);
-	height: var(--cell-size);
-	font-size: var(--app-font-size-lg);
-	font-variant-numeric: tabular-nums;
-}
-.root[data-integrated] .legend {
-	width: min(100%, 46rem);
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-}
-.root[data-integrated] .grid th[data-lit] {
-	color: var(--app-action);
-}
-.root[data-integrated] .grid th {
-	font-size: var(--app-font-size-sm);
-	line-height: 1.24;
-}
-.root[data-integrated] .row {
-	max-width: clamp(6rem, 24cqi, 14rem);
-}
-.root[data-integrated] .network {
-	width: min(100%, 64rem);
-}
 .panel[data-inset] {
 	border: 0;
 	padding: 0;
@@ -363,26 +254,4 @@
 	font-size: var(--app-font-size-md);
 	margin-block: 4px;
 	line-height: 1.4;
-}
-
-@container (min-width: 46rem) {
-	.root[data-integrated] .grid th {
-		font-size: var(--app-font-size-md);
-	}
-}
-@container (max-width: 30rem) {
-	.root[data-integrated] .heading p {
-		font-size: var(--app-font-size-sm);
-		line-height: 1.35;
-	}
-	.root[data-integrated] .heading p + p {
-		margin-block-start: 4px;
-		font-size: var(--app-font-size-xs);
-	}
-	.root[data-integrated] .row {
-		min-width: 5rem;
-	}
-	.root[data-integrated] .grid th {
-		font-size: var(--app-font-size-xs);
-	}
 }

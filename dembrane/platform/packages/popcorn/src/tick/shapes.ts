@@ -263,6 +263,7 @@ export function shapeStakeholders(raw: Json, book: QuoteBook): Json {
       id: `r${relations.length + 1}`,
       between: [...(ids as string[])],
       label: r.label,
+      ...popcornShared.relationshipKeyword(r),
       intensity: f(pyRound(num(r.intensity), 2)),
       sentiment: f(pyRound(num(r.sentiment), 2)),
       unowned: Boolean(r.unowned),

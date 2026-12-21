@@ -379,6 +379,27 @@ export function Totals({
 	);
 }
 
+export function MapZoom({
+	map,
+}: {
+	map: Pick<MapLayers, "zoomFeed" | "zoom" | "recenter">;
+}) {
+	return (
+		<>
+			<div className={classes.hud}>
+				<Hud
+					zoomFeed={map.zoomFeed}
+					onFit={map.recenter}
+					onZoomOut={() => map.zoom(1 / 1.35)}
+					onZoomIn={() => map.zoom(1.35)}
+				/>
+			</div>
+			<div className={classes.smallHud}>
+				<Tool icon={CornersOutIcon} label={t`Fit map`} action={map.recenter} />
+			</div>
+		</>
+	);
+}
 export function Footer({
 	map,
 	view,
@@ -433,25 +454,7 @@ export function Footer({
 					)}
 				</Popover.Dropdown>
 			</Popover>
-			{view.layout !== "local" && (
-				<>
-					<div className={classes.hud}>
-						<Hud
-							zoomFeed={map.zoomFeed}
-							onFit={map.recenter}
-							onZoomOut={() => map.zoom(1 / 1.35)}
-							onZoomIn={() => map.zoom(1.35)}
-						/>
-					</div>
-					<div className={classes.smallHud}>
-						<Tool
-							icon={CornersOutIcon}
-							label={t`Fit map`}
-							action={map.recenter}
-						/>
-					</div>
-				</>
-			)}
+			{view.layout !== "local" && <MapZoom map={map} />}
 			{at >= 0 && (
 				<Group gap={0} wrap="nowrap" className={classes.steps}>
 					<Tool

@@ -18,9 +18,7 @@ msgid "“{phrase}”"
 msgstr "„{phrase}“"
 
 #. placeholder {0}: c.conversations
-#. placeholder {0}: cell.conversations
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
-#: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "{0, plural, one {# conversation cited} other {# conversations cited}}"
 msgstr "{0, plural, one {Citován # rozhovor} few {Citovány # rozhovory} other {Citováno # rozhovorů}}"
 
@@ -40,8 +38,13 @@ msgstr "{0, plural, one {Jeden rozhovor se změnil. Předchozí výroky v Presen
 msgid "{0} of {1} on map"
 msgstr "{0} z {1} na mapě"
 
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "{approved, plural, one {# verified key point} other {# verified key points}}"
+msgstr "{approved, plural, one {# ověřený klíčový bod} few {# ověřené klíčové body} other {# ověřených klíčových bodů}}"
+
 #: src/features/present-map/SavedViewsPanel.tsx
 #: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/workspace/ReportDraft.tsx
 #: src/features/present-map/viewer/pointLabels.ts
 msgid "{conversations, plural, one {# conversation} other {# conversations}}"
 msgstr "{conversations, plural, one {# konverzace} few {# konverzace} many {# konverzace} other {# konverzací}}"
@@ -71,6 +74,10 @@ msgstr "{eligible, plural, one {# zúčastněná strana} few {# zúčastněné s
 msgid "{eligible} of {0}"
 msgstr "{eligible} z {0}"
 
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "{excluded, plural, one {# live point will be left out.} other {# live points will be left out.}}"
+msgstr "{excluded, plural, one {Vynechá se # bod z živé diskuse.} few {Vynechají se # body z živé diskuse.} other {Vynechá se # bodů z živé diskuse.}}"
+
 #: src/features/present-map/workspace/Playback.tsx
 msgid "{n} seconds"
 msgstr "{n} s"
@@ -85,6 +92,10 @@ msgstr "{name} (otevře se na nové kartě, aby se zachoval koncept)"
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# klíčový bod} few {# klíčové body} many {# klíčového bodu} other {# klíčových bodů}}"
 
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "{points} from {sources}"
+msgstr "{points} z {sources}"
+
 #: src/features/present-map/workspace/Library.tsx
 #~ msgid "{stepCount, plural, one {# step} other {# steps}}"
 #~ msgstr "{stepCount, plural, one {# krok} few {# kroky} other {# kroků}}"
@@ -92,6 +103,11 @@ msgstr "{points, plural, one {# klíčový bod} few {# klíčové body} many {# 
 #: src/features/present-map/workspace/Library.tsx
 msgid "{stepCount, plural, one {# view} other {# views}}"
 msgstr "{stepCount, plural, one {# zobrazení} few {# zobrazení} other {# zobrazení}}"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "* A passage is also cited for another pair."
+msgstr "* Úryvek je citován i u jiné dvojice."
 
 #: src/features/present-map/AskMapActions.tsx
 #~ msgid "A bench in the shade, with room for a wheelchair"
@@ -121,8 +137,13 @@ msgstr "Jazykový model popsal tento vztah jako „{0}“."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
-msgid "A language model identified these relationships. Each conversation counts once per pair. Read the passages to check what they support."
-msgstr "Tyto vztahy určil jazykový model. Každý rozhovor se pro každou dvojici počítá jednou. Přečtěte si citace a ověřte, co dokládají."
+#~ msgid "A language model identified these relationships. Each conversation counts once per pair. Read the passages to check what they support."
+#~ msgstr "Tyto vztahy určil jazykový model. Každý rozhovor se pro každou dvojici počítá jednou. Přečtěte si citace a ověřte, co dokládají."
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "A language model identified these relationships. Select a pair to check the cited passages."
+msgstr "Tyto vztahy určil jazykový model. Vyberte dvojici a zkontrolujte citované úryvky."
 
 #: src/features/present-map/workspace/LiveAnalysis.tsx
 msgid "A language model will look for links between groups across all project conversations."
@@ -132,13 +153,18 @@ msgstr "Jazykový model vyhledá vazby mezi skupinami ve všech rozhovorech v pr
 #~ msgid "A language model will look for relationships across the project's conversations, including any outside this selection."
 #~ msgstr ""
 
+#: src/features/present-map/workspace/ReportDraft.tsx
 #: src/features/present-map/workspace/Library.tsx
 msgid "A newer version exists. Save your changes as a copy or open the latest version in the library."
 msgstr "Existuje novější verze. Uložte změny jako kopii nebo otevřete nejnovější verzi v knihovně."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
-msgid "A passage here is also cited for another pair"
-msgstr "Jedna z pasáží je citována také pro jinou dvojici"
+#~ msgid "A passage here is also cited for another pair"
+#~ msgstr "Jedna z pasáží je citována také pro jinou dvojici"
+
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "A report is already being prepared. You can open it in the library."
+msgstr "Zpráva už se připravuje. Můžete ji otevřít v knihovně."
 
 #: src/features/present-map/MapWorkshop.tsx
 #~ msgid "A source changed or was removed. Explore the Map to choose a new view for this step."
@@ -147,6 +173,10 @@ msgstr "Jedna z pasáží je citována také pro jinou dvojici"
 #: src/features/present-map/MapWorkshop.tsx
 msgid "A source changed or was removed. Replace this view."
 msgstr "Zdroj se změnil nebo byl odebrán. Nahraďte toto zobrazení."
+
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "A source changed. Check the views before trying again."
+msgstr "Zdroj se změnil. Zkontrolujte zobrazení a zkuste to znovu."
 
 #: src/features/present-map/workspace/Library.tsx
 #~ msgid "A source changed. Replace or remove the affected step before saving."
@@ -185,6 +215,14 @@ msgstr "Přidat zobrazení"
 msgid "Add views"
 msgstr "Přidat zobrazení"
 
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "Add views with at least three different verified key points."
+msgstr "Přidejte zobrazení s alespoň třemi různými ověřenými klíčovými body."
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "All groups"
+msgstr "Všechny skupiny"
+
 #: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
 msgid "All key points"
@@ -194,6 +232,10 @@ msgstr "Všechny klíčové body"
 #: src/features/present-map/presentation/KindLegend.tsx
 msgid "All types"
 msgstr "Všechny typy"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "An empty square means no relationship was found. There may still be one."
+msgstr "Prázdné pole znamená, že se žádný vztah nenašel. Přesto může existovat."
 
 #: src/features/present-map/workspace/LiveAnalysis.tsx
 msgid "Analyse stakeholders"
@@ -268,6 +310,10 @@ msgstr "Zeptat se na to"
 msgid "Available to the room"
 msgstr "Dostupné pro publikum"
 
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "Back"
+msgstr "Zpět"
+
 #: src/features/present-map/PilotSession.tsx
 msgid "Back to Ask"
 msgstr "Zpět do Ask"
@@ -318,6 +364,8 @@ msgid "Browse results"
 msgstr "Procházet výsledky"
 
 #: src/features/present-map/AskMapActions.tsx
+#: src/features/present-map/workspace/ReportDraft.tsx
+#: src/features/present-map/workspace/ReportDraft.tsx
 msgid "Build a report"
 msgstr "Vytvořit zprávu"
 
@@ -341,6 +389,10 @@ msgstr "Zrušit"
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Cards"
 msgstr "Karty"
+
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "Check the following views before creating a report. Their sources have changed or need verification. {missing}"
+msgstr "Před vytvořením zprávy zkontrolujte tato zobrazení. Jejich zdroje se změnily nebo vyžadují ověření. {missing}"
 
 #: src/features/present-map/room/RoomControls.tsx
 msgid "Checking the room screen…"
@@ -458,13 +510,13 @@ msgid "Conversations"
 msgstr "Rozhovory"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
-msgid "Conversations cited"
-msgstr "Citované rozhovory"
+#~ msgid "Conversations cited"
+#~ msgstr "Citované rozhovory"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
-msgid "Conversations cited for each pair of groups"
-msgstr "Citované rozhovory pro každou dvojici skupin"
+#~ msgid "Conversations cited for each pair of groups"
+#~ msgstr "Citované rozhovory pro každou dvojici skupin"
 
 #: src/features/present-map/SavedViewsPanel.tsx
 #~ msgid "Conversations over time"
@@ -498,9 +550,22 @@ msgstr "Tato zobrazení se nepodařilo otevřít."
 #~ msgid "Could not save this story. Your changes are still here."
 #~ msgstr "Tento příběh se nepodařilo uložit. Změny na stránce zůstaly."
 
+#: src/features/present-map/workspace/ReportDraft.tsx
 #: src/features/present-map/workspace/Library.tsx
 msgid "Could not save your views. Your changes are still here."
 msgstr "Zobrazení se nepodařilo uložit. Změny jsou stále zachovány."
+
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "Could not start the report. Your saved views are still here."
+msgstr "Vytvoření zprávy se nepodařilo spustit. Uložená zobrazení jsou stále dostupná."
+
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "Create draft"
+msgstr "Vytvořit koncept"
+
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "dembrane will explain each view in order. Transcripts and speaker notes stay private. Review the draft before publishing."
+msgstr "dembrane postupně vysvětlí jednotlivá zobrazení. Přepisy a poznámky přednášejících zůstanou soukromé. Před zveřejněním si koncept zkontrolujte."
 
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
@@ -628,7 +693,7 @@ msgstr "Přejít na tento bod"
 #~ msgid "Following story"
 #~ msgstr "Sledujete příběh"
 
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Friction"
 msgstr "Třecí plochy"
 
@@ -706,14 +771,17 @@ msgstr "Jak jsou zainteresované strany propojeny?"
 msgid "In order"
 msgstr "V pořadí"
 
-#: src/features/present-map/stakeholders/StakeholderViews.tsx
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Inferred by a language model"
 msgstr "Odvozeno jazykovým modelem"
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Inspect"
 msgstr "Prohlédnout"
+
+#: src/features/present-map/presentation/ReportReader.tsx
+msgid "Join the conversation"
+msgstr "Zapojit se do rozhovoru"
 
 #: src/features/present-map/StoryPanel.tsx
 #~ msgid "Keep a view of the whole Map or select one contribution. Each step remembers what was on screen."
@@ -732,6 +800,7 @@ msgstr "Keep editing"
 #~ msgstr "Dál používat Prezentovat"
 
 #: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Key"
 msgstr "Legenda"
 
@@ -766,6 +835,10 @@ msgstr "Knihovna"
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Lines join items that share words. They can still express opposing views."
 msgstr "Čáry spojují položky se společnými slovy. Mohou vyjadřovat opačné názory."
+
+#: src/features/present-map/stakeholders/relationship.ts
+msgid "Link"
+msgstr "Vazba"
 
 #: src/features/present-map/workspace/Library.tsx
 msgid "Link copied"
@@ -813,6 +886,10 @@ msgstr "Mapa"
 msgid "Map selection"
 msgstr "Výběr z mapy"
 
+#: src/features/present-map/stakeholders/relationship.ts
+msgid "Mixed"
+msgstr "Smíšený"
+
 #: src/features/present-map/SessionSuggestion.tsx
 msgid "Monitor shows a possible interruption. Check which devices need help before moving on."
 msgstr "Monitor hlásí možné přerušení. Než budete pokračovat, ověřte, která zařízení potřebují pomoc."
@@ -837,8 +914,7 @@ msgstr "Posunout zobrazení {order} dolů"
 msgid "Move view {order} up"
 msgstr "Posunout zobrazení {order} nahoru"
 
-#: src/features/present-map/stakeholders/StakeholderViews.tsx
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Named by others"
 msgstr "Zmíněni ostatními"
 
@@ -850,6 +926,10 @@ msgstr "Zmíněni ostatními"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Network"
 msgstr "Síť"
+
+#: src/features/present-map/stakeholders/relationship.ts
+msgid "Neutral"
+msgstr "Neutrální"
 
 #: src/features/present-map/workspace/LiveAnalysis.tsx
 msgid "New results can appear on the public presentation."
@@ -921,8 +1001,8 @@ msgid "No matches"
 msgstr "No matches"
 
 #: src/features/present-map/presentation/StakeholderSlide.tsx
-msgid "No passage cited"
-msgstr "Žádná citovaná pasáž"
+#~ msgid "No passage cited"
+#~ msgstr "Žádná citovaná pasáž"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "No passage is cited for this relationship. Check the conversations before you rely on it."
@@ -933,8 +1013,8 @@ msgid "No relationship found"
 msgstr "Žádný vztah nebyl nalezen"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
-msgid "No relationship found, which does not mean there is none"
-msgstr "Žádný vztah nebyl nalezen, což neznamená, že neexistuje"
+#~ msgid "No relationship found, which does not mean there is none"
+#~ msgstr "Žádný vztah nebyl nalezen, což neznamená, že neexistuje"
 
 #: src/features/present-map/presentation/MapSlide.tsx
 msgid "No slides match your search."
@@ -948,9 +1028,7 @@ msgstr "Hledání neodpovídají žádné snímky."
 msgid "No stakeholder relationships yet."
 msgstr "Zatím žádné vztahy mezi zainteresovanými stranami."
 
-#: src/features/present-map/stakeholders/StakeholderViews.tsx
-#: src/features/present-map/stakeholders/StakeholderViews.tsx
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Not recorded"
 msgstr "Nezaznamenáno"
 
@@ -1060,9 +1138,13 @@ msgstr "Otevřít snímky"
 #~ msgid "Open the presentation editor to check this session’s settings."
 #~ msgstr "Otevřete editor prezentace a zkontrolujte nastavení tohoto setkání."
 
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Opportunity"
 msgstr "Příležitost"
+
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "Optional"
+msgstr "Nepovinné"
 
 #: src/features/present-map/arguments/ArgumentWorkspace.tsx
 msgid "Original argument"
@@ -1144,7 +1226,7 @@ msgstr "Možný zdroj"
 msgid "Possible source · {0}"
 msgstr "Možný zdroj · {0}"
 
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Power"
 msgstr "Moc"
 
@@ -1265,6 +1347,9 @@ msgid "Rejoin presenter"
 msgstr "Zpět k přednášejícímu"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Relationship colours"
+msgstr "Barvy vztahů"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Relationship found, no passage cited"
 msgstr "Vztah nalezen bez citované pasáže"
@@ -1328,7 +1413,7 @@ msgstr "Obnovit pohyb"
 msgid "Return to slide"
 msgstr "Zpět na snímek"
 
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Risk"
 msgstr "Riziko"
 
@@ -1354,6 +1439,10 @@ msgstr "Uložit kopii"
 #: src/features/present-map/workspace/Library.tsx
 #~ msgid "Save a story to reopen it here with your project team."
 #~ msgstr "Uložte příběh, abyste ho tu mohli znovu otevřít s projektovým týmem."
+
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "Save and create draft"
+msgstr "Uložit a vytvořit koncept"
 
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Save and generate title"
@@ -1458,6 +1547,7 @@ msgstr "Výběr"
 msgid "Sequence"
 msgstr "Pořadí"
 
+#: src/features/present-map/workspace/ReportDraft.tsx
 #: src/features/present-map/workspace/Library.tsx
 msgid "Sequence name"
 msgstr "Název sekvence"
@@ -1568,8 +1658,7 @@ msgstr "Zdroj se změnil"
 msgid "Speaker notes"
 msgstr "Poznámky přednášejícího"
 
-#: src/features/present-map/stakeholders/StakeholderViews.tsx
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Spoke for themselves"
 msgstr "Mluvili sami za sebe"
 
@@ -1581,7 +1670,12 @@ msgstr "Pódium"
 msgid "Stakeholder heatmap"
 msgstr "Teplotní mapa zainteresovaných stran"
 
+#: src/features/present-map/stakeholders/Network.tsx
+msgid "Stakeholder network"
+msgstr "Síť zúčastněných stran"
+
 #: src/features/present-map/StakeholderResults.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Stakeholder relationships"
 msgstr "Vztahy mezi zúčastněnými stranami"
 
@@ -1593,6 +1687,7 @@ msgstr "Vztahy mezi zainteresovanými stranami i příslušné pasáže jsou sou
 msgid "Stakeholder relationships could not be loaded."
 msgstr "Vztahy mezi zainteresovanými stranami se nepodařilo načíst."
 
+#: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/presentation/ViewSettings.tsx
 msgid "Stakeholders"
 msgstr "Zainteresovaní"
@@ -1601,7 +1696,7 @@ msgstr "Zainteresovaní"
 msgid "Start of time window"
 msgstr "Začátek časového úseku"
 
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Steady"
 msgstr "Stabilní"
 
@@ -1649,7 +1744,7 @@ msgstr "Zastavit"
 #~ msgid "Story title"
 #~ msgstr "Název příběhu"
 
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Strained"
 msgstr "Napjaté"
 
@@ -1830,9 +1925,17 @@ msgstr "Zkusit znovu"
 msgid "Undo"
 msgstr "Undo"
 
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Unowned"
 msgstr "Bez odpovědné osoby"
+
+#: src/features/present-map/stakeholders/relationship.ts
+msgid "Unrated"
+msgstr "Bez hodnocení"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Unrated or mixed"
+msgstr "Bez hodnocení nebo smíšený"
 
 #: src/features/present-map/workspace/Library.tsx
 msgid "Unsaved changes"
@@ -1985,6 +2088,10 @@ msgstr "Jak tento bod vznikl? Jaké podmínky nebo neshody je třeba u něj zach
 msgid "What people shared"
 msgstr "Co lidé sdíleli"
 
+#: src/features/present-map/workspace/ReportDraft.tsx
+msgid "What should the report explain?"
+msgstr "Co má zpráva vysvětlit?"
+
 #: src/features/present-map/AskMapActions.tsx
 msgid "What would help the group right now? Use the recorded conversations to suggest one concrete next step. Show where people agree, what is still in tension, and one view we risk missing. Cite the conversations."
 msgstr "Co by skupině právě teď pomohlo? Na základě nahraných rozhovorů navrhněte jeden konkrétní další krok. Ukažte, v čem se lidé shodují, kde přetrvává napětí a který pohled bychom mohli přehlédnout. Citujte rozhovory."
@@ -2009,7 +2116,6 @@ msgstr "Které zobrazení mají čtenáři vidět jako první?"
 #~ msgid "Who hasn’t had a chance to speak yet?"
 #~ msgstr "Kdo ještě neměl příležitost promluvit?"
 
-#: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"
 msgstr "Kdo mluvil"
@@ -2027,7 +2133,7 @@ msgstr "Doslova"
 msgid "Words in common"
 msgstr "Společná slova"
 
-#: src/features/present-map/presentation/StakeholderSlide.tsx
+#: src/features/present-map/stakeholders/relationship.ts
 msgid "Working well"
 msgstr "Funguje dobře"
 

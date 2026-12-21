@@ -36,6 +36,7 @@ import {
 import { type Caption, captionAt, drawCaptions } from "./draw/captions";
 import { drawEdgeLabels } from "./draw/edgeLabels";
 import { createEdgeBuckets, drawEdges, type EdgePoint } from "./draw/edges";
+import { activeLink, drawGraphLabels, drawLinks, linkAt } from "./draw/graph";
 import { drawGuides } from "./draw/guides";
 import {
 	buildConversationTints,
@@ -419,6 +420,17 @@ export class CanvasMapEngine implements MapEngine {
 		this.renderNodes.clear();
 		this.rebuildConversationTints();
 
+		for (const note of index.artifact.graph?.nodes ?? []) {
+			this.renderNodes.set(note.id, {
+				alpha: 1,
+				below: false,
+				id: note.id,
+				note,
+				type: "popcorn",
+				x: 0,
+				y: 0,
+			});
+		}
 		for (const pop of index.popcorns.values()) {
 			this.renderNodes.set(pop.id, {
 				alpha: 1,
@@ -738,6 +750,9 @@ export class CanvasMapEngine implements MapEngine {
 		if (caption) return caption;
 		const wx = (px - this.cam.x) / this.cam.k;
 		const wy = (py - this.cam.y) / this.cam.k;
+		const links = this.index?.artifact?.graph?.links;
+		const edge = () =>
+			links ? linkAt(links, this.edgePoints, wx, wy, this.cam.k) : null;
 		if (
 			this.view?.markers &&
 			this.cam.k * this.boxes.popcorn.w < MARKER_TEXT_MIN_PX
@@ -752,9 +767,9 @@ export class CanvasMapEngine implements MapEngine {
 					distance = d;
 				}
 			}
-			return nearest;
+			return nearest ?? edge();
 		}
-		return hitTestDrawn(this.drawnCards, wx, wy);
+		return hitTestDrawn(this.drawnCards, wx, wy) ?? edge();
 	}
 
 	private currentLaidOut(): LaidOut | null {
@@ -1190,19 +1205,31 @@ export class CanvasMapEngine implements MapEngine {
 					? this.index.conversationEdges
 					: this.index.popcornEdges;
 
-		drawEdges(
-			ctx,
-			activeEdges,
-			this.edgePoints,
-			view,
-			hoveredId,
-			this.index,
-			this.cam,
-			this.stage,
-			this.tokens,
-			this.edgesAlpha,
-			this.edgeBuckets,
-		);
+		const graph = this.index.artifact?.graph;
+		if (graph) {
+			drawLinks(
+				ctx,
+				graph.links,
+				this.edgePoints,
+				this.cam,
+				this.tokens,
+				activeLink(view, hoveredId),
+				this.edgesAlpha,
+			);
+		} else
+			drawEdges(
+				ctx,
+				activeEdges,
+				this.edgePoints,
+				view,
+				hoveredId,
+				this.index,
+				this.cam,
+				this.stage,
+				this.tokens,
+				this.edgesAlpha,
+				this.edgeBuckets,
+			);
 
 		// 4. Nodes (buckets back to front, enlarged spotlit cards on top, records drawnCards).
 		drawNodes(
@@ -1229,11 +1256,21 @@ export class CanvasMapEngine implements MapEngine {
 		);
 
 		// 5. Edge labels in screen space after nodes (suppressed at the icon zoom tier).
-		this.captions =
-			this.view.captions &&
-			hoveredId &&
-			!this.isMoving() &&
-			!this.view.selectedId
+		this.captions = graph
+			? drawGraphLabels(
+					ctx,
+					graph,
+					this.edgePoints,
+					this.drawnCards,
+					this.cam,
+					this.stage,
+					this.tokens,
+					activeLink(view, hoveredId),
+				)
+			: this.view.captions &&
+					hoveredId &&
+					!this.isMoving() &&
+					!this.view.selectedId
 				? drawCaptions(
 						ctx,
 						this.drawnCards,

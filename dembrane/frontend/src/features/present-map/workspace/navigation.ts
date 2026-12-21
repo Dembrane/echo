@@ -248,7 +248,19 @@ export function scopedPeople(
 	const relations = data.relations.flatMap((r) => {
 		const selected = r.quoteIds.filter((id) => quoteIds.has(id));
 		return selected.length
-			? [{ between: r.between, id: r.id, label: r.label, quoteIds: selected }]
+			? [
+					{
+						between: r.between,
+						id: r.id,
+						label: selected.length === r.quoteIds.length ? r.label : "",
+						quoteIds: selected,
+						...(selected.length === r.quoteIds.length && {
+							intensity: r.intensity,
+							keyword: r.keyword,
+							sentiment: r.sentiment,
+						}),
+					},
+				]
 			: [];
 	});
 	// Never carry an assertion about who spoke for themselves over from a larger population.
