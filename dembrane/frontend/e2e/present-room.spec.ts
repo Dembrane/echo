@@ -114,25 +114,27 @@ test("only a paired screen reads the room and a withdrawn point clears it", asyn
 	// Choosing a source in Slides changes the presentation itself. Following
 	// a related item lower down is a detour and resumes the original sequence.
 	const picker = viewer.getByTestId("presentation-content");
-	const points = picker.getByRole("button", { name: "Key points" });
-	const conversations = picker.getByRole("button", { name: "Conversations" });
-	await expect(points).toHaveAttribute("aria-pressed", "true");
-	await conversations.click();
+	const choose = async (label: string) => {
+		await picker.click();
+		await room.getByRole("menuitem", { exact: true, name: label }).click();
+	};
+	await expect(picker).toHaveAttribute("data-content", "points");
+	await choose("Conversations");
 	await expect(viewer.getByTestId("focus-slide").locator("h2")).toContainText(
 		"Room to walk",
 	);
 	await viewer.getByTestId("presentation-popcorn").click();
-	await expect(conversations).toHaveAttribute("aria-pressed", "true");
+	await expect(picker).toHaveAttribute("data-content", "conversations");
 	await expect(viewer.getByTestId("popcorn-phrase").first()).toContainText(
 		"Room to walk",
 	);
 	await viewer.getByTestId("presentation-map").click();
-	await expect(conversations).toHaveAttribute("aria-pressed", "true");
+	await expect(picker).toHaveAttribute("data-content", "conversations");
 	await expect(viewer.getByTestId("report-v2-layer-conversation")).toHaveCount(
 		0,
 	);
-	await points.click();
-	await expect(points).toHaveAttribute("aria-pressed", "true");
+	await choose("Key points");
+	await expect(picker).toHaveAttribute("data-content", "points");
 	await expect(viewer.getByTestId("presentation-story")).toBeVisible();
 	await viewer.getByTestId("presentation-story").click();
 	await expect(viewer.getByTestId("presentation-story")).toHaveAttribute(
@@ -258,9 +260,9 @@ test("live Popcorn opens on approved words, switches to the first point and clea
 	];
 	await refresh();
 	await expect(phrase).toContainText("Keep the path clear");
-	await expect(room.getByTestId("presentation-points")).toHaveAttribute(
-		"aria-pressed",
-		"true",
+	await expect(room.getByTestId("presentation-content")).toHaveAttribute(
+		"data-content",
+		"points",
 	);
 	await expect(slide).toHaveCount(0);
 	snapshot.conversations = [];

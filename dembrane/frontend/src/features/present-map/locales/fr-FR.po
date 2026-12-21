@@ -577,6 +577,10 @@ msgstr "Points clés"
 msgid "Key points by conversation"
 msgstr "Points clés par conversation"
 
+#: src/features/present-map/presentation/ContentPicker.tsx
+msgid "Layout"
+msgstr "Disposition"
+
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Library"
@@ -1161,6 +1165,7 @@ msgstr "Partage un passage avec une autre paire"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ContentPicker.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Show"
 msgstr "Afficher"
 
@@ -1502,6 +1507,10 @@ msgstr "Historique des versions"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "View"
 msgstr "Vue"
+
+#: src/features/present-map/presentation/ContentPicker.tsx
+msgid "View settings"
+msgstr "Paramètres d’affichage"
 
 #: src/features/present-map/PilotSession.tsx
 #: src/features/present-map/room/Presentation.tsx

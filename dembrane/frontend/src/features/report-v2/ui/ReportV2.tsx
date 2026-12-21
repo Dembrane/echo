@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Button } from "@mantine/core";
 import {
+	type ReactNode,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -49,7 +50,6 @@ import { Hud, type ZoomFeed } from "./Hud";
 import { LegendFilter } from "./LegendFilter";
 import { conversationTitle, kindLabel, reportTitle, viewLabel } from "./labels";
 import { MapCanvas } from "./MapCanvas";
-import { MapViewSwitcher } from "./MapViewSwitcher";
 import classes from "./ReportV2.module.css";
 import { Rail } from "./rail/Rail";
 import bar from "./StageBar.module.css";
@@ -770,20 +770,7 @@ function LoadedReport({
 		mapCamera,
 		!!reader,
 	);
-	const header = embedded ? (
-		<div className={classes.presentViews}>
-			<MapViewSwitcher
-				views={index.views}
-				viewId={viewId}
-				onViewChange={handleViewChange}
-				labelFor={(view) => {
-					if (view.id === "mst") return t`Connections`;
-					if (view.type === "frames" && !view.title) return t`By conversation`;
-					return viewLabel(view);
-				}}
-			/>
-		</div>
-	) : (
+	const header = (
 		<TopBar
 			onViewChange={handleViewChange}
 			portalHref={portalHref}
@@ -793,7 +780,7 @@ function LoadedReport({
 			views={index.views}
 		/>
 	);
-	const map = (
+	const map = (settings?: ReactNode) => (
 		<section className={classes.stage}>
 			<div className={classes.canvasArea}>
 				<MapCanvas
@@ -842,6 +829,7 @@ function LoadedReport({
 					onSelectTheme={(id) => handleSelect({ id, type: "theme" })}
 					onUpdateFilters={handleUpdateFilters}
 				/>
+				{settings}
 				{subset && (
 					<Button
 						size="xs"
@@ -909,13 +897,22 @@ function LoadedReport({
 				dispatch({ state: position.state, type: "FOLLOW" });
 				setCamera(position.camera);
 			},
-			header,
 			index,
+			layouts: index.views.map((view) => ({
+				id: view.id,
+				label:
+					view.id === "mst"
+						? t`Connections`
+						: view.type === "frames" && !view.title
+							? t`By conversation`
+							: viewLabel(view),
+			})),
 			map,
 			matches: playIds,
 			picked: userPickedView,
 			rail,
 			setEntity: showContent,
+			setView: handleViewChange,
 			shown,
 			state,
 			viewId,
@@ -925,7 +922,7 @@ function LoadedReport({
 			{header}
 			{notice ? <div className={classes.notice}>{notice}</div> : null}
 			<div className={classes.workspace}>
-				{map}
+				{map()}
 				<div className={classes.railSlot}>{rail}</div>
 			</div>
 		</>

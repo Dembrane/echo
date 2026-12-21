@@ -577,6 +577,10 @@ msgstr "Ключові думки"
 msgid "Key points by conversation"
 msgstr "Ключові думки за розмовами"
 
+#: src/features/present-map/presentation/ContentPicker.tsx
+msgid "Layout"
+msgstr "Розташування"
+
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Library"
@@ -1161,6 +1165,7 @@ msgstr "Має спільний уривок з іншою парою"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ContentPicker.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Show"
 msgstr "Show"
 
@@ -1502,6 +1507,10 @@ msgstr "Історія версій"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "View"
 msgstr "Вигляд"
+
+#: src/features/present-map/presentation/ContentPicker.tsx
+msgid "View settings"
+msgstr "Налаштування вигляду"
 
 #: src/features/present-map/PilotSession.tsx
 #: src/features/present-map/room/Presentation.tsx

@@ -897,11 +897,6 @@ function ReportV2Dashboard() {
 											}
 											actions={
 												<>
-													{newPopcornsMessage && !showWithdrawnNotice && (
-														<Text size="xs" className={classes.since}>
-															{newPopcornsMessage}
-														</Text>
-													)}
 													{showWithdrawnNotice && (
 														<Text
 															size="xs"

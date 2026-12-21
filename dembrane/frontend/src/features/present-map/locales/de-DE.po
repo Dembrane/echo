@@ -577,6 +577,10 @@ msgstr "Kernaussagen"
 msgid "Key points by conversation"
 msgstr "Kernaussagen nach Gespräch"
 
+#: src/features/present-map/presentation/ContentPicker.tsx
+msgid "Layout"
+msgstr "Anordnung"
+
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Library"
@@ -1161,6 +1165,7 @@ msgstr "Teilt eine Textstelle mit einem anderen Paar"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/ContentPicker.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Show"
 msgstr "Anzeigen"
 
@@ -1502,6 +1507,10 @@ msgstr "Versionsverlauf"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "View"
 msgstr "Ansicht"
+
+#: src/features/present-map/presentation/ContentPicker.tsx
+msgid "View settings"
+msgstr "Ansichtseinstellungen"
 
 #: src/features/present-map/PilotSession.tsx
 #: src/features/present-map/room/Presentation.tsx

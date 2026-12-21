@@ -21,6 +21,7 @@ import {
 } from "@phosphor-icons/react";
 import {
 	type CSSProperties,
+	type ReactNode,
 	useEffect,
 	useLayoutEffect,
 	useMemo,
@@ -66,6 +67,7 @@ export function currentTurn({ player, controls }: PopcornSession) {
 }
 export type StartingTurn = ReturnType<typeof currentTurn>;
 interface PopcornProps {
+	settings?: ReactNode;
 	session?: PopcornSession;
 	follow?: readonly OnStage[] | null;
 	announce?: (program: OnStage[]) => void;
@@ -88,6 +90,7 @@ function toggled(previous: Set<string>, id: string) {
 /** Stage, playable histogram and the searchable list are three positions on
  * one scroll. The same contributions, scope and playhead survive each one. */
 export function Popcorn({
+	settings: viewSettings,
 	session,
 	items,
 	startId,
@@ -325,6 +328,7 @@ export function Popcorn({
 				</div>
 			</div>
 			<footer className={classes.bar}>
+				{viewSettings}
 				<Button
 					size="sm"
 					color="gray"

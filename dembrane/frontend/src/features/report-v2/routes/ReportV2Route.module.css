@@ -71,15 +71,6 @@
 	max-height: min(80dvh, 640px);
 	overflow-y: auto;
 }
-.since {
-	color: var(--app-muted);
-	padding-inline: var(--mantine-spacing-sm);
-}
-@container reader (max-width: 900px) {
-	.since {
-		display: none;
-	}
-}
 
 .notices {
 	display: flex;

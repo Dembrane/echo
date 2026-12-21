@@ -302,7 +302,7 @@ export interface EngineLabels {
 
 /** What the engine shows; set by the UI on every change (7.3). */
 export interface EngineView {
-	/** Use spare space near overview markers for excerpts from their cards. */
+	/** Show the words on the card under the pointer at overview scale. */
 	captions?: boolean;
 	/** Keep the words on narrow point cards when there is no space for a header. */
 	compactPoints?: boolean;
@@ -460,8 +460,9 @@ export interface ReportSurface {
 	shown: readonly NodeType[] | null;
 	canCombine: boolean;
 	matches: ReadonlySet<string> | null;
-	header: ReactNode;
-	map: ReactNode;
+	layouts: { id: ViewId; label: string }[];
+	setView: (id: ViewId) => void;
+	map: (settings?: ReactNode) => ReactNode;
 	rail: ReactNode;
 	picked: boolean;
 	camera?: DisplayCamera;

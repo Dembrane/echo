@@ -13,6 +13,7 @@ import classes from "./Slide.module.css";
 import { marker, openingLine } from "./sequence";
 
 export interface MapSlideProps {
+	settings?: ReactNode;
 	index: MapIndex;
 	entity: "points" | "conversations";
 	current: string;
@@ -255,6 +256,7 @@ export function MapSlide(props: MapSlideProps) {
 	if (!subject) return null;
 	return (
 		<Slide
+			settings={props.settings}
 			order={props.order}
 			subject={subject}
 			select={props.select}

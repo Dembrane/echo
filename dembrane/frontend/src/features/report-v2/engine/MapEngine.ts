@@ -1230,7 +1230,10 @@ export class CanvasMapEngine implements MapEngine {
 
 		// 5. Edge labels in screen space after nodes (suppressed at the icon zoom tier).
 		this.captions =
-			this.view.captions && !this.isMoving() && !this.view.selectedId
+			this.view.captions &&
+			hoveredId &&
+			!this.isMoving() &&
+			!this.view.selectedId
 				? drawCaptions(
 						ctx,
 						this.drawnCards,
@@ -1241,7 +1244,6 @@ export class CanvasMapEngine implements MapEngine {
 						this.tokens,
 						this.wrapCache,
 						hoveredId,
-						Boolean(this.view.captions),
 					)
 				: [];
 		if (this.view.highlightEdges.length > 0) {

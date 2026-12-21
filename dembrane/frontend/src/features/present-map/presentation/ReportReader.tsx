@@ -20,7 +20,7 @@ import { reportFrame } from "../room/roomFrame";
 import { useProjector } from "../room/screenChannel";
 import { initialPilotView } from "../viewer/model";
 import { ReportQuestion } from "../workspace/ReportQuestion";
-import { ContentPicker } from "./ContentPicker";
+import { ViewSettings } from "./ContentPicker";
 import { MapSlide } from "./MapSlide";
 import { newSessions, Popcorn, type StartingTurn } from "./Popcorn";
 import { Player } from "./player";
@@ -321,6 +321,22 @@ export function ReportReader({
 			setRail(true);
 		previousSelection.current = state.selection;
 	}, [state.selection, remote, format]);
+	const settings = (
+		<ViewSettings
+			options={
+				!index.popcorns.size
+					? ["conversations"]
+					: format === "map" && surface.canCombine
+						? ["points", "conversations", "both"]
+						: ["points", "conversations"]
+			}
+			selected={format === "map" && both ? "both" : activeSource}
+			onSelect={show}
+			layouts={format === "map" ? surface.layouts : undefined}
+			viewId={surface.viewId}
+			onView={surface.setView}
+		/>
+	);
 	const readerControls = (
 		<header className={classes.bar}>
 			<Group
@@ -357,19 +373,6 @@ export function ReportReader({
 					</Button>
 				))}
 			</Group>
-			{index.popcorns.size > 0 && index.conversations.size > 0 && (
-				<ContentPicker
-					presenting
-					className={classes.contents}
-					options={
-						format === "map" && surface.canCombine
-							? ["points", "conversations", "both"]
-							: ["points", "conversations"]
-					}
-					selected={format === "map" && both ? "both" : activeSource}
-					onSelect={show}
-				/>
-			)}
 			<Group className={classes.actions} gap={2} ms="auto">
 				{browsing && receive && (
 					<Button
@@ -426,9 +429,8 @@ export function ReportReader({
 				<ReportQuestion projectId={hostProject} surface={surface} />
 			)}
 			<div className={classes.sheet} hidden={format !== "map"}>
-				{surface.header}
 				<div className={classes.workspace} data-rail={showRail || undefined}>
-					{surface.map}
+					{surface.map(format === "map" ? settings : undefined)}
 					{showRail && (
 						<div className={classes.rail} key={railKey}>
 							{surface.rail}
@@ -443,6 +445,7 @@ export function ReportReader({
 					aria-hidden={format === "slides" || undefined}
 				>
 					<Popcorn
+						settings={format === "popcorn" ? settings : undefined}
 						items={items}
 						key={stageSource + rejoined}
 						session={remote ? undefined : sessions[stageSource]}
@@ -465,6 +468,7 @@ export function ReportReader({
 				<div className={classes.slides}>
 					{current ? (
 						<MapSlide
+							settings={settings}
 							entity={source}
 							actions={
 								hostProject && (
@@ -496,10 +500,13 @@ export function ReportReader({
 							exit={() => swap(fromPopcorn ? "popcorn" : "map")}
 						/>
 					) : (
-						<Text
-							p="md"
-							role="status"
-						>{t`No contributions in this selection.`}</Text>
+						<>
+							<Text
+								p="md"
+								role="status"
+							>{t`No contributions in this selection.`}</Text>
+							{settings}
+						</>
 					)}
 				</div>
 			)}
