@@ -29,6 +29,7 @@ import { FreeAllowanceBanner } from "@/components/workspace/FreeAllowanceBanner"
 import { useAllowanceApplies } from "@/hooks/useAllowanceApplies";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { isReadOnlyRole } from "@/lib/roles";
+import { conversationColor, conversationSlotLabel } from "./attributes";
 import {
 	budgetState,
 	budgetsToAdmit,
@@ -42,13 +43,7 @@ import {
 	isMapPayloadV2,
 	type MapGraphData,
 } from "./data/adapter";
-import { conversationColor, conversationSlotLabel } from "./attributes";
 import { fixtureMapData, type MapFixtureId } from "./data/fixture";
-import {
-	buildTagIndex,
-	conversationsWithoutTags,
-	withTagSlots,
-} from "./data/tags";
 import {
 	filterNodesByConversation,
 	filterNodesByType,
@@ -56,9 +51,14 @@ import {
 	zeroTypeCounts,
 } from "./data/scope";
 import {
+	buildTagIndex,
+	conversationsWithoutTags,
+	withTagSlots,
+} from "./data/tags";
+import { GenerationControls } from "./GenerationControls";
+import {
 	type FactCheckStates,
 	isAttemptRunning,
-	type MapAttempt,
 	type MapGraphResponse,
 	useGenerateMap,
 	useMapConversationTags,
@@ -77,86 +77,20 @@ import { MAP_LIGHT_VARS, MapExperience, MapSurface } from "./MapExperience";
 import { EmptyArgumentsState, OverBudgetState } from "./panels/BudgetStates";
 import {
 	MapFilterMenu,
-	MapSettingsMenu,
 	type MapSettingsControl,
+	MapSettingsMenu,
 } from "./panels/MapSettingsMenu";
 
 const MAP_PAGE_HIDDEN_CONTROLS: ReadonlyArray<MapSettingsControl> = [
 	"layout",
 	"showForceSettings",
 ];
+
 import type { ConversationHref } from "./panels/NodeDetailCard";
 import { ResultList } from "./panels/ResultList";
 import { MapInteractionProvider } from "./state/interactionStore";
 import { useMapSettings } from "./state/settings";
 import type { ColorBy, MapGraphNode, ObjectType } from "./types";
-
-// ---------------------------------------------------------------------------
-// Generation status
-// ---------------------------------------------------------------------------
-
-const progressLabel = (attempt: MapAttempt): string => {
-	const progress = attempt.progress ?? {};
-	if (attempt.status === "embedding") {
-		const total = progress.embeddings_total;
-		const done = progress.embeddings_done ?? 0;
-		return typeof total === "number" && total > 0
-			? t`Embedding arguments ${done} of ${total}`
-			: t`Embedding arguments`;
-	}
-	if (attempt.status === "extracting") {
-		const total = progress.conversations_total;
-		const done = progress.conversations_done ?? 0;
-		return typeof total === "number" && total > 0
-			? t`Reading conversations ${done} of ${total}`
-			: t`Reading conversations`;
-	}
-	return t`Waiting to start`;
-};
-
-const GenerationControls = ({
-	hasResult,
-	attempt,
-	readOnly,
-	isStarting,
-	nothingToRead,
-	onGenerate,
-}: {
-	hasResult: boolean;
-	attempt: MapAttempt | null;
-	readOnly: boolean;
-	isStarting: boolean;
-	// No conversation has a transcript yet: a first generation would be empty.
-	nothingToRead: boolean;
-	onGenerate: () => void;
-}) => {
-	if (isAttemptRunning(attempt) && attempt) {
-		return (
-			<Group gap="xs" wrap="nowrap" aria-live="polite">
-				<Loader size="sm" color="primary" />
-				<Text size="sm">{progressLabel(attempt)}</Text>
-			</Group>
-		);
-	}
-	if (readOnly) return null;
-	const failed = attempt?.status === "failed";
-	return (
-		<Button
-			variant={hasResult ? undefined : "filled"}
-			loading={isStarting}
-			disabled={!hasResult && nothingToRead}
-			onClick={onGenerate}
-		>
-			{failed ? (
-				<Trans>Try again</Trans>
-			) : hasResult ? (
-				<Trans>Regenerate</Trans>
-			) : (
-				<Trans>Generate map</Trans>
-			)}
-		</Button>
-	);
-};
 
 const Notice = ({ children }: { children: ReactNode }) => (
 	<Group gap="xs" wrap="nowrap" align="flex-start">

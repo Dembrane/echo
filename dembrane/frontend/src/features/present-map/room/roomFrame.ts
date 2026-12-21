@@ -62,6 +62,7 @@ export const RoomPosition = z.strictObject({
 		})
 		.nullable(),
 	entity: z.enum(["points", "conversations"]),
+	local: z.literal(true).optional(),
 	map: MapPosition,
 	order: z.enum(["shuffle", "time"]),
 	paused: z.boolean(),

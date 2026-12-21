@@ -76,14 +76,21 @@ it("keeps translation and reading progress with their units on the presentation 
 			</MantineProvider>
 		</I18nProvider>,
 	);
-	const editor = screen.getByRole("link", { name: "Presentation editor" });
-	expect(editor.getAttribute("aria-description")).toBe(
+	expect(
+		screen.queryByRole("link", { name: "Presentation editor" }),
+	).toBeNull();
+	const live = screen.getByRole("button", { name: "Live analysis" });
+	expect(live.getAttribute("aria-description")).toBe(
 		"0 of 49 texts translated · Reading 2 of 8 conversations…",
 	);
 	expect(bff.get).not.toHaveBeenCalled();
 });
 
-function open(session: object | null, canEdit = true) {
+function open(
+	session: object | null,
+	canEdit = true,
+	stakeholdersOnly = false,
+) {
 	vi.mocked(bff.get).mockResolvedValue({
 		can_edit: canEdit,
 		presentation: session,
@@ -96,7 +103,10 @@ function open(session: object | null, canEdit = true) {
 			<MantineProvider>
 				<QueryClientProvider client={client}>
 					<MemoryRouter>
-						<LiveAnalysis projectId="sample" />
+						<LiveAnalysis
+							projectId="sample"
+							stakeholdersOnly={stakeholdersOnly}
+						/>
 					</MemoryRouter>
 				</QueryClientProvider>
 			</MantineProvider>
@@ -194,7 +204,32 @@ it("keeps the existing live session stoppable at the budget limit", async () => 
 });
 it("does not offer analysis to someone without permission to edit this presentation", async () => {
 	open(prepared, false);
-	await screen.findByText(/Open the presentation editor/);
+	await screen.findByText(/Only a project editor/);
 	expect(screen.queryByRole("button")).toBeNull();
+	expect(bff.post).not.toHaveBeenCalled();
+});
+
+it("offers only the missing project analysis, without enabling a public slide", async () => {
+	open(prepared, true, true);
+	const button = await screen.findByRole("button", {
+		name: "Analyse stakeholders",
+	});
+	expect(screen.getByText(/across all project conversations/)).toBeTruthy();
+	expect(screen.queryByRole("button", { name: "Analyse once" })).toBeNull();
+	expect(bff.post).not.toHaveBeenCalled();
+	vi.mocked(bff.post).mockResolvedValueOnce({ status: "queued" });
+	fireEvent.click(button);
+	await screen.findByText(/Analysis requested/);
+	expect(bff.post).toHaveBeenCalledExactlyOnceWith(
+		"/present/projects/sample/map-pilot/stakeholders/prepare",
+	);
+});
+
+it("leaves stakeholder analysis disabled when the allowance runs out", async () => {
+	open({ ...prepared, ai_budget: { exhausted: true } }, true, true);
+	const button = await screen.findByRole("button", {
+		name: "Analyse stakeholders",
+	});
+	expect(button.hasAttribute("disabled")).toBe(true);
 	expect(bff.post).not.toHaveBeenCalled();
 });

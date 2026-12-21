@@ -3541,7 +3541,7 @@ msgstr "Kwam van"
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 #: src/components/invite/InviteModal.tsx
 #: src/components/goal/ProjectGoalSection.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -4012,7 +4012,7 @@ msgstr "Je sessie wordt gecontroleerd."
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Checking…"
 msgstr "Controleren…"
 
@@ -4710,6 +4710,7 @@ msgid "conversations"
 msgstr "gesprekken"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/ask/attachment.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
 #: src/components/report/ReportTimeline.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -6188,11 +6189,11 @@ msgstr "E-mail je beheerder"
 msgid "email@work.com"
 msgstr "email@werk.com"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Embedding arguments"
 msgstr "Argumenten insluiten"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Embedding arguments {done} of {total}"
 msgstr "Argumenten insluiten: {done} van {total}"
 
@@ -6647,7 +6648,7 @@ msgstr "Alles factchecken"
 msgid "Fact-check all ({pendingClaimCount})"
 msgstr "Alles factchecken ({pendingClaimCount})"
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Fact-check this claim"
 msgstr "Deze bewering factchecken"
 
@@ -7295,7 +7296,7 @@ msgid "Generate conversation titles automatically, with an option to turn this o
 msgstr "Genereer gesprekstitels automatisch, met een optie om dit uit te schakelen."
 
 #: src/components/map/attributes.ts
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Generate map"
 msgstr "Kaart genereren"
 
@@ -12800,7 +12801,7 @@ msgstr "Beoordeling"
 msgid "Rating removed"
 msgstr "Beoordeling verwijderd"
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Re-check"
 msgstr "Opnieuw controleren"
 
@@ -12896,11 +12897,11 @@ msgstr "Een skill lezen"
 msgid "Reading a transcript"
 msgstr "Een transcript lezen"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Reading conversations"
 msgstr "Gesprekken lezen"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Reading conversations {done} of {total}"
 msgstr "Gesprekken lezen: {done} van {total}"
 
@@ -13174,7 +13175,7 @@ msgstr "Vernieuwen…"
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/components/popcorn/PopcornActions.tsx
 #: src/components/popcorn/PopcornActions.tsx
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Regenerate"
@@ -17070,7 +17071,7 @@ msgstr "Deze kaart is gewijzigd. Vergelijk je bewerking met de nieuwste tekst hi
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
 msgstr "Dit verandert hoe transcripten vanaf nu worden opgeslagen. Gesprekken die al zijn opgenomen behouden de vorm waarin ze zijn bewaard."
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "This claim has not been fact-checked."
 msgstr "Deze bewering is nog niet gecheckt op feiten."
 
@@ -18069,9 +18070,9 @@ msgstr "Problemen met inloggen? Neem contact op via support@dembrane.com."
 #: src/components/results/resultEditing.tsx
 #: src/components/pricing/PricingTextInput.tsx
 #: src/components/present/TranslationStatus.tsx
-#: src/components/map/MapPage.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/GenerationControls.tsx
 #: src/components/map/panels/HistoryPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
 #: src/components/conversation/QuestionFeedback.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
@@ -19112,7 +19113,7 @@ msgstr "Wacht op dembrane"
 #~ msgid "Waiting or updated"
 #~ msgstr "In afwachting of bijgewerkt"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Waiting to start"
 msgstr "Wachten om te beginnen"
 

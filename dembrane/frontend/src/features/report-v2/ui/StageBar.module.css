@@ -12,14 +12,14 @@
 }
 
 /* Zoom keeps the right-hand end, also when the bar wraps. */
-.bar > :last-child {
+.bar:not([data-alternate]) > :last-child {
 	margin-inline-start: auto;
 }
 
 @container reportstage (max-width: 660px) {
 	.bar[data-embedded] {
 		flex-wrap: wrap;
-		justify-content: space-between;
+		justify-content: flex-start;
 		padding: 5px 8px;
 		gap: 4px;
 	}

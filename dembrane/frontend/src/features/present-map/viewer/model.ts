@@ -174,7 +174,7 @@ export const viewIdOf = ({
 }: Pick<PilotView, "layout" | "entity">) =>
 	layout === "timeline"
 		? "days"
-		: layout === "popcorn"
+		: layout === "popcorn" || layout === "local"
 			? "connections"
 			: layout !== "columns"
 				? layout

@@ -6,55 +6,19 @@ import {
 	GearSixIcon,
 	PopcornIcon,
 	StackSimpleIcon,
+	TreeStructureIcon,
 	UsersThreeIcon,
 } from "@phosphor-icons/react";
 import classes from "./ViewSettings.module.css";
 
 const choices = () =>
 	({
+		arguments: [TreeStructureIcon, t`Arguments`],
 		both: [StackSimpleIcon, t`Both`],
 		conversations: [ChatCircleIcon, t`Conversations`],
 		points: [PopcornIcon, t`Key points`],
 		stakeholders: [UsersThreeIcon, t`Stakeholders`],
 	}) as const;
-
-/** The content stays in the same order wherever the reader can change the layout. */
-export function ContentPicker<T extends keyof ReturnType<typeof choices>>({
-	options,
-	selected,
-	onSelect,
-	className,
-}: {
-	options: readonly T[];
-	selected: T | null;
-	onSelect: (content: T) => void;
-	className: string;
-}) {
-	const labels = choices();
-	return (
-		<fieldset className={className} aria-label={t`Show`}>
-			{options.map((id) => {
-				const [Icon, label] = labels[id];
-				return (
-					<Button
-						color="gray"
-						size="sm"
-						key={id}
-						variant="subtle"
-						aria-pressed={id === selected}
-						onClick={() => {
-							if (id !== selected) onSelect(id);
-						}}
-						leftSection={<Icon aria-hidden size={18} />}
-						data-testid={`map-${id}`}
-					>
-						{label}
-					</Button>
-				);
-			})}
-		</fieldset>
-	);
-}
 
 export function ViewSettings<T extends keyof ReturnType<typeof choices>>({
 	options,

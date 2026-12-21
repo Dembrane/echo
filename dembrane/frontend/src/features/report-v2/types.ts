@@ -462,7 +462,7 @@ export interface ReportSurface {
 	matches: ReadonlySet<string> | null;
 	layouts: { id: ViewId; label: string }[];
 	setView: (id: ViewId) => void;
-	map: (settings?: ReactNode) => ReactNode;
+	map: (settings?: ReactNode, stage?: ReactNode) => ReactNode;
 	rail: ReactNode;
 	picked: boolean;
 	camera?: DisplayCamera;

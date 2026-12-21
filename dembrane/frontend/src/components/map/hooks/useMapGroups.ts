@@ -96,6 +96,9 @@ export type UseMapGroupsOptions = {
 	/** The MST over those nodes, for centrality order. */
 	edges: ReadonlyArray<Edge>;
 	backend?: GroupBackend;
+	/** Intercept a settled cluster for an in-place preview. No group is
+	 * written until a host explicitly asks to distill the selection. */
+	onPreview?: (ids: string[]) => void;
 	/**
 	 * False where groups are never shown (a viewer who is not signed in): no
 	 * circle runs, nothing is listed and nothing is sent.
@@ -127,18 +130,9 @@ const STATUS: Record<MapGroupDoc["status"], DistillationStatus> = {
 };
 
 /**
- * Groups made by dwelling. The circle around the cursor is the only part that
- * can be taken back: a settled set of at least three nodes starts it, and any
- * move, a preview highlight or leaving the map before it closes takes it back
- * with nothing sent. Once it closes the selection is committed: the server
- * keeps it as a group, titles it on its worker and tells everyone on the
- * project, so it survives a reload and shows for others. Nothing the cursor
- * does next can undo it.
- *
- * A set that already is a group, or is on its way to becoming one, starts no
- * circle. The group this page committed last is selected (Spotlight shows it)
- * when its title lands, and takes over the highlight unless the cursor is
- * mid-circle on another set.
+ * The circle closes after a settled highlight of at least three nodes.
+ * In the shared viewer it opens a local preview. Only an explicit distill()
+ * can create a project group. The original editor commits on dwell.
  */
 export function useMapGroups({
 	resultId,
@@ -146,6 +140,7 @@ export function useMapGroups({
 	nodes,
 	edges,
 	backend = serverGroupBackend,
+	onPreview,
 	enabled = true,
 	canCommit = true,
 	docs: givenDocs,
@@ -178,6 +173,7 @@ export function useMapGroups({
 		edges,
 		enabled,
 		nodes,
+		onPreview,
 		resultId,
 		snapshotId,
 	});
@@ -187,6 +183,7 @@ export function useMapGroups({
 		edges,
 		enabled,
 		nodes,
+		onPreview,
 		resultId,
 		snapshotId,
 	};
@@ -199,6 +196,8 @@ export function useMapGroups({
 	const timerStartRef = useRef<number | null>(null);
 	const timerSeqRef = useRef(0);
 	const localSeqRef = useRef(0);
+	const pendingRef = useRef(new Set<string>());
+	const previewOnly = !!onPreview;
 	/** The group this page committed last: only it may take over Spotlight. */
 	const awaitingRef = useRef<string | null>(null);
 
@@ -216,14 +215,18 @@ export function useMapGroups({
 		return (members: ReadonlyArray<MapGroupMember>): string[] => {
 			const ids: string[] = [];
 			for (const member of members) {
+				const exact = byRevision.get(member.revisionId);
+				// A persisted title can describe material outside this selection.
+				// The viewer may reuse it only for the full, unchanged group.
+				if (previewOnly && !exact) return [];
 				const id =
-					byRevision.get(member.revisionId) ??
+					exact ??
 					(member.objectId ? byObject.get(member.objectId) : undefined);
 				if (id && !ids.includes(id)) ids.push(id);
 			}
 			return ids;
 		};
-	}, [nodes]);
+	}, [nodes, previewOnly]);
 
 	// A group none of whose members is on this map has nothing to show, and a
 	// commit on its way stands in for the group it will answer with.
@@ -231,16 +234,17 @@ export function useMapGroups({
 		const id = resultId ?? "";
 		const shadowed = new Set(local.map((entry) => entry.key));
 		const server = (docs ?? [])
-			.map(
-				(doc): Distillation => ({
+			.map((doc): Distillation => {
+				const nodeIds = resolve(doc.members);
+				return {
 					createdAt: doc.createdAt ?? "",
 					id: doc.id,
-					key: `${id}::${setKey(resolve(doc.members))}`,
-					nodeIds: resolve(doc.members),
+					key: `${id}::${setKey(nodeIds)}`,
+					nodeIds,
 					status: STATUS[doc.status],
 					title: doc.title ?? undefined,
-				}),
-			)
+				};
+			})
 			.filter((entry) => entry.nodeIds.length > 0 && !shadowed.has(entry.key));
 		return [...local, ...server].sort((a, b) =>
 			b.createdAt.localeCompare(a.createdAt),
@@ -310,6 +314,8 @@ export function useMapGroups({
 				(nodeId) => byId.get(nodeId)?.metadata.revisionId || nodeId,
 			);
 			const key = `${id}::${setKey(nodeIds)}`;
+			if (pendingRef.current.has(key)) return;
+			pendingRef.current.add(key);
 			const localId = `local-${++localSeqRef.current}`;
 			const pending: Distillation = {
 				createdAt: new Date().toISOString(),
@@ -325,6 +331,7 @@ export function useMapGroups({
 			awaitingRef.current = null;
 			groups.create(id, { revisionIds, snapshotId: snapshot ?? null }).then(
 				(doc) => {
+					pendingRef.current.delete(key);
 					if (latestRef.current.resultId !== id) return;
 					const listKey = mapKeys.groups(id);
 					queryClient.setQueryData<MapGroupDoc[]>(listKey, (previous) => [
@@ -338,6 +345,7 @@ export function useMapGroups({
 					void queryClient.invalidateQueries({ queryKey: listKey });
 				},
 				(reason: HttpError) => {
+					pendingRef.current.delete(key);
 					if (latestRef.current.resultId !== id) return;
 					setLocal((previous) =>
 						previous.map((entry) =>
@@ -356,7 +364,7 @@ export function useMapGroups({
 	);
 
 	const commit = useCallback(
-		(ids: ReadonlySet<string>) => {
+		(ids: ReadonlySet<string>, previewRequested: boolean) => {
 			timeoutRef.current = null;
 			timerStartRef.current = null;
 			const { edges: treeEdges, nodes: graphNodes } = latestRef.current;
@@ -377,9 +385,11 @@ export function useMapGroups({
 				setTimerProgress(0);
 			}, COMMIT_FLASH_MS);
 
-			// Every settled node goes to the server; it refuses a selection it
-			// cannot title whole rather than trimming it here.
-			send(centralityOrder(eligible, graphNodes, treeEdges));
+			const ordered = centralityOrder(eligible, graphNodes, treeEdges);
+			const current = latestRef.current;
+			if (!current.enabled || previewRequested !== !!current.onPreview) return;
+			if (current.onPreview) current.onPreview(ordered);
+			else if (current.canCommit) send(ordered);
 		},
 		[send],
 	);
@@ -422,12 +432,13 @@ export function useMapGroups({
 
 		// History toggles highlight a group; they start nothing.
 		if (state.highlightSource === "history") return;
-		if (!latestRef.current.canCommit) return;
+		if (!latestRef.current.canCommit && !latestRef.current.onPreview) return;
 
 		// Already a group, or on its way to becoming one.
 		const { resultId: id, nodes: graphNodes } = latestRef.current;
 		const key = `${id ?? ""}::${setKey(ids)}`;
 		if (
+			!latestRef.current.onPreview &&
 			historyRef.current.some(
 				(entry) =>
 					entry.key === key &&
@@ -449,7 +460,11 @@ export function useMapGroups({
 		timerStartRef.current = Date.now();
 		setTimerProgress(0);
 		setTimerRun(++timerSeqRef.current);
-		timeoutRef.current = setTimeout(() => commit(ids), DWELL_MS);
+		const previewRequested = !!latestRef.current.onPreview;
+		timeoutRef.current = setTimeout(
+			() => commit(ids, previewRequested),
+			DWELL_MS,
+		);
 	}, [clearTimer, commit, store]);
 
 	useEffect(() => {
@@ -459,9 +474,9 @@ export function useMapGroups({
 
 	// Switched off mid-circle: nothing may still be sent.
 	useEffect(() => {
-		if (enabled && canCommit) return;
+		if (enabled && (canCommit || previewOnly)) return;
 		clearTimer();
-	}, [canCommit, clearTimer, enabled]);
+	}, [canCommit, clearTimer, enabled, previewOnly]);
 
 	// The circle around the cursor, closing over the dwell.
 	useEffect(() => {
@@ -531,8 +546,33 @@ export function useMapGroups({
 		[send],
 	);
 
+	const distill = useCallback(
+		(ids: string[]) => {
+			const current = latestRef.current;
+			if (
+				!current.enabled ||
+				!current.canCommit ||
+				!current.resultId ||
+				!current.onPreview
+			)
+				return;
+			const known = new Set(current.nodes.map((n) => n.id));
+			if (
+				ids.length < MIN_GROUP_NODES ||
+				new Set(ids).size !== ids.length ||
+				ids.some((id) => !known.has(id))
+			)
+				return;
+			const key = `${current.resultId}::${setKey(ids)}`;
+			const existing = historyRef.current.find((g) => g.key === key);
+			if (!existing || existing.status === "failed") send(ids);
+		},
+		[send],
+	);
+
 	return {
 		deselect,
+		distill,
 		history,
 		isProcessing: history.some((entry) => entry.status === "pending"),
 		retry,

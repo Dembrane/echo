@@ -83,9 +83,22 @@ export function selectionAttachment(
 							>
 								{note}
 							</Text>
-							<Stack gap={4} mt="xs" mah="8rem" style={{ overflowY: "auto" }}>
+							<Stack
+								component="ul"
+								gap={4}
+								mt="xs"
+								mah="8rem"
+								tabIndex={0}
+								aria-label={t`Conversations`}
+								style={{ listStyle: "none", overflowY: "auto", padding: 0 }}
+							>
 								{selection.sources.map((name, i) => (
-									<Text key={`${i}-${name}`} size="sm" dir="auto">
+									<Text
+										component="li"
+										key={`${i}-${name}`}
+										size="sm"
+										dir="auto"
+									>
 										{name}
 									</Text>
 								))}

@@ -31,6 +31,16 @@ export type OnStage = Pick<
 	"id" | "serial" | "lead" | "keyed" | "face" | "entering" | "fading"
 >;
 
+/** Keep the visible subject when the original lead is fading out. */
+export function stageFocusId(
+	live?: readonly Pick<OnStage, "id" | "lead" | "fading">[] | null,
+) {
+	return (
+		live?.find((p) => p.lead && !p.fading)?.id ??
+		live?.find((p) => !p.fading)?.id
+	);
+}
+
 /** Leave layout, device motion preferences and the words themselves local. */
 export function programOf(live: readonly Appearance[]): OnStage[] {
 	return live.map(({ id, serial, lead, keyed, face, entering, fading }) => ({

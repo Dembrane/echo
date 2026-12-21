@@ -76,7 +76,11 @@ const fakeServer = () => {
 	};
 };
 
-const setup = (backend: GroupBackend, canCommit = true) => {
+const setup = (
+	backend: GroupBackend,
+	canCommit = true,
+	onPreview?: (ids: string[]) => void,
+) => {
 	const store = createMapInteractionStore();
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
@@ -93,6 +97,7 @@ const setup = (backend: GroupBackend, canCommit = true) => {
 				canCommit,
 				edges,
 				nodes,
+				onPreview,
 				resultId: "result-1",
 				snapshotId: "snapshot-1",
 			}),
@@ -127,6 +132,59 @@ afterEach(() => {
 });
 
 describe("useMapGroups", () => {
+	it("previews a settled cluster, then saves once on explicit request", async () => {
+		const server = fakeServer();
+		const preview = vi.fn();
+		const { hook, store } = setup(server.backend, true, preview);
+		const selection = ids(0, 4, 8, 12);
+		highlight(store, selection);
+		await wait(DWELL_MS);
+		expect(preview).toHaveBeenCalledWith(
+			centralityOrder(selection, nodes, edges),
+		);
+		expect(server.backend.create).not.toHaveBeenCalled();
+		act(() => {
+			hook.result.current.distill([...selection, "unknown"]);
+			hook.result.current.distill(ids(0, 4, 4));
+			hook.result.current.distill(ids(0, 4));
+		});
+		expect(server.backend.create).not.toHaveBeenCalled();
+		act(() => {
+			hook.result.current.distill(selection);
+			hook.result.current.distill([...selection].reverse());
+		});
+		await wait(10);
+		act(() => hook.result.current.distill(selection));
+		expect(server.backend.create).toHaveBeenCalledTimes(1);
+	});
+
+	it("allows read-only inspection without exposing the title of a larger group", async () => {
+		const server = fakeServer();
+		const selection = ids(0, 4, 8);
+		server.docs.push({
+			createdAt: null,
+			error: null,
+			id: "wider",
+			members: [...selection, "excluded"].map((revisionId) => ({
+				objectId: null,
+				revisionId,
+				type: "argument",
+			})),
+			snapshotId: "snapshot-1",
+			status: "ready",
+			title: "Hidden fourth item",
+		});
+		const preview = vi.fn();
+		const { hook, store } = setup(server.backend, false, preview);
+		highlight(store, selection);
+		await wait(DWELL_MS);
+		expect(server.backend.list).toHaveBeenCalled();
+		expect(hook.result.current.history).toEqual([]);
+		expect(preview).toHaveBeenCalledTimes(1);
+		act(() => hook.result.current.distill(selection));
+		expect(server.backend.create).not.toHaveBeenCalled();
+	});
+
 	it("commits once the circle closes, and a move before that sends nothing", async () => {
 		const server = fakeServer();
 		const { hook, store } = setup(server.backend);

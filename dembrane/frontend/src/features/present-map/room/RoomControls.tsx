@@ -49,7 +49,7 @@ export function RoomControls({
 			</Text>
 			<Button
 				size="sm"
-				className={compact ? classes.project : undefined}
+				data-collapse-label={compact || undefined}
 				onClick={active ? close : open}
 				disabled={!active && disabled}
 				aria-label={label}

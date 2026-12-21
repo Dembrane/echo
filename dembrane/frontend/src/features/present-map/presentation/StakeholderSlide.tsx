@@ -1,11 +1,14 @@
 import { plural, t } from "@lingui/core/macro";
+import { type ReactNode, useMemo } from "react";
 import { StakeholderViews } from "../stakeholders";
 import {
 	buildCells,
 	type Cell,
 	type StakeholderData,
 } from "../stakeholders/model";
+import { Popcorn } from "./Popcorn";
 import { type Branch, Slide } from "./Slide";
+import { marker } from "./sequence";
 
 const aspectLabel = (kind: string) => {
 	switch (kind) {
@@ -67,8 +70,43 @@ function relationship(cell: Cell) {
 	};
 }
 
+export function StakeholderPopcorn({
+	data,
+	person,
+	settings,
+	select,
+}: {
+	data: StakeholderData;
+	person?: string | null;
+	settings: ReactNode;
+	select: (id: string) => void;
+}) {
+	const items = useMemo(
+		() =>
+			data.stakeholders.map((item, index) => ({
+				at: "",
+				group: item.id,
+				id: item.id,
+				label: voice(item.rung),
+				marker: marker(index + 1),
+				text: item.name,
+			})),
+		[data],
+	);
+	return (
+		<Popcorn
+			source="stakeholders"
+			settings={settings}
+			items={items}
+			startId={person}
+			onSelect={(item) => select(item.id)}
+		/>
+	);
+}
+
 export function StakeholderSlide({
 	data,
+	settings,
 	person,
 	pair,
 	onSelect,
@@ -77,6 +115,7 @@ export function StakeholderSlide({
 	exit,
 }: {
 	data: StakeholderData;
+	settings?: ReactNode;
 	person?: string | null;
 	pair?: Cell | null;
 	onSelect: (id: string, key?: string) => void;
@@ -125,6 +164,7 @@ export function StakeholderSlide({
 	}
 	return (
 		<Slide
+			settings={settings}
 			order={all.map((g) => g.id)}
 			select={onSelect}
 			openId={pair?.key}

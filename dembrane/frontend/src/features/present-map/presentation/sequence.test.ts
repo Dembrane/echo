@@ -3,7 +3,7 @@ import { tinyPublicArtifact } from "@/features/report-v2/contract/tiny.gen";
 import { buildIndex } from "@/features/report-v2/model/index";
 import { accepts, cycle } from "./KindLegend";
 import { intersects, type Space } from "./placement";
-import { Player, programOf } from "./player";
+import { Player, programOf, stageFocusId } from "./player";
 import {
 	marker,
 	openingLine,
@@ -32,6 +32,17 @@ const space: Space = {
 };
 
 describe("Room playback", () => {
+	it("retains a visible turn when the original lead fades", () => {
+		const live = [
+			{ fading: true, id: "first", lead: true },
+			{ fading: false, id: "active", lead: false },
+		];
+		expect(stageFocusId(live)).toBe("active");
+		expect(stageFocusId(live.slice(0, 1))).toBeUndefined();
+		expect(
+			stageFocusId([...live, { fading: false, id: "new", lead: true }]),
+		).toBe("new");
+	});
 	it("keeps the original point in view across content changes, within the current filter", () => {
 		const index = buildIndex(tinyPublicArtifact);
 		const point = "tiny-pop-102";

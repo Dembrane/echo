@@ -9,6 +9,9 @@ import {
 	Text,
 } from "@mantine/core";
 import {
+	lazy,
+	type ReactNode,
+	Suspense,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -31,7 +34,12 @@ import {
 	type PopcornSession,
 	type StartingTurn,
 } from "./presentation/Popcorn";
-import { StakeholderSlide } from "./presentation/StakeholderSlide";
+import type { PresentationMode } from "./presentation/PresentationBar";
+import { stageFocusId } from "./presentation/player";
+import {
+	StakeholderPopcorn,
+	StakeholderSlide,
+} from "./presentation/StakeholderSlide";
 import { piecesOf } from "./presentation/sequence";
 import { ProjectRoom, RoomPreview } from "./room/RoomPreview";
 import { StoryPanel } from "./StoryPanel";
@@ -53,6 +61,8 @@ import { Library, StoryActions } from "./workspace/Library";
 import {
 	arrival,
 	carryStageSelection,
+	changeFormat,
+	formatOf,
 	inScope,
 	matchesScope,
 	navigation,
@@ -63,12 +73,19 @@ import {
 	scopedPeople,
 	sourcesOf,
 	switchEntity,
+	type WorkshopContent,
 } from "./workspace/navigation";
 import { preparePair, preparePoints } from "./workspace/selection";
 import { suggestSequence } from "./workspace/sequence";
+import { WorkshopSettings } from "./workspace/Tools";
 import classes from "./workspace/workspace.module.css";
 
+const ArgumentWorkspace = lazy(() => import("./arguments/ArgumentWorkspace"));
+const LocalPieces = lazy(() => import("./local/LocalPieces"));
+const LiveAnalysis = lazy(() => import("./workspace/LiveAnalysis"));
+
 function WorkshopPopcorn({
+	settings,
 	session,
 	index,
 	view,
@@ -77,6 +94,7 @@ function WorkshopPopcorn({
 	paused,
 	snapshot,
 }: {
+	settings: ReactNode;
 	session?: PopcornSession;
 	index: MapIndex;
 	view: PilotView;
@@ -91,6 +109,7 @@ function WorkshopPopcorn({
 	);
 	return (
 		<Popcorn
+			settings={settings}
 			session={session}
 			key={view.entity}
 			items={items}
@@ -140,6 +159,7 @@ export function MapWorkshop({
 	const place: Place = onStage
 		? {
 				...here,
+				argument: null,
 				beforeCrop: null,
 				facet: "all",
 				focus: { points: resolved.snapshot.points.map((p) => p.id) },
@@ -168,6 +188,7 @@ export function MapWorkshop({
 		!!snapshot.canOpenConversations &&
 		conversationsOnly &&
 		!place.people &&
+		!place.argument &&
 		!following &&
 		!filteredPlace &&
 		!view.selectedId &&
@@ -203,7 +224,8 @@ export function MapWorkshop({
 			),
 		[],
 	);
-	const isPopcorn = !place.people && view.layout === "popcorn";
+	const isPopcorn =
+		!place.people && !place.argument && view.layout === "popcorn";
 	// Browsing a point's conversation (or vice versa) is a detour from
 	// the same stage. Keep the keyboard, mask and clock on the original list.
 	const beforeSlides =
@@ -240,12 +262,14 @@ export function MapWorkshop({
 		[isPopcorn, view],
 	);
 	const interest = useMemo(() => {
+		if (place.argument) return null;
 		if (place.people) return groups && pair ? preparePair(groups, pair) : null;
 		if (!target.selectedId && !filteredPlace && !(isPopcorn && crop))
 			return null;
 		return preparePoints(playable, target);
 	}, [
 		place.people,
+		place.argument,
 		filteredPlace,
 		groups,
 		pair,
@@ -258,8 +282,10 @@ export function MapWorkshop({
 		ask.enabled && interest ? () => ask.prepare(interest) : undefined;
 	const draft = useMemo(
 		() =>
-			place.people || following ? null : captureStep(playable, target, "draft"),
-		[place.people, following, playable, target],
+			place.people || place.argument || following
+				? null
+				: captureStep(playable, target, "draft"),
+		[place.people, place.argument, following, playable, target],
 	);
 	const visit = (patch: Partial<Place>, replace = false) => {
 		if (following) onFollow(false);
@@ -289,6 +315,7 @@ export function MapWorkshop({
 		setPreview(null);
 		setPanel(null);
 		visit({
+			argument: next.argument ?? null,
 			pair: null,
 			people: next.people,
 			person: null,
@@ -320,19 +347,45 @@ export function MapWorkshop({
 		else if (next.selectedId) setPanel("details");
 		else if (panel === "details") setPanel(null);
 	};
-	const changeEntity = (entity: PilotView["entity"] | "stakeholders") => {
-		if (entity === "stakeholders") {
+	const changeEntity = (entity: WorkshopContent) => {
+		const mode = formatOf(place);
+		const id =
+			!view.playback && isPopcorn
+				? (stageFocusId(sessions[view.entity].player?.live) ?? view.selectedId)
+				: view.selectedId;
+		if (entity === "arguments") {
 			visit({
+				argument: { id: null, mode, query: "" },
 				pair: null,
-				people: "grid",
+				people: null,
 				person: null,
-				view: { ...view, playback: false },
+			});
+			setPanel(null);
+		} else if (entity === "stakeholders") {
+			visit({
+				argument: null,
+				pair: null,
+				people: mode === "map" ? (place.peopleLayout ?? "grid") : mode,
+				person: null,
 			});
 			setPanel(null);
 		} else {
-			const next = switchEntity(active, view, entity);
-			visit({ pair: null, people: null, view: next });
-			if (place.people) setPanel(next.selectedId ? "details" : null);
+			const current = { ...view, selectedId: id };
+			const next = switchEntity(active, current, entity, place.lastPoint);
+			const layout =
+				mode === "map" && next.layout === "popcorn"
+					? (place.mapLayout ?? "connections")
+					: mode === "popcorn"
+						? "popcorn"
+						: next.layout;
+			visit({
+				argument: null,
+				lastPoint: view.entity === "points" ? id : place.lastPoint,
+				pair: null,
+				people: null,
+				view: { ...next, layout, playback: mode === "slides" },
+			});
+			if (place.people || place.argument || mode !== "map") setPanel(null);
 		}
 	};
 	const openSources = (
@@ -341,9 +394,8 @@ export function MapWorkshop({
 		selectedId: string | null = null,
 	) => {
 		visit({
-			facet: "all",
-			focus: { conversations: ids },
-			kind: null,
+			argument: null,
+			focus: { ...place.focus, conversations: ids },
 			pair: null,
 			people: null,
 			view: {
@@ -351,7 +403,6 @@ export function MapWorkshop({
 				entity,
 				layout: "frames",
 				playback: false,
-				query: "",
 				selectedId,
 			},
 		});
@@ -383,6 +434,7 @@ export function MapWorkshop({
 		if (id === "people") changeEntity("stakeholders");
 		else if (id === "timeline") {
 			visit({
+				argument: null,
 				pair: null,
 				people: null,
 				view: { ...view, layout: "timeline", playback: false },
@@ -390,6 +442,7 @@ export function MapWorkshop({
 			setPanel(null);
 		} else {
 			visit({
+				argument: null,
 				kind: "objection",
 				pair: null,
 				people: null,
@@ -535,6 +588,26 @@ export function MapWorkshop({
 		</Stack>
 	);
 	const render = (map: MapLayers) => {
+		const settings = (
+			<WorkshopSettings
+				place={place}
+				conversationsOnly={conversationsOnly}
+				onVisit={visit}
+				onSelect={changeEntity}
+			/>
+		);
+		const swap = (mode: PresentationMode) => {
+			const turn =
+				isPopcorn && !view.playback && !onStage
+					? currentTurn(sessions[stageEntity])
+					: null;
+			const lead = stageFocusId(turn?.program);
+			const selectedId = place.argument
+				? place.argument.id
+				: (lead ?? deck.current ?? (mode === "slides" ? filtered[0] : null));
+			visit(changeFormat(place, mode, selectedId));
+			setPanel(null);
+		};
 		const desk = (layers: DeskLayers) => (
 			<>
 				<LoadingOverlay visible={rehearsal.loading} />
@@ -546,12 +619,22 @@ export function MapWorkshop({
 					place={place}
 					trail={trail}
 					visit={visit}
-					pickEntity={changeEntity}
+					settings={settings}
+					swap={swap}
 					panel={panel}
 					setPanel={setPanel}
 					clear={() => {
 						onFollow(false);
-						go({ type: "home" });
+						visit({
+							argument: place.argument
+								? { ...place.argument, id: null, query: "", subset: undefined }
+								: null,
+							facet: "all",
+							focus: null,
+							kind: null,
+							pair: null,
+							view: { ...view, query: "", selectedId: null },
+						});
 						setPanel(null);
 					}}
 					history={(type) => {
@@ -560,7 +643,11 @@ export function MapWorkshop({
 						const page = (type === "back" ? trail.back : trail.forward).at(-1);
 						setPanel(
 							page?.pair ||
-								(!page?.people && page?.view.selectedId && !page?.view.playback)
+								page?.argument?.id ||
+								(!page?.people &&
+									!page?.argument &&
+									page?.view.selectedId &&
+									!page?.view.playback)
 								? "details"
 								: null,
 						);
@@ -597,6 +684,14 @@ export function MapWorkshop({
 		const deck = allowed
 			? {
 					...map,
+					// When a selected point disappears, advance only within the
+					// current list. Hidden points remain in the player's index.
+					current:
+						map.current && allowed.has(map.current)
+							? map.current
+							: view.playback
+								? (filtered[0] ?? null)
+								: null,
 					order: filtered,
 					step: (i: number) => {
 						const selectedId = filtered[i];
@@ -604,9 +699,37 @@ export function MapWorkshop({
 					},
 				}
 			: map;
+		const selectedArgument = place.argument;
+		if (selectedArgument) {
+			return (
+				<Suspense
+					fallback={desk({
+						count: 0,
+						hideSearch: true,
+						stage: <Loader size="sm" />,
+					})}
+				>
+					<ArgumentWorkspace
+						projectId={projectId}
+						place={selectedArgument}
+						settings={settings}
+						render={desk}
+						setPanel={setPanel}
+						conversations={snapshot.conversations}
+						sources={filteredPlace ? shown.conversations : undefined}
+						openSources={openSources}
+						update={(patch, replace) =>
+							visit({ argument: { ...selectedArgument, ...patch } }, replace)
+						}
+					/>
+				</Suspense>
+			);
+		}
 		if (place.people) {
 			if (!groups)
 				return desk({
+					count: 0,
+					hideSearch: true,
 					stage: (
 						<Stack align="center" justify="center" h="100%" p="lg">
 							{people.isPending ? (
@@ -623,21 +746,39 @@ export function MapWorkshop({
 									</Button>
 								</>
 							) : (
-								<Text role="status">
-									<Trans>
-										No stakeholder relationships are available yet. Run the
-										stakeholder analysis in Present to see the cited
-										conversations here.
-									</Trans>
-								</Text>
+								<Stack align="start" gap="sm" maw="100%">
+									<Text role="status" size="lg">
+										<Trans>No stakeholder relationships yet.</Trans>
+									</Text>
+									<Suspense fallback={<Loader size="sm" />}>
+										<LiveAnalysis projectId={projectId} stakeholdersOnly />
+									</Suspense>
+								</Stack>
 							)}
 						</Stack>
 					),
 				});
+			if (place.people === "popcorn")
+				return desk({
+					count: groups.stakeholders.length,
+					stage: (
+						<StakeholderPopcorn
+							data={groups}
+							settings={settings}
+							person={place.person}
+							select={(person) => {
+								visit({ pair: null, people: "slides", person });
+								setPanel(null);
+							}}
+						/>
+					),
+				});
 			if (place.people === "slides")
 				return desk({
+					count: groups.stakeholders.length,
 					stage: (
 						<StakeholderSlide
+							settings={settings}
 							data={groups}
 							person={place.person}
 							pair={pair}
@@ -647,11 +788,11 @@ export function MapWorkshop({
 							}}
 							conversation={(id) => openSources([id], "conversations", id)}
 							exit={() => {
-								visit({ people: "grid" });
+								visit({ people: place.peopleLayout ?? "grid" });
 								setPanel(null);
 							}}
 							openPair={(cell) => {
-								visit({ pair: cell.key, people: "grid" });
+								visit({ pair: cell.key, people: place.peopleLayout ?? "grid" });
 								setPanel("details");
 							}}
 						/>
@@ -668,6 +809,7 @@ export function MapWorkshop({
 						},
 						render: ({ stage, detail, key }) =>
 							desk({
+								count: groups.stakeholders.length,
 								detail: pair && (
 									<Stack gap="md">
 										{detail}
@@ -730,7 +872,7 @@ export function MapWorkshop({
 			visit({
 				view: {
 					...view,
-					layout: isPopcorn ? "connections" : view.layout,
+					layout: isPopcorn ? (place.mapLayout ?? "connections") : view.layout,
 					playback: false,
 				},
 			});
@@ -745,6 +887,7 @@ export function MapWorkshop({
 						aria-hidden={view.playback || undefined}
 					>
 						<WorkshopPopcorn
+							settings={!view.playback && settings}
 							key={sessionKey}
 							session={onStage ? undefined : sessions[stageEntity]}
 							index={map.index}
@@ -756,14 +899,72 @@ export function MapWorkshop({
 						/>
 					</div>
 				) : (
-					!view.playback && map.stage
+					!view.playback &&
+					(view.layout === "local" ? (
+						<Suspense fallback={<Loader size="sm" />}>
+							<LocalPieces
+								index={map.index}
+								entity={view.entity}
+								snapshot={active}
+								selected={map.current}
+								select={(id) => select({ selectedId: id })}
+								groupAction={
+									ask.enabled
+										? (ids) => {
+												const selected = restrict(
+													shown,
+													view.entity === "points"
+														? { points: ids }
+														: { conversations: ids },
+												);
+												const interest = preparePoints(selected, {
+													entity: view.entity,
+													selectedId: null,
+												});
+												return (
+													interest && (
+														<Button
+															size="xs"
+															color="gray"
+															variant="subtle"
+															onClick={() => ask.prepare(interest)}
+														>{t`Ask about this`}</Button>
+													)
+												);
+											}
+										: undefined
+								}
+								focus={(ids) => {
+									visit({
+										focus: {
+											...place.focus,
+											...(view.entity === "points"
+												? { points: ids }
+												: { conversations: ids }),
+										},
+										view: { ...view, selectedId: null },
+									});
+									setPanel("results");
+								}}
+							/>
+						</Suspense>
+					) : (
+						map.stage
+					))
 				)}
-				{view.playback && map.current && (
+				{view.playback && !deck.current && (
+					<Text
+						p="md"
+						role="status"
+					>{t`No contributions in this selection.`}</Text>
+				)}
+				{view.playback && deck.current && (
 					<div className={classes.slideOverlay}>
 						<MapSlide
+							settings={settings}
 							index={map.index}
 							entity={view.entity}
-							current={map.current}
+							current={deck.current}
 							privateSnapshot={active}
 							order={filtered}
 							allowedPoints={

@@ -105,6 +105,7 @@ export function Library({
 	back: () => void;
 }) {
 	const { i18n } = useLingui();
+	const { workspaceId } = useParams();
 	const list = useQuery({
 		gcTime: 0,
 		queryFn: ({ signal }) =>
@@ -212,6 +213,19 @@ export function Library({
 				)}
 			</Stack>
 			{!history && ENABLE_REPORT_V2 && <Reports projectId={projectId} />}
+			{!history && (
+				<Button
+					component={I18nLink}
+					to={`${projectHref(projectId, workspaceId)}/report`}
+					variant="subtle"
+					color="gray"
+					size="sm"
+					className="app-flush"
+					w="fit-content"
+				>
+					<Trans>Previous reports</Trans>
+				</Button>
+			)}
 		</Stack>
 	);
 }

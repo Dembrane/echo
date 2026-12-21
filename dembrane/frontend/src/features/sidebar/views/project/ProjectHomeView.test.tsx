@@ -134,6 +134,15 @@ it.each([false, true])(
 );
 
 describe("ProjectHomeView report map entry", () => {
+	it("uses the story library in the unified workspace", () => {
+		flag.enabled = true;
+		flag.invited = true;
+		renderSidebar();
+		expect(screen.queryByRole("link", { name: /Report/ })).toBeNull();
+		expect(
+			screen.getByRole("link", { name: /^Map/ }).getAttribute("href"),
+		).toBe("/w/w1/projects/p1/present/map");
+	});
 	it("shows Report map with Beta badge when ENABLE_REPORT_V2 is true", () => {
 		flag.enabled = true;
 		renderSidebar();

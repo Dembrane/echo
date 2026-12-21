@@ -1,14 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import {
-	Button,
-	Group,
-	Loader,
-	Popover,
-	Stack,
-	Text,
-	Tooltip,
-} from "@mantine/core";
+import { Button, Group, Loader, Popover, Stack, Text } from "@mantine/core";
 import {
 	BookmarkSimpleIcon,
 	BookOpenIcon,
@@ -21,24 +13,30 @@ import {
 import { lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
 import { useProjectAsk } from "@/features/ask/ProjectAsk";
 import { kindLabel } from "@/lib/receiptKind";
-import type { PilotView } from "../viewer/model";
+import {
+	PresentationBar,
+	type PresentationMode,
+} from "../presentation/PresentationBar";
 import type { MapLayers } from "../viewer/PilotViewer";
-import { matchesScope, type Panel, type Place, type Trail } from "./navigation";
+import {
+	formatOf,
+	matchesScope,
+	type Panel,
+	type Place,
+	type Trail,
+} from "./navigation";
 import { Playback } from "./Playback";
 import { SessionTools } from "./SessionTools";
-import {
-	Arrangements,
-	EntityPicker,
-	Footer,
-	facetLabel,
-	SearchTools,
-	Tool,
-} from "./Tools";
+import { Footer, facetLabel, SearchTools, Tool } from "./Tools";
 import classes from "./workspace.module.css";
 
 const RoomSetup = lazy(() => import("./PresentationSetup"));
 
 export interface DeskLayers {
+	/** Private structured sources can expose their own filtered set. */
+	count?: number;
+	hideSearch?: boolean;
+	tools?: ReactNode;
 	stage: ReactNode;
 	detail?: ReactNode;
 	results?: ReactNode;
@@ -51,7 +49,8 @@ interface Props {
 	visit: (patch: Partial<Place>, replace?: boolean) => void;
 	clear: () => void;
 	history: (direction: "back" | "forward") => void;
-	pickEntity: (entity: PilotView["entity"] | "stakeholders") => void;
+	settings: ReactNode;
+	swap: (mode: PresentationMode) => void;
 	panel: Panel;
 	setPanel: (panel: Panel) => void;
 	kinds: ReadonlySet<string>;
@@ -76,7 +75,8 @@ export function Desk({
 	visit,
 	clear,
 	history,
-	pickEntity,
+	settings,
+	swap,
 	panel,
 	setPanel,
 	kinds,
@@ -92,20 +92,29 @@ export function Desk({
 	onFollow,
 	onAdd,
 }: Props) {
-	const { view, people, focus, facet, kind } = place;
+	const { view, people, focus, facet, kind, argument } = place;
+	const format = formatOf(place);
+	const playable = (layers.count ?? map.order.length) > 0;
+	const privateContent = !!(people || argument);
 	const ask = useProjectAsk();
-	const playback = !people && view.playback;
-	const selected = people
-		? people === "slides"
-			? null
-			: place.pair
-		: map.current;
+	const playback = format === "slides";
+	const selected = argument
+		? argument.id
+		: people
+			? people === "slides"
+				? null
+				: place.pair
+			: map.current;
 	const opened = panel === "details" && !layers.detail ? null : panel;
 	const rail = useRef<HTMLDivElement>(null);
 	const toggle = (key: Panel) => setPanel(panel === key ? null : key);
 	const hide = () => setPanel(null);
 	const clearSelection = () => {
-		visit({ pair: null, view: { ...view, playback: false, selectedId: null } });
+		visit(
+			argument
+				? { argument: { ...argument, id: null } }
+				: { pair: null, view: { ...view, playback: false, selectedId: null } },
+		);
 		setPanel(null);
 	};
 	useEffect(() => {
@@ -122,7 +131,7 @@ export function Desk({
 				playback &&
 				!document.querySelector("[data-testid=focus-deck][data-below]")
 			)
-				map.play(false);
+				swap("map");
 			else if (opened) hide();
 			else if (selected) clearSelection();
 		};
@@ -142,11 +151,13 @@ export function Desk({
 						: t`Results`
 					: opened === "ask"
 						? t`Ask`
-						: people
-							? t`Cited passages`
-							: view.entity === "points"
-								? t`Key point`
-								: t`Conversation`;
+						: argument
+							? t`Argument`
+							: people
+								? t`Cited passages`
+								: view.entity === "points"
+									? t`Key point`
+									: t`Conversation`;
 	const mapAsk = () => (ask.enabled ? ask.open() : setPanel("ask"));
 	const showStory = () => {
 		setPanel("story");
@@ -157,19 +168,16 @@ export function Desk({
 		showStory();
 	};
 	const add = onAdd && (
-		<Tooltip label={t`Add this view to story`} openDelay={350}>
-			<Button
-				color="gray"
-				variant="subtle"
-				size="sm"
-				onClick={onAdd}
-				leftSection={<BookmarkSimpleIcon size={17} aria-hidden />}
-				aria-label={t`Add this view to story`}
-				className={classes.add}
-			>
-				<Trans>Add to story</Trans>
-			</Button>
-		</Tooltip>
+		<Button
+			color="gray"
+			variant="subtle"
+			size="sm"
+			onClick={onAdd}
+			leftSection={<BookmarkSimpleIcon size={17} aria-hidden />}
+			aria-label={t`Add this view to story`}
+		>
+			<Trans>Add to story</Trans>
+		</Button>
 	);
 	const project = (
 		<Button
@@ -177,6 +185,9 @@ export function Desk({
 			leftSection={<ProjectorScreenIcon size={17} aria-hidden />}
 			onClick={present}
 			data-testid="map-present"
+			aria-label={t`Present`}
+			title={t`Present`}
+			data-collapse-label
 		>
 			<Trans>Present</Trans>
 		</Button>
@@ -187,93 +198,109 @@ export function Desk({
 			data-panel={opened || undefined}
 			data-playback={playback || undefined}
 		>
-			<header className={classes.header}>
-				<EntityPicker
-					place={place}
-					onSelect={pickEntity}
-					conversationsOnly={conversationsOnly}
-				/>
-				<div className={classes.actions}>
-					{ask.enabled && <SessionTools compact />}
-					{!ask.enabled && (
-						<Tool icon={ChatCircleDotsIcon} label={t`Ask`} action={mapAsk} />
-					)}
-					{opened !== "story" && opened !== "details" && add}
-					<Button
-						size="sm"
-						color="gray"
-						variant="subtle"
-						leftSection={<BookOpenIcon size={18} aria-hidden />}
-						onClick={() => toggle("story")}
-						aria-expanded={opened === "story"}
-					>
-						<Trans>Story</Trans>
-					</Button>
-					{roomReady ? (
-						project
-					) : (
-						<Popover position="bottom-end" width={352} withArrow>
-							<Popover.Target>
-								<Button
-									color="gray"
-									size="sm"
-									leftSection={<LockSimpleIcon size={17} aria-hidden />}
-								>
-									<Trans>Present</Trans>
-								</Button>
-							</Popover.Target>
-							<Popover.Dropdown maw="calc(100vw - 24px)">
-								<Suspense fallback={<Loader size="sm" />}>
-									<RoomSetup enabled={!people}>
-										<Stack gap="sm">
-											<Text size="sm">
-												{people ? (
-													<Trans>
-														Stakeholder relationships and their passages stay
-														private. Select a pair and open its key points to
-														choose what to show.
-													</Trans>
-												) : conversationsOnly ? (
-													<Trans>
-														Only the full set of approved conversations can open
-														in a room with sharing enabled.
-													</Trans>
-												) : (
-													<Trans>
-														Some of this view is private. Choose points cleared
-														for the room to preview them before presenting.
-													</Trans>
-												)}
-											</Text>
-											{!people && !conversationsOnly && (
-												<Button
-													color="gray"
-													size="sm"
-													onClick={() =>
-														visit({
-															facet: "room",
-															view: {
-																...view,
-																playback: false,
-																selectedId: null,
-															},
-														})
-													}
-												>
-													<Trans>Only show points available to the room</Trans>
-												</Button>
+			<PresentationBar
+				format={format}
+				swap={swap}
+				allowSlides={playable}
+				allowPopcorn={playable}
+			>
+				{ask.enabled && <SessionTools compact />}
+				{!ask.enabled && (
+					<Tool icon={ChatCircleDotsIcon} label={t`Ask`} action={mapAsk} />
+				)}
+				{opened !== "story" && opened !== "details" && onAdd && (
+					<Tool
+						className={classes.addShortcut}
+						icon={BookmarkSimpleIcon}
+						action={onAdd}
+						label={t`Add this view to story`}
+					/>
+				)}
+				<Button
+					size="sm"
+					color="gray"
+					variant="subtle"
+					leftSection={<BookOpenIcon size={18} aria-hidden />}
+					onClick={() => toggle("story")}
+					aria-label={t`Story`}
+					title={t`Story`}
+					data-collapse-label
+					aria-expanded={opened === "story"}
+				>
+					<Trans>Story</Trans>
+				</Button>
+				{roomReady ? (
+					project
+				) : (
+					<Popover position="bottom-end" width={352} withArrow>
+						<Popover.Target>
+							<Button
+								color="gray"
+								size="sm"
+								aria-label={t`Present`}
+								title={t`Present`}
+								data-collapse-label
+								leftSection={<LockSimpleIcon size={17} aria-hidden />}
+							>
+								<Trans>Present</Trans>
+							</Button>
+						</Popover.Target>
+						<Popover.Dropdown maw="calc(100vw - 24px)">
+							<Suspense fallback={<Loader size="sm" />}>
+								<RoomSetup enabled={!privateContent}>
+									<Stack gap="sm">
+										<Text size="sm">
+											{argument ? (
+												<Trans>
+													Arguments and their sources are private. Choose key
+													points or conversations to present to the room.
+												</Trans>
+											) : people ? (
+												<Trans>
+													Stakeholder relationships and their passages stay
+													private. Select a pair and open its key points to
+													choose what to show.
+												</Trans>
+											) : conversationsOnly ? (
+												<Trans>
+													Only the full set of approved conversations can open
+													in a room with sharing enabled.
+												</Trans>
+											) : (
+												<Trans>
+													Some of this view is private. Choose points cleared
+													for the room to preview them before presenting.
+												</Trans>
 											)}
-										</Stack>
-									</RoomSetup>
-								</Suspense>
-							</Popover.Dropdown>
-						</Popover>
-					)}
-				</div>
-			</header>
+										</Text>
+										{!privateContent && !conversationsOnly && (
+											<Button
+												color="gray"
+												size="sm"
+												onClick={() =>
+													visit({
+														facet: "room",
+														view: {
+															...view,
+															playback: false,
+															selectedId: null,
+														},
+													})
+												}
+											>
+												<Trans>Only show points available to the room</Trans>
+											</Button>
+										)}
+									</Stack>
+								</RoomSetup>
+							</Suspense>
+						</Popover.Dropdown>
+					</Popover>
+				)}
+			</PresentationBar>
 			<div className={classes.body} data-split={!!opened || undefined}>
 				<div className={classes.work}>
-					{!playback && (
+					{format === "map" && !layers.hideSearch && (
 						<div className={classes.controls}>
 							<SearchTools
 								conversationsOnly={conversationsOnly}
@@ -286,19 +313,15 @@ export function Desk({
 								results={opened === "results"}
 								openResults={() => toggle("results")}
 							/>
-							<Arrangements
-								place={place}
-								onVisit={(patch) => {
-									visit(patch);
-									if (patch.people === "slides") hide();
-								}}
-							/>
+							{layers.tools}
 						</div>
 					)}
 					{(matchesScope(place) ||
-						map.partial ||
+						argument?.subset ||
+						argument?.query ||
+						(!privateContent && map.partial) ||
 						(hasStory && opened !== "story") ||
-						(selected && opened !== "details" && !playback)) && (
+						(selected && opened !== "details" && format === "map")) && (
 						<div className={classes.strip}>
 							{following ? (
 								<Text size="xs" c="dimmed">
@@ -319,7 +342,9 @@ export function Desk({
 											{kindLabel(kind as Parameters<typeof kindLabel>[0])}
 										</Text>
 									)}
-									{matchesScope(place) && (
+									{(matchesScope(place) ||
+										argument?.subset ||
+										argument?.query) && (
 										<Button
 											size="xs"
 											color="gray"
@@ -332,7 +357,7 @@ export function Desk({
 									)}
 								</>
 							)}
-							{selected && opened !== "details" && !playback && (
+							{selected && opened !== "details" && format === "map" && (
 								<Button
 									size="xs"
 									variant="subtle"
@@ -342,7 +367,7 @@ export function Desk({
 									<Trans>Details</Trans>
 								</Button>
 							)}
-							{map.partial && (
+							{!privateContent && map.partial && (
 								<Text role="status" c="dimmed" size="xs">
 									<Trans>
 										Only part of this project fits on the Map. Counts cover the
@@ -367,22 +392,22 @@ export function Desk({
 					<div className={classes.stage} data-people={!!people || undefined}>
 						{layers.stage}
 					</div>
-					{!people &&
-						(playback ? (
-							<Playback map={map} />
-						) : (
-							view.layout !== "popcorn" && (
-								<Footer
-									view={view}
-									map={map}
-									onBrowse={() => toggle("results")}
-									popcorn={() => {
-										visit({ view: { ...view, layout: "popcorn" } });
-										hide();
-									}}
-								/>
-							)
-						))}
+					{privateContent || (playback && !map.current) ? (
+						(format === "map" || !playable) && (
+							<footer className={classes.footer}>{settings}</footer>
+						)
+					) : playback ? (
+						<Playback map={map} />
+					) : (
+						view.layout !== "popcorn" && (
+							<Footer
+								view={view}
+								map={map}
+								onBrowse={() => toggle("results")}
+								settings={settings}
+							/>
+						)
+					)}
 				</div>
 				{opened && (
 					<aside aria-label={label} className={classes.rail}>

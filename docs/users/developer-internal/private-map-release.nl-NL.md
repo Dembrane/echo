@@ -2,7 +2,7 @@
 title: De privékaart uitbrengen
 description: Nodig een testproject uit, controleer de schermen voor de host en de zaal en trek de toegang in.
 audience: developer-internal
-source_hash: sha256:a30759732ff26f413b5865bebb517a845b77c7c2c88606496d728ca1ad262ca9
+source_hash: sha256:e4a632981ac0e80b9283c57129a38754920e140dd4a944b7a3d2d6227c324a3f
 ---
 
 # De privékaart uitbrengen
@@ -43,10 +43,13 @@ rapport en een ingesloten rapport.
 | Keur alleen een titel of samenvatting goed. Toon live Popcorn in de zaal en keur daarna een kernpunt goed. | Het gesprek verschijnt zonder dat het aantal kernpunten stijgt. Bij de volgende verversing verschijnt het eerste kernpunt. Voor het opslaan van een verhaal of het projecteren van een gefilterde selectie zijn kernpunten nodig. |
 | Kies in een project met goedgekeurde bijdragen en zonder presentatie de knop “Presenteren” met het slotje of open “Liveanalyse”. Kies “Presentatie instellen”. | Er wordt een privépresentatie aangemaakt. Het afspelen gaat door. De host kiest apart wanneer de presentatie in de zaal verschijnt en wanneer de analyse begint. |
 | Open “Liveanalyse”, bekijk het menu en sluit het. | Er start geen analyse. “Eenmalig analyseren” leest het project één keer. Een liveanalyse inplannen is een aparte keuze. De kaartfilters beperken de analyse niet. |
-| Open de presentatie-editor en kies “Popcorn afspelen” bij de voorbeeldweergave. | Popcorn opent privé. Bestaande presentatielinks blijven het ingestelde zaalscherm tonen. |
+| Open “Verhaal” en daarna “Bibliotheek”. Controleer “Rapportkaart openen” en “Eerdere rapporten”. | De bibliotheek bevat opgeslagen verhalen en, als de bèta aanstaat, gepubliceerde en gearchiveerde rapportkaarten. Bestaande links naar rapporten en presentaties blijven werken. |
+| Selecteer een kernpunt. Schakel via “Weergave-instellingen” naar Gesprekken en weer terug. Probeer Kaart, Popcorn en Dia’s op de livekaart en de rapportkaart. | Hetzelfde kernpunt blijft geselecteerd. De drie weergaven staan op één regel. De keuze voor inhoud en indeling staat in de onderste werkbalk. |
+| Kies “Lokale kaart” in “Weergave-instellingen”. Houd de muis boven een groep en kies “Bekijken”. | De groep blijft gemarkeerd als je naar de knoppen gaat. Er wordt niets opgeslagen of naar een taalmodel gestuurd. Op de livekaart behoud je met “Alleen deze tonen” de selectie in Popcorn en Dia’s. |
 | Open Popcorn via “Stel vraag”. Pauzeer, open Tijdlijn en kies een stip. | De zin en de stip hebben de kleur van het gesprek. Als je in Lijst een zin of een heel gesprek verbergt, verandert alleen deze selectie. |
 | Open een zin, volg een verwant punt en kies “Toon op kaart”. Ga terug. | De kaart selecteert het punt. Popcorn gaat terug naar het moment waarop je pauzeerde. Bij “Mogelijke bron” komen woorden overeen. Controleer de betekenis. |
-| Kies Belanghebbenden. Volg een paar vanuit de heatmap naar de dia. | Het getal telt de afzonderlijke gesprekken die voor dit paar worden aangehaald. Een lege cel bewijst niet dat de groepen geen relatie hebben. De fragmenten blijven privé. |
+| Kies op de livekaart via “Weergave-instellingen” voor Belanghebbenden. Volg een paar vanuit de heatmap naar de dia. | Het getal telt de afzonderlijke gesprekken die voor dit paar worden aangehaald. Een lege cel bewijst niet dat de groepen geen relatie hebben. De fragmenten blijven privé. Als er nog geen resultaten zijn, vraagt “Belanghebbenden analyseren” een aparte analyse aan. Het zaalscherm blijft gelijk. |
+| Kies Argumenten bij een project met een bestaande analyse. Open een gecombineerd argument in Popcorn en bekijk de dia. | Controleer de oorspronkelijke uitspraken, fragmenten en eventuele feitencheck. Goedkeuring door deelnemers staat los van de feitencheck. Argumenten en bronnen blijven buiten beeld in de zaal. “Argumenten ophalen”, “Opslaan en titel maken” en een nieuwe feitencheck vragen elk een aparte handeling. |
 | Kies “Vraag hierover” en controleer de bronnen. Ga naar een andere pagina in het project. | Je concept blijft open binnen het project. Bij verzending worden de genoemde gesprekken met hun transcripten toegevoegd. Als een bron verandert, moet je die opnieuw selecteren. |
 | Kies “Help me met mijn sessie”. | Staat Monitor uit, dan kan de host de gids gebruiken. Staat Monitor aan, dan kan de suggestie actuele aantallen gebruiken. Een conceptvraag opstellen doet geen beroep op een taalmodel. |
 | Kies bij twee verschillende weergaven “Aan verhaal toevoegen”. Verplaats een stap, maak de wijziging ongedaan, sla op en open de “Verhalenbibliotheek” via “Stel vraag”. | De opgeslagen versie herstelt de bronselectie. Als een bron is ingetrokken of gewijzigd, is de bijbehorende stap niet meer beschikbaar. |
@@ -65,10 +68,10 @@ privéfragmenten op het scherm van de host.
    verhaal” en “Livekaart” als beide beschikbaar zijn. Nieuwe punten horen
    op de livekaart. Een opgeslagen stap en een gepubliceerd verhaal behouden
    elk hun eigen bronnen.
-3. Kies “Tonen in de zaal”. Blader door de hoofdstukken, zoom in, ga naar
-   Popcorn en pauzeer. Het andere venster volgt ook op volledig scherm.
-   Verken de kaart in dat venster,
-   ga op het scherm van de host verder en kies “Presentator weer volgen” in de zaal.
+3. Kies “Tonen in de zaal”. Blader door de hoofdstukken, probeer de lokale
+   kaart, ga naar Popcorn en pauzeer. Het andere venster volgt ook op volledig
+   scherm. Verken de kaart in dat venster, ga op het scherm van de host
+   verder en kies “Presentator weer volgen” in de zaal.
 4. Controleer het API-antwoord voor de zaal en de berichten tussen de vensters.
    Het zaalscherm haalt zelf de toegestane gegevens op. Privéfragmenten,
    sprekersnotities, precieze spreektijden en zoektermen blijven buiten beeld.

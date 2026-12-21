@@ -48,7 +48,7 @@ export interface LegendFilterProps {
 	colorBy: ColorBy;
 	onColorByChange: (colorBy: ColorBy) => void;
 	arranged: boolean;
-	onArrangedChange: (arranged: boolean) => void;
+	onArrangedChange?: (arranged: boolean) => void;
 	/** A theme under the pointer: its cards light on the map; null clears it. */
 	onHoverTheme?: (themeId: string | null) => void;
 }
@@ -866,17 +866,19 @@ export function LegendFilter({
 
 			{filtering ? (
 				<Button.Group data-testid="report-v2-active-filter">
-					<Button
-						size="xs"
-						px="sm"
-						color={arranged ? undefined : "gray"}
-						aria-pressed={arranged}
-						className={bar.toggle}
-						data-testid="report-v2-arrange-toggle"
-						onClick={() => onArrangedChange(!arranged)}
-					>
-						{arranged ? t`Original positions` : t`Arrange matches`}
-					</Button>
+					{onArrangedChange && (
+						<Button
+							size="xs"
+							px="sm"
+							color={arranged ? undefined : "gray"}
+							aria-pressed={arranged}
+							className={bar.toggle}
+							data-testid="report-v2-arrange-toggle"
+							onClick={() => onArrangedChange(!arranged)}
+						>
+							{arranged ? t`Original positions` : t`Arrange matches`}
+						</Button>
+					)}
 					<Button
 						size="xs"
 						px="sm"

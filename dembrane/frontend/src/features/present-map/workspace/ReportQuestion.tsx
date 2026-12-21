@@ -7,7 +7,40 @@ import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.ge
 import type { ReportSurface } from "@/features/report-v2/types";
 import { bff } from "@/lib/bff";
 import { pilotPath } from "../api";
+import { programSelection } from "../presentation/sequence";
 import { reportSelection } from "./selection";
+
+/** A group can contain points and their conversations. Resolve the visible
+ * points once, without borrowing an unrelated selection from the story. */
+export function ReportGroupQuestion({
+	projectId,
+	index,
+	group,
+	visible,
+}: {
+	projectId: string;
+	index: ReportSurface["index"];
+	group: string[];
+	visible: ReadonlySet<string> | null;
+}) {
+	const ask = useProjectAsk();
+	if (!ask.enabled || !index.isHost) return null;
+	const included = programSelection(index, visible, group);
+	const ids = new Set(
+		[...(included ?? [])].filter((id) => index.popcorns.has(id)),
+	);
+	if (!ids.size) return null;
+	return (
+		<SelectionButton
+			key={`${projectId}:${[...ids].join(".")}`}
+			projectId={projectId}
+			index={index}
+			ids={ids}
+			subject={null}
+			compact
+		/>
+	);
+}
 
 /** A private host action. Resolving the attached conversations requires a
  * deliberate click and never starts a chat or sends the report text. */
@@ -79,12 +112,14 @@ function SelectionButton({
 	ids,
 	subject,
 	label,
+	compact,
 }: {
 	projectId: string;
 	index: ReportSurface["index"];
 	ids: Set<string>;
 	subject: { entity: "points" | "conversations"; id: string } | null;
 	label?: string;
+	compact?: boolean;
 }) {
 	const ask = useProjectAsk();
 	const pending = useRef<AbortController | null>(null);
@@ -129,7 +164,7 @@ function SelectionButton({
 				</Text>
 			)}
 			<Button
-				size={label ? "xs" : "sm"}
+				size={label || compact ? "xs" : "sm"}
 				variant="subtle"
 				color="gray"
 				loading={busy}

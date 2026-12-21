@@ -3,6 +3,7 @@ import type {
 	PilotSnapshot,
 	StakeholderData,
 } from "@/features/report-v2/contract/present-map.gen";
+import type { PresentationMode } from "../presentation/PresentationBar";
 import type { Cell } from "../stakeholders/model";
 import {
 	initialPilotView,
@@ -11,7 +12,17 @@ import {
 } from "../viewer/model";
 
 export type Panel = "ask" | "story" | "details" | "results" | "library" | null;
-export type PeopleLayout = "grid" | "network" | "topics" | "slides";
+export type PeopleLayout = "grid" | "network" | "popcorn" | "slides";
+export type WorkshopContent =
+	| PilotView["entity"]
+	| "stakeholders"
+	| "arguments";
+export type ArgumentPlace = {
+	mode: PresentationMode;
+	id: string | null;
+	query: string;
+	subset?: string[];
+};
 export type Focus = {
 	/** Ids only. A change to the underlying results is always re-evaluated. */
 	conversations?: string[];
@@ -19,6 +30,10 @@ export type Focus = {
 };
 export interface Place {
 	view: PilotView;
+	argument?: ArgumentPlace | null;
+	mapLayout?: Exclude<PilotView["layout"], "popcorn">;
+	peopleLayout?: "grid" | "network";
+	lastPoint?: string | null;
 	people: PeopleLayout | null;
 	pair: string | null;
 	person?: string | null;
@@ -27,6 +42,48 @@ export interface Place {
 	beforeCrop?: { entity: PilotView["entity"]; focus: Focus | null } | null;
 	facet: "all" | "verified" | "unverified" | "room" | "live";
 	kind: string | null;
+}
+export function formatOf({ argument, people, view }: Place): PresentationMode {
+	if (argument) return argument.mode;
+	if (people)
+		return people === "slides" || people === "popcorn" ? people : "map";
+	return view.playback
+		? "slides"
+		: view.layout === "popcorn"
+			? "popcorn"
+			: "map";
+}
+
+/** Changing the way we present a selection must not introduce a new layout
+ * when the host returns to the map. A slide can also open from Popcorn. */
+export function changeFormat(
+	place: Place,
+	mode: PresentationMode,
+	selectedId?: string | null,
+): Partial<Place> {
+	const { people, view, argument } = place;
+	if (argument)
+		return { argument: { ...argument, id: selectedId ?? argument.id, mode } };
+	if (people)
+		return { people: mode === "map" ? (place.peopleLayout ?? "grid") : mode };
+	const mapLayout =
+		view.layout === "popcorn"
+			? (place.mapLayout ?? "connections")
+			: view.layout;
+	return {
+		mapLayout,
+		view: {
+			...view,
+			layout:
+				mode === "map"
+					? mapLayout
+					: mode === "popcorn"
+						? "popcorn"
+						: view.layout,
+			playback: mode === "slides",
+			selectedId: selectedId ?? view.selectedId,
+		},
+	};
 }
 export interface Trail {
 	here: Place;
@@ -54,7 +111,14 @@ export function arrival(search: string): { trail: Trail; panel: Panel } {
 	if (open === "conversations")
 		here.view = { ...here.view, entity: "conversations" };
 	if (open === "popcorn") here.view = { ...here.view, layout: "popcorn" };
-	if (open === "timeline" || open === "columns" || open === "frames")
+	if (open === "arguments")
+		here.argument = { id: null, mode: "map", query: "" };
+	if (
+		open === "local" ||
+		open === "timeline" ||
+		open === "columns" ||
+		open === "frames"
+	)
 		here.view = { ...here.view, layout: open };
 	if (params.has("story"))
 		return { panel: "story", trail: { back: [], forward: [], here } };
@@ -80,8 +144,10 @@ export function carryStageSelection(
 ): Partial<Place> {
 	if (patch.focus !== undefined) return { ...patch, beforeCrop: null };
 	const next = { ...place, ...patch };
-	const onStage = !place.people && place.view.layout === "popcorn";
-	const toStage = !next.people && next.view.layout === "popcorn";
+	const onStage =
+		!place.people && !place.argument && place.view.layout === "popcorn";
+	const toStage =
+		!next.people && !next.argument && next.view.layout === "popcorn";
 	if (onStage && !toStage && crop) {
 		return {
 			...patch,
@@ -212,6 +278,7 @@ export function switchEntity(
 	snapshot: PilotSnapshot,
 	view: PilotView,
 	entity: PilotView["entity"],
+	lastPoint?: string | null,
 ): PilotView {
 	if (view.entity === entity) return view;
 	const visible = new Set(visiblePointIds(snapshot, view));
@@ -219,7 +286,9 @@ export function switchEntity(
 	const members = points.filter((p) => p.conversationId === view.selectedId);
 	const selected =
 		entity === "points"
-			? (members.find((p) => p.verified)?.id ?? members[0]?.id)
+			? (members.find((p) => p.id === lastPoint)?.id ??
+				members.find((p) => p.verified)?.id ??
+				members[0]?.id)
 			: points.find((p) => p.id === view.selectedId)?.conversationId;
 	return { ...view, entity, selectedId: selected ?? null };
 }

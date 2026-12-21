@@ -11,13 +11,13 @@ import {
 	useState,
 } from "react";
 import {
+	clusterForceParams,
 	createFurtherPairForce,
 	createNearestNeighbourForce,
 	LOCAL_MAP_FORCE_DEFAULTS,
 	type LocalMapForceParams,
 	type NearestNeighbourForce,
 	type PairForce,
-	clusterForceParams,
 } from "../graph/forces";
 import { calculateInitialPositions } from "../graph/layout";
 import {
@@ -106,6 +106,15 @@ type CountSelection = Selection<
 >;
 
 export interface LocalMapGraphProps {
+	ariaLabel?: string;
+	/** A host gesture fits the live positions, keeping the simulation intact. */
+	fitRequest?: number;
+	hideNativeTitles?: boolean;
+	/** Retain the cluster while a reader moves from the map to its list. */
+	inspectedIds?: ReadonlySet<string>;
+	/** A lower bound in screen pixels on the compact presentation surface. */
+	minScreenRadius?: number;
+	nodeFill?: (id: string) => string;
 	nodes: MapGraphNode[];
 	colorBy?: ColorBy;
 	darkMode?: boolean;
@@ -212,6 +221,12 @@ const drawPositions = (
 };
 
 export const LocalMapGraph = ({
+	ariaLabel,
+	fitRequest,
+	hideNativeTitles,
+	inspectedIds,
+	minScreenRadius = 0,
+	nodeFill,
 	nodes,
 	colorBy = "none",
 	darkMode = false,
@@ -293,6 +308,15 @@ export const LocalMapGraph = ({
 	radiusOfRef.current = radiusOf;
 	const radiusSignatureRef = useRef(radiusSignature);
 	radiusSignatureRef.current = radiusSignature;
+	const displayRadius = useCallback(
+		(id: string, zoom: number) => {
+			const scale = id === selectedId ? 2 : recentNodeIdsSet.has(id) ? 1.25 : 1;
+			return Math.max(radiusOf(id), minScreenRadius / zoom) * scale;
+		},
+		[selectedId, recentNodeIdsSet, radiusOf, minScreenRadius],
+	);
+	const radiusRef = useRef(displayRadius);
+	radiusRef.current = displayRadius;
 	const onNodeClickRef = useRef(onNodeClick);
 	onNodeClickRef.current = onNodeClick;
 	const onNodeHoverRef = useRef(onNodeHover);
@@ -699,6 +723,14 @@ export const LocalMapGraph = ({
 			])
 			.on("zoom", (event) => {
 				g.attr("transform", event.transform.toString());
+				if (
+					minScreenRadius &&
+					event.transform.k !== savedTransformRef.current?.k
+				) {
+					circleSelectionRef.current?.attr("r", (node) =>
+						radiusRef.current(node.id, event.transform.k),
+					);
+				}
 				savedTransformRef.current = event.transform;
 				// A wheel or pan by the user: stop fitting until the node set changes
 				if (event.sourceEvent) autoFitRef.current.userZoomed = true;
@@ -724,7 +756,7 @@ export const LocalMapGraph = ({
 			pulseSelectionRef.current = null;
 			svg.selectAll("*").remove();
 		};
-	}, [sizeRef]);
+	}, [sizeRef, minScreenRadius]);
 
 	// Clean up simulation on unmount
 	useEffect(() => {
@@ -912,6 +944,21 @@ export const LocalMapGraph = ({
 		};
 	}, [simulationNodes, nnLinks, fpLinks, measure, sizeRef]);
 
+	useEffect(() => {
+		if (!fitRequest || !simulationRef.current) return;
+		armAutoFit(autoFitRef.current, { resetUserZoom: true });
+		autoFit({
+			animate: false,
+			nodes: simulationRef.current.nodes(),
+			padding: (node) => radiusOfRef.current(node.id) * FIT_PADDING_SCALE,
+			respectUserZoom: true,
+			size: sizeRef.current,
+			state: autoFitRef.current,
+			svgElement: svgRef.current,
+			zoom: zoomRef.current,
+		});
+	}, [fitRequest, sizeRef]);
+
 	// DOM updates with the enter/update/exit pattern
 	useEffect(() => {
 		const g = gRef.current;
@@ -976,13 +1023,6 @@ export const LocalMapGraph = ({
 
 		// MN and FP links are invisible (only forces, no visual)
 
-		// Radius scale by selection state. Hover highlights are an outline, not a scale change.
-		const scaleFor = (id: string): number => {
-			if (id === selectedId) return 2.0;
-			if (recentNodeIdsSet.has(id)) return 1.25;
-			return 1.0;
-		};
-
 		// Hover outline fades with distance from the hovered node.
 		const outlineFor = (
 			id: string,
@@ -992,6 +1032,13 @@ export const LocalMapGraph = ({
 				const strokeWidth = Math.max(1.5, 3 - distance * 1.5);
 				return { stroke: highlight, strokeWidth };
 			}
+			if ((id === selectedId && minScreenRadius) || inspectedIds?.has(id))
+				return { stroke: highlight, strokeWidth: 2 };
+			if (nodeFill)
+				return {
+					stroke: "color-mix(in srgb, var(--app-text) 56%, transparent)",
+					strokeWidth: 1.1,
+				};
 			const base = styleOf(id);
 			return { stroke: base.stroke, strokeWidth: base.strokeWidth };
 		};
@@ -1038,16 +1085,24 @@ export const LocalMapGraph = ({
 			? resolveNodeFills(svgRef.current, blendPrefix, simulationNodes, styleOf)
 			: (id: string) => styleOf(id).fill;
 		circleSelection
-			.attr("fill", (d) => fillOf(d.id))
+			.attr("fill", (d) => nodeFill?.(d.id) ?? fillOf(d.id))
 			// A style, not an attribute: the hairline is a CSS colour. It and
 			// the hover outline keep their width at any zoom.
 			.style("stroke", (d) => outlineFor(d.id).stroke)
 			.attr("stroke-width", (d) => outlineFor(d.id).strokeWidth)
 			.attr("vector-effect", "non-scaling-stroke")
-			.attr("r", (d) => radiusOf(d.id) * scaleFor(d.id))
-			.attr("opacity", (d) => (styleOf(d.id).pulse ? 0.9 : 1))
+			.attr("r", (d) => displayRadius(d.id, savedTransformRef.current?.k ?? 1))
+			.attr("opacity", (d) =>
+				inspectedIds &&
+				!inspectedIds.has(d.id) &&
+				!combinedHighlightedNodeIds.has(d.id)
+					? 0.35
+					: styleOf(d.id).pulse
+						? 0.9
+						: 1,
+			)
 			.select("title")
-			.text((d) => nodeById.get(d.id)?.label || d.id);
+			.text((d) => (hideNativeTitles ? "" : nodeById.get(d.id)?.label || d.id));
 
 		const countSelection = g
 			.select<SVGGElement>(".merge-counts")
@@ -1141,13 +1196,16 @@ export const LocalMapGraph = ({
 		darkMode,
 		selectedId,
 		nodeById,
-		radiusOf,
+		displayRadius,
+		minScreenRadius,
 		styleOf,
 		blendPrefix,
-		recentNodeIdsSet,
 		combinedHighlightedNodeIds,
 		combinedHighlightedNodesDistance,
 		cursorPosition,
+		inspectedIds,
+		hideNativeTitles,
+		nodeFill,
 		timerActive,
 		timerProgress,
 		startPulse,
@@ -1242,7 +1300,7 @@ export const LocalMapGraph = ({
 				style={{ backgroundColor }}
 				className="h-full w-full"
 				role="img"
-				aria-label={t`Local argument map`}
+				aria-label={ariaLabel ?? t`Local argument map`}
 			/>
 
 			{pausedProp === undefined && (

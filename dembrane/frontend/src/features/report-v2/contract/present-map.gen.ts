@@ -88,7 +88,14 @@ export interface StakeholderData {
 
 // Host annotations and pointers only. Reopening a story must use the current
 // source permissions, even when the host asks for an earlier version.
-export const MAP_LAYOUTS = ["columns", "timeline", "connections", "frames", "popcorn"] as const;
+export const MAP_LAYOUTS = [
+  "columns",
+  "timeline",
+  "connections",
+  "frames",
+  "popcorn",
+  "local",
+] as const;
 const pointId = z.string().regex(/^[A-Za-z0-9_-]{12}$/);
 const digest = z.string().regex(/^[A-Za-z0-9_-]{20}$/);
 /** Resolve the selection when a host sends a question. No words or database ids

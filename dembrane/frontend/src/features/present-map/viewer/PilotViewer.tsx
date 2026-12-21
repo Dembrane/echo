@@ -242,7 +242,7 @@ function Viewer({
 	// Popcorn only needs the order. Build shared-word links when the host
 	// opens a related slide or the map, never on the way to the first phrase.
 	const connections =
-		view.layout === "popcorn"
+		view.layout === "popcorn" || view.layout === "local"
 			? playback
 			: view.layout === "connections" ||
 				(!!renderWorkspace && snapshot.points.length <= 160);
@@ -266,7 +266,13 @@ function Viewer({
 	const viewId = viewIdOf(view);
 	const order = useMemo(
 		() =>
-			playOrder(index, view.layout === "popcorn" ? "frames" : viewId, entity),
+			playOrder(
+				index,
+				view.layout === "popcorn" || view.layout === "local"
+					? "frames"
+					: viewId,
+				entity,
+			),
 		[index, viewId, view.layout, entity],
 	);
 	const total =

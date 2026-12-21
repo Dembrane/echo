@@ -8,7 +8,19 @@ import type { ConversationNode, PopcornNode } from "@/features/report-v2/types";
 
 // Use the original phrase-to-passage stop list before weighting. Keep the
 // published Report Map vectors intact. Only new interactive links use this.
-const content = (s: string) => tokenize(s).filter((w) => !STOP.has(w));
+export const content = (s: string) => tokenize(s).filter((w) => !STOP.has(w));
+
+export function wordVectors(docs: readonly LexicalDocument[]) {
+	return sparseLexicalVectors(
+		docs.map((d) => ({
+			parts: d.parts.map((part) => ({
+				...part,
+				text: content(part.text).join(" "),
+			})),
+		})),
+		{ keepShared: docs.length <= 3 },
+	);
+}
 
 interface Entry {
 	id: string;
@@ -23,15 +35,7 @@ interface Entry {
  */
 export function connectWords(entries: Entry[], docs: LexicalDocument[]) {
 	if (entries.length < 2) return;
-	const { vectors } = sparseLexicalVectors(
-		docs.map((d) => ({
-			parts: d.parts.map((part) => ({
-				...part,
-				text: content(part.text).join(" "),
-			})),
-		})),
-		{ keepShared: entries.length <= 3 },
-	);
+	const { vectors } = wordVectors(docs);
 	const postings = new Map<string, [number, number][]>();
 	for (const [i, vector] of vectors.entries()) {
 		for (const [word, weight] of vector) {

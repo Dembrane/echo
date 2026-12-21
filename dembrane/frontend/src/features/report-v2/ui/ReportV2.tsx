@@ -780,24 +780,26 @@ function LoadedReport({
 			views={index.views}
 		/>
 	);
-	const map = (settings?: ReactNode) => (
+	const map = (settings?: ReactNode, stage?: ReactNode) => (
 		<section className={classes.stage}>
 			<div className={classes.canvasArea}>
-				<MapCanvas
-					animate={animate}
-					camera={mapCamera}
-					engineRef={handleEngineRef}
-					index={mapIndex}
-					label={
-						subset
-							? t`Map of the selected ${subset.popcorns.size} Popcorns`
-							: canvasLabel
-					}
-					onCamera={handleCameraUpdate}
-					onMove={presentation.moved}
-					onSelect={handleCanvasSelect}
-					view={mapView}
-				/>
+				{stage ?? (
+					<MapCanvas
+						animate={animate}
+						camera={mapCamera}
+						engineRef={handleEngineRef}
+						index={mapIndex}
+						label={
+							subset
+								? t`Map of the selected ${subset.popcorns.size} Popcorns`
+								: canvasLabel
+						}
+						onCamera={handleCameraUpdate}
+						onMove={presentation.moved}
+						onSelect={handleCanvasSelect}
+						view={mapView}
+					/>
+				)}
 			</div>
 
 			{screenNote ? (
@@ -810,15 +812,17 @@ function LoadedReport({
 				aria-label={t`Map controls`}
 				className={bar.bar}
 				data-embedded={embedded || undefined}
+				data-alternate={!!stage || undefined}
 				role="toolbar"
 			>
+				{settings}
 				<LegendFilter
 					arranged={state.arranged}
 					colorBy={state.colorBy}
 					filters={state.filters}
 					index={index}
 					matchResult={matchResult}
-					onArrangedChange={handleArrangedChange}
+					onArrangedChange={stage ? undefined : handleArrangedChange}
 					onClearFilters={handleClearFilters}
 					onColorByChange={handleColorByChange}
 					onHoverTheme={handleHoverNode}
@@ -829,7 +833,6 @@ function LoadedReport({
 					onSelectTheme={(id) => handleSelect({ id, type: "theme" })}
 					onUpdateFilters={handleUpdateFilters}
 				/>
-				{settings}
 				{subset && (
 					<Button
 						size="xs"
@@ -849,21 +852,23 @@ function LoadedReport({
 					/>
 				)}
 
-				<Hud
-					onFit={() => {
-						handleFit();
-						presentation.moved?.();
-					}}
-					onZoomIn={() => {
-						handleZoomIn();
-						presentation.moved?.();
-					}}
-					onZoomOut={() => {
-						handleZoomOut();
-						presentation.moved?.();
-					}}
-					zoomFeed={zoomFeed}
-				/>
+				{!stage && (
+					<Hud
+						onFit={() => {
+							handleFit();
+							presentation.moved?.();
+						}}
+						onZoomIn={() => {
+							handleZoomIn();
+							presentation.moved?.();
+						}}
+						onZoomOut={() => {
+							handleZoomOut();
+							presentation.moved?.();
+						}}
+						zoomFeed={zoomFeed}
+					/>
+				)}
 			</div>
 		</section>
 	);

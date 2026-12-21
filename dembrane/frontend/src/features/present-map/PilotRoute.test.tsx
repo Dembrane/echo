@@ -154,6 +154,38 @@ describe("the private Map", () => {
 		expect(bff.post).not.toHaveBeenCalled();
 	});
 
+	it("keeps the modes in one header and carries the content choice through each mode", async () => {
+		vi.mocked(bff.get).mockResolvedValue(data);
+		show(pilot);
+		const settings = await screen.findByRole("button", {
+			name: "View settings",
+		});
+		const head = screen.getByTestId("presentation-map").closest("header");
+		expect(head).toBeTruthy();
+		expect(head?.contains(settings)).toBe(false);
+		expect(screen.queryByTestId("presentation-conversations")).toBeNull();
+		fireEvent.click(settings);
+		expect(
+			await screen.findByRole("menuitem", { name: "Local Map" }),
+		).toBeTruthy();
+		expect(screen.getByRole("menuitem", { name: "Arguments" })).toBeTruthy();
+		fireEvent.click(screen.getByRole("menuitem", { name: "Conversations" }));
+		for (const mode of ["popcorn", "slides", "map"]) {
+			const switcher = screen.getByTestId(`presentation-${mode}`);
+			expect(head?.contains(switcher)).toBe(true);
+			fireEvent.click(switcher);
+			await waitFor(() => {
+				expect(switcher.getAttribute("aria-pressed")).toBe("true");
+				expect(
+					screen
+						.getByTestId("presentation-content")
+						.getAttribute("data-content"),
+				).toBe("conversations");
+			});
+		}
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+
 	it("opens only the host projection and restores the previous results tab", async () => {
 		vi.mocked(bff.get).mockImplementation(async (path) =>
 			path.endsWith("/access") ? { enabled: true } : data,
@@ -249,9 +281,9 @@ describe("the private Map", () => {
 		const { client } = show(`${pilot}?view=popcorn`);
 		expect(await screen.findByTestId("map-popcorn")).toBeTruthy();
 		expect(
-			screen.getByTestId("map-conversations").getAttribute("aria-pressed"),
-		).toBe("true");
-		expect(screen.queryByTestId("map-points")).toBeNull();
+			screen.getByTestId("presentation-content").getAttribute("data-content"),
+		).toBe("conversations");
+		expect(screen.queryByTestId("presentation-points")).toBeNull();
 		expect(screen.getByTestId("map-present")).toBeTruthy();
 		expect(screen.getAllByText(summary).length).toBeGreaterThan(0);
 		expect(bff.get).toHaveBeenCalledTimes(1);
@@ -261,9 +293,11 @@ describe("the private Map", () => {
 				queryKey: ["project", "demo", "map-pilot"],
 			});
 		});
-		expect(
-			(await screen.findByTestId("map-points")).getAttribute("aria-pressed"),
-		).toBe("true");
+		await waitFor(() =>
+			expect(
+				screen.getByTestId("presentation-content").getAttribute("data-content"),
+			).toBe("points"),
+		);
 		expect(screen.queryByText(summary)).toBeNull();
 		expect(screen.getAllByText("Keep the benches").length).toBeGreaterThan(0);
 		expect(bff.post).not.toHaveBeenCalled();
@@ -333,10 +367,8 @@ describe("the private Map", () => {
 			await screen.findByText(/Approved titles, summaries and key points/),
 		).toBeTruthy();
 		expect(
-			screen
-				.getByRole("link", { name: "Open argument map" })
-				.getAttribute("href"),
-		).toBe("/en-US/w/room/projects/demo/map");
+			screen.getByRole("link", { name: "Arguments" }).getAttribute("href"),
+		).toBe("/en-US/w/room/projects/demo/present/map?view=arguments");
 		expect(bff.post).not.toHaveBeenCalled();
 	});
 });

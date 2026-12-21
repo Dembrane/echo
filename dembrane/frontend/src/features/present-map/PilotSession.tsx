@@ -176,13 +176,23 @@ export function PilotSession({ projectId, query, ready }: SessionProps) {
 						open={() => setOpening(true)}
 					>
 						{!presenting && (
-							<Button
-								component={I18nLink}
-								to={`${projectHref(projectId, workspaceId)}/map`}
-								variant="subtle"
-							>
-								<Trans>Open argument map</Trans>
-							</Button>
+							<Group gap="xs">
+								<Button
+									component={I18nLink}
+									to={`${projectHref(projectId, workspaceId)}/present/map?panel=library`}
+									color="gray"
+									variant="subtle"
+								>
+									<Trans>Library</Trans>
+								</Button>
+								<Button
+									component={I18nLink}
+									to={`${projectHref(projectId, workspaceId)}/present/map?view=arguments`}
+									variant="subtle"
+								>
+									<Trans>Arguments</Trans>
+								</Button>
+							</Group>
 						)}
 					</Opening>
 				) : (

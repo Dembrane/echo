@@ -12,6 +12,8 @@ import { buildIndex } from "@/features/report-v2/model/index";
 import {
 	arrival,
 	carryStageSelection,
+	changeFormat,
+	formatOf,
 	inScope,
 	navigation,
 	restrict,
@@ -55,6 +57,51 @@ beforeAll(() => {
 });
 
 describe("moving between the Map and its subjects", () => {
+	it("keeps the Local Map, filter and exact point across playback and title detours", () => {
+		const place = {
+			...arrival("?view=local").trail.here,
+			focus: { points: [one.id, two.id] },
+		};
+		const stage = { ...place, ...changeFormat(place, "popcorn", two.id) };
+		const slide = { ...stage, ...changeFormat(stage, "slides") };
+		const map = { ...slide, ...changeFormat(slide, "map") };
+		expect([stage, slide, map].map(formatOf)).toEqual([
+			"popcorn",
+			"slides",
+			"map",
+		]);
+		expect(map.view).toMatchObject({
+			layout: "local",
+			playback: false,
+			selectedId: two.id,
+		});
+		const filtered = inScope(snapshot, map);
+		expect(filtered.points).toEqual([one, two]);
+		const titles = switchEntity(filtered, map.view, "conversations");
+		expect(titles.selectedId).toBe(one.conversationId);
+		expect(switchEntity(filtered, titles, "points", two.id).selectedId).toBe(
+			two.id,
+		);
+		expect(
+			switchEntity(
+				restrict(filtered, { points: [one.id] }),
+				titles,
+				"points",
+				two.id,
+			).selectedId,
+		).toBe(one.id);
+	});
+
+	it("stores the private argument cursor separately from the point on the Map", () => {
+		const place = { ...arrival("?view=arguments&id=ignored").trail.here, view };
+		expect(place.argument?.id).toBeNull();
+		const stage = { ...place, ...changeFormat(place, "popcorn", "claim-1") };
+		const slide = { ...stage, ...changeFormat(stage, "slides") };
+		expect(slide.argument).toMatchObject({ id: "claim-1", mode: "slides" });
+		expect(slide.view).toBe(view);
+		expect(formatOf({ ...slide, argument: null })).toBe("popcorn");
+	});
+
 	it("keeps a cropped set on the Map and restores the full keyboard on return", () => {
 		const source = { ...start, view };
 		const map = {

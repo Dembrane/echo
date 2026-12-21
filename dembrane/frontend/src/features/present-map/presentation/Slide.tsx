@@ -59,7 +59,7 @@ export interface Subject {
 	branches: Branch[];
 }
 
-function Citations({ citations }: { citations?: Citation[] }) {
+export function Citations({ citations }: { citations?: Citation[] }) {
 	const [selected, setSelected] = useState<Citation | null>(null);
 	const current =
 		selected &&

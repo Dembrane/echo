@@ -42,7 +42,6 @@
 .sheet[hidden] {
 	display: none;
 }
-.bar,
 .tools {
 	display: flex;
 	align-items: center;
@@ -53,21 +52,6 @@
 	flex-wrap: wrap;
 	flex-shrink: 0;
 }
-.bar {
-	background: var(--app-background);
-	justify-content: flex-start;
-	flex-wrap: nowrap;
-}
-.actions {
-	justify-content: flex-end;
-	min-width: 0;
-}
-@container reader (max-width: 960px) {
-	.bar button {
-		padding-inline: 10px;
-	}
-}
-.bar button[aria-pressed="true"],
 .tools button[aria-pressed="true"] {
 	background: var(--app-rule-color);
 	color: var(--app-text);
@@ -125,42 +109,6 @@
 	.rail {
 		height: 54%;
 		width: 100%;
-	}
-	.bar {
-		gap: 4px;
-		padding-block: 4px;
-	}
-	.bar button {
-		padding-inline: 9px;
-	}
-	.bar :global(.mantine-Button-section) {
-		margin-inline-end: 4px;
-	}
-}
-@container reader (max-width: 460px) {
-	.bar :global(.mantine-Button-section) {
-		display: none;
-	}
-	.bar button {
-		padding-inline: 7px;
-	}
-}
-@container reader (max-width: 349px) {
-	.bar button {
-		padding-inline: 5px;
-		font-size: var(--app-font-size-xs);
-	}
-}
-@container reader (max-width: 740px) {
-	.bar .project :global(.mantine-Button-label) {
-		display: none;
-	}
-	.bar .project :global(.mantine-Button-section) {
-		display: flex;
-		margin-inline: 0;
-	}
-	.bar .project {
-		padding-inline: 7px;
 	}
 }
 @container preview (max-width: 820px) {

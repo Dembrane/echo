@@ -195,7 +195,9 @@ export const ProjectHomeView = () => {
 					to={ask.enabled ? `${base}/present/map` : `${base}/map`}
 					active={
 						ask.enabled
-							? (onWorkshop && !presenting) || pathname.includes(`${base}/map`)
+							? (onWorkshop && !presenting) ||
+								pathname.includes(`${base}/map`) ||
+								pathname.includes(`${base}/report`)
 							: undefined
 					}
 					label={<Trans>Map</Trans>}
@@ -203,14 +205,16 @@ export const ProjectHomeView = () => {
 					icon={GraphIcon}
 					badge={<Trans>Beta</Trans>}
 				/>
-				<NavItem
-					to={`${base}/report`}
-					label={<Trans>Report</Trans>}
-					process={{ status: processes.report, tool: "report" }}
-					icon={FileTextIcon}
-					end
-				/>
-				{ENABLE_REPORT_V2 && (
+				{!ask.enabled && (
+					<NavItem
+						to={`${base}/report`}
+						label={<Trans>Report</Trans>}
+						process={{ status: processes.report, tool: "report" }}
+						icon={FileTextIcon}
+						end
+					/>
+				)}
+				{!ask.enabled && ENABLE_REPORT_V2 && (
 					<NavItem
 						to={`${base}/report/map`}
 						label={<ReportV2NavLabel />}
