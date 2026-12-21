@@ -2,10 +2,15 @@ import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane
 import { type Env, requireUser, type Signed } from "@dembrane/http";
 import {
   allows,
+  dispatchNow,
   participantUrl,
+  popcornAllowance,
+  popcornProject,
   projectWith,
+  rateLimit,
   readRehearsalDeck,
   readStakeholderFiles,
+  requireUnlockedFrame,
 } from "@dembrane/popcorn";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -243,6 +248,22 @@ export function pilotRoutes(d: PresentRoutesDeps) {
     if (c.req.query("availability") === "1")
       return c.json({ available: data.stakeholders.length >= 2 });
     return c.json(data);
+  });
+  // The host can request this one analysis without adding a slide to the
+  // audience manifest. Reuse the regular worker, allowance and cooldown.
+  app.post("/stakeholders/prepare", async (c) => {
+    const { id, who } = await authorize(c);
+    await popcornProject(d, who, id, "project:read");
+    const report = await d.store.popcornReport(id);
+    if (!report) throw new NotFoundError("popcorn.not_found");
+    const reportId = String(report.id);
+    const loop = await d.store.loopForReport(reportId);
+    if (!loop) throw new NotFoundError("popcorn.loop_not_found");
+    await requireUnlockedFrame(d.store, report, loop);
+    await popcornAllowance(d.db).requireRoom(id, d.now());
+    await rateLimit(d, reportId, "prepare:stakeholders");
+    await dispatchNow(d, String(loop.id), "prepare:stakeholders");
+    return c.json({ status: "queued" }, 202);
   });
   return app;
 }

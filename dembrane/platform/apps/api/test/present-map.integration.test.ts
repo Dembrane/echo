@@ -5,6 +5,7 @@ import { ForbiddenError, newId } from "@dembrane/core";
 import { createDb, createTestDatabase } from "@dembrane/db";
 import { type PopcornDeps, popcornDeps } from "@dembrane/popcorn";
 import { type PilotSnapshot, type PresentRoutesDeps, presentRoutes } from "@dembrane/present";
+import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { readPresentationSources } from "@dembrane/reports";
 import { Hono } from "hono";
 import postgres from "postgres";
@@ -56,11 +57,11 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         participantBaseUrl: "https://portal.example.test",
         adminBaseUrl: "https://dashboard.example.test",
         showFlow: false,
-        dispatchTick: async () => {
-          writes.push("dispatched");
+        dispatchTick: async (_tx, request) => {
+          writes.push(request.tickKind);
         },
         logger: {} as PopcornDeps["logger"],
-        limiter: {} as PopcornDeps["limiter"],
+        limiter: new RateLimiter(new MemoryRateCounter()),
       });
       const access = {
         project: async (_who: unknown, id: string, policy: Policy) => {
@@ -622,6 +623,35 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         await sql`update project set is_share_gate_pending=false where id=${project}`;
       }
       expect(writes).toEqual([]);
+    });
+
+    test("only an explicit host request prepares stakeholders, leaving the published slides unchanged", async () => {
+      const sql = database.client;
+      const settings = () =>
+        sql`select popcorn_settings from canvas_config_revision where report_id=11 order by created_at`;
+      const before = await settings();
+      const prepare = (a: ReturnType<typeof app>) =>
+        a.request(`${url}/stakeholders/prepare`, { method: "POST" });
+      const host = app();
+      try {
+        expect((await prepare(app([]))).status).toBe(404);
+        expect((await prepare(app([project], false))).status).toBe(401);
+        for (const permission of ["project:update", "report:view", "conversation:read"] as const) {
+          deny = permission;
+          expect((await prepare(host)).status).toBe(403);
+        }
+        deny = undefined;
+        expect(writes).toEqual([]);
+        const response = await prepare(host);
+        expect(response.status).toBe(202);
+        expect(await response.json()).toEqual({ status: "queued" });
+        expect((await prepare(host)).status).toBe(429);
+        expect(writes).toEqual(["prepare:stakeholders"]);
+        expect(await settings()).toEqual(before);
+      } finally {
+        deny = undefined;
+        writes.length = 0;
+      }
     });
   },
 );
