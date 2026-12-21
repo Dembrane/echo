@@ -47,6 +47,34 @@ export function withSources(index: MapIndex, ids: ReadonlySet<string> | null) {
 	return result;
 }
 
+/** Match the same contribution across views. A trip to the conversation and back
+ * should return to the exact point, provided it still belongs to the selection. */
+export function relatedFocus(
+	index: MapIndex,
+	allowed: ReadonlySet<string> | null,
+	to: "points" | "conversations",
+	id: string | null | undefined,
+	lastPoint?: string | null,
+) {
+	if (!id) return null;
+	const owner = index.popcorns.get(id)?.conversationId ?? id;
+	if (!index.conversations.has(owner)) return null;
+	if (to === "conversations")
+		return !allowed || allowed.has(owner) ? owner : null;
+	const point = id === owner ? lastPoint : id;
+	if (
+		point &&
+		index.popcorns.get(point)?.conversationId === owner &&
+		(!allowed || allowed.has(point))
+	)
+		return point;
+	return (
+		index.conversationMembers
+			.get(owner)
+			?.find((p) => !allowed || allowed.has(p)) ?? null
+	);
+}
+
 /** A crop belongs to the sequence it came from. Opening a title from a
  * cropped phrase must never let a hidden sibling back in. Cropping titles,
  * on the other hand, keeps the matching points from those conversations. */

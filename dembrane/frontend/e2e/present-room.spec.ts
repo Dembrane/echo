@@ -52,7 +52,12 @@ test("only a paired screen reads the room and a withdrawn point clears it", asyn
 	const snapshot: PilotSnapshot = {
 		audience: "room",
 		conversations: [
-			{ id: conversationId, number: 4, recordedAt: "2026-03-04", title: null },
+			{
+				id: conversationId,
+				number: 4,
+				recordedAt: "2026-03-04",
+				title: "Room to walk",
+			},
 		],
 		points: [
 			{ id, phrase: "A bench in the shade" },
@@ -106,7 +111,28 @@ test("only a paired screen reads the room and a withdrawn point clears it", asyn
 		await viewer.getByRole("button", { name: "Exit fullscreen" }).click();
 		await expect(viewer.getByTestId("focus-slide")).toBeVisible();
 	}
+	// Choosing a source in Slides changes the presentation itself. Following
+	// a related item lower down is a detour and resumes the original sequence.
+	const picker = viewer.getByTestId("presentation-content");
+	const points = picker.getByRole("button", { name: "Key points" });
+	const conversations = picker.getByRole("button", { name: "Conversations" });
+	await expect(points).toHaveAttribute("aria-pressed", "true");
+	await conversations.click();
+	await expect(viewer.getByTestId("focus-slide").locator("h2")).toContainText(
+		"Room to walk",
+	);
+	await viewer.getByTestId("presentation-popcorn").click();
+	await expect(conversations).toHaveAttribute("aria-pressed", "true");
+	await expect(viewer.getByTestId("popcorn-phrase").first()).toContainText(
+		"Room to walk",
+	);
 	await viewer.getByTestId("presentation-map").click();
+	await expect(conversations).toHaveAttribute("aria-pressed", "true");
+	await expect(viewer.getByTestId("report-v2-layer-conversation")).toHaveCount(
+		0,
+	);
+	await points.click();
+	await expect(points).toHaveAttribute("aria-pressed", "true");
 	await expect(viewer.getByTestId("presentation-story")).toBeVisible();
 	await viewer.getByTestId("presentation-story").click();
 	await expect(viewer.getByTestId("presentation-story")).toHaveAttribute(
@@ -210,6 +236,7 @@ test("live Popcorn opens on approved words, switches to the first point and clea
 	];
 	await refresh();
 	await expect(phrase).toContainText("Shelter matters.");
+	await expect(room.getByTestId("presentation-content")).toHaveCount(0);
 	await phrase.click();
 	const slide = room.getByTestId("focus-slide");
 	await expect(slide).toContainText("Leave space for a wheelchair.");
@@ -231,6 +258,10 @@ test("live Popcorn opens on approved words, switches to the first point and clea
 	];
 	await refresh();
 	await expect(phrase).toContainText("Keep the path clear");
+	await expect(room.getByTestId("presentation-points")).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
 	await expect(slide).toHaveCount(0);
 	snapshot.conversations = [];
 	snapshot.points = [];

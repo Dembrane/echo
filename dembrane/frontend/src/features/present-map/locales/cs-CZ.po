@@ -208,6 +208,10 @@ msgstr "Před koncem se zeptejte, kterou část rozhovoru by podle účastníků
 msgid "Before you begin, check that everyone knows what will be recorded and who can see it."
 msgstr "Než začnete, ověřte, že všichni vědí, co se bude nahrávat a kdo k tomu bude mít přístup."
 
+#: src/features/present-map/presentation/ContentPicker.tsx
+msgid "Both"
+msgstr "Obojí"
+
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Browse results"
 msgstr "Procházet výsledky"
@@ -320,9 +324,9 @@ msgstr "Rozhovor {code}"
 #~ msgstr "Rozhovor {number}"
 
 #: src/features/present-map/StoryPanel.tsx
-#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Conversations"
 msgstr "Rozhovory"
 
@@ -356,6 +360,8 @@ msgid "Could not save this story. Your changes are still here."
 msgstr "Tento příběh se nepodařilo uložit. Změny na stránce zůstaly."
 
 #: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 msgid "Details"
 msgstr "Podrobnosti"
@@ -558,8 +564,8 @@ msgid "Key point"
 msgstr "Klíčový bod"
 
 #: src/features/present-map/StoryPanel.tsx
-#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Key points"
 msgstr "Klíčové body"
 
@@ -839,16 +845,16 @@ msgid "Play contributions from across the room."
 msgstr "Přehrajte příspěvky z celého sálu."
 
 #: src/features/present-map/presentation/ReportReader.tsx
-msgid "Play conversation titles"
-msgstr "Přehrát názvy rozhovorů"
+#~ msgid "Play conversation titles"
+#~ msgstr "Přehrát názvy rozhovorů"
 
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Play from start"
 msgstr "Přehrát od začátku"
 
 #: src/features/present-map/presentation/ReportReader.tsx
-msgid "Play key points"
-msgstr "Přehrát klíčové body"
+#~ msgid "Play key points"
+#~ msgstr "Přehrát klíčové body"
 
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Play Popcorn"
@@ -984,6 +990,8 @@ msgstr "Vycentrovat"
 msgid "Rehearse from start"
 msgstr "Zkusit od začátku"
 
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 msgid "Rejoin presenter"
 msgstr "Zpět k přednášejícímu"
@@ -1151,8 +1159,8 @@ msgstr "Společná slova"
 msgid "Shares a passage with another pair"
 msgstr "Sdílí pasáž s jinou dvojicí"
 
-#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Show"
 msgstr "Show"
 
@@ -1249,7 +1257,7 @@ msgstr "Vztahy mezi zainteresovanými stranami i příslušné pasáže jsou sou
 msgid "Stakeholder relationships could not be loaded."
 msgstr "Vztahy mezi zainteresovanými stranami se nepodařilo načíst."
 
-#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Stakeholders"
 msgstr "Zainteresovaní"
 
@@ -1284,6 +1292,8 @@ msgstr "Příběhy se nepodařilo načíst."
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 msgid "Story"
 msgstr "Příběh"

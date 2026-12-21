@@ -20,6 +20,7 @@ import {
 	layerCounts,
 	MODE_LAYERS,
 	mapPopcornIds,
+	modeFits,
 	modeFor,
 	offeredLayers,
 	onMap,
@@ -506,6 +507,24 @@ function LoadedReport({
 		setCamera({ type: "fit_all" });
 	}, []);
 
+	// A choice in the shared presentation bar is explicit. If this layout
+	// only draws one type (e.g. Kinds), move to one that can show the choice.
+	const showContent = (mode: EntityMode, focus?: Selection) => {
+		const supports = (modes: readonly EntityMode[]) =>
+			modeFor(modes, MODE_LAYERS[mode]) !== null;
+		const view = index.viewById.get(state.viewId);
+		if (!view || !supports(viewModes(view))) {
+			const compatible = index.views.find((v) => supports(viewModes(v)));
+			if (compatible) handleViewChange(compatible.id);
+		}
+		dispatch({ focus, mode, type: "SET_ENTITY_MODE" });
+		if (focus?.type === "conversation" || focus?.type === "popcorn") {
+			setCamera({ id: focus.id, type: "closeup" });
+		} else if (focus?.type === "none") {
+			setCamera({ type: "fit_all" });
+		}
+	};
+
 	const handleColorByChange = useCallback((colorBy: ColorBy) => {
 		lastUserColorByRef.current = colorBy;
 		dispatch({ colorBy, type: "SET_COLOR_BY" });
@@ -757,9 +776,11 @@ function LoadedReport({
 				views={index.views}
 				viewId={viewId}
 				onViewChange={handleViewChange}
-				labelFor={(view) =>
-					view.id === "mst" ? t`Connections` : viewLabel(view)
-				}
+				labelFor={(view) => {
+					if (view.id === "mst") return t`Connections`;
+					if (view.type === "frames" && !view.title) return t`By conversation`;
+					return viewLabel(view);
+				}}
 			/>
 		</div>
 	) : (
@@ -831,13 +852,14 @@ function LoadedReport({
 						onClick={() => handleCanvasSelect(null)}
 					>{t`Show the whole map`}</Button>
 				)}
-				<EntityToggle
-					compact={embedded}
-					layers={offeredLayers(offeredModes)}
-					notes={layerNotes}
-					onToggle={handleToggleLayer}
-					shown={shown}
-				/>
+				{!embedded && (
+					<EntityToggle
+						layers={offeredLayers(offeredModes)}
+						notes={layerNotes}
+						onToggle={handleToggleLayer}
+						shown={shown}
+					/>
+				)}
 
 				<Hud
 					onFit={() => {
@@ -878,8 +900,8 @@ function LoadedReport({
 	const content = reader ? (
 		reader.render({
 			camera: presentation.current,
+			canCombine: offeredModes.includes("both") && modeFits("both", counts),
 			chapter: atCover ? null : state.chapter,
-			entity: entityMode,
 			follow: (position) => {
 				if (!isolated) return;
 				setAtCover(position.atCover);
@@ -893,8 +915,8 @@ function LoadedReport({
 			matches: playIds,
 			picked: userPickedView,
 			rail,
-			select: handleSelect,
-			setEntity: handleEntityModeChange,
+			setEntity: showContent,
+			shown,
 			state,
 			viewId,
 		})

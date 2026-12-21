@@ -456,7 +456,9 @@ export interface ReportSurface {
 	state: ViewState;
 	chapter: number | null;
 	viewId: ViewId;
-	entity: EntityMode;
+	/** The actual cards on the map, after layout and size constraints. */
+	shown: readonly NodeType[] | null;
+	canCombine: boolean;
 	matches: ReadonlySet<string> | null;
 	header: ReactNode;
 	map: ReactNode;
@@ -464,8 +466,7 @@ export interface ReportSurface {
 	picked: boolean;
 	camera?: DisplayCamera;
 	follow: (position: ReportFrame) => void;
-	select: (selection: Selection) => void;
-	setEntity: (entity: EntityMode) => void;
+	setEntity: (entity: EntityMode, focus?: Selection) => void;
 }
 
 /** `<ReportV2>`: the whole report from one artifact (7.1). Fetches nothing itself. */

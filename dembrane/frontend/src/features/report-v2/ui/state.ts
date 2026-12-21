@@ -25,7 +25,7 @@ export interface InitialViewOptions {
 
 export type ReportAction =
 	| { type: "FOLLOW"; state: ViewState }
-	| { type: "SET_ENTITY_MODE"; mode: EntityMode }
+	| { type: "SET_ENTITY_MODE"; mode: EntityMode; focus?: Selection }
 	| { type: "SET_LAYERS"; layers: readonly NodeType[] }
 	| { type: "SET_VIEW"; viewId: ViewId; colorBy?: ColorBy }
 	| { type: "SET_COLOR_BY"; colorBy: ColorBy }
@@ -319,11 +319,20 @@ export function reportReducer(
 			const layers = MODE_LAYERS[action.mode];
 			if (
 				!state.treeGroup &&
+				!action.focus &&
 				nextMode === state.entityMode &&
 				layers === state.layers
 			)
 				return state;
-			return { ...state, entityMode: nextMode, layers, treeGroup: undefined };
+			// Following a point to its conversation changes the reader's focus.
+			// Opening a conversation as a new filter is a separate gesture.
+			return {
+				...state,
+				entityMode: nextMode,
+				layers,
+				selection: action.focus ?? state.selection,
+				treeGroup: undefined,
+			};
 		}
 
 		case "SET_LAYERS": {

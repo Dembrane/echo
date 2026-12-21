@@ -17,7 +17,6 @@ import {
 	CaretDownIcon,
 	CaretLeftIcon,
 	CaretRightIcon,
-	ChatCircleIcon,
 	CheckIcon,
 	ClockIcon,
 	ColumnsIcon,
@@ -31,7 +30,6 @@ import {
 	PlayIcon,
 	PopcornIcon,
 	SquaresFourIcon,
-	UsersThreeIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -43,6 +41,7 @@ import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { kindLabel } from "@/lib/receiptKind";
 import { testId } from "@/lib/testUtils";
 import { projectHref } from "../paths";
+import { ContentPicker } from "../presentation/ContentPicker";
 import type { PilotView } from "../viewer/model";
 import type { MapLayers } from "../viewer/PilotViewer";
 import type { PeopleLayout, Place, Trail } from "./navigation";
@@ -272,32 +271,17 @@ export function EntityPicker({
 	conversationsOnly: boolean;
 	onSelect: (entity: PilotView["entity"] | "stakeholders") => void;
 }) {
-	const selected = place.people ? "stakeholders" : place.view.entity;
 	return (
-		<fieldset className={classes.entities} aria-label={t`Show`}>
-			{(
-				[
-					["points", PopcornIcon, t`Key points`],
-					["conversations", ChatCircleIcon, t`Conversations`],
-					["stakeholders", UsersThreeIcon, t`Stakeholders`],
-				] as const
-			)
-				.filter(([v]) => !conversationsOnly || v !== "points")
-				.map(([v, I, label]) => (
-					<Button
-						color="gray"
-						size="sm"
-						key={v}
-						variant="subtle"
-						aria-pressed={v === selected}
-						onClick={() => onSelect(v)}
-						leftSection={<I aria-hidden size={18} />}
-						{...testId(`map-${v}`)}
-					>
-						{label}
-					</Button>
-				))}
-		</fieldset>
+		<ContentPicker
+			className={classes.entities}
+			options={
+				conversationsOnly
+					? ["conversations", "stakeholders"]
+					: ["points", "conversations", "stakeholders"]
+			}
+			selected={place.people ? "stakeholders" : place.view.entity}
+			onSelect={onSelect}
+		/>
 	);
 }
 

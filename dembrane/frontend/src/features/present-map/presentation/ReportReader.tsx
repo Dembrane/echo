@@ -4,7 +4,6 @@ import {
 	ArrowBendUpLeftIcon,
 	BookOpenIcon,
 	CardsIcon,
-	ChatCircleIcon,
 	MapTrifoldIcon,
 	PopcornIcon,
 } from "@phosphor-icons/react";
@@ -21,10 +20,11 @@ import { reportFrame } from "../room/roomFrame";
 import { useProjector } from "../room/screenChannel";
 import { initialPilotView } from "../viewer/model";
 import { ReportQuestion } from "../workspace/ReportQuestion";
+import { ContentPicker } from "./ContentPicker";
 import { MapSlide } from "./MapSlide";
 import { newSessions, Popcorn, type StartingTurn } from "./Popcorn";
 import { Player } from "./player";
-import { piecesOf, programSelection } from "./sequence";
+import { piecesOf, programSelection, relatedFocus } from "./sequence";
 
 export function DashboardReader({
 	surface,
@@ -87,7 +87,7 @@ export function ReportReader({
 	receive?: RoomPosition | null;
 	broadcast?: (position: RoomPosition) => void;
 }) {
-	const { index, state, entity, matches } = surface;
+	const { index, state, shown, matches } = surface;
 	const initial = content?.view ?? initialPilotView;
 	const [format, setFormat] = useState<RoomPosition["surface"]>(
 		content?.report
@@ -131,9 +131,11 @@ export function ReportReader({
 		state.selection.type === "popcorn"
 			? state.selection.id
 			: null;
+	const lastPoint = useRef<string | null>(null);
+	const both = !!shown?.includes("conversation") && shown.includes("popcorn");
 	const points =
-		entity !== "conversations" &&
-		(entity !== "both" || state.selection.type !== "conversation");
+		!shown?.includes("conversation") ||
+		(both && state.selection.type !== "conversation");
 	const activeSource =
 		format === "map" ? (points ? "points" : "conversations") : source;
 	const stageSource =
@@ -165,33 +167,53 @@ export function ReportReader({
 			.map((p) => p.id);
 	}, [activeSource, stageSource, items, index, visible]);
 	const current = focus && ordered.includes(focus) ? focus : ordered[0];
-	const changeSource = (to: "points" | "conversations", id?: string) => {
+	const stageFocus = () => {
+		const live = sessions[stageSource].player?.live ?? receive?.program;
+		return (
+			live?.find((p) => !p.fading && p.lead)?.id ??
+			live?.find((p) => !p.fading)?.id ??
+			focus
+		);
+	};
+	const changeSource = (to: RoomPosition["entity"], id: string | null) => {
 		setSource(to);
-		setFocus(id ?? null);
-		if (format === "slides") return;
+		setFocus(id);
 		setScope(null);
-		setInherited(null);
-		setFromPopcorn(to);
-		const controls = sessions[to].controls;
-		setPlaying(
-			controls
-				? { cue: null, order: controls.order, paused: controls.paused }
-				: defaults,
+		setProgram(null);
+		setFromPopcorn(format === "slides" && !fromPopcorn ? null : to);
+		setPlaying((controls) => ({ ...controls, cue: null }));
+	};
+	const show = (to: RoomPosition["entity"] | "both") => {
+		if (to === "both") {
+			surface.setEntity("both");
+			return;
+		}
+		const id =
+			format === "map" ? node : format === "slides" ? current : stageFocus();
+		if (id && index.popcorns.has(id)) lastPoint.current = id;
+		const next = relatedFocus(index, visible, to, id, lastPoint.current);
+		if (format !== "map") changeSource(to, next);
+		// Update the same map the reader will return to. Keep its filters,
+		// rather than drilling into a new single-conversation tree.
+		surface.setEntity(
+			to === "points" ? "popcorns" : "conversations",
+			next
+				? { id: next, type: to === "points" ? "popcorn" : "conversation" }
+				: node
+					? { type: "none" }
+					: undefined,
 		);
 	};
 	const swap = (to: RoomPosition["surface"]) => {
 		if (to === "map") {
 			if (current && format === "slides") {
-				if (
-					entity !== "both" &&
-					(entity === "conversations") !== (source === "conversations")
-				) {
-					surface.setEntity(source === "points" ? "popcorns" : "conversations");
-				}
-				surface.select({
-					id: current,
-					type: source === "points" ? "popcorn" : "conversation",
-				});
+				surface.setEntity(
+					both ? "both" : source === "points" ? "popcorns" : "conversations",
+					{
+						id: current,
+						type: source === "points" ? "popcorn" : "conversation",
+					},
+				);
 			}
 			setRail(true);
 			setScope(null);
@@ -199,12 +221,16 @@ export function ReportReader({
 			setFromPopcorn(null);
 		} else {
 			if (format === "map") {
-				changeSource(activeSource, node ?? undefined);
+				changeSource(
+					activeSource,
+					relatedFocus(index, visible, activeSource, node, lastPoint.current),
+				);
 				setFromPopcorn(to === "popcorn" ? activeSource : null);
 			} else if (format === "slides" && fromPopcorn) {
 				setSource(fromPopcorn);
 			} else if (format === "popcorn") {
 				setFromPopcorn(source);
+				setFocus(stageFocus());
 			}
 			setRail(false);
 		}
@@ -331,28 +357,20 @@ export function ReportReader({
 					</Button>
 				))}
 			</Group>
-			{format !== "map" && index.popcorns.size > 0 && (
-				<Button
-					color="gray"
-					variant="subtle"
-					size="sm"
-					leftSection={
-						source === "points" ? (
-							<ChatCircleIcon aria-hidden size={18} />
-						) : (
-							<PopcornIcon aria-hidden size={18} />
-						)
+			{index.popcorns.size > 0 && index.conversations.size > 0 && (
+				<ContentPicker
+					presenting
+					className={classes.contents}
+					options={
+						format === "map" && surface.canCombine
+							? ["points", "conversations", "both"]
+							: ["points", "conversations"]
 					}
-					onClick={() =>
-						changeSource(source === "points" ? "conversations" : "points")
-					}
-				>
-					{source === "points"
-						? t`Play conversation titles`
-						: t`Play key points`}
-				</Button>
+					selected={format === "map" && both ? "both" : activeSource}
+					onSelect={show}
+				/>
 			)}
-			<Group gap={2} wrap="nowrap" ms="auto">
+			<Group className={classes.actions} gap={2} ms="auto">
 				{browsing && receive && (
 					<Button
 						size="sm"
@@ -364,6 +382,9 @@ export function ReportReader({
 							rejoin((n) => n + 1);
 						}}
 						leftSection={<ArrowBendUpLeftIcon aria-hidden size={16} />}
+						className={classes.project}
+						aria-label={t`Rejoin presenter`}
+						title={t`Rejoin presenter`}
 						data-testid="room-rejoin"
 					>{t`Rejoin presenter`}</Button>
 				)}
@@ -373,7 +394,10 @@ export function ReportReader({
 						size="sm"
 						variant="subtle"
 						leftSection={<BookOpenIcon aria-hidden size={17} />}
+						className={classes.project}
 						aria-expanded={showRail}
+						aria-label={state.selection.type !== "none" ? t`Details` : t`Story`}
+						title={state.selection.type !== "none" ? t`Details` : t`Story`}
 						data-testid="presentation-story"
 						onClick={() => setRail((v) => !v)}
 					>
@@ -421,7 +445,7 @@ export function ReportReader({
 					<Popcorn
 						items={items}
 						key={stageSource + rejoined}
-						session={receive ? undefined : sessions[stageSource]}
+						session={remote ? undefined : sessions[stageSource]}
 						startId={focus}
 						suspended={format === "slides"}
 						announce={broadcast ? setProgram : undefined}
@@ -462,7 +486,12 @@ export function ReportReader({
 									: undefined
 							}
 							index={index}
-							switchTo={changeSource}
+							switchTo={(to, id) => {
+								// Following a link is a detour. Close resumes the paused stage.
+								if (index.popcorns.has(current)) lastPoint.current = current;
+								setSource(to);
+								setFocus(id);
+							}}
 							showOnMap={() => swap("map")}
 							exit={() => swap(fromPopcorn ? "popcorn" : "map")}
 						/>

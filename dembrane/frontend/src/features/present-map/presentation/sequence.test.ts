@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { tinyPublicArtifact } from "@/features/report-v2/contract/tiny.gen";
+import { buildIndex } from "@/features/report-v2/model/index";
 import { accepts, cycle } from "./KindLegend";
 import { intersects, type Space } from "./placement";
 import { Player, programOf } from "./player";
@@ -6,6 +8,7 @@ import {
 	marker,
 	openingLine,
 	type Piece,
+	relatedFocus,
 	Sequence,
 	timeline,
 } from "./sequence";
@@ -29,6 +32,22 @@ const space: Space = {
 };
 
 describe("Room playback", () => {
+	it("keeps the original point in view across content changes, within the current filter", () => {
+		const index = buildIndex(tinyPublicArtifact);
+		const point = "tiny-pop-102";
+		const owner = "tiny-conv-01";
+		expect(relatedFocus(index, null, "conversations", point)).toBe(owner);
+		expect(relatedFocus(index, null, "points", owner, point)).toBe(point);
+		const allowed = new Set([owner, "tiny-pop-103"]);
+		expect(relatedFocus(index, allowed, "points", owner, point)).toBe(
+			"tiny-pop-103",
+		);
+		expect(
+			relatedFocus(index, allowed, "points", "tiny-conv-02", point),
+		).toBeNull();
+		expect(relatedFocus(index, allowed, "conversations", "removed")).toBeNull();
+	});
+
 	it("opens directly on the first pop and keeps the original build-up for later turns", () => {
 		const player = new Player();
 		player.update(rows, "time", space, false);

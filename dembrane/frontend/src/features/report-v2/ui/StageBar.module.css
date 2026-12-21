@@ -16,10 +16,6 @@
 	margin-inline-start: auto;
 }
 
-.smallIcon {
-	display: none;
-}
-
 @container reportstage (max-width: 660px) {
 	.bar[data-embedded] {
 		flex-wrap: wrap;
@@ -31,9 +27,6 @@
 		padding-inline: 9px;
 		height: 34px;
 		min-width: 34px;
-	}
-	.smallIcon {
-		display: block;
 	}
 	.bar[data-embedded] .fullLabel {
 		display: none;

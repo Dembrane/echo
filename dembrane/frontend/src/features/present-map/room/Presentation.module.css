@@ -55,6 +55,48 @@
 }
 .bar {
 	background: var(--app-background);
+	justify-content: flex-start;
+}
+.contents {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	border: 0;
+	border-inline-start: var(--app-stroke) solid var(--app-control-rule);
+	margin: 0;
+	padding: 0;
+	padding-inline-start: 12px;
+}
+.actions {
+	justify-content: flex-end;
+	min-width: 0;
+}
+@container reader (max-width: 960px) {
+	.bar button {
+		padding-inline: 10px;
+	}
+	.contents {
+		padding-inline-start: 6px;
+	}
+}
+@container reader (max-width: 720px) {
+	.contents {
+		order: 1;
+		width: 100%;
+		border: none;
+		padding: 0;
+	}
+	.contents button {
+		flex-shrink: 1;
+		min-width: 0;
+		min-height: var(--button-height);
+		height: auto;
+	}
+	.contents :global(.mantine-Button-label) {
+		height: auto;
+		padding-block: 4px;
+		white-space: normal;
+	}
 }
 .bar button[aria-pressed="true"],
 .tools button[aria-pressed="true"] {

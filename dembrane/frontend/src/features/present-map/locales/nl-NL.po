@@ -208,6 +208,10 @@ msgstr "Vraag tot slot welk deel van het gesprek anderen volgens de deelnemers e
 msgid "Before you begin, check that everyone knows what will be recorded and who can see it."
 msgstr "Controleer voor je begint of iedereen weet wat er wordt opgenomen en wie dat kan zien."
 
+#: src/features/present-map/presentation/ContentPicker.tsx
+msgid "Both"
+msgstr "Beide"
+
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Browse results"
 msgstr "Resultaten bekijken"
@@ -320,9 +324,9 @@ msgstr "Gesprek {code}"
 #~ msgstr "Gesprek {number}"
 
 #: src/features/present-map/StoryPanel.tsx
-#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/presentation/MapSlide.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Conversations"
 msgstr "Gesprekken"
 
@@ -356,6 +360,8 @@ msgid "Could not save this story. Your changes are still here."
 msgstr "Kon dit verhaal niet opslaan. Je wijzigingen staan er nog."
 
 #: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 msgid "Details"
 msgstr "Details"
@@ -558,8 +564,8 @@ msgid "Key point"
 msgstr "Kernpunt"
 
 #: src/features/present-map/StoryPanel.tsx
-#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Key points"
 msgstr "Kernpunten"
 
@@ -839,16 +845,16 @@ msgid "Play contributions from across the room."
 msgstr "Speel bijdragen uit de hele zaal af."
 
 #: src/features/present-map/presentation/ReportReader.tsx
-msgid "Play conversation titles"
-msgstr "Gesprekstitels afspelen"
+#~ msgid "Play conversation titles"
+#~ msgstr "Gesprekstitels afspelen"
 
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Play from start"
 msgstr "Vanaf het begin afspelen"
 
 #: src/features/present-map/presentation/ReportReader.tsx
-msgid "Play key points"
-msgstr "Kernpunten afspelen"
+#~ msgid "Play key points"
+#~ msgstr "Kernpunten afspelen"
 
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Play Popcorn"
@@ -984,6 +990,8 @@ msgstr "Centreren"
 msgid "Rehearse from start"
 msgstr "Vanaf het begin oefenen"
 
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 msgid "Rejoin presenter"
 msgstr "Presentator weer volgen"
@@ -1151,8 +1159,8 @@ msgstr "Gedeelde woorden"
 msgid "Shares a passage with another pair"
 msgstr "Deelt een passage met een ander paar"
 
-#: src/features/present-map/workspace/Tools.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Show"
 msgstr "Toon"
 
@@ -1249,7 +1257,7 @@ msgstr "Relaties tussen belanghebbenden en de bijbehorende passages blijven priv
 msgid "Stakeholder relationships could not be loaded."
 msgstr "Kon de relaties tussen belanghebbenden niet laden."
 
-#: src/features/present-map/workspace/Tools.tsx
+#: src/features/present-map/presentation/ContentPicker.tsx
 msgid "Stakeholders"
 msgstr "Belanghebbenden"
 
@@ -1284,6 +1292,8 @@ msgstr "Kon de verhalen niet laden."
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/Desk.tsx
 #: src/features/present-map/workspace/Desk.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
+#: src/features/present-map/presentation/ReportReader.tsx
 #: src/features/present-map/presentation/ReportReader.tsx
 msgid "Story"
 msgstr "Verhaal"
