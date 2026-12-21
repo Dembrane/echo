@@ -12,7 +12,7 @@
 		var(--audience-ink) 10%,
 		var(--audience-bg)
 	);
-	--audience-ink-soft: color-mix(in srgb, var(--audience-ink) 62%, transparent);
+	--audience-ink-soft: color-mix(in srgb, var(--audience-ink) 70%, transparent);
 }
 
 /* Dark is the app's own dark (the room's switch is the app's theme, so the
@@ -325,7 +325,7 @@
 		var(--audience-ink) 10%,
 		var(--audience-bg)
 	);
-	--audience-ink-soft: color-mix(in srgb, var(--audience-ink) 62%, transparent);
+	--audience-ink-soft: color-mix(in srgb, var(--audience-ink) 70%, transparent);
 
 	position: absolute;
 	right: var(--audience-pad-x);

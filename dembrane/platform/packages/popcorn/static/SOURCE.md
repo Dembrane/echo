@@ -109,6 +109,12 @@ Patches carried on top of upstream, all guarded by `window.POPCORN_EMBED`:
   screen's button (`renderDemoNext`, `demo.next`). Only the public page shows
   it; the host's deck and Present shell embeds do not.
 
+Keep the group roles on the timeline and kind filter so assistive technology
+can announce their labels. The waiting message and the audience screen use
+the same 70% graphite text on the light background. The dashboard shares
+the motion between the two shared motion comments in `styles.css` through
+`scripts/sync-report-v2-contract.mjs`.
+
 Two things upstream's 8c23eba merge changed on purpose:
 
 - The long list is upstream's new one (grouped by conversation in time order,
