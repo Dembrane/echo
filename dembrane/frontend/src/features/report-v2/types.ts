@@ -300,6 +300,10 @@ export interface EngineLabels {
 
 /** What the engine shows; set by the UI on every change (7.3). */
 export interface EngineView {
+	/** Keep the words on narrow point cards when there is no space for a header. */
+	compactPoints?: boolean;
+	/** Reapply an automatic camera on resize until a manual gesture takes over. */
+	refitOnResize?: boolean;
 	/** Draw dots at overview zoom and accent this set consistently across views. */
 	markers?: ReadonlySet<string>;
 	entityMode: EntityMode;
@@ -354,6 +358,8 @@ export interface MapEngine {
 
 /** Props of `ui/MapCanvas.tsx`: the React wrapper around one `MapEngine`. */
 export interface MapCanvasProps {
+	/** Non-interactive room display, with larger labels for reading at a distance. */
+	projector?: boolean;
 	/** Override the vocabulary for a host surface that calls Popcorns key points. */
 	pointLabels?: Pick<EngineLabels, "counts" | "kind">;
 	/** User panning or zooming, excluding programmed camera moves. */

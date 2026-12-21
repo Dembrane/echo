@@ -72,9 +72,26 @@ msgstr "Uspořádat"
 msgid "Back to Present"
 msgstr "Zpět na Prezentovat"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Back to rehearsal"
+msgstr "Zpět ke zkoušce"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking the room screen…"
+msgstr "Kontrola obrazovky v sále…"
+
+#: src/features/present-map/room/RoomScreen.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking this view…"
+msgstr "Kontrola tohoto zobrazení…"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
 msgstr "Citované pasáže"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Clear screen"
+msgstr "Vymazat obrazovku"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Clear search"
@@ -172,6 +189,7 @@ msgid "Live phrase"
 msgstr "Živý výrok"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Map"
 msgstr "Mapa"
 
@@ -192,6 +210,7 @@ msgid "Network"
 msgstr "Síť"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Next"
 msgstr "Next"
 
@@ -258,11 +277,20 @@ msgstr "Jedna po druhé"
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "Na mapu se vejde jen část projektu. Počty zahrnují pouze zde zobrazené body."
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Only show points available to the room"
+msgstr "Zobrazit jen body, které smí vidět publikum"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
 msgstr "Body v čase"
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Preview for the room"
+msgstr "Náhled pro sál"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Previous"
 msgstr "Předchozí"
 
@@ -310,6 +338,10 @@ msgstr "Odebrat krok {order}"
 msgid "Resume"
 msgstr "Resume"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Room preview"
+msgstr "Náhled pro publikum"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Search the map"
@@ -339,9 +371,17 @@ msgstr "Show"
 msgid "Show evidence"
 msgstr "Zobrazit zdroj"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Show in room"
+msgstr "Zobrazit v sále"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Show story"
 msgstr "Zobrazit příběh"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Show this step in a separate window on this computer. The room follows when you change steps."
+msgstr "Zobrazte tento krok v samostatném okně na tomto počítači. Obrazovka v sále bude sledovat vaše kroky."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
@@ -355,9 +395,21 @@ msgstr "Vztahy mezi zúčastněnými stranami"
 msgid "Story"
 msgstr "Příběh"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "The room screen did not respond. Allow pop-ups and try again."
+msgstr "Obrazovka v sále neodpovídá. Povolte vyskakovací okna a zkuste to znovu."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "The room screen is clear."
+msgstr "Obrazovka v sále je prázdná."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
 msgstr "Pro tyto dvojice je citována stejná pasáž. Ověřte, které vztahy dokládá."
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "The screen is clear."
+msgstr "Obrazovka je prázdná."
 
 #: src/features/present-map/PilotRoute.tsx
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
@@ -366,6 +418,10 @@ msgstr "Zatím není co zobrazit. Vraťte se, až bude k dispozici výsledek z P
 #: src/features/present-map/useRehearsal.tsx
 msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
 msgstr "Při odchodu o tyto kroky přijdete. Prezentace a výsledky zůstanou beze změny."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This browser could not open a room screen. You can still rehearse privately."
+msgstr "V tomto prohlížeči se nepodařilo otevřít obrazovku pro sál. V soukromí můžete dál zkoušet."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
@@ -383,9 +439,21 @@ msgstr "Zkouška je plná. Chcete-li přidat další krok, jeden odeberte."
 msgid "This step has changed"
 msgstr "Tento krok se změnil"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is on the room screen."
+msgstr "Tento krok je na obrazovce v sále."
+
 #: src/features/present-map/MapWorkshop.tsx
 msgid "This step is private because some of its sources cannot be shown in the room."
 msgstr "Tento krok je soukromý, protože některé zdroje nelze ukázat publiku."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is private or has changed. Its contents cannot be shown in the room."
+msgstr "Tento krok je soukromý nebo se změnil. Jeho obsah nelze ukázat publiku."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This view is unavailable. Check your connection, access and source material."
+msgstr "Toto zobrazení není k dispozici. Zkontrolujte připojení, oprávnění a zdroje."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Timeline"
@@ -407,6 +475,10 @@ msgstr "Ověřeno účastníkem"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "View"
 msgstr "Zobrazení"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Waiting for the room screen…"
+msgstr "Čekání na obrazovku v sále…"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"

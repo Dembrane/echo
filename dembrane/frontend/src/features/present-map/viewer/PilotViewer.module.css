@@ -173,10 +173,65 @@
 	}
 }
 
-.root[data-fixed] .body[data-overview] {
+.root[data-fixed] .body {
 	grid-template-columns: minmax(0, 1fr);
 }
 
 .root[data-fixed] .detail:empty {
 	display: none;
+}
+
+/* A selected step has a single reading surface in rehearsal and in the room. */
+.root[data-focused] .detail {
+	border: none;
+	max-height: none;
+	padding: clamp(var(--mantine-spacing-lg), 3cqw, 3rem) 0;
+	gap: var(--mantine-spacing-md);
+}
+.root[data-focused] .detail > .phrase {
+	font-size: clamp(var(--app-font-size-lg), 4cqw, 3rem);
+	line-height: var(--app-line-height-xl);
+	text-wrap: pretty;
+}
+
+/* Use the space between the screen edges and the legend for the Map. */
+.root[data-projector] {
+	height: 100dvh;
+	padding: clamp(var(--mantine-spacing-md), 3vw, 3rem);
+	gap: var(--mantine-spacing-md);
+}
+.root[data-projector] .body {
+	flex: 1;
+	min-height: 0;
+	grid-template-rows: minmax(0, 1fr);
+}
+.root[data-projector] .stage {
+	height: 100%;
+}
+.root[data-projector] .detail {
+	overflow-y: auto;
+	gap: clamp(var(--mantine-spacing-md), 2.5dvh, 3rem);
+}
+.root[data-projector] .detail > :first-child {
+	margin-block-start: auto;
+}
+.root[data-projector] .detail > :last-child {
+	margin-block-end: auto;
+}
+.root[data-projector] .detail > .phrase {
+	font-size: clamp(var(--app-font-size-lg), min(6cqw, 8dvh), 7rem);
+	line-height: 1.12;
+}
+.root[data-projector] .detail > .phrase[data-long] {
+	font-size: clamp(var(--app-font-size-md), min(3cqw, 4.5dvh), 4rem);
+}
+.root[data-projector] .list .phrase {
+	font-size: clamp(var(--app-font-size-md), 2.1cqw, var(--app-font-size-xl));
+}
+.root[data-projector] .mark {
+	font-size: clamp(var(--app-font-size-sm), 1.65cqw, 2rem);
+}
+.root[data-projector] .mark svg {
+	width: 1em;
+	height: 1em;
 }

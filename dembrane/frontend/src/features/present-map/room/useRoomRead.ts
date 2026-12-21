@@ -1,3 +1,4 @@
+import { replaceEqualDeep } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import { bff } from "@/lib/bff";
@@ -51,8 +52,16 @@ export function useRoomRead(frame: RoomFrame | null, projector = false) {
 					undefined,
 					{ cache: "no-store", signal: request.signal },
 				);
-				if (active && !request.signal.aborted)
-					setRead({ frame, result: resolveRoom(frame, response) });
+				if (active && !request.signal.aborted) {
+					const next = { frame, result: resolveRoom(frame, response) };
+					// Keep the canvas and camera still across identical room reads.
+					// Never reuse a previous pairing, step or failed result.
+					setRead((last) =>
+						last?.frame === frame && last.result && next.result
+							? replaceEqualDeep(last, next)
+							: next,
+					);
+				}
 			} catch {
 				if (active && !request.signal.aborted) setRead({ frame, result: null });
 			} finally {

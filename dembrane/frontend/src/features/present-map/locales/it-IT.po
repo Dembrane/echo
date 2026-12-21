@@ -72,9 +72,26 @@ msgstr "Disponi"
 msgid "Back to Present"
 msgstr "Torna a Presenta"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Back to rehearsal"
+msgstr "Torna alla prova"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking the room screen…"
+msgstr "Verifica dello schermo in sala…"
+
+#: src/features/present-map/room/RoomScreen.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking this view…"
+msgstr "Verifica di questa vista…"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
 msgstr "Passaggi citati"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Clear screen"
+msgstr "Svuota schermo"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Clear search"
@@ -172,6 +189,7 @@ msgid "Live phrase"
 msgstr "Frase in diretta"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Map"
 msgstr "Mappa"
 
@@ -192,6 +210,7 @@ msgid "Network"
 msgstr "Rete"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Next"
 msgstr "Next"
 
@@ -258,11 +277,20 @@ msgstr "Una alla volta"
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "La mappa mostra solo una parte del progetto. I conteggi si riferiscono ai punti visibili qui."
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Only show points available to the room"
+msgstr "Mostra solo i punti che si possono presentare in sala"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
 msgstr "Punti nel tempo"
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Preview for the room"
+msgstr "Anteprima per la sala"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Previous"
 msgstr "Precedente"
 
@@ -310,6 +338,10 @@ msgstr "Rimuovi il passaggio {order}"
 msgid "Resume"
 msgstr "Riprendi"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Room preview"
+msgstr "Anteprima in sala"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Search the map"
@@ -339,9 +371,17 @@ msgstr "Show"
 msgid "Show evidence"
 msgstr "Mostra fonte"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Show in room"
+msgstr "Mostra in sala"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Show story"
 msgstr "Mostra la storia"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Show this step in a separate window on this computer. The room follows when you change steps."
+msgstr "Mostra questo passaggio in una finestra separata su questo computer. Lo schermo in sala segue i cambi di passaggio."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
@@ -355,9 +395,21 @@ msgstr "Relazioni tra le parti interessate"
 msgid "Story"
 msgstr "Storia"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "The room screen did not respond. Allow pop-ups and try again."
+msgstr "Lo schermo in sala non risponde. Consenti le finestre a comparsa e riprova."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "The room screen is clear."
+msgstr "Lo schermo in sala è vuoto."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
 msgstr "Per queste coppie è citato lo stesso passaggio. Verifica quali relazioni sostiene."
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "The screen is clear."
+msgstr "Lo schermo è vuoto."
 
 #: src/features/present-map/PilotRoute.tsx
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
@@ -366,6 +418,10 @@ msgstr "Non ci sono ancora punti da visualizzare. Torna quando sarà disponibile
 #: src/features/present-map/useRehearsal.tsx
 msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
 msgstr "Se esci, perderai questi passaggi. La presentazione e i risultati resteranno invariati."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This browser could not open a room screen. You can still rehearse privately."
+msgstr "Questo browser non ha potuto aprire lo schermo in sala. Puoi continuare la prova in privato."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
@@ -383,9 +439,21 @@ msgstr "La prova è al completo. Rimuovi un passaggio per aggiungerne un altro."
 msgid "This step has changed"
 msgstr "Questo passaggio è cambiato"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is on the room screen."
+msgstr "Questo passaggio è sullo schermo in sala."
+
 #: src/features/present-map/MapWorkshop.tsx
 msgid "This step is private because some of its sources cannot be shown in the room."
 msgstr "Questo passaggio è privato perché alcune fonti non possono essere mostrate in sala."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is private or has changed. Its contents cannot be shown in the room."
+msgstr "Questo passaggio è privato o è cambiato. Il contenuto non può essere mostrato in sala."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This view is unavailable. Check your connection, access and source material."
+msgstr "Questa vista non è disponibile. Verifica la connessione, i permessi e le fonti."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Timeline"
@@ -407,6 +475,10 @@ msgstr "Verificato dal partecipante"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "View"
 msgstr "Vista"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Waiting for the room screen…"
+msgstr "In attesa dello schermo in sala…"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"

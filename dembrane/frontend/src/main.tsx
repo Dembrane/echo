@@ -31,7 +31,7 @@ if (
 	ANALYTICS_ENABLED &&
 	!IS_PORTAL_PREVIEW &&
 	!IS_REPORT_EMBED &&
-	window.location.pathname !== mapScreenPath
+	window.location.pathname.toLowerCase().replace(/\/+$/, "") !== mapScreenPath
 )
 	posthog.init(POSTHOG_TOKEN, {
 		api_host: POSTHOG_HOST,

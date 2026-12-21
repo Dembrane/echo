@@ -166,6 +166,7 @@ export const flows: Record<string, Flow> = {
 	"/present/screen/:presentationId": {
 		params: { presentationId: "$presentation" },
 	},
+	"/present/screen/map": { auth: false },
 	"/projects": REDIRECT,
 	"/projects/:projectId/*": REDIRECT,
 	"/projects/new": REDIRECT,

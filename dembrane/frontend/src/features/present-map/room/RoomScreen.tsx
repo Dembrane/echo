@@ -49,6 +49,7 @@ export function RoomScreen() {
 				view={read.content.view}
 				snapshot={read.content.snapshot}
 				readOnly
+				projector
 				onChange={() => {}}
 			/>
 		</main>

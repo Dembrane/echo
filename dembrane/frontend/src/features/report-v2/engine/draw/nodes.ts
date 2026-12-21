@@ -75,9 +75,9 @@ export type CardContent = "block" | "compact" | Tier;
 export function cardContent(
 	tier: Tier,
 	sw: number,
-	marker = false,
+	compact = false,
 ): CardContent {
-	if (marker && sw >= MARKER_TEXT_MIN_PX && sw < CARD_TITLE_MIN_PX)
+	if (compact && sw >= MARKER_TEXT_MIN_PX && sw < CARD_TITLE_MIN_PX)
 		return "compact";
 	if (sw < CARD_ICON_MIN_PX) return "block";
 	if (sw < CARD_TITLE_MIN_PX) return "icon";
@@ -1015,7 +1015,7 @@ function paintCardBody(
 		}
 		return;
 	}
-	// Only the participant map's popcorn markers have a compact face.
+	// Only point cards have a compact face.
 	if (content === "compact") return;
 	if (node.type === "project") {
 		const project = index.projects.get(node.id);
@@ -1075,7 +1075,7 @@ function drawCard(
 	bitmaps: CardBitmapCache | null,
 	bucketAlpha: number,
 	outlineWidth: number,
-	marker = false,
+	compact = false,
 ): void {
 	const alpha = Math.max(0, Math.min(1, bucketAlpha * node.alpha));
 	if (alpha <= 0.01) return;
@@ -1085,7 +1085,7 @@ function drawCard(
 	const sh = box.h * effectiveK;
 	const left = drawX * cam.k + cam.x - sw * 0.5;
 	const top = drawY * cam.k + cam.y - sh * 0.5;
-	const content = cardContent(cardTier, sw, marker);
+	const content = cardContent(cardTier, sw, compact);
 
 	if (bitmaps) {
 		const key = cardBitmapKey(node.id, content, dim, colorBy, scale);
@@ -1321,7 +1321,7 @@ export function drawNodes(
 					bitmaps,
 					bucketAlpha,
 					marked ? Math.max(3, outlineWidth) : outlineWidth,
-					isMarker,
+					isMarker || (view.compactPoints && node.type === "popcorn"),
 				);
 			}
 			drawnOut.push({

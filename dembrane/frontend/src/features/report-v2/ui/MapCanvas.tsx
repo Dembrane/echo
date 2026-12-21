@@ -18,7 +18,7 @@ import { RECEIPT_KINDS, type ReceiptKind } from "../contract/contract.gen";
 import { createMapEngine } from "../engine/MapEngine";
 import { useReportV2Catalog } from "../i18n";
 import { useLayouts } from "../layout/useLayouts";
-import type { EngineLabels, MapCanvasProps, MapEngine } from "../types";
+import type { EngineLabels, MapCanvasProps } from "../types";
 import { groupLabel, notVerifiedLabel, timeBinLabel } from "./labels";
 import classes from "./MapCanvas.module.css";
 
@@ -65,6 +65,7 @@ function kindLabel(kind: ReceiptKind): string {
  * camera events, and hosts the hidden Phosphor kind icons rasterised into sprites.
  */
 export function MapCanvas({
+	projector = false,
 	pointLabels,
 	index,
 	view,
@@ -81,7 +82,6 @@ export function MapCanvas({
 
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 	const iconHostRef = useRef<HTMLDivElement | null>(null);
-	const engineInstanceRef = useRef<MapEngine | null>(null);
 
 	const onSelectRef = useRef(onSelect);
 	onSelectRef.current = onSelect;
@@ -115,14 +115,16 @@ export function MapCanvas({
 		};
 	}, [i18n.locale, index.themes, pointLabels]);
 
-	// Mount one engine for the component's lifetime.
+	// A projector uses a different drawing scale and has no pointer controls.
+	const engine = useMemo(
+		() => createMapEngine(() => onMoveRef.current?.(), projector),
+		[projector],
+	);
 	useEffect(() => {
 		const canvas = canvasRef.current;
 		const iconHost = iconHostRef.current;
 		if (!canvas || !iconHost) return;
 
-		const engine = createMapEngine(() => onMoveRef.current?.());
-		engineInstanceRef.current = engine;
 		engine.mount(canvas, iconHost);
 
 		const unsubSelect = engine.on("select", (id) => {
@@ -139,22 +141,20 @@ export function MapCanvas({
 			unsubCamera();
 			engineRefProp.current?.(null);
 			engine.destroy();
-			engineInstanceRef.current = null;
 		};
-	}, []);
+	}, [engine]);
 
 	// Push data & layouts whenever new layouts arrive or translated labels change.
 	useEffect(() => {
-		if (ready)
-			engineInstanceRef.current?.setData(ready.index, ready.layouts, labels);
-	}, [ready, labels]);
+		if (ready) engine.setData(ready.index, ready.layouts, labels);
+	}, [ready, labels, engine]);
 
 	// Push view state and chapter camera directives, once the layouts of this index are in: a
 	// view sent before them would find no layout and drop its camera.
 	const laidOut = ready?.index === index;
 	useEffect(() => {
-		if (laidOut) engineInstanceRef.current?.setView(view, { animate, camera });
-	}, [laidOut, view, animate, camera]);
+		if (laidOut) engine.setView(view, { animate, camera });
+	}, [laidOut, view, animate, camera, engine]);
 
 	return (
 		<div className={classes.root}>
@@ -163,7 +163,7 @@ export function MapCanvas({
 				className={classes.canvas}
 				role="img"
 				aria-label={label}
-				tabIndex={0}
+				tabIndex={projector ? -1 : 0}
 			/>
 			{pending ? (
 				<output className={classes.arranging}>{t`Arranging the map`}</output>

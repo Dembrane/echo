@@ -72,9 +72,26 @@ msgstr "Rangschikken"
 msgid "Back to Present"
 msgstr "Terug naar Presenteren"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Back to rehearsal"
+msgstr "Terug naar de oefening"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking the room screen…"
+msgstr "Zaalscherm controleren…"
+
+#: src/features/present-map/room/RoomScreen.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking this view…"
+msgstr "Deze weergave controleren…"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
 msgstr "Aangehaalde passages"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Clear screen"
+msgstr "Scherm wissen"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Clear search"
@@ -172,6 +189,7 @@ msgid "Live phrase"
 msgstr "Live uitspraak"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Map"
 msgstr "Kaart"
 
@@ -192,6 +210,7 @@ msgid "Network"
 msgstr "Netwerk"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Next"
 msgstr "Volgende"
 
@@ -258,11 +277,20 @@ msgstr "Eén tegelijk"
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "Er past maar een deel van dit project op de kaart. De aantallen gaan over de punten die je hier ziet."
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Only show points available to the room"
+msgstr "Alleen punten tonen die de zaal mag zien"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
 msgstr "Punten in de tijd"
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Preview for the room"
+msgstr "Voorbeeld voor de zaal"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Previous"
 msgstr "Vorige"
 
@@ -310,6 +338,10 @@ msgstr "Stap {order} verwijderen"
 msgid "Resume"
 msgstr "Hervatten"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Room preview"
+msgstr "Voorvertoning voor de zaal"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Search the map"
@@ -339,9 +371,17 @@ msgstr "Toon"
 msgid "Show evidence"
 msgstr "Bron tonen"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Show in room"
+msgstr "Tonen in de zaal"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Show story"
 msgstr "Verhaal tonen"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Show this step in a separate window on this computer. The room follows when you change steps."
+msgstr "Toon deze stap in een apart venster op deze computer. Als je van stap wisselt, volgt de zaal."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
@@ -355,9 +395,21 @@ msgstr "Relaties tussen belanghebbenden"
 msgid "Story"
 msgstr "Verhaal"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "The room screen did not respond. Allow pop-ups and try again."
+msgstr "Het zaalscherm reageert niet. Sta pop-ups toe en probeer het opnieuw."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "The room screen is clear."
+msgstr "Het zaalscherm is leeg."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
 msgstr "Dezelfde passage wordt voor deze paren aangehaald. Controleer welke relaties de passage onderbouwt."
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "The screen is clear."
+msgstr "Het scherm is leeg."
 
 #: src/features/present-map/PilotRoute.tsx
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
@@ -366,6 +418,10 @@ msgstr "Er zijn nog geen punten om te bekijken. Kom terug zodra er een resultaat
 #: src/features/present-map/useRehearsal.tsx
 msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
 msgstr "Je verliest deze stappen als je weggaat. Je presentatie en resultaten blijven ongewijzigd."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This browser could not open a room screen. You can still rehearse privately."
+msgstr "Deze browser kon geen zaalscherm openen. Je kunt wel voor jezelf blijven oefenen."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
@@ -383,9 +439,21 @@ msgstr "Deze oefening is vol. Verwijder een stap om er een toe te voegen."
 msgid "This step has changed"
 msgstr "Deze stap is gewijzigd"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is on the room screen."
+msgstr "De zaal ziet deze stap."
+
 #: src/features/present-map/MapWorkshop.tsx
 msgid "This step is private because some of its sources cannot be shown in the room."
 msgstr "Deze stap is privé omdat sommige bronnen niet in de zaal mogen worden getoond."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is private or has changed. Its contents cannot be shown in the room."
+msgstr "Deze stap is privé of gewijzigd. De inhoud kan niet in de zaal worden getoond."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This view is unavailable. Check your connection, access and source material."
+msgstr "Deze weergave is niet beschikbaar. Controleer je verbinding, je toegang en de bronnen."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Timeline"
@@ -407,6 +475,10 @@ msgstr "Geverifieerd door de deelnemer"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "View"
 msgstr "Weergave"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Waiting for the room screen…"
+msgstr "Wachten op het zaalscherm…"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"

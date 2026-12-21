@@ -72,9 +72,26 @@ msgstr "Упорядкувати"
 msgid "Back to Present"
 msgstr "До розділу «Презентувати»"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Back to rehearsal"
+msgstr "Назад до репетиції"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking the room screen…"
+msgstr "Перевіряємо екран у залі…"
+
+#: src/features/present-map/room/RoomScreen.tsx
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Checking this view…"
+msgstr "Перевіряємо цей вигляд…"
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Cited passages"
 msgstr "Цитовані уривки"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Clear screen"
+msgstr "Очистити екран"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Clear search"
@@ -172,6 +189,7 @@ msgid "Live phrase"
 msgstr "Фраза наживо"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Map"
 msgstr "Мапа"
 
@@ -192,6 +210,7 @@ msgid "Network"
 msgstr "Мережа"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Next"
 msgstr "Next"
 
@@ -258,11 +277,20 @@ msgstr "По одній"
 msgid "Only part of this project fits on the Map. Counts cover the points shown here."
 msgstr "На карті вміщується лише частина проєкту. Підрахунки стосуються показаних тут пунктів."
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Only show points available to the room"
+msgstr "Показувати лише думки, доступні для показу в залі"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
 msgstr "Думки в часі"
 
+#: src/features/present-map/MapWorkshop.tsx
+msgid "Preview for the room"
+msgstr "Перегляд для залу"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/room/RoomPreview.tsx
 msgid "Previous"
 msgstr "Попередній"
 
@@ -310,6 +338,10 @@ msgstr "Вилучити крок {order}"
 msgid "Resume"
 msgstr "Resume"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Room preview"
+msgstr "Попередній перегляд для залу"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Search the map"
@@ -339,9 +371,17 @@ msgstr "Show"
 msgid "Show evidence"
 msgstr "Показати джерело"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Show in room"
+msgstr "Показати в залі"
+
 #: src/features/present-map/StoryPanel.tsx
 msgid "Show story"
 msgstr "Показати історію"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Show this step in a separate window on this computer. The room follows when you change steps."
+msgstr "Покажіть цей крок в окремому вікні на цьому комп’ютері. Коли ви зміните крок, екран у залі оновиться."
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Spoke for themselves"
@@ -355,9 +395,21 @@ msgstr "Зв’язки між зацікавленими сторонами"
 msgid "Story"
 msgstr "Історія"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "The room screen did not respond. Allow pop-ups and try again."
+msgstr "Екран у залі не відповідає. Дозвольте спливні вікна й повторіть спробу."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "The room screen is clear."
+msgstr "Екран у залі очищено."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "The same passage is cited for these pairs. Check which relationships it supports."
 msgstr "Той самий уривок наведено для цих пар. Перевірте, які зв’язки він підтверджує."
+
+#: src/features/present-map/room/RoomScreen.tsx
+msgid "The screen is clear."
+msgstr "Екран очищено."
 
 #: src/features/present-map/PilotRoute.tsx
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
@@ -366,6 +418,10 @@ msgstr "Ще немає тез для перегляду. Поверніться
 #: src/features/present-map/useRehearsal.tsx
 msgid "These steps will be lost when you leave. The presentation and your results will stay as they are."
 msgstr "Якщо ви вийдете, ці кроки буде втрачено. Презентація та результати не зміняться."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This browser could not open a room screen. You can still rehearse privately."
+msgstr "Цей браузер не зміг відкрити екран для залу. Ви можете продовжити приватну репетицію."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #~ msgid "This map shows part of the project."
@@ -383,9 +439,21 @@ msgstr "Репетиція заповнена. Вилучіть крок, щоб
 msgid "This step has changed"
 msgstr "Цей крок змінився"
 
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is on the room screen."
+msgstr "Цей крок показано на екрані в залі."
+
 #: src/features/present-map/MapWorkshop.tsx
 msgid "This step is private because some of its sources cannot be shown in the room."
 msgstr "Цей крок приватний, бо деякі джерела не можна показувати в залі."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This step is private or has changed. Its contents cannot be shown in the room."
+msgstr "Цей крок приватний або змінився. Його вміст не можна показати в залі."
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "This view is unavailable. Check your connection, access and source material."
+msgstr "Цей вигляд недоступний. Перевірте з’єднання, права доступу й джерела."
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Timeline"
@@ -407,6 +475,10 @@ msgstr "Підтверджено учасником"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "View"
 msgstr "Вигляд"
+
+#: src/features/present-map/room/RoomPreview.tsx
+msgid "Waiting for the room screen…"
+msgstr "Очікуємо на екран у залі…"
 
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Who spoke"

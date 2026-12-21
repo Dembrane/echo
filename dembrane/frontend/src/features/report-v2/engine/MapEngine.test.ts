@@ -439,6 +439,46 @@ describe("Both mode tether edges", () => {
 });
 
 describe("CanvasMapEngine in jsdom", () => {
+	it("scales the room's labels while keeping the full projection resolution", () => {
+		const index = buildIndex(tinyArtifact);
+		const layouts = computeLayouts(index);
+		const measure = (
+			width: number,
+			height: number,
+			projector: boolean,
+			move = false,
+		) => {
+			const canvas = document.createElement("canvas");
+			const bounds = vi
+				.spyOn(canvas, "getBoundingClientRect")
+				.mockReturnValue(new DOMRect(0, 0, width, height));
+			if (move) bounds.mockReturnValueOnce(new DOMRect(0, 0, 390, 350));
+			const engine = createMapEngine(undefined, projector);
+			let zoom = 0;
+			engine.on("camera", ({ k }) => {
+				zoom = k;
+			});
+			engine.mount(canvas, document.createElement("div"));
+			engine.setData(index, layouts, stubLabels);
+			engine.setView(makeView({ refitOnResize: !projector }), {
+				animate: false,
+				camera: { type: "fit_all" },
+			});
+			if (move) engine.resize();
+			engine.destroy();
+			expect(canvas.width).toBe(width * window.devicePixelRatio);
+			expect(canvas.height).toBe(height * window.devicePixelRatio);
+			expect(zoom).toBeGreaterThan(0);
+			return zoom;
+		};
+		const laptop = measure(840, 480, false);
+		expect(measure(1680, 960, true)).toBeCloseTo(laptop);
+		expect(measure(1680, 960, true, true)).toBeCloseTo(laptop);
+		expect(measure(840, 480, false, true)).toBeCloseTo(laptop);
+		expect(measure(1680, 960, false)).toBeGreaterThan(laptop);
+		expect(measure(400, 540, true)).toBeCloseTo(measure(400, 540, false));
+	});
+
 	it("constructs, mounts, transitions views, arranges matches, emits camera events, and destroys without throwing", () => {
 		const engine = createMapEngine();
 		expect(engine).toBeInstanceOf(CanvasMapEngine);

@@ -73,12 +73,15 @@ export interface PilotViewerProps {
 	onChange: (view: PilotView) => void;
 	/** A rehearsal or room step. Only the presenter controls the view. */
 	readOnly?: boolean;
+	/** Use the entire room window. The preview shares the same step layout. */
+	projector?: boolean;
 }
 
 /** A Present snapshot on the report map's canvas: columns or a timeline, of points or conversations. */
 export function PilotViewer(props: PilotViewerProps) {
 	// The canvas takes its words from the report map's catalog when it mounts.
 	const ready = useReportV2Catalog();
+	if (props.projector && props.snapshot.audience !== "room") return null;
 	return ready ? <Viewer {...props} /> : <Loader size="sm" />;
 }
 
@@ -123,7 +126,12 @@ function Point({
 	return (
 		<>
 			<Mark icon={KIND_ICON[kind] ?? PopcornIcon}>{place}</Mark>
-			<p className={classes.phrase}>{worded(point)}</p>
+			<p
+				className={classes.phrase}
+				data-long={point.phrase.length > 140 || undefined}
+			>
+				{worded(point)}
+			</p>
 			{home && <Mark icon={ChatCircleIcon}>{home}</Mark>}
 			<div className={classes.marks}>
 				{point.verified ? (
@@ -182,6 +190,7 @@ function Viewer({
 	view,
 	onChange,
 	readOnly = false,
+	projector = false,
 }: PilotViewerProps) {
 	const { locale } = useLingui().i18n;
 	const { entity, playback } = view;
@@ -227,6 +236,9 @@ function Viewer({
 			? view.selectedId
 			: null;
 	const current = selected ?? (playback ? (order[0] ?? null) : null);
+	// In the editor, a selection keeps its context on the Map. During a
+	// rehearsal or projection the selected words are the whole step.
+	const focused = !host && current !== null;
 	const at = current === null ? -1 : order.indexOf(current);
 
 	// The camera follows the view until the reader moves the map, and again once the view changes.
@@ -250,12 +262,14 @@ function Viewer({
 			arrangeIds: null,
 			belowHorizon: "dim",
 			colorBy: "none",
+			compactPoints: true,
 			entityMode: entity === "points" ? "popcorns" : "conversations",
 			// One at a time, and a fitted card: the rest of the map steps back.
 			focusIds: current && (playback || tight) ? new Set([current]) : null,
 			highlightEdges: [],
 			highlightIds: new Set<string>(),
 			matchIds: null,
+			refitOnResize: true,
 			selectedId: current,
 			spotlightIds: [],
 			viewId,
@@ -352,6 +366,8 @@ function Viewer({
 			aria-label={t`Map`}
 			onKeyDownCapture={host ? onKeys : undefined}
 			data-fixed={!host || undefined}
+			data-projector={projector || undefined}
+			data-focused={focused || undefined}
 			{...testId("present-map-viewer")}
 		>
 			{host && (
@@ -484,43 +500,47 @@ function Viewer({
 					</Trans>
 				</Text>
 			)}
-			<div
-				className={classes.body}
-				data-overview={(!host && !current) || undefined}
-			>
-				<div
-					ref={stage.ref}
-					inert={!host}
-					className={classes.stage}
-					{...testId("present-map-stage")}
-				>
-					{order.length > 0 ? (
-						<MapCanvas
-							pointLabels={pointLabels}
-							index={index}
-							view={mapView}
-							camera={moved === framing ? undefined : camera}
-							label={`${hint} ${t`Drag to move, pinch or scroll to zoom.`}`}
-							onMove={host ? () => setMoved(framing) : undefined}
-							onSelect={(id) => {
-								if (!host) return;
-								setMoved(null);
-								// During playback a tap beside the cards keeps the item on screen.
-								if (id || !playback) change({ selectedId: id });
-							}}
-						/>
-					) : (
-						<Text className={classes.empty} role="status">
-							{view.query.trim() ? (
-								<Trans>Nothing matches this search.</Trans>
-							) : entity === "points" ? (
-								<Trans>No key points to show yet.</Trans>
-							) : (
-								<Trans>No conversations to show yet.</Trans>
-							)}
-						</Text>
-					)}
-				</div>
+			<div className={classes.body}>
+				{!focused && (
+					<div
+						ref={stage.ref}
+						inert={!host}
+						className={classes.stage}
+						{...testId("present-map-stage")}
+					>
+						{order.length > 0 ? (
+							<MapCanvas
+								projector={projector}
+								pointLabels={pointLabels}
+								index={index}
+								view={mapView}
+								camera={moved === framing ? undefined : camera}
+								label={
+									host
+										? `${hint} ${t`Drag to move, pinch or scroll to zoom.`}`
+										: t`Map`
+								}
+								onMove={host ? () => setMoved(framing) : undefined}
+								onSelect={(id) => {
+									if (!host) return;
+									setMoved(null);
+									// During playback a tap beside the cards keeps the item on screen.
+									if (id || !playback) change({ selectedId: id });
+								}}
+							/>
+						) : (
+							<Text className={classes.empty} role="status">
+								{view.query.trim() ? (
+									<Trans>Nothing matches this search.</Trans>
+								) : entity === "points" ? (
+									<Trans>No key points to show yet.</Trans>
+								) : (
+									<Trans>No conversations to show yet.</Trans>
+								)}
+							</Text>
+						)}
+					</div>
+				)}
 				<aside
 					className={classes.detail}
 					aria-live="polite"
@@ -554,7 +574,12 @@ function Viewer({
 											{ one: "# key point", other: "# key points" },
 										)}`}
 									</Mark>
-									<p className={classes.phrase}>{nameOf(current)}</p>
+									<p
+										className={classes.phrase}
+										data-long={nameOf(current).length > 140 || undefined}
+									>
+										{nameOf(current)}
+									</p>
 									<ul className={classes.list}>
 										{members.map((id) => (
 											<li key={id}>
@@ -572,34 +597,38 @@ function Viewer({
 					)}
 				</aside>
 			</div>
-			<div className={classes.marks}>
-				{shown.some((point) => point.verified) && (
-					<span className={classes.mark}>
-						<span className={classes.rule} aria-hidden />
-						<Trans>Verified by the participant</Trans>
-					</span>
-				)}
-				{shown.some((point) => !point.verified) && (
-					<span className={classes.mark}>
-						<span className={classes.rule} data-dashed aria-hidden />
-						<Trans>Not verified</Trans>
-					</span>
-				)}
-				{shown.some((point) => point.verbatim) && (
-					<Mark icon={QuotesIcon}>
-						<Trans>Word for word</Trans>
-					</Mark>
-				)}
-			</div>
-			<ul className="sr-only">
-				{order.map((id) => (
-					<li key={id}>
-						{entity === "points"
-							? `${placeOf(id)} · ${worded(pointOf(id))}, ${nameOf(homeOf(id))}`
-							: `${nameOf(id)}, ${dayOf(id)}, ${index.conversations.get(id)?.summary ?? ""}`}
-					</li>
-				))}
-			</ul>
+			{!focused && (
+				<>
+					<div className={classes.marks}>
+						{shown.some((point) => point.verified) && (
+							<span className={classes.mark}>
+								<span className={classes.rule} aria-hidden />
+								<Trans>Verified by the participant</Trans>
+							</span>
+						)}
+						{shown.some((point) => !point.verified) && (
+							<span className={classes.mark}>
+								<span className={classes.rule} data-dashed aria-hidden />
+								<Trans>Not verified</Trans>
+							</span>
+						)}
+						{shown.some((point) => point.verbatim) && (
+							<Mark icon={QuotesIcon}>
+								<Trans>Word for word</Trans>
+							</Mark>
+						)}
+					</div>
+					<ul className="sr-only">
+						{order.map((id) => (
+							<li key={id}>
+								{entity === "points"
+									? `${placeOf(id)} · ${worded(pointOf(id))}, ${nameOf(homeOf(id))}`
+									: `${nameOf(id)}, ${dayOf(id)}, ${index.conversations.get(id)?.summary ?? ""}`}
+							</li>
+						))}
+					</ul>
+				</>
+			)}
 		</section>
 	);
 }

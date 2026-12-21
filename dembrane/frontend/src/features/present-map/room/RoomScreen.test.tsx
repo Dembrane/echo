@@ -138,14 +138,12 @@ class TestChannel {
 beforeAll(() => {
 	i18n.load("en-US", {});
 	i18n.activate("en-US");
-	window.matchMedia = vi
-		.fn()
-		.mockImplementation((media) => ({
-			addEventListener() {},
-			matches: false,
-			media,
-			removeEventListener() {},
-		}));
+	window.matchMedia = vi.fn().mockImplementation((media) => ({
+		addEventListener() {},
+		matches: false,
+		media,
+		removeEventListener() {},
+	}));
 });
 beforeEach(() => {
 	vi.useFakeTimers({
@@ -328,6 +326,20 @@ describe("the same-computer room screen", () => {
 		await tick(12_000);
 		expect(display.queryByRole("article")).toBeNull();
 		expect(screen.getByText(/room screen did not respond/)).toBeTruthy();
+	});
+	it("keeps the same view until a recheck actually changes the projection", async () => {
+		const read = renderHook(() => useRoomRead(frame, true));
+		await tick();
+		const initial = read.result.current.content;
+		expect(initial).toBeDefined();
+		vi.mocked(bff.get).mockResolvedValue(structuredClone(room));
+		await tick(ROOM_REFRESH_MS);
+		expect(bff.get).toHaveBeenCalledTimes(2);
+		expect(read.result.current.content).toBe(initial);
+		vi.mocked(bff.get).mockResolvedValue({ ...room, points: [] });
+		await tick(ROOM_REFRESH_MS);
+		expect(read.result.current.state).toBe("blank");
+		expect(read.result.current.content).toBeUndefined();
 	});
 	it("prevents a hanging response from restoring the last frame", async () => {
 		const read = renderHook(() => useRoomRead(frame, true));
