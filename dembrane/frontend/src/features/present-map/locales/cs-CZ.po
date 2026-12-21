@@ -17,6 +17,11 @@ msgstr ""
 msgid "“{phrase}”"
 msgstr "„{phrase}“"
 
+#. placeholder {0}: c.conversations
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "{0, plural, one {# conversation cited} other {# conversations cited}}"
+msgstr "{0, plural, one {Citován # rozhovor} few {Citovány # rozhovory} other {Citováno # rozhovorů}}"
+
 #. placeholder {0}: query.data.staleConversations
 #: src/features/present-map/PilotRoute.tsx
 msgid "{0, plural, one {A conversation changed. Its earlier Present phrases are hidden until the next analysis.} other {# conversations changed. Their earlier Present phrases are hidden until the next analysis.}}"
@@ -34,6 +39,23 @@ msgstr "{count, plural, one {# klíčový bod} few {# klíčové body} many {# k
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# klíčový bod} few {# klíčové body} many {# klíčového bodu} other {# klíčových bodů}}"
 
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "A dashed line means no passage was cited for that relationship."
+msgstr "Přerušovaná čára znamená, že pro tento vztah nebyla citována žádná pasáž."
+
+#. placeholder {0}: r.label
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "A language model described this relationship as “{0}”."
+msgstr "Jazykový model popsal tento vztah jako „{0}“."
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "A language model identified these relationships. Each conversation counts once per pair. Read the passages to check what they support."
+msgstr "Tyto vztahy určil jazykový model. Každý rozhovor se pro každou dvojici počítá jednou. Přečtěte si citace a ověřte, co dokládají."
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "A passage here is also cited for another pair"
+msgstr "Jedna z pasáží je citována také pro jinou dvojici"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Arrange"
 msgstr "Uspořádat"
@@ -41,6 +63,10 @@ msgstr "Uspořádat"
 #: src/features/present-map/PilotRoute.tsx
 msgid "Back to Present"
 msgstr "Zpět na Prezentovat"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Cited passages"
+msgstr "Citované pasáže"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Clear search"
@@ -54,6 +80,11 @@ msgstr "Zrušit výběr"
 msgid "Columns"
 msgstr "Sloupce"
 
+#. placeholder {0}: String(quotes[0].conversationNumber).padStart(2, "0")
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Conversation {0}"
+msgstr "Rozhovor {0}"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Conversation {code}"
 msgstr "Rozhovor {code}"
@@ -62,13 +93,29 @@ msgstr "Rozhovor {code}"
 msgid "Conversations"
 msgstr "Rozhovory"
 
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Conversations cited"
+msgstr "Citované rozhovory"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Conversations cited for each pair of groups"
+msgstr "Citované rozhovory pro každou dvojici skupin"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Tažením se posunete, dvěma prsty nebo kolečkem změníte měřítko."
 
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Grid"
+msgstr "Mřížka"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Hide evidence"
 msgstr "Skrýt zdroj"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Inferred by a language model"
+msgstr "Odvozeno jazykovým modelem"
 
 #: src/features/present-map/PilotInvitation.tsx
 msgid "Keep using Present"
@@ -90,6 +137,14 @@ msgstr "Živý výrok"
 msgid "Map"
 msgstr "Mapa"
 
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Named by others"
+msgstr "Zmíněni ostatními"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Network"
+msgstr "Síť"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Next"
 msgstr "Next"
@@ -110,6 +165,23 @@ msgstr "Zatím nejsou žádné klíčové body k zobrazení."
 #: src/features/present-map/viewer/model.ts
 msgid "No key points yet"
 msgstr "Zatím žádné klíčové body"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "No passage is cited for this relationship. Check the conversations before you rely on it."
+msgstr "Pro tento vztah není uvedena žádná citace. Než se na něj spolehnete, ověřte si ho v rozhovorech."
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "No relationship found"
+msgstr "Žádný vztah nebyl nalezen"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "No relationship found, which does not mean there is none"
+msgstr "Žádný vztah nebyl nalezen, což neznamená, že neexistuje"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Not recorded"
+msgstr "Nezaznamenáno"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Not shown in the room"
@@ -150,6 +222,15 @@ msgstr "Soukromá mapa"
 msgid "Recenter"
 msgstr "Vycentrovat"
 
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Relationship found, no passage cited"
+msgstr "Vztah nalezen bez citované pasáže"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Relationships"
+msgstr "Vztahy"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Search the map"
@@ -163,6 +244,14 @@ msgstr "Vyberte rozhovor a přečtěte si jeho klíčové body."
 msgid "Select a key point to read it."
 msgstr "Vyberte klíčový bod a přečtěte si ho."
 
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Select a pair to read the passages cited for it."
+msgstr "Výběrem dvojice si přečtete citované pasáže."
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Shares a passage with another pair"
+msgstr "Sdílí pasáž s jinou dvojicí"
+
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Show"
 msgstr "Show"
@@ -170,6 +259,18 @@ msgstr "Show"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Show evidence"
 msgstr "Zobrazit zdroj"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Spoke for themselves"
+msgstr "Mluvili sami za sebe"
+
+#: src/features/present-map/StakeholderResults.tsx
+msgid "Stakeholder relationships"
+msgstr "Vztahy mezi zúčastněnými stranami"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "The same passage is cited for these pairs. Check which relationships it supports."
+msgstr "Pro tyto dvojice je citována stejná pasáž. Ověřte, které vztahy dokládá."
 
 #: src/features/present-map/PilotRoute.tsx
 msgid "There are no points to preview yet. Return after a Present result or approved key point is available."
@@ -195,6 +296,14 @@ msgstr "Vyzkoušet mapu soukromě"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Verified by the participant"
 msgstr "Ověřeno účastníkem"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "View"
+msgstr "Zobrazení"
+
+#: src/features/present-map/stakeholders/StakeholderViews.tsx
+msgid "Who spoke"
+msgstr "Kdo mluvil"
 
 #: src/features/present-map/viewer/model.ts
 msgid "With verified points"

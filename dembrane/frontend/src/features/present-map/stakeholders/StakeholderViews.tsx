@@ -262,7 +262,7 @@ export function StakeholderViews({ data }: { data: StakeholderData }) {
 		]);
 
 	return (
-		<div className={classes.root}>
+		<div className={`${classes.root} ph-no-capture`}>
 			<SegmentedControl
 				aria-label={t`View`}
 				className={classes.switch}

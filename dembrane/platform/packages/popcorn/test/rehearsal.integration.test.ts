@@ -8,10 +8,16 @@ import { RevisionService } from "../../analysis/src/revisions";
 import { appClient, executorDeps, quiet } from "../../analysis/test/harness";
 import { analysisDeck } from "../src/deck";
 import { dict, type Json, list } from "../src/py";
-import { type PopcornDeps, popcornDeps, readRehearsalDeck } from "../src/service";
+import {
+  type PopcornDeps,
+  popcornDeps,
+  readRehearsalDeck,
+  readStakeholderFiles,
+} from "../src/service";
 import { voiceHostNote } from "../src/settings";
 import { Publisher } from "../src/tick/publish";
 import { readingFingerprint } from "../src/tick/run";
+import { QuoteBook } from "../src/tick/shapes";
 import { fixture, freshDatabase, ids, seed } from "./fixtures/tick/seed";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
@@ -49,7 +55,8 @@ const project = { id: ids.project, language: "en" };
       });
 
       const producers = executor.services[PRODUCERS_KEY] as ProducerServices;
-      const [transcript] = await producers.transcripts(ids.project);
+      const transcripts = await producers.transcripts(ids.project);
+      const [transcript] = transcripts;
       if (!transcript) throw new Error("Missing workshop transcript");
       const state = structuredClone(fixture.ticks[0]!.state);
       const settings = dict(fixture.seed.canvas_config_revision?.[0]?.popcorn_settings);
@@ -71,6 +78,8 @@ const project = { id: ids.project, language: "en" };
       expect(await deck.currentDeck(ids.project)).toBeNull();
       for (const host of [true, false])
         expect(await readRehearsalDeck(d, project, host)).not.toBeNull();
+      const legacy = await readStakeholderFiles(d, ids.project);
+      expect(list(dict(legacy["stakeholders.json"]).relations)).toHaveLength(1);
       expect(await counts()).toEqual(before);
       expect(await deck.currentDeck(ids.project)).toBeNull();
 
@@ -111,6 +120,48 @@ const project = { id: ids.project, language: "en" };
       }
       expect(await counts()).toEqual(after);
       expect(completer.calls).toHaveLength(0);
+
+      // Publish the recorded workshop answer, then read the real Analysis
+      // objects. Their registry must link the relation to the original words.
+      const answer = fixture.ticks[0]!.calls.find((call) => call.name.startsWith("stakeholders-"));
+      if (!answer) throw new Error("Missing workshop answer");
+      completer.on("Stakeholders", JSON.stringify(answer.answer));
+      const book = new QuoteBook(new Map(transcripts.map((t) => [t.id, t.text])));
+      await withPayer({ ref: "popcorn_loop", id: ids.loop }, () =>
+        publish.stakeholders(
+          transcripts.map((t) => ({ ...t, created_at: t.createdAt })),
+          book,
+        ),
+      );
+      const current = await deck.currentDeck(ids.project);
+      const objects = await deck.deckObjects(ids.project, current!.id);
+      expect(objects.ownsStakeholders).toBe(true);
+      const calls = completer.calls.length;
+      const publishedCounts = await counts();
+      const files = await readStakeholderFiles(d, ids.project);
+      const slide = dict(files["stakeholders.json"]);
+      const [pair] = list(slide.relations).map(dict);
+      const [aspect] = list(pair?.aspects).map(dict);
+      const [key] = list(aspect?.quoteIds);
+      const quote = list(dict(files["quotes.json"]).quotes)
+        .map(dict)
+        .find((q) => q.id === key);
+      expect(quote?.text).toStartWith("We need more charging points");
+      expect(
+        transcripts.some((t) => t.id === quote?.transcript && t.text.includes(String(quote.text))),
+      ).toBe(true);
+      const group = objects.stakeholders[0]!;
+      await revisions.setExcluded({
+        projectId: ids.project,
+        objectId: group.objectId,
+        expected: group.id,
+        excluded: true,
+        actorId: ids.user,
+      });
+      const reduced = await readStakeholderFiles(d, ids.project);
+      expect(list(dict(reduced["stakeholders.json"]).relations)).toHaveLength(0);
+      expect(await counts()).toEqual(publishedCounts);
+      expect(completer.calls).toHaveLength(calls);
     } finally {
       await close();
       await db.close();

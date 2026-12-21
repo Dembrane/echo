@@ -12,6 +12,8 @@
 
 /* The grid scrolls in its own box, so the names on both edges can stick. */
 .scroll {
+	/* Keep the screen reader labels inside the scrollable table as well. */
+	position: relative;
 	max-height: 70vh;
 	max-width: 100%;
 	overflow: auto;
@@ -54,10 +56,25 @@
 	left: 0;
 	max-width: 9rem;
 	min-width: 6rem;
+	overflow-wrap: anywhere;
 	padding: 0 8px 0 0;
 	position: sticky;
 	text-align: left;
 	z-index: 1;
+}
+
+/* Keep five touch columns visible on a phone even inside the results accordion. */
+@container (max-width: 22rem) {
+	.grid {
+		border-spacing: 2px;
+	}
+
+	/* Wider grids already scroll. Leave their names room to wrap at words. */
+	.grid:not(:has(thead th:nth-child(7))) .row {
+		min-width: 4.5rem;
+		max-width: clamp(4.5rem, calc(100cqw - 234px), 7rem);
+		padding-right: 4px;
+	}
 }
 
 .corner {
@@ -119,6 +136,7 @@
 }
 
 .legend .mark {
+	line-height: 24px;
 	text-align: center;
 	vertical-align: baseline;
 	width: 24px;
@@ -136,7 +154,7 @@
 }
 
 .legend li {
-	align-items: center;
+	align-items: flex-start;
 	display: flex;
 	gap: 8px;
 }
