@@ -3,7 +3,8 @@ import { Center, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { useReportV2Catalog } from "@/features/report-v2/i18n";
 import { usePilotCatalog } from "../i18n";
-import { PilotViewer } from "../viewer";
+import { Presentation } from "./Presentation";
+import classes from "./Presentation.module.css";
 import { useScreenFrame } from "./screenChannel";
 import { useRoomRead } from "./useRoomRead";
 
@@ -11,7 +12,7 @@ import { useRoomRead } from "./useRoomRead";
  * data providers. An unpaired address cannot request a project or a story. */
 export function RoomScreen() {
 	const [nonce] = useState(() => window.location.hash.slice(1));
-	const { frame, acknowledge } = useScreenFrame(nonce);
+	const { frame, acknowledge, position } = useScreenFrame(nonce);
 	const read = useRoomRead(frame, true);
 	const pilotReady = usePilotCatalog();
 	const reportReady = useReportV2Catalog();
@@ -43,14 +44,11 @@ export function RoomScreen() {
 			</Center>
 		);
 	return (
-		<main className="min-h-dvh">
-			<PilotViewer
-				key={frame?.stepId}
-				view={read.content.view}
-				snapshot={read.content.snapshot}
-				readOnly
-				projector
-				onChange={() => {}}
+		<main className={classes.screen}>
+			<Presentation
+				key={`${frame?.stepId}-${frame?.reportId ?? "room"}`}
+				content={read.content}
+				receive={position}
 			/>
 		</main>
 	);

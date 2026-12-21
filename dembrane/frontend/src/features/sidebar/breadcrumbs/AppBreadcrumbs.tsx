@@ -1,6 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import { Box, Menu, UnstyledButton } from "@mantine/core";
-import { CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react";
+import { Box, Button, Menu, UnstyledButton } from "@mantine/core";
+import {
+	CaretRightIcon,
+	ChatCircleDotsIcon,
+	DotsThreeIcon,
+} from "@phosphor-icons/react";
 import { useMemo } from "react";
 import { useLocation, useMatch, useParams } from "react-router";
 import { useCanvas } from "@/components/canvas/hooks";
@@ -13,6 +17,7 @@ import {
 	type SectionKey,
 } from "@/components/project/portal-editor/sectionKeys";
 import { SUPPORTED_LANGUAGES } from "@/config";
+import { useProjectAsk } from "@/features/ask/ProjectAsk";
 import { useMyTicket } from "@/features/support/api";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useSidebarView } from "../hooks/useSidebarView";
@@ -183,6 +188,7 @@ export const AppBreadcrumbs = () => {
 		return null;
 	}, [supportNew, supportTicketId, supportPage, ticketQuery.data?.number]);
 
+	const ask = useProjectAsk();
 	const crumbs: Crumb[] = useMemo(() => {
 		// Always start with Home so the trail is anchored to a real
 		// clickable parent.
@@ -305,7 +311,9 @@ export const AppBreadcrumbs = () => {
 					});
 				}
 				const section = params.section;
-				if (section === "conversations" && params.conversationId) {
+				if (pathname.endsWith("/present/map")) {
+					out.push({ label: PROJECT_SECTION_LABELS.map });
+				} else if (section === "conversations" && params.conversationId) {
 					// Detail page: link back to the conversations list first.
 					out.push({
 						href: `/w/${params.workspaceId}/projects/${params.projectId}/conversations`,
@@ -408,6 +416,7 @@ export const AppBreadcrumbs = () => {
 		chatQuery.data,
 		canvasQuery.data?.name,
 		isPopcornPath,
+		pathname,
 		isReleaseNotesPage,
 		support,
 		t,
@@ -502,6 +511,19 @@ export const AppBreadcrumbs = () => {
 					</span>
 				);
 			})}
+			{ask.enabled && (
+				<Button
+					ms="auto"
+					size="sm"
+					color="gray"
+					variant="subtle"
+					className="shrink-0"
+					leftSection={<ChatCircleDotsIcon size={18} aria-hidden />}
+					aria-expanded={ask.opened}
+					onClick={ask.toggle}
+					data-testid="project-ask-toggle"
+				>{t`Ask`}</Button>
+			)}
 		</nav>
 	);
 };

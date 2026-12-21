@@ -16,6 +16,50 @@
 	margin-inline-start: auto;
 }
 
+.smallIcon {
+	display: none;
+}
+
+@container reportstage (max-width: 660px) {
+	.bar[data-embedded] {
+		flex-wrap: wrap;
+		justify-content: space-between;
+		padding: 5px 8px;
+		gap: 4px;
+	}
+	.bar[data-embedded] button {
+		padding-inline: 9px;
+		height: 34px;
+		min-width: 34px;
+	}
+	.smallIcon {
+		display: block;
+	}
+	.bar[data-embedded] .fullLabel {
+		display: none;
+	}
+	.bar[data-embedded] :global(.mantine-Button-section) {
+		margin: 0;
+	}
+	.bar[data-embedded] [data-filter-group] {
+		display: contents;
+	}
+	.bar[data-embedded] [data-testid="report-v2-active-filter"] {
+		order: 1;
+	}
+}
+@container reportstage (max-width: 432px) {
+	:where(.bar[data-embedded]) .readout {
+		display: none;
+	}
+}
+@container reportstage (max-width: 315px) {
+	.bar[data-embedded] button {
+		padding-inline: 6px;
+		min-width: 30px;
+	}
+}
+
 .toggle:is([aria-pressed="true"], [aria-expanded="true"]) {
 	background: var(--app-action-tint);
 }

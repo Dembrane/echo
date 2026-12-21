@@ -6,9 +6,10 @@ import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { usePilotAccess } from "./api";
 import { usePilotCatalog } from "./i18n";
+import { projectHref } from "./paths";
 
 export function pilotHref(projectId: string, workspaceId?: string) {
-	return `${workspaceId ? `/w/${workspaceId}` : ""}/projects/${projectId}/present/map`;
+	return `${projectHref(projectId, workspaceId)}/present/map`;
 }
 
 export function PilotInvitation({ projectId }: { projectId: string }) {

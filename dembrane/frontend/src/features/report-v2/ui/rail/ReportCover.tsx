@@ -85,8 +85,13 @@ export function ReportCover({ artifact }: { artifact: AnyArtifact }) {
 				{reportTitle(meta.title)}
 			</h1>
 			<p className={classes.coverSubtitle}>
-				<span>{conversations}</span> · <span>{popcorns}</span> ·{" "}
-				<span>{themes}</span>
+				<span>{conversations}</span> · <span>{popcorns}</span>
+				{counts.themes > 0 && (
+					<>
+						{" "}
+						· <span>{themes}</span>
+					</>
+				)}
 			</p>
 			<p className={classes.coverNote}>
 				{meta.capped && (

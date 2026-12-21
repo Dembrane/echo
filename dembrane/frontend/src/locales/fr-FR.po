@@ -875,6 +875,10 @@ msgstr "{count, plural, one {# argument} other {# arguments}}"
 #~ msgid "{count, plural, one {# ticket} other {# tickets}}"
 #~ msgstr "{count, plural, one {# ticket} other {# tickets}}"
 
+#: src/features/ask/attachment.tsx
+msgid "{count, plural, one {Adds # conversation when you send} other {Adds # conversations when you send}}"
+msgstr "{count, plural, one {Ajoute # conversation à l’envoi} other {Ajoute # conversations à l’envoi}}"
+
 #: src/features/support/parts.tsx
 msgid "{count, plural, one {Your image was not kept when the page reloaded. Add it again.} other {Your # images were not kept when the page reloaded. Add them again.}}"
 msgstr "{count, plural, one {Votre image n'a pas été conservée lors du rechargement de la page. Ajoutez-la à nouveau.} other {Vos # images n'ont pas été conservées lors du rechargement de la page. Ajoutez-les à nouveau.}}"
@@ -1995,6 +1999,10 @@ msgstr "Ajouté"
 msgid "select.all.modal.added"
 msgstr "Ajoutées"
 
+#: src/features/ask/attachment.tsx
+msgid "Added {focused} of {requested} conversations. Check the selection before sending."
+msgstr "{focused} conversations ajoutées sur {requested}. Vérifiez la sélection avant l’envoi."
+
 #: src/components/project/ProjectSharingModal.tsx
 #: src/components/project/ProjectSharingModal.tsx
 msgid "Added {granted} people"
@@ -2851,6 +2859,9 @@ msgid "Arranged with dembrane"
 msgstr "Convenu avec dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Ask"
 msgstr "Demander"
@@ -3172,6 +3183,7 @@ msgstr "Absent"
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/auth/Register.tsx
 #: src/features/support/SupportTicketRoute.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -4197,6 +4209,11 @@ msgstr "Fermer"
 msgid "Close and go to dembrane"
 msgstr "Fermer et aller sur dembrane"
 
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "Close Ask"
+msgstr "Fermer Demander"
+
 #: src/portal/preview/fixtures.ts
 msgid "Close the street to cars on Sundays"
 msgstr "Fermer la rue aux voitures le dimanche"
@@ -4824,6 +4841,10 @@ msgstr "Copie…"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Cost"
 msgstr "Coût"
+
+#: src/features/ask/attachment.tsx
+msgid "Could not add the Map selection. Your message has not been sent."
+msgstr "Impossible d’ajouter la sélection de la carte. Votre message n’a pas été envoyé."
 
 #: src/components/project/hooks/index.ts
 msgid "Could not add your conversations to this chat"
@@ -6545,6 +6566,10 @@ msgstr "Explore les récits et les perspectives avec le modèle de chat Narrativ
 msgid "Explore the dembrane/pilot archive"
 msgstr "Explorer les archives de dembrane/pilot"
 
+#: src/features/ask/AskDock.tsx
+msgid "Explore this Map"
+msgstr "Explorer cette carte"
+
 #: src/components/conversation/StatePill.tsx
 msgid "Exploring"
 msgstr "Exploration"
@@ -7639,6 +7664,10 @@ msgstr "Concept spécifique mis en évidence"
 #: src/components/results/ResultItem.tsx
 msgid "history"
 msgstr "historique"
+
+#: src/features/ask/AskDock.tsx
+msgid "History"
+msgstr "Historique"
 
 #: src/components/results/curate/CurateOpen.tsx
 msgid "History / details"
@@ -9127,6 +9156,7 @@ msgid "Manage organisation billing"
 msgstr "Gérer la facturation de l'organisation"
 
 #: src/components/chat/ChatTemplatesMenu.tsx
+#: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Manage templates"
 msgstr "Gérer les modèles"
 
@@ -9814,6 +9844,11 @@ msgstr "nouveau"
 #: src/components/workspace/TierStatusBadge.tsx
 msgid "New"
 msgstr "Nouveau"
+
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "New chat"
+msgstr "Nouvelle discussion"
 
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
@@ -13300,6 +13335,10 @@ msgstr "Supprimer de cette conversation"
 msgid "Remove logo"
 msgstr "Supprimer le logo"
 
+#: src/features/ask/attachment.tsx
+msgid "Remove Map selection"
+msgstr "Retirer la sélection de la carte"
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -16629,6 +16668,10 @@ msgstr "La carte est en cours de génération. Elle s'affichera ici dès qu'elle
 #: src/components/map/panels/BudgetStates.tsx
 msgid "The map loads after you choose to open it."
 msgstr "La carte se charge une fois que vous choisissez de l’ouvrir."
+
+#: src/features/ask/attachment.tsx
+msgid "The Map selection changed. Select it again before sending."
+msgstr "La sélection de la carte a changé. Sélectionnez à nouveau les éléments avant l’envoi."
 
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultItem.tsx

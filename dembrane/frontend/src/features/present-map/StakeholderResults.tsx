@@ -4,9 +4,9 @@ import { GridFourIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { bff } from "@/lib/bff";
-import { pilotPath, usePilotAccess } from "./api";
+import { pilotPath, usePilotAccess, useStakeholders } from "./api";
 import { usePilotCatalog } from "./i18n";
-import { type StakeholderData, StakeholderViews } from "./stakeholders";
+import { StakeholderViews } from "./stakeholders";
 
 export function StakeholderResults({
 	projectId,
@@ -41,16 +41,7 @@ function PrivateResults({
 		queryKey: ["project", projectId, "map-pilot", "stakeholders", "available"],
 		retry: false,
 	});
-	const result = useQuery({
-		enabled: !!opened,
-		gcTime: 0,
-		networkMode: "always",
-		queryFn: () => bff.get<StakeholderData>(path),
-		queryKey: ["project", projectId, "map-pilot", "stakeholders", opened],
-		refetchInterval: opened ? 15_000 : false,
-		refetchOnWindowFocus: "always",
-		retry: false,
-	});
+	const result = useStakeholders(projectId, !!opened);
 	if (
 		!ready ||
 		result.isError ||

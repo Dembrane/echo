@@ -640,7 +640,7 @@ export function LegendFilter({
 		mergedTagList.every((tag) => filters.tags.includes(tag));
 
 	return (
-		<div className={classes.bar}>
+		<div className={classes.bar} data-filter-group>
 			<Popover onChange={setOpen} opened={open} position="top-start">
 				<Popover.Target>
 					<Button
@@ -650,10 +650,12 @@ export function LegendFilter({
 						leftSection={<SlidersHorizontalIcon size={16} />}
 						aria-expanded={open}
 						className={bar.toggle}
+						aria-label={t`Legend and filter`}
+						title={t`Legend and filter`}
 						data-testid="report-v2-legend-filter"
 						onClick={() => setOpen((o) => !o)}
 					>
-						{t`Legend and filter`}
+						<span className={bar.fullLabel}>{t`Legend and filter`}</span>
 					</Button>
 				</Popover.Target>
 				<Popover.Dropdown>

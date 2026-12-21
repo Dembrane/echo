@@ -1,11 +1,13 @@
 import { plural, t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
+	ActionIcon,
 	Button,
 	Group,
 	Modal,
 	MultiSelect,
 	NativeSelect,
+	Popover,
 	Stack,
 	Text,
 	Textarea,
@@ -20,13 +22,16 @@ import {
 	CheckCircleIcon,
 	CircleIcon,
 	CircleNotchIcon,
+	DotsThreeOutlineIcon,
 	InfoIcon,
 	ShareNetworkIcon,
 	WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+	lazy,
 	type ReactNode,
+	Suspense,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -41,6 +46,7 @@ import {
 	useInfiniteProjects,
 	useProjectById,
 } from "@/components/project/hooks";
+import { useProjectAsk } from "@/features/ask/ProjectAsk";
 import { useLanguage } from "@/hooks/useLanguage";
 import { testId } from "@/lib/testUtils";
 import {
@@ -319,7 +325,62 @@ function GeneratingView({
 	);
 }
 
+function ReportOptions({
+	title,
+	attention,
+	children,
+}: {
+	title: string;
+	attention: boolean;
+	children: ReactNode;
+}) {
+	const label = t`Report options`;
+	return (
+		<Popover
+			position="bottom-end"
+			width="min(30rem, calc(100vw - 24px))"
+			returnFocus
+			trapFocus
+		>
+			<Popover.Target>
+				<ActionIcon
+					variant="subtle"
+					color="gray"
+					size="lg"
+					aria-label={label}
+					title={label}
+					{...testId("report-v2-options")}
+				>
+					{attention ? (
+						<WarningCircleIcon size={20} aria-hidden />
+					) : (
+						<DotsThreeOutlineIcon size={19} aria-hidden />
+					)}
+				</ActionIcon>
+			</Popover.Target>
+			<Popover.Dropdown
+				className={classes.options}
+				onKeyDown={(event) => {
+					if (event.key === "Escape") event.stopPropagation();
+				}}
+			>
+				<Stack gap="sm">
+					<Text>{title}</Text>
+					{children}
+				</Stack>
+			</Popover.Dropdown>
+		</Popover>
+	);
+}
+
+const DashboardReader = lazy(() =>
+	import("@/features/present-map/presentation/ReportReader").then((m) => ({
+		default: m.DashboardReader,
+	})),
+);
+
 function ReportV2Dashboard() {
+	const ask = useProjectAsk();
 	const { projectId } = useParams<{ projectId: string }>();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { language } = useLanguage();
@@ -775,6 +836,7 @@ function ReportV2Dashboard() {
 
 	// Decision B: who may read a map of several projects in public is not decided yet.
 	const coversSeveralProjects = !!detail.artifact.projects;
+	const reportName = detail.artifact.meta.title;
 	const canShare = detail.status === "published" || canPublish;
 	const shareButton = (
 		<Button
@@ -821,6 +883,46 @@ function ReportV2Dashboard() {
 				renderTranscript={renderTranscript}
 				reportKey={String(detail.id)}
 				topBarActions={topBarActions}
+				reader={
+					ask.enabled && !coversSeveralProjects
+						? {
+								mode: "dashboard",
+								render: (surface) => (
+									<Suspense fallback={<BeautifulLoading quiet />}>
+										<DashboardReader
+											surface={surface}
+											projectId={projectId}
+											published={
+												detail.status === "published" ? detail.id : undefined
+											}
+											actions={
+												<>
+													{newPopcornsMessage && !showWithdrawnNotice && (
+														<Text size="xs" className={classes.since}>
+															{newPopcornsMessage}
+														</Text>
+													)}
+													{showWithdrawnNotice && (
+														<Text
+															size="xs"
+															role="status"
+														>{t`Contributions withdrawn`}</Text>
+													)}
+													<ReportOptions
+														title={reportName}
+														attention={showWithdrawnNotice || showCappedNotice}
+													>
+														{topBarActions}
+														{notice}
+													</ReportOptions>
+												</>
+											}
+										/>
+									</Suspense>
+								),
+							}
+						: undefined
+				}
 				notice={notice}
 			/>
 

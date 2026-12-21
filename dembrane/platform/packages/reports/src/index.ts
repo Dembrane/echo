@@ -25,7 +25,12 @@ export {
   generateReportV2,
   generateReportV2Workflow,
 } from "./v2/jobs";
-export { PUBLIC_REPORT_V2_LIMIT, type ReportV2RoutesDeps, reportV2Routes } from "./v2/routes";
+export {
+  PUBLIC_REPORT_V2_LIMIT,
+  publishedReport,
+  type ReportV2RoutesDeps,
+  reportV2Routes,
+} from "./v2/routes";
 export {
   countEligiblePopcorns,
   readLiveSnapshot,

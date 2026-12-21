@@ -460,6 +460,7 @@ export const ChatTemplatesMenu = ({
 						variant="subtle"
 						color="gray"
 						onClick={open}
+						aria-label={t`Manage templates`}
 						style={{ flex: "none" }}
 						{...testId("chat-templates-more-button")}
 					>

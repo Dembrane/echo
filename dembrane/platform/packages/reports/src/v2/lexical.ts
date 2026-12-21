@@ -44,8 +44,17 @@ export function normaliseVector(v: readonly number[]): number[] {
  * summary at weight 0.3; a conversation without Popcorns has its title and summary at weight 1.
  */
 export function lexicalVectors(docs: readonly LexicalDocument[]): number[][] {
+  const { vocab, vectors } = sparseLexicalVectors(docs);
+  return vectors.map((vector) => vocab.map((token) => vector.get(token) ?? 0));
+}
+
+/** The interactive Map needs the same weights, but only visits shared words. */
+export function sparseLexicalVectors(
+  docs: readonly LexicalDocument[],
+  { keepShared = false } = {},
+): { vocab: string[]; vectors: Map<string, number>[] } {
   const n = docs.length;
-  if (n === 0) return [];
+  if (n === 0) return { vocab: [], vectors: [] };
 
   const termFreqs: Map<string, number>[] = [];
   const docFreq = new Map<string, number>();
@@ -66,7 +75,9 @@ export function lexicalVectors(docs: readonly LexicalDocument[]): number[][] {
 
   // Drop tokens present in more than half of the documents (removes function words in any language).
   const half = n / 2;
-  let vocab = [...docFreq.entries()].filter(([, df]) => df <= half).map(([token]) => token);
+  let vocab = [...docFreq.entries()]
+    .filter(([, df]) => keepShared || df <= half)
+    .map(([token]) => token);
 
   // Degenerate tiny corpus fallback: if every token appeared in more than half the docs, keep all.
   if (vocab.length === 0) {
@@ -80,15 +91,12 @@ export function lexicalVectors(docs: readonly LexicalDocument[]): number[][] {
   });
 
   const indexOf = new Map(vocab.map((token, i) => [token, i]));
-  const dim = vocab.length;
-
-  return termFreqs.map((tf) => {
-    const raw = new Array<number>(dim).fill(0);
-    for (const [token, weight] of tf) {
-      const idx = indexOf.get(token);
-      if (idx === undefined) continue;
-      raw[idx] = weight * (idf[idx] ?? 1);
-    }
-    return normaliseVector(raw);
+  const vectors = termFreqs.map((tf) => {
+    // Keep the summation order of the original dense vectors.
+    const terms = [...tf.keys()].filter((token) => indexOf.has(token)).sort();
+    const raw = terms.map((token) => (tf.get(token) ?? 0) * (idf[indexOf.get(token) ?? 0] ?? 1));
+    const values = normaliseVector(raw);
+    return new Map(terms.map((token, i) => [token, values[i] ?? 0]));
   });
+  return { vocab, vectors };
 }

@@ -60,6 +60,27 @@ const focus = mustCapture(
 );
 
 describe("private Map rehearsal", () => {
+	it("opens the right slide in a Popcorn step without losing neighbours or clearing privacy restrictions", () => {
+		const view = {
+			...initialPilotView,
+			layout: "popcorn" as const,
+			playback: true,
+			selectedId: sample.points[0]?.id ?? null,
+		};
+		const step = mustCapture(sample, view, "phrases");
+		expect(step.chapter.sourcePopcornIds).toHaveLength(2);
+		expect(resolveStep(step, sample)).toMatchObject({
+			roomEligible: false,
+			view,
+		});
+		const filtered = mustCapture(
+			sample,
+			{ ...view, query: "benches" },
+			"filtered",
+		);
+		expect(resolveStep(filtered, sample)?.roomEligible).toBe(true);
+		expect(filtered.chapter.sourcePopcornIds).toEqual([view.selectedId]);
+	});
 	it("uses the report map's chapter contract without storing the search, title or passage", () => {
 		expect(Chapter.parse(focus.chapter)).toEqual(focus.chapter);
 		for (const text of ["benches", "A title", "I sit there"])

@@ -235,3 +235,31 @@
 	width: 1em;
 	height: 1em;
 }
+
+.embedded,
+.stage[data-fill] {
+	position: relative;
+	height: 100%;
+	min-height: 0;
+	width: 100%;
+	overflow: hidden;
+}
+.detail[data-inspector] {
+	padding: 0;
+	border: 0;
+	overflow: visible;
+	max-height: none;
+}
+.embedded > .detail[data-inspector] {
+	height: 100%;
+	padding: clamp(1.25rem, 6cqi, 5rem);
+	overflow: auto;
+	justify-content: safe center;
+}
+.embedded > .detail[data-inspector] > .phrase {
+	max-width: 24em;
+	font-size: clamp(1.6rem, 4.8cqi, 4.2rem);
+	line-height: 1.15;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}

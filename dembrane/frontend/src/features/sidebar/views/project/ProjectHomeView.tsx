@@ -19,6 +19,7 @@ import { useProjectChatsCountQuery } from "@/components/chat/hooks";
 import { useConversationsCountByProjectId } from "@/components/conversation/hooks";
 import { useProjectById } from "@/components/project/hooks";
 import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "@/config";
+import { useProjectAsk } from "@/features/ask/ProjectAsk";
 import { useToolStatuses } from "@/features/processes/store";
 import { ENABLE_REPORT_V2 } from "@/features/report-v2/flag";
 import { ReportV2NavLabel } from "@/features/report-v2/NavLabel";
@@ -52,6 +53,7 @@ export const ProjectHomeView = () => {
 	);
 	const project = projectQuery.data;
 	const processes = useToolStatuses(projectId);
+	const ask = useProjectAsk();
 
 	if (!workspaceId || !projectId) return null;
 	const base = `/w/${workspaceId}/projects/${projectId}`;
@@ -94,6 +96,27 @@ export const ProjectHomeView = () => {
 			{!isObserver && (
 				<NavItem
 					to={`${base}/chats/new`}
+					onClick={
+						ask.enabled && !pathname.includes("/chats/")
+							? (event) => {
+									if (
+										event.metaKey ||
+										event.ctrlKey ||
+										event.shiftKey ||
+										event.altKey ||
+										event.button !== 0
+									)
+										return;
+									event.preventDefault();
+									ask.toggle();
+								}
+							: undefined
+					}
+					active={
+						ask.enabled && !pathname.includes("/chats/")
+							? ask.opened
+							: undefined
+					}
 					label={<Trans>Ask</Trans>}
 					process={{ status: processes.ask, tool: "ask" }}
 					icon={ChatCircleDotsIcon}
@@ -119,6 +142,12 @@ export const ProjectHomeView = () => {
 				{ENABLE_PRESENT && (
 					<NavItem
 						to={`${base}/present`}
+						active={
+							ask.enabled
+								? !pathname.includes(`${base}/present/map`) &&
+									pathname.includes(`${base}/present`)
+								: undefined
+						}
 						label={<Trans>Present</Trans>}
 						process={{ status: processes.present, tool: "present" }}
 						icon={PlayIcon}
@@ -152,7 +181,13 @@ export const ProjectHomeView = () => {
 				{/* Map takes Analysis's place in the sidebar; /analysis stays
 				    routed for existing links but is not listed. */}
 				<NavItem
-					to={`${base}/map`}
+					to={ask.enabled ? `${base}/present/map` : `${base}/map`}
+					active={
+						ask.enabled
+							? pathname.includes(`${base}/present/map`) ||
+								pathname.includes(`${base}/map`)
+							: undefined
+					}
 					label={<Trans>Map</Trans>}
 					process={{ status: processes.map, tool: "map" }}
 					icon={GraphIcon}

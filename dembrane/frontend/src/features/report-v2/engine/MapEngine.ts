@@ -1,7 +1,7 @@
 import { arrangeMatches } from "../layout/arrange";
 import { CARD_BOXES, type CardBoxes, hideTypes } from "../layout/compute";
 import type {
-	ChapterCamera,
+	DisplayCamera,
 	EngineLabels,
 	EngineView,
 	Guide,
@@ -33,6 +33,7 @@ import {
 	zoomAround,
 	zoomRange,
 } from "./camera";
+import { type Caption, captionAt, drawCaptions } from "./draw/captions";
 import { drawEdgeLabels } from "./draw/edgeLabels";
 import { createEdgeBuckets, drawEdges, type EdgePoint } from "./draw/edges";
 import { drawGuides } from "./draw/guides";
@@ -205,6 +206,7 @@ export class CanvasMapEngine implements MapEngine {
 	private nodeBuckets = createNodeBuckets();
 	private edgeBuckets = createEdgeBuckets();
 	private drawnCards: DrawnCard[] = [];
+	private captions: Caption[] = [];
 	private arrangedMemo: ArrangedMemo | null = null;
 	private spotlightScaleBucket = 1;
 	private spotlightMap = new Map<string, SpotlightPlacement>();
@@ -221,7 +223,7 @@ export class CanvasMapEngine implements MapEngine {
 	private cam: Camera = { k: 1, x: 0, y: 0 };
 	private camInitialized = false;
 	// Follow a phone rotation or a move to a projector until a manual gesture.
-	private resizeCamera?: ChapterCamera;
+	private resizeCamera?: DisplayCamera;
 	private currentTier: Tier = "phrase";
 	private lastEmittedK = Number.NaN;
 	private lastEmittedTier: Tier | null = null;
@@ -305,7 +307,10 @@ export class CanvasMapEngine implements MapEngine {
 		this.detachGestures = attachGestures(canvas, {
 			onClick: (px, py) => this.handleClick(px, py),
 			onEscape: () => this.emitSelect(null),
-			onFitAll: () => this.fitAll(true),
+			onFitAll: () => {
+				this.onMove?.();
+				this.fitAll(true);
+			},
 			onGlide: (vx, vy) => {
 				if (prefersReducedMotion()) return;
 				this.inertia = { lastTime: nowMs(), vx, vy };
@@ -390,6 +395,7 @@ export class CanvasMapEngine implements MapEngine {
 		this.wrapCache.clear();
 		this.cardBitmaps.clear();
 		this.drawnCards.length = 0;
+		this.captions = [];
 		this.spotlightMap.clear();
 		this.arrangedMemo = null;
 		this.pointerHoveredId = null;
@@ -453,7 +459,7 @@ export class CanvasMapEngine implements MapEngine {
 
 	setView(
 		view: EngineView,
-		opts?: { animate?: boolean; camera?: ChapterCamera },
+		opts?: { animate?: boolean; camera?: DisplayCamera },
 	): void {
 		const prevView = this.view;
 		this.view = view;
@@ -530,6 +536,49 @@ export class CanvasMapEngine implements MapEngine {
 
 		this.recomputeSpotlights();
 		this.scheduleDraw();
+	}
+
+	readingPosition() {
+		const layout = this.currentLaidOut();
+		if (!layout || !this.view || !this.camInitialized) return null;
+		const hide = this.view.belowHorizon === "hide";
+		const fit = fitLayout(layout, this.boxes, hide, this.stage);
+		const { k, x, y } = this.cam;
+		const moving = !!(this.inertia || this.camTween);
+		if (
+			Math.abs(k - fit.k) < 1e-6 &&
+			Math.abs(x - fit.x) < 1 &&
+			Math.abs(y - fit.y) < 1
+		)
+			return { camera: { type: "fit_all" as const }, moving };
+		const cx = (this.stage.w / 2 - x) / k;
+		const cy = (this.stage.h / 2 - y) / k;
+		// With arranged matches, the number of columns depends on the window.
+		// Express the centre relative to a visible card so the same card follows.
+		let anchor: { id: string; x: number; y: number } | undefined;
+		if (this.view.arrangeIds) {
+			let best = Number.POSITIVE_INFINITY;
+			for (const id of this.view.arrangeIds) {
+				const n = layout.nodes.get(id);
+				if (!n || (hide && n.below) || !/^[a-zA-Z0-9_-]{12}$/.test(id))
+					continue;
+				const distance = (n.x - cx) ** 2 + (n.y - cy) ** 2;
+				if (distance < best) {
+					best = distance;
+					anchor = { id, x: n.x, y: n.y };
+				}
+			}
+		}
+		return {
+			camera: {
+				type: "manual" as const,
+				x: cx - (anchor?.x ?? 0),
+				y: cy - (anchor?.y ?? 0),
+				zoom: k / fit.k,
+				...(anchor ? { anchor: anchor.id } : {}),
+			},
+			moving,
+		};
 	}
 
 	fitAll(animate = true): void {
@@ -685,6 +734,8 @@ export class CanvasMapEngine implements MapEngine {
 
 	/** Exposed for tests that inspect hit-testing against the last drawn frame. */
 	hitTestAtScreen(px: number, py: number): string | null {
+		const caption = captionAt(this.captions, px, py);
+		if (caption) return caption;
 		const wx = (px - this.cam.x) / this.cam.k;
 		const wy = (py - this.cam.y) / this.cam.k;
 		if (
@@ -1178,6 +1229,21 @@ export class CanvasMapEngine implements MapEngine {
 		);
 
 		// 5. Edge labels in screen space after nodes (suppressed at the icon zoom tier).
+		this.captions =
+			this.view.captions && !this.isMoving() && !this.view.selectedId
+				? drawCaptions(
+						ctx,
+						this.drawnCards,
+						this.cam,
+						this.stage,
+						this.index,
+						this.labels,
+						this.tokens,
+						this.wrapCache,
+						hoveredId,
+						Boolean(this.view.captions),
+					)
+				: [];
 		if (this.view.highlightEdges.length > 0) {
 			drawEdgeLabels(
 				ctx,

@@ -875,6 +875,10 @@ msgstr "{count, plural, one {# argument} few {# argumenty} other {# argumentů}}
 #~ msgid "{count, plural, one {# ticket} other {# tickets}}"
 #~ msgstr "{count, plural, one {# požadavek} few {# požadavky} other {# požadavků}}"
 
+#: src/features/ask/attachment.tsx
+msgid "{count, plural, one {Adds # conversation when you send} other {Adds # conversations when you send}}"
+msgstr "{count, plural, one {Při odeslání se přidá # rozhovor} few {Při odeslání se přidají # rozhovory} other {Při odeslání se přidá # rozhovorů}}"
+
 #: src/features/support/parts.tsx
 msgid "{count, plural, one {Your image was not kept when the page reloaded. Add it again.} other {Your # images were not kept when the page reloaded. Add them again.}}"
 msgstr "{count, plural, one {Váš obrázek se při obnovení stránky neuložil. Přidejte ho znovu.} few {Vaše # obrázky se při obnovení stránky neuložily. Přidejte je znovu.} other {Vašich # obrázků se při obnovení stránky neuložilo. Přidejte je znovu.}}"
@@ -1995,6 +1999,10 @@ msgstr "Added"
 msgid "select.all.modal.added"
 msgstr "Added"
 
+#: src/features/ask/attachment.tsx
+msgid "Added {focused} of {requested} conversations. Check the selection before sending."
+msgstr "Přidané rozhovory ({focused} z {requested}). Před odesláním zkontrolujte výběr."
+
 #: src/components/project/ProjectSharingModal.tsx
 #: src/components/project/ProjectSharingModal.tsx
 msgid "Added {granted} people"
@@ -2851,6 +2859,9 @@ msgid "Arranged with dembrane"
 msgstr "Sjednáno s dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Ask"
 msgstr "Ask"
@@ -3172,6 +3183,7 @@ msgstr "Pryč"
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/auth/Register.tsx
 #: src/features/support/SupportTicketRoute.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -4197,6 +4209,11 @@ msgstr "Close"
 msgid "Close and go to dembrane"
 msgstr "Zavřít a přejít do dembrane"
 
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "Close Ask"
+msgstr "Zavřít Ask"
+
 #: src/portal/preview/fixtures.ts
 msgid "Close the street to cars on Sundays"
 msgstr "V neděli uzavřít ulici pro auta"
@@ -4824,6 +4841,10 @@ msgstr "Kopírování…"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Cost"
 msgstr "Náklady"
+
+#: src/features/ask/attachment.tsx
+msgid "Could not add the Map selection. Your message has not been sent."
+msgstr "Výběr z mapy se nepodařilo přidat. Zpráva nebyla odeslána."
 
 #: src/components/project/hooks/index.ts
 msgid "Could not add your conversations to this chat"
@@ -6545,6 +6566,10 @@ msgstr "Prozkoumej příběhy a pohledy pomocí šablony chatu Narratives v angl
 msgid "Explore the dembrane/pilot archive"
 msgstr "Prozkoumat archiv dembrane/pilot"
 
+#: src/features/ask/AskDock.tsx
+msgid "Explore this Map"
+msgstr "Prozkoumat tuto mapu"
+
 #: src/components/conversation/StatePill.tsx
 msgid "Exploring"
 msgstr "Prozkoumávání"
@@ -7639,6 +7664,10 @@ msgstr "Highlight specific Concept"
 #: src/components/results/ResultItem.tsx
 msgid "history"
 msgstr "historie"
+
+#: src/features/ask/AskDock.tsx
+msgid "History"
+msgstr "Historie"
 
 #: src/components/results/curate/CurateOpen.tsx
 msgid "History / details"
@@ -9127,6 +9156,7 @@ msgid "Manage organisation billing"
 msgstr "Spravovat fakturaci organizace"
 
 #: src/components/chat/ChatTemplatesMenu.tsx
+#: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Manage templates"
 msgstr "Manage templates"
 
@@ -9814,6 +9844,11 @@ msgstr "nové"
 #: src/components/workspace/TierStatusBadge.tsx
 msgid "New"
 msgstr "New"
+
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "New chat"
+msgstr "Nový chat"
 
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
@@ -13300,6 +13335,10 @@ msgstr "Remove from this chat"
 msgid "Remove logo"
 msgstr "Remove logo"
 
+#: src/features/ask/attachment.tsx
+msgid "Remove Map selection"
+msgstr "Odebrat výběr z mapy"
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -16629,6 +16668,10 @@ msgstr "Mapa se generuje. Jakmile bude hotová, zobrazí se zde."
 #: src/components/map/panels/BudgetStates.tsx
 msgid "The map loads after you choose to open it."
 msgstr "Mapa se načte, až ji otevřete."
+
+#: src/features/ask/attachment.tsx
+msgid "The Map selection changed. Select it again before sending."
+msgstr "Výběr na mapě se změnil. Před odesláním ho proveďte znovu."
 
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultItem.tsx

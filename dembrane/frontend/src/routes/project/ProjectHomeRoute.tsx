@@ -44,12 +44,14 @@ import { RecordingPausedNotice } from "@/components/project/RecordingPausedNotic
 import { SampleProjectNotice } from "@/components/project/SampleProjectNotice";
 import { useLatestProjectReport } from "@/components/report/hooks";
 import { reportStatusLabel } from "@/components/sharing/StatusLine";
+import { useProjectAsk } from "@/features/ask/ProjectAsk";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { track } from "@/lib/analytics/events";
 import { canUseChat, isReadOnlyRole } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 export const ProjectHomeRoute = () => {
+	const ask = useProjectAsk();
 	const { workspaceId, projectId } = useParams<{
 		workspaceId: string;
 		projectId: string;
@@ -249,6 +251,22 @@ export const ProjectHomeRoute = () => {
 											key={jump.to}
 											component={I18nLink}
 											to={`${base}/${jump.to}`}
+											onClick={
+												jump.to === "chats/new" && ask.enabled
+													? (event) => {
+															if (
+																event.metaKey ||
+																event.ctrlKey ||
+																event.altKey ||
+																event.shiftKey ||
+																event.button !== 0
+															)
+																return;
+															event.preventDefault();
+															ask.open();
+														}
+													: undefined
+											}
 											fullWidth
 											justify="flex-start"
 											leftSection={jump.icon}

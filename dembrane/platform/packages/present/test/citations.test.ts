@@ -38,6 +38,65 @@ test("the workshop's three funder relationships share one passage, not three voi
     expect(JSON.stringify(result)).not.toContain(`"${key}"`);
 });
 
+test("the private slides can annotate a cited pair without changing the heatmap's counts", () => {
+  const grid = projectCitations(files, sources);
+  const slides = projectCitations(files, sources, "slides");
+  expect(slides.quotes).toEqual(grid.quotes);
+  expect(slides.relations.map((r) => r.quoteIds)).toEqual(grid.relations.map((r) => r.quoteIds));
+  const members = slides.stakeholders.find((s) => s.name === "Individual members");
+  expect(members?.role).toContain("Freelancers");
+  expect(grid.stakeholders.find((s) => s.id === members?.id)?.role).toBeUndefined();
+  const relation = slides.relations.find((r) => r.label === "the subsidy nobody chose");
+  expect(relation).toMatchObject({ sentiment: -0.5, intensity: 0.7, unowned: true });
+  expect(relation?.aspects?.[0]?.kind).toBe("power");
+  for (const aspect of relation?.aspects ?? []) {
+    for (const ref of aspect.quoteIds) expect(relation?.quoteIds).toContain(ref);
+  }
+  for (const key of ["url", "context", "weight", "transcript"])
+    expect(JSON.stringify(slides)).not.toContain(`"${key}"`);
+});
+
+test("a partial withdrawal removes the interpretation and retains the remaining citation", () => {
+  const input = {
+    "stakeholders.json": {
+      stakeholders: [
+        {
+          id: "a",
+          name: "Riders",
+          role: "Removed role",
+          quoteIds: ["one", "gone"],
+          evidence: { rung: "voiced" },
+        },
+        { id: "b", name: "Planners" },
+      ],
+      relations: [
+        {
+          between: ["a", "b"],
+          label: "Removed label",
+          detail: "Removed detail",
+          sentiment: -1,
+          intensity: 1,
+          unowned: true,
+          aspects: [{ kind: "power", note: "Removed note", quoteIds: ["one", "gone"] }],
+        },
+      ],
+    },
+    "quotes.json": {
+      quotes: [
+        { id: "one", text: "Early buses", transcript: "t1" },
+        { id: "gone", text: "Removed text", transcript: "withdrawn" },
+      ],
+    },
+  };
+  const slide = projectCitations(input, sources, "slides");
+  expect(slide.quotes).toHaveLength(1);
+  expect(slide.stakeholders[0]?.rung).toBe("unknown");
+  expect(slide.relations[0]?.quoteIds).toEqual([slide.quotes[0]!.id]);
+  expect(JSON.stringify(slide)).not.toContain("Removed");
+  for (const key of ["intensity", "sentiment", "unowned", "aspects"])
+    expect(slide.relations[0]).not.toHaveProperty(key);
+});
+
 test("reversing a pair keeps one cell, and withdrawing a conversation removes its citations", () => {
   const slide = {
     stakeholders: [

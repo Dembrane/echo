@@ -73,6 +73,10 @@ import {
 	ENABLE_AGENTIC_CHAT,
 	ENABLE_PRESENT,
 } from "@/config";
+import {
+	type ChatAttachment,
+	useSuggestedQuestion,
+} from "@/features/ask/attachment";
 import { AskMapActions } from "@/features/present-map/AskMapActions";
 import { useAllowanceApplies } from "@/hooks/useAllowanceApplies";
 import { useFreeAllowance } from "@/hooks/useFreeAllowance";
@@ -95,10 +99,12 @@ const ChatsSectionSkeleton = () => (
 	</Stack>
 );
 
-const ProjectChatsSection = ({
+export const ProjectChatsSection = ({
+	onAgenticChat,
 	projectId,
 	workspaceId,
 }: {
+	onAgenticChat?: (id: string) => void;
 	projectId: string;
 	workspaceId: string;
 }) => {
@@ -112,12 +118,16 @@ const ProjectChatsSection = ({
 	});
 
 	const [searchParams, setSearchParams] = useSearchParams();
-	const rawSearch = searchParams.get("chatq") ?? "";
+	const [localSearch, setLocalSearch] = useState("");
+	const rawSearch = onAgenticChat
+		? localSearch
+		: (searchParams.get("chatq") ?? "");
 	const [debouncedSearch] = useDebouncedValue(rawSearch, 300);
 	const searchQuery = useProjectChatSearch(projectId, debouncedSearch);
 	const isSearching = debouncedSearch.trim().length > 0;
 
 	const setSearch = (next: string) => {
+		if (onAgenticChat) return setLocalSearch(next);
 		setSearchParams(
 			(current) => {
 				const params = new URLSearchParams(current);
@@ -220,7 +230,16 @@ const ProjectChatsSection = ({
 					return (
 						<NavigationButton
 							key={item.id}
-							to={`/w/${workspaceId}/projects/${projectId}/chats/${item.id}`}
+							to={
+								onAgenticChat && chatMode === "agentic"
+									? undefined
+									: `/w/${workspaceId}/projects/${projectId}/chats/${item.id}`
+							}
+							onClick={
+								onAgenticChat && chatMode === "agentic"
+									? () => onAgenticChat(item.id)
+									: undefined
+							}
 							rightSection={
 								<Group gap="xs" wrap="nowrap">
 									<ChatModeIndicator mode={chatMode} size="xs" />
@@ -266,6 +285,17 @@ const ProjectChatsSection = ({
 
 export const NewChatRoute = () => {
 	useDocumentTitle(t`Ask | dembrane`);
+	return <NewChat />;
+};
+
+export type DockChat = {
+	attachment?: ChatAttachment;
+	onOpen: (id: string, seed?: string) => void;
+	context: React.ReactNode;
+	showActions: boolean;
+};
+
+export const NewChat = ({ dock }: { dock?: DockChat }) => {
 	const { projectId, workspaceId } = useParams();
 	const navigate = useI18nNavigate();
 	const location = useLocation();
@@ -281,6 +311,7 @@ export const NewChatRoute = () => {
 	const [isInitializing, setIsInitializing] = useState(false);
 	const [draft, setDraft] = useState("");
 	const composer = useRef<HTMLTextAreaElement>(null);
+	useSuggestedQuestion(dock?.attachment, setDraft, composer);
 	const { applies: allowanceApplies } = useAllowanceApplies(projectId);
 	const freeAllowance = useFreeAllowance(workspaceId);
 	const aiWall = useAiBudgetWall();
@@ -290,9 +321,8 @@ export const NewChatRoute = () => {
 	// Which mode the primary Start button (and the count line's wording)
 	// targets. Agentic stays available via the "Try Agentic instead" link
 	// regardless of this default.
-	const modeToStart: ChatMode = AGENTIC_CHAT_IS_DEFAULT
-		? "agentic"
-		: "deep_dive";
+	const modeToStart: ChatMode =
+		dock || AGENTIC_CHAT_IS_DEFAULT ? "agentic" : "deep_dive";
 
 	// Conversations picked before the chat exists, from either this screen's
 	// own "Change" picker or the "Ask about these" action on the Conversations
@@ -301,6 +331,7 @@ export const NewChatRoute = () => {
 	const [selectedConversationIds, setSelectedConversationIds] = useState<
 		string[]
 	>(() => {
+		if (dock) return [];
 		const state = location.state as {
 			selectedConversationIds?: unknown;
 		} | null;
@@ -405,6 +436,10 @@ export const NewChatRoute = () => {
 			// Step 5: Navigate to the new chat; the panel sends the typed
 			// question as the first message (router state, consumed once).
 			draftHandedOffRef.current = true;
+			if (dock && mode === "agentic") {
+				dock.onOpen(chatId, initialMessage);
+				return;
+			}
 			navigate(`/w/${workspaceId}/projects/${projectId}/chats/${chatId}`, {
 				state: initialMessage ? { initialMessage } : undefined,
 			});
@@ -505,8 +540,9 @@ export const NewChatRoute = () => {
 			?.initialMessage === "string"
 			? (location.state as { initialMessage: string }).initialMessage
 			: null;
-	const autoStartMode: ChatMode | null =
-		preferredMode ?? (initialMessage ? modeToStart : null);
+	const autoStartMode: ChatMode | null = dock
+		? null
+		: (preferredMode ?? (initialMessage ? modeToStart : null));
 	const autoStartedRef = useRef(false);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: handleModeSelected is recreated per render; the ref guards a single run
 	useEffect(() => {
@@ -518,7 +554,7 @@ export const NewChatRoute = () => {
 	}, [autoStartMode]);
 
 	useEffect(() => {
-		if (queryPrefillStartedRef.current) return;
+		if (dock || queryPrefillStartedRef.current) return;
 		const { prefill, search } = consumeChatPrefill(location.search);
 		if (!prefill && search === location.search) return;
 		queryPrefillStartedRef.current = true;
@@ -528,7 +564,7 @@ export const NewChatRoute = () => {
 			`${location.pathname}${search}${location.hash}`,
 		);
 		if (prefill) setDraft(prefill);
-	}, [location.hash, location.pathname, location.search]);
+	}, [dock, location.hash, location.pathname, location.search]);
 
 	if (!projectId || !workspaceId) {
 		return (
@@ -573,33 +609,23 @@ export const NewChatRoute = () => {
 	};
 
 	return (
-		<PageContainer>
+		<PageContainer style={dock ? { padding: 0 } : undefined}>
 			<Stack gap="xl">
 				{ENABLE_AGENTIC_CHAT ? (
-					<Stack gap="lg" className="pb-4 pt-10">
-						<Title order={2}>
-							<Trans>Where would you like to start?</Trans>
-						</Title>
+					<Stack
+						gap={dock ? "sm" : "lg"}
+						className={dock ? undefined : "pb-4 pt-10"}
+					>
+						{!dock && (
+							<Title order={2}>
+								<Trans>Where would you like to start?</Trans>
+							</Title>
+						)}
 						{allowanceApplies && (
 							<FreeAllowanceBanner
 								workspaceId={workspaceId}
 								feature="ai"
 								action="chat"
-							/>
-						)}
-						{ENABLE_PRESENT && !autoStartMode && !isPending && (
-							<AskMapActions
-								projectId={projectId}
-								workspaceId={workspaceId}
-								preserveDraft={!!draft || !!draftChatId || pickedCount > 0}
-								onDraft={
-									aiUsedUp
-										? undefined
-										: (text) => {
-												setDraft(text);
-												composer.current?.focus();
-											}
-								}
 							/>
 						)}
 						<ChatTemplatesMenuConnected
@@ -611,6 +637,7 @@ export const NewChatRoute = () => {
 						/>
 						{/* The picker has to be reachable from an empty selection: this
 						    screen is where a host narrows the chat before it exists. */}
+						{dock?.attachment?.preview}
 						<ChatComposerShell
 							chips={
 								pickedCount > 0 ? (
@@ -688,9 +715,9 @@ export const NewChatRoute = () => {
 									input: { backgroundColor: "transparent", resize: "none" },
 								}}
 								autosize
-								minRows={2}
+								minRows={dock ? 3 : 2}
 								maxRows={10}
-								autoFocus
+								autoFocus={!dock}
 								value={draft}
 								onChange={(event) => setDraft(event.currentTarget.value)}
 								onKeyDown={(event) => {
@@ -710,32 +737,54 @@ export const NewChatRoute = () => {
 							/>
 						</ChatComposerShell>
 						<MessageLengthHint input={draft} />
-						<Group gap="xs" align="center">
-							<Button
-								variant="subtle"
-								size="sm"
-								disabled={isPending}
-								leftSection={
-									<ChatModeIndicator mode="agentic" size="compact-sm" />
-								}
-								styles={{
-									section: { marginRight: "var(--mantine-spacing-sm)" },
-								}}
-								onClick={() => {
-									track("agentic_chat_intro_opened", {
-										project_id: projectId,
-										source: "ask_home",
-									});
-									agenticIntroHandlers.open();
-								}}
-								{...testId("ask-home-try-agentic")}
-							>
-								<Trans>Try Agentic instead</Trans>
-							</Button>
-							<Badge size="md" color="mauve" c="graphite">
-								<Trans>Beta</Trans>
-							</Badge>
-						</Group>
+						{dock?.context}
+						{(!dock || dock.showActions) &&
+							ENABLE_PRESENT &&
+							!autoStartMode &&
+							!isPending && (
+								<AskMapActions
+									docked={!!dock}
+									projectId={projectId}
+									workspaceId={workspaceId}
+									preserveDraft={!!draft || !!draftChatId || pickedCount > 0}
+									onDraft={
+										aiUsedUp
+											? undefined
+											: (text) => {
+													setDraft(text);
+													composer.current?.focus();
+												}
+									}
+								/>
+							)}
+						{!dock && (
+							<Group gap="xs" align="center">
+								<Button
+									variant="subtle"
+									size="sm"
+									disabled={isPending}
+									leftSection={
+										<ChatModeIndicator mode="agentic" size="compact-sm" />
+									}
+									styles={{
+										section: { marginRight: "var(--mantine-spacing-sm)" },
+									}}
+									onClick={() => {
+										track("agentic_chat_intro_opened", {
+											project_id: projectId,
+											source: "ask_home",
+										});
+										agenticIntroHandlers.open();
+									}}
+									{...testId("ask-home-try-agentic")}
+								>
+									<Trans>Try Agentic instead</Trans>
+								</Button>
+								<Badge size="md" color="mauve" c="graphite">
+									<Trans>Beta</Trans>
+								</Badge>
+							</Group>
+						)}
 					</Stack>
 				) : (
 					// Unreachable while ENABLE_AGENTIC_CHAT is true everywhere. Kept as
@@ -751,12 +800,14 @@ export const NewChatRoute = () => {
 					/>
 				)}
 
-				<Suspense fallback={<ChatsSectionSkeleton />}>
-					<ProjectChatsSection
-						projectId={projectId}
-						workspaceId={workspaceId}
-					/>
-				</Suspense>
+				{!dock && (
+					<Suspense fallback={<ChatsSectionSkeleton />}>
+						<ProjectChatsSection
+							projectId={projectId}
+							workspaceId={workspaceId}
+						/>
+					</Suspense>
+				)}
 			</Stack>
 			{workspaceId && (
 				<AiBudgetWall

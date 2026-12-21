@@ -276,7 +276,7 @@ it("opens the same Map from Ask, keeping an unsent message in its tab", async ()
 	await renderRoute();
 	const story = await screen.findByRole("link", { name: "Tell a story" });
 	expect(story.getAttribute("href")).toBe(
-		"/en-US/w/ws-1/projects/proj-1/present/map",
+		"/en-US/w/ws-1/projects/proj-1/present/map?panel=story",
 	);
 	expect(story.getAttribute("target")).toBeNull();
 	fireEvent.change(screen.getByTestId("ask-home-input"), {

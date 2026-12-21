@@ -14,14 +14,15 @@ test("only a paired screen reads the room and a withdrawn point clears it", asyn
 	const reads: string[] = [];
 	const conversationId = "roomconv0001";
 	const id = "roompoint001";
+	const other = "roompoint002";
 	const revision = "r".repeat(20);
 	const frame: RoomFrame = {
 		entity: "points",
-		ids: [id],
+		ids: [id, other],
 		layout: "columns",
 		playback: true,
 		projectId,
-		revisions: [revision],
+		revisions: [revision, revision],
 		selectedId: id,
 		stepId: "step-1",
 	};
@@ -31,19 +32,20 @@ test("only a paired screen reads the room and a withdrawn point clears it", asyn
 			{ id: conversationId, number: 4, recordedAt: "2026-03-04", title: null },
 		],
 		points: [
-			{
-				conversationId,
-				evidence: null,
-				id,
-				kind: "need",
-				origin: "receipt",
-				phrase: "A bench in the shade",
-				revision,
-				roomEligible: true,
-				verbatim: false,
-				verified: true,
-			},
-		],
+			{ id, phrase: "A bench in the shade" },
+			{ id: other, phrase: "Keep the path clear" },
+		].map(({ id, phrase }) => ({
+			conversationId,
+			evidence: null,
+			id,
+			kind: "need" as const,
+			origin: "receipt" as const,
+			phrase,
+			revision,
+			roomEligible: true,
+			verbatim: false,
+			verified: true,
+		})),
 		truncated: false,
 	};
 	const widgets: string[] = [];
@@ -92,15 +94,49 @@ test("only a paired screen reads the room and a withdrawn point clears it", asyn
 	expect(reads).toEqual([]);
 
 	await room.goto(`${path}?open=1#${nonce}`);
-	const viewer = room.getByTestId("present-map-viewer");
+	const viewer = room.getByTestId("room-reader");
 	await expect(viewer).toContainText("A bench in the shade");
-	await expect(viewer.getByRole("button")).toHaveCount(0);
-	await expect(viewer.getByRole("searchbox")).toHaveCount(0);
+	await expect(viewer.getByTestId("focus-slide")).toBeVisible();
+	await viewer.getByTestId("presentation-map").click();
+	await expect(viewer.getByTestId("presentation-story")).toBeVisible();
+	await viewer.getByTestId("presentation-story").click();
+	await expect(viewer.getByTestId("presentation-story")).toHaveAttribute(
+		"aria-expanded",
+		"false",
+	);
+	await viewer.getByTestId("presentation-popcorn").click();
+	await expect(viewer.getByTestId("popcorn-phrase").first()).toContainText(
+		"A bench in the shade",
+	);
+	const stage = viewer.getByTestId("map-popcorn");
+	const control = (name: string) =>
+		stage.getByRole("button", { exact: true, name });
+	await control("Pause").click();
+	await control("List").click();
+	await control("Keep the path clear").click();
+	await control("Stage").click();
+	await viewer
+		.getByTestId("popcorn-phrase")
+		.filter({ hasText: "A bench in the shade" })
+		.click();
+	const slide = viewer.getByTestId("focus-slide");
+	await expect(slide).toBeVisible();
+	await slide.getByRole("button", { name: "See this conversation" }).click();
+	await expect(slide.locator("[data-branches]")).toContainText(
+		"A bench in the shade",
+	);
+	await expect(slide).not.toContainText("Keep the path clear");
+	await viewer.getByRole("button", { name: "Close slides" }).click();
+	await expect(control("Play")).toBeVisible();
+	await expect(stage.getByTestId("popcorn-phrase")).toHaveCount(1);
+	await expect(stage.getByTestId("popcorn-phrase")).toContainText(
+		"A bench in the shade",
+	);
 	expect(new URL(room.url()).hash).toBe("");
 	expect(new URL(room.url()).search).toBe("");
 	expect(reads.length).toBeGreaterThan(0);
 
-	snapshot.points = [];
+	snapshot.points = snapshot.points.filter((p) => p.id !== id);
 	await expect(room.getByText("The screen is clear.")).toBeVisible({
 		timeout: 11000,
 	});

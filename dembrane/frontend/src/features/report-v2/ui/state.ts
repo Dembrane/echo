@@ -24,6 +24,7 @@ export interface InitialViewOptions {
 }
 
 export type ReportAction =
+	| { type: "FOLLOW"; state: ViewState }
 	| { type: "SET_ENTITY_MODE"; mode: EntityMode }
 	| { type: "SET_LAYERS"; layers: readonly NodeType[] }
 	| { type: "SET_VIEW"; viewId: ViewId; colorBy?: ColorBy }
@@ -105,6 +106,7 @@ export function applyFilterPatch(
 	patch: Partial<Filters>,
 ): Filters {
 	const next: Filters = { ...filters, ...patch };
+	delete next.resultIds;
 	const chosen = FACET_CLASSES.find(
 		(key) =>
 			key in patch && (patch[key] as readonly unknown[] | undefined)?.length,
@@ -307,6 +309,8 @@ export function reportReducer(
 	viewById?: ReadonlyMap<ViewId, ViewSpec>,
 ): ViewState {
 	switch (action.type) {
+		case "FOLLOW":
+			return action.state;
 		case "SET_ENTITY_MODE": {
 			const nextMode = clampEntityMode(
 				viewById?.get(state.viewId),

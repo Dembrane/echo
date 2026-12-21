@@ -3,13 +3,12 @@ import { useEffect, useState } from "react";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import { bff } from "@/lib/bff";
 import { pilotPath } from "../api";
-import type { ResolvedStep } from "../story";
-import { type RoomFrame, resolveRoom } from "./roomFrame";
+import { type RoomContent, type RoomFrame, resolveRoom } from "./roomFrame";
 
 export const ROOM_REFRESH_MS = 5000;
 export const ROOM_TIMEOUT_MS = 4000;
 
-type Read = { frame: RoomFrame; result: ResolvedStep | null };
+type Read = { frame: RoomFrame; result: RoomContent | null };
 
 /** Neither a query cache nor the previous step is a fallback for the room.
  * Stale promises cannot restore a frame after revocation or a step change. */
@@ -49,7 +48,7 @@ export function useRoomRead(frame: RoomFrame | null, projector = false) {
 			try {
 				const response = await bff.get<PilotSnapshot>(
 					`${pilotPath(frame.projectId)}/room`,
-					undefined,
+					frame.reportId ? { report: frame.reportId } : undefined,
 					{ cache: "no-store", signal: request.signal },
 				);
 				if (active && !request.signal.aborted) {
@@ -75,7 +74,8 @@ export function useRoomRead(frame: RoomFrame | null, projector = false) {
 		const visibility = () => {
 			if (document.hidden) {
 				if (projector) clear();
-			} else resume();
+			} else if (projector) resume();
+			else void load();
 		};
 		window.addEventListener("offline", clear);
 		window.addEventListener("online", resume);

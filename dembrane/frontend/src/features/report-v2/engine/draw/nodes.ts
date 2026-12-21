@@ -1279,8 +1279,13 @@ export function drawNodes(
 				ctx.beginPath();
 				ctx.arc(sx, sy, radius, 0, Math.PI * 2);
 				// Compact markers keep their identity colour as the icon comes into view.
-				ctx.fillStyle = marked ? tokens.actionTint : tokens.surface;
+				ctx.fillStyle = marked
+					? tokens.actionTint
+					: view.colorBy === "kind" && kind
+						? tokens.tags[kindColorToken(kind)]
+						: tokens.surface;
 				ctx.fill();
+				if (isUnverified(node, index)) ctx.setLineDash([3, 3]);
 				ctx.lineWidth = Math.max(marked ? 2.5 : 1.5, outlineWidth);
 				ctx.strokeStyle = marked
 					? tokens.action
@@ -1288,6 +1293,7 @@ export function drawNodes(
 						? tokens.text
 						: tokens.controlRule;
 				ctx.stroke();
+				if (isUnverified(node, index)) ctx.setLineDash([]);
 				if (view.selectedId === node.id) {
 					ctx.beginPath();
 					ctx.arc(sx, sy, radius + 4, 0, Math.PI * 2);

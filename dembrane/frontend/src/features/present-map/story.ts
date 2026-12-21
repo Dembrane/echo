@@ -2,13 +2,17 @@ import {
 	CHAPTER_MAX,
 	type Chapter,
 } from "@/features/report-v2/contract/contract.gen";
-import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
+import type {
+	MapStoryStep,
+	PilotSnapshot,
+} from "@/features/report-v2/contract/present-map.gen";
 import { SCREEN_ITEM_MAX } from "@/features/report-v2/model/screen";
 import { initialPilotView, type PilotView, visiblePointIds } from "./viewer";
+import { MAP_LAYOUTS } from "./viewer/model";
 
 /**
  * A rehearsal is a list of report map chapters with an exact revision for
- * every point. It lives in this tab. The saved source set replaces the search
+ * every point. The saved source set replaces the search
  * string, which can contain names or private notes, on both screens.
  */
 export interface RehearsalStep {
@@ -26,21 +30,52 @@ export function captureStep(
 	const points = snapshot.points.filter(
 		(p) =>
 			visible.has(p.id) &&
+			// A slide opened from Popcorn keeps its playable neighbours. A
+			// single selection on the Map still captures just that selection.
 			(!view.selectedId ||
+				(view.layout === "popcorn" && view.playback) ||
 				(view.entity === "points" ? p.id : p.conversationId) ===
 					view.selectedId),
 	);
 	if (!points.length) return null;
-	const conversationIds = [...new Set(points.map((p) => p.conversationId))];
+	return fromStoryStep(
+		{
+			body: null,
+			entity: view.entity,
+			ids: points.map((p) => p.id),
+			layout: view.layout,
+			playback: view.playback,
+			revisions: points.map((p) => p.revision),
+			selectedId: view.selectedId,
+			stepId: id,
+			title: null,
+		},
+		snapshot,
+	);
+}
+
+export function fromStoryStep(
+	input: MapStoryStep,
+	snapshot: PilotSnapshot,
+): RehearsalStep {
+	const { stepId: id, body, title, ...view } = input;
+	const included = new Set(input.ids);
+	const conversationIds = [
+		...new Set(
+			snapshot.points
+				.filter((p) => included.has(p.id))
+				.map((p) => p.conversationId),
+		),
+	];
 	const focusIds = view.selectedId ? [view.selectedId] : [];
 	return {
 		chapter: {
 			author: "host",
-			body: null,
+			body,
 			facts: {},
 			id,
 			sourceConversationIds: conversationIds,
-			sourcePopcornIds: points.map((p) => p.id),
+			sourcePopcornIds: input.ids,
 			stage: {
 				belowHorizon: "hide",
 				camera: view.selectedId
@@ -60,11 +95,19 @@ export function captureStep(
 					: view.entity === "points"
 						? "kinds"
 						: "conversations",
-			title: null,
+			title,
 			viewId: view.layout,
 		},
 		playback: view.playback,
-		revisions: points.map((p) => p.revision),
+		revisions: input.revisions,
+	};
+}
+
+export function toStoryStep(step: RehearsalStep): MapStoryStep {
+	return {
+		...stepReferences(step),
+		body: step.chapter.body,
+		title: step.chapter.title,
 	};
 }
 
@@ -84,7 +127,8 @@ export function stepReferences({
 		entity:
 			chapter.stage.entityMode === "conversations" ? "conversations" : "points",
 		ids: chapter.sourcePopcornIds,
-		layout: chapter.viewId === "timeline" ? "timeline" : "columns",
+		layout:
+			MAP_LAYOUTS.find((layout) => layout === chapter.viewId) ?? "columns",
 		playback,
 		revisions,
 		selectedId: chapter.stage.focusIds.at(0) ?? null,
@@ -148,11 +192,14 @@ export function resolveStep(
 		: null;
 }
 
-type Order = { steps: RehearsalStep[]; activeId: string | null };
+export type Order = { steps: RehearsalStep[]; activeId: string | null };
 export type Rehearsal = Order & { undo: Order[] };
 export const initialStory: Rehearsal = { activeId: null, steps: [], undo: [] };
 export type Change =
 	| { type: "add"; step: RehearsalStep }
+	| { type: "append"; steps: RehearsalStep[] }
+	| { type: "edit"; id: string; title: string | null; body: string | null }
+	| { type: "load"; order: Order }
 	| { type: "remove"; id: string }
 	| { type: "move"; id: string; delta: -1 | 1 }
 	| { type: "select"; id: string }
@@ -160,6 +207,7 @@ export type Change =
 
 export function storyReducer(state: Rehearsal, change: Change): Rehearsal {
 	const { steps, activeId, undo } = state;
+	if (change.type === "load") return { ...change.order, undo: [] };
 	const record = (next: Order) => ({
 		...next,
 		undo: [...undo.slice(-19), { activeId, steps }],
@@ -167,6 +215,16 @@ export function storyReducer(state: Rehearsal, change: Change): Rehearsal {
 	if (change.type === "undo") {
 		const last = undo.at(-1);
 		return last ? { ...last, undo: undo.slice(0, -1) } : state;
+	}
+	if (change.type === "append") {
+		const next = [...steps, ...change.steps];
+		if (
+			!change.steps.length ||
+			next.length > CHAPTER_MAX ||
+			new Set(next.map((s) => s.chapter.id)).size !== next.length
+		)
+			return state;
+		return record({ activeId: change.steps[0].chapter.id, steps: next });
 	}
 	if (change.type === "add")
 		return steps.length >= CHAPTER_MAX ||
@@ -179,6 +237,20 @@ export function storyReducer(state: Rehearsal, change: Change): Rehearsal {
 	const index = steps.findIndex((s) => s.chapter.id === change.id);
 	if (index < 0) return state;
 	if (change.type === "select") return { ...state, activeId: change.id };
+	if (change.type === "edit") {
+		const current = steps[index];
+		if (
+			current.chapter.title === change.title &&
+			current.chapter.body === change.body
+		)
+			return state;
+		const next = steps.slice();
+		next[index] = {
+			...current,
+			chapter: { ...current.chapter, body: change.body, title: change.title },
+		};
+		return record({ activeId, steps: next });
+	}
 	const next = steps.slice();
 	const [picked] = next.splice(index, 1);
 	if (!picked) return state;

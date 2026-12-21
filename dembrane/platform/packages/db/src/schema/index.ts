@@ -2975,6 +2975,35 @@ export const project_card_image = pgTable(
   ],
 );
 
+// A team can reopen a private story without freezing participant text. The
+// steps contain references to exact source revisions and host annotations.
+export const project_map_story_revision = pgTable(
+  "project_map_story_revision",
+  {
+    project_id: uuid().notNull(),
+    story_id: uuid().notNull(),
+    version: integer().notNull(),
+    title: text().notNull(),
+    steps: jsonb().notNull(),
+    created_by: uuid(),
+    created_at: timestamp({ withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  },
+  (t): PgTableExtraConfigValue[] => [
+    primaryKey({ columns: [t.project_id, t.story_id, t.version] }),
+    foreignKey({
+      columns: [t.project_id],
+      foreignColumns: [project.id],
+      name: "project_map_story_project_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.created_by],
+      foreignColumns: [directus_users.id],
+      name: "project_map_story_creator_foreign",
+    }).onDelete("set null"),
+    check("project_map_story_version_positive", sql`${t.version} > 0`),
+  ],
+);
+
 export const project_chat = pgTable(
   "project_chat",
   {
