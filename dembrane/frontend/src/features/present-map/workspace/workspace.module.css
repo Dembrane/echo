@@ -279,6 +279,16 @@
 	.desk[data-panel="story"] .rail {
 		height: 72%;
 	}
+	/* Keep View settings and the selected passage usable together. */
+	.desk:is([data-panel="details"], [data-panel="results"]) .body {
+		flex-direction: column;
+	}
+	.desk:is([data-panel="details"], [data-panel="results"]) .rail {
+		position: relative;
+		flex: 0 0 50%;
+		height: auto;
+		box-shadow: none;
+	}
 	.railTop {
 		padding-block: 4px;
 	}
@@ -313,16 +323,6 @@
 	}
 	.playback :global(.mantine-Button-section) {
 		display: none;
-	}
-}
-@container workspace (max-width: 47rem) {
-	.desk[data-panel="details"] .work,
-	.desk[data-panel="results"] .work {
-		padding-bottom: min(38vh, 44%);
-	}
-	.desk[data-panel="details"] .footer,
-	.desk[data-panel="results"] .footer {
-		visibility: hidden;
 	}
 }
 @container workspace (max-width: 38rem) {

@@ -407,6 +407,30 @@ describe("StakeholderViews", () => {
 		).toBe("true");
 	});
 
+	it("keeps a distant pair in view below the sticky headings when the panel opens", () => {
+		show(WORKSHOP);
+		const table = screen.getByRole("table");
+		const grid = table.parentElement as HTMLElement;
+		const corner = table.querySelector("thead td") as HTMLElement;
+		const cell = within(table).getByRole("button", {
+			name: /^The board · Funders,/,
+		});
+		Object.defineProperties(grid, {
+			clientHeight: { value: 160 },
+			clientWidth: { value: 260 },
+		});
+		grid.getBoundingClientRect = () => new DOMRect(30, 100, 260, 160);
+		corner.getBoundingClientRect = () => new DOMRect(30, 100, 100, 60);
+		cell.getBoundingClientRect = () =>
+			new DOMRect(400 - grid.scrollLeft, 420 - grid.scrollTop, 76, 76);
+		fireEvent.click(cell);
+		const box = cell.getBoundingClientRect();
+		expect(box.left).toBeGreaterThanOrEqual(130);
+		expect(box.right).toBeLessThanOrEqual(290);
+		expect(box.top).toBeGreaterThanOrEqual(160);
+		expect(box.bottom).toBeLessThanOrEqual(260);
+	});
+
 	it("brings the passages into sight on each tap, not on a change of view", () => {
 		const scrolled = vi.fn();
 		Element.prototype.scrollIntoView = scrolled;

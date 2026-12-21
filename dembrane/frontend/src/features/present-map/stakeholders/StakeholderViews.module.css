@@ -127,6 +127,15 @@
 	padding: 0;
 	margin: 0;
 }
+.gridKey {
+	display: contents;
+}
+/* A short map still has the full colour key in the toolbar. */
+@container (max-height: 19rem) {
+	.root[data-integrated] > .gridKey {
+		display: none;
+	}
+}
 .tone,
 .legend li {
 	display: flex;

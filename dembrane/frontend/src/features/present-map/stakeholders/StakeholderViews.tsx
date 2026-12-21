@@ -14,6 +14,7 @@ import {
 	type CSSProperties,
 	type ReactNode,
 	useId,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -40,6 +41,21 @@ import {
 import classes from "./StakeholderViews.module.css";
 
 type View = "grid" | "network";
+
+// Only scroll the table. The sticky corner covers the part of the viewport
+// occupied by the row and column names, including when a name wraps.
+function revealPair(grid: HTMLElement, button: HTMLElement) {
+	const corner = grid.querySelector("thead td")?.getBoundingClientRect();
+	if (!corner) return;
+	const box = button.getBoundingClientRect();
+	const frame = grid.getBoundingClientRect();
+	const right = frame.left + grid.clientWidth;
+	const bottom = frame.top + grid.clientHeight;
+	if (box.left < corner.right || box.right > right)
+		grid.scrollLeft += (box.left + box.right - corner.right - right) / 2;
+	if (box.top < corner.bottom || box.bottom > bottom)
+		grid.scrollTop += (box.top + box.bottom - corner.bottom - bottom) / 2;
+}
 
 /** The grid and the map share pair selection and the same evidence panel. */
 export function StakeholderViews({
@@ -83,9 +99,23 @@ export function StakeholderViews({
 	const [localPerson, setPerson] = useState<string | null>(null);
 	const person = workspace ? (workspace.person ?? null) : localPerson;
 	const active = groups.find((g) => g.id === person);
+	const gridRef = useRef<HTMLDivElement>(null);
+	const cell = selected ? cells.get(selected) : undefined;
+	useLayoutEffect(() => {
+		const grid = gridRef.current;
+		if (!cell || view !== "grid" || !grid) return;
+		const button = grid.querySelector<HTMLElement>(
+			'button[aria-pressed="true"]',
+		);
+		if (!button) return;
+		const reveal = () => revealPair(grid, button);
+		reveal();
+		const resize = new ResizeObserver(reveal);
+		resize.observe(grid);
+		return () => resize.disconnect();
+	}, [cell, view]);
 	if (groups.length < 2) return null;
 	const highlight = cells.get(hover ?? selected ?? "");
-	const cell = selected ? cells.get(selected) : undefined;
 	// On a phone the passages sit below the views: render them, then bring them into sight.
 	const select = (key: string) => {
 		setHover(null);
@@ -134,7 +164,11 @@ export function StakeholderViews({
 				aria-label={describe(c)}
 				onPointerEnter={() => setHover(c.key)}
 				onPointerLeave={() => setHover(null)}
-				onFocus={() => setHover(c.key)}
+				onFocus={(event) => {
+					setHover(c.key);
+					if (gridRef.current && event.currentTarget.matches(":focus-visible"))
+						revealPair(gridRef.current, event.currentTarget);
+				}}
 				onBlur={() => setHover(null)}
 				aria-pressed={selected === c.key}
 				className={classes.pair}
@@ -195,7 +229,7 @@ export function StakeholderViews({
 	);
 	const grid = (
 		<>
-			<div className={classes.scroll}>
+			<div className={classes.scroll} ref={gridRef}>
 				<table aria-labelledby={summaryId} className={classes.grid}>
 					<thead>
 						<tr>
@@ -241,13 +275,15 @@ export function StakeholderViews({
 					</tbody>
 				</table>
 			</div>
-			{scale}
-			{pairs.some((c) => c.shared) && (
-				<Text
-					size="xs"
-					c="dimmed"
-				>{t`* A passage is also cited for another pair.`}</Text>
-			)}
+			<div className={classes.gridKey}>
+				{scale}
+				{pairs.some((c) => c.shared) && (
+					<Text
+						size="xs"
+						c="dimmed"
+					>{t`* A passage is also cited for another pair.`}</Text>
+				)}
+			</div>
 		</>
 	);
 
