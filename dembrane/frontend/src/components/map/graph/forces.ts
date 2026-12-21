@@ -139,18 +139,33 @@ export function createMstRepulsionForce<N extends ForceNode>(
 ): MstRepulsionForce<N> {
 	let nodes: N[] = [];
 	let mstDistances = initialDistances;
+	// Resolve ids once per layout instead of twice per pair on every tick.
+	// Store only the upper triangle, capped at 4 MB for the 1,000-card map.
+	const indexDistances = () =>
+		nodes.length <= 1000
+			? nodes.map((node, i) => {
+					const table = mstDistances.get(node.id);
+					const row = new Float64Array(nodes.length - i - 1);
+					if (table)
+						for (let j = i + 1; j < nodes.length; j++)
+							row[j - i - 1] = table.get(nodes[j].id) ?? 0;
+					return row;
+				})
+			: null;
+	let indexed: ReturnType<typeof indexDistances> = null;
 	let maxDistance = 1;
 	let strength = initialStrength;
 
 	const force = ((alpha: number) => {
 		for (let i = 0; i < nodes.length; i++) {
 			const nodeA = nodes[i];
+			const row = indexed?.[i];
 			const distances = mstDistances.get(nodeA.id);
 			if (!distances || !hasPosition(nodeA)) continue;
 
 			for (let j = i + 1; j < nodes.length; j++) {
 				const nodeB = nodes[j];
-				const mstDistance = distances.get(nodeB.id);
+				const mstDistance = row ? row[j - i - 1] : distances.get(nodeB.id);
 				if (!mstDistance || !hasPosition(nodeB)) continue;
 
 				const dx = nodeB.x - nodeA.x;
@@ -170,9 +185,11 @@ export function createMstRepulsionForce<N extends ForceNode>(
 
 	force.initialize = (initNodes) => {
 		nodes = initNodes;
+		indexed = indexDistances();
 	};
 	force.setDistances = (distances) => {
 		mstDistances = distances;
+		indexed = indexDistances();
 		return force;
 	};
 	force.setMaxDistance = (max) => {

@@ -133,9 +133,17 @@ export function planarGuard(
 		id: number,
 		next: number[],
 	) => {
-		for (const k of keys[id]) {
+		const previous = keys[id];
+		if (
+			previous.length === next.length &&
+			previous.every((k, i) => k === next[i])
+		)
+			return;
+		for (const k of previous) {
 			const list = cells.get(k) as number[];
-			list.splice(list.indexOf(id), 1);
+			const pos = list.indexOf(id);
+			list[pos] = list[list.length - 1];
+			list.pop();
 		}
 		for (const k of next) {
 			const list = cells.get(k);
@@ -207,12 +215,8 @@ export function planarGuard(
 			const [x0, y0, x1, y1] = lineBox(e);
 			stamp++;
 			const near: number[] = [];
-			gather(
-				cardCells,
-				cardSeen,
-				keysOf(x0 - hw, y0 - hh, x1 + hw, y1 + hh),
-				near,
-			);
+			// Cards already occupy every cell their padded box touches.
+			gather(cardCells, cardSeen, keysOf(x0, y0, x1, y1), near);
 			for (const k of near) {
 				if (k === a || k === b) continue;
 				if (segmentHitsBox(nodes[a], nodes[b], nodes[k], hw, hh)) hits++;
@@ -275,13 +279,14 @@ export function planarGuard(
 			const before = hitsOf(i);
 			node.x = x;
 			node.y = y;
-			reindex(i);
+			// Both predicates query other cards and non-incident lines. A
+			// rejected move never needs to touch the spatial index.
 			if (crossesAny(i) || hitsOf(i) > before - (fewer ? 1 : 0)) {
 				node.x = ox;
 				node.y = oy;
-				reindex(i);
 				return false;
 			}
+			reindex(i);
 			return true;
 		},
 		sync,

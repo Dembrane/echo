@@ -123,6 +123,26 @@ describe("createMstRepulsionForce", () => {
 		expect(other.vx).toBeGreaterThan(0);
 	});
 
+	it("refreshes the hop table after filtering, reordering or replacing distances", () => {
+		const a = at("a", 0, 0);
+		const b = at("b", 3, 4);
+		const c = at("c", 2, 1);
+		const force = createMstRepulsionForce(
+			new Map([["a", new Map([["b", 1]])]]),
+			1,
+		).setMaxDistance(20);
+		force.initialize([a, c, b]);
+		force(1);
+		expect(a.vx).toBeCloseTo(-0.12);
+		expect(c.vx).toBe(0);
+		force.setDistances(new Map([["b", new Map([["a", 2]])]]));
+		force(1);
+		expect(a.vx).toBeCloseTo(-0.12);
+		force.initialize([b, a]);
+		force(1);
+		expect(a.vx).toBeCloseTo(-0.36);
+	});
+
 	it("ignores pairs beyond the max distance", () => {
 		const a = at("a", 0, 0);
 		const b = at("b", 300, 400);
