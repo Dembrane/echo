@@ -232,12 +232,10 @@ function Viewer({
 	// The camera follows the view until the reader moves the map, and again once the view changes.
 	const framing = `${viewId} ${entity} ${current} ${playback} ${query}`;
 	const [moved, setMoved] = useState<string | null>(null);
-	// A close-up shows a card at the zoom a tap gives. A phone's stage is narrower than a
-	// conversation card at that zoom, so there the camera fits the card instead.
-	const tight =
-		entity === "conversations" &&
-		stage.width > 0 &&
-		stage.width < CARD_BOXES.conversation.w * TAP_K;
+	// Only use the usual tap zoom when the whole card fits on the stage.
+	const box =
+		entity === "points" ? CARD_BOXES.popcorn : CARD_BOXES.conversation;
+	const tight = stage.width > 0 && stage.width < box.w * TAP_K;
 	const camera = useMemo<ChapterCamera>(
 		() =>
 			!current
@@ -431,44 +429,46 @@ function Viewer({
 						</Button>
 						{/* aria-disabled, not disabled: a button that is disabled while it has the
 					    focus drops the keys pressed after it. */}
-						{playback && (
-							<>
-								<ActionIcon
-									aria-label={t`Previous`}
-									aria-disabled={at <= 0}
-									data-disabled={at <= 0 || undefined}
-									onClick={() => step(at - 1)}
-								>
-									<CaretLeftIcon size={20} aria-hidden />
-								</ActionIcon>
-								<Text
-									component="output"
-									size="sm"
-									className="whitespace-nowrap tabular-nums"
-									{...testId("present-map-position")}
-								>
-									{at + 1} / {order.length}
-								</Text>
-								<ActionIcon
-									aria-label={t`Next`}
-									aria-disabled={at >= order.length - 1}
-									data-disabled={at >= order.length - 1 || undefined}
-									onClick={() => step(at + 1)}
-								>
-									<CaretRightIcon size={20} aria-hidden />
-								</ActionIcon>
-							</>
-						)}
-						<ActionIcon
-							ms="auto"
-							aria-label={t`Recenter`}
-							title={t`Recenter`}
-							aria-disabled={moved !== framing}
-							data-disabled={moved !== framing || undefined}
-							onClick={() => setMoved(null)}
-						>
-							<CornersOutIcon size={20} aria-hidden />
-						</ActionIcon>
+						<Group gap="xs" wrap="nowrap" className="grow">
+							{playback && (
+								<>
+									<ActionIcon
+										aria-label={t`Previous`}
+										aria-disabled={at <= 0}
+										data-disabled={at <= 0 || undefined}
+										onClick={() => step(at - 1)}
+									>
+										<CaretLeftIcon size={20} aria-hidden />
+									</ActionIcon>
+									<Text
+										component="output"
+										size="sm"
+										className="whitespace-nowrap tabular-nums"
+										{...testId("present-map-position")}
+									>
+										{at + 1} / {order.length}
+									</Text>
+									<ActionIcon
+										aria-label={t`Next`}
+										aria-disabled={at >= order.length - 1}
+										data-disabled={at >= order.length - 1 || undefined}
+										onClick={() => step(at + 1)}
+									>
+										<CaretRightIcon size={20} aria-hidden />
+									</ActionIcon>
+								</>
+							)}
+							<ActionIcon
+								ms="auto"
+								aria-label={t`Recenter`}
+								title={t`Recenter`}
+								aria-disabled={moved !== framing}
+								data-disabled={moved !== framing || undefined}
+								onClick={() => setMoved(null)}
+							>
+								<CornersOutIcon size={20} aria-hidden />
+							</ActionIcon>
+						</Group>
 					</div>
 				</div>
 			)}

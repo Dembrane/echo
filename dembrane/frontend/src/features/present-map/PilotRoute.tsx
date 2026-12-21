@@ -40,6 +40,7 @@ function PilotSession({ projectId }: { projectId: string }) {
 						<Trans>Private Map</Trans>
 					</Title>
 					<Button
+						className="app-flush"
 						size="sm"
 						variant="subtle"
 						leftSection={<ArrowLeftIcon aria-hidden size={18} />}

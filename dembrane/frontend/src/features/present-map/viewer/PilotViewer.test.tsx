@@ -414,6 +414,17 @@ describe("PilotViewer", () => {
 		// A key point's card is narrower: it keeps the close-up.
 		choose("Key points");
 		expect(map().camera).toEqual({ id: "a", type: "closeup" });
+		act(() => {
+			for (const [report, element] of watched)
+				if (element === stage)
+					report(
+						[
+							{ contentRect: { height: 380, width: 270 } },
+						] as ResizeObserverEntry[],
+						{} as ResizeObserver,
+					);
+		});
+		await waitFor(() => expect(map().camera).toEqual({ type: "fit_focus" }));
 	});
 
 	it("says what is missing on an empty or partial map", async () => {

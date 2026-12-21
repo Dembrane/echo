@@ -40,7 +40,7 @@ msgstr "Упорядкувати"
 
 #: src/features/present-map/PilotRoute.tsx
 msgid "Back to Present"
-msgstr "Назад до розділу «Презентувати»"
+msgstr "До розділу «Презентувати»"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Clear search"

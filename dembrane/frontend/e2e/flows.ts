@@ -333,6 +333,10 @@ export const flows: Record<string, Flow> = {
 	"/w/:workspaceId/projects/:projectId/present/:presentationId/edit": {
 		params: { ...project, presentationId: "$presentation" },
 	},
+	"/w/:workspaceId/projects/:projectId/present/map": {
+		params: project,
+		variants: [...EMPTY],
+	},
 	"/w/:workspaceId/projects/:projectId/report": {
 		params: project,
 		roles: ["owner", "member"],
