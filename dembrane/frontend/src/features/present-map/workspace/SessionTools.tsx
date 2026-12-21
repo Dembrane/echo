@@ -6,12 +6,15 @@ import {
 	Group,
 	Loader,
 	Stack,
+	Text,
 	Tooltip,
 } from "@mantine/core";
 import { BroadcastIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { lazy, Suspense, useState } from "react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
+import { finishedTitle, runningSummary } from "@/features/processes/copy";
+import { useToolStatuses } from "@/features/processes/store";
 import { projectHref } from "../paths";
 import styles from "./workspace.module.css";
 
@@ -21,21 +24,36 @@ const LiveAnalysis = lazy(() => import("./LiveAnalysis"));
 export function SessionTools({ compact = false }: { compact?: boolean }) {
 	const { projectId, workspaceId } = useParams();
 	const [opened, setOpened] = useState(false);
+	const { present } = useToolStatuses(projectId);
 	if (!projectId) return null;
 	const editor = `${projectHref(projectId, workspaceId)}/present`;
 	const editorLabel = t`Presentation editor`;
+	// Reading and translation count different things. Keep the units with
+	// each task instead of adding them to the number of playable points.
+	const progress = present?.running
+		? runningSummary("present", present)
+		: present?.chit
+			? finishedTitle("present", present.chit.failed)
+			: undefined;
 	const liveLabel = t`Live analysis`;
 	const edit = (
-		<Button
-			color="gray"
-			variant="subtle"
-			size="sm"
-			component={I18nLink}
-			to={editor}
-			leftSection={<SlidersHorizontalIcon size={18} aria-hidden />}
-		>
-			{editorLabel}
-		</Button>
+		<Stack align="start" gap={0}>
+			<Button
+				color="gray"
+				variant="subtle"
+				size="sm"
+				component={I18nLink}
+				to={editor}
+				leftSection={<SlidersHorizontalIcon size={18} aria-hidden />}
+			>
+				{editorLabel}
+			</Button>
+			{progress && (
+				<Text size="sm" c="dimmed">
+					{progress}
+				</Text>
+			)}
+		</Stack>
 	);
 	return (
 		<>
@@ -46,9 +64,15 @@ export function SessionTools({ compact = false }: { compact?: boolean }) {
 			>
 				{compact ? (
 					<>
-						<Tooltip label={editorLabel} openDelay={250}>
+						<Tooltip
+							label={progress ? `${editorLabel} · ${progress}` : editorLabel}
+							openDelay={250}
+							multiline
+							maw="min(20rem, 90vw)"
+						>
 							<ActionIcon
 								aria-label={editorLabel}
+								aria-description={progress}
 								size="lg"
 								variant="subtle"
 								color="gray"

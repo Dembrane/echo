@@ -8,7 +8,11 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ProjectHomeView } from "./ProjectHomeView";
 
-const flag = vi.hoisted(() => ({ enabled: true }));
+const flag = vi.hoisted(() => ({ enabled: true, invited: false }));
+
+vi.mock("@/features/ask/ProjectAsk", () => ({
+	useProjectAsk: () => ({ enabled: flag.invited }),
+}));
 
 vi.mock("@/features/report-v2/flag", () => ({
 	get ENABLE_REPORT_V2() {
@@ -41,7 +45,7 @@ vi.mock("@/components/chat/hooks", () => ({
 }));
 
 vi.mock("@/features/processes/store", () => ({
-	useToolStatuses: () => ({}),
+	useToolStatuses: () => ({ present: { running: 1, total: 49 } }),
 }));
 
 vi.mock("../../primitives/BackButton", () => ({ BackButton: () => null }));
@@ -50,13 +54,15 @@ vi.mock("../../primitives/NavItem", () => ({
 	NavItem: ({
 		badge,
 		label,
+		process,
 		to,
 	}: {
 		badge?: ReactNode;
 		label: ReactNode;
+		process?: { status?: { total?: number } };
 		to: string;
 	}) => (
-		<a href={to}>
+		<a href={to} data-progress={process?.status?.total}>
 			<span>{label}</span>
 			{badge ? <span data-badge="true">{badge}</span> : null}
 		</a>
@@ -80,7 +86,10 @@ beforeAll(() => {
 		}));
 });
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	flag.invited = false;
+});
 
 function renderSidebar() {
 	return render(
@@ -110,6 +119,19 @@ it("puts Portal editor between Project brief and Ask", () => {
 			),
 	).toEqual(["home", "brief", "portal/welcome", "chats/new", "conversations"]);
 });
+
+it.each([false, true])(
+	"only shows editor progress on the editor shortcut (invited: %s)",
+	(invited) => {
+		flag.invited = invited;
+		renderSidebar();
+		const link = screen.getByRole("link", { name: /Present/ });
+		expect(link.getAttribute("href")).toBe(
+			`/w/w1/projects/p1/present${invited ? "/map?view=popcorn" : ""}`,
+		);
+		expect(link.getAttribute("data-progress")).toBe(invited ? null : "49");
+	},
+);
 
 describe("ProjectHomeView report map entry", () => {
 	it("shows Report map with Beta badge when ENABLE_REPORT_V2 is true", () => {

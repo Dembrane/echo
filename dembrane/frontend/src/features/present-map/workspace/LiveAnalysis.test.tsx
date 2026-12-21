@@ -10,10 +10,12 @@ import {
 	screen,
 	waitFor,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { resetProcesses, trackProcess } from "@/features/processes/store";
 import { bff } from "@/lib/bff";
 import LiveAnalysis from "./LiveAnalysis";
+import { SessionTools } from "./SessionTools";
 
 vi.mock("@/lib/bff", () => ({ bff: { get: vi.fn(), post: vi.fn() } }));
 vi.mock("@/components/popcorn/AiBudgetNotice", () => ({
@@ -39,7 +41,45 @@ beforeAll(() => {
 });
 afterEach(() => {
 	cleanup();
+	resetProcesses();
 	vi.clearAllMocks();
+});
+
+it("keeps translation and reading progress with their units on the presentation editor", () => {
+	const task = {
+		href: "/present",
+		projectId: "sample",
+		tool: "present" as const,
+	};
+	trackProcess("translate", task, {
+		detail: "0 of 49 texts translated",
+		done: 0,
+		total: 49,
+	});
+	trackProcess("read", task, {
+		detail: "Reading 2 of 8 conversations…",
+		done: 2,
+		total: 8,
+	});
+	render(
+		<I18nProvider i18n={i18n}>
+			<MantineProvider env="test">
+				<MemoryRouter initialEntries={["/projects/sample"]}>
+					<Routes>
+						<Route
+							path="/projects/:projectId"
+							element={<SessionTools compact />}
+						/>
+					</Routes>
+				</MemoryRouter>
+			</MantineProvider>
+		</I18nProvider>,
+	);
+	const editor = screen.getByRole("link", { name: "Presentation editor" });
+	expect(editor.getAttribute("aria-description")).toBe(
+		"0 of 49 texts translated · Reading 2 of 8 conversations…",
+	);
+	expect(bff.get).not.toHaveBeenCalled();
 });
 
 function open(session: object | null, canEdit = true) {

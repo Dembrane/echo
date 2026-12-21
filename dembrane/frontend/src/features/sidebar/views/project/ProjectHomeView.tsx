@@ -156,7 +156,11 @@ export const ProjectHomeView = () => {
 								: undefined
 						}
 						label={<Trans>Present</Trans>}
-						process={{ status: processes.present, tool: "present" }}
+						process={
+							ask.enabled
+								? undefined
+								: { status: processes.present, tool: "present" }
+						}
 						icon={PlayIcon}
 						badge={<Trans>Beta</Trans>}
 					/>

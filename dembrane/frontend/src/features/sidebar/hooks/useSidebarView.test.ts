@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { resolveSidebarView } from "./useSidebarView";
 
 describe("project navigation groups", () => {
+	it("keeps the Map player distinct from both editors for background updates", () => {
+		for (const section of ["present", "map", "present/map"]) {
+			expect(
+				resolveSidebarView(
+					`/en-US/w/w1/projects/p1/${section}/`,
+					"?view=popcorn",
+				).params?.section,
+			).toBe(section);
+		}
+	});
+
 	it.each(["overview", "access", "usage", "export", "advanced"])(
 		"opens %s inside Manage",
 		(section) => {

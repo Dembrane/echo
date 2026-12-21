@@ -311,7 +311,7 @@ export const AppBreadcrumbs = () => {
 					});
 				}
 				const section = params.section;
-				if (pathname.endsWith("/present/map")) {
+				if (section === "present/map") {
 					out.push({ label: PROJECT_SECTION_LABELS.map });
 				} else if (section === "conversations" && params.conversationId) {
 					// Detail page: link back to the conversations list first.
@@ -416,7 +416,6 @@ export const AppBreadcrumbs = () => {
 		chatQuery.data,
 		canvasQuery.data?.name,
 		isPopcornPath,
-		pathname,
 		isReleaseNotesPage,
 		support,
 		t,
