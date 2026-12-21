@@ -53,6 +53,12 @@
 .actions {
 	margin-inline-start: auto;
 }
+.session {
+	flex-shrink: 0;
+}
+.actions .session :global(.mantine-ActionIcon-root) {
+	padding-inline: 0;
+}
 .entities {
 	border: 0;
 	margin: 0;

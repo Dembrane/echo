@@ -4,6 +4,7 @@ import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -69,7 +70,6 @@ beforeAll(() => {
 });
 afterEach(() => {
 	cleanup();
-	sessionStorage.removeItem("present-map-introduction-seen");
 	vi.clearAllMocks();
 	vi.mocked(bff.get).mockReset();
 });
@@ -118,12 +118,11 @@ describe("the private Map", () => {
 		);
 	});
 
-	it("can decline without leaving Present, starting a read or losing access to the Map", async () => {
+	it("offers Map and Popcorn next to the preview without starting analysis or changing the screen", async () => {
 		vi.mocked(bff.get).mockResolvedValue({ enabled: true });
 		const { router } = show();
-		fireEvent.click(
-			await screen.findByRole("button", { name: "Keep using Present" }),
-		);
+		const play = await screen.findByRole("link", { name: "Play Popcorn" });
+		expect(play.getAttribute("href")).toBe(`${pilot}?view=popcorn`);
 		const link = await screen.findByRole("link", { name: "Private Map" });
 		expect(link.getAttribute("href")).toBe(pilot);
 		expect(screen.queryByText("Try the Map privately")).toBeNull();
@@ -132,14 +131,30 @@ describe("the private Map", () => {
 		expect(bff.post).not.toHaveBeenCalled();
 	});
 
+	it("keeps a private draft when the host changes from Map to Present and back", async () => {
+		vi.mocked(bff.get).mockResolvedValue(data);
+		const { router } = show(pilot);
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Add this view to story" }),
+		);
+		await act(() => router.navigate(`${pilot}?view=popcorn`));
+		expect(await screen.findByTestId("map-popcorn")).toBeTruthy();
+		await act(() => router.navigate(pilot));
+		await waitFor(() => expect(screen.queryByTestId("map-popcorn")).toBeNull());
+		fireEvent.click(screen.getByRole("button", { name: "Story" }));
+		expect(
+			screen.getByRole("button", { name: "Rehearse from start" }),
+		).toBeTruthy();
+		expect(openConfirm).not.toHaveBeenCalled();
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+
 	it("opens only the host projection and restores the previous results tab", async () => {
 		vi.mocked(bff.get).mockImplementation(async (path) =>
 			path.endsWith("/access") ? { enabled: true } : data,
 		);
 		const { router } = show();
-		fireEvent.click(
-			await screen.findByRole("link", { name: "Try the Map privately" }),
-		);
+		fireEvent.click(await screen.findByRole("link", { name: "Private Map" }));
 		expect(await screen.findByText(/Keep the benches/)).toBeTruthy();
 		expect(router.state.location.pathname).toBe(pilot);
 		expect(bff.get).toHaveBeenCalledWith(
@@ -188,9 +203,7 @@ describe("the private Map", () => {
 			path.endsWith("/access") ? { enabled: true } : data,
 		);
 		const { router } = show();
-		fireEvent.click(
-			await screen.findByRole("link", { name: "Try the Map privately" }),
-		);
+		fireEvent.click(await screen.findByRole("link", { name: "Private Map" }));
 		fireEvent.click(
 			await screen.findByRole("button", { name: "Add this view to story" }),
 		);

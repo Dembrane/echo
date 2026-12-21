@@ -8,7 +8,14 @@ import {
 	Stack,
 	Text,
 } from "@mantine/core";
-import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useReducer,
+	useRef,
+	useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { useProjectAsk } from "@/features/ask/ProjectAsk";
@@ -40,6 +47,7 @@ import { Desk, type DeskLayers } from "./workspace/Desk";
 import { Library, StoryActions } from "./workspace/Library";
 import {
 	arrival,
+	carryStageSelection,
 	inScope,
 	matchesScope,
 	navigation,
@@ -123,6 +131,7 @@ export function MapWorkshop({
 	const place: Place = onStage
 		? {
 				...here,
+				beforeCrop: null,
 				facet: "all",
 				focus: { points: resolved.snapshot.points.map((p) => p.id) },
 				kind: null,
@@ -227,12 +236,46 @@ export function MapWorkshop({
 	);
 	const visit = (patch: Partial<Place>, replace = false) => {
 		if (following) onFollow(false);
+		const next = carryStageSelection(place, patch, stageEntity, crop);
 		go({
-			patch: onStage ? { ...place, ...patch } : patch,
+			patch: onStage ? { ...place, ...next } : next,
 			replace,
 			type: "visit",
 		});
 	};
+	// Both dashboard shortcuts land on this route. A second visit should
+	// change the stage without remounting a draft or widening its selection.
+	const lastEntry = useRef(location.key);
+	useEffect(() => {
+		if (lastEntry.current === location.key) return;
+		lastEntry.current = location.key;
+		const params = new URLSearchParams(location.search);
+		if (params.has("story")) return;
+		const destination = arrival(location.search);
+		if (destination.panel) {
+			setPanel(destination.panel);
+			if (destination.panel === "library") setVersions(null);
+			return;
+		}
+		if (location.search && !params.has("view")) return;
+		const next = destination.trail.here;
+		setPreview(null);
+		setPanel(null);
+		visit({
+			pair: null,
+			people: next.people,
+			person: null,
+			view: {
+				...view,
+				entity:
+					params.get("view") === "conversations"
+						? "conversations"
+						: view.entity,
+				layout: next.view.layout,
+				playback: false,
+			},
+		});
+	});
 	const select = (change: Partial<PilotView>) => {
 		const next = { ...view, ...change };
 		if (
@@ -642,14 +685,6 @@ export function MapWorkshop({
 		const unavailable = following && !resolved;
 		const showOnMap = () => {
 			visit({
-				...(isPopcorn && crop
-					? {
-							focus:
-								stageEntity === "points"
-									? { points: crop }
-									: { conversations: crop },
-						}
-					: {}),
 				view: {
 					...view,
 					layout: isPopcorn ? "connections" : view.layout,

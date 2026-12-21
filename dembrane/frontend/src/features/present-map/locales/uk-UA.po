@@ -140,6 +140,10 @@ msgstr "Усі ключові думки"
 msgid "All types"
 msgstr "Усі типи"
 
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+#~ msgid "Analysis reads the project’s conversations, including any outside your filters. Playing existing points uses no model calls."
+#~ msgstr ""
+
 #: src/features/present-map/workspace/sequence.ts
 #: src/features/present-map/presentation/MapSlide.tsx
 msgid "Another conversation"
@@ -266,6 +270,7 @@ msgstr "Скасувати вибір"
 msgid "Clear type filter"
 msgstr "Очистити фільтр типів"
 
+#: src/features/present-map/workspace/SessionTools.tsx
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Close"
 msgstr "Закрити"
@@ -526,8 +531,8 @@ msgstr "Продовжити редагування"
 #~ msgstr "Продовжити репетицію"
 
 #: src/features/present-map/PilotInvitation.tsx
-msgid "Keep using Present"
-msgstr "Залишитися в розділі «Презентувати»"
+#~ msgid "Keep using Present"
+#~ msgstr "Залишитися в розділі «Презентувати»"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Key"
@@ -572,6 +577,10 @@ msgstr "Пов’язано на мапі"
 #: src/features/present-map/presentation/Popcorn.tsx
 msgid "List"
 msgstr "Список"
+
+#: src/features/present-map/workspace/SessionTools.tsx
+msgid "Live analysis"
+msgstr "Аналіз наживо"
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Live Map"
@@ -622,6 +631,10 @@ msgstr "Згадані іншими"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Network"
 msgstr "Мережа"
+
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+msgid "New results can appear on the public presentation."
+msgstr "Нові результати можуть з’явитися в публічній презентації."
 
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/workspace/Library.tsx
@@ -774,6 +787,10 @@ msgstr "Відкрити мапу звіту"
 msgid "Open slides"
 msgstr "Відкрити слайди"
 
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+msgid "Open the presentation editor to check this session’s settings."
+msgstr "Відкрийте редактор презентації, щоб перевірити налаштування цього сеансу."
+
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Opportunity"
 msgstr "Можливість"
@@ -811,9 +828,17 @@ msgstr "Відтворити з початку"
 msgid "Play key points"
 msgstr "Показати ключові думки"
 
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Play Popcorn"
+msgstr "Запустити Popcorn"
+
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Playback speed"
 msgstr "Швидкість відтворення"
+
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+msgid "Playback uses existing points. A new analysis also reads conversations outside your current selection."
+msgstr "Під час відтворення видно наявні тези. Новий аналіз також охоплює розмови поза поточною вибіркою."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
@@ -852,6 +877,10 @@ msgstr "Презентувати"
 #: src/features/present-map/PilotRoute.tsx
 msgid "Present is reading the first conversations."
 msgstr "Present читає перші розмови."
+
+#: src/features/present-map/workspace/SessionTools.tsx
+msgid "Presentation editor"
+msgstr "Редактор презентації"
 
 #: src/features/present-map/presentation/ReportReader.tsx
 msgid "Presentation mode"
@@ -1358,8 +1387,8 @@ msgid "Try again"
 msgstr "Спробувати ще раз"
 
 #: src/features/present-map/PilotInvitation.tsx
-msgid "Try the Map privately"
-msgstr "Спробувати карту приватно"
+#~ msgid "Try the Map privately"
+#~ msgstr "Спробувати карту приватно"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Undo"

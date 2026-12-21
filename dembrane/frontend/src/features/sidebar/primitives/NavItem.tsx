@@ -174,6 +174,7 @@ export const NavItem = ({
 		return (
 			<RailTip label={name} forceOpen={status?.popout}>
 				<NavLink
+					aria-current={forcedActive === false ? false : "page"}
 					to={localePath}
 					end={end}
 					onClick={onClick}
@@ -231,6 +232,7 @@ export const NavItem = ({
 
 	return (
 		<NavLink
+			aria-current={forcedActive === false ? false : "page"}
 			to={localePath}
 			end={end}
 			onClick={onClick}

@@ -967,6 +967,10 @@ msgstr "{hiddenCount} ocultas"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} leerá tus respuestas antes de la llamada y preparará una propuesta preliminar."
 
+#: src/components/sharing/LiveButton.tsx
+msgid "{hours, plural, one {Go live for # hour} other {Go live for # hours}}"
+msgstr "{hours, plural, one {Emitir en directo durante # hora} other {Emitir en directo durante # horas}}"
+
 #: src/components/invite/EmailChipsInput.tsx
 msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} direcciones requieren atención"
@@ -2510,6 +2514,10 @@ msgstr "Analizar"
 #: src/components/sharing/LiveButton.tsx
 msgid "Analyse now"
 msgstr "Analizar ahora"
+
+#: src/components/sharing/LiveButton.tsx
+msgid "Analyse once"
+msgstr "Analizar una vez"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/features/sidebar/views/org/OrgAiModelsView.tsx

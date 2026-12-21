@@ -967,6 +967,10 @@ msgstr "{hiddenCount} skryto"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} si před hovorem přečte vaše odpovědi a připraví návrh nabídky."
 
+#: src/components/sharing/LiveButton.tsx
+msgid "{hours, plural, one {Go live for # hour} other {Go live for # hours}}"
+msgstr "{hours, plural, one {Spustit živě na # hodinu} few {Spustit živě na # hodiny} other {Spustit živě na # hodin}}"
+
 #: src/components/invite/EmailChipsInput.tsx
 msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} addresses need attention"
@@ -2510,6 +2514,10 @@ msgstr "Analyzovat"
 #: src/components/sharing/LiveButton.tsx
 msgid "Analyse now"
 msgstr "Analyzovat hned"
+
+#: src/components/sharing/LiveButton.tsx
+msgid "Analyse once"
+msgstr "Analyzovat jednou"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/features/sidebar/views/org/OrgAiModelsView.tsx

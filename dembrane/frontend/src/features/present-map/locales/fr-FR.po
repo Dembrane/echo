@@ -140,6 +140,10 @@ msgstr "Tous les points clés"
 msgid "All types"
 msgstr "Tous les types"
 
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+#~ msgid "Analysis reads the project’s conversations, including any outside your filters. Playing existing points uses no model calls."
+#~ msgstr ""
+
 #: src/features/present-map/workspace/sequence.ts
 #: src/features/present-map/presentation/MapSlide.tsx
 msgid "Another conversation"
@@ -266,6 +270,7 @@ msgstr "Effacer la sélection"
 msgid "Clear type filter"
 msgstr "Effacer le filtre par type"
 
+#: src/features/present-map/workspace/SessionTools.tsx
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Close"
 msgstr "Fermer"
@@ -526,8 +531,8 @@ msgstr "Continuer à modifier"
 #~ msgstr "Continuer la répétition"
 
 #: src/features/present-map/PilotInvitation.tsx
-msgid "Keep using Present"
-msgstr "Continuer avec Présenter"
+#~ msgid "Keep using Present"
+#~ msgstr "Continuer avec Présenter"
 
 #: src/features/present-map/workspace/Tools.tsx
 msgid "Key"
@@ -572,6 +577,10 @@ msgstr "Lié sur la carte"
 #: src/features/present-map/presentation/Popcorn.tsx
 msgid "List"
 msgstr "Liste"
+
+#: src/features/present-map/workspace/SessionTools.tsx
+msgid "Live analysis"
+msgstr "Analyse en direct"
 
 #: src/features/present-map/room/RoomPreview.tsx
 msgid "Live Map"
@@ -622,6 +631,10 @@ msgstr "Cités par d’autres"
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "Network"
 msgstr "Réseau"
+
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+msgid "New results can appear on the public presentation."
+msgstr "Les nouveaux résultats peuvent apparaître dans la présentation publique."
 
 #: src/features/present-map/workspace/Library.tsx
 #: src/features/present-map/workspace/Library.tsx
@@ -774,6 +787,10 @@ msgstr "Ouvrir la carte du rapport"
 msgid "Open slides"
 msgstr "Ouvrir les diapositives"
 
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+msgid "Open the presentation editor to check this session’s settings."
+msgstr "Ouvrez l’éditeur de présentation pour consulter les paramètres de cette séance."
+
 #: src/features/present-map/presentation/StakeholderSlide.tsx
 msgid "Opportunity"
 msgstr "Possibilité"
@@ -811,9 +828,17 @@ msgstr "Lire depuis le début"
 msgid "Play key points"
 msgstr "Faire défiler les points clés"
 
+#: src/features/present-map/PilotInvitation.tsx
+msgid "Play Popcorn"
+msgstr "Lancer Popcorn"
+
 #: src/features/present-map/workspace/Playback.tsx
 msgid "Playback speed"
 msgstr "Vitesse de lecture"
+
+#: src/features/present-map/workspace/LiveAnalysis.tsx
+msgid "Playback uses existing points. A new analysis also reads conversations outside your current selection."
+msgstr "La lecture affiche les points existants. Une nouvelle analyse inclut aussi les conversations en dehors de votre sélection."
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Points over time"
@@ -852,6 +877,10 @@ msgstr "Présenter"
 #: src/features/present-map/PilotRoute.tsx
 msgid "Present is reading the first conversations."
 msgstr "Present lit les premières conversations."
+
+#: src/features/present-map/workspace/SessionTools.tsx
+msgid "Presentation editor"
+msgstr "Éditeur de présentation"
 
 #: src/features/present-map/presentation/ReportReader.tsx
 msgid "Presentation mode"
@@ -1358,8 +1387,8 @@ msgid "Try again"
 msgstr "Réessayer"
 
 #: src/features/present-map/PilotInvitation.tsx
-msgid "Try the Map privately"
-msgstr "Essayer la carte en privé"
+#~ msgid "Try the Map privately"
+#~ msgstr "Essayer la carte en privé"
 
 #: src/features/present-map/StoryPanel.tsx
 msgid "Undo"

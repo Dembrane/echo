@@ -88,6 +88,7 @@ import {
 	useAiBudgetWall,
 } from "@/components/workspace/AiBudgetWall";
 import { API_BASE_URL } from "@/config";
+import { PilotInvitation } from "@/features/present-map/PilotInvitation";
 import { useAutoSave } from "@/hooks/useAutoSave";
 import { useFreeAllowance } from "@/hooks/useFreeAllowance";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
@@ -352,6 +353,7 @@ function DraftPreview({
 	const save = usePopcornSettingsMutation(projectId, presentation.id);
 	return (
 		<Preview
+			projectId={projectId}
 			block={block}
 			notShown={notShown}
 			presentation={presentation}
@@ -396,6 +398,7 @@ function PresentationTitle({
 }
 
 function Preview({
+	projectId,
 	presentation,
 	draft = false,
 	revision = 0,
@@ -403,6 +406,7 @@ function Preview({
 	block,
 	notShown = false,
 }: {
+	projectId?: string;
 	presentation: Presentation;
 	draft?: boolean;
 	revision?: number;
@@ -433,6 +437,7 @@ function Preview({
 						</Text>
 					</>
 				)}
+				{projectId && <PilotInvitation projectId={projectId} />}
 			</Group>
 			<div className={classes.viewport} ref={ref}>
 				<div

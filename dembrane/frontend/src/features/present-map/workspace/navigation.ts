@@ -23,6 +23,8 @@ export interface Place {
 	pair: string | null;
 	person?: string | null;
 	focus: Focus | null;
+	/** Keep the wider keyboard available when the host returns to the stage. */
+	beforeCrop?: { entity: PilotView["entity"]; focus: Focus | null } | null;
 	facet: "all" | "verified" | "unverified" | "room" | "live";
 	kind: string | null;
 }
@@ -67,6 +69,35 @@ export function arrival(search: string): { trail: Trail; panel: Panel } {
 		trail: { back: [], forward: [], here },
 	};
 }
+/** A cropped set follows the host into Map, Slides or a story. On returning
+ * to the same keyboard, let the original handles and hidden ids filter the
+ * source once. Applying a time window again to its own subset would shrink it. */
+export function carryStageSelection(
+	place: Place,
+	patch: Partial<Place>,
+	entity: PilotView["entity"],
+	crop: string[] | null,
+): Partial<Place> {
+	if (patch.focus !== undefined) return { ...patch, beforeCrop: null };
+	const next = { ...place, ...patch };
+	const onStage = !place.people && place.view.layout === "popcorn";
+	const toStage = !next.people && next.view.layout === "popcorn";
+	if (onStage && !toStage && crop) {
+		return {
+			...patch,
+			beforeCrop: { entity, focus: place.focus },
+			focus: {
+				...place.focus,
+				...(entity === "points" ? { points: crop } : { conversations: crop }),
+			},
+		};
+	}
+	if (!onStage && toStage && place.beforeCrop?.entity === next.view.entity) {
+		return { ...patch, beforeCrop: null, focus: place.beforeCrop.focus };
+	}
+	return patch;
+}
+
 export function navigation(state: Trail, action: Navigation): Trail {
 	const { here, back, forward } = state;
 	if (action.type === "back" || action.type === "forward") {

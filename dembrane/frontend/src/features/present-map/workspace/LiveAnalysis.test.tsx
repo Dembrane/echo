@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { bff } from "@/lib/bff";
+import LiveAnalysis from "./LiveAnalysis";
+
+vi.mock("@/lib/bff", () => ({ bff: { get: vi.fn(), post: vi.fn() } }));
+vi.mock("@/components/popcorn/AiBudgetNotice", () => ({
+	AiBudgetNotice: () => null,
+}));
+vi.mock("@/components/workspace/AiBudgetWall", () => ({
+	AiBudgetWall: () => null,
+	useAiBudgetWall: () => ({ openFor: vi.fn() }),
+}));
+vi.mock("@/components/common/Toaster", () => ({
+	toast: { error: vi.fn(), success: vi.fn() },
+}));
+
+beforeAll(() => {
+	i18n.load("en-US", {});
+	i18n.activate("en-US");
+	window.matchMedia = vi.fn().mockImplementation((media) => ({
+		addEventListener() {},
+		matches: false,
+		media,
+		removeEventListener() {},
+	}));
+});
+afterEach(() => {
+	cleanup();
+	vi.clearAllMocks();
+});
+
+function open(session: object | null, canEdit = true) {
+	vi.mocked(bff.get).mockResolvedValue({
+		can_edit: canEdit,
+		presentation: session,
+	});
+	const client = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
+	render(
+		<I18nProvider i18n={i18n}>
+			<MantineProvider>
+				<QueryClientProvider client={client}>
+					<MemoryRouter>
+						<LiveAnalysis projectId="sample" />
+					</MemoryRouter>
+				</QueryClientProvider>
+			</MantineProvider>
+		</I18nProvider>,
+	);
+}
+
+const prepared = { id: "stage", settings: { public: true } };
+
+it("reads the current presentation without creating a session or running a model", async () => {
+	open(null);
+	await screen.findByText(/Open the presentation editor/);
+	expect(bff.get).toHaveBeenCalledWith("/present/projects/sample");
+	expect(bff.post).not.toHaveBeenCalled();
+	expect(screen.queryByRole("button")).toBeNull();
+});
+it("defaults to one read and warns when results may appear on a public screen", async () => {
+	open(prepared);
+	const once = await screen.findByRole("button", { name: "Analyse once" });
+	expect(screen.getByText(/public presentation/)).toBeTruthy();
+	expect(screen.getByText(/outside your current selection/)).toBeTruthy();
+	expect(bff.post).not.toHaveBeenCalled();
+	fireEvent.click(once);
+	await waitFor(() =>
+		expect(bff.post).toHaveBeenCalledWith("/popcorn/stage/refresh"),
+	);
+	expect(bff.post).toHaveBeenCalledTimes(1);
+});
+it("keeps the existing live session stoppable at the budget limit", async () => {
+	open({ ...prepared, ai_budget: { exhausted: true }, loop: { mode: "live" } });
+	fireEvent.click(await screen.findByRole("button", { name: "Stop live" }));
+	await waitFor(() =>
+		expect(bff.post).toHaveBeenCalledWith("/popcorn/stage/live/stop"),
+	);
+});
+it("does not offer analysis to someone without permission to edit this presentation", async () => {
+	open(prepared, false);
+	await screen.findByText(/Open the presentation editor/);
+	expect(screen.queryByRole("button")).toBeNull();
+	expect(bff.post).not.toHaveBeenCalled();
+});

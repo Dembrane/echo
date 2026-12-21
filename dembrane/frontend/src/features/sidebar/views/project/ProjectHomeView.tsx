@@ -33,7 +33,7 @@ export const ProjectHomeView = () => {
 		workspaceId: string;
 		projectId: string;
 	}>();
-	const { pathname } = useLocation();
+	const { pathname, search } = useLocation();
 	const { workspace } = useWorkspace();
 	// Observers are read-only and have no chat access. Hide the Ask tab and skip
 	// its count query (it 403s for them); passing "" disables the query.
@@ -57,6 +57,9 @@ export const ProjectHomeView = () => {
 
 	if (!workspaceId || !projectId) return null;
 	const base = `/w/${workspaceId}/projects/${projectId}`;
+	const onWorkshop = pathname.includes(`${base}/present/map`);
+	const presenting =
+		onWorkshop && new URLSearchParams(search).get("view") === "popcorn";
 	const popcornActive = pathname.includes(
 		`/projects/${projectId}/library/popcorn`,
 	);
@@ -141,11 +144,15 @@ export const ProjectHomeView = () => {
 				)}
 				{ENABLE_PRESENT && (
 					<NavItem
-						to={`${base}/present`}
+						to={
+							ask.enabled
+								? `${base}/present/map?view=popcorn`
+								: `${base}/present`
+						}
 						active={
 							ask.enabled
-								? !pathname.includes(`${base}/present/map`) &&
-									pathname.includes(`${base}/present`)
+								? presenting ||
+									(!onWorkshop && pathname.includes(`${base}/present`))
 								: undefined
 						}
 						label={<Trans>Present</Trans>}
@@ -184,8 +191,7 @@ export const ProjectHomeView = () => {
 					to={ask.enabled ? `${base}/present/map` : `${base}/map`}
 					active={
 						ask.enabled
-							? pathname.includes(`${base}/present/map`) ||
-								pathname.includes(`${base}/map`)
+							? (onWorkshop && !presenting) || pathname.includes(`${base}/map`)
 							: undefined
 					}
 					label={<Trans>Map</Trans>}

@@ -1,7 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { Button, Group } from "@mantine/core";
-import { useSessionStorage } from "@mantine/hooks";
-import { MapTrifoldIcon } from "@phosphor-icons/react";
+import { MapTrifoldIcon, PopcornIcon } from "@phosphor-icons/react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { usePilotAccess } from "./api";
@@ -12,43 +11,42 @@ export function pilotHref(projectId: string, workspaceId?: string) {
 	return `${projectHref(projectId, workspaceId)}/present/map`;
 }
 
+/** The preview stays faithful to the current screen. Hosts can explore the
+ * same project privately without changing a published link or going live. */
 export function PilotInvitation({ projectId }: { projectId: string }) {
 	const access = usePilotAccess(projectId);
 	if (access.isError || access.data?.enabled !== true) return null;
-	return <Invite projectId={projectId} />;
+	return <Explore projectId={projectId} />;
 }
 
-function Invite({ projectId }: { projectId: string }) {
+function Explore({ projectId }: { projectId: string }) {
 	const { workspaceId } = useParams();
-	// Remember only the introduction, never a project, a filter or a story.
-	const [seen, setSeen] = useSessionStorage({
-		defaultValue: false,
-		getInitialValueInEffect: false,
-		key: "present-map-introduction-seen",
-	});
 	if (!usePilotCatalog()) return null;
+	const path = pilotHref(projectId, workspaceId);
 	return (
-		<Group gap="xs">
+		<Group gap={0} ms="auto" wrap="wrap">
 			<Button
-				size="sm"
-				variant={seen ? "subtle" : "outline"}
+				size="compact-sm"
+				variant="subtle"
+				color="gray"
 				component={I18nLink}
-				onClick={() => setSeen(true)}
 				state={{ mapFrom: "present" }}
-				to={pilotHref(projectId, workspaceId)}
-				leftSection={<MapTrifoldIcon aria-hidden size={18} />}
+				to={path}
+				leftSection={<MapTrifoldIcon aria-hidden size={17} />}
 			>
-				{seen ? (
-					<Trans>Private Map</Trans>
-				) : (
-					<Trans>Try the Map privately</Trans>
-				)}
+				<Trans>Private Map</Trans>
 			</Button>
-			{!seen && (
-				<Button size="sm" variant="subtle" onClick={() => setSeen(true)}>
-					<Trans>Keep using Present</Trans>
-				</Button>
-			)}
+			<Button
+				size="compact-sm"
+				variant="subtle"
+				color="gray"
+				component={I18nLink}
+				state={{ mapFrom: "present" }}
+				to={`${path}?view=popcorn`}
+				leftSection={<PopcornIcon aria-hidden size={17} />}
+			>
+				<Trans>Play Popcorn</Trans>
+			</Button>
 		</Group>
 	);
 }

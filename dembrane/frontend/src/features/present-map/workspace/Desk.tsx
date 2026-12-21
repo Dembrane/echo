@@ -17,6 +17,7 @@ import type { PilotView } from "../viewer/model";
 import type { MapLayers } from "../viewer/PilotViewer";
 import { matchesScope, type Panel, type Place, type Trail } from "./navigation";
 import { Playback } from "./Playback";
+import { SessionTools } from "./SessionTools";
 import {
 	Arrangements,
 	EntityPicker,
@@ -177,6 +178,7 @@ export function Desk({
 			<header className={classes.header}>
 				<EntityPicker place={place} onSelect={pickEntity} />
 				<div className={classes.actions}>
+					{ask.enabled && <SessionTools compact />}
 					{!ask.enabled && (
 						<Tool icon={ChatCircleDotsIcon} label={t`Ask`} action={mapAsk} />
 					)}

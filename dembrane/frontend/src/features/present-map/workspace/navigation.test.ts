@@ -11,6 +11,7 @@ import {
 import { buildIndex } from "@/features/report-v2/model/index";
 import {
 	arrival,
+	carryStageSelection,
 	inScope,
 	navigation,
 	restrict,
@@ -54,6 +55,42 @@ beforeAll(() => {
 });
 
 describe("moving between the Map and its subjects", () => {
+	it("keeps a cropped set on the Map and restores the full keyboard on return", () => {
+		const source = { ...start, view };
+		const map = {
+			...source,
+			...carryStageSelection(source, { view: start.view }, "points", [one.id]),
+		};
+		expect(inScope(snapshot, map).points).toEqual([one]);
+		const returned = {
+			...map,
+			...carryStageSelection(map, { view }, "points", null),
+		};
+		expect(inScope(snapshot, returned).points).toEqual(snapshot.points);
+		expect(returned.beforeCrop).toBeNull();
+	});
+
+	it("a subset of conversation titles cannot restore excluded sibling points", () => {
+		const source = {
+			...start,
+			focus: { points: [one.id] },
+			view: { ...view, entity: "conversations" as const },
+		};
+		const map = {
+			...source,
+			...carryStageSelection(source, { view: start.view }, "conversations", [
+				one.conversationId,
+			]),
+		};
+		expect(inScope(snapshot, map).points).toEqual([one]);
+		const away = carryStageSelection(
+			map,
+			{ focus: { points: [two.id] } },
+			"points",
+			null,
+		);
+		expect(away.beforeCrop).toBeNull();
+	});
 	it("opens a named surface, ignores URL text, and keeps browser detours out of a story", () => {
 		const entry = arrival("?view=popcorn&query=secret&selectedId=anything");
 		expect(entry.trail.here.view).toMatchObject({

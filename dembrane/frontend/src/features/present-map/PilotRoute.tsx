@@ -15,6 +15,7 @@ import { projectHref } from "./paths";
 import { RoomPreview } from "./room/RoomPreview";
 import { initialStory } from "./story";
 import { useRehearsal } from "./useRehearsal";
+import { SessionTools } from "./workspace/SessionTools";
 import classes from "./workspace/workspace.module.css";
 
 function PilotSession({ projectId }: { projectId: string }) {
@@ -103,9 +104,7 @@ function PilotSession({ projectId }: { projectId: string }) {
 					/>
 				) : query.data.points.length === 0 &&
 					!rehearsal.story.steps.length &&
-					(!search ||
-						(query.data.awaiting &&
-							new URLSearchParams(search).get("view") === "popcorn")) ? (
+					(!search || new URLSearchParams(search).get("view") === "popcorn") ? (
 					<Stack p="md" align="start">
 						{query.data.awaiting ? (
 							<>
@@ -130,6 +129,7 @@ function PilotSession({ projectId }: { projectId: string }) {
 								</Trans>
 							</Text>
 						)}
+						<SessionTools />
 						<Button
 							component={I18nLink}
 							to={`${projectHref(projectId, workspaceId)}/map`}
