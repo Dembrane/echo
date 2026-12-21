@@ -63,9 +63,11 @@
 	min-height: 0;
 	overflow: hidden;
 }
-.workspace:not([data-rail]) > section {
+.workspace > .sheet > section {
 	height: 100%;
 	flex: 1;
+	width: 100%;
+	min-width: 0;
 }
 .rail {
 	flex-shrink: 0;
@@ -77,6 +79,7 @@
 .slides {
 	position: relative;
 	min-height: 0;
+	min-width: 0;
 	flex: 1;
 }
 .show[aria-hidden] {
@@ -101,7 +104,7 @@
 	.workspace {
 		flex-direction: column;
 	}
-	.workspace[data-rail] > section {
+	.workspace[data-rail] > .sheet {
 		height: 46%;
 		flex: none;
 		width: 100%;

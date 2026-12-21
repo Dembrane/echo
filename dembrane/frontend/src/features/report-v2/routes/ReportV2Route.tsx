@@ -884,7 +884,11 @@ function ReportV2Dashboard() {
 				reportKey={String(detail.id)}
 				topBarActions={topBarActions}
 				reader={
-					ask.enabled && !coversSeveralProjects
+					(ask.enabled ||
+						detail.artifact.chapters.some(
+							(chapter) => chapter.stage.savedView,
+						)) &&
+					!coversSeveralProjects
 						? {
 								mode: "dashboard",
 								render: (surface) => (

@@ -23,7 +23,10 @@ import { PilotRoute } from "./PilotRoute";
 // exercise Suspense and the request, without timing the test runner's bundler.
 import "./PilotSession";
 
-vi.mock("@/lib/bff", () => ({ bff: { get: vi.fn(), post: vi.fn() } }));
+vi.mock("@/lib/bff", () => ({
+	bff: { get: vi.fn(), post: vi.fn(), put: vi.fn() },
+}));
+vi.mock("@/features/report-v2/flag", () => ({ ENABLE_REPORT_V2: true }));
 // Exercise the real invitation link without asking jsdom to draw its canvas.
 vi.mock("react-qrcode-logo", () => ({ QRCode: () => null }));
 vi.mock("./i18n", () => ({ usePilotCatalog: () => true }));
@@ -93,6 +96,7 @@ function show(entry = origin) {
 					{ element: <PilotInvitation projectId="demo" />, path: "present" },
 					{ element: <div>Ask home</div>, path: "chats/new" },
 					{ element: <PilotRoute />, path: "present/map" },
+					{ element: <div>New report draft</div>, path: "report/map" },
 				],
 				path: "/:language/w/:workspaceId/projects/:projectId",
 			},
@@ -112,6 +116,74 @@ function show(entry = origin) {
 }
 
 describe("the private Map", () => {
+	it("asks before saving, then builds a draft from the pinned revision without private notes", async () => {
+		const verified: PilotSnapshot["points"] = [1, 2, 3].map((n) => ({
+			...data.points[0],
+			id: `k123456789a${n}`,
+			origin: "receipt",
+			phrase: `Bench ${n}`,
+			verified: true,
+		}));
+		vi.mocked(bff.get).mockResolvedValue({
+			...data,
+			canBuildReport: true,
+			points: [...verified, ...data.points],
+		});
+		const id = crypto.randomUUID();
+		vi.mocked(bff.put).mockResolvedValueOnce({
+			id,
+			title: "Private sequence",
+			version: 3,
+		});
+		vi.mocked(bff.post).mockResolvedValueOnce({ id: 8, status: "draft" });
+		const { router } = show(pilot);
+		fireEvent.click(await screen.findByRole("button", { name: "Add view" }));
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Build a report" }),
+		);
+		expect(
+			await screen.findByText("3 verified key points from 1 conversation"),
+		).toBeTruthy();
+		expect(screen.getByText("1 live point will be left out.")).toBeTruthy();
+		const save = screen.getByRole("button", { name: "Save and create draft" });
+		expect(save.hasAttribute("disabled")).toBe(true);
+		fireEvent.change(screen.getByRole("textbox", { name: /Sequence name/ }), {
+			target: { value: "Private sequence" },
+		});
+		fireEvent.change(
+			screen.getByRole("textbox", { name: /What should the report explain/ }),
+			{ target: { value: "Show disagreements" } },
+		);
+		expect(bff.put).not.toHaveBeenCalled();
+		expect(bff.post).not.toHaveBeenCalled();
+		fireEvent.click(save);
+		expect(await screen.findByText("New report draft")).toBeTruthy();
+		expect(bff.put).toHaveBeenCalledOnce();
+		expect(bff.post).toHaveBeenCalledWith(
+			`/present/projects/demo/map-pilot/stories/${id}/report`,
+			{ excluded: 1, instructions: "Show disagreements", version: 3 },
+		);
+		expect(router.state.location.search).toBe("?version=8");
+		expect(openConfirm).not.toHaveBeenCalled();
+	});
+
+	it("keeps a view with no eligible sources editable without offering a draft", async () => {
+		vi.mocked(bff.get).mockResolvedValue({ ...data, canBuildReport: true });
+		show(pilot);
+		fireEvent.click(await screen.findByRole("button", { name: "Add view" }));
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Build a report" }),
+		);
+		expect((await screen.findByRole("alert")).textContent).toContain(
+			"need verification",
+		);
+		expect(
+			screen.queryByRole("button", { name: "Save and create draft" }),
+		).toBeNull();
+		expect(bff.put).not.toHaveBeenCalled();
+		expect(bff.post).not.toHaveBeenCalled();
+	});
+
 	it("keeps an uninvited project on the existing page without fetching results", async () => {
 		vi.mocked(bff.get).mockResolvedValue({ enabled: false });
 		const { client } = show();

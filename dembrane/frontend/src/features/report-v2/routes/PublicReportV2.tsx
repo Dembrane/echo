@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { Stack, Text } from "@mantine/core";
+import { lazy, Suspense } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { Logo } from "@/components/common/Logo";
@@ -8,6 +9,12 @@ import { testId } from "@/lib/testUtils";
 import { usePublicReportV2 } from "../api";
 import { useReportV2Catalog } from "../i18n";
 import { ReportV2 } from "../ui/ReportV2";
+
+const PublishedReader = lazy(() =>
+	import("@/features/present-map/presentation/ReportReader").then((m) => ({
+		default: m.PublishedReader,
+	})),
+);
 
 export function ReportEmbed() {
 	const { reportId = "" } = useParams<{ reportId: string }>();
@@ -85,6 +92,18 @@ export function PublicReportV2({
 			initialViewId={initialViewId}
 			portalHref={portalHref}
 			reportKey={String(data.id)}
+			reader={
+				data.artifact.chapters.some((chapter) => chapter.stage.savedView)
+					? {
+							mode: "public",
+							render: (surface) => (
+								<Suspense fallback={<BeautifulLoading quiet />}>
+									<PublishedReader surface={surface} portalHref={portalHref} />
+								</Suspense>
+							),
+						}
+					: undefined
+			}
 		/>
 	);
 }

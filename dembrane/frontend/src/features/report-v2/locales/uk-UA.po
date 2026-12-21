@@ -137,6 +137,10 @@ msgstr "{0} Popcorns у {conversationCount} з {totalConversations} розмов
 msgid "{bins} time steps from {first} to {last}."
 msgstr "{bins} часових проміжків від {first} до {last}."
 
+#: src/features/report-v2/ui/labels.ts
+msgid "{c, plural, one {# conversation} other {# conversations}}"
+msgstr "{c, plural, one {# розмови} few {# розмов} many {# розмов} other {# розмови}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{conversations} conversations"
@@ -145,6 +149,10 @@ msgstr "{conversations} розмов"
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "{count, plural, one {# moment} other {# moments}}"
 msgstr "{count, plural, one {# момент} few {# моменти} many {# моментів} other {# моментів}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{n, plural, one {# key point} other {# key points}}"
+msgstr "{n, plural, one {# ключова теза} few {# ключові тези} many {# ключових тез} other {# ключової тези}}"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{on} Popcorns placed between {left} and {right}, and between {bottom} and {top}."
@@ -173,6 +181,10 @@ msgstr "{pct}% на осі"
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "{points, plural, one {the key point} other {all # key points}}"
 msgstr "{points, plural, =1 {ключовий пункт} one {# із # ключових пунктів} few {усі # ключові пункти} many {усі # ключових пунктів} other {усі # ключових пунктів}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{points} from {conversations}"
+msgstr "{points} з {conversations}"
 
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
@@ -621,6 +633,11 @@ msgid "Loading transcript"
 msgstr "Завантаження стенограми"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Local Map"
+msgstr "Локальна мапа"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 msgid "Map"
 msgstr "Карта"
@@ -806,6 +823,7 @@ msgstr "Планування звіту на основі {views}"
 msgid "Please check back later or contact the project owner for more information."
 msgstr "Будь ласка, перевірте пізніше або зверніться до власника проєкту за додатковою інформацією."
 
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
 msgid "Popcorn"
 msgstr "Popcorn"
@@ -984,6 +1002,10 @@ msgid "Similar conversations"
 msgstr "Схожі розмови"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Slides"
+msgstr "Слайди"
+
+#: src/features/report-v2/ui/labels.ts
 msgid "Smaller groups"
 msgstr "Менші групи"
 
@@ -1139,6 +1161,8 @@ msgstr "Ця версія показує максимальну кількіст
 msgid "Three pulls"
 msgstr "Три напрями"
 
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 msgid "Timeline"
 msgstr "Хронологія"

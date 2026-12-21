@@ -58,6 +58,7 @@ import {
 	type ReportAction,
 	reportReducer,
 	resolveArtifactCode,
+	savedViewNodes,
 	selectionToNodeCode,
 } from "./state";
 import { TopBar } from "./TopBar";
@@ -603,10 +604,16 @@ function LoadedReport({
 			if (!chapter) return;
 			setAtCover(target === null);
 			setUserPickedView(false);
-			dispatch({ chapter, index: chapterIndex, type: "SET_CHAPTER" });
+			dispatch({
+				chapter,
+				index: chapterIndex,
+				resultIds:
+					target === null ? undefined : savedViewNodes(artifact, chapter),
+				type: "SET_CHAPTER",
+			});
 			setCamera({ type: "fit_all" });
 		},
-		[artifact.chapters],
+		[artifact],
 	);
 
 	const handleUpdateFilters = useCallback((patch: Partial<Filters>) => {

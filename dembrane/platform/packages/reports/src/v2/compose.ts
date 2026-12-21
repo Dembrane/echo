@@ -825,6 +825,31 @@ export const chapterScope: ChapterScope = (spec, source, chapter) => {
   const seenPopcorns = new Set<string>();
   const explicitConvIds = new Set<string>();
 
+  if (chapter.stage.savedView) {
+    // Sample across conversations inside this view only. Give a dissenting
+    // observation a chance even when one long conversation dominates it.
+    const groups = new Map<string, string[]>();
+    for (const id of chapter.stage.savedView.ids) {
+      const point = popcornById.get(id);
+      if (!point) continue;
+      const group = groups.get(point.conversationId) ?? [];
+      group.push(id);
+      groups.set(point.conversationId, group);
+    }
+    const lists = [...groups.values()].map((list) => list.sort(cmp));
+    const picked = roundRobinTake(lists, MAX_CHAPTER_SCOPE_POPCORNS, MAX_CHAPTER_SCOPE_POPCORNS);
+    const dissent = chapter.stage.savedView.ids.find(
+      (id) => sourcePopcornByNodeId.get(id)?.kind === "objection",
+    );
+    if (dissent && !picked.includes(dissent) && picked.length) picked[picked.length - 1] = dissent;
+    const homes = new Set(picked.map((id) => popcornById.get(id)?.conversationId));
+    return {
+      popcornIds: picked,
+      conversationIds: spec.conversations.filter((c) => homes.has(c.id)).map((c) => c.id),
+      withSummaries: chapter.stage.entityMode === "conversations",
+    };
+  }
+
   const addPopcorn = (id: string) => {
     if (popcornIds.length >= MAX_CHAPTER_SCOPE_POPCORNS) return;
     if (!popcornById.has(id) || seenPopcorns.has(id)) return;

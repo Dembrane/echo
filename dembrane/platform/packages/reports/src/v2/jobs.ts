@@ -42,6 +42,7 @@ import { hydrateReportV2 } from "./hydrate";
 import { otherProjectIds, sourceConversationNodeId, sourcePopcornNodeId } from "./keys";
 import { lexicalVectors } from "./lexical";
 import { placeNewNodes } from "./place";
+import { composeViews, selectSavedSource, ViewPlan } from "./saved-views";
 import { aggregateLabels, anchorTexts, checkSignals, prefilterOff } from "./signal";
 import { readLiveSnapshot, readSourceSnapshot } from "./source";
 import { reportV2Storage } from "./storage";
@@ -78,6 +79,7 @@ export const generateReportV2 = defineJob(
     language: z.string().default("en"),
     userInstructions: z.string().default(""),
     storyFrom: z.enum(STORY_FROM).default("all"),
+    savedViews: ViewPlan.optional(),
     /** The other projects the map covers, in the workspace of `projectId` (decision B). */
     otherProjectIds: z.array(z.string()).optional(),
   }),
@@ -444,7 +446,20 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
           { type: "collecting", detail: {} },
           "Collecting Popcorns and conversations",
         );
-        const snapshot = await doReadSource(d.db, p.projectId, p.language, p.otherProjectIds ?? []);
+        const live = await doReadSource(d.db, p.projectId, p.language, p.otherProjectIds ?? []);
+        const snapshot = live && p.savedViews ? selectSavedSource(live, p.savedViews) : live;
+        if (
+          p.savedViews &&
+          (!snapshot || p.storyFrom !== "verified" || p.otherProjectIds?.length)
+        ) {
+          await doMarkError(
+            d,
+            p,
+            "SOURCE_CHANGED",
+            "A saved view changed. Review the selection and try again.",
+          );
+          return null;
+        }
         if (!snapshot || snapshot.popcorns.length < 3) {
           await doMarkError(
             d,
@@ -583,7 +598,7 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
       let proposeAnswer: ProposeAnswer | null = null;
       let anchorRecord: Record<string, number[]> | null = null;
 
-      if (ai) {
+      if (ai && !p.savedViews) {
         const proposeStep = await runStep(
           "propose",
           async () => {
@@ -630,7 +645,7 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
         addUsage(totalUsage, proposeStep.usage);
       }
 
-      const deterministic = doDeterministicCandidates(skeleton, source);
+      const deterministic = p.savedViews ? [] : doDeterministicCandidates(skeleton, source);
       const proposal = proposeAnswer ? doValidateProposal(skeleton, source, proposeAnswer) : null;
       const allCandidates: Candidate[] = [...deterministic, ...(proposal?.candidates ?? [])];
       const measured = allCandidates.filter(isMeasuredCandidate);
@@ -762,14 +777,16 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
         return { spec: withViews, keptBridges };
       });
 
-      const withViews = checkStep.spec;
+      const withViews = p.savedViews
+        ? composeViews(checkStep.spec, p.savedViews, source)
+        : checkStep.spec;
       const seeds: PlanSeeds = {
         bridges: checkStep.keptBridges,
         spotlights: proposal?.spotlights ?? [],
       };
 
       let planAnswer: PlanAnswer | null = null;
-      if (ai) {
+      if (ai && !p.savedViews) {
         const planStep = await runStep(
           "plan",
           async () => {
@@ -778,7 +795,7 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
               d,
               p.reportId,
               { type: "planning", detail: { views: withViews.views.length } },
-              `Planning the story around ${withViews.views.length} views`,
+              `Planning the report around ${withViews.views.length} views`,
             );
             return planStory(withViews, source, seeds, exploreCtx);
           },
@@ -788,7 +805,9 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
         addUsage(totalUsage, planStep.usage);
       }
 
-      const chapters: Chapter[] = doPlanChapters(withViews, source, planAnswer, seeds);
+      const chapters: Chapter[] = p.savedViews
+        ? withViews.chapters
+        : doPlanChapters(withViews, source, planAnswer, seeds);
 
       const proseThemes = new Map<
         string,

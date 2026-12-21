@@ -61,6 +61,7 @@ export const THEME_COLOR_TOKENS = [
 /** "projects": projects, their conversations and their Popcorns; only on a report of 2+ projects. */
 export const ENTITY_MODES = ["popcorns", "conversations", "both", "projects"] as const;
 export const CHAPTER_TEMPLATES = [
+  "selection",
   "intro",
   "hub",
   "branch",
@@ -239,7 +240,17 @@ export const StageFilter = z
   })
   .partial();
 
+// A saved view contains report node references only. The private view's
+// name, notes, search string and revision identifiers never reach a reader.
+export const SavedReportView = z.strictObject({
+  layout: z.enum(["columns", "timeline", "connections", "frames", "popcorn", "local"]),
+  ids: z.array(NodeId).min(1).max(POPCORN_MAX),
+  playback: z.boolean(),
+  selectedId: NodeId.nullable(),
+});
+
 export const Stage = z.object({
+  savedView: SavedReportView.optional(),
   entityMode: z.enum(ENTITY_MODES),
   colorBy: ColorBy,
   /** Nodes that match stay lit, the rest dim. Facets combine with AND, values with OR. */

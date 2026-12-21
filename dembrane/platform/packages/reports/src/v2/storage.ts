@@ -6,6 +6,7 @@ import type postgres from "postgres";
 import { isUuid } from "../storage";
 import { REPORT_V2_KIND, type StoryFrom } from "./contract";
 import { generateReportV2 } from "./jobs";
+import type { ViewPlan } from "./saved-views";
 
 export interface ReportV2SummaryRow {
   id: number;
@@ -75,6 +76,7 @@ export function reportV2Storage(db: Db) {
         language: string;
         userInstructions: string | null;
         storyFrom?: StoryFrom;
+        savedViews?: ViewPlan;
         /** The other projects the map covers (decision B). */
         otherProjectIds?: readonly string[];
         userCreated: string | null;
@@ -108,6 +110,7 @@ export function reportV2Storage(db: Db) {
             language: input.language,
             userInstructions: input.userInstructions ?? "",
             storyFrom: input.storyFrom ?? "all",
+            ...(input.savedViews && { savedViews: input.savedViews }),
             ...(input.otherProjectIds?.length
               ? { otherProjectIds: [...input.otherProjectIds] }
               : {}),

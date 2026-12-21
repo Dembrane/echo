@@ -24,7 +24,7 @@ const [project, other, legacy, entered, held, deleted, person] = [
 const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
 
 (admin ? describe : describe.skip)(
-  "Map rehearsal against stored Present results and receipts",
+  "Saved views against stored Present results and receipts",
   () => {
     setDefaultTimeout(60_000);
     let database: ReturnType<typeof createDb>;
@@ -38,6 +38,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       signedIn = true,
       present = true,
       readPublished?: NonNullable<PresentRoutesDeps["pilot"]>["readPublished"],
+      createReport?: NonNullable<PresentRoutesDeps["pilot"]>["createReport"],
     ) => {
       const d = popcornDeps({
         db: database.db,
@@ -90,6 +91,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
           map: {} as PresentRoutesDeps["map"],
           pilot: {
             projects,
+            ...(createReport ? { createReport } : {}),
             ...(readPublished ? { readPublished } : {}),
             focusChat: conversationFocus(
               chatDeps({
@@ -440,7 +442,78 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       expect((await read()).status).toBe(404);
     });
 
-    test("saves private story versions without freezing sources or overwriting another host", async () => {
+    test("builds a private report from a pinned, permission-checked version and approved sources only", async () => {
+      const inputs: unknown[] = [];
+      const a = app([project], true, true, undefined, async (id, _who, input) => {
+        expect(id).toBe(project);
+        inputs.push(input);
+        return { id: 42, status: "draft" };
+      });
+      const host = (await (await a.request(`${url}/host`)).json()) as PilotSnapshot;
+      const live = host.points.find((p) => p.origin === "present")!;
+      const approved = host.points.find((p) => p.origin === "receipt")!;
+      const id = newId();
+      const path = `${url}/stories/${id}`;
+      const step = {
+        stepId: newId(),
+        entity: "points",
+        layout: "local",
+        playback: false,
+        selectedId: null,
+        ids: [live.id, approved.id],
+        revisions: [live.revision, approved.revision],
+        title: "Private caption",
+        body: "Private note",
+      };
+      const save = (baseVersion: number, selectedId: string | null) =>
+        a.request(path, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            baseVersion,
+            title: "Private sequence",
+            steps: [{ ...step, selectedId }],
+          }),
+        });
+      expect((await save(0, null)).status).toBe(201);
+      expect((await save(1, live.id)).status).toBe(201);
+      const start = (body: unknown, client = a) =>
+        client.request(`${path}/report`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      const request = { version: 1, excluded: 1 };
+      expect((await start(request, app([]))).status).toBe(404);
+      expect((await start({ ...request, ids: [approved.id] })).status).toBe(422);
+      expect((await start({ version: 1, excluded: 0 })).status).toBe(409);
+      expect((await start({ version: 2, excluded: 1 })).status).toBe(409);
+      expect((await start({ ...request, version: 3 })).status).toBe(404);
+      deny = "report:generate";
+      try {
+        expect((await start(request)).status).toBe(403);
+      } finally {
+        deny = undefined;
+      }
+      expect(inputs).toEqual([]);
+      const created = await start(request);
+      expect(created.status).toBe(202);
+      expect(await created.json()).toEqual({ id: 42, status: "draft" });
+      expect(inputs).toMatchObject([{ views: [{ ids: [approved.id], layout: "local" }] }]);
+      for (const secret of [
+        "Private",
+        "PRIVATE_",
+        live.phrase,
+        live.id,
+        approved.phrase,
+        approved.revision,
+      ]) {
+        expect(JSON.stringify(inputs)).not.toContain(secret);
+      }
+      await database.client`delete from project_map_story_revision where project_id=${project} and story_id=${id}`;
+    });
+
+    test("saves private view versions without freezing sources or overwriting another host", async () => {
       const a = app();
       const host = (await (await a.request(`${url}/host`)).json()) as PilotSnapshot;
       const point = host.points[0];

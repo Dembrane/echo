@@ -137,6 +137,10 @@ msgstr "{0} Popcorns across {conversationCount} of {totalConversations} conversa
 msgid "{bins} time steps from {first} to {last}."
 msgstr "{bins} time steps from {first} to {last}."
 
+#: src/features/report-v2/ui/labels.ts
+msgid "{c, plural, one {# conversation} other {# conversations}}"
+msgstr "{c, plural, one {# conversation} other {# conversations}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{conversations} conversations"
@@ -145,6 +149,10 @@ msgstr "{conversations} conversations"
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "{count, plural, one {# moment} other {# moments}}"
 msgstr "{count, plural, one {# moment} other {# moments}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{n, plural, one {# key point} other {# key points}}"
+msgstr "{n, plural, one {# key point} other {# key points}}"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{on} Popcorns placed between {left} and {right}, and between {bottom} and {top}."
@@ -173,6 +181,10 @@ msgstr "{pct}% on the axis"
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "{points, plural, one {the key point} other {all # key points}}"
 msgstr "{points, plural, one {the key point} other {all # key points}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{points} from {conversations}"
+msgstr "{points} from {conversations}"
 
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
@@ -621,6 +633,11 @@ msgid "Loading transcript"
 msgstr "Loading transcript"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Local Map"
+msgstr "Local Map"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 msgid "Map"
 msgstr "Map"
@@ -806,6 +823,7 @@ msgstr "Planning the report around {views}"
 msgid "Please check back later or contact the project owner for more information."
 msgstr "Please check back later or contact the project owner for more information."
 
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
 msgid "Popcorn"
 msgstr "Popcorn"
@@ -984,6 +1002,10 @@ msgid "Similar conversations"
 msgstr "Similar conversations"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Slides"
+msgstr "Slides"
+
+#: src/features/report-v2/ui/labels.ts
 msgid "Smaller groups"
 msgstr "Smaller groups"
 
@@ -1139,6 +1161,8 @@ msgstr "This version shows the maximum number of key points."
 msgid "Three pulls"
 msgstr "Three pulls"
 
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 msgid "Timeline"
 msgstr "Timeline"

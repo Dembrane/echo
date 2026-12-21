@@ -746,6 +746,42 @@ ${user}`);
     }
   });
 
+  test("dropping the last approval cannot substitute an earlier summary on the next read", async () => {
+    const [before] = await sql`
+      select a.id, a.receipt, a.approved_at, c.summary from conversation_artifact a
+        join conversation c on c.id = a.conversation_id
+       where c.id = ${firstFrontDoorConvId} and a.key = 'receipt'`;
+    const receipt = structuredClone(before!.receipt);
+    for (const item of receipt.items) item.status = "dropped";
+    const old = "Earlier draft outside the receipt";
+    const app = makeTestApp({
+      db: database.db,
+      access,
+      principal: owner,
+      enableReportV2: true,
+      queue,
+    });
+    try {
+      await sql`update conversation set summary = ${old} where id = ${firstFrontDoorConvId}`;
+      await sql`update conversation_artifact set approved_at = null, receipt = ${sql.json(receipt)} where id = ${before!.id}`;
+      const source = await readSourceSnapshot(database.db, frontDoorProjectId);
+      expect(source?.conversations.some((c) => c.conversationId === firstFrontDoorConvId)).toBe(
+        false,
+      );
+      for (const path of [
+        `/api/v2/projects/${frontDoorProjectId}/reports-v2/${happyReportId}`,
+        `/api/participant/${frontDoorProjectId}/report-v2/${happyReportId}`,
+      ]) {
+        const res = await app.request(path);
+        expect(res.status).toBe(200);
+        expect(await res.text()).not.toContain(old);
+      }
+    } finally {
+      await sql`update conversation_artifact set approved_at = ${before!.approved_at}, receipt = ${sql.json(before!.receipt)} where id = ${before!.id}`;
+      await sql`update conversation set summary = ${before!.summary} where id = ${firstFrontDoorConvId}`;
+    }
+  });
+
   test("a stored v2.0 row (version 1) is served by both host and public read routes", async () => {
     const [inserted] = await sql<{ id: number }[]>`
       insert into project_report (project_id, kind, status, content, show_portal_link, language, date_created)

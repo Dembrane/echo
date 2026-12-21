@@ -216,6 +216,14 @@ function copyStageAllowlist(stage: Stage, measureById: ReadonlyMap<string, Measu
     entityMode: stage.entityMode,
     colorBy,
     filter: copyFilterAllowlist(stage.filter, measureById),
+    ...(stage.savedView && {
+      savedView: {
+        layout: stage.savedView.layout,
+        ids: [...stage.savedView.ids],
+        playback: stage.savedView.playback,
+        selectedId: stage.savedView.selectedId,
+      },
+    }),
     focusIds: [...stage.focusIds],
     highlightThemeId: stage.highlightThemeId,
     spotlightIds: [...stage.spotlightIds],

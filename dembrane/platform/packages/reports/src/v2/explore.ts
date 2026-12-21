@@ -815,6 +815,13 @@ export function buildWriteChapterUserPrompt(
     `entityMode: ${chapter.stage.entityMode}`,
     `facts: ${JSON.stringify(chapter.facts)}`,
   ];
+  const saved = chapter.stage.savedView;
+  if (saved) {
+    chapterMeta.push(
+      `layout: ${saved.playback ? "slides" : saved.layout}`,
+      `supplied points: ${scope.popcornIds.length} of ${saved.ids.length}`,
+    );
+  }
   if (chapter.stage.highlightThemeId) {
     chapterMeta.push(`highlightThemeId: ${chapter.stage.highlightThemeId}`);
   }
@@ -848,11 +855,13 @@ export function buildWriteChapterUserPrompt(
     sections.push(dataBlock("VIEW", viewLines.join("\n")));
   }
 
-  const themeLines = spec.themes.map((t) => {
-    const title = themeTitles.get(t.id) ?? t.title ?? t.id;
-    return `- ${t.id}: ${title} (${t.popcornIds.length} Popcorns)`;
-  });
-  sections.push(dataBlock("THEMES", themeLines.join("\n")));
+  if (!saved) {
+    const themeLines = spec.themes.map((t) => {
+      const title = themeTitles.get(t.id) ?? t.title ?? t.id;
+      return `- ${t.id}: ${title} (${t.popcornIds.length} Popcorns)`;
+    });
+    sections.push(dataBlock("THEMES", themeLines.join("\n")));
+  }
 
   if (popcornBlock) {
     sections.push(dataBlock("POPCORNS", popcornBlock));

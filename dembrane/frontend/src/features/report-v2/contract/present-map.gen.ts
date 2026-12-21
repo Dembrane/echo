@@ -3,7 +3,7 @@
 import { z } from "zod4";
 
 /**
- * The small, read-only projection used for rehearsal and the signed-in room.
+ * The small, read-only projection used for saved views and the signed-in room.
  * Keys are opaque and local to the project. Only a participant-approved title
  * may replace the numbered label. A point's origin never grants room access.
  * Synced to the shared viewer by scripts/sync-report-v2-contract.mjs.
@@ -52,6 +52,8 @@ export interface PilotSnapshot {
   truncated: boolean;
   /** The host may explicitly open the room on approved conversations. */
   canOpenConversations?: true;
+  /** Private only. Permission is checked again on every report request. */
+  canBuildReport?: true;
   /** Host only, before any results and while the project admits participants. */
   joinUrl?: string;
   /** Private only. Existing phrases no longer matched the accepted transcript. */

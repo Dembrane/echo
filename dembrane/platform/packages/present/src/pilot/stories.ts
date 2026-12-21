@@ -23,7 +23,7 @@ export function versionOf(value: string | undefined) {
   return Number(value);
 }
 
-function checkSources(snapshot: PilotSnapshot) {
+export function checkSources(snapshot: PilotSnapshot) {
   const points = new Map(snapshot.points.map((p) => [p.id, p]));
   return (step: MapStoryStep) => {
     let selected = !step.selectedId;

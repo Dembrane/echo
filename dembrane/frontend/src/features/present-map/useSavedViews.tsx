@@ -93,9 +93,14 @@ export function useSavedViews(projectId: string, snapshot?: PilotSnapshot) {
 	const dirty =
 		story.steps.length !== previous.length ||
 		story.steps.some((step, i) => step !== previous[i]);
+	// The draft request may finish before React has committed the save.
+	// Only release the exact steps that were successfully written.
+	const written = useRef<typeof story.steps | null>(null);
 	const blocker = useBlocker(
 		({ currentLocation, nextLocation }) =>
-			dirty && currentLocation.pathname !== nextLocation.pathname,
+			dirty &&
+			written.current !== story.steps &&
+			currentLocation.pathname !== nextLocation.pathname,
 	);
 	const commitURL = (summary?: MapStorySummary, index = 0) => {
 		const next = summary ? linkToSavedViews(summary, index) : "?panel=views";
@@ -154,6 +159,7 @@ export function useSavedViews(projectId: string, snapshot?: PilotSnapshot) {
 					order: { activeId: steps[selected]?.chapter.id ?? null, steps },
 					type: "load",
 				});
+				written.current = steps;
 				setSaved({ steps, summary });
 				setFollowing(true);
 				setOpened((n) => n + 1);
@@ -202,6 +208,7 @@ export function useSavedViews(projectId: string, snapshot?: PilotSnapshot) {
 		setFailure(null);
 		try {
 			const summary = await bff.put<MapStorySummary>(`${path}/${id}`, body);
+			written.current = story.steps;
 			setSaved({ steps: story.steps, summary });
 			commitURL(
 				summary,
@@ -210,7 +217,7 @@ export function useSavedViews(projectId: string, snapshot?: PilotSnapshot) {
 			void queryClient.invalidateQueries({
 				queryKey: ["project", projectId, "map-pilot", "stories"],
 			});
-			return true;
+			return summary;
 		} catch (e) {
 			setFailure(
 				errorCode(e) === "map.selection_other_snapshot"

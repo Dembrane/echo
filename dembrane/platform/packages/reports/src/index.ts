@@ -26,6 +26,7 @@ export {
   generateReportV2Workflow,
 } from "./v2/jobs";
 export {
+  mapReportBuilder,
   PUBLIC_REPORT_V2_LIMIT,
   publishedReport,
   type ReportV2RoutesDeps,

@@ -34,6 +34,32 @@ import { ViewSettings } from "./ViewSettings";
 
 const LocalPieces = lazy(() => import("../local/LocalPieces"));
 
+/** A published report gets the same tools to explore, without a host session,
+ * project access query, or any of the private question and projection controls. */
+export function PublishedReader({
+	surface,
+	portalHref,
+}: {
+	surface: ReportSurface;
+	portalHref: string | null;
+}) {
+	if (!usePilotCatalog()) return <BeautifulLoading quiet />;
+	return (
+		<ReportReader
+			surface={surface}
+			actions={
+				portalHref && (
+					<Button
+						component="a"
+						size="sm"
+						href={portalHref}
+					>{t`Join the conversation`}</Button>
+				)
+			}
+		/>
+	);
+}
+
 export function DashboardReader({
 	surface,
 	actions,
@@ -96,6 +122,10 @@ export function ReportReader({
 	broadcast?: (position: RoomPosition) => void;
 }) {
 	const { index, state, shown, matches } = surface;
+	const saved =
+		surface.chapter === null || surface.picked
+			? undefined
+			: index.artifact.chapters[surface.chapter]?.stage.savedView;
 	const initial = content?.view ?? initialPilotView;
 	const [format, setFormat] = useState<RoomPosition["surface"]>(
 		content?.report
@@ -106,8 +136,10 @@ export function ReportReader({
 					? "popcorn"
 					: "map",
 	);
-	const [local, setLocal] = useState(initial.layout === "local");
-	const chapter = useRef(surface.chapter);
+	const [local, setLocal] = useState(
+		initial.layout === "local" || saved?.layout === "local",
+	);
+	const chapter = useRef<number | null | undefined>(undefined);
 	const [showRail, setRail] = useState(format === "map");
 	const [source, setSource] = useState<"points" | "conversations">(
 		initial.entity,
@@ -320,9 +352,27 @@ export function ReportReader({
 		branch,
 	]);
 	useEffect(() => {
-		if (surface.chapter !== chapter.current && !remote) setLocal(false);
+		if (surface.chapter === chapter.current) return;
+		const opening = chapter.current === undefined;
 		chapter.current = surface.chapter;
-	}, [surface.chapter, remote]);
+		if (remote || (opening && !saved)) return;
+		setLocal(saved?.layout === "local");
+		setFormat(
+			saved?.playback
+				? "slides"
+				: saved?.layout === "popcorn"
+					? "popcorn"
+					: "map",
+		);
+		setFocus(saved?.selectedId ?? null);
+		setSource(
+			state.entityMode === "conversations" ? "conversations" : "points",
+		);
+		setFromPopcorn(null);
+		setScope(null);
+		setInherited(null);
+		setRail(true);
+	}, [surface.chapter, saved, remote, state.entityMode]);
 	const previousSelection = useRef(state.selection);
 	useEffect(() => {
 		if (
@@ -381,7 +431,7 @@ export function ReportReader({
 					data-testid="room-rejoin"
 				>{t`Rejoin presenter`}</Button>
 			)}
-			{format === "map" && (
+			{(format === "map" || saved) && (
 				<Button
 					color="gray"
 					size="sm"
@@ -397,7 +447,7 @@ export function ReportReader({
 					{state.selection.type !== "none" ? t`Details` : t`Views`}
 				</Button>
 			)}
-			{format === "map" && actions}
+			{(format === "map" || saved) && actions}
 			{projector}
 		</PresentationBar>
 	);
@@ -417,13 +467,14 @@ export function ReportReader({
 			{format === "map" && hostProject && (
 				<ReportQuestion projectId={hostProject} surface={surface} />
 			)}
-			<div className={classes.sheet} hidden={format !== "map"}>
-				<div className={classes.workspace} data-rail={showRail || undefined}>
+			<div className={classes.workspace} data-rail={showRail || undefined}>
+				<div className={classes.sheet} hidden={format !== "map"}>
 					{surface.map(
 						format === "map" ? settings : undefined,
 						local && format === "map" ? (
 							<Suspense fallback={<BeautifulLoading quiet />}>
 								<LocalPieces
+									key={surface.chapter}
 									index={index}
 									allowed={visible}
 									entity={both ? "both" : activeSource}
@@ -453,85 +504,85 @@ export function ReportReader({
 							</Suspense>
 						) : undefined,
 					)}
-					{showRail && (
-						<div className={classes.rail} key={railKey}>
-							{surface.rail}
-						</div>
-					)}
 				</div>
-			</div>
-			{(format === "popcorn" || (format === "slides" && fromPopcorn)) && (
-				<div
-					className={classes.show}
-					inert={format === "slides"}
-					aria-hidden={format === "slides" || undefined}
-				>
-					<Popcorn
-						settings={format === "popcorn" ? settings : undefined}
-						items={items}
-						key={stageSource + rejoined}
-						session={remote ? undefined : sessions[stageSource]}
-						startId={focus}
-						suspended={format === "slides"}
-						announce={broadcast ? setProgram : undefined}
-						follow={remote ? receive.program : null}
-						onSelect={(p) => {
-							setFromPopcorn(stageSource);
-							setFocus(p.id);
-							setFormat("slides");
-						}}
-						onScope={remote ? undefined : setScope}
-						playback={playing}
-						change={setPlaying}
-					/>
-				</div>
-			)}
-			{format === "slides" && (
-				<div className={classes.slides}>
-					{current ? (
-						<MapSlide
-							settings={settings}
-							entity={source}
-							actions={
-								hostProject && (
-									<ReportQuestion
-										projectId={hostProject}
-										surface={surface}
-										slide={{ entity: source, id: current }}
-									/>
-								)
-							}
-							current={current}
-							order={ordered}
-							select={setFocus}
-							allowedPoints={visible ?? undefined}
-							remoteBranch={remote ? receive.branch : undefined}
-							onBranch={
-								broadcast
-									? (id) => setBranch({ id, subject: current })
-									: undefined
-							}
-							index={index}
-							switchTo={(to, id) => {
-								// Following a link is a detour. Close resumes the paused stage.
-								if (index.popcorns.has(current)) lastPoint.current = current;
-								setSource(to);
-								setFocus(id);
+				{(format === "popcorn" || (format === "slides" && fromPopcorn)) && (
+					<div
+						className={classes.show}
+						inert={format === "slides"}
+						aria-hidden={format === "slides" || undefined}
+					>
+						<Popcorn
+							settings={format === "popcorn" ? settings : undefined}
+							items={items}
+							key={`${stageSource}-${rejoined}-${surface.chapter}`}
+							session={remote ? undefined : sessions[stageSource]}
+							startId={focus}
+							suspended={format === "slides"}
+							announce={broadcast ? setProgram : undefined}
+							follow={remote ? receive.program : null}
+							onSelect={(p) => {
+								setFromPopcorn(stageSource);
+								setFocus(p.id);
+								setFormat("slides");
 							}}
-							showOnMap={() => swap("map")}
-							exit={() => swap(fromPopcorn ? "popcorn" : "map")}
+							onScope={remote ? undefined : setScope}
+							playback={playing}
+							change={setPlaying}
 						/>
-					) : (
-						<>
-							<Text
-								p="md"
-								role="status"
-							>{t`No contributions in this selection.`}</Text>
-							{settings}
-						</>
-					)}
-				</div>
-			)}
+					</div>
+				)}
+				{format === "slides" && (
+					<div className={classes.slides}>
+						{current ? (
+							<MapSlide
+								settings={settings}
+								entity={source}
+								actions={
+									hostProject && (
+										<ReportQuestion
+											projectId={hostProject}
+											surface={surface}
+											slide={{ entity: source, id: current }}
+										/>
+									)
+								}
+								current={current}
+								order={ordered}
+								select={setFocus}
+								allowedPoints={visible ?? undefined}
+								remoteBranch={remote ? receive.branch : undefined}
+								onBranch={
+									broadcast
+										? (id) => setBranch({ id, subject: current })
+										: undefined
+								}
+								index={index}
+								switchTo={(to, id) => {
+									// Following a link is a detour. Close resumes the paused stage.
+									if (index.popcorns.has(current)) lastPoint.current = current;
+									setSource(to);
+									setFocus(id);
+								}}
+								showOnMap={() => swap("map")}
+								exit={() => swap(fromPopcorn ? "popcorn" : "map")}
+							/>
+						) : (
+							<>
+								<Text
+									p="md"
+									role="status"
+								>{t`No contributions in this selection.`}</Text>
+								{settings}
+							</>
+						)}
+					</div>
+				)}
+				{showRail && (format === "map" || saved) && (
+					<div className={classes.rail} key={railKey}>
+						{surface.rail}
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }

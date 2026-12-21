@@ -24,6 +24,7 @@ import { useLocation } from "react-router";
 import { useProjectAsk } from "@/features/ask/ProjectAsk";
 import { CHAPTER_MAX } from "@/features/report-v2/contract/contract.gen";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
+import { ENABLE_REPORT_V2 } from "@/features/report-v2/flag";
 import type { MapIndex } from "@/features/report-v2/types";
 import { useStakeholders } from "./api";
 import { MapSlide } from "./presentation/MapSlide";
@@ -76,6 +77,7 @@ import {
 	switchEntity,
 	type WorkshopContent,
 } from "./workspace/navigation";
+import { ReportDraft } from "./workspace/ReportDraft";
 import { preparePair, preparePoints } from "./workspace/selection";
 import { suggestSequence } from "./workspace/sequence";
 import { WorkshopSettings } from "./workspace/Tools";
@@ -595,6 +597,15 @@ export function MapWorkshop({
 						onFollow={follow}
 						onDraft={propose}
 					/>
+					{ENABLE_REPORT_V2 &&
+						snapshot.canBuildReport &&
+						story.steps.length > 0 && (
+							<ReportDraft
+								projectId={projectId}
+								snapshot={snapshot}
+								session={savedViews}
+							/>
+						)}
 					{following && !resolved && (
 						<Text role="status" size="sm">
 							<Trans>A source changed or was removed. Replace this view.</Trans>

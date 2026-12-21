@@ -571,6 +571,56 @@ describe("generateReportV2Workflow and extendReportV2Workflow", () => {
     expect(executedSteps).toContain("save");
   });
 
+  test("respects the host's sequence without a second plan, scoring pass or transcript", async () => {
+    const prompts: string[] = [];
+    const run = generateReportV2Workflow(
+      makeDeps({
+        completer: {
+          async complete(req) {
+            prompts.push(String(req.user));
+            throw new Error("provider outage");
+          },
+          modelIdentity: (g) => `fake/${g}`,
+        },
+      }),
+    );
+    const savedViews = {
+      revisions: { [p1Id]: 1, [p2Id]: 1, [p3Id]: 1 },
+      views: [
+        {
+          entity: "points" as const,
+          layout: "columns" as const,
+          ids: [p3Id, p2Id, p1Id],
+          playback: false,
+          selectedId: null,
+        },
+      ],
+    };
+    const payload = {
+      projectId,
+      reportId: 7,
+      language: "en",
+      userInstructions: "",
+      storyFrom: "verified" as const,
+      savedViews,
+    };
+    await run(payload);
+    expect(executedSteps).toContain("write:chapter:selection-1");
+    expect(executedSteps.filter((s) => /^(?:abridge:|plan$|propose$|score:)/.test(s))).toEqual([]);
+    expect(prompts.join(" ")).not.toContain("QUOTE_");
+    expect(
+      JSON.parse(archivedContent!).chapters.some(
+        (ch: ReportV2Spec["chapters"][number]) => ch.stage.savedView?.layout === "columns",
+      ),
+    ).toBe(true);
+    executedSteps.length = 0;
+    prompts.length = 0;
+    savedViews.revisions[p1Id] = 2;
+    await run(payload);
+    expect(executedSteps).toEqual(["guard", "source"]);
+    expect(prompts).toEqual([]);
+  });
+
   test('"Verified Popcorns only" abridges no transcript', async () => {
     const completer: Completer = {
       async complete() {

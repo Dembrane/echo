@@ -113,7 +113,8 @@ function toIso(value: Date | string | null | undefined): string {
  * - On an `anonymize_transcripts = true` project, ungated conversations also use approved receipt
  *   items only, because `conversation.title`/`summary` are host-editable without redaction and
  *   pre-existing conversations with `is_anonymized = false` keep unredacted summaries.
- * - Otherwise, an ungated conversation uses its approved receipt items when it has any, else
+ * - An ordinary conversation with a receipt uses only approved receipt text, even when
+ *   every card has since been dropped. Only a conversation without a receipt can use
  *   `conversation.summary` with `provenance: "host"` and no title. `conversation.title` is never
  *   used: it often holds the participants' names, and the viewer shows "Conversation 04" instead.
  */
@@ -203,7 +204,7 @@ function eligibleOf(
   }
 
   // Rule 3 + Rule 4: keep conversations that have at least one Popcorn or a non-empty summary.
-  // Only approved Popcorns make the text verified; pending ones leave an ungated row on host text.
+  // Pending Popcorns alone never make the text verified.
   const conversations: SourceConversation[] = [];
   for (const row of rawConversations) {
     const convPopcorns = popcornsByConv.get(row.conversation_id) ?? [];
@@ -373,19 +374,19 @@ async function readRawConversations(db: Db, projectId: string): Promise<RawConve
            c.is_anonymized,
            c.landscape_status,
            c.title AS host_title,
-           c.summary AS host_summary,
+           CASE WHEN a.receipt IS NULL THEN c.summary END AS host_summary,
            (SELECT i->>'text' FROM jsonb_array_elements(a.receipt->'items') i
-             WHERE i->>'block' = 'title' AND i->>'status' = 'approved' LIMIT 1) AS verified_title,
+             WHERE a.approved_at IS NOT NULL AND i->>'block' = 'title' AND i->>'status' = 'approved' LIMIT 1) AS verified_title,
            (SELECT i->>'text' FROM jsonb_array_elements(a.receipt->'items') i
-             WHERE i->>'block' = 'summary' AND i->>'status' = 'approved' LIMIT 1) AS verified_summary,
+             WHERE a.approved_at IS NOT NULL AND i->>'block' = 'summary' AND i->>'status' = 'approved' LIMIT 1) AS verified_summary,
            (SELECT i->'rows' FROM jsonb_array_elements(a.receipt->'items') i
-             WHERE i->>'block' = 'demographics' AND i->>'status' = 'approved' LIMIT 1) AS demographics,
+             WHERE a.approved_at IS NOT NULL AND i->>'block' = 'demographics' AND i->>'status' = 'approved' LIMIT 1) AS demographics,
            coalesce((SELECT array_agg(t.text ORDER BY ct.id) FROM conversation_project_tag ct
                       JOIN project_tag t ON t.id = ct.project_tag_id
                      WHERE ct.conversation_id = c.id), '{}') AS tags
       FROM conversation c
       LEFT JOIN conversation_artifact a
-             ON a.conversation_id = c.id AND a.key = 'receipt' AND a.approved_at IS NOT NULL
+             ON a.conversation_id = c.id AND a.key = 'receipt'
      WHERE c.project_id = ${projectId} AND c.deleted_at IS NULL
        AND (c.landscape_status IS NULL OR c.landscape_entered_at IS NOT NULL)
      ORDER BY c.created_at, c.id`;

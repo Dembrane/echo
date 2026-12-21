@@ -34,7 +34,12 @@ export type ReportAction =
 	| { type: "SYNC_DEEP_LINK"; selection: Selection }
 	| { type: "BACK" }
 	| { type: "CLEAR_SELECTION" }
-	| { type: "SET_CHAPTER"; index: number; chapter: Chapter }
+	| {
+			type: "SET_CHAPTER";
+			index: number;
+			chapter: Chapter;
+			resultIds?: string[];
+	  }
 	| { type: "SET_FILTERS"; filters: Filters }
 	| { type: "UPDATE_FILTERS"; patch: Partial<Filters> }
 	| { type: "CLEAR_FILTERS" }
@@ -52,6 +57,21 @@ function emptyFilters(): Filters {
 		themeIds: [],
 		verification: [],
 	};
+}
+
+/** Reuse the room's exact set of nodes so zooming, playback, the map and
+ * the visible counts agree, even if a conversation spans several views. */
+export function savedViewNodes(artifact: AnyArtifact, chapter: Chapter) {
+	const ids = chapter.stage.savedView?.ids;
+	if (!ids) return undefined;
+	const wanted = new Set(ids);
+	const nodes = new Set<string>();
+	for (const point of artifact.popcorns) {
+		if (!wanted.has(point.id)) continue;
+		nodes.add(point.id);
+		nodes.add(point.conversationId);
+	}
+	return [...nodes];
 }
 
 function filtersAreActive(filters: Filters): boolean {
@@ -279,8 +299,11 @@ export function initialViewState(
 				? stageFilterToFilters(startChapter.stage.filter)
 				: emptyFilters();
 
+	if (applyingStage && startChapter.stage.savedView) {
+		filters.resultIds = savedViewNodes(artifact, startChapter);
+	}
 	return {
-		arranged: false,
+		arranged: !!filters.resultIds,
 		back: [],
 		chapter: chapterIndex,
 		colorBy,
@@ -463,12 +486,17 @@ export function reportReducer(
 			);
 			return {
 				...state,
-				arranged: false,
+				arranged: !!action.resultIds,
+				back: [],
 				chapter: action.index,
 				colorBy: action.chapter.stage.colorBy,
 				entityMode: nextMode,
-				filters: stageFilterToFilters(action.chapter.stage.filter),
+				filters: {
+					...stageFilterToFilters(action.chapter.stage.filter),
+					...(action.resultIds && { resultIds: action.resultIds }),
+				},
 				layers: MODE_LAYERS[action.chapter.stage.entityMode],
+				selection: { type: "none" },
 				treeGroup: undefined,
 				viewId: nextViewId,
 			};

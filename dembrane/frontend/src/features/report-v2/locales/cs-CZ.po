@@ -137,6 +137,10 @@ msgstr "{0} Popcornů napříč {conversationCount} z {totalConversations} rozho
 msgid "{bins} time steps from {first} to {last}."
 msgstr "{bins} časových kroků od {first} do {last}."
 
+#: src/features/report-v2/ui/labels.ts
+msgid "{c, plural, one {# conversation} other {# conversations}}"
+msgstr "{c, plural, one {# rozhovoru} few {# rozhovorů} other {# rozhovorů}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{conversations} conversations"
@@ -145,6 +149,10 @@ msgstr "{conversations} rozhovorů"
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "{count, plural, one {# moment} other {# moments}}"
 msgstr "{count, plural, one {# moment} few {# momenty} other {# momentů}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{n, plural, one {# key point} other {# key points}}"
+msgstr "{n, plural, one {# klíčový bod} few {# klíčové body} other {# klíčových bodů}}"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{on} Popcorns placed between {left} and {right}, and between {bottom} and {top}."
@@ -173,6 +181,10 @@ msgstr "{pct} % na ose"
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "{points, plural, one {the key point} other {all # key points}}"
 msgstr "{points, plural, one {hlavní bod} few {všechny # hlavní body} other {všech # hlavních bodů}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{points} from {conversations}"
+msgstr "{points} z {conversations}"
 
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
@@ -621,6 +633,11 @@ msgid "Loading transcript"
 msgstr "Načítání přepisu"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Local Map"
+msgstr "Místní mapa"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 msgid "Map"
 msgstr "Mapa"
@@ -806,6 +823,7 @@ msgstr "Plánování zprávy podle počtu zobrazení ({views})"
 msgid "Please check back later or contact the project owner for more information."
 msgstr "Zkuste to prosím později nebo se obraťte na správce projektu."
 
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
 msgid "Popcorn"
 msgstr "Popcorn"
@@ -984,6 +1002,10 @@ msgid "Similar conversations"
 msgstr "Podobné rozhovory"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Slides"
+msgstr "Snímky"
+
+#: src/features/report-v2/ui/labels.ts
 msgid "Smaller groups"
 msgstr "Menší skupiny"
 
@@ -1139,6 +1161,8 @@ msgstr "Tato verze zobrazuje maximální počet klíčových bodů."
 msgid "Three pulls"
 msgstr "Tři póly"
 
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 msgid "Timeline"
 msgstr "Časová osa"
