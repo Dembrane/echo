@@ -234,6 +234,33 @@ describe("relationship colour and wording", () => {
 		});
 	});
 
+	it("labels older analyses from the relationship description, without quoting the source as a label", () => {
+		const [first, second] = WORKSHOP.stakeholders;
+		const pair = {
+			...WORKSHOP.relations[0],
+			between: [first.id, second.id] as [string, string],
+			label: "Who pays the café rent?",
+			quoteIds: ["shared"],
+		};
+		const data = {
+			...WORKSHOP,
+			quotes: [q("shared", "c1", "Our café has been here for years.")],
+			relations: [pair],
+		};
+		const cell = buildCells(data).cells.get(pairKey(first.id, second.id));
+		if (!cell) throw new Error("Missing pair");
+		expect(relationship(cell).keyword).toBe("café");
+		expect(pair.keyword).toBeUndefined();
+		expect(stakeholderGraph([first, second], [cell]).links[0].keyword).toBe(
+			"café",
+		);
+		const { cells } = buildCells({
+			...data,
+			relations: [{ ...pair, label: "" }],
+		});
+		expect(relationship([...cells.values()][0]).keyword).not.toBe("café");
+	});
+
 	it("uses only documented links, even with multiple cycles and an isolated group", () => {
 		const { cells } = buildCells(WORKSHOP);
 		const graph = stakeholderGraph(

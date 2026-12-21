@@ -6,8 +6,8 @@ type RosterEntry = StakeholderData["stakeholders"][number];
 type Relation = StakeholderData["relations"][number];
 type Passage = StakeholderData["quotes"][number];
 
-/** Only the private slides need the interpretation. The heatmap always
- * counts distinct conversations, independently of any inferred intensity. */
+/** The private heatmap and network share a keyword and the relationship
+ * ratings. Only the slides receive the full interpretation and its aspects. */
 export function projectCitations(
   files: Json,
   sources: PresentationSources,

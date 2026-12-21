@@ -2,6 +2,7 @@ import type {
 	StakeholderRung as Rung,
 	StakeholderData,
 } from "@/features/report-v2/contract/present-map.gen";
+import { content } from "../viewer/sharedWords";
 export type { StakeholderData, Rung };
 export type Relation = StakeholderData["relations"][number];
 export type Quote = StakeholderData["quotes"][number];
@@ -21,6 +22,29 @@ export interface Cell {
 
 export const pairKey = (x: string, y: string) =>
 	x < y ? `${x}\u001f${y}` : `${y}\u001f${x}`;
+
+/** Older analyses have a description only. Prefer a word that also occurs
+ * in a cited passage, excluding the two names already printed on the axes.
+ * The display spelling always comes from the label, never from the transcript. */
+function keywordFromLabel(label: string, quotes: Quote[], names: string[]) {
+	const title = label.trim();
+	if (!title) return;
+	if (title.length <= 18 && title.split(/\s+/).length <= 2) return title;
+	const groupNames = new Set(names.flatMap(content));
+	const passageWords = new Set(quotes.flatMap((q) => content(q.text)));
+	const candidates = (title.match(/\p{L}[\p{L}\p{M}]*/gu) ?? []).flatMap(
+		(segment) => {
+			if (segment.length > 20) return [];
+			const key = content(segment)[0];
+			return key && !groupNames.has(key) ? [{ key, segment }] : [];
+		},
+	);
+	return (
+		candidates.find((c) => passageWords.has(c.key)) ??
+		candidates.find((c) => c.key.length >= 4) ??
+		candidates[0]
+	)?.segment;
+}
 
 export function buildCells(data: StakeholderData) {
 	const index = new Map(data.stakeholders.map((g, i) => [g.id, i]));
@@ -55,6 +79,19 @@ export function buildCells(data: StakeholderData) {
 	for (const cell of cells.values()) {
 		cell.conversations = new Set(cell.quotes.map((q) => q.conversationId)).size;
 		cell.shared = cell.quotes.some((q) => (pairsOf.get(q.id)?.size ?? 0) > 1);
+		const [only] = cell.relations;
+		if (
+			cell.relations.length === 1 &&
+			!only.keyword &&
+			cell.quotes.length &&
+			only.quoteIds.every((id) => quotes.has(id))
+		) {
+			const keyword = keywordFromLabel(only.label, cell.quotes, [
+				data.stakeholders[cell.a].name,
+				data.stakeholders[cell.b].name,
+			]);
+			if (keyword) cell.relations = [{ ...only, keyword }];
+		}
 	}
 	return { cells, pairsOf };
 }
