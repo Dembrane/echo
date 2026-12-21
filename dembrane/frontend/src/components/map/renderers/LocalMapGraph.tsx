@@ -105,16 +105,36 @@ type CountSelection = Selection<
 	unknown
 >;
 
+/** LocalMAP owns motion and input. A presentation can supply its own node faces
+ * and matching hit areas in the simulation's coordinate system. */
+export interface LocalCardLayer {
+	minGroupSize: number;
+	maxZoom: number;
+	bounds: (
+		id: string,
+		zoom: number,
+	) => { w: number; h: number; radius: number };
+	draw: (
+		canvas: HTMLCanvasElement,
+		nodes: ReadonlyMap<string, { x?: number; y?: number }>,
+		transform: ZoomTransform,
+		size: { width: number; height: number },
+		highlighted: ReadonlySet<string>,
+	) => void;
+}
+
+type CardSelection = Selection<
+	SVGRectElement,
+	InternalNode,
+	SVGGElement,
+	unknown
+>;
+
 export interface LocalMapGraphProps {
 	ariaLabel?: string;
 	/** A host gesture fits the live positions, keeping the simulation intact. */
 	fitRequest?: number;
-	hideNativeTitles?: boolean;
-	/** Retain the cluster while a reader moves from the map to its list. */
-	inspectedIds?: ReadonlySet<string>;
-	/** A lower bound in screen pixels on the compact presentation surface. */
-	minScreenRadius?: number;
-	nodeFill?: (id: string) => string;
+	cards?: LocalCardLayer;
 	nodes: MapGraphNode[];
 	colorBy?: ColorBy;
 	darkMode?: boolean;
@@ -223,10 +243,7 @@ const drawPositions = (
 export const LocalMapGraph = ({
 	ariaLabel,
 	fitRequest,
-	hideNativeTitles,
-	inspectedIds,
-	minScreenRadius = 0,
-	nodeFill,
+	cards,
 	nodes,
 	colorBy = "none",
 	darkMode = false,
@@ -309,14 +326,11 @@ export const LocalMapGraph = ({
 	const radiusSignatureRef = useRef(radiusSignature);
 	radiusSignatureRef.current = radiusSignature;
 	const displayRadius = useCallback(
-		(id: string, zoom: number) => {
-			const scale = id === selectedId ? 2 : recentNodeIdsSet.has(id) ? 1.25 : 1;
-			return Math.max(radiusOf(id), minScreenRadius / zoom) * scale;
-		},
-		[selectedId, recentNodeIdsSet, radiusOf, minScreenRadius],
+		(id: string) =>
+			radiusOf(id) *
+			(id === selectedId ? 2 : recentNodeIdsSet.has(id) ? 1.25 : 1),
+		[selectedId, recentNodeIdsSet, radiusOf],
 	);
-	const radiusRef = useRef(displayRadius);
-	radiusRef.current = displayRadius;
 	const onNodeClickRef = useRef(onNodeClick);
 	onNodeClickRef.current = onNodeClick;
 	const onNodeHoverRef = useRef(onNodeHover);
@@ -509,6 +523,47 @@ export const LocalMapGraph = ({
 	const simulationNodeByIdRef = useRef(simulationNodeById);
 	simulationNodeByIdRef.current = simulationNodeById;
 
+	const cardCanvas = useRef<HTMLCanvasElement>(null);
+	const cursorSvg = useRef<SVGSVGElement>(null);
+	const hits = useRef<CardSelection | null>(null);
+	const cardLayer = useRef(cards);
+	cardLayer.current = cards;
+	const highlighted = useRef(combinedHighlightedNodeIds);
+	highlighted.current = combinedHighlightedNodeIds;
+	const maxZoom = cards?.maxZoom ?? 4;
+
+	// Tick, pan and hover all use the same positions. Resize hit areas only
+	// when their zoom or data changes, even while the layout is moving.
+	const drawCards = useCallback(
+		(move: boolean, resize: boolean) => {
+			const layer = cardLayer.current;
+			if (!layer || !cardCanvas.current) return;
+			const transform = savedTransformRef.current ?? d3.zoomIdentity;
+			if (move)
+				hits.current?.attr(
+					"transform",
+					(n) => `translate(${n.x ?? 0},${n.y ?? 0})`,
+				);
+			if (resize)
+				hits.current?.each(function (n) {
+					const { w, h, radius } = layer.bounds(n.id, transform.k);
+					this.setAttribute("x", String(-w / 2));
+					this.setAttribute("y", String(-h / 2));
+					this.setAttribute("width", String(w));
+					this.setAttribute("height", String(h));
+					this.setAttribute("rx", String(radius));
+				});
+			layer.draw(
+				cardCanvas.current,
+				simulationNodeByIdRef.current,
+				transform,
+				sizeRef.current,
+				highlighted.current,
+			);
+		},
+		[sizeRef],
+	);
+
 	// Lines inside the visible-edge budget. Which lines are drawn never
 	// changes the neighbour forces: those always get every pair.
 	const placedNodeIds = useMemo(
@@ -676,6 +731,18 @@ export const LocalMapGraph = ({
 			}
 		};
 
+		// A pan, zoom or drag invalidates the set under the cursor. Do not
+		// finish a dwell against the positions from before the gesture.
+		const cancelDwell = () => {
+			if (!cardLayer.current) return;
+			handleMouseLeave();
+			onNodeHoverRef.current?.(null);
+		};
+		svg.addEventListener("pointerdown", cancelDwell, true);
+		svg.addEventListener("wheel", cancelDwell, {
+			capture: true,
+			passive: true,
+		});
 		svg.addEventListener("mousemove", handleMouseMove);
 		svg.addEventListener("mouseleave", handleMouseLeave);
 
@@ -686,6 +753,8 @@ export const LocalMapGraph = ({
 			if (rafId !== null) {
 				cancelAnimationFrame(rafId);
 			}
+			svg.removeEventListener("pointerdown", cancelDwell, true);
+			svg.removeEventListener("wheel", cancelDwell, true);
 			svg.removeEventListener("mousemove", handleMouseMove);
 			svg.removeEventListener("mouseleave", handleMouseLeave);
 		};
@@ -708,14 +777,16 @@ export const LocalMapGraph = ({
 			.append("g")
 			.attr("class", "circle-nodes");
 		g.append("g").attr("class", "merge-counts").attr("pointer-events", "none");
-		overlayRef.current = svg
+		overlayRef.current = (
+			cursorSvg.current ? d3.select(cursorSvg.current) : svg
+		)
 			.append("g")
 			.attr("class", "cursor-layer")
 			.attr("pointer-events", "none");
 
 		const zoom = d3
 			.zoom<SVGSVGElement>()
-			.scaleExtent([0.1, 4])
+			.scaleExtent([0.1, maxZoom])
 			// The measured panel, not the SVG's own attributes
 			.extent(() => [
 				[0, 0],
@@ -723,15 +794,9 @@ export const LocalMapGraph = ({
 			])
 			.on("zoom", (event) => {
 				g.attr("transform", event.transform.toString());
-				if (
-					minScreenRadius &&
-					event.transform.k !== savedTransformRef.current?.k
-				) {
-					circleSelectionRef.current?.attr("r", (node) =>
-						radiusRef.current(node.id, event.transform.k),
-					);
-				}
+				const resized = event.transform.k !== savedTransformRef.current?.k;
 				savedTransformRef.current = event.transform;
+				drawCards(false, resized);
 				// A wheel or pan by the user: stop fitting until the node set changes
 				if (event.sourceEvent) autoFitRef.current.userZoomed = true;
 			});
@@ -748,7 +813,9 @@ export const LocalMapGraph = ({
 			svg.on(".zoom", null);
 			zoomRef.current = null;
 			gRef.current = null;
+			overlayRef.current?.remove();
 			overlayRef.current = null;
+			hits.current = null;
 			lineSelectionRef.current = null;
 			relationSelectionRef.current = null;
 			circleSelectionRef.current = null;
@@ -756,7 +823,7 @@ export const LocalMapGraph = ({
 			pulseSelectionRef.current = null;
 			svg.selectAll("*").remove();
 		};
-	}, [sizeRef, minScreenRadius]);
+	}, [sizeRef, maxZoom, drawCards]);
 
 	// Clean up simulation on unmount
 	useEffect(() => {
@@ -891,6 +958,8 @@ export const LocalMapGraph = ({
 				simulationNodeByIdRef.current,
 			);
 
+			drawCards(true, false);
+
 			// Persist positions across re-renders
 			const cache = positionCacheRef.current;
 			for (const node of simulation.nodes()) {
@@ -942,7 +1011,7 @@ export const LocalMapGraph = ({
 			radiusSignature: radiusSignatureRef.current,
 			width: size.width,
 		};
-	}, [simulationNodes, nnLinks, fpLinks, measure, sizeRef]);
+	}, [simulationNodes, nnLinks, fpLinks, measure, sizeRef, drawCards]);
 
 	useEffect(() => {
 		if (!fitRequest || !simulationRef.current) return;
@@ -1032,86 +1101,90 @@ export const LocalMapGraph = ({
 				const strokeWidth = Math.max(1.5, 3 - distance * 1.5);
 				return { stroke: highlight, strokeWidth };
 			}
-			if ((id === selectedId && minScreenRadius) || inspectedIds?.has(id))
-				return { stroke: highlight, strokeWidth: 2 };
-			if (nodeFill)
-				return {
-					stroke: "color-mix(in srgb, var(--app-text) 56%, transparent)",
-					strokeWidth: 1.1,
-				};
 			const base = styleOf(id);
 			return { stroke: base.stroke, strokeWidth: base.strokeWidth };
 		};
 
-		const circleSelection = g
-			.select<SVGGElement>(".circle-nodes")
-			.selectAll<SVGCircleElement, InternalNode>("circle.node")
-			.data(simulationNodes, (d) => d.id)
-			.join(
-				(enter) => {
-					const circles = enter
-						.append("circle")
-						.attr("class", "node")
-						.attr("cursor", "pointer");
-					circles.append("title");
-					circles
-						.call(createDrag(simulationRef, pausedRef))
-						.on("click", (event: MouseEvent, d) => {
-							event.stopPropagation();
-							onNodeClickRef.current?.(d.id);
-						})
-						.on("mouseenter", (_event: MouseEvent, d) => {
-							const graphNode = nodeByIdRef.current.get(d.id);
-							if (graphNode) onNodeHoverRef.current?.(graphNode);
-						})
-						.on("mouseleave", () => {
-							onNodeHoverRef.current?.(null);
-						});
-					return circles;
-				},
-				(update) => update,
-				(exit) => exit.remove(),
+		const bindInput = <E extends SVGElement>(
+			selection: Selection<E, InternalNode, SVGGElement, unknown>,
+		) =>
+			selection
+				.attr("class", "node")
+				.attr("cursor", "pointer")
+				.call(createDrag<E>(simulationRef, pausedRef))
+				.on("click", (event: MouseEvent, d) => {
+					event.stopPropagation();
+					onNodeClickRef.current?.(d.id);
+				})
+				.on("mouseenter", (_event: MouseEvent, d) => {
+					// Once the note is readable the floating caption would repeat it.
+					if (
+						cardLayer.current?.bounds(d.id, savedTransformRef.current?.k ?? 1)
+							.radius === 0
+					)
+						return;
+					const graphNode = nodeByIdRef.current.get(d.id);
+					if (graphNode) onNodeHoverRef.current?.(graphNode);
+				})
+				.on("mouseleave", () => onNodeHoverRef.current?.(null));
+		const nodeGroup = g.select<SVGGElement>(".circle-nodes");
+		hits.current = nodeGroup
+			.selectAll<SVGRectElement, InternalNode>("rect.node")
+			.data(cards ? simulationNodes : [], (d) => d.id)
+			.join((enter) =>
+				bindInput(enter.append("rect").attr("fill", "transparent")),
 			);
+		const circleSelection = nodeGroup
+			.selectAll<SVGCircleElement, InternalNode>("circle.node")
+			.data(cards ? [] : simulationNodes, (d) => d.id)
+			.join((enter) => {
+				const circles = bindInput(enter.append("circle"));
+				circles.append("title");
+				return circles;
+			});
 
 		// One shadow for the whole node group, not one per circle (see
 		// MstGraph): per-circle filters dominated the frame at 200 nodes.
 		g.select<SVGGElement>(".circle-nodes").attr(
 			"filter",
-			simulationNodes.length ? styleOf(simulationNodes[0].id).filter : "none",
+			!cards && simulationNodes.length
+				? styleOf(simulationNodes[0].id).filter
+				: "none",
 		);
 		// A node with members from several conversations is drawn from their
 		// colours; every other keeps its flat fill.
-		const fillOf = svgRef.current
-			? resolveNodeFills(svgRef.current, blendPrefix, simulationNodes, styleOf)
-			: (id: string) => styleOf(id).fill;
+		const fillOf =
+			!cards && svgRef.current
+				? resolveNodeFills(
+						svgRef.current,
+						blendPrefix,
+						simulationNodes,
+						styleOf,
+					)
+				: (id: string) => styleOf(id).fill;
 		circleSelection
-			.attr("fill", (d) => nodeFill?.(d.id) ?? fillOf(d.id))
+			.attr("fill", (d) => fillOf(d.id))
 			// A style, not an attribute: the hairline is a CSS colour. It and
 			// the hover outline keep their width at any zoom.
 			.style("stroke", (d) => outlineFor(d.id).stroke)
 			.attr("stroke-width", (d) => outlineFor(d.id).strokeWidth)
 			.attr("vector-effect", "non-scaling-stroke")
-			.attr("r", (d) => displayRadius(d.id, savedTransformRef.current?.k ?? 1))
-			.attr("opacity", (d) =>
-				inspectedIds &&
-				!inspectedIds.has(d.id) &&
-				!combinedHighlightedNodeIds.has(d.id)
-					? 0.35
-					: styleOf(d.id).pulse
-						? 0.9
-						: 1,
-			)
+			.attr("r", (d) => displayRadius(d.id))
+			.attr("opacity", (d) => (styleOf(d.id).pulse ? 0.9 : 1))
 			.select("title")
-			.text((d) => (hideNativeTitles ? "" : nodeById.get(d.id)?.label || d.id));
+			.text((d) => nodeById.get(d.id)?.label || d.id);
 
 		const countSelection = g
 			.select<SVGGElement>(".merge-counts")
 			.selectAll<SVGTextElement, InternalNode>("text.merge-count")
 			.data(
-				simulationNodes.filter(
-					(d) =>
-						(nodeById.get(d.id)?.metadata.consolidation?.memberCount ?? 0) > 1,
-				),
+				cards
+					? []
+					: simulationNodes.filter(
+							(d) =>
+								(nodeById.get(d.id)?.metadata.consolidation?.memberCount ?? 0) >
+								1,
+						),
 				(d) => d.id,
 			)
 			.join("text")
@@ -1152,11 +1225,36 @@ export const LocalMapGraph = ({
 			simulationNodeById,
 		);
 
+		drawCards(true, true);
+	}, [
+		simulationNodes,
+		simulationNodeById,
+		edgeSelection,
+		darkMode,
+		nodeById,
+		displayRadius,
+		cards,
+		drawCards,
+		styleOf,
+		blendPrefix,
+		combinedHighlightedNodeIds,
+		combinedHighlightedNodesDistance,
+		startPulse,
+	]);
+
+	// Only the cursor overlay animates as the dwell timer counts down.
+	useEffect(() => {
+		const highlight = mapHighlight(darkMode);
 		const overlay = overlayRef.current;
 		if (!overlay) return;
 
 		// Cursor ring in screen coordinates: 50 px at any zoom
-		const cursorCircleData = cursorPosition ? [cursorPosition] : [];
+		const point =
+			cursorPosition &&
+			(!cards || localHighlightedNodeIds.size >= cards.minGroupSize)
+				? cursorPosition
+				: null;
+		const cursorCircleData = point ? [point] : [];
 		overlay
 			.selectAll(".cursor-overlay")
 			.data(cursorCircleData)
@@ -1172,7 +1270,7 @@ export const LocalMapGraph = ({
 			.attr("r", 50);
 
 		// Timer arc around the cursor, at screen size like the ring
-		const timerArcData = timerActive && cursorPosition ? [cursorPosition] : [];
+		const timerArcData = timerActive && point ? [point] : [];
 		const arcGenerator = d3
 			.arc()
 			.innerRadius(48)
@@ -1190,29 +1288,17 @@ export const LocalMapGraph = ({
 			.attr("transform", (d) => `translate(${d.x},${d.y})`)
 			.attr("d", arcGenerator);
 	}, [
-		simulationNodes,
-		simulationNodeById,
-		edgeSelection,
 		darkMode,
-		selectedId,
-		nodeById,
-		displayRadius,
-		minScreenRadius,
-		styleOf,
-		blendPrefix,
-		combinedHighlightedNodeIds,
-		combinedHighlightedNodesDistance,
+		cards,
+		localHighlightedNodeIds,
 		cursorPosition,
-		inspectedIds,
-		hideNativeTitles,
-		nodeFill,
 		timerActive,
 		timerProgress,
-		startPulse,
 	]);
 
 	// Resize: move the centre and the charge horizon in place
 	useEffect(() => {
+		drawCards(false, false);
 		const simulation = simulationRef.current;
 		const applied = appliedRef.current;
 		if (!simulation || !applied) return;
@@ -1238,7 +1324,7 @@ export const LocalMapGraph = ({
 		if (!pausedRef.current) {
 			simulation.alpha(Math.max(simulation.alpha(), 0.1)).restart();
 		}
-	}, [dimensions]);
+	}, [dimensions, drawCards]);
 
 	// Force parameters: update the running forces in place
 	useEffect(() => {
@@ -1302,6 +1388,16 @@ export const LocalMapGraph = ({
 				role="img"
 				aria-label={ariaLabel ?? t`Local argument map`}
 			/>
+
+			{cards && (
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-0"
+				>
+					<canvas ref={cardCanvas} className="block h-full w-full" />
+					<svg ref={cursorSvg} className="absolute inset-0 h-full w-full" />
+				</div>
+			)}
 
 			{pausedProp === undefined && (
 				<MapChromeButton
@@ -1422,12 +1518,12 @@ export const LocalMapGraph = ({
 };
 
 /** Drag pins a node while held and releases it on drop; a paused map stops again. */
-function createDrag(
+function createDrag<E extends SVGElement>(
 	simulationRef: { current: Simulation<InternalNode> | null },
 	pausedRef: { current: boolean },
 ) {
 	return d3
-		.drag<SVGCircleElement, InternalNode>()
+		.drag<E, InternalNode>()
 		.on("start", (event, d) => {
 			if (!event.active) simulationRef.current?.alphaTarget(0.3).restart();
 			d.fx = d.x;

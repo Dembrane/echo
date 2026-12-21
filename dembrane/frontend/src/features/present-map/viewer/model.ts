@@ -164,7 +164,7 @@ export const worded = ({ phrase, verbatim }: PilotPoint) =>
 	verbatim && !/^["“„«‘']/.test(phrase.trim()) ? t`“${phrase}”` : phrase;
 
 const KINDS: readonly string[] = RECEIPT_KINDS;
-/** A missing or newer kind. The map draws no icon for it and names it "Key point". */
+/** A missing or newer kind uses a generic key point icon and label. */
 export const kindOf = (point: PilotPoint) =>
 	(KINDS.includes(point.kind ?? "") ? point.kind : "popcorn") as ReceiptKind;
 

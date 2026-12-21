@@ -41,7 +41,7 @@ msgid "{0} of {1} on map"
 msgstr "{0} z {1} na mapě"
 
 #: src/features/present-map/workspace/Tools.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "{conversations, plural, one {# conversation} other {# conversations}}"
 msgstr "{conversations, plural, one {# konverzace} few {# konverzace} many {# konverzace} other {# konverzací}}"
 
@@ -79,7 +79,7 @@ msgid "{name} (opens in a new tab to keep your draft)"
 msgstr "{name} (otevře se na nové kartě, aby se zachoval koncept)"
 
 #: src/features/present-map/workspace/Tools.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# klíčový bod} few {# klíčové body} many {# klíčového bodu} other {# klíčových bodů}}"
 
@@ -368,6 +368,10 @@ msgstr "Sbalit"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Columns"
 msgstr "Sloupce"
+
+#: src/features/present-map/arguments/ArgumentWorkspace.tsx
+msgid "Combined from {count} arguments"
+msgstr "Sloučeno z {count} argumentů"
 
 #: src/features/present-map/workspace/Browse.tsx
 msgid "Connected by shared words"
@@ -663,7 +667,7 @@ msgid "Key"
 msgstr "Legenda"
 
 #: src/features/present-map/workspace/Desk.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "Key point"
 msgstr "Klíčový bod"
 

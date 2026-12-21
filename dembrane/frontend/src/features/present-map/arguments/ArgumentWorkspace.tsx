@@ -39,6 +39,8 @@ import {
 	useAiBudgetWall,
 } from "@/components/workspace/AiBudgetWall";
 import type { PilotConversation } from "@/features/report-v2/contract/present-map.gen";
+import type { MapNote } from "@/features/report-v2/engine/draw/nodes";
+import type { MapIndex } from "@/features/report-v2/types";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { isReadOnlyRole } from "@/lib/roles";
 import { LocalStage } from "../local/LocalStage";
@@ -60,6 +62,7 @@ import {
 } from "./model";
 
 interface Props {
+	index: MapIndex;
 	projectId: string;
 	place: ArgumentPlace;
 	conversations: PilotConversation[];
@@ -201,6 +204,7 @@ export default function ArgumentWorkspace(props: Props) {
 }
 
 function Arguments({
+	index,
 	projectId,
 	graph,
 	place,
@@ -253,6 +257,20 @@ function Arguments({
 		() => visible.filter((item) => item.placed).map((item) => item.node),
 		[visible],
 	);
+	const notes = useMemo(() => {
+		const notes = new Map<string, MapNote>();
+		for (const { id, label, group, text, node } of visible) {
+			const count = node.metadata.consolidation?.memberCount ?? 0;
+			notes.set(id, {
+				icon: group,
+				id,
+				label: count > 1 ? t`Combined from ${count} arguments` : label,
+				phrase: text,
+				tint: group === "claim" ? "mauve" : "lime",
+			});
+		}
+		return notes;
+	}, [visible]);
 	const relations = useMemo(() => {
 		const ids = new Set(nodes.map((n) => n.id));
 		return graph.relations.filter(
@@ -434,6 +452,9 @@ function Arguments({
 			);
 		return (
 			<LocalStage
+				index={index}
+				notes={notes}
+				colorBy="none"
 				nodes={nodes}
 				selected={current?.id ?? null}
 				select={(id) => choose(id)}

@@ -10,8 +10,10 @@ import {
 } from "@mantine/core";
 import {
 	CornersOutIcon,
+	MagnifyingGlassIcon,
 	PauseIcon,
 	PlayIcon,
+	TreeStructureIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -24,13 +26,24 @@ import { useMapGeometry } from "@/components/map/layout/useMapGeometry";
 import { LocalMapGraph } from "@/components/map/renderers/LocalMapGraph";
 import { MapInteractionProvider } from "@/components/map/state/interactionStore";
 import type { MapGraphNode, MapRelation } from "@/components/map/types";
+import type { MapNote } from "@/features/report-v2/engine/draw/nodes";
 import { SCREEN_ITEM_MAX } from "@/features/report-v2/model/screen";
+import type {
+	ColorBy,
+	MapCanvasProps,
+	MapIndex,
+} from "@/features/report-v2/types";
+import { MapIcons } from "@/features/report-v2/ui/MapCanvas";
 import { Tool } from "../workspace/Tools";
 import styles from "./LocalStage.module.css";
+import { useLocalCards } from "./useLocalCards";
 import { lexicalGeometry, sharedWording, termFrequency } from "./words";
 
 interface Props {
-	nodeFill?: (id: string) => string;
+	index: MapIndex;
+	notes?: ReadonlyMap<string, MapNote>;
+	colorBy: ColorBy;
+	pointLabels?: MapCanvasProps["pointLabels"];
 	nodes: MapGraphNode[];
 	selected: string | null;
 	select: (id: string) => void;
@@ -81,7 +94,10 @@ export function LocalStage(props: Props) {
 }
 
 function LocalGraph({
-	nodeFill,
+	index,
+	notes,
+	colorBy,
+	pointLabels,
 	nodes,
 	selected,
 	select,
@@ -111,6 +127,18 @@ function LocalGraph({
 		() => (group.length ? new Set(group) : undefined),
 		[group],
 	);
+	const nodeRadius = nodes.length < 100 ? 12 : 7;
+	const { cards, iconHost } = useLocalCards({
+		colorBy,
+		hover,
+		index,
+		inspectedIds,
+		nodeRadius,
+		nodes,
+		notes,
+		pointLabels,
+		selected,
+	});
 	const corpus = useMemo(
 		() => termFrequency(nodes.map((n) => n.label)),
 		[nodes],
@@ -184,21 +212,30 @@ function LocalGraph({
 	const count = members.length;
 	return (
 		<div className={styles.stage} data-testid="local-map">
+			<div ref={iconHost} hidden aria-hidden="true">
+				<MapIcons />
+				{notes && (
+					<>
+						<span data-sprite="claim">
+							<MagnifyingGlassIcon size={20} weight="light" />
+						</span>
+						<span data-sprite="argument">
+							<TreeStructureIcon size={20} weight="light" />
+						</span>
+					</>
+				)}
+			</div>
 			<LocalMapGraph
 				ariaLabel={t`Local Map`}
-				nodeFill={nodeFill}
-				hideNativeTitles
+				cards={cards}
 				nodes={nodes}
 				selectedId={selected}
-				nodeRadius={nodes.length < 100 ? 12 : 7}
-				minScreenRadius={nodes.length < 100 ? 6 : 3.5}
-				colorBy="conversation"
+				nodeRadius={nodeRadius}
 				darkMode={dark}
 				edgeLimit={analysis?.edgeLimit ?? SCREEN_ITEM_MAX}
 				relations={analysis?.relations}
 				neighbours={neighbours}
 				mstEdges={mstEdges}
-				inspectedIds={inspectedIds}
 				showForceSettings={false}
 				fitRequest={fit}
 				paused={paused}

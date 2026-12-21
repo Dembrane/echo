@@ -10,6 +10,7 @@ import {
 	HandshakeIcon,
 	type Icon,
 	LightbulbIcon,
+	PopcornIcon,
 	QuestionIcon,
 	SignpostIcon,
 } from "@phosphor-icons/react";
@@ -18,7 +19,7 @@ import { RECEIPT_KINDS, type ReceiptKind } from "../contract/contract.gen";
 import { createMapEngine } from "../engine/MapEngine";
 import { useReportV2Catalog } from "../i18n";
 import { useLayouts } from "../layout/useLayouts";
-import type { EngineLabels, MapCanvasProps } from "../types";
+import type { EngineLabels, MapCanvasProps, MapIndex } from "../types";
 import { groupLabel, notVerifiedLabel, timeBinLabel } from "./labels";
 import classes from "./MapCanvas.module.css";
 
@@ -60,41 +61,34 @@ function kindLabel(kind: ReceiptKind): string {
 	}
 }
 
-/**
- * Mounts one CanvasMapEngine, forwards view/camera/animate changes, relays select and
- * camera events, and hosts the hidden Phosphor kind icons rasterised into sprites.
- */
-export function MapCanvas({
-	projector = false,
-	pointLabels,
-	index,
-	view,
-	camera,
-	animate = true,
-	onSelect,
-	onCamera,
-	onMove,
-	engineRef,
-	label,
-}: MapCanvasProps) {
+export function MapIcons() {
+	return (
+		<>
+			{RECEIPT_KINDS.map((kind) => {
+				const IconComponent = REPORT_KIND_ICON[kind];
+				return (
+					<span key={kind} data-kind={kind}>
+						<IconComponent size={20} weight="light" />
+					</span>
+				);
+			})}
+			<span data-sprite="popcorn">
+				<PopcornIcon size={20} weight="light" />
+			</span>
+			<span data-sprite="conversation">
+				<ChatCircleIcon size={20} weight="light" />
+			</span>
+		</>
+	);
+}
+
+export function useMapLabels(
+	index: MapIndex,
+	pointLabels?: MapCanvasProps["pointLabels"],
+) {
 	useReportV2Catalog();
 	const { i18n } = useLingui();
-
-	const canvasRef = useRef<HTMLCanvasElement | null>(null);
-	const iconHostRef = useRef<HTMLDivElement | null>(null);
-
-	const onSelectRef = useRef(onSelect);
-	onSelectRef.current = onSelect;
-	const onMoveRef = useRef(onMove);
-	onMoveRef.current = onMove;
-	const onCameraRef = useRef(onCamera);
-	onCameraRef.current = onCamera;
-	const engineRefProp = useRef(engineRef);
-	engineRefProp.current = engineRef;
-
-	const { ready, pending } = useLayouts(index);
-
-	const labels = useMemo<EngineLabels>(() => {
+	return useMemo<EngineLabels>(() => {
 		const locale = i18n.locale || "en";
 		return {
 			counts: (popcorns: number, conversations: number) => {
@@ -114,6 +108,40 @@ export function MapCanvas({
 			...pointLabels,
 		};
 	}, [i18n.locale, index.themes, pointLabels]);
+}
+
+/**
+ * Mounts one CanvasMapEngine, forwards view/camera/animate changes, relays select and
+ * camera events, and hosts the hidden Phosphor kind icons rasterised into sprites.
+ */
+export function MapCanvas({
+	projector = false,
+	pointLabels,
+	index,
+	view,
+	camera,
+	animate = true,
+	onSelect,
+	onCamera,
+	onMove,
+	engineRef,
+	label,
+}: MapCanvasProps) {
+	const canvasRef = useRef<HTMLCanvasElement | null>(null);
+	const iconHostRef = useRef<HTMLDivElement | null>(null);
+
+	const onSelectRef = useRef(onSelect);
+	onSelectRef.current = onSelect;
+	const onMoveRef = useRef(onMove);
+	onMoveRef.current = onMove;
+	const onCameraRef = useRef(onCamera);
+	onCameraRef.current = onCamera;
+	const engineRefProp = useRef(engineRef);
+	engineRefProp.current = engineRef;
+
+	const { ready, pending } = useLayouts(index);
+
+	const labels = useMapLabels(index, pointLabels);
 
 	// A projector uses a different drawing scale and has no pointer controls.
 	const engine = useMemo(
@@ -169,17 +197,7 @@ export function MapCanvas({
 				<output className={classes.arranging}>{t`Arranging the map`}</output>
 			) : null}
 			<div ref={iconHostRef} className={classes.iconHost} aria-hidden="true">
-				{RECEIPT_KINDS.map((kind) => {
-					const IconComponent = REPORT_KIND_ICON[kind];
-					return (
-						<span key={kind} data-kind={kind}>
-							<IconComponent size={20} weight="light" />
-						</span>
-					);
-				})}
-				<span data-sprite="conversation">
-					<ChatCircleIcon size={20} weight="light" />
-				</span>
+				<MapIcons />
 			</div>
 		</div>
 	);

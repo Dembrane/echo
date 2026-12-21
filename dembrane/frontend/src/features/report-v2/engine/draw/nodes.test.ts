@@ -63,9 +63,11 @@ function createRecordingContext() {
 		[];
 	const strokes: Array<{ style: string; lineWidth: number }> = [];
 	const ctx = {
+		arc: vi.fn(),
 		beginPath: vi.fn(),
 		clip: vi.fn(),
 		drawImage: vi.fn(),
+		fill: vi.fn(),
 		fillRect(
 			this: { globalAlpha: number; fillStyle: string },
 			_x: number,
@@ -86,6 +88,7 @@ function createRecordingContext() {
 		rect: vi.fn(),
 		restore: vi.fn(),
 		save: vi.fn(),
+		setLineDash: vi.fn(),
 		stroke: vi.fn(),
 		strokeRect(this: { strokeStyle: string; lineWidth: number }) {
 			strokes.push({ lineWidth: this.lineWidth, style: this.strokeStyle });
@@ -117,6 +120,88 @@ function makeView(overrides: Partial<EngineView> = {}): EngineView {
 		...overrides,
 	};
 }
+
+describe("moving map cards", () => {
+	const index = buildIndex(tinyArtifact);
+	const point = [...index.popcorns.values()][0];
+	const conversation = [...index.conversations.values()][0];
+	const sprite = document.createElement("canvas");
+	const draw = (node: RenderNode, k: number) => {
+		const { ctx, fills } = createRecordingContext();
+		const sprites = new KindSpriteCache();
+		const kind = vi.spyOn(sprites, "get").mockReturnValue(sprite);
+		const named = vi.spyOn(sprites, "getNamed").mockReturnValue(sprite);
+		drawNodes(
+			ctx,
+			[node],
+			{ ...makeView({ colorBy: "kind" }), markerFloor: 10 },
+			null,
+			index,
+			stubLabels,
+			{ k, x: 200, y: 200 },
+			{ h: 400, w: 400 },
+			"phrase",
+			CARD_BOXES,
+			stubTokens,
+			sprites,
+			new Map(),
+			createNodeBuckets(),
+			[],
+		);
+		const text = vi
+			.mocked(ctx.fillText)
+			.mock.calls.map(([phrase]) => phrase)
+			.join(" ");
+		return { ctx, fills, kind, named, text };
+	};
+	const node: RenderNode = {
+		alpha: 1,
+		below: false,
+		id: point.id,
+		type: "popcorn",
+		x: 0,
+		y: 0,
+	};
+	it("turns the kind icon into the same phrase and colour as a full point", () => {
+		const dot = draw(node, 0.12);
+		expect(dot.kind).toHaveBeenCalledWith(point.kind);
+		expect(dot.ctx.drawImage).toHaveBeenCalled();
+		expect(dot.text).toBe("");
+		const compact = draw(node, 0.55);
+		expect(compact.text).not.toBe("");
+		expect(compact.fills[0].style).toBe(dot.ctx.fillStyle);
+		expect(compact.ctx.arc).not.toHaveBeenCalled();
+	});
+	it("uses a chat icon until the title fits on a conversation note", () => {
+		const conv = {
+			...node,
+			id: conversation.id,
+			type: "conversation" as const,
+		};
+		const dot = draw(conv, 0.4);
+		expect(dot.named).toHaveBeenCalledWith("conversation");
+		expect(dot.text).toBe("");
+		expect(draw(conv, 1).text).toContain(conversation.code);
+	});
+	it("renders private claims on their own terms without borrowing a participant's attribution", () => {
+		const claim: RenderNode = {
+			...node,
+			note: {
+				icon: "claim",
+				id: node.id,
+				label: "Claim",
+				phrase: "The last bus leaves at ten.",
+				tint: "mauve",
+			},
+		};
+		expect(draw(claim, 0.2).named).toHaveBeenCalledWith("claim");
+		const full = draw(claim, 1);
+		expect(full.text).toContain("The last bus leaves at ten.");
+		expect(full.text).toContain("Claim");
+		expect(full.text).not.toContain(point.code);
+		expect(full.fills[0].style).toBe(stubTokens.tags.mauve);
+	});
+});
 
 describe("conversation summaries", () => {
 	it("keeps list items on separate lines and signals a clipped summary", () => {

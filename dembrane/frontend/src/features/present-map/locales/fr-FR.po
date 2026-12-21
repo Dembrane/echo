@@ -41,7 +41,7 @@ msgid "{0} of {1} on map"
 msgstr "{0} sur {1} sur la carte"
 
 #: src/features/present-map/workspace/Tools.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "{conversations, plural, one {# conversation} other {# conversations}}"
 msgstr "{conversations, plural, one {# conversation} other {# conversations}}"
 
@@ -79,7 +79,7 @@ msgid "{name} (opens in a new tab to keep your draft)"
 msgstr "{name} (s’ouvre dans un nouvel onglet pour conserver votre brouillon)"
 
 #: src/features/present-map/workspace/Tools.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# point clé} other {# points clés}}"
 
@@ -368,6 +368,10 @@ msgstr "Réduire"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Columns"
 msgstr "Colonnes"
+
+#: src/features/present-map/arguments/ArgumentWorkspace.tsx
+msgid "Combined from {count} arguments"
+msgstr "Regroupe {count} arguments"
 
 #: src/features/present-map/workspace/Browse.tsx
 msgid "Connected by shared words"
@@ -663,7 +667,7 @@ msgid "Key"
 msgstr "Légende"
 
 #: src/features/present-map/workspace/Desk.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "Key point"
 msgstr "Point clé"
 

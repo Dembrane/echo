@@ -36,10 +36,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import {
-	RECEIPT_KINDS,
-	type ReceiptKind,
-} from "@/features/report-v2/contract/contract.gen";
 import type {
 	PilotPoint,
 	PilotSnapshot,
@@ -50,12 +46,10 @@ import { CARD_BOXES } from "@/features/report-v2/layout/compute";
 import type {
 	ChapterCamera,
 	EngineView,
-	MapCanvasProps,
 	MapEngine,
 } from "@/features/report-v2/types";
 import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { MapCanvas } from "@/features/report-v2/ui/MapCanvas";
-import { kindLabel } from "@/lib/receiptKind";
 import { testId } from "@/lib/testUtils";
 import {
 	formatDay,
@@ -67,6 +61,7 @@ import {
 	worded,
 } from "./model";
 import classes from "./PilotViewer.module.css";
+import { pointKind, pointLabels } from "./pointLabels";
 
 export interface MapLayers {
 	zoomFeed: { current: import("@/features/report-v2/ui/Hud").ZoomFeed };
@@ -114,21 +109,6 @@ const Mark = ({ icon: I, children }: { icon: Icon; children: ReactNode }) => (
 	</span>
 );
 const noMarks = new Set<string>();
-
-const pointKind = (kind: ReceiptKind) =>
-	RECEIPT_KINDS.includes(kind) ? kindLabel(kind) : t`Key point`;
-
-const pointLabels: MapCanvasProps["pointLabels"] = {
-	counts: (points, conversations) =>
-		[
-			plural(points, { one: "# key point", other: "# key points" }),
-			plural(conversations, {
-				one: "# conversation",
-				other: "# conversations",
-			}),
-		].join(" · "),
-	kind: pointKind,
-};
 
 /** One point as its card reads: number and kind, the words, then what is known about them. */
 function Point({

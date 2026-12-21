@@ -710,6 +710,7 @@ export function MapWorkshop({
 					})}
 				>
 					<ArgumentWorkspace
+						index={map.index}
 						projectId={projectId}
 						place={selectedArgument}
 						settings={settings}

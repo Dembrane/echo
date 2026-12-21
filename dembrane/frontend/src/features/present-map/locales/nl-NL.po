@@ -41,7 +41,7 @@ msgid "{0} of {1} on map"
 msgstr "{0} van {1} op de kaart"
 
 #: src/features/present-map/workspace/Tools.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "{conversations, plural, one {# conversation} other {# conversations}}"
 msgstr "{conversations, plural, one {# gesprek} other {# gesprekken}}"
 
@@ -79,7 +79,7 @@ msgid "{name} (opens in a new tab to keep your draft)"
 msgstr "{name} (opent in een nieuw tabblad zodat je concept bewaard blijft)"
 
 #: src/features/present-map/workspace/Tools.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "{points, plural, one {# key point} other {# key points}}"
 msgstr "{points, plural, one {# kernpunt} other {# kernpunten}}"
 
@@ -368,6 +368,10 @@ msgstr "Inklappen"
 #: src/features/present-map/viewer/PilotViewer.tsx
 msgid "Columns"
 msgstr "Kolommen"
+
+#: src/features/present-map/arguments/ArgumentWorkspace.tsx
+msgid "Combined from {count} arguments"
+msgstr "Samengevoegd uit {count} argumenten"
 
 #: src/features/present-map/workspace/Browse.tsx
 msgid "Connected by shared words"
@@ -663,7 +667,7 @@ msgid "Key"
 msgstr "Legenda"
 
 #: src/features/present-map/workspace/Desk.tsx
-#: src/features/present-map/viewer/PilotViewer.tsx
+#: src/features/present-map/viewer/pointLabels.ts
 msgid "Key point"
 msgstr "Kernpunt"
 
