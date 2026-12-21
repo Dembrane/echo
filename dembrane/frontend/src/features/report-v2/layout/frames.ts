@@ -54,6 +54,26 @@ export function computeConversationFrames(
 
 	const popBox = boxes.popcorn;
 	const convBox = boxes.conversation;
+	if (mode === "conversations" && index.artifact.standaloneConversations) {
+		const stepX = convBox.w + convBox.gap;
+		const stepY = convBox.h + convBox.gap;
+		const n = convIds.length;
+		const cols = bestFit(upTo(n), (count) => ({
+			h: Math.ceil(n / count) * stepY,
+			w: count * stepX,
+		}));
+		const rows = Math.ceil(n / cols);
+		convIds.forEach((id, i) => {
+			positions.set(id, {
+				x:
+					((i % cols) -
+						(Math.min(cols, n - Math.floor(i / cols) * cols) - 1) / 2) *
+					stepX,
+				y: (Math.floor(i / cols) - (rows - 1) / 2) * stepY,
+			});
+		});
+		return { guides, positions };
+	}
 	const pad = GROUP_PAD;
 	const innerGap = Math.max(popBox.gap, convBox.gap);
 

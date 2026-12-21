@@ -372,6 +372,10 @@ msgstr "Comparando {x} frente a {y} en el mapa."
 msgid "Comparing two dimensions side by side across the map."
 msgstr "Comparando dos dimensiones lado a lado en el mapa."
 
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Connections"
+msgstr "Conexiones"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Conversation"
 msgstr "Conversación"
@@ -586,6 +590,8 @@ msgstr "grupo mayor {pct}%"
 #~ msgid "Layouts"
 #~ msgstr "Diseños"
 
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Legend and filter"
 msgstr "Leyenda y filtro"

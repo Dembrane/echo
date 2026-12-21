@@ -360,7 +360,7 @@ describe("zoom bands", () => {
 		expect(cardContent("detail", CARD_TITLE_MIN_PX)).toBe("detail");
 	});
 
-	it("shows a compact phrase at half zoom only on marker maps", () => {
+	it("shows a phrase at half zoom when the view opts into compact points", () => {
 		expect(MARKER_TEXT_MIN_PX).toBe(CARD_BOXES.popcorn.w / 2);
 		expect(cardContent("icon", MARKER_TEXT_MIN_PX, true)).toBe("compact");
 		expect(cardContent("icon", MARKER_TEXT_MIN_PX)).toBe("icon");

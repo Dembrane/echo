@@ -7,6 +7,7 @@ import { planarGuard } from "@/components/map/cards/planar";
 import type { Edge } from "@/components/map/types";
 import type { EntityMode, MapIndex, MapPoint } from "../types";
 import type { CardBoxes } from "./compute";
+import { forestLayout } from "./forest";
 
 const MIXED_COLLISION_PASSES = 48;
 const MIXED_SCALE_ROUNDS = 24;
@@ -423,6 +424,8 @@ export function flatTree(
 	edges: readonly Edge[],
 	box: CardBox,
 ): Map<string, MapPoint> {
+	if (nodes.length > 1 && edges.length < nodes.length - 1)
+		return forestLayout(nodes, edges, box, flatTree);
 	return clearEdges(
 		settleLayout(nodes, edges, roomy(box), { card: box, pad: SPOKE_CLEARANCE }),
 		edges,

@@ -1,7 +1,7 @@
 import { arrangeMatches } from "../layout/arrange";
 import { CARD_BOXES, type CardBoxes, hideTypes } from "../layout/compute";
 import type {
-	ChapterCamera,
+	DisplayCamera,
 	EngineLabels,
 	EngineView,
 	Guide,
@@ -33,6 +33,7 @@ import {
 	zoomAround,
 	zoomRange,
 } from "./camera";
+import { type Caption, captionAt, drawCaptions } from "./draw/captions";
 import { drawEdgeLabels } from "./draw/edgeLabels";
 import { createEdgeBuckets, drawEdges, type EdgePoint } from "./draw/edges";
 import { drawGuides } from "./draw/guides";
@@ -205,6 +206,7 @@ export class CanvasMapEngine implements MapEngine {
 	private nodeBuckets = createNodeBuckets();
 	private edgeBuckets = createEdgeBuckets();
 	private drawnCards: DrawnCard[] = [];
+	private captions: Caption[] = [];
 	private arrangedMemo: ArrangedMemo | null = null;
 	private spotlightScaleBucket = 1;
 	private spotlightMap = new Map<string, SpotlightPlacement>();
@@ -220,8 +222,8 @@ export class CanvasMapEngine implements MapEngine {
 	private dpr = 1;
 	private cam: Camera = { k: 1, x: 0, y: 0 };
 	private camInitialized = false;
-	// Follow an automatic marker fit through a phone rotation, until a manual gesture.
-	private markerCamera?: ChapterCamera;
+	// Follow a phone rotation or a move to a projector until a manual gesture.
+	private resizeCamera?: DisplayCamera;
 	private currentTier: Tier = "phrase";
 	private lastEmittedK = Number.NaN;
 	private lastEmittedTier: Tier | null = null;
@@ -254,6 +256,7 @@ export class CanvasMapEngine implements MapEngine {
 	constructor(
 		boxes: CardBoxes = CARD_BOXES,
 		private readonly onMove?: () => void,
+		private readonly projector = false,
 	) {
 		this.boxes = boxes;
 	}
@@ -283,10 +286,31 @@ export class CanvasMapEngine implements MapEngine {
 
 		this.unwatchScheme = watchColorScheme(() => this.refreshTokens());
 
+		if (!this.projector) this.listenForGestures(canvas);
+
+		const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+		if (fonts && typeof fonts.ready?.then === "function") {
+			fonts.ready.then(() => {
+				if (this.destroyed) return;
+				this.fontsReady = true;
+				this.wrapCache.clear();
+				this.cardBitmaps.clear();
+				this.scheduleDraw();
+			});
+		} else {
+			this.fontsReady = true;
+			this.scheduleDraw();
+		}
+	}
+
+	private listenForGestures(canvas: HTMLCanvasElement): void {
 		this.detachGestures = attachGestures(canvas, {
 			onClick: (px, py) => this.handleClick(px, py),
 			onEscape: () => this.emitSelect(null),
-			onFitAll: () => this.fitAll(true),
+			onFitAll: () => {
+				this.onMove?.();
+				this.fitAll(true);
+			},
 			onGlide: (vx, vy) => {
 				if (prefersReducedMotion()) return;
 				this.inertia = { lastTime: nowMs(), vx, vy };
@@ -349,20 +373,6 @@ export class CanvasMapEngine implements MapEngine {
 				this.setCamera(next);
 			},
 		});
-
-		const fonts = typeof document !== "undefined" ? document.fonts : undefined;
-		if (fonts && typeof fonts.ready?.then === "function") {
-			fonts.ready.then(() => {
-				if (this.destroyed) return;
-				this.fontsReady = true;
-				this.wrapCache.clear();
-				this.cardBitmaps.clear();
-				this.scheduleDraw();
-			});
-		} else {
-			this.fontsReady = true;
-			this.scheduleDraw();
-		}
 	}
 
 	destroy(): void {
@@ -385,6 +395,7 @@ export class CanvasMapEngine implements MapEngine {
 		this.wrapCache.clear();
 		this.cardBitmaps.clear();
 		this.drawnCards.length = 0;
+		this.captions = [];
 		this.spotlightMap.clear();
 		this.arrangedMemo = null;
 		this.pointerHoveredId = null;
@@ -448,11 +459,14 @@ export class CanvasMapEngine implements MapEngine {
 
 	setView(
 		view: EngineView,
-		opts?: { animate?: boolean; camera?: ChapterCamera },
+		opts?: { animate?: boolean; camera?: DisplayCamera },
 	): void {
 		const prevView = this.view;
 		this.view = view;
-		this.markerCamera = view.markers ? opts?.camera : undefined;
+		this.resizeCamera =
+			view.markers || view.refitOnResize || this.projector
+				? opts?.camera
+				: undefined;
 
 		const laidOut = this.currentLaidOut();
 		if (!laidOut || !this.index) {
@@ -524,6 +538,49 @@ export class CanvasMapEngine implements MapEngine {
 		this.scheduleDraw();
 	}
 
+	readingPosition() {
+		const layout = this.currentLaidOut();
+		if (!layout || !this.view || !this.camInitialized) return null;
+		const hide = this.view.belowHorizon === "hide";
+		const fit = fitLayout(layout, this.boxes, hide, this.stage);
+		const { k, x, y } = this.cam;
+		const moving = !!(this.inertia || this.camTween);
+		if (
+			Math.abs(k - fit.k) < 1e-6 &&
+			Math.abs(x - fit.x) < 1 &&
+			Math.abs(y - fit.y) < 1
+		)
+			return { camera: { type: "fit_all" as const }, moving };
+		const cx = (this.stage.w / 2 - x) / k;
+		const cy = (this.stage.h / 2 - y) / k;
+		// With arranged matches, the number of columns depends on the window.
+		// Express the centre relative to a visible card so the same card follows.
+		let anchor: { id: string; x: number; y: number } | undefined;
+		if (this.view.arrangeIds) {
+			let best = Number.POSITIVE_INFINITY;
+			for (const id of this.view.arrangeIds) {
+				const n = layout.nodes.get(id);
+				if (!n || (hide && n.below) || !/^[a-zA-Z0-9_-]{12}$/.test(id))
+					continue;
+				const distance = (n.x - cx) ** 2 + (n.y - cy) ** 2;
+				if (distance < best) {
+					best = distance;
+					anchor = { id, x: n.x, y: n.y };
+				}
+			}
+		}
+		return {
+			camera: {
+				type: "manual" as const,
+				x: cx - (anchor?.x ?? 0),
+				y: cy - (anchor?.y ?? 0),
+				zoom: k / fit.k,
+				...(anchor ? { anchor: anchor.id } : {}),
+			},
+			moving,
+		};
+	}
+
 	fitAll(animate = true): void {
 		const laidOut = this.currentLaidOut();
 		if (!laidOut) return;
@@ -566,17 +623,24 @@ export class CanvasMapEngine implements MapEngine {
 	resize(): void {
 		if (!this.canvas) return;
 		const rect = this.canvas.getBoundingClientRect();
-		const w = Math.max(
+		const width = Math.max(
 			1,
 			Math.round(rect.width || this.canvas.clientWidth || DEFAULT_STAGE.w),
 		);
-		const h = Math.max(
+		const height = Math.max(
 			1,
 			Math.round(rect.height || this.canvas.clientHeight || DEFAULT_STAGE.h),
 		);
+		// A room screen is read from further away. Fit in larger logical
+		// pixels while drawing into the same full-resolution backing store.
+		const scale = this.projector
+			? Math.max(1, Math.min(width / 840, height / 480))
+			: 1;
+		const w = width / scale;
+		const h = height / scale;
 		const rawDpr =
 			typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-		const dpr = Math.min(rawDpr, 2);
+		const dpr = Math.min(rawDpr, 2) * scale;
 
 		const sizeChanged = w !== this.stage.w || h !== this.stage.h;
 		this.stage = { h, w };
@@ -598,8 +662,8 @@ export class CanvasMapEngine implements MapEngine {
 			}
 		}
 
-		if (sizeChanged && this.view && this.markerCamera) {
-			this.setView(this.view, { animate: false, camera: this.markerCamera });
+		if (sizeChanged && this.view && this.resizeCamera) {
+			this.setView(this.view, { animate: false, camera: this.resizeCamera });
 		}
 		this.scheduleDraw();
 	}
@@ -670,6 +734,8 @@ export class CanvasMapEngine implements MapEngine {
 
 	/** Exposed for tests that inspect hit-testing against the last drawn frame. */
 	hitTestAtScreen(px: number, py: number): string | null {
+		const caption = captionAt(this.captions, px, py);
+		if (caption) return caption;
 		const wx = (px - this.cam.x) / this.cam.k;
 		const wy = (py - this.cam.y) / this.cam.k;
 		if (
@@ -1163,6 +1229,21 @@ export class CanvasMapEngine implements MapEngine {
 		);
 
 		// 5. Edge labels in screen space after nodes (suppressed at the icon zoom tier).
+		this.captions =
+			this.view.captions && !this.isMoving() && !this.view.selectedId
+				? drawCaptions(
+						ctx,
+						this.drawnCards,
+						this.cam,
+						this.stage,
+						this.index,
+						this.labels,
+						this.tokens,
+						this.wrapCache,
+						hoveredId,
+						Boolean(this.view.captions),
+					)
+				: [];
 		if (this.view.highlightEdges.length > 0) {
 			drawEdgeLabels(
 				ctx,
@@ -1179,8 +1260,11 @@ export class CanvasMapEngine implements MapEngine {
 	}
 }
 
-export function createMapEngine(onMove?: () => void): MapEngine {
-	return new CanvasMapEngine(CARD_BOXES, onMove);
+export function createMapEngine(
+	onMove?: () => void,
+	projector = false,
+): MapEngine {
+	return new CanvasMapEngine(CARD_BOXES, onMove, projector);
 }
 
 export type { DrawnCard, NodeType };

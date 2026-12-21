@@ -78,6 +78,8 @@ export type MapSource = Pick<
 	maxRowsPerColumn?: number;
 	/** Keep each group on one axis, with its title above it even when zoomed out. */
 	fitColumnTitles?: boolean;
+	/** When each card already names the conversation, omit its enclosing frame. */
+	standaloneConversations?: boolean;
 	/** Direct time-bin membership when the source provides days without linking people or conversations. */
 	timeMembers?: ReadonlyMap<string, readonly string[]>;
 };
@@ -300,6 +302,12 @@ export interface EngineLabels {
 
 /** What the engine shows; set by the UI on every change (7.3). */
 export interface EngineView {
+	/** Use spare space near overview markers for excerpts from their cards. */
+	captions?: boolean;
+	/** Keep the words on narrow point cards when there is no space for a header. */
+	compactPoints?: boolean;
+	/** Reapply an automatic camera on resize until a manual gesture takes over. */
+	refitOnResize?: boolean;
 	/** Draw dots at overview zoom and accent this set consistently across views. */
 	markers?: ReadonlySet<string>;
 	entityMode: EntityMode;
@@ -332,14 +340,26 @@ export interface EngineView {
 	arrangeIds: ReadonlySet<string> | null;
 }
 
+/** A temporary reading position. A story keeps its semantic chapter camera.
+ * The room follows a relative zoom, never the presenter's screen pixels. */
+export interface ManualCamera {
+	type: "manual";
+	zoom: number;
+	x: number;
+	y: number;
+	anchor?: string;
+}
+export type DisplayCamera = ChapterCamera | ManualCamera;
+
 export interface MapEngine {
 	mount(canvas: HTMLCanvasElement, iconHost: HTMLElement): void;
 	destroy(): void;
 	setData(index: MapIndex, layouts: Layouts, labels: EngineLabels): void;
 	setView(
 		view: EngineView,
-		opts?: { animate?: boolean; camera?: ChapterCamera },
+		opts?: { animate?: boolean; camera?: DisplayCamera },
 	): void;
+	readingPosition?(): { camera: DisplayCamera; moving: boolean } | null;
 	fitAll(animate?: boolean): void;
 	zoomBy(factor: number): void;
 	resize(): void;
@@ -354,6 +374,8 @@ export interface MapEngine {
 
 /** Props of `ui/MapCanvas.tsx`: the React wrapper around one `MapEngine`. */
 export interface MapCanvasProps {
+	/** Non-interactive room display, with larger labels for reading at a distance. */
+	projector?: boolean;
 	/** Override the vocabulary for a host surface that calls Popcorns key points. */
 	pointLabels?: Pick<EngineLabels, "counts" | "kind">;
 	/** User panning or zooming, excluding programmed camera moves. */
@@ -361,7 +383,7 @@ export interface MapCanvasProps {
 	index: MapIndex;
 	view: EngineView;
 	/** Applied with the next view change; a chapter's camera. */
-	camera?: ChapterCamera;
+	camera?: DisplayCamera;
 	/** Animate the next view change (false for the first paint and reduced motion). */
 	animate?: boolean;
 	onSelect: (id: string | null) => void;
@@ -384,6 +406,8 @@ export type Selection =
 export type Verification = "verified" | "unverified";
 
 export interface Filters {
+	/** A projected selection contains only result ids. The host's search stays private. */
+	resultIds?: readonly string[];
 	themeIds: string[];
 	kinds: ReceiptKind[];
 	conversationIds: string[];
@@ -419,9 +443,40 @@ export interface ViewState {
 	arranged: boolean;
 }
 
+/** A presenter can change the framing while keeping the same Map, story,
+ * camera, links, filters and active selection as a report reader. */
+export interface ReportFrame {
+	state: ViewState;
+	atCover: boolean;
+	picked: boolean;
+	camera?: DisplayCamera;
+}
+export interface ReportSurface {
+	index: ReportIndex;
+	state: ViewState;
+	chapter: number | null;
+	viewId: ViewId;
+	entity: EntityMode;
+	matches: ReadonlySet<string> | null;
+	header: ReactNode;
+	map: ReactNode;
+	rail: ReactNode;
+	picked: boolean;
+	camera?: DisplayCamera;
+	follow: (position: ReportFrame) => void;
+	select: (selection: Selection) => void;
+	setEntity: (entity: EntityMode) => void;
+}
+
 /** `<ReportV2>`: the whole report from one artifact (7.1). Fetches nothing itself. */
 export interface ReportV2Props {
 	artifact: AnyArtifact;
+	/** Extra presentation controls can use the current filters, chapter and selection.
+	 * The room runs with its own data and must never write the URL or storage. */
+	reader?: {
+		mode: "room" | "dashboard";
+		render: (surface: ReportSurface) => ReactNode;
+	};
 	/** Host only: renders a conversation's full transcript, given its database id. */
 	renderTranscript?: (conversationDbId: string) => ReactNode;
 	/** Scopes "Surprise me"'s seen list in localStorage: the report id, or "harness". */
