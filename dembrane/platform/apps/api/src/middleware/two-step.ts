@@ -1,7 +1,7 @@
 import { withHeldOrgs } from "@dembrane/access";
 import { staffKeyClaims } from "@dembrane/accounts";
 import { FIELD_KINDS, fieldRefs, paramKind, type Ref, scopeResolver } from "@dembrane/audit";
-import { heldOf, type SignIn, standings } from "@dembrane/auth";
+import { heldOf, passedCode, type SignIn, standings } from "@dembrane/auth";
 import { PARTICIPANT_TOKEN_HEADER } from "@dembrane/conversations";
 import { ForbiddenError } from "@dembrane/core";
 import type { RequestSession } from "@dembrane/http";
@@ -9,14 +9,20 @@ import type { Context, MiddlewareHandler } from "hono";
 import type { Deps, Env } from "../deps";
 import { handlerOf, smallJson } from "./audit";
 
+const PORTAL_CONVERSATION = "^/api/participant/projects/[^/]+/conversations/[^/]+";
+/**
+ * The portal's routes that answer with what was said in one recording, or remove some of it.
+ */
+const PORTAL_RECORDING: Readonly<Record<string, RegExp>> = {
+  GET: new RegExp(`${PORTAL_CONVERSATION}(/chunks|/replies)?$`),
+  DELETE: new RegExp(`${PORTAL_CONVERSATION}/chunks/[^/]+$`),
+};
+
 /**
  * What a member who still has to set two-step up keeps: their account, the list of their
  * organisations, help, and everything about two-step itself. Sign-in's own routes answer
- * before this, and participant routes carry no dashboard account.
+ * before this, and a participant's routes carry no dashboard account.
  */
-/** The portal's route that answers with what was said. */
-const PORTAL_CHUNKS = /^\/api\/participant\/projects\/[^/]+\/conversations\/[^/]+\/chunks$/;
-
 const OPEN: readonly RegExp[] = [
   /^\/api\/participant\//,
   /^\/api\/v2\/me\/?$/,
@@ -39,15 +45,21 @@ const signInOf = (s: SignInRow): SignIn | null =>
         ssoTenantId: s.ssoTenantId,
       };
 
+/** Whether this sign-in has given a code that still counts. */
+const codeGiven = async (db: Deps["db"], session: SignInRow): Promise<boolean> => {
+  const signIn = signInOf(session);
+  return signIn !== null && (await passedCode(db, session.userId, signIn.secondStepAt));
+};
+
 /** The organisations this sign-in is held out of now. */
 export async function heldFrom(
   db: Deps["db"],
   session: SignInRow,
   alsoFor: readonly string[],
 ): Promise<ReadonlySet<string>> {
-  const signIn = signInOf(session);
   // A code accepted for this sign-in meets every organisation's requirement.
-  if (signIn?.secondStepAt) return new Set();
+  if (await codeGiven(db, session)) return new Set();
+  const signIn = signInOf(session);
   const list = await standings(db, {
     userId: session.userId,
     signIn,
@@ -105,13 +117,12 @@ export function twoStepGate(deps: Deps): MiddlewareHandler<Env> {
     // The portal holds a participant token for a recording of its own, which the route
     // checks. Without one a signed-in reader is a member like on any other route.
     const asMember =
-      c.req.method === "GET" &&
-      PORTAL_CHUNKS.test(c.req.path) &&
+      PORTAL_RECORDING[c.req.method]?.test(c.req.path) === true &&
       !c.req.header(PARTICIPANT_TOKEN_HEADER);
     const open = !help && !asMember && OPEN.some((path) => path.test(c.req.path));
     if (!who || !session || open) return next();
     // Nothing is left to ask once this sign-in has given the code.
-    if (signInOf(session)?.secondStepAt) return next();
+    if (await codeGiven(deps.db, session)) return next();
 
     // Staff reach organisations they do not belong to, under those organisations' rules.
     if (help) return withHeldOrgs(await heldFrom(deps.db, session, []), next);

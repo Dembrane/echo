@@ -23,6 +23,7 @@ import {
   recordSignIn,
   STAFF_KEY_PREFIX,
 } from "./overlap";
+import { answers } from "./routes";
 import { sessionSecondStep, twoStepRules, twoStepSignIn } from "./second-step";
 
 export interface AuthOptions {
@@ -351,8 +352,11 @@ export function createAuth(opts: AuthOptions) {
   });
   return {
     ...auth,
-    // /api/auth is for a person's own sign-in; API keys are not accepted there.
+    // /api/auth is for a person's own sign-in, by the routes listed in routes.ts; API keys
+    // are not accepted there.
     handler: async (request: Request): Promise<Response> => {
+      if (!answers(request.method, new URL(request.url).pathname, Boolean(opts.google)))
+        return Response.json({ code: "NOT_FOUND", message: "Not found" }, { status: 404 });
       const found = await auth.api.getSession({
         headers: request.headers,
         query: { disableRefresh: true },

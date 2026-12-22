@@ -6,6 +6,7 @@ import {
   type MemberFacts,
   markCodesShown,
   memberFacts,
+  passedCode,
   type SignIn,
   type Standing,
   skipToday,
@@ -243,7 +244,8 @@ export function twoStepService(deps: TenancyDeps) {
       has_password: password !== undefined,
       // Asked once, after a sign-in that used a code.
       codes_due:
-        browser.signIn.secondStepAt !== null && (await codesNeverShown(db, browser.userId)),
+        (await passedCode(db, browser.userId, browser.signIn.secondStepAt)) &&
+        (await codesNeverShown(db, browser.userId)),
       orgs: list.map((s: Standing) => ({
         org_id: s.orgId,
         name: s.orgName,

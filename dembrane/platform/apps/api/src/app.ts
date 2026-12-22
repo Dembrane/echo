@@ -13,7 +13,7 @@ import { agenticRoutes } from "@dembrane/agentic";
 import { aiProviderRoutes } from "@dembrane/ai-providers";
 import { analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
-import { AUTH_CLIENT_IP_HEADER, setUpWithin, signInSetup } from "@dembrane/auth";
+import { AUTH_CLIENT_IP_HEADER, passedCode, setUpWithin, signInSetup } from "@dembrane/auth";
 import { billingRoutes, mollieWebhookRoutes, reconcileAccountSeats } from "@dembrane/billing";
 import { canvasRoutes } from "@dembrane/canvas";
 import { chatRoutes } from "@dembrane/chats";
@@ -353,6 +353,7 @@ export function buildApp(deps: Deps) {
       },
       twoStep: {
         find: (email) => findTwoStepPerson(deps.db, email),
+        passedCode: (accountId, givenAt) => passedCode(deps.db, accountId, givenAt),
         setUpRecently: (accountId, days, now) => setUpWithin(deps.db, accountId, days, now),
         reset: (person, now, by) =>
           supportResetTwoStep(deps.db, queueSink(deps.queue), person, now, by),

@@ -1,8 +1,16 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createHmac } from "node:crypto";
 import { Access, DrizzleAccessStore, MemoryStaffAudit } from "@dembrane/access";
+import { mintStaffKey } from "@dembrane/accounts";
 import { auditTrail, noteOrgSignIn } from "@dembrane/audit";
-import { createAuth, identityAccount, skipDay } from "@dembrane/auth";
+import {
+  CLOSED_SIGN_IN_ROUTES,
+  createAuth,
+  GOOGLE_SIGN_IN_ROUTES,
+  identityAccount,
+  SIGN_IN_ROUTES,
+  skipDay,
+} from "@dembrane/auth";
 import type { Billing } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
@@ -79,6 +87,10 @@ class Browser {
   }
   set(name: string, value: string) {
     this.cookies.set(name, value);
+  }
+  /** Whether this is the session with that token. */
+  holds(token: string) {
+    return Boolean(this.cookies.get(SESSION_COOKIE)?.startsWith(token));
   }
   /** `as: "cookie"` is for what only a browser may do, whatever the client under test. */
   send(as: Way = this.way): Record<string, string> {
@@ -487,19 +499,20 @@ const suite = (way: Way) => () => {
     await setUp(s.member, browser);
     await open(browser, s.a);
     // And it cannot be taken off while the organisation requires it, by either route.
-    const off = await post(browser, "/two-factor/disable", { password: PASSWORD });
-    expect([off.status, off.body.code]).toEqual([403, "TWO_STEP_REQUIRED_BY_ORG"]);
+    expect((await post(browser, "/two-factor/disable", { password: PASSWORD })).status).toBe(404);
     const legacy = await call(browser, "POST", "/api/user-settings/tfa/disable", {
       otp: code(s.member),
     });
-    expect(legacy.status).not.toBe(200);
+    expect([legacy.status, legacy.body.code]).toEqual([403, "two_step.required_by_org"]);
     await open(browser, s.a);
   });
 
   test("without a requirement, two-step can be turned off and the sign-in forgets it", async () => {
     const s = await setting("off");
     const browser = await setUp(s.member);
-    const off = await post(browser, "/two-factor/disable", { password: PASSWORD });
+    const off = await call(browser, "POST", "/api/user-settings/tfa/disable", {
+      otp: code(s.member),
+    });
     expect(off.status).toBe(200);
     const rows = await sql`select second_step_at from auth_session where user_id = ${s.member.id}`;
     expect(rows.map((r) => r.second_step_at)).toEqual(rows.map(() => null));
@@ -1592,12 +1605,7 @@ const suite = (way: Way) => () => {
 
   // ---- what a sign-in that was never asked for the code may do ----
 
-  const settingsCalls = [
-    "/two-factor/get-totp-uri",
-    "/two-factor/generate-backup-codes",
-    "/two-factor/enable",
-    "/two-factor/disable",
-  ];
+  const settingsCalls = ["/two-factor/generate-backup-codes", "/two-factor/enable"];
 
   test.each(["from before the code was asked", "through Microsoft without a claim"])(
     "a session %s asks the code before two-step can be read or changed",
@@ -1628,8 +1636,10 @@ const suite = (way: Way) => () => {
       expect(user?.two_factor_enabled).toBe(true);
       // The code, typed in this session, opens them.
       expect((await enterCode(browser, s.member)).status).toBe(200);
-      for (const path of settingsCalls.slice(0, 2))
-        expect((await post(browser, path, { password: PASSWORD })).status).toBe(200);
+      const codes = await post(browser, "/two-factor/generate-backup-codes", {
+        password: PASSWORD,
+      });
+      expect(codes.status).toBe(200);
       // An existing setup is never written over.
       const again = await post(browser, "/two-factor/enable", { password: PASSWORD });
       expect([again.status, again.body?.code]).toEqual([400, "TOTP_ALREADY_ENABLED"]);
@@ -1689,6 +1699,387 @@ const suite = (way: Way) => () => {
     expect(skipDay(new Date("2026-12-22T22:59:59Z"))).toBe("2026-12-22");
     expect(skipDay(new Date("2026-12-22T23:00:00Z"))).toBe("2026-12-23");
     expect(skipDay(new Date("2027-06-30T22:00:00Z"))).toBe("2027-07-01");
+  });
+
+  // ---- the routes of sign-in ----
+
+  type Sent = (as?: Way) => Promise<{ status: number; body: Json; location: string | null }>;
+
+  /** A request to every route sign-in answers, as someone who has given no code sends it. */
+  const everyRoute = (browser: Browser, who: Person): Record<string, Sent> => {
+    const get = (path: string) => (as?: Way) =>
+      call(browser, "GET", `/api/auth${path}`, undefined, as);
+    const send =
+      (path: string, body: () => unknown = () => ({})) =>
+      (as?: Way) =>
+        call(browser, "POST", `/api/auth${path}`, body(), as);
+    /** The codes of the last setup started here, whether or not it was finished. */
+    let started: string[] = who.backupCodes?.map(() => "spent-code") ?? [];
+    const enable = send("/two-factor/enable", () => ({ password: PASSWORD }));
+    return {
+      "GET /get-session": get("/get-session"),
+      "POST /sign-in/email": send("/sign-in/email", () => ({
+        email: who.email,
+        password: "not-the-password",
+      })),
+      "POST /sign-in/email-otp": send("/sign-in/email-otp", () => ({
+        email: who.email,
+        otp: "000000",
+      })),
+      "POST /email-otp/send-verification-otp": send("/email-otp/send-verification-otp", () => ({
+        email: who.email,
+        type: "sign-in",
+      })),
+      "POST /org-sign-in/discover": send("/org-sign-in/discover", () => ({ email: who.email })),
+      "POST /org-sign-in/start": send("/org-sign-in/start", () => ({
+        email: who.email,
+        callbackURL: `${DASHBOARD}/home`,
+      })),
+      "GET /org-sign-in/callback": get("/org-sign-in/callback?code=x&state=x"),
+      "POST /sign-in/social": send("/sign-in/social", () => ({
+        provider: "google",
+        callbackURL: `${DASHBOARD}/home`,
+      })),
+      "GET /callback/:id": get("/callback/google?code=x&state=x"),
+      "POST /request-password-reset": send("/request-password-reset", () => ({ email: who.email })),
+      "GET /reset-password/:token": get(`/reset-password/nothing?callbackURL=${DASHBOARD}`),
+      "POST /reset-password": send("/reset-password", () => ({
+        token: "nothing",
+        newPassword: "another-long-password",
+      })),
+      "POST /send-verification-email": send("/send-verification-email", () => ({
+        email: who.email,
+      })),
+      "GET /verify-email": get("/verify-email?token=nothing"),
+      "GET /error": get("/error"),
+      "GET /other-sessions": get("/other-sessions"),
+      "POST /other-sessions/replace-device": send("/other-sessions/replace-device"),
+      "POST /two-factor/enable": async (as) => {
+        const res = await enable(as);
+        if (res.body?.backupCodes) started = res.body.backupCodes;
+        return res;
+      },
+      "POST /two-factor/verify-totp": send("/two-factor/verify-totp", () => ({ code: "000000" })),
+      "POST /two-factor/verify-backup-code": send("/two-factor/verify-backup-code", () => ({
+        code: started[0] ?? "no-such-code",
+      })),
+      "POST /two-factor/generate-backup-codes": send("/two-factor/generate-backup-codes", () => ({
+        password: PASSWORD,
+      })),
+      // Last: it ends the session that walked the others.
+      "POST /sign-out": send("/sign-out"),
+    };
+  };
+
+  const tokensOf = async (who: Person) =>
+    (await sql`select token from auth_session where user_id = ${who.id}`).map(
+      (r) => r.token as string,
+    );
+
+  /** Walks every route and checks after each that the organisation has stayed closed. */
+  const walk = async (browser: Browser, who: Person, o: Org, others: readonly string[]) => {
+    const routes = everyRoute(browser, who);
+    expect(Object.keys(routes).sort()).toEqual(
+      Object.keys({ ...SIGN_IN_ROUTES, ...GOOGLE_SIGN_IN_ROUTES }).sort(),
+    );
+    for (const [route, send] of Object.entries(routes)) {
+      const res = await send();
+      // Nobody is handed the token of another session, or its password.
+      const answer = JSON.stringify([res.body, res.location]);
+      for (const token of others) expect([route, answer.includes(token)]).toEqual([route, false]);
+      for (const path of paths(o)) {
+        const seen = await call(browser, "GET", path);
+        expect([route, path, seen.status === 200]).toEqual([route, path, false]);
+      }
+    }
+  };
+
+  const agentOf = async (who: Person, o: Org) => {
+    await sql`update org set agent_access_enabled = true where id = ${o.id}`;
+    const grant = newId();
+    await database.db.insert(schema.agent_grant).values({
+      id: grant,
+      app_user_id: who.appUserId,
+      directus_user_id: who.id,
+      client_id: newId(),
+      org_ids: [o.id],
+      consent_accepted_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    });
+    return async () =>
+      (
+        await contextForGrant(
+          { db: database.db, store: agentStorage(database.db), now: () => new Date() } as never,
+          grant,
+        )
+      ).orgIds;
+  };
+
+  test.each(["password", "emailed code", "Google"])(
+    "no route of sign-in opens an organisation to someone who owes the code: %s",
+    async (method) => {
+      const slug = `walk-${method.replace(" ", "-").toLowerCase()}`;
+      const s = await setting(slug);
+      await require(s.a, s.boss);
+      const agent = await agentOf(s.member, s.a);
+      const earlier = await byPassword(s.member);
+      const signIn = { password: byPassword, "emailed code": byCode, Google: byGoogle }[method];
+      const { browser } = await (signIn as typeof byPassword)(s.member);
+      await heldOut(browser, s.a);
+      const others = (await tokensOf(s.member)).filter((t) => !browser.holds(t));
+      expect(others.length).toBeGreaterThan(0);
+      expect(earlier.browser.holds(others[0] as string)).toBe(true);
+      await walk(browser, s.member, s.a, others);
+      expect(await agent()).toEqual([]);
+      // The real code is the way in: the setup, finished.
+      const again = (await byPassword(s.member)).browser;
+      await setUp(s.member, again);
+      await open(again, s.a);
+      expect(await agent()).toEqual([s.a.id]);
+    },
+  );
+
+  test("no route of sign-in opens an organisation to someone who owes the code: Microsoft without proof", async () => {
+    const s = await setting("walk-microsoft");
+    await setUp(s.member);
+    await connect(s.a, "walk-microsoft.example");
+    await require(s.a, s.boss);
+    await withCode(s.member);
+    const { browser } = await byMicrosoft(s.member);
+    await heldOut(browser, s.a);
+    const others = (await tokensOf(s.member)).filter((t) => !browser.holds(t));
+    expect(others.length).toBeGreaterThan(0);
+    // Each route answers the same however the session is sent.
+    const routes = everyRoute(browser, s.member);
+    for (const [route, send] of Object.entries(routes)) {
+      if (route === "POST /sign-out") continue;
+      const asCookie = await send("cookie");
+      const asBearer = await send("bearer");
+      expect([route, asBearer.status, asBearer.body?.code]).toEqual([
+        route,
+        asCookie.status,
+        asCookie.body?.code,
+      ]);
+    }
+    // Devices and two-step are not this sign-in's to change.
+    for (const path of ["/other-sessions/replace-device", "/two-factor/generate-backup-codes"]) {
+      const res = await post(browser, path, { password: PASSWORD });
+      expect([path, res.status, res.body?.code]).toEqual([path, 403, "TWO_STEP_CODE_REQUIRED"]);
+    }
+    await sql`update auth_two_factor set failed_verification_count = 0, locked_until = null
+      where user_id = ${s.member.id}`;
+    await walk((await byMicrosoft(s.member)).browser, s.member, s.a, others);
+    const again = (await byMicrosoft(s.member)).browser;
+    expect((await enterCode(again, s.member)).status).toBe(200);
+    await open(again, s.a);
+    expect((await post(again, "/other-sessions/replace-device", {})).status).toBe(200);
+  });
+
+  test("no route of sign-in opens an organisation to someone who owes the code: recovery code", async () => {
+    const s = await setting("walk-recovery");
+    await setUp(s.member);
+    await require(s.a, s.boss);
+    const [spent, fresh] = s.member.backupCodes as [string, string];
+    const use = async (code: string) => {
+      const { browser } = await byPassword(s.member);
+      return {
+        browser,
+        res: await post(browser, "/two-factor/verify-backup-code", { code }),
+      };
+    };
+    expect((await use(spent)).res.status).toBe(200);
+    const second = await use(spent);
+    expect(second.res.status).not.toBe(200);
+    for (const path of paths(s.a))
+      expect((await call(second.browser, "GET", path)).status).toBe(401);
+    // A recovery code that is still good is a real code.
+    await open((await use(fresh)).browser, s.a);
+  });
+
+  test("no route of sign-in opens an organisation to someone who owes the code: API key", async () => {
+    const s = await setting("walk-key");
+    await require(s.a, s.boss);
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    await sql`update directus_users set role = ${role} where id = ${s.member.id}`;
+    const { key } = await mintStaffKey(database.db, s.member.email, "walk");
+    const client = new Browser("bearer");
+    client.set(SESSION_COOKIE, key);
+    await heldOut(client, s.a);
+    await walk(client, s.member, s.a, []);
+    await heldOut(client, s.a);
+    // The owner's own setup is the real code.
+    await setUp(s.member);
+    await open(client, s.a);
+  });
+
+  test("routes of sign-in that dembrane does not use answer nothing", async () => {
+    const s = await setting("closed");
+    const { browser } = await byPassword(s.member);
+    const { browser: other } = await byPassword(s.member);
+    for (const route of CLOSED_SIGN_IN_ROUTES) {
+      const [method, path] = route.split(" ") as [string, string];
+      const res = await call(
+        browser,
+        method,
+        `/api/auth${path.replace(":id", "google")}`,
+        method === "GET" ? undefined : { password: PASSWORD, email: s.member.email },
+      );
+      expect([route, res.status]).toEqual([route, 404]);
+    }
+    expect(await signedInAs(browser)).toBe(s.member.email);
+    expect(await signedInAs(other)).toBe(s.member.email);
+  });
+
+  test("a held admin cannot test the organisation's Microsoft connection", async () => {
+    const s = await setting("test-held");
+    await connect(s.a, "test-held.example");
+    await sql`update org_membership set role = 'admin'
+      where org_id = ${s.a.id} and user_id = ${s.member.appUserId}`;
+    const { browser } = await byPassword(s.member);
+    await require(s.a, s.boss);
+    const res = await post(browser, "/org-sign-in/start", {
+      orgId: s.a.id,
+      test: true,
+      callbackURL: `${DASHBOARD}/home`,
+    });
+    expect([res.status, res.body?.code]).toEqual([403, "TWO_STEP_CODE_REQUIRED"]);
+  });
+
+  // ---- what passing the code means ----
+
+  test("a session counts while two-step is on, for a code given after that setup", async () => {
+    const s = await setting("counts");
+    await require(s.a, s.boss);
+    const { browser } = await byPassword(s.member);
+    const mark = (at: string) =>
+      sql`update auth_session set second_step_at = now() - ${at}::interval
+        where user_id = ${s.member.id}`;
+    // Marked, with two-step off.
+    await mark("0 seconds");
+    await heldOut(browser, s.a);
+    await setUp(s.member);
+    // Marked before this setup was finished.
+    await mark("1 day");
+    await heldOut(browser, s.a);
+    const changed = await post(browser, "/two-factor/generate-backup-codes", {
+      password: PASSWORD,
+    });
+    expect([changed.status, changed.body?.code]).toEqual([403, "TWO_STEP_CODE_REQUIRED"]);
+    expect((await mine(browser)).orgs).toMatchObject([{ org_id: s.a.id, state: "code" }]);
+    expect((await enterCode(browser, s.member)).status).toBe(200);
+    await open(browser, s.a);
+  });
+
+  test("a recovery code of a setup never finished marks nothing", async () => {
+    const s = await setting("unfinished");
+    await require(s.a, s.boss);
+    const { browser } = await byPassword(s.member);
+    const begun = await post(browser, "/two-factor/enable", { password: PASSWORD });
+    const res = await post(browser, "/two-factor/verify-backup-code", {
+      code: begun.body.backupCodes[0],
+    });
+    expect([res.status, res.body?.code]).toEqual([403, "TWO_STEP_NOT_SET_UP"]);
+    const rows = await sql`select second_step_at from auth_session where user_id = ${s.member.id}`;
+    expect(rows.map((r) => r.second_step_at)).toEqual(rows.map(() => null));
+    await heldOut(browser, s.a);
+  });
+
+  test("staff reset nothing with a mark from before their setup, or from no setup", async () => {
+    const s = await setting("staff-mark");
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    const staff = await person("support@staff-mark.example");
+    await sql`update directus_users set role = ${role} where id = ${staff.id}`;
+    const { browser } = await byPassword(staff);
+    const reset = () =>
+      call(
+        browser,
+        "POST",
+        "/api/v2/admin/people/two-step/reset",
+        { email: s.member.email, confirm: s.member.email },
+        "cookie",
+      );
+    // A setup begun long ago and left: its row is old, two-step is off.
+    await post(browser, "/two-factor/enable", { password: PASSWORD });
+    await sql`update auth_two_factor set set_up_at = now() - interval '30 days'
+      where user_id = ${staff.id}`;
+    await sql`update auth_session set second_step_at = now() where user_id = ${staff.id}`;
+    expect((await reset()).body.code).toBe("two_step.code_needed");
+    await setUp(staff);
+    await sql`update auth_two_factor set set_up_at = now() - interval '8 days'
+      where user_id = ${staff.id}`;
+    await sql`update auth_session set second_step_at = now() - interval '9 days'
+      where user_id = ${staff.id}`;
+    expect((await reset()).body.code).toBe("two_step.code_needed");
+  });
+
+  test("turning two-step off in account settings counts wrong codes like the other route", async () => {
+    const s = await setting("off-locked");
+    const browser = await setUp(s.member);
+    const off = (otp: string) => call(browser, "POST", "/api/user-settings/tfa/disable", { otp });
+    const wrong = code(s.member) === "000000" ? "111111" : "000000";
+    for (let i = 0; i < 10; i++) expect((await off(wrong)).status).toBe(400);
+    const locked = await off(code(s.member));
+    expect([locked.status, locked.body.code]).toEqual([429, "rate_limit.exceeded"]);
+    await sql`update auth_two_factor set locked_until = now() - interval '1 second'
+      where user_id = ${s.member.id}`;
+    expect((await off(code(s.member))).status).toBe(200);
+  });
+
+  test("a held member reads and deletes nothing of another's recording through the portal", async () => {
+    const s = await setting("portal-all");
+    const { browser } = await byPassword(s.member);
+    await require(s.a, s.boss);
+    const chunk = newId();
+    await sql`insert into conversation_chunk (id, conversation_id, "timestamp", transcript)
+      values (${chunk}, ${s.a.conversation}, now(), 'said')`;
+    const at = (conversation: string) =>
+      `/api/participant/projects/${s.a.project}/conversations/${conversation}`;
+    const routes = (conversation: string) =>
+      [
+        ["GET", at(conversation)],
+        ["GET", `${at(conversation)}/chunks`],
+        ["GET", `${at(conversation)}/replies`],
+        ["DELETE", `${at(conversation)}/chunks/${chunk}`],
+      ] as const;
+    for (const [method, path] of routes(s.a.conversation)) {
+      const res = await call(browser, method, path);
+      expect([method, path, res.status, res.body?.code]).toEqual([
+        method,
+        path,
+        403,
+        "two_step.required",
+      ]);
+    }
+    const left = await sql`select id from conversation_chunk where id = ${chunk}`;
+    expect(left).toHaveLength(1);
+    // A participant has no account.
+    for (const [method, path] of routes(s.a.conversation).slice(0, 3))
+      expect([path, (await call(new Browser(way), method, path)).status]).toEqual([path, 200]);
+    // Their own recording, with the token the portal was given for it.
+    const started = await app.request(
+      `${API}/api/participant/projects/${s.a.project}/conversations/initiate`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", ...browser.send() },
+        body: JSON.stringify({ name: "Member in the room", pin: "", source: "PORTAL_AUDIO" }),
+      },
+    );
+    const own = ((await started.json()) as { id: string }).id;
+    const token = started.headers.get("x-participant-token") as string;
+    const mineChunk = newId();
+    await sql`insert into conversation_chunk (id, conversation_id, "timestamp", transcript)
+      values (${mineChunk}, ${own}, now(), 'mine')`;
+    const withToken = (method: string, path: string) =>
+      app.request(`${API}${path}`, {
+        method,
+        headers: { ...browser.send(), "x-participant-token": token },
+      });
+    for (const path of [at(own), `${at(own)}/chunks`, `${at(own)}/replies`])
+      expect([path, (await withToken("GET", path)).status]).toEqual([path, 200]);
+    expect((await withToken("DELETE", `${at(own)}/chunks/${mineChunk}`)).status).toBe(200);
   });
 };
 

@@ -81,6 +81,8 @@ export interface StaffRouteDeps {
   /** Two-step sign-in, which tenancy owns. Without it, the reset answers 503. */
   readonly twoStep?: {
     find(email: string): Promise<SupportPerson | null>;
+    /** Whether the code a sign-in gave at `givenAt` still counts for this account. */
+    passedCode(accountId: string, givenAt: Date | null): Promise<boolean>;
     /** Whether this sign-in account finished setting two-step up less than `days` ago. */
     setUpRecently(accountId: string, days: number, now: Date): Promise<boolean>;
     /** `by` is the sign-in account of the staff member who resets. */
@@ -508,9 +510,11 @@ export function staffRoutes(deps: StaffRouteDeps) {
     // Refused before the lookup, so only staff learn whether an address has an account.
     if (!hasStaffPolicy(requireUser(c), "staff:privacy"))
       throw new ForbiddenError("access.staff_only");
-    if (!c.get("session")?.secondStepAt) throw new ForbiddenError("two_step.code_needed");
-    const { body } = await v.validate(c, { body: { email: v.email() } });
     if (!deps.twoStep) throw new UnavailableError("internal.unavailable");
+    const given = c.get("session")?.secondStepAt ?? null;
+    if (!(await deps.twoStep.passedCode(requireUser(c).directusUserId, given)))
+      throw new ForbiddenError("two_step.code_needed");
+    const { body } = await v.validate(c, { body: { email: v.email() } });
     // Whoever has a password can set two-step up, so a new setup says little about who it is.
     if (await deps.twoStep.setUpRecently(requireUser(c).directusUserId, NEW_SETUP_DAYS, clock()))
       throw new ForbiddenError("two_step.set_up_recently");

@@ -36,6 +36,37 @@ export interface SignIn {
   readonly ssoTenantId: string | null;
 }
 
+/** What says whether a code given in a sign-in still counts. */
+export interface SetUp {
+  readonly twoFactorEnabled: boolean;
+  /** When the setup in use was finished; null from before that was kept. */
+  readonly setUpAt: Date | null;
+}
+
+/**
+ * The one meaning of "passed the code": two-step is on now, and the code was given after
+ * the setup it is on with was finished. Nothing reads a session's mark without this.
+ */
+export const codeCounts = (codeGivenAt: Date | null, s: SetUp): boolean =>
+  codeGivenAt !== null &&
+  s.twoFactorEnabled &&
+  (s.setUpAt === null || codeGivenAt.getTime() >= s.setUpAt.getTime());
+
+/** codeCounts for a session, looking up what its person has set up. */
+export async function passedCode(db: Db, userId: string, codeGivenAt: Date | null) {
+  if (!codeGivenAt) return false;
+  const { auth_two_factor, auth_user } = schema;
+  const [row] = await db
+    .select({ on: auth_user.twoFactorEnabled, setUpAt: auth_two_factor.setUpAt })
+    .from(auth_user)
+    .leftJoin(auth_two_factor, eq(auth_two_factor.userId, auth_user.id))
+    .where(eq(auth_user.id, userId))
+    .limit(1);
+  return Boolean(
+    row && codeCounts(codeGivenAt, { twoFactorEnabled: row.on === true, setUpAt: row.setUpAt }),
+  );
+}
+
 /**
  * met: a way that counts. skipped: put off for today. code: two-step is on and this sign-in
  * has not been asked. setup: two-step is off, with `skipsLeft` days it can still wait.
@@ -52,8 +83,7 @@ export interface Standing {
   readonly provider: TwoStepProvider | null;
 }
 
-export interface Facts {
-  readonly twoFactorEnabled: boolean;
+export interface Facts extends SetUp {
   readonly tenantId: string | null;
   readonly confirmed: boolean;
   /** The latest sign-in through the organisation's provider used a second factor. */
@@ -81,7 +111,7 @@ export function standingOf(
   const used = Math.max(f.skipsUsed, days);
   const skipsLeft = Math.max(0, f.skipsAllowed - used);
   const met = signIn
-    ? (signIn.secondStepAt !== null && f.twoFactorEnabled) ||
+    ? codeCounts(signIn.secondStepAt, f) ||
       (f.tenantId !== null &&
         signIn.ssoTenantId === f.tenantId &&
         (signIn.providerSecondStep || f.confirmed))
@@ -117,6 +147,7 @@ type Row = {
   tenant_id: string | null;
   confirmed: boolean;
   two_factor: boolean | null;
+  set_up_at: string | Date | null;
   linked: boolean;
   account_second_step: boolean;
   used: number;
@@ -135,6 +166,7 @@ const facts = (orgId: SQL, user: SQL, day: string) => sql`
     where v.org_id = ${orgId} and v.provider = 'microsoft'
       and v.tenant_id = c.tenant_id) as confirmed,
   (select u.two_factor_enabled from auth_user u where u.id = ${user}) as two_factor,
+  (select t.set_up_at from auth_two_factor t where t.user_id = ${user} limit 1) as set_up_at,
   exists(select 1 from auth_account a
     where a.user_id = ${user} and a.provider_id = ${ENTRA_PROVIDER_ID}
       and split_part(a.account_id, ':', 1) = c.tenant_id) as linked,
@@ -151,6 +183,7 @@ const facts = (orgId: SQL, user: SQL, day: string) => sql`
 
 const factsOf = (r: Row): Facts => ({
   twoFactorEnabled: r.two_factor === true,
+  setUpAt: r.set_up_at ? new Date(r.set_up_at) : null,
   tenantId: r.tenant_id,
   confirmed: r.confirmed,
   linkedToProvider: r.linked,

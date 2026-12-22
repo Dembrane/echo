@@ -2,6 +2,7 @@ export { type IdentityAccount, identityAccount } from "./account";
 export { AUTH_CLIENT_IP_HEADER, type Auth, type AuthOptions, createAuth } from "./auth";
 export type { OrgSignInEvent, OrgSignInOptions } from "./org-sign-in";
 export { DEVICE_ID_HEADER, type Overlap } from "./overlap";
+export { CLOSED_SIGN_IN_ROUTES, GOOGLE_SIGN_IN_ROUTES, SIGN_IN_ROUTES } from "./routes";
 export {
   deadlines,
   followSessionPolicyChanges,
@@ -37,6 +38,7 @@ export {
 export { revokeAccessOfUsers } from "./sso/revoke-agents";
 export { syncIdentitiesFromDirectus } from "./sync";
 export {
+  codeCounts,
   codesNeverShown,
   DEFAULT_SKIPS,
   heldOf,
@@ -45,6 +47,7 @@ export {
   type MemberFacts,
   markCodesShown,
   memberFacts,
+  passedCode,
   requiredOfPerson,
   resetTwoStep,
   type SignIn,

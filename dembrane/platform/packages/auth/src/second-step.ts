@@ -7,10 +7,13 @@ import {
   clearWrongCodes,
   countCodeAttempt,
   forgetSecondSteps,
+  heldOf,
   markCodesShown,
   markSecondStep,
   markSetUp,
+  passedCode,
   requiredOfPerson,
+  standings,
 } from "./two-step";
 
 /**
@@ -29,7 +32,10 @@ const ALSO_CHALLENGED = new Set(["/sign-in/email-otp", "/sign-in/social", "/call
 const BY_REDIRECT = new Set(["/callback/:id"]);
 /** Every route that starts a sign-in: nothing is carried over from an earlier session. */
 const FRESH = new Set([...ALSO_CHALLENGED, "/sign-in/email", "/sign-up/email"]);
-const CODE_PATHS = new Set(["/two-factor/verify-totp", "/two-factor/verify-backup-code"]);
+const BACKUP_PATH = "/two-factor/verify-backup-code";
+const CODE_PATHS = new Set(["/two-factor/verify-totp", BACKUP_PATH]);
+const REPLACE_PATH = "/other-sessions/replace-device";
+const ORG_START_PATH = "/org-sign-in/start";
 const OFF_PATH = "/two-factor/disable";
 const NEW_CODES_PATH = "/two-factor/generate-backup-codes";
 /** Every route that takes a code, and so could be asked to trust the device. */
@@ -168,6 +174,12 @@ async function sessionOfRequest(ctx: GenericEndpointContext) {
   return getSessionFromCtx(headers ? { ...ctx, headers } : ctx);
 }
 
+const codeFirst = () =>
+  new APIError("FORBIDDEN", {
+    code: "TWO_STEP_CODE_REQUIRED",
+    message: "Enter your two-step sign-in code first",
+  });
+
 /** The rules around the two-factor routes: who may change two-step, and what a code marks. */
 export function twoStepRules(db: Db): BetterAuthPlugin {
   return {
@@ -181,6 +193,13 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
             // The sign-in challenge counts its own attempts; a signed-in session has no
             // other limit on guessing.
             const found = await sessionOfRequest(ctx);
+            // The recovery codes of a setup never finished prove nothing about anyone.
+            const user = found?.user as { twoFactorEnabled?: unknown } | undefined;
+            if (ctx.path === BACKUP_PATH && user && !user.twoFactorEnabled)
+              throw new APIError("FORBIDDEN", {
+                code: "TWO_STEP_NOT_SET_UP",
+                message: "Finish setting two-step sign-in up first",
+              });
             if (found && !(await countCodeAttempt(db, found.user.id)))
               throw new APIError("TOO_MANY_REQUESTS", {
                 code: "ACCOUNT_TEMPORARILY_LOCKED",
@@ -201,12 +220,40 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
                 message: "An organisation you belong to requires two-step sign-in",
               });
             await recentOrPassword(ctx, found.user.id, new Date(found.session.createdAt));
-            const { secondStepAt } = found.session as { secondStepAt?: unknown };
-            if ((found.user as { twoFactorEnabled?: unknown }).twoFactorEnabled && !secondStepAt)
-              throw new APIError("FORBIDDEN", {
-                code: "TWO_STEP_CODE_REQUIRED",
-                message: "Enter your two-step sign-in code first",
-              });
+            const { twoFactorEnabled } = found.user as { twoFactorEnabled?: unknown };
+            const { secondStepAt } = found.session as { secondStepAt?: Date | string | null };
+            const given = secondStepAt ? new Date(secondStepAt) : null;
+            if (twoFactorEnabled && !(await passedCode(db, found.user.id, given)))
+              throw codeFirst();
+          }),
+        },
+        {
+          // Signing another device out, and trying the organisation's Microsoft connection,
+          // are not for a sign-in that still owes the code.
+          matcher: (context) => context.path === REPLACE_PATH || context.path === ORG_START_PATH,
+          handler: createAuthMiddleware(async (ctx) => {
+            const body = ctx.body as { test?: boolean; orgId?: string } | undefined;
+            if (ctx.path === ORG_START_PATH && !body?.test) return;
+            const found = await sessionOfRequest(ctx);
+            if (!found) throw new APIError("UNAUTHORIZED");
+            const s = found.session as {
+              secondStepAt?: Date | string | null;
+              providerSecondStep?: boolean | null;
+              ssoTenantId?: string | null;
+            };
+            const signIn = {
+              secondStepAt: s.secondStepAt ? new Date(s.secondStepAt) : null,
+              providerSecondStep: s.providerSecondStep === true,
+              ssoTenantId: s.ssoTenantId ?? null,
+            };
+            const list = await standings(db, { userId: found.user.id, signIn });
+            // The device choice comes before the setup screen can, so for it only a code
+            // that is owed counts, not a setup still to be done.
+            const owed =
+              ctx.path === REPLACE_PATH
+                ? list.some((o) => o.state === "code")
+                : heldOf(list, signIn).has(body?.orgId ?? "");
+            if (owed) throw codeFirst();
           }),
         },
       ],
@@ -234,7 +281,12 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
             if (ctx.path !== NEW_CODES_PATH && !setUp) return;
             const userId = (newSession ?? session ?? (await getSessionFromCtx(ctx)))?.user.id;
             if (!userId) return;
-            if (setUp) await markSetUp(db, userId);
+            if (setUp && newSession) {
+              // The code that finished the setup was this sign-in's: both get one moment.
+              const at = new Date();
+              await markSetUp(db, userId, at);
+              await markSecondStep(db, newSession.session.id, at);
+            }
             await markCodesShown(db, userId);
           }),
         },
