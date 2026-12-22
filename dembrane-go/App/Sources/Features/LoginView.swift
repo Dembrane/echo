@@ -78,6 +78,8 @@ struct LoginView: View {
             if let error = model.loginError {
                 Text(error).font(.callout)
                     .foregroundStyle(BrandColor.cottonCandy)
+                    // With the keyboard up there is little height, and a long message must still wrap.
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
