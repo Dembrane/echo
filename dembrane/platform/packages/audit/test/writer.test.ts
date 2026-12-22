@@ -181,3 +181,25 @@ test("shutting down does not wait for a database that never answers", async () =
   expect(signals("audit.write_failed")).toHaveLength(1);
   expect(JSON.stringify(signals("audit.write_failed"))).toContain("transcript.view");
 });
+
+test("an organisation's log gets no address or browser of someone without an account", async () => {
+  const { db, state } = flaky(0);
+  const writer = auditWriter(db, logged().logger);
+  const from = { ip: "198.51.100.7", userAgent: "TestBrowser/1.0" };
+  const orgId = crypto.randomUUID();
+  await writer.write(
+    async () => [
+      { ...entry("sso.setup_link_use"), ...from, orgId },
+      { ...entry("auth.sign_in"), ...from, orgId, actorAccountId: crypto.randomUUID() },
+      { ...entry("auth.sign_in"), ...from, orgId: null },
+      { ...entry("conversation.start"), ...from, actorKind: "participant", orgId: null },
+    ],
+    {},
+  );
+  expect(state.written.map((e) => [e.ip, e.userAgent])).toEqual([
+    [null, null],
+    [from.ip, from.userAgent],
+    [from.ip, from.userAgent],
+    [null, null],
+  ]);
+});

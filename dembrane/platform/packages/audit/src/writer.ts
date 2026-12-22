@@ -42,11 +42,14 @@ interface Job {
 const WAIT_MS = 5_000;
 
 /**
- * What of an entry may be written at all, to the table and to the log. Someone without an
- * account is on record for what was done, not from where or with what.
+ * What of an entry may be written at all, to the table and to the log. An organisation
+ * gets what someone without an account did, not from where or with what; a participant's
+ * address is not kept anywhere.
  */
 const kept = (entry: AuditEntry): AuditEntry =>
-  entry.actorKind === "participant" ? { ...entry, ip: null, userAgent: null } : entry;
+  entry.actorKind === "participant" || (entry.orgId && !entry.actorAccountId)
+    ? { ...entry, ip: null, userAgent: null }
+    : entry;
 
 /**
  * Writes audit entries. A change waits for its first try, so a process that stops after
@@ -185,13 +188,13 @@ export function auditWriter(
 
     /**
      * Waits for every write in flight and tries what still waits once more, for a few
-     * seconds at most; for shutdown and tests. Whatever is not in the trail by then,
+     * seconds at most (`limitMs`); for shutdown and tests. Whatever is not in the trail by then,
      * reads on their first try included, is reported as not written.
      */
-    async flush(): Promise<void> {
+    async flush(limitMs = flushMs): Promise<void> {
       let timer: Timer | undefined;
       const over = new Promise<false>((resolve) => {
-        timer = setTimeout(() => resolve(false), flushMs);
+        timer = setTimeout(() => resolve(false), limitMs);
       });
       const within = (task: Promise<unknown>) => Promise.race([task.then(() => true), over]);
       let inTime = true;

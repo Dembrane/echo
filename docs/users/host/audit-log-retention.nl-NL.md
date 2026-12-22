@@ -8,8 +8,10 @@ audience: host
 
 Het auditlogboek legt wijzigingen in je organisatie vast en wie transcripties, rapporten en
 andere uitkomsten van gesprekken heeft geopend, en de lijsten met namen van deelnemers of
-gesprekken. Wie geen account heeft, zoals een deelnemer of een bezoeker van een gepubliceerd
-resultaat, staat erin zonder IP-adres of browser. Eigenaren en beheerders kunnen het lezen: kies
+gesprekken. Wie geen account heeft, zoals een deelnemer, een bezoeker van een gepubliceerd resultaat of
+wie een instellingslink voor inloggen met Microsoft gebruikt, staat erin zonder IP-adres of
+browser. De uitzondering is een mislukte inlogpoging met het e-mailadres van iemand uit je
+organisatie: die bewaart het adres en de browser waar hij vandaan kwam. Eigenaren en beheerders kunnen het lezen: kies
 in de instellingen van je organisatie "Beveiliging en privacy" en open "Auditlogboek" in het
 menu.
 

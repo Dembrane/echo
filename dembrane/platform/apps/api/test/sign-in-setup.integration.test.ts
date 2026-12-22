@@ -842,8 +842,15 @@ run("setting up Microsoft sign-in", () => {
           message: "The app details are saved. Test the sign-in next.",
         },
       ]);
+      // Whoever holds the link has no account: what was done is kept, not from where.
       expect(await trail(o.orgId, "sso.setup_link_use")).toMatchObject([
-        { actorUserId: null, objectType: "sso_connection", result: "ok" },
+        {
+          actorUserId: null,
+          objectType: "sso_connection",
+          result: "ok",
+          ip: null,
+          userAgent: null,
+        },
       ]);
     });
 

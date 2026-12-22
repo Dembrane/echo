@@ -8,8 +8,10 @@ audience: host
 
 The audit log records changes to your organisation and who opened transcripts, reports and
 other results made from conversations, and the lists that name participants or conversations.
-Someone without an account, such as a participant or a visitor to a published result, is
-recorded without an IP address or browser. Owners and admins can read it: in your organisation's
+Someone without an account, such as a participant, a visitor to a published result or whoever
+uses a setup link for Microsoft login, is recorded without an IP address or browser. The
+exception is a failed login with the email address of someone in your organisation, which keeps
+the address and browser it came from. Owners and admins can read it: in your organisation's
 settings, choose "Security and privacy" and open "Audit log" in the menu.
 
 ## Find an entry
