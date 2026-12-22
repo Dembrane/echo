@@ -38,6 +38,7 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { RiskyDialog } from "@/components/risky/RiskyDialog";
 import { useRisky } from "@/components/risky/useRisky";
+import { useRolesCatalog } from "@/components/roles/i18n";
 import {
 	type AuditLogEntry,
 	type AuditLogExportFormat,
@@ -51,6 +52,7 @@ import {
 	useSetAuditRetention,
 } from "@/components/settings/hooks";
 import { formatDay, formatTimestamp } from "@/lib/formatDate";
+import { Changes } from "./Changes";
 import { DEFAULT_PAGE_SIZE, NO_FILTERS } from "./defaults";
 import { actorLabel } from "./format";
 import { holdNote } from "./hold";
@@ -307,6 +309,7 @@ const EntryList = ({
 							</Text>
 							<Result entry={entry} />
 						</Group>
+						<Changes entry={entry} />
 						<Person entry={entry} phone />
 						<Text size="sm" c="dimmed" className="break-words">
 							{formatTimestamp(entry.timestamp)}
@@ -395,6 +398,7 @@ const EntryTable = ({
 								<Text size="sm" title={entry.action}>
 									<WholeWords text={entry.action_label} />
 								</Text>
+								<Changes entry={entry} />
 							</Table.Td>
 							<Table.Td className="min-w-[180px] max-w-[280px]">
 								<ActedOn entry={entry} />
@@ -839,11 +843,15 @@ const AuditLog = ({ orgId }: { orgId: string | null }) => {
  * The log of an organisation, for its owners and admins, or without one what the signed-in
  * person did. Its strings are its own catalog, so it waits for them before it draws.
  */
-export const AuditLogsCard = ({ orgId }: { orgId?: string }) =>
-	useAuditCatalog() ? (
+export const AuditLogsCard = ({ orgId }: { orgId?: string }) => {
+	// The permission names a change lists are the roles screens' own strings.
+	const roles = useRolesCatalog();
+	const audit = useAuditCatalog();
+	return roles && audit ? (
 		<AuditLog key={orgId ?? "own"} orgId={orgId ?? null} />
 	) : (
 		<Skeleton height={120} />
 	);
+};
 
 export default AuditLogsCard;

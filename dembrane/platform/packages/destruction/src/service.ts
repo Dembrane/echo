@@ -1,5 +1,6 @@
 import { type Access, type AccessStore, ORG_MANAGERS } from "@dembrane/access";
 import { allowanceForWorkspace, requireProjectRoom, withAllowanceLock } from "@dembrane/allowance";
+import { noteChange } from "@dembrane/audit";
 import {
   BadRequestError,
   ConflictError,
@@ -294,8 +295,10 @@ export function destructionService(d: DestructionDeps) {
       const word = await orgName(orgId);
       await d.db.transaction(async (change) => {
         const held = destructionSettings(sqlOf(change));
-        const shorter = clamped < (await held.lockGraceDays(orgId, who.appUserId, iso()));
+        const before = await held.lockGraceDays(orgId, who.appUserId, iso());
+        const shorter = clamped < before;
         if (shorter) guard(word);
+        noteChange("grace_days", before, clamped);
         await held.setGraceDays(orgId, clamped, who.appUserId, iso());
         if (shorter) await d.onGraceShortened(change, orgId, clamped, who.appUserId);
       });
@@ -315,6 +318,7 @@ export function destructionService(d: DestructionDeps) {
     async setMetadataMode(who: Caller, workspaceId: string, mode: MetadataMode) {
       if (!isUuid(workspaceId)) throw new NotFoundError("workspace.not_found");
       await d.access.workspace(who, workspaceId, "settings:manage", d.now());
+      noteChange("deletion_log_detail", await settings.metadataMode(workspaceId), mode);
       await settings.setMetadataMode(workspaceId, mode, who.appUserId, iso());
       return this.workspaceSettings(who, workspaceId);
     },

@@ -14,6 +14,7 @@ import {
   isFreeTier,
   usedThisPeriod,
 } from "@dembrane/allowance";
+import { noteChange } from "@dembrane/audit";
 import { endLapsedBackup, forgetSessionPolicies, SESSION_POLICY_CHANNEL } from "@dembrane/auth";
 import {
   BadRequestError,
@@ -745,6 +746,7 @@ export function orgService(deps: TenancyDeps) {
           granted_at: iso(now),
           updated_at: iso(now),
         });
+        noteChange("role", target.role, role);
         if (target.role === "owner" && role !== "owner")
           await endOwnerBackup(tx, orgId, userId, now);
         if (userId !== member.appUserId) {
@@ -1036,6 +1038,8 @@ export function orgService(deps: TenancyDeps) {
           longer(before.idle_minutes, limits.idle_minutes) ||
           longer(before.absolute_minutes, limits.absolute_minutes);
         if (loosened) guard(typedName({ id: orgId, name: org?.name ?? null }));
+        noteChange("idle_minutes", before.idle_minutes, limits.idle_minutes);
+        noteChange("absolute_minutes", before.absolute_minutes, limits.absolute_minutes);
         await saveOrgSessionPolicy(tx, orgId, {
           ...limits,
           updated_by: member.appUserId,

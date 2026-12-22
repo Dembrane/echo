@@ -1,5 +1,5 @@
 import { assertOrgOpen, ORG_MANAGERS } from "@dembrane/access";
-import { noteAction, noteSetupLink } from "@dembrane/audit";
+import { noteAction, noteChange, noteSetupLink } from "@dembrane/audit";
 import { normalizeDomain } from "@dembrane/auth";
 import {
   BadRequestError,
@@ -229,6 +229,7 @@ export function signInService(deps: TenancyDeps) {
     if (!id) {
       if (mine.length >= MAX_DOMAINS) throw new ConflictError("sso.domain_limit");
       id = newId();
+      noteChange("email_domain", null, domain);
       await insertDomain(db, {
         id,
         orgId,
@@ -284,7 +285,10 @@ export function signInService(deps: TenancyDeps) {
         if (current?.enforced && (current.tenantId !== tenantId || current.clientId !== clientId))
           await guardConnection(tx, orgId, guard);
         const app = { tenantId, clientId, expiresOn, sealed };
+        noteChange("tenant_id", current?.tenantId ?? null, tenantId);
+        noteChange("client_id", current?.clientId ?? null, clientId);
         const { requirementEnded } = await writeConnection(tx, now, orgId, app, member.appUserId);
+        if (requirementEnded) noteChange("microsoft_required", true, false);
         if (requirementEnded) await tellOwners(tx, deps.jobs, now, orgId, [{ what: "app" }], by);
         return ended;
       });
@@ -301,6 +305,8 @@ export function signInService(deps: TenancyDeps) {
         const current = await lockConnection(tx, orgId);
         const domains = await domainsOf(tx, orgId);
         if (current?.enforced) await guardConnection(tx, orgId, guard);
+        if (current) noteChange("tenant_id", current.tenantId, null);
+        if (current?.enforced) noteChange("microsoft_required", true, false);
         await deleteConnection(tx, orgId);
         for (const d of domains)
           await updateDomain(tx, d.id, { verifiedAt: null, token: newToken() });
@@ -344,6 +350,9 @@ export function signInService(deps: TenancyDeps) {
         const verified = (await lockDomains(tx, orgId)).filter((d) => d.verifiedAt);
         const frees = Boolean(current?.enforced) && verified.some((d) => d.id === row.id);
         if (frees) guard(row.domain, "domain");
+        noteChange("email_domain", row.domain, null);
+        if (current?.enforced && !verified.some((d) => d.id !== row.id))
+          noteChange("microsoft_required", true, false);
         await deleteDomain(tx, row.id);
         // With no verified domain left nothing is enforced, and adding one back must not
         // start enforcing without anyone saying so.
@@ -395,6 +404,12 @@ export function signInService(deps: TenancyDeps) {
           const losesBackup = input.owners_keep_password === false && c.ownersKeepPassword;
           if (input.enforced === false || losesBackup) await guardConnection(tx, orgId, guard);
         }
+        noteChange("microsoft_required", c.enforced, input.enforced ?? c.enforced);
+        noteChange(
+          "owners_keep_password",
+          c.ownersKeepPassword,
+          input.owners_keep_password ?? c.ownersKeepPassword,
+        );
         await updateConnection(tx, orgId, {
           ...(input.enforced !== null && { enforced: input.enforced }),
           ...(input.owners_keep_password !== null && {

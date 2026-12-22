@@ -69,6 +69,7 @@ interface Entry {
   object_type: string | null;
   object_id: string | null;
   object_name: string | null;
+  details: unknown;
   status: number;
   result: string;
   ip: string | null;
@@ -882,6 +883,98 @@ run("the organisation audit trail, through the whole API", () => {
     });
     const removed = await send("DELETE", `${roles}/${id}`, { as: owner });
     expect(only(removed.entries)).toMatchObject({ action: "role.delete", object_id: id });
+  });
+
+  test("a change of roles, retention, time-outs or sign-in rules says what it was and what it is", async () => {
+    const org = `/api/v2/orgs/${harbour.org}`;
+    const owner = people.owner;
+    const changes = async (method: string, path: string, body?: unknown) => {
+      const r = await send(method, path, { as: owner, ...(body !== undefined && { body }) });
+      if (r.res.status >= 300) throw new Error(`error: ${path} ${r.res.status} ${r.text}`);
+      return { entry: only(r.entries), text: r.text };
+    };
+    const said = async (method: string, path: string, body?: unknown) =>
+      (await changes(method, path, body)).entry.details;
+
+    expect(
+      await said("PUT", `${org}/session-policy`, { idle_minutes: 60, absolute_minutes: null }),
+    ).toEqual([{ field: "idle_minutes", from: null, to: 60 }]);
+    expect(
+      await said("PUT", `${org}/session-policy`, { idle_minutes: 15, absolute_minutes: null }),
+    ).toEqual([{ field: "idle_minutes", from: 60, to: 15 }]);
+    // Saving what is already there changes nothing.
+    expect(
+      await said("PUT", `${org}/session-policy`, { idle_minutes: 15, absolute_minutes: null }),
+    ).toBeNull();
+
+    expect(await said("PUT", `${org}/two-step`, { required: false, skips_allowed: 1 })).toEqual([
+      { field: "two_step_skips", from: 2, to: 1 },
+    ]);
+
+    const [kept] = await sql`select months from audit_retention where org_id = ${harbour.org}`;
+    const months = (kept?.months as number) ?? 12;
+    expect(await said("PUT", `${org}/audit-retention`, { months: months + 1 })).toEqual([
+      { field: "audit_months", from: months, to: months + 1 },
+    ]);
+
+    const grace = await changes("PATCH", `${org}/deletion/settings`, { grace_days: 30 });
+    expect(grace.entry.details).toEqual([
+      { field: "grace_days", from: expect.any(Number), to: 30 },
+    ]);
+
+    const role = await changes("POST", `${org}/roles`, {
+      name: "Listener",
+      policies: ["project:read"],
+    });
+    const id = (JSON.parse(role.text) as { id: string }).id;
+    expect(role.entry.details).toEqual([
+      { field: "role_name", from: null, to: "Listener" },
+      { field: "permissions", from: null, to: ["project:read"] },
+    ]);
+    expect(
+      await said("PUT", `${org}/roles/${id}`, {
+        name: "Listener",
+        policies: ["project:read", "report:view"],
+      }),
+    ).toEqual([
+      { field: "permissions", from: ["project:read"], to: ["project:read", "report:view"] },
+    ]);
+
+    const [membership] = await sql`select id from workspace_membership
+      where workspace_id = ${harbour.workspace} and user_id = ${people.member.appUserId}`;
+    const member = `/api/v2/workspaces/${harbour.workspace}/members/${membership?.id}`;
+    expect(await said("PATCH", member, { custom_role_id: id })).toEqual([
+      { field: "role", from: "member", to: "Listener" },
+    ]);
+    expect(await said("PATCH", member, { role: "member" })).toEqual([
+      { field: "role", from: "Listener", to: "member" },
+    ]);
+    const inOrg = `${org}/members/${people.member.appUserId}`;
+    expect(await said("PATCH", inOrg, { role: "billing" })).toEqual([
+      { field: "role", from: "member", to: "billing" },
+    ]);
+    await changes("PATCH", inOrg, { role: "member" });
+
+    expect(await said("DELETE", `${org}/roles/${id}`)).toEqual([
+      { field: "role_name", from: "Listener", to: null },
+      { field: "permissions", from: ["project:read", "report:view"], to: null },
+    ]);
+
+    // The list and the file say it too.
+    const list = await app.request(
+      `/api/user-settings/audit-logs?org_id=${harbour.org}&page_size=100`,
+      { headers: { authorization: `Bearer ${owner.token}` } },
+    );
+    const items = ((await list.json()) as { items: { changes: unknown[] }[] }).items;
+    expect(items.flatMap((i) => i.changes)).toContainEqual({
+      field: "idle_minutes",
+      from: 60,
+      to: 15,
+    });
+    const csv = await app.request(`/api/user-settings/audit-logs/export?org_id=${harbour.org}`, {
+      headers: { authorization: `Bearer ${owner.token}` },
+    });
+    expect(await csv.text()).toContain("idle_minutes: 60 -> 15");
   });
 
   test("a support ticket is in the trail of the organisation it is about, staff's side as staff", async () => {

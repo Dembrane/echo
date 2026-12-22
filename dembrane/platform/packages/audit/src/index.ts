@@ -14,13 +14,17 @@ export {
   type AgentCall,
   collectAction,
   collectAgentCalls,
+  collectChanges,
   collectOrgSignIns,
   collectSetupLinks,
   noteAction,
   noteAgentCall,
+  noteChange,
   noteOrgSignIn,
   noteSetupLink,
   type OrgSignInNote,
+  type SettingChange,
+  type SettingValue,
   type SetupLinkNote,
 } from "./note";
 export * from "./rules";

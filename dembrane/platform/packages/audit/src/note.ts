@@ -109,3 +109,34 @@ export function noteAction(action: NotedAction): void {
   const noted = names.getStore();
   if (noted) noted.action = action;
 }
+
+/** One setting a request changed: what it was and what it is. */
+export interface SettingChange {
+  readonly field: string;
+  readonly from: SettingValue;
+  readonly to: SettingValue;
+}
+
+/** What a setting can hold. Null is "none", as before a role existed or with a limit off. */
+export type SettingValue = string | number | boolean | null | readonly string[];
+
+const changes = new AsyncLocalStorage<SettingChange[]>();
+
+/** Runs a request and collects the settings it says it changed. */
+export async function collectChanges<T>(
+  run: () => Promise<T>,
+): Promise<{ changed: SettingChange[]; value: T }> {
+  const changed: SettingChange[] = [];
+  const value = await changes.run(changed, run);
+  return { changed, value };
+}
+
+/**
+ * Says a setting's old and new value, for the entry of the request that changes it; a value
+ * that stays is not a change. For settings only, never a person's name or anything anyone
+ * said: entries outlive what they are about. Outside a request there is nothing to note it
+ * on.
+ */
+export function noteChange(field: string, from: SettingValue, to: SettingValue): void {
+  if (JSON.stringify(from) !== JSON.stringify(to)) changes.getStore()?.push({ field, from, to });
+}

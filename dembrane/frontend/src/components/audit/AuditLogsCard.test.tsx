@@ -136,6 +136,33 @@ describe("AuditLogsCard", () => {
 		expect(row.getByText("Harbour / Quay plans")).toBeDefined();
 	});
 
+	it("says what a change of settings was and is", async () => {
+		items.push(
+			entry({
+				action: "role.update",
+				action_label: "Change role",
+				changes: [
+					{ field: "idle_minutes", from: null, to: 15 },
+					{
+						field: "permissions",
+						from: ["project:read"],
+						to: ["report:view"],
+					},
+				],
+				id: 5,
+				object_name: "Reader",
+				object_type: "role",
+			}),
+		);
+		renderCard();
+		expect(
+			await screen.findByText("Idle timeout: Off → 15 minutes"),
+		).toBeDefined();
+		expect(screen.getByText("Added: Read reports")).toBeDefined();
+		expect(screen.getByText("Removed: Open projects")).toBeDefined();
+		items.pop();
+	});
+
 	it("calls an organisation's own setting by what it is", async () => {
 		items.push(
 			entry({

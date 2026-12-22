@@ -1,3 +1,4 @@
+import { noteChange } from "@dembrane/audit";
 import type { Conn } from "./db";
 import type { JobSink } from "./jobs";
 import { tellOwners } from "./owner-notices";
@@ -17,6 +18,7 @@ export async function stopRequiringSignIn(
     const connection = await lockConnection(tx, orgId);
     if (!connection) return false;
     if (!connection.enforced) return true;
+    noteChange("microsoft_required", true, false);
     await updateConnection(tx, orgId, { enforced: false, updatedBy: null });
     await tellOwners(tx, jobs, now, orgId, [{ what: "requirement" }], null);
     return true;

@@ -7,6 +7,13 @@ import {
 } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
+/** A setting a change altered: what it was and what it is. */
+export interface AuditLogChange {
+	field: string;
+	from: string | number | boolean | null | string[];
+	to: string | number | boolean | null | string[];
+}
+
 export interface AuditLogEntry {
 	id: number;
 	event_id: string;
@@ -20,6 +27,8 @@ export interface AuditLogEntry {
 	object_id: string | null;
 	/** What the object is called; null when it has no name or is gone without one. */
 	object_name: string | null;
+	/** Only a change of settings has any. */
+	changes?: AuditLogChange[];
 	/** The organisation whose trail holds the entry. */
 	org_id: string | null;
 	result: "ok" | "denied" | "failed";

@@ -9,6 +9,7 @@ import {
   ROLE_POLICIES,
   WORKSPACE_ROLES,
 } from "@dembrane/access";
+import { noteChange } from "@dembrane/audit";
 import {
   BadRequestError,
   ConflictError,
@@ -183,6 +184,8 @@ export function roleService(deps: TenancyDeps) {
       };
       try {
         await insertRole(db, row);
+        noteChange("role_name", null, name);
+        noteChange("permissions", null, policies);
       } catch (err) {
         if (isDuplicateName(err)) throw new ConflictError("role.name_taken");
         throw err;
@@ -217,6 +220,8 @@ export function roleService(deps: TenancyDeps) {
             policies,
             updatedAt: now,
           };
+          noteChange("role_name", current.name, name);
+          noteChange("permissions", customPolicies(current.policies), policies);
           await updateRole(tx, current.id, patch);
           await storeRoleUnder(tx, current.id, policies);
           const usage = await roleUsage(tx, [current.id]);
@@ -239,6 +244,8 @@ export function roleService(deps: TenancyDeps) {
         requireHeld(held, customPolicies(current.policies));
         const count = (await roleUsage(tx, [current.id])).get(current.id) ?? 0;
         if (count) throw new ConflictError("role.in_use", { params: { count } });
+        noteChange("role_name", current.name, null);
+        noteChange("permissions", customPolicies(current.policies), null);
         await updateRole(tx, current.id, { deletedAt: now, updatedAt: now });
       });
       return { status: "deleted" };

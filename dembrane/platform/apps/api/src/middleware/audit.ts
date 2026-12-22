@@ -15,6 +15,7 @@ import {
   CREATES,
   collectAction,
   collectAgentCalls,
+  collectChanges,
   collectSetupLinks,
   EXCLUDED_ROUTES,
   FAILED_ANSWERS,
@@ -34,6 +35,7 @@ import {
   resultOf,
   type Scope,
   SETTING_OBJECTS,
+  type SettingChange,
   type SetupLinkNote,
   STAFF_ONLY_ACTIONS,
   SYSTEM_ROUTES,
@@ -171,6 +173,7 @@ export interface Draft {
   readonly name?: KeptName | undefined;
   readonly status: number;
   readonly result: AuditResult;
+  readonly details?: readonly SettingChange[] | undefined;
 }
 
 /** One entry per organisation the action concerns, all sharing an event id. */
@@ -211,6 +214,7 @@ function entriesFor(trail: AuditTrail, host: string) {
       objectName: draft.name && draft.name.orgId === place?.orgId ? draft.name.name : null,
       status: draft.status,
       result: draft.result,
+      details: draft.details?.length ? [...draft.details] : null,
       ip: c.get("clientIp") || null,
       userAgent: c.req.header("user-agent")?.slice(0, USER_AGENT_MAX) ?? null,
       requestId: REQUEST_ID.test(c.get("requestId") ?? "") ? c.get("requestId") : null,
@@ -372,9 +376,12 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
 
     let links: SetupLinkNote[] = [];
     let noted: string | undefined;
+    let changed: SettingChange[] = [];
     const calls = await collectAgentCalls(async () => {
       ({ action: noted } = await collectAction(async () => {
-        ({ links } = await collectSetupLinks(next));
+        ({ changed } = await collectChanges(async () => {
+          ({ links } = await collectSetupLinks(next));
+        }));
       }));
     });
     const status = c.res.status;
@@ -524,7 +531,15 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
         who,
         kind,
         places,
-        { action: name, object: named, name: called, status, result },
+        // A change that was refused or did not happen changed nothing.
+        {
+          action: name,
+          object: named,
+          name: called,
+          status,
+          result,
+          details: result === "ok" ? changed : [],
+        },
         application,
       );
       return [...main, ...also];

@@ -12,6 +12,7 @@ import {
   ROLE_POLICIES,
   roleUnderCustom,
 } from "@dembrane/access";
+import { noteChange } from "@dembrane/audit";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Db, schema } from "@dembrane/db";
 import { isoTimestamp, pythonIso } from "@dembrane/legacy-shape";
@@ -721,6 +722,9 @@ export function settingsService(deps: TenancyDeps) {
           granted_at: iso(now),
           updated_at: iso(now),
         });
+        // A custom role goes by its name, which is the organisation's own.
+        const was = m.custom_role_id ? await liveRole(tx, ws.org_id, m.custom_role_id) : null;
+        noteChange("role", was?.name ?? m.role, shown);
         await reconcileSeats(deps.jobs, tx, ws.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)
           await emit(tx, now, m.user_id, {

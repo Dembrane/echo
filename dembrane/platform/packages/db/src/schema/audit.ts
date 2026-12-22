@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgTable,
   smallint,
   text,
@@ -64,6 +65,11 @@ export const audit_event = pgTable(
     objectName: text("object_name"),
     /** How many items one entry stands for, as a purge's removed entries; usually null. */
     itemCount: integer("item_count"),
+    /**
+     * What a change of settings was and is: roles, retention, time-outs and sign-in rules.
+     * Values of settings only, never a person's name or anything anyone said.
+     */
+    details: jsonb("details").$type<{ field: string; from: unknown; to: unknown }[]>(),
     status: smallint("status").notNull(),
     result: text("result").notNull(),
     /** A participant's is written shortened (shortAddress); everyone else's whole. */

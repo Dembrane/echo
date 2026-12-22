@@ -19,6 +19,7 @@ import {
   isUuidText,
   MAX_RETENTION_MONTHS,
   MIN_RETENTION_MONTHS,
+  noteChange,
   objectLabels,
   type ReadScope,
 } from "@dembrane/audit";
@@ -102,6 +103,8 @@ export function auditItem(
     object_name: objectName,
     object_id: e.objectId,
     count: e.itemCount,
+    /** What a change of settings was and is; empty for everything else. */
+    changes: e.details ?? [],
     result: e.result,
     status: e.status,
     ip: masked ? null : e.ip,
@@ -126,6 +129,11 @@ export function auditItem(
 
 export type AuditItem = ReturnType<typeof auditItem>;
 
+const settingValue = (v: unknown) =>
+  v === null ? "none" : Array.isArray(v) ? v.join(" ") : String(v);
+const change = (c: { field: string; from: unknown; to: unknown }) =>
+  `${c.field}: ${settingValue(c.from)} -> ${settingValue(c.to)}`;
+
 const CSV_COLUMNS: readonly (readonly [string, (i: AuditItem) => unknown])[] = [
   ["sequence", (i) => i.id],
   ["event_id", (i) => i.event_id],
@@ -141,6 +149,7 @@ const CSV_COLUMNS: readonly (readonly [string, (i: AuditItem) => unknown])[] = [
   ["object_name", (i) => i.object_name],
   ["object_id", (i) => i.object_id],
   ["count", (i) => i.count],
+  ["changes", (i) => i.changes.map(change).join("; ")],
   ["result", (i) => i.result],
   ["status", (i) => i.status],
   ["ip_address", (i) => i.ip],
@@ -376,8 +385,10 @@ export function auditRoutes(deps: {
       await deps.db.transaction(async (tx) => {
         const held = auditStore(tx as unknown as Db);
         // Keeping longer takes nothing away; keeping shorter removes entries for good.
-        const shorter = body.months < (await held.lockRetention(orgId)).months;
+        const before = (await held.lockRetention(orgId)).months;
+        const shorter = body.months < before;
         if (shorter) guard(typedName(org));
+        noteChange("audit_months", before, body.months);
         await held.setRetentionMonths(orgId, body.months);
         // Only a manager gets this far, so the caller has an app user.
         if (shorter)
@@ -410,6 +421,7 @@ export function auditRoutes(deps: {
           holdUntil >= today &&
           (body.hold_until === null || body.hold_until < holdUntil);
         if (loosened) guard(typedName(org));
+        noteChange("audit_hold_until", holdUntil, body.hold_until);
         await held.setHold(orgId, body.hold_until);
       });
       return c.json(await retentionOf(orgId));

@@ -1,4 +1,5 @@
 import { assertOrgOpen } from "@dembrane/access";
+import { noteChange } from "@dembrane/audit";
 import {
   codesNeverShown,
   DEFAULT_SKIPS,
@@ -294,6 +295,8 @@ export function twoStepService(deps: TenancyDeps) {
         if (!before.required && body.required && !meets)
           throw new BadRequestError("two_step.yours_first");
         if (off || more) guard(typedName({ id: orgId, name: org.name ?? null }));
+        noteChange("two_step_required", before.required, body.required);
+        noteChange("two_step_skips", before.skips_allowed, body.skips_allowed);
         await tx
           .update(org_two_step_policy)
           .set({
@@ -333,8 +336,10 @@ export function twoStepService(deps: TenancyDeps) {
         eq(org_two_step_provider.org_id, orgId),
         eq(org_two_step_provider.provider, way),
       );
-      if (!confirmed) await db.delete(org_two_step_provider).where(where);
-      else {
+      if (!confirmed) {
+        const gone = await db.delete(org_two_step_provider).where(where).returning();
+        if (gone.length) noteChange("microsoft_counts", true, false);
+      } else {
         const [connection] = await db
           .select({ tenantId: org_sso_connection.tenantId })
           .from(org_sso_connection)
@@ -358,6 +363,7 @@ export function twoStepService(deps: TenancyDeps) {
             .returning({ org_id: org_two_step_provider.org_id });
           if (!added.length) return;
           guard(typedName({ id: orgId, name: org.name ?? null }));
+          noteChange("microsoft_counts", false, true);
           await owners(tx, orgId, { what: "two_step_provider" }, actor);
         });
       }
