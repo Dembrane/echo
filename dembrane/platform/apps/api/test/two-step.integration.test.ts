@@ -796,6 +796,31 @@ run("organisations that require two-step sign-in", () => {
     expect(await projects()).toContain(s.b.project);
   });
 
+  test("staff meet the requirement of an organisation they visit", async () => {
+    const s = await setting("visit");
+    const staff = await person("helper@visit-staff.example");
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    await sql`update directus_users set role = ${role} where id = ${staff.id}`;
+    const code = async (browser: Browser) =>
+      (await call(browser, "GET", `/api/v2/orgs/${s.a.id}`)).body?.code;
+    const { browser } = await byPassword(staff);
+    expect(await code(browser)).not.toBe("two_step.required");
+    await require(s.a, s.boss);
+    expect(await code(browser)).toBe("two_step.required");
+    await setUp(staff, browser);
+    expect(await code(browser)).not.toBe("two_step.required");
+  });
+
+  test("the participant portal stays open to a member who is held", async () => {
+    const s = await setting("portal");
+    const { browser } = await byPassword(s.member);
+    await require(s.a, s.boss);
+    await heldOut(browser, s.a);
+    const res = await call(browser, "GET", `/api/participant/projects/${s.a.project}`);
+    expect(res.status).toBe(200);
+  });
+
   test("the day turns at midnight in Amsterdam", () => {
     expect(skipDay(new Date("2026-12-22T22:59:59Z"))).toBe("2026-12-22");
     expect(skipDay(new Date("2026-12-22T23:00:00Z"))).toBe("2026-12-23");
