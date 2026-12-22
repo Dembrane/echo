@@ -8,6 +8,7 @@ import { and, eq, isNull, ne, notLike, or } from "drizzle-orm";
 import type { Auth } from "./auth";
 import { STAFF_KEY_PREFIX } from "./overlap";
 import { endLapsedBackup } from "./sso/backup";
+import { forgetSecondSteps, markSecondStep, requiredOfPerson } from "./two-step";
 
 const { auth_user, auth_account, auth_session, auth_two_factor, directus_users } = schema;
 
@@ -130,8 +131,15 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
       };
     },
 
-    /** Completes enrolment when the code matches the stored secret. */
-    async enableTotp(userId: string, code: string): Promise<"ok" | "invalid" | "not_started"> {
+    /**
+     * Completes enrolment when the code matches the stored secret. The session the code came
+     * from has passed two-step by it.
+     */
+    async enableTotp(
+      userId: string,
+      code: string,
+      sessionId: string | null = null,
+    ): Promise<"ok" | "invalid" | "not_started"> {
       const row = await twoFactorRow(userId);
       if (!row) return "not_started";
       if (!(await totpMatches(row.secret, code))) return "invalid";
@@ -148,13 +156,18 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
           .set({ tfa_secret: base32.encode(plain, { padding: false }) })
           .where(eq(directus_users.id, userId));
       });
+      if (sessionId) await markSecondStep(db, sessionId);
       return "ok";
     },
 
     /** Turns TOTP off after a valid current code, in both places. */
-    async disableTotp(userId: string, code: string): Promise<"ok" | "invalid" | "not_enabled"> {
+    async disableTotp(
+      userId: string,
+      code: string,
+    ): Promise<"ok" | "invalid" | "not_enabled" | "required_by_org"> {
       const row = await twoFactorRow(userId);
       if (!row?.verified) return "not_enabled";
+      if (await requiredOfPerson(db, userId)) return "required_by_org";
       if (!(await totpMatches(row.secret, code))) return "invalid";
       await db.transaction(async (tx) => {
         await tx.delete(auth_two_factor).where(eq(auth_two_factor.id, row.id));
@@ -165,6 +178,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
           .where(eq(directus_users.id, userId));
         await endLapsedBackup(tx, userId, "two_step");
       });
+      await forgetSecondSteps(db, userId);
       return "ok";
     },
 

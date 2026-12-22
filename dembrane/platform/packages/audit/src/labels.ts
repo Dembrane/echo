@@ -52,6 +52,7 @@ export const NAMED_OBJECTS: ReadonlySet<string> = new Set([
   "role",
   "deletion_batch",
   "session_policy",
+  "two_step_policy",
   "sso_connection",
   "email_domain",
   "user",

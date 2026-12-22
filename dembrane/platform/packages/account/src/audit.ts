@@ -1,4 +1,5 @@
 import {
+  isOrgHeld,
   ORG_MANAGERS,
   requireStaff,
   type StaffAudit,
@@ -38,7 +39,11 @@ export function csv(value: string | null): string[] {
 
 /** The organisations whose whole trail this person reads: those they own or administer. */
 const managed = async (store: AuditStore, who: Signed) =>
-  who.appUserId ? store.managedOrganisations(who.appUserId, ORG_MANAGERS) : [];
+  who.appUserId
+    ? (await store.managedOrganisations(who.appUserId, ORG_MANAGERS)).filter(
+        (o) => !isOrgHeld(o.id),
+      )
+    : [];
 
 async function requireManager(store: AuditStore, who: Signed, orgId: string) {
   const found = (await managed(store, who)).find((o) => o.id === orgId);
@@ -57,7 +62,9 @@ async function readScope(
   orgId: string | null,
 ): Promise<ReadScope> {
   if (!orgId) {
-    const memberOf = who.appUserId ? await actors.organisationsOf(who.appUserId, who.isStaff) : [];
+    const all = who.appUserId ? await actors.organisationsOf(who.appUserId, who.isStaff) : [];
+    // Their own actions in an organisation they cannot open yet wait with the rest of it.
+    const memberOf = all.filter((id) => !isOrgHeld(id));
     return { org: null, accountId: who.directusUserId, memberOf };
   }
   await requireManager(store, who, orgId);

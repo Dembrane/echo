@@ -1,4 +1,4 @@
-import { localesOfAppUsers } from "@dembrane/i18n";
+import { localesOfAppUsers, translator } from "@dembrane/i18n";
 import type { Conn } from "./db";
 import { ownerNoticeEmail } from "./emails";
 import { emailJob, type JobSink } from "./jobs";
@@ -15,7 +15,15 @@ export type OwnerNotice =
   | { readonly what: "deleted"; readonly name: string | null }
   | { readonly what: "retention"; readonly months: number }
   | { readonly what: "grace"; readonly days: number }
-  | { readonly what: "session"; readonly off: boolean };
+  | { readonly what: "session"; readonly off: boolean }
+  | TwoStepNotice;
+
+/** Changes to required two-step sign-in, said in each owner's own language. */
+export type TwoStepNotice =
+  | { readonly what: "two_step_off" }
+  | { readonly what: "two_step_skips"; readonly count: number }
+  | { readonly what: "two_step_provider" }
+  | { readonly what: "two_step_reset"; readonly name: string };
 
 type Language = "en" | "nl";
 
@@ -29,9 +37,27 @@ const EVENT = {
   retention: "AUDIT_RETENTION_SHORTENED",
   grace: "DELETION_WINDOW_SHORTENED",
   session: "SESSION_TIMEOUT_LOOSENED",
+  two_step_off: "TWO_STEP_REQUIREMENT_OFF",
+  two_step_skips: "TWO_STEP_SKIPS_RAISED",
+  two_step_provider: "TWO_STEP_PROVIDER_CONFIRMED",
+  two_step_reset: "TWO_STEP_RESET",
 } as const;
 
-function titleOf(n: OwnerNotice, language: Language): string {
+function twoStepTitle(n: TwoStepNotice, locale: string | undefined): string {
+  const tr = translator(locale);
+  switch (n.what) {
+    case "two_step_off":
+      return tr("notice.two_step.off");
+    case "two_step_skips":
+      return tr("notice.two_step.skips", { count: n.count });
+    case "two_step_provider":
+      return tr("notice.two_step.provider");
+    case "two_step_reset":
+      return tr("notice.two_step.reset", { name: n.name });
+  }
+}
+
+function titleOf(n: Exclude<OwnerNotice, TwoStepNotice>, language: Language): string {
   const say = (en: string, nl: string) => (language === "nl" ? nl : en);
   switch (n.what) {
     case "requirement":
@@ -90,6 +116,8 @@ const MESSAGE = {
     `${name} heeft dit gewijzigd bij Organisatie-instellingen, Beveiliging en privacy.`,
 };
 
+const isTwoStep = (n: OwnerNotice): n is TwoStepNotice => n.what.startsWith("two_step_");
+
 /** Who is named when staff switched it off. */
 const STAFF_NAME = "dembrane support";
 
@@ -111,9 +139,16 @@ export async function tellOwners(
   const addresses = new Map((await appUsersByIds(db, owners)).map((u) => [u.id, u.email]));
   for (const notice of notices)
     for (const owner of owners) {
-      const language = languages.get(owner)?.startsWith("nl") ? "nl" : "en";
-      const title = titleOf(notice, language);
-      const message = MESSAGE[language](by?.name ?? STAFF_NAME);
+      const locale = languages.get(owner);
+      const language = locale?.startsWith("nl") ? "nl" : "en";
+      const name = by?.name ?? STAFF_NAME;
+      const said = isTwoStep(notice)
+        ? {
+            title: twoStepTitle(notice, locale),
+            message: translator(locale)("notice.two_step.changed_by", { name }),
+          }
+        : { title: titleOf(notice, language), message: MESSAGE[language](name) };
+      const { title, message } = said;
       await emit(db, now, owner, {
         event: EVENT[notice.what],
         title,
@@ -126,7 +161,7 @@ export async function tellOwners(
       if (to)
         await jobs.enqueue(
           emailJob,
-          { to, ...ownerNoticeEmail({ title, message }, language) },
+          { to, ...ownerNoticeEmail({ title, message }, isTwoStep(notice) ? locale : language) },
           { tx: db },
         );
     }

@@ -68,7 +68,7 @@ interface Handler {
 }
 
 /** The route that will answer, with its params in path order; null when none matches. */
-function handlerOf(c: Context<Env>): Handler | null {
+export function handlerOf(c: Context<Env>): Handler | null {
   const index = matchedRoutes(c).findIndex((r) => !r.path.endsWith("*"));
   const route = matchedRoutes(c)[index];
   if (!route) return null;

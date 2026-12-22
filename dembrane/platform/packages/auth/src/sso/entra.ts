@@ -5,6 +5,8 @@ import { createRemoteJWKSet, errors, type JWTPayload, type JWTVerifyGetKey, jwtV
 // exchange and the ID token's checks. No Graph call, and no access or refresh token is kept.
 
 export const ENTRA_AUTHORITY = "https://login.microsoftonline.com";
+/** The provider id of an account made or linked by signing in through an organisation's Entra ID. */
+export const ENTRA_PROVIDER_ID = "entra";
 
 const TIMEOUT_MS = 10_000;
 
@@ -252,6 +254,11 @@ export interface EntraClaims {
   readonly authTime: number | null;
   /** When Microsoft made the token, in seconds. */
   readonly issuedAt: number;
+  /**
+   * The token says a second factor was used. Entra sends `amr` in these tokens only where
+   * the app registration adds it as an optional claim, so false also means "not told".
+   */
+  readonly secondFactor: boolean;
 }
 
 /** Each tenant's signing keys, fetched once and again when Microsoft rotates them. */
@@ -323,6 +330,7 @@ export async function readIdToken(input: {
       name: text("name") ?? "",
       authTime: typeof payload.auth_time === "number" ? payload.auth_time : null,
       issuedAt: payload.iat as number,
+      secondFactor: Array.isArray(payload.amr) && payload.amr.includes("mfa"),
     },
   };
 }

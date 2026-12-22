@@ -1,3 +1,4 @@
+import { isOrgHeld } from "./held";
 import {
   customPolicies,
   normaliseRole,
@@ -76,7 +77,7 @@ export async function resolveWorkspace(
 ): Promise<WorkspaceAccess | null> {
   if (!who.appUserId) return null;
   const workspace = await store.workspace(workspaceId);
-  if (!workspace || workspace.deleted) return null;
+  if (!workspace || workspace.deleted || isOrgHeld(workspace.orgId)) return null;
 
   const direct = await store.workspaceMembership(workspaceId, who.appUserId, now);
   if (direct) {

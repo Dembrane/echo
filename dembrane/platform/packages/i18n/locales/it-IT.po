@@ -11,6 +11,34 @@ msgid "email.common.signoff"
 msgstr "Il team di dembrane"
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.off"
+msgstr "La verifica in due passaggi non è più obbligatoria"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.skips"
+msgstr "Ora i membri possono saltare la configurazione della verifica in due passaggi più volte: {count}"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.provider"
+msgstr "L'accesso con Microsoft ora vale come verifica in due passaggi"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.reset"
+msgstr "La verifica in due passaggi di {name} è stata reimpostata"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.changed_by"
+msgstr "{name} ha modificato questa impostazione in Impostazioni dell'organizzazione, Sicurezza e privacy."
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset"
+msgstr "La tua verifica in due passaggi è stata reimpostata"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset_body"
+msgstr "{name} l'ha reimpostata. La tua sessione è stata chiusa. Configurala di nuovo al prossimo accesso."
+
+#. js-lingui-explicit-id
 msgid "email.common.fallback"
 msgstr "Oppure apri questo link:"
 
@@ -2361,6 +2389,34 @@ msgstr ""
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.change"
+msgstr "Verifica in due passaggi obbligatoria impostata"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.require_stop"
+msgstr "Obbligo di verifica in due passaggi rimosso"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_confirm"
+msgstr "Provider di accesso conteggiato come due passaggi"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_unconfirm"
+msgstr "Provider di accesso non più conteggiato come due passaggi"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.reset"
+msgstr "Verifica in due passaggi di un membro reimpostata"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.skip"
+msgstr "Configurazione in due passaggi saltata per oggi"
+
+#. js-lingui-explicit-id
+msgid "audit.object.two_step_policy"
+msgstr "Verifica in due passaggi"
 
 #. js-lingui-explicit-id
 msgid "audit.action.ai_provider.change"

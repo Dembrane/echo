@@ -11,6 +11,34 @@ msgid "email.common.signoff"
 msgstr "Tým dembrane"
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.off"
+msgstr "Dvoufázové přihlášení už není povinné"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.skips"
+msgstr "Členové teď mohou nastavení dvoufázového přihlášení přeskočit vícekrát: {count}"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.provider"
+msgstr "Přihlášení přes Microsoft se teď počítá jako dvoufázové přihlášení"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.reset"
+msgstr "Dvoufázové přihlášení uživatele {name} bylo resetováno"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.changed_by"
+msgstr "{name} toto mění v nastavení organizace v části Zabezpečení a soukromí."
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset"
+msgstr "Vaše dvoufázové přihlášení bylo resetováno"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset_body"
+msgstr "Resetuje ho {name}. Byli jste odhlášeni. Při příštím přihlášení ho nastavte znovu."
+
+#. js-lingui-explicit-id
 msgid "email.common.fallback"
 msgstr "Nebo otevřete tento odkaz:"
 
@@ -2361,6 +2389,34 @@ msgstr ""
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.change"
+msgstr "Nastavení povinného dvoufázového přihlášení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.require_stop"
+msgstr "Zrušení povinnosti dvoufázového přihlášení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_confirm"
+msgstr "Započítání poskytovatele přihlášení jako dvoufázového"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_unconfirm"
+msgstr "Poskytovatel přihlášení se už nepočítá jako dvoufázový"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.reset"
+msgstr "Resetování dvoufázového přihlášení člena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.skip"
+msgstr "Přeskočení nastavení dvoufázového přihlášení pro dnešek"
+
+#. js-lingui-explicit-id
+msgid "audit.object.two_step_policy"
+msgstr "Dvoufázové přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.ai_provider.change"

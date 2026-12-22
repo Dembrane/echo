@@ -37,7 +37,7 @@ Most namespaces use core, db, observability, http, access, queue, legacy-shape, 
 - **pricing** (in 2, out 8): The pricing configurator and the bookings it forwards. Used by api, worker. Uses storage.
 - **reports** (in 2, out 13): Report generation and the report timeline. Used by api, worker. Uses account, notifications, projects, webhooks.
 - **verify** (in 2, out 14): Verification topics and artifacts participants see in the portal. Used by api, migrate. Uses conversations, projects, prompts, transcription, i18n.
-- **agent-access** (in 1, out 12): Outside AI agents reaching dembrane: the MCP server, OAuth, and the tools it exposes. Used by api. Uses conversations, webhooks, audit, analytics, realtime.
+- **agent-access** (in 1, out 13): Outside AI agents reaching dembrane: the MCP server, OAuth, and the tools it exposes. Used by api. Uses conversations, webhooks, auth, audit, analytics and 1 more.
 - **feedback** (in 1, out 7): Ratings on model output, and the staff link to the old issue reports' images. Used by api. Uses storage.
 - **staff** (in 1, out 15): The staff console: support tools, billing rollups, privacy exports and erasure. Used by api. Uses ai-providers, billing, metering, mail, storage and 1 more.
 - **stats** (in 1, out 4): Public usage numbers the website shows. Used by api. Uses only the common ones.
@@ -62,7 +62,7 @@ Most namespaces use core, db, observability, http, access, queue, legacy-shape, 
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
 - **mail** (in 8, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, accounts, tenancy and 4 more. Uses nothing.
 - **audit** (in 7, out 6): The append-only audit trail: what is recorded, where it belongs, writing, reading and retention. Used by account, tenancy, support, destruction and 3 more. Uses i18n, legacy-shape, queue, observability, db and 1 more.
-- **auth** (in 5, out 2): Sign-in and sessions (Better Auth) and the identity sync from Directus. Used by account, accounts, tenancy, api and 1 more. Uses db, core.
+- **auth** (in 6, out 2): Sign-in and sessions (Better Auth) and the identity sync from Directus. Used by account, accounts, tenancy, agent-access and 2 more. Uses db, core.
 - **audio** (in 4, out 0): ffmpeg and ffprobe wrappers, audio formats, and the client for the media app. Used by conversations, api, media, worker. Uses nothing.
 - **metering** (in 4, out 6): What each model call cost: one log line and one model_call row per call, which the obs views aggregate. Used by ai-providers, staff, api, worker. Uses allowance, llm, queue, observability, db and 1 more.
 - **prompts** (in 3, out 0): The Jinja prompt templates carried over from Python, rendered the same way. Used by transcription, conversations, verify. Uses nothing.

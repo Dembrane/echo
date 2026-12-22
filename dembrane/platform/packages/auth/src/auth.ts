@@ -3,7 +3,7 @@ import { schema } from "@dembrane/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { bearer, emailOTP, twoFactor } from "better-auth/plugins";
+import { bearer, emailOTP } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
 import {
   deliverReset,
@@ -23,6 +23,7 @@ import {
   recordSignIn,
   STAFF_KEY_PREFIX,
 } from "./overlap";
+import { pendingProvider, sessionSecondStep, twoStepRules, twoStepSignIn } from "./second-step";
 
 export interface AuthOptions {
   readonly db: Db;
@@ -84,6 +85,7 @@ export const AUTH_CLIENT_IP_HEADER = "x-client-ip";
  * Passwords keep the argon2id hashes Directus wrote, so nobody resets at cutover.
  */
 export function createAuth(opts: AuthOptions) {
+  const loginURL = opts.orgSignIn?.loginURL ?? `${opts.trustedOrigins[0] ?? opts.baseURL}/login`;
   const auth = betterAuth({
     appName: "dembrane",
     secret: opts.secret,
@@ -200,6 +202,8 @@ export function createAuth(opts: AuthOptions) {
         held: { type: "boolean", required: false, defaultValue: false, input: false },
         lastSeenAt: { type: "date", required: false, input: false },
         lastActiveAt: { type: "date", required: false, input: false },
+        secondStepAt: { type: "date", required: false, input: false },
+        providerSecondStep: { type: "boolean", required: false, defaultValue: false, input: false },
       },
     },
     advanced: {
@@ -225,13 +229,11 @@ export function createAuth(opts: AuthOptions) {
           await opts.sendCode(email, otp, type);
         },
       }),
-      twoFactor({ issuer: "dembrane" }),
+      twoStepSignIn(opts.db, { loginURL }),
+      twoStepRules(opts.db),
       bearer(),
       oneBrowser({ db: opts.db, onOverlap: opts.onOverlap }),
-      orgSignIn(opts.db, {
-        ...opts.orgSignIn,
-        loginURL: opts.orgSignIn?.loginURL ?? `${opts.trustedOrigins[0] ?? opts.baseURL}/login`,
-      }),
+      orgSignIn(opts.db, { ...opts.orgSignIn, loginURL }),
     ],
     databaseHooks: {
       user: {
@@ -279,7 +281,9 @@ export function createAuth(opts: AuthOptions) {
                 .limit(1);
               return user?.email;
             });
-            const ssoTenantId = sessionTenant(ctx, session);
+            // A code finishing a provider sign-in keeps what that sign-in proved.
+            const pending = await pendingProvider(ctx);
+            const ssoTenantId = pending ? pending.ssoTenantId : sessionTenant(ctx, session);
             await refuseSecondStep(opts.db, ctx?.path, session.userId, ssoTenantId);
             const [row] = await opts.db
               .select({ status: schema.directus_users.status })
@@ -299,7 +303,10 @@ export function createAuth(opts: AuthOptions) {
                 ...session,
                 ...hold,
                 ssoTenantId,
-                authenticatedAt: sessionAuthenticatedAt(ctx, session),
+                authenticatedAt: pending
+                  ? pending.authenticatedAt && new Date(pending.authenticatedAt)
+                  : sessionAuthenticatedAt(ctx, session),
+                ...sessionSecondStep(ctx, session, pending),
                 lastSeenAt: now,
                 lastActiveAt: now,
               },

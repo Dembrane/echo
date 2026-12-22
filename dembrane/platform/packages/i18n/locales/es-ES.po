@@ -11,6 +11,34 @@ msgid "email.common.signoff"
 msgstr "El equipo de dembrane"
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.off"
+msgstr "La verificación en dos pasos ya no es obligatoria"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.skips"
+msgstr "Los miembros ahora pueden omitir la configuración de la verificación en dos pasos más veces: {count}"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.provider"
+msgstr "El inicio de sesión con Microsoft ahora cuenta como verificación en dos pasos"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.reset"
+msgstr "Se ha restablecido la verificación en dos pasos de {name}"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.changed_by"
+msgstr "{name} ha cambiado esto en Ajustes de la organización, Seguridad y privacidad."
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset"
+msgstr "Tu verificación en dos pasos se ha restablecido"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset_body"
+msgstr "{name} la ha restablecido. Se ha cerrado tu sesión. Vuelve a configurarla la próxima vez que inicies sesión."
+
+#. js-lingui-explicit-id
 msgid "email.common.fallback"
 msgstr "O abre este enlace:"
 
@@ -2361,6 +2389,34 @@ msgstr ""
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.change"
+msgstr "Configurar la verificación en dos pasos obligatoria"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.require_stop"
+msgstr "Dejar de exigir la verificación en dos pasos"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_confirm"
+msgstr "Contar un proveedor de inicio de sesión como dos pasos"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_unconfirm"
+msgstr "Dejar de contar un proveedor de inicio de sesión como dos pasos"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.reset"
+msgstr "Restablecer la verificación en dos pasos de un miembro"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.skip"
+msgstr "Omitir por hoy la configuración de dos pasos"
+
+#. js-lingui-explicit-id
+msgid "audit.object.two_step_policy"
+msgstr "Verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.ai_provider.change"

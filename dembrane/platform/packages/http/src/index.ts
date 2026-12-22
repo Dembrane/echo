@@ -41,6 +41,12 @@ export interface RequestSession {
    * not known. Null for a sign-in dembrane checked itself.
    */
   readonly authenticatedAt: Date | null;
+  /** When an authenticator or recovery code was accepted for this sign-in. */
+  readonly secondStepAt: Date | null;
+  /** The provider this session came through said it used a second factor. */
+  readonly providerSecondStep: boolean;
+  /** The organisation tenant the session came through, if it came through one. */
+  readonly ssoTenantId: string | null;
   readonly lastSeenAt: Date | null;
   readonly lastActiveAt: Date | null;
 }

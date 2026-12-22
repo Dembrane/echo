@@ -11,6 +11,34 @@ msgid "email.common.signoff"
 msgstr "Das dembrane-Team"
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.off"
+msgstr "Die Zwei-Faktor-Anmeldung ist nicht mehr vorgeschrieben"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.skips"
+msgstr "Mitglieder können die Einrichtung der Zwei-Faktor-Anmeldung jetzt öfter überspringen: {count}-mal"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.provider"
+msgstr "Die Anmeldung mit Microsoft zählt jetzt als Zwei-Faktor-Anmeldung"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.reset"
+msgstr "Die Zwei-Faktor-Anmeldung von {name} wurde zurückgesetzt"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.changed_by"
+msgstr "{name} hat dies unter Organisationseinstellungen, Sicherheit und Datenschutz geändert."
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset"
+msgstr "Ihre Zwei-Faktor-Anmeldung wurde zurückgesetzt"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset_body"
+msgstr "{name} hat sie zurückgesetzt. Sie wurden abgemeldet. Richten Sie sie bei der nächsten Anmeldung neu ein."
+
+#. js-lingui-explicit-id
 msgid "email.common.fallback"
 msgstr "Oder öffne diesen Link:"
 
@@ -2361,6 +2389,34 @@ msgstr ""
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.change"
+msgstr "Vorgeschriebene Zwei-Faktor-Anmeldung festgelegt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.require_stop"
+msgstr "Zwei-Faktor-Anmeldung nicht mehr vorgeschrieben"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_confirm"
+msgstr "Anmeldeanbieter als Zwei-Faktor-Anmeldung gezählt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_unconfirm"
+msgstr "Anmeldeanbieter nicht mehr als Zwei-Faktor-Anmeldung gezählt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.reset"
+msgstr "Zwei-Faktor-Anmeldung eines Mitglieds zurückgesetzt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.skip"
+msgstr "Einrichtung der Zwei-Faktor-Anmeldung für heute übersprungen"
+
+#. js-lingui-explicit-id
+msgid "audit.object.two_step_policy"
+msgstr "Zwei-Faktor-Anmeldung"
 
 #. js-lingui-explicit-id
 msgid "audit.action.ai_provider.change"

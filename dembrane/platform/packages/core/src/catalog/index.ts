@@ -44,6 +44,7 @@ import { tag } from "./tag";
 import { task } from "./task";
 import { template } from "./template";
 import { training } from "./training";
+import { two_step } from "./two_step";
 import type { CodeSpec, ErrorAudience, SpecParams } from "./types";
 import { upload } from "./upload";
 import { validation } from "./validation";
@@ -93,6 +94,7 @@ export const ERROR_CATALOG = {
   ...notification,
   ...announcement,
   ...training,
+  ...two_step,
   ...billing,
   ...pricing,
   ...document,

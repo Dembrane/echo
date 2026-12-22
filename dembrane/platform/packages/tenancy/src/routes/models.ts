@@ -88,6 +88,13 @@ export const SessionPolicyBody = p.model({
   absolute_minutes: p.required(p.nullable(p.int({ ge: 60, le: 10080 }))),
 });
 
+export const TwoStepBody = p.model({
+  required: p.required(p.bool()),
+  skips_allowed: p.required(p.int({ ge: 0, le: 5 })),
+});
+
+export const TwoStepProviderBody = p.model({ confirmed: p.required(p.bool()) });
+
 export const ProjectListQuery = {
   search: optStr(),
   offset: p.optional(p.int({ ge: 0 }), 0),

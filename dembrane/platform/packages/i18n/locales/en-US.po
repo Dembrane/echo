@@ -11,6 +11,34 @@ msgid "email.common.signoff"
 msgstr "The dembrane team"
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.off"
+msgstr "Two-step sign-in is no longer required"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.skips"
+msgstr "Members can now skip two-step sign-in setup more often: {count} times"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.provider"
+msgstr "Microsoft sign-in now counts as two-step sign-in"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.reset"
+msgstr "Two-step sign-in was reset for {name}"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.changed_by"
+msgstr "{name} changed this under Organisation settings, Security and privacy."
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset"
+msgstr "Your two-step sign-in was reset"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset_body"
+msgstr "{name} reset it. You have been signed out. Set it up again when you next sign in."
+
+#. js-lingui-explicit-id
 msgid "email.common.fallback"
 msgstr "Or open this link:"
 
@@ -2366,6 +2394,34 @@ msgstr "Request permanent deletion of workspace"
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
 msgstr "Change session timeout"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.change"
+msgstr "Set required two-step sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.require_stop"
+msgstr "Stop requiring two-step sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_confirm"
+msgstr "Count a sign-in provider as two-step"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_unconfirm"
+msgstr "Stop counting a sign-in provider as two-step"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.reset"
+msgstr "Reset a member's two-step sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.skip"
+msgstr "Skip two-step setup for today"
+
+#. js-lingui-explicit-id
+msgid "audit.object.two_step_policy"
+msgstr "Two-step sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.ai_provider.change"

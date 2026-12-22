@@ -1,0 +1,89 @@
+import { withHeldOrgs } from "@dembrane/access";
+import { staffKeyClaims } from "@dembrane/accounts";
+import { FIELD_KINDS, fieldRefs, paramKind, type Ref, scopeResolver } from "@dembrane/audit";
+import { heldOf, type SignIn, standings } from "@dembrane/auth";
+import { ForbiddenError } from "@dembrane/core";
+import type { Context, MiddlewareHandler } from "hono";
+import type { Deps, Env } from "../deps";
+import { handlerOf, smallJson } from "./audit";
+
+/**
+ * What a member who still has to set two-step up keeps: their account, the list of their
+ * organisations, help, and everything about two-step itself. Sign-in's own routes answer
+ * before this, and participant routes carry no dashboard account.
+ */
+const OPEN: readonly RegExp[] = [
+  /^\/api\/participant\//,
+  /^\/api\/v2\/me\/?$/,
+  /^\/api\/v2\/me\/(session|two-step|announcements)(\/|$)/,
+  /^\/api\/v2\/support\//,
+  /^\/api\/user-settings\/(me|tfa\/[a-z]+)$/,
+];
+
+/** Fields of a query or body that name what is acted on, beside the ones the trail reads. */
+const LIST_FIELDS: Readonly<Record<string, string>> = { conversation_ids: "conversation_id" };
+
+/**
+ * Holds a member out of the data of an organisation that requires two-step sign-in until
+ * they have met it, on every route that names something of the organisation's, and tells
+ * the access rules so that what a route lists on its own leaves it out too.
+ */
+export function twoStepGate(deps: Deps): MiddlewareHandler<Env> {
+  const resolve = scopeResolver(deps.db);
+
+  /** The organisations the request names, in its path, query or body. */
+  const named = async (c: Context<Env>): Promise<Set<string>> => {
+    const refs: Ref[] = [];
+    const handler = handlerOf(c);
+    for (const [name, id] of handler?.params ?? []) {
+      const kind = paramKind(handler?.pattern ?? "", name);
+      if (kind) refs.push({ kind, id });
+    }
+    const fields = Object.keys(FIELD_KINDS);
+    const sent = [c.req.query(), c.req.method === "GET" ? null : await smallJson(c.req.raw)];
+    for (const from of sent) {
+      refs.push(...fieldRefs(from, fields));
+      for (const [list, field] of Object.entries(LIST_FIELDS)) {
+        const ids = (from as Record<string, unknown> | null)?.[list];
+        if (ids) refs.push(...fieldRefs({ [field]: ids }, [field]));
+      }
+    }
+    const orgs = new Set<string>();
+    for (const ref of refs) {
+      const found = await resolve(ref);
+      if (Array.isArray(found)) for (const scope of found) orgs.add(scope.orgId);
+    }
+    return orgs;
+  };
+
+  return async (c, next) => {
+    const who = c.get("principal");
+    const session = c.get("session");
+    if (!who || !session || OPEN.some((open) => open.test(c.req.path))) return next();
+    // An API key is judged by what its owner has set up, not by a sign-in of its own.
+    const signIn: SignIn | null = staffKeyClaims(session.userAgent, session.createdAt)
+      ? null
+      : {
+          secondStepAt: session.secondStepAt,
+          providerSecondStep: session.providerSecondStep,
+          ssoTenantId: session.ssoTenantId,
+        };
+    // A code accepted for this sign-in meets every organisation's requirement.
+    if (signIn?.secondStepAt) return next();
+
+    // Staff reach organisations they do not belong to, under those organisations' rules.
+    const staff = who.isStaff || (who.staffPolicies?.length ?? 0) > 0;
+    const asked = staff ? await named(c) : null;
+    const list = await standings(deps.db, {
+      userId: session.userId,
+      signIn,
+      ...(asked && { alsoFor: [...asked] }),
+    });
+    const held = heldOf(list, signIn);
+    if (held.size === 0) return next();
+    for (const orgId of asked ?? (await named(c)))
+      if (held.has(orgId))
+        throw new ForbiddenError("two_step.required", { params: { org_id: orgId } });
+    await withHeldOrgs(held, next);
+  };
+}

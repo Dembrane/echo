@@ -1,0 +1,803 @@
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { createHmac } from "node:crypto";
+import { Access, DrizzleAccessStore, MemoryStaffAudit } from "@dembrane/access";
+import { auditTrail, noteOrgSignIn } from "@dembrane/audit";
+import { createAuth, identityAccount, skipDay } from "@dembrane/auth";
+import type { Billing } from "@dembrane/billing";
+import { loadConfig, publicValues } from "@dembrane/config";
+import { newId } from "@dembrane/core";
+import { createDb, migrate, schema } from "@dembrane/db";
+import { fakeModels } from "@dembrane/llm";
+import { MemoryMailer } from "@dembrane/mail";
+import { createLogger, initTracing } from "@dembrane/observability";
+import postgres from "postgres";
+import { contextForGrant } from "../../../packages/agent-access/src/context";
+import { agentStorage } from "../../../packages/agent-access/src/storage";
+import { buildApp } from "../src/app";
+import type { Deps } from "../src/deps";
+import { principalLookup } from "../src/principals";
+import { fakeEntra, type Grant } from "./support/fake-entra";
+
+// A scratch database per run: TEST_DATABASE_ADMIN_URL=postgres://u:p@host:5432/postgres
+const admin = process.env.TEST_DATABASE_ADMIN_URL;
+const run = admin ? describe : describe.skip;
+const dbName = `two_step_${process.pid}`;
+const PASSWORD = "a-long-enough-password";
+
+const loaded = loadConfig({
+  APP_ENV: "test",
+  DATABASE_URL: "postgres://u@h/d",
+  AUTH_SECRET: "s".repeat(48),
+  INVITE_HASH_SECRET: "i".repeat(32),
+});
+const DASHBOARD = new URL(loaded.values.http.dashboardUrl).origin;
+const LOGIN = `${DASHBOARD}/login`;
+const API = "http://localhost:8080";
+const TENANT = "11111111-1111-4111-8111-111111111111";
+const CLIENT = "33333333-3333-4333-8333-333333333333";
+const SECRET = "fake-secret-value-for-tests-0001";
+
+/** A response body as it arrives: the assertions are its type check. */
+type Json = ReturnType<typeof JSON.parse>;
+
+// The sign-in library is the auth package's dependency, not the API's.
+const { symmetricEncrypt } = (await import(
+  Bun.resolveSync("better-auth/crypto", `${import.meta.dir}/../../../packages/auth`)
+)) as { symmetricEncrypt: (o: { key: unknown; data: string }) => Promise<string> };
+
+/** What an authenticator app shows now for a base32 secret (RFC 6238). */
+function totp(secret: string): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...secret].map((c) => alphabet.indexOf(c).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => Number.parseInt(b, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const mac = createHmac("sha1", key).update(step).digest();
+  const at = (mac.at(-1) as number) & 0x0f;
+  return String((mac.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+/** A browser: keeps the cookies it is given and sends them back. */
+class Browser {
+  private cookies = new Map<string, string>();
+  take(res: Response) {
+    for (const line of res.headers.getSetCookie()) {
+      const [pair = "", ...attributes] = line.split(";");
+      const at = pair.indexOf("=");
+      const name = pair.slice(0, at);
+      if (attributes.some((a) => /^\s*max-age=0$/i.test(a))) this.cookies.delete(name);
+      else this.cookies.set(name, pair.slice(at + 1));
+    }
+    return res;
+  }
+  send(): Record<string, string> {
+    return {
+      origin: DASHBOARD,
+      cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; "),
+    };
+  }
+}
+
+interface Person {
+  id: string;
+  appUserId: string;
+  email: string;
+  /** Set once two-step is on. */
+  secret?: string;
+  backupCodes?: string[];
+}
+
+run("organisations that require two-step sign-in", () => {
+  setDefaultTimeout(60_000);
+  let database: ReturnType<typeof createDb>;
+  let sql: ReturnType<typeof postgres>;
+  let auth: ReturnType<typeof createAuth>;
+  let app: ReturnType<typeof buildApp>;
+  let entra: Awaited<ReturnType<typeof fakeEntra>>;
+  const codes = new Map<string, string>();
+  const sent: { name: string; data: Json }[] = [];
+
+  beforeAll(async () => {
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.unsafe(`create database ${dbName}`);
+    await a.end();
+    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
+    await migrate(url, { appEnv: "test" });
+    database = createDb({ url, poolMax: 4 });
+    sql = postgres(url, { max: 2, onnotice: () => {} });
+    entra = await fakeEntra([TENANT]);
+    entra.register(CLIENT, SECRET);
+    auth = createAuth({
+      db: database.db,
+      secret: "s".repeat(48),
+      baseURL: API,
+      trustedOrigins: [DASHBOARD],
+      secureCookies: false,
+      defaultDirectusRoleId: null,
+      google: { clientId: "google-test-client", clientSecret: "google-test-secret" },
+      codeSignInAllowed: async () => true,
+      sendCode: async (email, code) => {
+        codes.set(email, code);
+      },
+      orgSignIn: {
+        authority: entra.url,
+        loginURL: LOGIN,
+        onEvent: async (event) => {
+          if (event.type !== "secret_expired") await noteOrgSignIn(event);
+        },
+      },
+    });
+    const logger = createLogger({ level: "silent", service: "t", release: "r", env: "test" });
+    const queue = {
+      enqueue: async (job: { name: string }, data: Json) => {
+        sent.push({ name: job.name, data });
+        return null;
+      },
+    };
+    app = buildApp({
+      config: loaded.values,
+      publicConfig: publicValues(loaded),
+      logger,
+      tracer: initTracing({ service: "t", release: "r", env: "test", sampleRatio: 1 }).tracer,
+      pingDb: async () => 1,
+      workerFreshness: async () => ({ ageS: 4, jobAgeS: 30 }),
+      auth,
+      principalFor: principalLookup(database.db),
+      access: new Access(new DrizzleAccessStore(database.db)),
+      db: database.db,
+      models: fakeModels({}),
+      queue: queue as unknown as Deps["queue"],
+      deliverWebhook: async () => ({ status: 200, text: "" }),
+      identity: identityAccount(auth, database.db),
+      notifier: {} as Deps["notifier"],
+      // The tests sign one address in more often than the limits allow.
+      limiter: { check: async () => {}, allow: async () => true } as unknown as Deps["limiter"],
+      jobs: { enqueue: async () => null },
+      files: {} as Deps["files"],
+      staffAudit: new MemoryStaffAudit(),
+      mailer: new MemoryMailer(),
+      billing: { service: {}, store: {}, notifier: {}, mollie: {} } as unknown as Billing,
+      siteToken: null,
+      audio: {} as Deps["audio"],
+      media: {} as Deps["media"],
+      transcriber: {} as Deps["transcriber"],
+      hub: null,
+      audit: auditTrail(database.db, logger),
+    });
+  });
+
+  afterAll(async () => {
+    entra?.stop();
+    await sql?.end();
+    await database?.close();
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.end();
+  });
+
+  // ---- people and organisations ----
+
+  const person = async (email: string): Promise<Person> => {
+    const res = await auth.api.signUpEmail({ body: { email, password: PASSWORD, name: "A B" } });
+    await sql`update auth_user set email_verified = true where id = ${res.user.id}`;
+    await sql`update directus_users set status = 'active' where id = ${res.user.id}`;
+    const appUserId = newId();
+    await sql`insert into app_user (id, directus_user_id, email, display_name)
+      values (${appUserId}, ${res.user.id}, ${email}, ${email.split("@")[0] as string})`;
+    return { id: res.user.id, appUserId, email };
+  };
+
+  interface Org {
+    id: string;
+    name: string;
+    workspace: string;
+    project: string;
+    conversation: string;
+  }
+
+  let slugs = 0;
+  const org = async (members: readonly (readonly [Person, string])[]): Promise<Org> => {
+    const o = {
+      id: newId(),
+      name: `Org ${++slugs}`,
+      workspace: newId(),
+      project: newId(),
+      conversation: newId(),
+    };
+    const account = newId();
+    await sql`insert into org (id, name) values (${o.id}, ${o.name})`;
+    await sql`insert into billing_account (id, org_id, tier, status)
+      values (${account}, ${o.id}, 'changemaker', 'active')`;
+    await sql`insert into workspace (id, name, org_id, billing_account_id, visibility)
+      values (${o.workspace}, 'Participation', ${o.id}, ${account}, 'open_to_organisation')`;
+    await sql`insert into project (id, name, language, workspace_id, visibility, is_conversation_allowed)
+      values (${o.project}, ${`Project of ${o.name}`}, 'en', ${o.workspace}, 'workspace', true)`;
+    await sql`insert into conversation (id, project_id, participant_name, created_at)
+      values (${o.conversation}, ${o.project}, 'Resident', now())`;
+    for (const [who, role] of members) await join(o, who, role);
+    return o;
+  };
+
+  const join = async (o: Org, who: Person, role: string) => {
+    await sql`insert into org_membership (id, org_id, user_id, role)
+      values (${newId()}, ${o.id}, ${who.appUserId}, ${role})`;
+    await sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+      values (${newId()}, ${o.workspace}, ${who.appUserId}, ${role}, 'direct')`;
+  };
+
+  /** Gives the organisation a Microsoft connection for `domain`, as its setup leaves it. */
+  const connect = async (o: Org, domain: string) => {
+    const context = await auth.$context;
+    await database.db.insert(schema.org_sso_connection).values({
+      orgId: o.id,
+      tenantId: TENANT,
+      clientId: CLIENT,
+      clientSecretEnc: await symmetricEncrypt({ key: context.secretConfig, data: SECRET }),
+      secretLast4: "0001",
+      status: "ok",
+    });
+    await database.db.insert(schema.org_sso_domain).values({
+      id: newId(),
+      orgId: o.id,
+      domain,
+      token: "t",
+      verifiedAt: new Date(),
+    });
+  };
+
+  // ---- requests ----
+
+  const call = async (
+    browser: Browser,
+    method: string,
+    path: string,
+    body?: unknown,
+  ): Promise<{ status: number; body: Json; location: string | null }> => {
+    const res = browser.take(
+      await app.request(`${API}${path}`, {
+        method,
+        headers: { "content-type": "application/json", ...browser.send() },
+        ...(body !== undefined && { body: JSON.stringify(body) }),
+      }),
+    );
+    const location = res.headers.get("location");
+    return { status: res.status, body: await res.json().catch(() => null), location };
+  };
+  const post = (browser: Browser, path: string, body: unknown = {}) =>
+    call(browser, "POST", `/api/auth${path}`, body);
+
+  const signedInAs = async (browser: Browser) =>
+    (await call(browser, "GET", "/api/auth/get-session")).body?.user?.email ?? null;
+
+  const byPassword = async (who: Person) => {
+    const browser = new Browser();
+    const res = await post(browser, "/sign-in/email", { email: who.email, password: PASSWORD });
+    expect(res.status).toBe(200);
+    return { browser, ...res };
+  };
+
+  const byCode = async (who: Person) => {
+    const browser = new Browser();
+    await post(browser, "/email-otp/send-verification-otp", { email: who.email, type: "sign-in" });
+    const res = await post(browser, "/sign-in/email-otp", {
+      email: who.email,
+      otp: codes.get(who.email),
+    });
+    expect(res.status).toBe(200);
+    return { browser, ...res };
+  };
+
+  /** Google's answer to the code, in place of the network. */
+  const byGoogle = async (who: Person) => {
+    const browser = new Browser();
+    const res = await post(browser, "/sign-in/social", {
+      provider: "google",
+      callbackURL: `${DASHBOARD}/home`,
+      errorCallbackURL: LOGIN,
+    });
+    const state = new URL(res.body.url).searchParams.get("state") as string;
+    const real = globalThis.fetch;
+    const part = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
+    const idToken = `${part({ alg: "none" })}.${part({ sub: `g-${who.email}`, email: who.email, email_verified: true, name: "G" })}.x`;
+    globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
+      String(input instanceof Request ? input.url : input).includes("googleapis.com/token")
+        ? Response.json({ access_token: "a", id_token: idToken, token_type: "Bearer" })
+        : real(input, init)) as typeof fetch;
+    try {
+      const back = browser.take(
+        await app.request(`${API}/api/auth/callback/google?code=c&state=${state}`, {
+          headers: browser.send(),
+        }),
+      );
+      return { browser, to: new URL(back.headers.get("location") as string) };
+    } finally {
+      globalThis.fetch = real;
+    }
+  };
+
+  const byMicrosoft = async (who: Person, grant: Grant = {}) => {
+    const browser = new Browser();
+    const started = await post(browser, "/org-sign-in/start", {
+      email: who.email,
+      callbackURL: `${DASHBOARD}/home`,
+      errorCallbackURL: LOGIN,
+    });
+    expect(started.status).toBe(200);
+    const at = entra.authorize(started.body.url, {
+      ...grant,
+      claims: { oid: `oid-${who.email}`, email: who.email, ...grant.claims },
+    });
+    const res = browser.take(
+      await app.request(
+        `${API}/api/auth/org-sign-in/callback?${new URLSearchParams(at as Record<string, string>)}`,
+        { headers: browser.send() },
+      ),
+    );
+    return { browser, to: new URL(res.headers.get("location") as string) };
+  };
+
+  const code = (who: Person) => totp(who.secret as string);
+  const enterCode = (browser: Browser, who: Person) =>
+    post(browser, "/two-factor/verify-totp", { code: code(who) });
+
+  /** Sets two-step up through sign-in itself, the way the setup step does. */
+  const setUp = async (who: Person, browser?: Browser) => {
+    const at = browser ?? (await byPassword(who)).browser;
+    const enabled = await post(at, "/two-factor/enable", { password: PASSWORD });
+    expect(enabled.status).toBe(200);
+    who.secret = new URL(enabled.body.totpURI).searchParams.get("secret") as string;
+    who.backupCodes = enabled.body.backupCodes;
+    expect((await enterCode(at, who)).status).toBe(200);
+    return at;
+  };
+
+  /** A password sign-in finished with a code. */
+  const withCode = async (who: Person) => {
+    const { browser, body } = await byPassword(who);
+    expect(body.twoFactorRedirect).toBe(true);
+    expect((await enterCode(browser, who)).status).toBe(200);
+    return browser;
+  };
+
+  const twoStep = (o: Org) => `/api/v2/orgs/${o.id}/two-step`;
+  const require = async (o: Org, by: Browser, skips_allowed = 0, confirm: string = o.name) =>
+    call(by, "PUT", twoStep(o), { required: true, skips_allowed, confirm });
+
+  /** Each way into an organisation's data the tests ask about. */
+  const paths = (o: Org) => [
+    `/api/v2/orgs/${o.id}`,
+    `/api/v2/workspaces/${o.workspace}/usage`,
+    `/api/v2/projects/${o.project}/bff`,
+  ];
+  const opens = async (browser: Browser, o: Org) => {
+    const seen = [];
+    for (const path of paths(o)) seen.push((await call(browser, "GET", path)).status);
+    return seen;
+  };
+  const heldOut = async (browser: Browser, o: Org) => {
+    for (const path of paths(o)) {
+      const res = await call(browser, "GET", path);
+      expect([path, res.status, res.body?.code]).toEqual([path, 403, "two_step.required"]);
+    }
+  };
+  const open = async (browser: Browser, o: Org) =>
+    expect(await opens(browser, o)).toEqual([200, 200, 200]);
+
+  const mine = async (browser: Browser) => (await call(browser, "GET", "/api/v2/me/two-step")).body;
+  const skip = (browser: Browser, o: Org) =>
+    call(browser, "POST", "/api/v2/me/two-step/skip", { org_id: o.id });
+  /** Today's skips become yesterday's, as at the next midnight. */
+  const nextDay = (who: Person) =>
+    sql`update org_two_step_skip set day = day - 1 where user_id = ${who.id}`;
+
+  const actions = async (o: Org) =>
+    (await sql`select action, result from audit_event where org_id = ${o.id} order by seq`).map(
+      (r) => `${r.action}:${r.result}`,
+    );
+
+  /** An organisation with an owner who has two-step on, a member without, and another org. */
+  const setting = async (slug: string) => {
+    const owner = await person(`owner@${slug}.example`);
+    const member = await person(`member@${slug}.example`);
+    const a = await org([
+      [owner, "owner"],
+      [member, "member"],
+    ]);
+    const b = await org([[member, "member"]]);
+    const boss = await setUp(owner);
+    return { a, b, owner, member, boss };
+  };
+
+  // ---- the setting ----
+
+  test("off by default, and nothing is asked of anyone", async () => {
+    const s = await setting("default");
+    const { browser } = await byPassword(s.member);
+    await open(browser, s.a);
+    expect((await mine(browser)).orgs).toEqual([]);
+    const seen = await call(s.boss, "GET", twoStep(s.a));
+    expect(seen.body).toMatchObject({ required: false, skips_allowed: 2, lacking: 1 });
+  });
+
+  test("whoever turns it on has two-step on themselves", async () => {
+    const s = await setting("yours");
+    await sql`update org_membership set role = 'admin'
+      where org_id = ${s.a.id} and user_id = ${s.member.appUserId}`;
+    const { browser } = await byPassword(s.member);
+    const refused = await require(s.a, browser);
+    expect([refused.status, refused.body.code]).toEqual([400, "two_step.yours_first"]);
+    expect((await require(s.a, s.boss)).status).toBe(200);
+  });
+
+  test("a session open at the moment it is turned on is held, for that organisation only", async () => {
+    const s = await setting("open");
+    const { browser } = await byPassword(s.member);
+    await open(browser, s.a);
+    expect((await require(s.a, s.boss)).status).toBe(200);
+    await heldOut(browser, s.a);
+    await open(browser, s.b);
+    // Still signed in, with their account, their organisations and help.
+    expect(await signedInAs(browser)).toBe(s.member.email);
+    expect((await call(browser, "GET", "/api/v2/me")).status).toBe(200);
+    expect((await mine(browser)).orgs).toMatchObject([
+      { org_id: s.a.id, state: "setup", skips_left: 0 },
+    ]);
+    // A request that only names the organisation in its body is held too.
+    const named = await call(browser, "POST", "/api/v2/bff/tags", {
+      project_id: s.a.project,
+      text: "x",
+    });
+    expect([named.status, named.body?.code]).toEqual([403, "two_step.required"]);
+    expect((await actions(s.a)).filter((a) => a.startsWith("two_step"))).toEqual([
+      "two_step.change:ok",
+    ]);
+  });
+
+  test("setting two-step up opens the organisation at once", async () => {
+    const s = await setting("setup");
+    await require(s.a, s.boss);
+    const { browser } = await byPassword(s.member);
+    await heldOut(browser, s.a);
+    await setUp(s.member, browser);
+    await open(browser, s.a);
+    // And it cannot be taken off while the organisation requires it, by either route.
+    const off = await post(browser, "/two-factor/disable", { password: PASSWORD });
+    expect([off.status, off.body.code]).toEqual([403, "TWO_STEP_REQUIRED_BY_ORG"]);
+    const legacy = await call(browser, "POST", "/api/user-settings/tfa/disable", {
+      otp: code(s.member),
+    });
+    expect(legacy.status).not.toBe(200);
+    await open(browser, s.a);
+  });
+
+  test("without a requirement, two-step can be turned off and the sign-in forgets it", async () => {
+    const s = await setting("off");
+    const browser = await setUp(s.member);
+    const off = await post(browser, "/two-factor/disable", { password: PASSWORD });
+    expect(off.status).toBe(200);
+    const rows = await sql`select second_step_at from auth_session where user_id = ${s.member.id}`;
+    expect(rows.map((r) => r.second_step_at)).toEqual(rows.map(() => null));
+    await require(s.a, s.boss);
+    await heldOut(browser, s.a);
+  });
+
+  // ---- every way in ----
+
+  test("password: the code is asked, and meets the requirement", async () => {
+    const s = await setting("password");
+    await setUp(s.member);
+    await require(s.a, s.boss);
+    const browser = await withCode(s.member);
+    await open(browser, s.a);
+  });
+
+  test("a recovery code finishes the sign-in too", async () => {
+    const s = await setting("recovery");
+    await setUp(s.member);
+    await require(s.a, s.boss);
+    const { browser } = await byPassword(s.member);
+    const used = await post(browser, "/two-factor/verify-backup-code", {
+      code: s.member.backupCodes?.[0],
+    });
+    expect(used.status).toBe(200);
+    await open(browser, s.a);
+  });
+
+  test("emailed code: with two-step on, the second step is asked", async () => {
+    const s = await setting("emailed");
+    await setUp(s.member);
+    const { browser, body } = await byCode(s.member);
+    expect(body.twoFactorRedirect).toBe(true);
+    expect(await signedInAs(browser)).toBeNull();
+    expect((await enterCode(browser, s.member)).status).toBe(200);
+    expect(await signedInAs(browser)).toBe(s.member.email);
+    await require(s.a, s.boss);
+    await open(browser, s.a);
+    expect(await actions(s.a)).not.toContain("auth.sign_in:failed");
+  });
+
+  test("emailed code: without two-step the person is signed in and held", async () => {
+    const s = await setting("emailed-off");
+    await require(s.a, s.boss);
+    const { browser } = await byCode(s.member);
+    expect(await signedInAs(browser)).toBe(s.member.email);
+    await heldOut(browser, s.a);
+  });
+
+  test("Google: with two-step on, the second step is asked", async () => {
+    const s = await setting("google");
+    await setUp(s.member);
+    await require(s.a, s.boss);
+    const { browser, to } = await byGoogle(s.member);
+    expect(`${to.origin}${to.pathname}`).toBe(LOGIN);
+    expect(to.searchParams.get("two_step")).toBe("code");
+    expect(to.searchParams.get("next")).toBe(`${DASHBOARD}/home`);
+    expect(await signedInAs(browser)).toBeNull();
+    expect((await enterCode(browser, s.member)).status).toBe(200);
+    await open(browser, s.a);
+    // Google's proof of the person stays as old as Google left it.
+    const [row] = await sql`select authenticated_at from auth_session
+      where user_id = ${s.member.id} and second_step_at is not null order by created_at desc`;
+    expect(new Date(row?.authenticated_at).getTime()).toBe(0);
+  });
+
+  test("Google: without two-step the person is signed in and held", async () => {
+    const s = await setting("google-off");
+    await require(s.a, s.boss);
+    const { browser, to } = await byGoogle(s.member);
+    expect(to.href).toBe(`${DASHBOARD}/home`);
+    await heldOut(browser, s.a);
+  });
+
+  test("Microsoft counts when its token says a second factor was used", async () => {
+    const s = await setting("ms-claim");
+    await connect(s.a, "ms-claim.example");
+    await require(s.a, s.boss);
+    const { browser, to } = await byMicrosoft(s.member, { claims: { amr: ["pwd", "mfa"] } });
+    expect(to.href).toBe(`${DASHBOARD}/home`);
+    await open(browser, s.a);
+  });
+
+  test("Microsoft without grounds does not count", async () => {
+    const s = await setting("ms-none");
+    await connect(s.a, "ms-none.example");
+    await require(s.a, s.boss);
+    const plain = await byMicrosoft(s.member, { claims: { amr: ["pwd"] } });
+    await heldOut(plain.browser, s.a);
+    // With two-step on, dembrane asks its own code after Microsoft.
+    await setUp(s.member, plain.browser);
+    const again = await byMicrosoft(s.member);
+    expect(again.to.searchParams.get("two_step")).toBe("code");
+    expect(await signedInAs(again.browser)).toBeNull();
+    expect((await enterCode(again.browser, s.member)).status).toBe(200);
+    await open(again.browser, s.a);
+    const [row] = await sql`select sso_tenant_id from auth_session
+      where user_id = ${s.member.id} and second_step_at is not null order by created_at desc`;
+    expect(row?.sso_tenant_id).toBe(TENANT);
+  });
+
+  test("Microsoft counts once an admin confirms the tenant asks for a second step", async () => {
+    const s = await setting("ms-confirm");
+    await connect(s.a, "ms-confirm.example");
+    await require(s.a, s.boss);
+    const provider = `${twoStep(s.a)}/providers/microsoft`;
+    const typed = await call(s.boss, "PUT", provider, { confirmed: true });
+    expect(typed.status).toBe(400);
+    const confirmed = await call(s.boss, "PUT", provider, { confirmed: true, confirm: s.a.name });
+    expect(confirmed.body.providers[0].confirmed).toMatchObject({ by_name: "owner" });
+    const { browser } = await byMicrosoft(s.member);
+    await open(browser, s.a);
+    // The confirmation says nothing about a password sign-in.
+    await heldOut((await byPassword(s.member)).browser, s.a);
+    expect((await call(s.boss, "PUT", provider, { confirmed: false })).status).toBe(200);
+    await heldOut(browser, s.a);
+    expect((await actions(s.a)).filter((a) => a.startsWith("two_step"))).toEqual(
+      expect.arrayContaining(["two_step.provider_confirm:ok", "two_step.provider_unconfirm:ok"]),
+    );
+  });
+
+  // ---- skipping ----
+
+  test("a skip lasts the rest of the day on every device, as often as allowed", async () => {
+    const s = await setting("skips");
+    await require(s.a, s.boss, 2);
+    const { browser } = await byPassword(s.member);
+    await heldOut(browser, s.a);
+    expect((await mine(browser)).orgs[0]).toMatchObject({ state: "setup", skips_left: 2 });
+
+    expect((await skip(browser, s.a)).body.orgs[0]).toMatchObject({
+      state: "skipped",
+      skips_left: 1,
+    });
+    await open(browser, s.a);
+    const phone = (await byPassword(s.member)).browser;
+    await open(phone, s.a);
+    expect((await skip(phone, s.a)).body.orgs[0].skips_left).toBe(1);
+
+    await nextDay(s.member);
+    await heldOut(browser, s.a);
+    expect((await skip(browser, s.a)).body.orgs[0]).toMatchObject({ skips_left: 0 });
+    await open(browser, s.a);
+
+    await nextDay(s.member);
+    await heldOut(browser, s.a);
+    const none = await skip(browser, s.a);
+    expect([none.status, none.body.code]).toEqual([403, "two_step.no_skips_left"]);
+    expect(await actions(s.a)).toContain("two_step.skip:ok");
+  });
+
+  test("no skips means setup now; turning the requirement off and on starts the count again", async () => {
+    const s = await setting("none-left");
+    await require(s.a, s.boss, 0);
+    const { browser } = await byPassword(s.member);
+    await heldOut(browser, s.a);
+    expect((await skip(browser, s.a)).status).toBe(403);
+
+    // More skips, and no requirement at all, protect less: both are typed out.
+    expect((await require(s.a, s.boss, 1, "")).status).toBe(400);
+    expect((await require(s.a, s.boss, 1)).status).toBe(200);
+    expect((await skip(browser, s.a)).status).toBe(200);
+    await nextDay(s.member);
+    await heldOut(browser, s.a);
+    const off = await call(s.boss, "PUT", twoStep(s.a), { required: false, skips_allowed: 1 });
+    expect(off.status).toBe(400);
+    expect(
+      (
+        await call(s.boss, "PUT", twoStep(s.a), {
+          required: false,
+          skips_allowed: 1,
+          confirm: s.a.name,
+        })
+      ).status,
+    ).toBe(200);
+    await open(browser, s.a);
+    expect((await require(s.a, s.boss, 1)).status).toBe(200);
+    expect((await mine(browser)).orgs[0]).toMatchObject({ skips_left: 1 });
+    expect(await actions(s.a)).toContain("two_step.require_stop:ok");
+    const told = await sql`select event_code from notification where ref_org_id = ${s.a.id}`;
+    expect(told.map((n) => n.event_code).sort()).toEqual([
+      "TWO_STEP_REQUIREMENT_OFF",
+      "TWO_STEP_SKIPS_RAISED",
+    ]);
+  });
+
+  test("the admin sees who is set up, who can still skip and who is not set up", async () => {
+    const s = await setting("list");
+    await require(s.a, s.boss, 1);
+    const seen = (await call(s.boss, "GET", twoStep(s.a))).body;
+    expect(seen.lacking).toBe(1);
+    expect(seen.members.map((m: Json) => [m.name, m.status, m.skips_left])).toEqual([
+      ["member", "skipping", 1],
+      ["owner", "app", null],
+    ]);
+    const { browser } = await byPassword(s.member);
+    await skip(browser, s.a);
+    const after = (await call(s.boss, "GET", twoStep(s.a))).body;
+    expect(after.members[0]).toMatchObject({ status: "not_set_up" });
+  });
+
+  // ---- no password ----
+
+  test("someone without a password sets two-step up after a recent sign-in", async () => {
+    const s = await setting("passwordless");
+    await sql`delete from auth_account where user_id = ${s.member.id} and provider_id = 'credential'`;
+    await require(s.a, s.boss);
+    const { browser } = await byCode(s.member);
+    await heldOut(browser, s.a);
+    await sql`update auth_session set created_at = now() - interval '11 minutes'
+      where user_id = ${s.member.id}`;
+    const late = await post(browser, "/two-factor/enable", {});
+    expect([late.status, late.body.code]).toEqual([403, "TWO_STEP_SIGN_IN_AGAIN"]);
+    const fresh = (await byCode(s.member)).browser;
+    expect((await mine(fresh)).has_password).toBe(false);
+    const enabled = await post(fresh, "/two-factor/enable", {});
+    expect(enabled.status).toBe(200);
+    s.member.secret = new URL(enabled.body.totpURI).searchParams.get("secret") as string;
+    expect((await enterCode(fresh, s.member)).status).toBe(200);
+    await open(fresh, s.a);
+  });
+
+  // ---- a lost authenticator ----
+
+  test("an owner resets a member's two-step, typed out and on record", async () => {
+    const s = await setting("reset");
+    await require(s.a, s.boss);
+    const browser = await setUp(s.member);
+    await open(browser, s.a);
+    const path = (who: Person) => `/api/v2/orgs/${s.a.id}/members/${who.appUserId}/two-step/reset`;
+    // A member cannot, an owner cannot do their own, and the name is typed.
+    expect((await call(browser, "POST", path(s.owner), { confirm: "owner" })).status).toBe(403);
+    expect((await call(s.boss, "POST", path(s.owner), { confirm: "owner" })).body.code).toBe(
+      "two_step.reset_self",
+    );
+    expect((await call(s.boss, "POST", path(s.member), { confirm: "nobody" })).status).toBe(400);
+    sent.length = 0;
+    expect((await call(s.boss, "POST", path(s.member), { confirm: "member" })).status).toBe(200);
+    expect(await signedInAs(browser)).toBeNull();
+    const [account] = await sql`select two_factor_enabled from auth_user where id = ${s.member.id}`;
+    expect(account?.two_factor_enabled).toBe(false);
+    expect(sent.map((j) => j.data.to).sort()).toEqual([s.member.email, s.owner.email].sort());
+    expect(await actions(s.a)).toContain("two_step.reset:ok");
+    const back = await byPassword(s.member);
+    expect(back.body.twoFactorRedirect).toBeUndefined();
+    await heldOut(back.browser, s.a);
+    await setUp(s.member, back.browser);
+    await open(back.browser, s.a);
+  });
+
+  test("an agent follows its person: held once they have no skip left", async () => {
+    const s = await setting("agent");
+    await sql`update org set agent_access_enabled = true where id in ${sql([s.a.id, s.b.id])}`;
+    const grant = newId();
+    await database.db.insert(schema.agent_grant).values({
+      id: grant,
+      app_user_id: s.member.appUserId,
+      directus_user_id: s.member.id,
+      client_id: newId(),
+      org_ids: [s.a.id, s.b.id],
+      consent_accepted_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    });
+    const agent = () =>
+      contextForGrant(
+        { db: database.db, store: agentStorage(database.db), now: () => new Date() } as never,
+        grant,
+      );
+    await require(s.a, s.boss, 1);
+    // A skip still in hand: an agent is not cut off before its person is asked.
+    expect(await (await agent()).requireOrg(s.a.id)).toBe(s.a.id);
+    await require(s.a, s.boss, 0);
+    const held = await agent();
+    expect(held.orgIds).toEqual([s.b.id]);
+    await expect(held.requireOrg(s.a.id)).rejects.toMatchObject({ code: "two_step.required" });
+    expect(await held.requireOrg(s.b.id)).toBe(s.b.id);
+    await setUp(s.member);
+    expect(await (await agent()).requireOrg(s.a.id)).toBe(s.a.id);
+  });
+
+  test("notifications about a held organisation wait with it", async () => {
+    const s = await setting("notices");
+    for (const [title, ref] of [
+      ["from a", { ref_org_id: s.a.id }],
+      ["from a project of a", { ref_project_id: s.a.project }],
+      ["from b", { ref_org_id: s.b.id }],
+    ] as const)
+      await database.db.insert(schema.notification).values({
+        id: newId(),
+        audience_user_id: s.member.appUserId,
+        event_code: "TEST",
+        title,
+        created_at: new Date().toISOString(),
+        ...ref,
+      });
+    const { browser } = await byPassword(s.member);
+    const titles = async () =>
+      (await call(browser, "GET", "/api/v2/me/notifications")).body
+        .map((n: Json) => n.title)
+        .sort();
+    expect(await titles()).toEqual(["from a", "from a project of a", "from b"]);
+    await require(s.a, s.boss);
+    expect(await titles()).toEqual(["from b"]);
+    const unread = await call(browser, "GET", "/api/v2/me/notifications/unread-count");
+    expect(unread.body.unread).toBe(1);
+  });
+
+  test("lists leave out what the person cannot open yet", async () => {
+    const s = await setting("lists");
+    const { browser } = await byPassword(s.member);
+    const projects = async () =>
+      JSON.stringify((await call(browser, "GET", "/api/v2/bff/projects")).body);
+    expect(await projects()).toContain(s.a.project);
+    await require(s.a, s.boss);
+    expect(await projects()).not.toContain(s.a.project);
+    expect(await projects()).toContain(s.b.project);
+  });
+
+  test("the day turns at midnight in Amsterdam", () => {
+    expect(skipDay(new Date("2026-12-22T22:59:59Z"))).toBe("2026-12-22");
+    expect(skipDay(new Date("2026-12-22T23:00:00Z"))).toBe("2026-12-23");
+    expect(skipDay(new Date("2027-06-30T22:00:00Z"))).toBe("2027-07-01");
+  });
+});

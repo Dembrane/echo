@@ -11,6 +11,34 @@ msgid "email.common.signoff"
 msgstr "L'équipe dembrane"
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.off"
+msgstr "La connexion en deux étapes n'est plus obligatoire"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.skips"
+msgstr "Les membres peuvent désormais ignorer la configuration de la connexion en deux étapes plus souvent : {count} fois"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.provider"
+msgstr "La connexion avec Microsoft compte désormais comme connexion en deux étapes"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.reset"
+msgstr "La connexion en deux étapes de {name} a été réinitialisée"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.changed_by"
+msgstr "{name} a effectué ce changement dans les paramètres de l'organisation, Sécurité et confidentialité."
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset"
+msgstr "Votre connexion en deux étapes a été réinitialisée"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset_body"
+msgstr "{name} l'a réinitialisée. Vous avez été déconnecté. Configurez-la à nouveau lors de votre prochaine connexion."
+
+#. js-lingui-explicit-id
 msgid "email.common.fallback"
 msgstr "Ou ouvrez ce lien :"
 
@@ -2361,6 +2389,34 @@ msgstr ""
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.change"
+msgstr "Connexion en deux étapes obligatoire définie"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.require_stop"
+msgstr "Connexion en deux étapes rendue facultative"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_confirm"
+msgstr "Fournisseur de connexion compté comme deux étapes"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_unconfirm"
+msgstr "Fournisseur de connexion plus compté comme deux étapes"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.reset"
+msgstr "Connexion en deux étapes d'un membre réinitialisée"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.skip"
+msgstr "Configuration des deux étapes ignorée pour aujourd'hui"
+
+#. js-lingui-explicit-id
+msgid "audit.object.two_step_policy"
+msgstr "Connexion en deux étapes"
 
 #. js-lingui-explicit-id
 msgid "audit.action.ai_provider.change"

@@ -24,6 +24,9 @@ export async function readSession(
     userAgent: s.userAgent ?? null,
     createdAt: new Date(s.createdAt),
     authenticatedAt: s.authenticatedAt ? new Date(s.authenticatedAt) : null,
+    secondStepAt: s.secondStepAt ? new Date(s.secondStepAt) : null,
+    providerSecondStep: s.providerSecondStep === true,
+    ssoTenantId: s.ssoTenantId ?? null,
     lastSeenAt: s.lastSeenAt ? new Date(s.lastSeenAt) : null,
     lastActiveAt: s.lastActiveAt ? new Date(s.lastActiveAt) : null,
   };

@@ -77,6 +77,18 @@ export function newSessionToken(response: Response, name: string): string | null
   return token;
 }
 
+/** The pending second step the response asks for, if it asks for one. */
+function newChallenge(response: Response): string | null {
+  for (const line of response.headers.getSetCookie()) {
+    const [pair = ""] = line.split(";");
+    const [key, ...rest] = pair.split("=");
+    if (!key?.endsWith(".two_factor")) continue;
+    const value = decodeURIComponent(rest.join("="));
+    if (value) return value.slice(0, value.lastIndexOf("."));
+  }
+  return null;
+}
+
 /**
  * Sign-in, sign-in failure, sign-out, two-step and password changes. These requests often
  * have no session, so who they concern comes from what they carry: the address typed (only
@@ -164,6 +176,11 @@ export function authAudit(
       const owner = token ? await trail.actors.sessionOwner(token) : null;
       if (owner) who = await trail.actors.byAccount(owner);
       const signedInNow = owner !== null;
+      const challenge = signedInNow ? null : newChallenge(c.res);
+      if (challenge && !who) {
+        const account = await trail.actors.verificationOwner(challenge);
+        if (account) who = await trail.actors.byAccount(account);
+      }
       if (
         !before.signedIn &&
         !signedInNow &&
@@ -178,10 +195,13 @@ export function authAudit(
       // A second step without a session is the end of a sign-in, not a check of a code.
       if (SECOND_STEP.test(path) && !before.signedIn) action = "auth.sign_in";
       // A callback answers with a redirect whether or not it signed anyone in.
-      if (!signedInNow && (callback || (social && !before.signedIn))) result = "failed";
-      // The password was right and a second step is still to come.
-      if (SIGNS_IN.has(path) && result === "ok" && !signedInNow)
+      if (!signedInNow && !challenge && (callback || (social && !before.signedIn)))
+        result = "failed";
+      // Who it is has been proved one way and a code is still to come.
+      if (challenge || (SIGNS_IN.has(path) && result === "ok" && !signedInNow)) {
         action = "auth.sign_in_second_step_needed";
+        if (challenge) result = "ok";
+      }
 
       return entries(
         c,

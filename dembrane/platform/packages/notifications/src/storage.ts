@@ -1,3 +1,4 @@
+import { heldOrgIds } from "@dembrane/access";
 import type { Db } from "@dembrane/db";
 import { schema, standingRole } from "@dembrane/db";
 import { and, asc, desc, eq, exists, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
@@ -18,10 +19,27 @@ const {
 export type NotificationInsert = typeof notification.$inferInsert;
 
 export function notificationStorage(db: Db) {
+  /** Leaves out what names an organisation the reader cannot open yet. */
+  const reachable = () => {
+    const held = heldOrgIds();
+    if (!held.length) return undefined;
+    const orgs = sql.join(
+      held.map((id) => sql`${id}::uuid`),
+      sql`, `,
+    );
+    return sql`not exists (select 1 from ${org} o where o.id in (${orgs}) and (
+      o.id = ${notification.ref_org_id}
+      or exists (select 1 from ${workspace} w where w.org_id = o.id and (
+        w.id = ${notification.ref_workspace_id}
+        or exists (select 1 from ${project} p
+          where p.workspace_id = w.id and p.id = ${notification.ref_project_id})))))`;
+  };
+
   const live = (appUserId: string, nowIso: string) =>
     and(
       eq(notification.audience_user_id, appUserId),
       or(isNull(notification.expires_at), gt(notification.expires_at, nowIso)),
+      reachable(),
     );
 
   return {

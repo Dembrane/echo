@@ -111,6 +111,11 @@ export const ACTIONS: Readonly<Record<string, string>> = {
 
   "PUT /api/v2/orgs/:org_id/session-policy": "session_policy.update",
 
+  "PUT /api/v2/orgs/:org_id/two-step": "two_step.change",
+  "PUT /api/v2/orgs/:org_id/two-step/providers/:provider": "two_step.provider_confirm",
+  "POST /api/v2/orgs/:org_id/members/:user_id/two-step/reset": "two_step.reset",
+  "POST /api/v2/me/two-step/skip": "two_step.skip",
+
   "PUT /api/v2/orgs/:org_id/ai-providers": "ai_provider.change",
   "PUT /api/v2/admin/orgs/:org_id/ai-providers": "ai_provider.access_change",
   "PUT /api/v2/projects/:project_id/ai-provider": "project.ai_provider_change",
@@ -417,6 +422,12 @@ export interface BodyAction {
  * which, and the name the entry takes then. The first that applies wins.
  */
 export const BODY_ACTIONS: Readonly<Record<string, readonly BodyAction[]>> = {
+  "PUT /api/v2/orgs/:org_id/two-step": [
+    { field: "required", is: false, action: "two_step.require_stop" },
+  ],
+  "PUT /api/v2/orgs/:org_id/two-step/providers/:provider": [
+    { field: "confirmed", is: false, action: "two_step.provider_unconfirm" },
+  ],
   "PATCH /api/v2/workspaces/:workspace_id/members/:membership_id": [
     { field: "custom_role_id", action: "role.assign" },
   ],
@@ -461,6 +472,8 @@ export const BODY_OBJECTS: Readonly<Record<string, BodyObject>> = {
  */
 export const SETTING_OBJECTS: Readonly<Record<string, string>> = {
   "PUT /api/v2/orgs/:org_id/session-policy": "session_policy",
+  "PUT /api/v2/orgs/:org_id/two-step": "two_step_policy",
+  "PUT /api/v2/orgs/:org_id/two-step/providers/:provider": "two_step_policy",
   "PUT /api/v2/orgs/:org_id/sign-in": "sso_connection",
   "DELETE /api/v2/orgs/:org_id/sign-in": "sso_connection",
   "POST /api/v2/orgs/:org_id/sign-in/remove": "sso_connection",
@@ -707,6 +720,7 @@ export const CREATES: Readonly<Record<string, string>> = {
  * added to any other request cannot move its entry to another organisation's trail.
  */
 export const ROUTE_REFS: Readonly<Record<string, readonly string[]>> = {
+  "POST /api/v2/me/two-step/skip": ["org_id"],
   "POST /api/v2/support/tickets": ["workspace_id"],
   "POST /api/v2/admin/support/tickets": ["workspace_id"],
   "POST /api/v2/admin/support/tickets/:id/place": ["workspace_id"],

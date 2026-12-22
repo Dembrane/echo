@@ -21,6 +21,7 @@ import {
 import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { DEVICE_ID_HEADER, deviceIdFrom } from "./overlap";
+import { PROVIDER_COUNTS_HEADER, PROVIDER_SECOND_STEP_HEADER } from "./second-step";
 import { endLapsedBackup } from "./sso/backup";
 import {
   connectionForEmail,
@@ -33,6 +34,7 @@ import {
 } from "./sso/domains";
 import {
   ENTRA_AUTHORITY,
+  ENTRA_PROVIDER_ID,
   type EntraClaims,
   entraEndpoints,
   entraError,
@@ -41,13 +43,14 @@ import {
   readIdToken,
   type SsoError,
 } from "./sso/entra";
+import { providerConfirmed } from "./two-step";
 
 // Sign-in with an organisation's own Microsoft Entra ID tenant. Every organisation registers
 // the same redirect URI; the server-side state says which connection a callback belongs to.
 // An account is made only for someone who is already invited: Microsoft proves who a person
 // is, never what they may join.
 
-export const ENTRA_PROVIDER_ID = "entra";
+export { ENTRA_PROVIDER_ID };
 export const ORG_SIGN_IN_CALLBACK_PATH = "/org-sign-in/callback";
 const TWO_STEP_OFF_PATH = "/two-factor/disable";
 /** Carries the callback's tenant to the new session. Read on the callback only, which sets it. */
@@ -528,6 +531,13 @@ export function orgSignIn(
           const asked = flow.data.again && !connection.authTimeSeenAt;
           const provedAt = read.claims.authTime ?? (asked ? read.claims.issuedAt : 0);
           ctx.headers?.set(AUTH_TIME_HEADER, String(provedAt));
+          // Grounds for counting Microsoft as the second step: its token says one was used,
+          // or an admin of this organisation confirmed that their tenant asks for one.
+          // Both always set, for the same reason as above.
+          const { secondFactor } = read.claims;
+          const counts = secondFactor || (await providerConfirmed(db, orgId, "microsoft"));
+          ctx.headers?.set(PROVIDER_SECOND_STEP_HEADER, secondFactor ? "1" : "0");
+          ctx.headers?.set(PROVIDER_COUNTS_HEADER, counts ? "1" : "0");
           const result = await handleOAuthUserInfo(ctx, {
             userInfo: { id: accountId, email, name: read.claims.name, emailVerified: true },
             account: { providerId: ENTRA_PROVIDER_ID, accountId },
@@ -548,6 +558,17 @@ export function orgSignIn(
             throw await fail("misconfigured", result.error ?? "no session");
           }
           await setSessionCookie(ctx, result.data);
+          // What the latest sign-in there proved, for access that is not a session: keys
+          // and agents go by it.
+          await db
+            .update(schema.auth_account)
+            .set({ providerSecondStep: secondFactor })
+            .where(
+              and(
+                eq(schema.auth_account.providerId, ENTRA_PROVIDER_ID),
+                eq(schema.auth_account.accountId, accountId),
+              ),
+            );
           if (connection.status === "secret_expired")
             await db
               .update(org_sso_connection)

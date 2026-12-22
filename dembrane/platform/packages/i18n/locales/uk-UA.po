@@ -11,6 +11,34 @@ msgid "email.common.signoff"
 msgstr "Команда dembrane"
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.off"
+msgstr "Двоетапний вхід більше не є обов'язковим"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.skips"
+msgstr "Тепер учасники можуть пропускати налаштування двоетапного входу частіше: {count}"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.provider"
+msgstr "Вхід через Microsoft тепер зараховується як двоетапний вхід"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.reset"
+msgstr "Двоетапний вхід для {name} скинуто"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.changed_by"
+msgstr "{name} змінює це в налаштуваннях організації, розділ «Безпека та конфіденційність»."
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset"
+msgstr "Ваш двоетапний вхід скинуто"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset_body"
+msgstr "Скидання виконує {name}. Ви вийшли з облікового запису. Налаштуйте його знову під час наступного входу."
+
+#. js-lingui-explicit-id
 msgid "email.common.fallback"
 msgstr "Або відкрийте це посилання:"
 
@@ -2361,6 +2389,34 @@ msgstr ""
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.change"
+msgstr "Налаштування обов'язкового двоетапного входу"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.require_stop"
+msgstr "Скасування обов'язковості двоетапного входу"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_confirm"
+msgstr "Зарахування провайдера входу як двоетапного входу"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_unconfirm"
+msgstr "Провайдер входу більше не зараховується як двоетапний вхід"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.reset"
+msgstr "Скидання двоетапного входу учасника"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.skip"
+msgstr "Пропуск налаштування двоетапного входу на сьогодні"
+
+#. js-lingui-explicit-id
+msgid "audit.object.two_step_policy"
+msgstr "Двоетапний вхід"
 
 #. js-lingui-explicit-id
 msgid "audit.action.ai_provider.change"

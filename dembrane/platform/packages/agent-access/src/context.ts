@@ -1,5 +1,6 @@
 import type { Access, AccessStore } from "@dembrane/access";
 import { noteAgentCall } from "@dembrane/audit";
+import { heldOf, standings } from "@dembrane/auth";
 import {
   ForbiddenError,
   NotFoundError,
@@ -101,6 +102,8 @@ export class AgentContext {
     readonly scopes: readonly string[],
     /** The person as the access rules see them; never staff, whatever their Directus role. */
     readonly who: Signed,
+    /** Granted organisations the person still has to set two-step sign-in up for. */
+    private readonly heldOrgs: ReadonlySet<string> = new Set(),
   ) {}
 
   hasScope(scope: string): boolean {
@@ -114,6 +117,9 @@ export class AgentContext {
 
   /** The org must be in the grant and switched on. */
   async requireOrg(orgId: string | null): Promise<string> {
+    // An agent follows its person: what they cannot open yet, it cannot either.
+    if (orgId && this.heldOrgs.has(orgId))
+      throw new ForbiddenError("two_step.required", { params: { org_id: orgId } });
     if (!orgId || !this.orgIds.includes(orgId))
       throw new NotFoundError("agent_access.organisation_not_granted");
     this.touchedOrgId = orgId;
@@ -193,6 +199,8 @@ export async function contextForGrant(d: AgentDeps, grantId: string): Promise<Ag
   // The Python session resolved the app user from the Directus id on every call; one whose
   // app_user row is gone reads as not onboarded (403), as there.
   const appUser = await d.store.appUserOfDirectus(directusUserId);
+  const held = heldOf(await standings(d.db, { userId: directusUserId, signIn: null, now }), null);
+  const granted = Array.isArray(grant.org_ids) ? grant.org_ids.map(String) : [];
   return new AgentContext(
     d,
     String(grant.id),
@@ -200,8 +208,9 @@ export async function contextForGrant(d: AgentDeps, grantId: string): Promise<Ag
     String(grant.client_name || "agent"),
     String(grant.app_user_id),
     directusUserId,
-    Array.isArray(grant.org_ids) ? grant.org_ids.map(String) : [],
+    granted.filter((id) => !held.has(id)),
     Array.isArray(grant.scopes) ? grant.scopes.map(String) : [],
     { appUserId: appUser ? String(appUser.id) : null, directusUserId, isStaff: false },
+    held,
   );
 }

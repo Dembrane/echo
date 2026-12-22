@@ -11,6 +11,34 @@ msgid "email.common.signoff"
 msgstr "Het dembrane-team"
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.off"
+msgstr "Tweestapsverificatie is niet meer verplicht"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.skips"
+msgstr "Leden kunnen het instellen van tweestapsverificatie nu vaker overslaan: {count} keer"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.provider"
+msgstr "Inloggen met Microsoft telt nu als tweestapsverificatie"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.reset"
+msgstr "Tweestapsverificatie is opnieuw ingesteld voor {name}"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.changed_by"
+msgstr "{name} heeft dit gewijzigd bij Organisatie-instellingen, Beveiliging en privacy."
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset"
+msgstr "Je tweestapsverificatie is opnieuw ingesteld"
+
+#. js-lingui-explicit-id
+msgid "notice.two_step.yours_reset_body"
+msgstr "{name} heeft dit gedaan. Je bent uitgelogd. Stel het opnieuw in wanneer je weer inlogt."
+
+#. js-lingui-explicit-id
 msgid "email.common.fallback"
 msgstr "Of open deze link:"
 
@@ -2361,6 +2389,34 @@ msgstr "Definitief verwijderen van werkruimte aanvragen"
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
 msgstr "Sessietime-out wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.change"
+msgstr "Verplichte tweestapsverificatie ingesteld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.require_stop"
+msgstr "Tweestapsverificatie niet meer verplicht gesteld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_confirm"
+msgstr "Inlogprovider als tweestapsverificatie meegeteld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.provider_unconfirm"
+msgstr "Inlogprovider niet meer als tweestapsverificatie meegeteld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.reset"
+msgstr "Tweestapsverificatie van een lid opnieuw ingesteld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.two_step.skip"
+msgstr "Instellen van tweestapsverificatie vandaag overgeslagen"
+
+#. js-lingui-explicit-id
+msgid "audit.object.two_step_policy"
+msgstr "Tweestapsverificatie"
 
 #. js-lingui-explicit-id
 msgid "audit.action.ai_provider.change"

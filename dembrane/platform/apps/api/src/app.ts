@@ -85,6 +85,7 @@ import { notFound, onError } from "./middleware/errors";
 import { payerMiddleware } from "./middleware/payer";
 import { session } from "./middleware/session";
 import { sessionTimeout, signedInStreams } from "./middleware/session-timeout";
+import { twoStepGate } from "./middleware/two-step";
 import { systemRoutes } from "./routes/system";
 import { signInCallbackOrigin } from "./sign-in-origin";
 
@@ -151,6 +152,9 @@ export function buildApp(deps: Deps) {
     return deps.auth.handler(new Request(c.req.raw, { headers }));
   });
   app.use("/api/*", session(deps));
+  // Right after the person is known, so every route below is behind their organisations'
+  // two-step requirement.
+  app.use("/api/*", twoStepGate(deps));
   app.use("/api/*", signedInStreams(deps));
   // Account events, project webhooks and MCP tool requests take sam's inbox only when it is
   // set and SAM_INBOX_SCOPE is all; support requests go there from the worker either way.

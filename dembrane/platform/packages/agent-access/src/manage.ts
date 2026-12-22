@@ -1,3 +1,4 @@
+import { isOrgHeld } from "@dembrane/access";
 import type { Capture } from "@dembrane/analytics";
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import { type Ctx, type Env, requireUser, type Signed, v } from "@dembrane/http";
@@ -304,7 +305,10 @@ export function manageRoutes(d: AgentDeps, capture: Capture) {
     if (query.org_id) {
       await requireOrgRole(d, query.org_id, appUserId);
       rows = await d.store.audit({ orgId: query.org_id }, query.limit, query.offset);
-    } else rows = await d.store.audit({ appUserId }, query.limit, query.offset);
+    } else
+      rows = (await d.store.audit({ appUserId }, query.limit, query.offset)).filter(
+        (r) => !isOrgHeld(String(r.org_id)),
+      );
     // Names come from the grant (agent) and app_user (person), so an admin reads people and
     // tools, not ids. Revoked grants still resolve.
     const grantIds = [...new Set(rows.map((r) => s(r.grant_id)).filter((x): x is string => !!x))];
