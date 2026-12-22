@@ -31,6 +31,10 @@ msgid "notice.two_step.changed_by"
 msgstr "{name} heeft dit gewijzigd bij Organisatie-instellingen, Beveiliging en privacy."
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.staff_reset_body"
+msgstr "{name} heeft dit gedaan voor een medewerkersaccount van dembrane."
+
+#. js-lingui-explicit-id
 msgid "notice.two_step.yours_reset"
 msgstr "Je tweestapsverificatie is opnieuw ingesteld"
 

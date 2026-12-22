@@ -31,6 +31,10 @@ msgid "notice.two_step.changed_by"
 msgstr "{name} ha cambiado esto en Ajustes de la organización, Seguridad y privacidad."
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.staff_reset_body"
+msgstr "{name} la restableció en una cuenta del equipo de dembrane."
+
+#. js-lingui-explicit-id
 msgid "notice.two_step.yours_reset"
 msgstr "Tu verificación en dos pasos se ha restablecido"
 

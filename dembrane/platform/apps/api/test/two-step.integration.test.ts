@@ -769,7 +769,14 @@ run("organisations that require two-step sign-in", () => {
     const role = newId();
     await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
     await sql`update directus_users set role = ${role} where id = ${staff.id}`;
-    const support = (await byPassword(staff)).browser;
+    // Staff who were not asked for a code in this sign-in are refused.
+    const unasked = (await byPassword(staff)).browser;
+    const refused = await call(unasked, "POST", path, body);
+    expect([refused.status, refused.body.code]).toEqual([403, "two_step.code_needed"]);
+    expect(await signedInAs(browser)).toBe(s.member.email);
+    const support = await setUp(staff);
+    const own = await call(support, "POST", path, { email: staff.email, confirm: staff.email });
+    expect([own.status, own.body.code]).toEqual([403, "two_step.reset_self"]);
     const unknown = await call(support, "POST", path, { ...body, email: "nobody@example.org" });
     expect(unknown.status).toBe(404);
     expect((await call(support, "POST", path, { ...body, confirm: "x" })).status).toBe(400);
@@ -785,6 +792,27 @@ run("organisations that require two-step sign-in", () => {
       where user_id = ${staff.id}`;
     const late = await call(support, "POST", path, body);
     expect([late.status, late.body.code]).toEqual([403, "auth.sign_in_again"]);
+  });
+
+  test("the other staff hear when a staff account's two-step is reset", async () => {
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    const staff = [];
+    for (const name of ["actor", "target", "third"]) {
+      const who = await person(`${name}@reset-colleague.example`);
+      await sql`update directus_users set role = ${role} where id = ${who.id}`;
+      staff.push(who);
+    }
+    const [actor, target, third] = staff as [Person, Person, Person];
+    const browser = await setUp(actor);
+    await setUp(target);
+    sent.length = 0;
+    const body = { email: target.email, confirm: target.email };
+    const res = await call(browser, "POST", "/api/v2/admin/people/two-step/reset", body);
+    expect(res.status).toBe(200);
+    const told = sent.map((j) => j.data.to).filter((to) => to.endsWith("@reset-colleague.example"));
+    expect(told).toContain(third.email);
+    expect(told.sort()).toEqual([target.email, third.email].sort());
   });
 
   // ---- recovery codes ----

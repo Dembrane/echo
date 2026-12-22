@@ -34,7 +34,13 @@ export const two_step = {
   "two_step.reset_self": {
     action: "none",
     detail: "Change your own two-step sign-in in your account settings",
-    description: "An owner resetting their own two-step through the organisation's members.",
+    description: "An owner or staff member resetting their own two-step as if it were another's.",
+  },
+  "two_step.code_needed": {
+    action: "sign_in",
+    detail: "Log in with your two-step sign-in code to do this",
+    description:
+      "A staff action on someone's two-step from a sign-in that was never asked for the staff member's code.",
   },
   "two_step.reset_staff": {
     action: "none",

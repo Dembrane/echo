@@ -2,6 +2,10 @@ import { msg } from "@lingui/core/macro";
 import type { Messages } from "./types";
 
 export const two_step = {
+	"two_step.code_needed": msg({
+		id: "error.two_step.code_needed",
+		message: "Log in with your two-step sign-in code to do this.",
+	}),
 	"two_step.no_skips_left": msg({
 		id: "error.two_step.no_skips_left",
 		message: "No skips left. Set up two-step sign-in to carry on.",

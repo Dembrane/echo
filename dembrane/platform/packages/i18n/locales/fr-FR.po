@@ -31,6 +31,10 @@ msgid "notice.two_step.changed_by"
 msgstr "{name} a effectué ce changement dans les paramètres de l'organisation, Sécurité et confidentialité."
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.staff_reset_body"
+msgstr "{name} l'a réinitialisée sur un compte du personnel de dembrane."
+
+#. js-lingui-explicit-id
 msgid "notice.two_step.yours_reset"
 msgstr "Votre connexion en deux étapes a été réinitialisée"
 

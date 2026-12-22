@@ -31,6 +31,10 @@ msgid "notice.two_step.changed_by"
 msgstr "{name} changed this under Organisation settings, Security and privacy."
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.staff_reset_body"
+msgstr "{name} reset it on a dembrane staff account."
+
+#. js-lingui-explicit-id
 msgid "notice.two_step.yours_reset"
 msgstr "Your two-step sign-in was reset"
 

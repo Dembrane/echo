@@ -31,6 +31,10 @@ msgid "notice.two_step.changed_by"
 msgstr "{name} hat dies unter Organisationseinstellungen, Sicherheit und Datenschutz geändert."
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.staff_reset_body"
+msgstr "{name} hat sie für ein Mitarbeiterkonto von dembrane zurückgesetzt."
+
+#. js-lingui-explicit-id
 msgid "notice.two_step.yours_reset"
 msgstr "Ihre Zwei-Faktor-Anmeldung wurde zurückgesetzt"
 

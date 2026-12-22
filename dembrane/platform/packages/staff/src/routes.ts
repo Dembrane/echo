@@ -81,7 +81,8 @@ export interface StaffRouteDeps {
   /** Two-step sign-in, which tenancy owns. Without it, the reset answers 503. */
   readonly twoStep?: {
     find(email: string): Promise<SupportPerson | null>;
-    reset(person: SupportPerson, now: Date): Promise<void>;
+    /** `by` is the sign-in account of the staff member who resets. */
+    reset(person: SupportPerson, now: Date, by: string): Promise<void>;
   };
   /** The AI providers this deployment has and its default; staff can only grant what exists. */
   readonly aiPolicy?: RoutingPolicy;
@@ -502,14 +503,19 @@ export function staffRoutes(deps: StaffRouteDeps) {
     // Refused before the lookup, so only staff learn whether an address has an account.
     if (!hasStaffPolicy(requireUser(c), "staff:privacy"))
       throw new ForbiddenError("access.staff_only");
+    if (!c.get("session")?.secondStepAt) throw new ForbiddenError("two_step.code_needed");
     const { body } = await v.validate(c, { body: { email: v.email() } });
     if (!deps.twoStep) throw new UnavailableError("internal.unavailable");
     const person = await deps.twoStep.find(body.email);
     if (!person) throw new NotFoundError("privacy.person_not_found");
-    await staff(c, "staff:privacy", "person.two_step_reset", ["user", person.appUserId]);
+    const who = await staff(c, "staff:privacy", "person.two_step_reset", [
+      "user",
+      person.appUserId,
+    ]);
+    if (person.accountId === who.directusUserId) throw new ForbiddenError("two_step.reset_self");
     const guard = await riskGuard(c, deps.config.http.dashboardUrl);
     guard(person.email, "domain");
-    await deps.twoStep.reset(person, clock());
+    await deps.twoStep.reset(person, clock(), who.directusUserId);
     return c.json({ status: "reset" });
   });
 

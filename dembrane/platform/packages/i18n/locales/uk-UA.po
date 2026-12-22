@@ -31,6 +31,10 @@ msgid "notice.two_step.changed_by"
 msgstr "{name} змінює це в налаштуваннях організації, розділ «Безпека та конфіденційність»."
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.staff_reset_body"
+msgstr "{name}: скинуто для облікового запису співробітника dembrane."
+
+#. js-lingui-explicit-id
 msgid "notice.two_step.yours_reset"
 msgstr "Ваш двоетапний вхід скинуто"
 

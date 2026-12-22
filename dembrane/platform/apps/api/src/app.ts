@@ -352,7 +352,8 @@ export function buildApp(deps: Deps) {
       },
       twoStep: {
         find: (email) => findTwoStepPerson(deps.db, email),
-        reset: (person, now) => supportResetTwoStep(deps.db, queueSink(deps.queue), person, now),
+        reset: (person, now, by) =>
+          supportResetTwoStep(deps.db, queueSink(deps.queue), person, now, by),
       },
       aiModels,
       ...(deps.ai && { aiPolicy: deps.ai.policy }),

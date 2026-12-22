@@ -5,6 +5,8 @@ import type { Conn } from "./db";
 import { ownerNoticeEmail } from "./emails";
 import { emailJob, type JobSink } from "./jobs";
 import { tellOwners } from "./owner-notices";
+import { staffAppUserIds } from "./storage/notifications";
+import { appUsersByIds } from "./storage/people";
 
 export interface TwoStepPerson {
   readonly appUserId: string;
@@ -72,15 +74,54 @@ export async function findTwoStepPerson(db: Conn, email: string): Promise<TwoSte
     : null;
 }
 
+/** A staff account's two-step is watched by the other staff: each of them hears. */
+async function tellStaff(
+  tx: Conn,
+  jobs: JobSink,
+  person: TwoStepPerson,
+  by: string,
+): Promise<void> {
+  const ids = await staffAppUserIds(tx);
+  if (!ids.includes(person.appUserId)) return;
+  const staff = await appUsersByIds(tx, ids);
+  const actor = staff.find((s) => s.directus_user_id === by);
+  const others = staff.filter((s) => s !== actor && s.id !== person.appUserId && s.email);
+  const locales = await localesOfAppUsers(
+    tx,
+    others.map((s) => s.id),
+  );
+  for (const other of others) {
+    const locale = locales.get(other.id);
+    const tr = translator(locale);
+    await jobs.enqueue(
+      emailJob,
+      {
+        to: other.email as string,
+        ...ownerNoticeEmail(
+          {
+            title: tr("notice.two_step.reset", { name: person.name }),
+            message: tr("notice.two_step.staff_reset_body", {
+              name: actor?.display_name || actor?.email || "dembrane support",
+            }),
+          },
+          locale,
+        ),
+      },
+      { tx },
+    );
+  }
+}
+
 /**
  * Support's reset, for someone no single organisation may reset. The owners of every
- * organisation they belong to hear.
+ * organisation they belong to hear, and for a staff account so do the other staff.
  */
 export async function supportResetTwoStep(
   db: Conn,
   jobs: JobSink,
   person: TwoStepPerson,
   now: Date,
+  by: string,
 ): Promise<void> {
   await db.transaction(async (tx) => {
     const orgs = (await tx.execute(sql`
@@ -102,5 +143,6 @@ export async function supportResetTwoStep(
       [...orgs].map((o) => o.org_id),
       null,
     );
+    await tellStaff(tx, jobs, person, by);
   });
 }

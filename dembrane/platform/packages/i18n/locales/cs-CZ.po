@@ -31,6 +31,10 @@ msgid "notice.two_step.changed_by"
 msgstr "{name} toto mění v nastavení organizace v části Zabezpečení a soukromí."
 
 #. js-lingui-explicit-id
+msgid "notice.two_step.staff_reset_body"
+msgstr "{name}: resetováno u účtu zaměstnance dembrane."
+
+#. js-lingui-explicit-id
 msgid "notice.two_step.yours_reset"
 msgstr "Vaše dvoufázové přihlášení bylo resetováno"
 
