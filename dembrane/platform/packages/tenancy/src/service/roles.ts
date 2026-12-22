@@ -1,4 +1,5 @@
 import {
+  assertOrgOpen,
   customPolicies,
   missingPrerequisites,
   ORG_MANAGERS,
@@ -46,6 +47,7 @@ export async function requireOrgManager(db: Conn, orgId: string, member: Member)
   const row = await activeOrgMembership(db, orgId, member.appUserId);
   const org = row ? await orgById(db, orgId) : null;
   if (!row || !org || org.deleted_at) throw new ForbiddenError("organisation.no_access");
+  assertOrgOpen(org.id);
   if (!ORG_MANAGERS.includes(row.role)) throw new ForbiddenError("organisation.admin_only");
   return { role: row.role as "admin" | "owner", org };
 }

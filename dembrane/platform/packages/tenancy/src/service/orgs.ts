@@ -1,4 +1,5 @@
 import {
+  assertOrgOpen,
   deriveWorkspaceRole,
   ORG_MANAGERS,
   ROLE_RANK,
@@ -141,6 +142,7 @@ export function orgService(deps: TenancyDeps) {
     const row = await activeOrgMembership(db, orgId, member.appUserId);
     const org = row ? await orgById(db, orgId) : null;
     if (!row || !org || org.deleted_at) throw new ForbiddenError("organisation.no_access");
+    assertOrgOpen(org.id);
     if (minimum === "owner" && row.role !== "owner")
       throw new ForbiddenError("organisation.owner_only");
     if (minimum === "admin" && !MANAGERS.includes(row.role))
@@ -648,6 +650,8 @@ export function orgService(deps: TenancyDeps) {
      */
     async workspaces(who: Signed, orgId: string) {
       const member = requireOnboarded(who);
+      // Before the role check, whose refusal means "a guest" here.
+      assertOrgOpen(orgId);
       let callerRole: string | null = null;
       try {
         callerRole = await requireOrgRole(orgId, member, "member");

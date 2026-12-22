@@ -57,6 +57,7 @@ const org = (over: Partial<TwoStepOrg> = {}): TwoStepOrg => ({
 	name: "Harbour",
 	org_id: "o1",
 	provider: null,
+	workspace_ids: ["w1"],
 	skips_allowed: 2,
 	skips_left: 2,
 	state: "setup",
@@ -176,5 +177,10 @@ describe("the two-step gate", () => {
 		await vi.waitFor(() =>
 			expect(screen.queryByText("abcde-fghij")).toBeNull(),
 		);
+	});
+
+	it("asks on a workspace page whose workspace is held back from the lists", async () => {
+		show("/w/w-held/projects", org({ workspace_ids: ["w-held"] }));
+		expect(await screen.findByTestId("two-step-screen")).toBeTruthy();
 	});
 });

@@ -131,6 +131,18 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SERIAL = /^\d{1,18}$/;
 
 export const isUuidText = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
+/**
+ * An id as the database writes it. It reads a UUID with braces, other hyphens or none as
+ * the same one, so a request naming it that way acts on the same object.
+ */
+const asStored = (v: unknown): unknown => {
+  if (typeof v !== "string") return v;
+  const bare = v.replace(/[{}-]/g, "").toLowerCase();
+  return /^[0-9a-f]{32}$/.test(bare)
+    ? bare.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-")
+    : v;
+};
+
 /** An id safe to store: a UUID or a number, never free text. */
 export const isStorableId = (v: unknown): v is string =>
   typeof v === "string" && (UUID.test(v) || SERIAL.test(v));
@@ -168,7 +180,8 @@ export function fieldRefs(body: unknown, fields: readonly string[]): Ref[] {
     const value = (body as Record<string, unknown>)[key];
     for (const v of Array.isArray(value) ? value.slice(0, 100) : [value]) {
       const id = typeof v === "number" ? String(v) : v;
-      if (isStorableId(id)) out.push({ kind, id });
+      const read = asStored(id);
+      if (isStorableId(read)) out.push({ kind, id: read });
     }
   }
   return out;
@@ -299,7 +312,8 @@ const CACHE_MAX = 5_000;
  */
 export function scopeResolver(db: Db, now: () => number = Date.now) {
   const cache = new Map<string, { value: Resolved; until: number }>();
-  return async (ref: Ref): Promise<Resolved> => {
+  return async (asked: Ref): Promise<Resolved> => {
+    const ref = { ...asked, id: asStored(asked.id) as string };
     const key = `${ref.kind}:${ref.id}`;
     const hit = cache.get(key);
     if (hit && hit.until > now()) return hit.value;

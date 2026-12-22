@@ -87,9 +87,17 @@ export function handlerOf(c: Context<Env>): Handler | null {
 }
 
 /** A small JSON body, read from a copy so the route still reads its own. */
-export async function smallJson(req: Request): Promise<unknown> {
-  if (!req.body || !(req.headers.get("content-type") ?? "").includes("json")) return null;
-  if (Number(req.headers.get("content-length") ?? 0) > BODY_CAP) return null;
+export async function smallJson(
+  req: Request,
+  { cap = BODY_CAP, anyText = false } = {},
+): Promise<unknown> {
+  const type = req.headers.get("content-type") ?? "";
+  // Routes read JSON whatever the body says it is, unless it is a file.
+  const read = anyText
+    ? !/multipart|octet-stream|^(audio|video|image)\//.test(type)
+    : type.includes("json");
+  if (!req.body || !read) return null;
+  if (Number(req.headers.get("content-length") ?? 0) > cap) return null;
   const reader = (req.clone().body as ReadableStream<Uint8Array>).getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -97,7 +105,7 @@ export async function smallJson(req: Request): Promise<unknown> {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > BODY_CAP) {
+    if (size > cap) {
       // Not awaited: a tee's cancel settles only when the route's copy is cancelled too.
       void reader.cancel();
       return null;

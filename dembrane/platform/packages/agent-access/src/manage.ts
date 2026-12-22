@@ -1,4 +1,4 @@
-import { isOrgHeld } from "@dembrane/access";
+import { assertOrgOpen, isOrgHeld } from "@dembrane/access";
 import type { Capture } from "@dembrane/analytics";
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import { type Ctx, type Env, requireUser, type Signed, v } from "@dembrane/http";
@@ -38,6 +38,7 @@ function appUserOf(who: Signed): string {
 }
 
 async function requireOrgRole(d: AgentDeps, orgId: string, appUserId: string): Promise<string> {
+  assertOrgOpen(orgId);
   const role = await d.store.orgRole(orgId, appUserId);
   if (role === null) throw new ForbiddenError("organisation.no_access");
   if (role !== "admin" && role !== "owner") throw new ForbiddenError("organisation.admin_only");

@@ -20,6 +20,9 @@ const OPEN: readonly RegExp[] = [
   /^\/api\/user-settings\/(me|tfa\/[a-z]+)$/,
 ];
 
+/** As much of a body as the gate reads for what it names; only held sign-ins pay for it. */
+const GATE_CAP = 1024 * 1024;
+
 /** Fields of a query or body that name what is acted on, beside the ones the trail reads. */
 const LIST_FIELDS: Readonly<Record<string, string>> = { conversation_ids: "conversation_id" };
 
@@ -40,7 +43,9 @@ export function twoStepGate(deps: Deps): MiddlewareHandler<Env> {
       if (kind) refs.push({ kind, id });
     }
     const fields = Object.keys(FIELD_KINDS);
-    const sent = [c.req.query(), c.req.method === "GET" ? null : await smallJson(c.req.raw)];
+    const body =
+      c.req.method === "GET" ? null : await smallJson(c.req.raw, { cap: GATE_CAP, anyText: true });
+    const sent = [c.req.query(), body];
     for (const from of sent) {
       refs.push(...fieldRefs(from, fields));
       for (const [list, field] of Object.entries(LIST_FIELDS)) {

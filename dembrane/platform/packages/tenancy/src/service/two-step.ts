@@ -1,3 +1,4 @@
+import { assertOrgOpen } from "@dembrane/access";
 import {
   codesNeverShown,
   DEFAULT_SKIPS,
@@ -15,7 +16,7 @@ import {
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { type RiskGuard, type Signed, typedName } from "@dembrane/http";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { requireOnboarded } from "../context";
 import { type Conn, isUuid } from "../db";
 import { clock, type TenancyDeps } from "../deps";
@@ -43,6 +44,7 @@ export function twoStepService(deps: TenancyDeps) {
     const row = isUuid(orgId) ? await activeOrgMembership(db, orgId, member.appUserId) : null;
     const org = row ? await orgById(db, orgId) : null;
     if (!row || !org || org.deleted_at) throw new ForbiddenError("organisation.no_access");
+    assertOrgOpen(org.id);
     if (minimum === "owner" && row.role !== "owner")
       throw new ForbiddenError("organisation.owner_only");
     if (!MANAGERS.includes(row.role)) throw new ForbiddenError("organisation.admin_only");
@@ -202,6 +204,22 @@ export function twoStepService(deps: TenancyDeps) {
       signIn: browser.signIn,
       now: clock(deps),
     });
+    // A held organisation's workspaces are left out of the lists, so the screen learns here
+    // which addresses are its.
+    const spaces = list.length
+      ? await db
+          .select({ id: schema.workspace.id, orgId: schema.workspace.org_id })
+          .from(schema.workspace)
+          .where(
+            and(
+              inArray(
+                schema.workspace.org_id,
+                list.map((s) => s.orgId),
+              ),
+              isNull(schema.workspace.deleted_at),
+            ),
+          )
+      : [];
     return {
       account_set_up: account?.on === true,
       has_password: password !== undefined,
@@ -215,6 +233,7 @@ export function twoStepService(deps: TenancyDeps) {
         skips_left: s.skipsLeft,
         skips_allowed: s.skipsAllowed,
         provider: s.provider,
+        workspace_ids: spaces.filter((w) => w.orgId === s.orgId).map((w) => w.id),
       })),
     };
   }

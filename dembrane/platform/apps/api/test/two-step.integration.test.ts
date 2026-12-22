@@ -998,16 +998,68 @@ run("organisations that require two-step sign-in", () => {
         org_ids,
         consent_accepted: true,
       });
-    const granted = async () =>
-      (await sql`select org_ids from agent_grant where app_user_id = ${s.member.appUserId}`).map(
-        (r) => r.org_ids,
-      );
+    const granted = async () => [
+      ...(await sql`select org_ids from agent_grant where app_user_id = ${s.member.appUserId}`),
+    ];
     const refused = await approve([s.a.id, s.b.id]);
     expect([refused.status, refused.body?.code]).toEqual([403, "two_step.required"]);
     expect(await granted()).toEqual([]);
     // The request is still open for the organisations the person can open.
     expect((await approve([s.b.id])).status).toBe(200);
-    expect(await granted()).toEqual([[s.b.id]]);
+    expect(await granted()).toEqual([{ org_ids: [s.b.id] }]);
+  });
+
+  /** A held admin of `a`, who also has `b`, however the request is written. */
+  const heldAdmin = async (slug: string) => {
+    const s = await setting(slug);
+    await sql`update org_membership set role = 'admin'
+      where org_id = ${s.a.id} and user_id = ${s.member.appUserId}`;
+    await require(s.a, s.boss, 0);
+    const { browser } = await byPassword(s.member);
+    return { ...s, browser };
+  };
+  const workspacesOf = async (o: Org) =>
+    (await sql`select count(*)::int as n from workspace where org_id = ${o.id}`)[0]?.n;
+
+  test.each([
+    ["no organisation named", "application/json", () => ({ name: "New" })],
+    ["a plain text body", "text/plain", (org: string) => ({ name: "New", org_id: org })],
+    [
+      "a very large body",
+      "application/json",
+      (org: string) => ({ padding: "x".repeat(70_000), name: "New", org_id: org }),
+    ],
+    [
+      "the id written without hyphens",
+      "application/json",
+      (org: string) => ({ name: "New", org_id: org.replaceAll("-", "") }),
+    ],
+  ] as const)("a held admin creates no workspace with %s", async (kind, type, body) => {
+    const s = await heldAdmin(`ws-${kind.replaceAll(/[^a-z]/g, "")}`);
+    const res = await app.request(`${API}/api/v2/workspaces`, {
+      method: "POST",
+      headers: { "content-type": type, ...s.browser.send() },
+      body: JSON.stringify(body(s.a.id)),
+    });
+    expect([res.status, ((await res.json()) as Json).code]).toEqual([403, "two_step.required"]);
+    expect(await workspacesOf(s.a)).toBe(1);
+  });
+
+  test("a held organisation's workspaces and settings stay closed however its id is written", async () => {
+    const s = await heldAdmin("ids");
+    for (const id of [s.a.id.replaceAll("-", ""), s.a.id.toUpperCase(), `{${s.a.id}}`])
+      for (const path of ["workspaces", "two-step", "roles", "sso"]) {
+        const res = await call(s.browser, "GET", `/api/v2/orgs/${encodeURIComponent(id)}/${path}`);
+        const shown = res.status === 200 ? res.body : undefined;
+        expect([id, path, shown]).toEqual([id, path, undefined]);
+      }
+    // Enough for the screen to know whose page it is on, and nothing by name.
+    expect((await mine(s.browser)).orgs[0].workspace_ids).toEqual([s.a.workspace]);
+    const all = await call(s.browser, "GET", "/api/v2/workspaces");
+    expect(all.status).toBe(200);
+    const text = JSON.stringify(all.body);
+    expect(text).toContain(s.b.workspace);
+    expect(text).not.toContain(s.a.workspace);
   });
 
   test("notifications about a held organisation wait with it", async () => {
@@ -1104,9 +1156,9 @@ run("organisations that require two-step sign-in", () => {
         expect([path, res.status, res.body?.code]).toEqual([path, 403, "TWO_STEP_CODE_REQUIRED"]);
       }
       // Nothing moved.
-      expect(
-        await sql`select secret, backup_codes from auth_two_factor where user_id = ${s.member.id}`,
-      ).toEqual(before);
+      const after = await sql`select secret, backup_codes from auth_two_factor
+        where user_id = ${s.member.id}`;
+      expect([...after]).toEqual([...before]);
       const [user] = await sql`select two_factor_enabled from auth_user where id = ${s.member.id}`;
       expect(user?.two_factor_enabled).toBe(true);
       // The code, typed in this session, opens them.

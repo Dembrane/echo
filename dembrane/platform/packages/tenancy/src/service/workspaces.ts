@@ -1,4 +1,10 @@
-import { customPolicies, DrizzleStaffAudit, requireStaff } from "@dembrane/access";
+import {
+  assertOrgOpen,
+  customPolicies,
+  DrizzleStaffAudit,
+  isOrgHeld,
+  requireStaff,
+} from "@dembrane/access";
 import { allowanceSnapshot, isFreeTier } from "@dembrane/allowance";
 import {
   BadRequestError,
@@ -169,7 +175,9 @@ export function workspaceService(deps: TenancyDeps) {
   /** The caller administers the org (admin or owner, active row). */
   async function adminsOrg(orgId: string, appUserId: string) {
     const m = await activeOrgMembership(db, orgId, appUserId);
-    return m !== null && ["admin", "owner"].includes(m.role);
+    const admin = m !== null && ["admin", "owner"].includes(m.role);
+    if (admin) assertOrgOpen(m.org_id);
+    return admin;
   }
 
   /** 409 unless the workspace bills on its own account; handoff moves exactly one workspace. */
@@ -194,16 +202,21 @@ export function workspaceService(deps: TenancyDeps) {
 
       // Expired support rows are listed as before (spec L-9); only deleted rows drop out.
       const memberships = await membershipsOfUser(db, uid);
-      const orgMemberships = await orgMembershipsOfUser(db, uid);
+      // An organisation the caller cannot open yet is left out whole.
+      const orgMemberships = (await orgMembershipsOfUser(db, uid)).filter(
+        (m) => !isOrgHeld(m.org_id),
+      );
       const internalOrgIds = new Set(orgMemberships.map((m) => m.org_id));
       if (!memberships.length && !orgMemberships.length)
         return { workspaces: [], organisations: [], recent_removals: [] };
 
-      const wsRows = await workspacesByIds(
-        db,
-        memberships.map((m) => m.workspace_id),
-        { live: true },
-      );
+      const wsRows = (
+        await workspacesByIds(
+          db,
+          memberships.map((m) => m.workspace_id),
+          { live: true },
+        )
+      ).filter((w) => !isOrgHeld(w.org_id));
       const accounts = await billingAccountsByIds(
         db,
         wsRows.map((w) => w.billing_account_id),
@@ -338,7 +351,7 @@ export function workspaceService(deps: TenancyDeps) {
           for (const o of await orgsByIds(db, extra)) orgName.set(o.id, o.name ?? "");
           for (const r of removed) {
             const w = removedWs.get(r.workspace_id);
-            if (!w) continue;
+            if (!w || isOrgHeld(w.org_id)) continue;
             recent_removals.push({
               workspace_id: w.id,
               workspace_name: w.name ?? "",
@@ -362,6 +375,8 @@ export function workspaceService(deps: TenancyDeps) {
           throw new ForbiddenError("access.not_onboarded", {
             message: "No organisation found. Complete onboarding first.",
           });
+        // The default organisation, even if held: another is never chosen silently.
+        assertOrgOpen(first);
         orgId = first;
       } else if (!(await adminsOrg(orgId, member.appUserId))) {
         // Staff creating inside a customer's organisation is a named, audited staff action

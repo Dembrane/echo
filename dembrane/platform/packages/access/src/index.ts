@@ -12,7 +12,7 @@ export {
   workspaceReach,
 } from "./drizzle";
 export * from "./grants";
-export { heldOrgIds, isOrgHeld, withHeldOrgs } from "./held";
+export { assertOrgOpen, heldOrgIds, isOrgHeld, withHeldOrgs } from "./held";
 export { MemoryAccessStore } from "./memory";
 export {
   ORG_MANAGERS,

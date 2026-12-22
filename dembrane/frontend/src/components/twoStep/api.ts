@@ -11,6 +11,8 @@ export interface TwoStepOrg {
 	skips_allowed: number;
 	/** The organisation's own login that would also count. */
 	provider: "microsoft" | null;
+	/** Its workspaces, which the lists leave out while it is held. */
+	workspace_ids?: string[];
 }
 
 export interface TwoStepStatus {

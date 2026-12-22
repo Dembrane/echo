@@ -1,4 +1,4 @@
-import { ORG_MANAGERS } from "@dembrane/access";
+import { assertOrgOpen, ORG_MANAGERS } from "@dembrane/access";
 import { noteAction, noteSetupLink } from "@dembrane/audit";
 import { normalizeDomain } from "@dembrane/auth";
 import {
@@ -92,6 +92,7 @@ export function signInService(deps: TenancyDeps) {
     const row = await activeOrgMembership(db, orgId, member.appUserId);
     const org = row ? await orgById(db, orgId) : null;
     if (!row || !org || org.deleted_at) throw new ForbiddenError("organisation.no_access");
+    assertOrgOpen(org.id);
     if (!ORG_MANAGERS.includes(row.role)) throw new ForbiddenError("organisation.admin_only");
     return member;
   }
