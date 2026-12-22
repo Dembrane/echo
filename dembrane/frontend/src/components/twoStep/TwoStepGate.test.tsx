@@ -26,6 +26,7 @@ vi.mock("@/hooks/useV2Me", () => ({
 vi.mock("@/hooks/useWorkspace", () => ({
 	useWorkspace: () => ({ workspaces: [{ id: "w1", org_id: "o1" }] }),
 }));
+vi.mock("@/components/common/QRCode", () => ({ QRCode: () => null }));
 vi.mock("@/components/language/LanguagePicker", () => ({
 	LanguagePicker: () => null,
 }));
@@ -90,6 +91,13 @@ function show(
 		"fetch",
 		vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
 			const url = String(input);
+			if (url.endsWith("/two-factor/enable"))
+				return Response.json({
+					backupCodes: ["abcde-fghij"],
+					totpURI: "otpauth://totp/dembrane:a?secret=JBSWY3DPEHPK3PXP",
+				});
+			if (url.endsWith("/two-factor/verify-totp"))
+				return Response.json({ status: true });
 			if (url.endsWith("/two-factor/generate-backup-codes")) {
 				sent.push(JSON.parse(String(init?.body)));
 				return new Response(
@@ -164,6 +172,55 @@ describe("the two-step gate", () => {
 		fireEvent.click(screen.getByTestId("two-step-skip"));
 		await screen.findByText("the organisation");
 		expect(calls).toContain("me/two-step/skip");
+	});
+
+	it("copies the key, and stops talking about skipping once the code is taken", async () => {
+		const meadow = org({ name: "Meadow", org_id: "o2", skips_left: 0 });
+		const copied: string[] = [];
+		vi.stubGlobal("navigator", {
+			clipboard: { writeText: async (text: string) => void copied.push(text) },
+		});
+		show("/o/o1/overview", org(), false, [meadow]);
+		fireEvent.change(await screen.findByTestId("two-step-setup-password"), {
+			target: { value: "a-long-enough-password" },
+		});
+		fireEvent.click(screen.getByTestId("two-step-setup-start"));
+		fireEvent.click(await screen.findByTestId("two-step-setup-copy"));
+		await vi.waitFor(() => expect(copied).toEqual(["JBSWY3DPEHPK3PXP"]));
+		// Only where a finger can tap it.
+		expect(screen.queryByTestId("two-step-tap-hint")).toBeNull();
+		expect(screen.getByTestId("two-step-skip")).toBeTruthy();
+		fireEvent.input(screen.getAllByRole("textbox")[0] as HTMLElement, {
+			target: { value: "123456" },
+		});
+		fireEvent.click(screen.getByTestId("two-step-setup-verify"));
+		await screen.findByText("abcde-fghij");
+		for (const id of [
+			"two-step-skips-left",
+			"two-step-skip",
+			"two-step-stays-closed",
+		])
+			expect(screen.queryByTestId(id)).toBeNull();
+	});
+
+	it("says on a phone that the QR code opens the authenticator app", async () => {
+		const narrow = window.matchMedia;
+		window.matchMedia = ((query: string) => ({
+			...narrow(query),
+			matches: query === "(pointer: coarse)",
+		})) as typeof window.matchMedia;
+		try {
+			show("/o/o1/overview", org());
+			fireEvent.change(await screen.findByTestId("two-step-setup-password"), {
+				target: { value: "a-long-enough-password" },
+			});
+			fireEvent.click(screen.getByTestId("two-step-setup-start"));
+			expect((await screen.findByTestId("two-step-tap-hint")).textContent).toBe(
+				"Tap the QR code to open your authenticator app, then enter the 6-digit code it shows.",
+			);
+		} finally {
+			window.matchMedia = narrow;
+		}
 	});
 
 	it("says that Microsoft counts, where it does", async () => {

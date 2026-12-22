@@ -4,6 +4,7 @@ import {
 	Alert,
 	Button,
 	Code,
+	CopyButton,
 	Group,
 	Loader,
 	PasswordInput,
@@ -11,7 +12,9 @@ import {
 	Stack,
 	Text,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { CopyIconButton } from "@/components/common/CopyIconButton";
 import { QRCode } from "@/components/common/QRCode";
 import {
 	AuthError,
@@ -30,11 +33,22 @@ export interface SetupStepProps {
 	onDone: () => Promise<void> | void;
 	/** The codes are on screen or about to be: the caller keeps this step open. */
 	onStarted?: () => void;
+	/** The first code was right: there is nothing left to put off. */
+	onVerified?: () => void;
 }
 
 const secretOf = (uri: string) => new URL(uri).searchParams.get("secret") ?? "";
 
-const Form = ({ hasPassword, onDone, onStarted }: SetupStepProps) => {
+const Form = ({
+	hasPassword,
+	onDone,
+	onStarted,
+	onVerified,
+}: SetupStepProps) => {
+	// A finger can follow the link in the QR code; a camera cannot scan its own screen.
+	const touch = useMediaQuery("(pointer: coarse)", false, {
+		getInitialValueInEffect: false,
+	});
 	const [password, setPassword] = useState("");
 	const [enrolment, setEnrolment] = useState<TwoStepEnrolment | null>(null);
 	const [verified, setVerified] = useState(false);
@@ -77,6 +91,7 @@ const Form = ({ hasPassword, onDone, onStarted }: SetupStepProps) => {
 		try {
 			await verifyTwoStepCode(value);
 			setVerified(true);
+			onVerified?.();
 		} catch {
 			setError(t`That code didn't work.`);
 			setCode("");
@@ -160,12 +175,21 @@ const Form = ({ hasPassword, onDone, onStarted }: SetupStepProps) => {
 					)
 				) : (
 					<>
-						<Text size="sm">
-							<Trans>
-								Scan this with an authenticator app, then enter the 6-digit code
-								it shows.
-							</Trans>
-						</Text>
+						{touch ? (
+							<Text size="sm" {...testId("two-step-tap-hint")}>
+								<Trans>
+									Tap the QR code to open your authenticator app, then enter the
+									6-digit code it shows.
+								</Trans>
+							</Text>
+						) : (
+							<Text size="sm">
+								<Trans>
+									Scan this with an authenticator app, then enter the 6-digit
+									code it shows.
+								</Trans>
+							</Text>
+						)}
 						<div className="mx-auto h-44 w-44">
 							<QRCode
 								value={enrolment.totpURI}
@@ -175,10 +199,24 @@ const Form = ({ hasPassword, onDone, onStarted }: SetupStepProps) => {
 								className="h-full w-full"
 							/>
 						</div>
-						<Text size="sm" c="dimmed" ta="center" className="break-all">
-							<Trans>Or enter this key:</Trans>{" "}
-							<Code>{secretOf(enrolment.totpURI)}</Code>
+						<Text size="sm" c="dimmed" ta="center">
+							<Trans>Or enter this key:</Trans>
 						</Text>
+						<Group justify="center" wrap="nowrap" gap="xs" mt={-8}>
+							<Code className="min-w-0 break-all">
+								{secretOf(enrolment.totpURI)}
+							</Code>
+							<CopyButton value={secretOf(enrolment.totpURI)} timeout={2000}>
+								{({ copied, copy }) => (
+									<CopyIconButton
+										copied={copied}
+										onCopy={copy}
+										aria-label={t`Copy`}
+										{...testId("two-step-setup-copy")}
+									/>
+								)}
+							</CopyButton>
+						</Group>
 						<PinInput
 							length={6}
 							type="number"

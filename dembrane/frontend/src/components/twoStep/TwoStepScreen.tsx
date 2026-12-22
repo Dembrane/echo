@@ -1,5 +1,6 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Anchor, Box, Button, Group, Stack, Text, Title } from "@mantine/core";
+import { useState } from "react";
 import { Logo } from "@/components/common/Logo";
 import { Toaster } from "@/components/common/Toaster";
 import { LanguagePicker } from "@/components/language/LanguagePicker";
@@ -37,6 +38,7 @@ export const TwoStepScreen = ({
 	onLogOut,
 }: TwoStepScreenProps) => {
 	const needsCode = waiting.some((o) => o.state === "code");
+	const [verified, setVerified] = useState(false);
 	// A skip puts off every organisation that still allows one; the others stay closed.
 	const skippable = waiting.filter((o) => o.skips_left > 0);
 	const canSkip = !needsCode && skippable.length > 0;
@@ -111,7 +113,7 @@ export const TwoStepScreen = ({
 								)}
 							</Text>
 						)}
-						{canSkip && (
+						{canSkip && !verified && (
 							<Text size="sm" c="dimmed" {...testId("two-step-skips-left")}>
 								<Plural
 									value={skipsLeft}
@@ -129,6 +131,7 @@ export const TwoStepScreen = ({
 							hasPassword={hasPassword}
 							onDone={onDone}
 							onStarted={onStarted}
+							onVerified={() => setVerified(true)}
 						/>
 					)}
 
@@ -137,7 +140,7 @@ export const TwoStepScreen = ({
 							{error}
 						</Text>
 					)}
-					{canSkip && (
+					{canSkip && !verified && (
 						<Button
 							variant="outline"
 							size="md"
@@ -148,7 +151,7 @@ export const TwoStepScreen = ({
 							<Trans>Skip for today</Trans>
 						</Button>
 					)}
-					{canSkip && closedNames && (
+					{canSkip && !verified && closedNames && (
 						<Text size="sm" c="dimmed" {...testId("two-step-stays-closed")}>
 							<Plural
 								value={closed.length}
