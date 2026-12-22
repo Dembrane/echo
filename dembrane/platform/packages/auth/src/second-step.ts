@@ -9,6 +9,7 @@ import {
   forgetSecondSteps,
   markCodesShown,
   markSecondStep,
+  markSetUp,
   requiredOfPerson,
 } from "./two-step";
 
@@ -232,7 +233,9 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
             const setUp = Boolean(session && newSession && !session.user.twoFactorEnabled);
             if (ctx.path !== NEW_CODES_PATH && !setUp) return;
             const userId = (newSession ?? session ?? (await getSessionFromCtx(ctx)))?.user.id;
-            if (userId) await markCodesShown(db, userId);
+            if (!userId) return;
+            if (setUp) await markSetUp(db, userId);
+            await markCodesShown(db, userId);
           }),
         },
         {

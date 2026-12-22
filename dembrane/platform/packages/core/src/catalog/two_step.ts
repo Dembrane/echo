@@ -42,6 +42,12 @@ export const two_step = {
     description:
       "A staff action on someone's two-step from a sign-in that was never asked for the staff member's code.",
   },
+  "two_step.set_up_recently": {
+    action: "none",
+    detail: "Your two-step sign-in is less than 7 days old. Ask a colleague to reset this one",
+    description:
+      "A staff member resetting someone's two-step within 7 days of setting their own up.",
+  },
   "two_step.reset_staff": {
     action: "none",
     detail: "A dembrane support account cannot be reset here",

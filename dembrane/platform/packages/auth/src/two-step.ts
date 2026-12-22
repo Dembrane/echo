@@ -366,6 +366,24 @@ export async function markCodesShown(db: Db, userId: string, at = new Date()): P
     .where(and(eq(auth_two_factor.userId, userId), isNull(auth_two_factor.codesShownAt)));
 }
 
+/** Dates a finished setup, so what a new one may not yet do can be told. */
+export async function markSetUp(db: Db, userId: string, at = new Date()): Promise<void> {
+  const { auth_two_factor } = schema;
+  await db.update(auth_two_factor).set({ setUpAt: at }).where(eq(auth_two_factor.userId, userId));
+}
+
+/** Whether this person finished setting two-step up less than `days` ago. */
+export async function setUpWithin(db: Db, userId: string, days: number, now = new Date()) {
+  const { auth_two_factor } = schema;
+  const [row] = await db
+    .select({ at: auth_two_factor.setUpAt })
+    .from(auth_two_factor)
+    .where(eq(auth_two_factor.userId, userId))
+    .limit(1);
+  // No date is from before dates were kept.
+  return Boolean(row?.at && now.getTime() - row.at.getTime() < days * 86_400_000);
+}
+
 /** Two-step is on and nothing says this person ever had recovery codes to keep. */
 export async function codesNeverShown(db: Db, userId: string): Promise<boolean> {
   const { auth_two_factor, auth_user } = schema;

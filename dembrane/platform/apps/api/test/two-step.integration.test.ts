@@ -864,6 +864,17 @@ const suite = (way: Way) => () => {
     expect([refused.status, refused.body.code]).toEqual([403, "two_step.code_needed"]);
     expect(await signedInAs(browser)).toBe(s.member.email);
     const support = await setUp(staff);
+    // A setup of the last week cannot reset anyone: it may not be the colleague's own.
+    const early = await call(support, "POST", path, body, "cookie");
+    expect([early.status, early.body.code]).toEqual([403, "two_step.set_up_recently"]);
+    expect(await signedInAs(browser)).toBe(s.member.email);
+    await sql`update auth_two_factor set set_up_at = now() - interval '6 days'
+      where user_id = ${staff.id}`;
+    expect((await call(support, "POST", path, body, "cookie")).body.code).toBe(
+      "two_step.set_up_recently",
+    );
+    await sql`update auth_two_factor set set_up_at = now() - interval '8 days'
+      where user_id = ${staff.id}`;
     const own = await call(
       support,
       "POST",
@@ -908,6 +919,8 @@ const suite = (way: Way) => () => {
     }
     const [actor, target, third] = staff as [Person, Person, Person];
     const browser = await setUp(actor);
+    // A setup from before dates were kept is an old one.
+    await sql`update auth_two_factor set set_up_at = null where user_id = ${actor.id}`;
     await setUp(target);
     sent.length = 0;
     const body = { email: target.email, confirm: target.email };
@@ -978,18 +991,39 @@ const suite = (way: Way) => () => {
       password: PASSWORD,
     });
     s.member.secret = made.body.secret;
+    await leftOpen(s.member);
     const on = await call(browser, "POST", "/api/user-settings/tfa/enable", {
       otp: code(s.member),
       secret: made.body.secret,
     });
     expect(on.status).toBe(200);
     expect(on.body.backup_codes).toHaveLength(10);
+    expect(await setUpToday(s.member)).toBe(true);
     expect((await mine(browser)).codes_due).toBe(false);
     const next = await byPassword(s.member);
     const used = await post(next.browser, "/two-factor/verify-backup-code", {
       code: on.body.backup_codes[0],
     });
     expect(used.status).toBe(200);
+  });
+
+  /** As if the setup had been started a month ago and not finished. */
+  const leftOpen = (who: Person) =>
+    sql`update auth_two_factor set set_up_at = now() - interval '30 days' where user_id = ${who.id}`;
+  const setUpToday = async (who: Person) =>
+    (
+      await sql`select set_up_at > now() - interval '1 day' as recent from auth_two_factor
+        where user_id = ${who.id}`
+    )[0]?.recent === true;
+
+  test("finishing a setup dates it, however long it was left open", async () => {
+    const s = await setting("set-up-dated");
+    const { browser } = await byPassword(s.member);
+    const enabled = await post(browser, "/two-factor/enable", { password: PASSWORD });
+    s.member.secret = new URL(enabled.body.totpURI).searchParams.get("secret") as string;
+    await leftOpen(s.member);
+    expect((await enterCode(browser, s.member)).status).toBe(200);
+    expect(await setUpToday(s.member)).toBe(true);
   });
 
   // ---- Microsoft only ----

@@ -148,7 +148,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
       await db.transaction(async (tx) => {
         await tx
           .update(auth_two_factor)
-          .set({ verified: true })
+          .set({ verified: true, setUpAt: new Date() })
           .where(eq(auth_two_factor.id, row.id));
         await tx.update(auth_user).set({ twoFactorEnabled: true }).where(eq(auth_user.id, userId));
         await tx

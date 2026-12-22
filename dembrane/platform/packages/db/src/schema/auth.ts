@@ -146,6 +146,8 @@ export const auth_two_factor = pgTable(
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
     /** When this person was shown recovery codes, or said they had them; null asks once. */
     codesShownAt: timestamp("codes_shown_at", { withTimezone: true }),
+    /** When this setup was finished; null is from before the date was kept, so long ago. */
+    setUpAt: timestamp("set_up_at", { withTimezone: true }).defaultNow(),
   },
   (t) => [index("auth_two_factor_user_id_index").on(t.userId)],
 );

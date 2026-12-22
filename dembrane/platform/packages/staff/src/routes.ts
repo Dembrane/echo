@@ -81,6 +81,8 @@ export interface StaffRouteDeps {
   /** Two-step sign-in, which tenancy owns. Without it, the reset answers 503. */
   readonly twoStep?: {
     find(email: string): Promise<SupportPerson | null>;
+    /** Whether this sign-in account finished setting two-step up less than `days` ago. */
+    setUpRecently(accountId: string, days: number, now: Date): Promise<boolean>;
     /** `by` is the sign-in account of the staff member who resets. */
     reset(person: SupportPerson, now: Date, by: string): Promise<void>;
   };
@@ -496,6 +498,9 @@ export function staffRoutes(deps: StaffRouteDeps) {
     return c.json({ status: "ok", org_id: id, enforced: false });
   });
 
+  /** How long a staff member's own two-step must have stood before they may reset another's. */
+  const NEW_SETUP_DAYS = 7;
+
   // For someone who lost their authenticator and recovery codes and belongs to more than
   // one organisation, so no owner can reset them. The address travels in the body.
   app.post(`${A}/people/two-step/reset`, async (c) => {
@@ -506,6 +511,9 @@ export function staffRoutes(deps: StaffRouteDeps) {
     if (!c.get("session")?.secondStepAt) throw new ForbiddenError("two_step.code_needed");
     const { body } = await v.validate(c, { body: { email: v.email() } });
     if (!deps.twoStep) throw new UnavailableError("internal.unavailable");
+    // Whoever has a password can set two-step up, so a new setup says little about who it is.
+    if (await deps.twoStep.setUpRecently(requireUser(c).directusUserId, NEW_SETUP_DAYS, clock()))
+      throw new ForbiddenError("two_step.set_up_recently");
     const person = await deps.twoStep.find(body.email);
     if (!person) throw new NotFoundError("privacy.person_not_found");
     const who = await staff(c, "staff:privacy", "person.two_step_reset", [

@@ -51,6 +51,7 @@ export {
   SKIP_TIME_ZONE,
   type Standing,
   type StandingState,
+  setUpWithin,
   skipDay,
   skipToday,
   standingOf,
