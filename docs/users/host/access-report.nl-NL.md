@@ -13,8 +13,8 @@ Eigenaren en beheerders kunnen het openen: kies in de instellingen van je organi
 ## Wat erin staat
 
 - **Mensen**: iedereen met toegang, per werkruimte en project, met hun rol, hoe ze die kregen
-  en sinds wanneer. Ook zie je wanneer ze voor het laatst inlogden en of
-  tweestapsverificatie aanstaat. Zoek op persoon, werkruimte of project.
+  en sinds wanneer. Ook zie je wanneer ze voor het laatst inlogden en hoe hun
+  tweestapsverificatie ervoor staat, zoals op de pagina "Inloggen". Zoek op persoon, werkruimte of project.
 - **Openstaande uitnodigingen**: uitnodigingen die nog niemand heeft geaccepteerd.
 - **Gekoppelde agents**: AI-agents die namens iemand in je organisatie werken, en wanneer elk
   voor het laatst is gebruikt.

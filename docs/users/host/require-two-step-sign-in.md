@@ -75,6 +75,9 @@ can choose "Reset" next to their name. This removes their authenticator and reco
 logs them out everywhere; they set it up again at their next login. The person and every owner
 get an email.
 
+An organisation's only owner who has lost both their phone and their recovery codes contacts
+dembrane support.
+
 Someone who also belongs to another organisation has no "Reset" button, because their two-step
 sign-in is used there too. Ask dembrane support to reset it.
 

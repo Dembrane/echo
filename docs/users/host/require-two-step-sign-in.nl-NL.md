@@ -46,7 +46,7 @@ hoeveel leden het nog niet hebben.
 uitstellen: nooit, of een tot vijf keer. Standaard is het twee keer. Overslaan geldt tot
 middernacht, Midden-Europese tijd, op alle apparaten van die persoon.
 
-De pagina "Inloggen" laat per lid zien: ingesteld, nog keer over, of niet ingesteld.
+De pagina "Inloggen" laat per lid zien: ingesteld, hoe vaak die het nog kan overslaan, of niet ingesteld.
 
 ## Wat leden zien
 
@@ -76,6 +76,9 @@ Inloggen kan met een van de herstelcodes. Zijn die er niet, dan kan een eigenaar
 organisatie "Resetten" kiezen naast de naam. Dit verwijdert de authenticator en de herstelcodes
 en logt de persoon overal uit; bij de volgende keer inloggen stelt die het opnieuw in. De
 persoon en alle eigenaren krijgen een e-mail.
+
+Is de enige eigenaar van een organisatie zowel de telefoon als de herstelcodes kwijt, dan neemt
+die contact op met dembrane support.
 
 Wie ook bij een andere organisatie hoort, heeft geen knop "Resetten", omdat de
 tweestapsverificatie daar ook wordt gebruikt. Vraag dembrane support om die te resetten.

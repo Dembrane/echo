@@ -13,7 +13,7 @@ admins can open it: in your organisation's settings, choose "Security and privac
 ## What is in it
 
 - **People**: everyone with access, per workspace and project, with their role, how they got
-  it and since when. It also shows their last sign-in and whether two-step sign-in is on.
+  it and since when. It also shows their last sign-in and their two-step sign-in, as the "Sign-in" page does.
   Search by person, workspace or project.
 - **Open invitations**: invitations nobody has accepted yet.
 - **Connected agents**: AI agents that act for someone in your organisation, and when each was

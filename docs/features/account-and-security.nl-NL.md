@@ -113,7 +113,7 @@ wachtwoord in, of, zonder wachtwoord, log je binnen 10 minuten daarvoor in.
 
 | Onderdeel | Wat erin staat |
 |---|---|
-| "Account en beveiliging" | Je avatar (PNG, JPEG of WebP, maximaal 5 MB, rond bijgesneden), "Weergavenaam", je "E-mail", "Wachtwoord wijzigen", "Tweestapsverificatie" en "Auditlogboeken" |
+| "Account en beveiliging" | Je avatar (PNG, JPEG of WebP, maximaal 5 MB, rond bijgesneden), "Weergavenaam", je "E-mail", "Wachtwoord wijzigen", "Tweestapsverificatie" en "Auditlogboek" |
 | "Mijn toegang" | "Dit is een overzicht van elke organisatie en werkruimte waarvan je lid bent." Het toont per organisatie en werkruimte je rol en het abonnement |
 | "Weergave" | "Thema" ("Systeem", "Licht", "Donker"), "Lettergrootte" en "Taal" |
 | "Assistent" | "Notities die de assistent bijhoudt over hoe je graag werkt, opgeslagen tijdens je chats. Alleen jij ziet ze. Verwijder alles wat je niet wilt bewaren." |
@@ -124,10 +124,10 @@ en Tsjechisch. Je kunt het thema en de taal ook wijzigen via het accountmenu.
 De standaard rechtsgrondslag voor nieuwe projecten is geen persoonlijke instelling. Die wordt per
 werkruimte ingesteld. Zie [data-eigendom en compliance](./data-ownership-and-compliance.nl-NL.md).
 
-## Auditlogboeken
+## Auditlogboek
 
-Onder "Gebruikersinstellingen", "Account en beveiliging" toont het onderdeel "Auditlogboeken"
-recente beveiligings- en accountgebeurtenissen van je account. Gebruik "Auditlogboeken
+Onder "Gebruikersinstellingen", "Account en beveiliging" toont het onderdeel "Auditlogboek"
+recente beveiligings- en accountgebeurtenissen van je account. Gebruik "Auditlogboek
 vernieuwen" om de nieuwste regels op te halen, "Vorige" en "Volgende" om door de geschiedenis te
 bladeren, en "Exporteer" om het logboek te downloaden.
 

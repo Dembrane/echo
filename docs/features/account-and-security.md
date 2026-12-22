@@ -110,7 +110,7 @@ or, without one, a login from the last 10 minutes.
 
 | Section | What is in it |
 |---|---|
-| "Account & security" | Your avatar (PNG, JPEG or WebP, at most 5 MB, cropped to a circle), "Display name", your "Email", "Change password", "Two-step sign-in" and "Audit logs" |
+| "Account & security" | Your avatar (PNG, JPEG or WebP, at most 5 MB, cropped to a circle), "Display name", your "Email", "Change password", "Two-step sign-in" and "Audit log" |
 | "My access" | "This is a map of every organisation and workspace you are a member of." It shows your role and the plan for each one |
 | "Appearance" | "Theme" ("System", "Light", "Dark"), "Font size" and "Language" |
 | "Assistant" | "Notes the assistant keeps about how you like to work, saved during your chats. Only you see these. Remove anything you don't want it to keep." |
@@ -121,10 +121,10 @@ Ukrainian and Czech. You can also change the theme and the language from the acc
 The default legal basis for new projects is not a personal setting. It is set for each
 workspace. See [data ownership & compliance](./data-ownership-and-compliance.md).
 
-## Audit logs
+## Audit log
 
-Under "User settings", "Account & security", the "Audit logs" section lists recent security
-and account events for your account. Use "Refresh audit logs" to fetch the latest entries,
+Under "User settings", "Account & security", the "Audit log" section lists recent security
+and account events for your account. Use "Refresh audit log" to fetch the latest entries,
 "Previous" and "Next" to page through history, and "Export" to download the log.
 
 ## Email address, deleting your account, your data

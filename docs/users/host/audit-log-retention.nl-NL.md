@@ -7,7 +7,9 @@ audience: host
 # Het auditlogboek lezen en bewaren
 
 Het auditlogboek legt wijzigingen in je organisatie vast en wie transcripties, rapporten en
-andere uitkomsten van gesprekken heeft geopend. Eigenaren en beheerders kunnen het lezen: kies
+andere uitkomsten van gesprekken heeft geopend, en de lijsten met namen van deelnemers of
+gesprekken. Wie geen account heeft, zoals een deelnemer of een bezoeker van een gepubliceerd
+resultaat, staat erin zonder IP-adres of browser. Eigenaren en beheerders kunnen het lezen: kies
 in de instellingen van je organisatie "Beveiliging en privacy" en open "Auditlogboek" in het
 menu.
 
