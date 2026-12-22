@@ -55,8 +55,13 @@ QR-code scannen, de code uit de app invoeren en daarna de herstelcodes bewaren. 
 over zijn, kunnen ze "Vandaag overslaan" kiezen.
 
 Zijn die op, dan stellen ze het in voordat de organisatie opengaat. Ze blijven ingelogd en
-kunnen hun accountinstellingen, hulp en andere organisaties gewoon openen. Voor agents en
-API-sleutels geldt hetzelfde als voor de persoon van wie ze zijn.
+kunnen hun accountinstellingen, hulp en andere organisaties gewoon openen.
+
+Agents en API-sleutels volgen de persoon van wie ze zijn. Zij zien de stappen om in te stellen
+nooit, dus telt voor hen elke dag als één keer overslaan, vanaf de dag dat de verplichting is
+aangezet, of vanaf de dag dat de persoon erbij kwam als dat later is. Mag er twee keer worden
+overgeslagen, dan werken ze die twee dagen en wachten ze daarna tot de persoon
+tweestapsverificatie heeft ingesteld.
 
 Deelnemers die zonder account opnemen, merken er niets van.
 

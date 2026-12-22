@@ -54,8 +54,12 @@ from their app, then their recovery codes. While they have skips left they can c
 today".
 
 Once the skips are used up, they set it up before the organisation opens. They stay logged in,
-and can still open their account settings, help and their other organisations. Agents and API
-keys follow the same rule as the person they belong to.
+and can still open their account settings, help and their other organisations.
+
+Agents and API keys follow the person they belong to. They never see the setup step, so for them
+each day counts as a skip, from the day the requirement was turned on or the day the person
+joined, if that is later. With two skips allowed they work for those two days, and then wait until
+the person has set two-step sign-in up.
 
 Participants who record without an account are not affected.
 

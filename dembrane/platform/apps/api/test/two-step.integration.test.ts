@@ -1127,6 +1127,52 @@ const suite = (way: Way) => () => {
     expect(await (await agent()).requireOrg(s.a.id)).toBe(s.a.id);
   });
 
+  test("for an agent, each day of the requirement uses up one skip", async () => {
+    const s = await setting("agent-days");
+    await sql`update org set agent_access_enabled = true where id in ${sql([s.a.id, s.b.id])}`;
+    const grant = newId();
+    await database.db.insert(schema.agent_grant).values({
+      id: grant,
+      app_user_id: s.member.appUserId,
+      directus_user_id: s.member.id,
+      client_id: newId(),
+      org_ids: [s.a.id, s.b.id],
+      consent_accepted_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    });
+    const today = new Date();
+    const inDays = async (days: number) =>
+      (
+        await contextForGrant(
+          {
+            db: database.db,
+            store: agentStorage(database.db),
+            now: () => new Date(today.getTime() + days * 86_400_000),
+          } as never,
+          grant,
+        )
+      ).orgIds;
+    await require(s.a, s.boss, 2);
+    // The person never opens the dashboard: the two days they may wait pass all the same.
+    expect(await inDays(0)).toEqual([s.a.id, s.b.id]);
+    await sql`update agent_grant set expires_at = now() + interval '30 days' where id = ${grant}`;
+    expect(await inDays(1)).toEqual([s.a.id, s.b.id]);
+    expect(await inDays(2)).toEqual([s.b.id]);
+    // Someone who joins later counts from the day they joined.
+    await sql`update org_two_step_policy set required_since = required_since - interval '30 days'
+      where org_id = ${s.a.id}`;
+    expect(await inDays(0)).toEqual([s.a.id, s.b.id]);
+    await sql`update org_membership set created_at = now() - interval '5 days'
+      where org_id = ${s.a.id} and user_id = ${s.member.appUserId}`;
+    await sql`update workspace_membership set created_at = now() - interval '5 days'
+      where user_id = ${s.member.appUserId}`;
+    expect(await inDays(0)).toEqual([s.b.id]);
+    // The dashboard still asks the person first, with every skip they have not used.
+    const { browser } = await byPassword(s.member);
+    expect((await mine(browser)).orgs[0]).toMatchObject({ state: "setup", skips_left: 2 });
+  });
+
   test("a held sign-in cannot let an agent into that organisation", async () => {
     const s = await setting("consent");
     await sql`update org set agent_access_enabled = true where id in ${sql([s.a.id, s.b.id])}`;

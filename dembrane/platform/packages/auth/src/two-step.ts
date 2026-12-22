@@ -63,6 +63,11 @@ export interface Facts {
   readonly skipsAllowed: number;
   readonly skipsUsed: number;
   readonly skippedToday: boolean;
+  /**
+   * Amsterdam days the requirement has applied to this person, today included. Given where
+   * access is decided; left out where only the person's own setup is reported.
+   */
+  readonly daysAsked?: number;
 }
 
 /** Pure: `signIn` null judges the person rather than one sign-in (API keys, agent access). */
@@ -70,7 +75,11 @@ export function standingOf(
   f: Facts,
   signIn: SignIn | null,
 ): { state: StandingState; skipsLeft: number } {
-  const skipsLeft = Math.max(0, f.skipsAllowed - f.skipsUsed);
+  // API keys and agents never reach the setup step, where skips are taken: without a
+  // sign-in, each day the requirement applies takes one.
+  const days = signIn ? 0 : (f.daysAsked ?? 0);
+  const used = Math.max(f.skipsUsed, days);
+  const skipsLeft = Math.max(0, f.skipsAllowed - used);
   const met = signIn
     ? (signIn.secondStepAt !== null && f.twoFactorEnabled) ||
       (f.tenantId !== null &&
@@ -80,7 +89,8 @@ export function standingOf(
   if (met) return { state: "met", skipsLeft };
   if (signIn && f.twoFactorEnabled) return { state: "code", skipsLeft: 0 };
   // Lowering the number of skips takes today's back from whoever is over it.
-  if (f.skippedToday && f.skipsUsed <= f.skipsAllowed) return { state: "skipped", skipsLeft };
+  if ((f.skippedToday || days > 0) && used <= f.skipsAllowed)
+    return { state: "skipped", skipsLeft };
   return { state: "setup", skipsLeft };
 }
 
@@ -111,6 +121,7 @@ type Row = {
   account_second_step: boolean;
   used: number;
   today: boolean;
+  days_asked?: number;
 };
 
 /**
@@ -147,7 +158,24 @@ const factsOf = (r: Row): Facts => ({
   skipsAllowed: r.skips_allowed,
   skipsUsed: r.used,
   skippedToday: r.today,
+  ...(r.days_asked !== undefined && { daysAsked: r.days_asked }),
 });
+
+/** Days from the later of the requirement starting and the person joining, today included. */
+const daysAsked = (user: SQL, day: string) => sql`
+  ${day}::date - (greatest(p.required_since, (
+    select min(joined.at) from (
+      select m.created_at as at from org_membership m
+        join app_user a on a.id = m.user_id
+        where m.org_id = p.org_id and a.directus_user_id = ${user} and m.deleted_at is null
+      union all
+      select wm.created_at from workspace_membership wm
+        join workspace w on w.id = wm.workspace_id
+        join app_user a on a.id = wm.user_id
+        where w.org_id = p.org_id and a.directus_user_id = ${user}
+          and wm.deleted_at is null and w.deleted_at is null
+    ) joined
+  )) at time zone ${SKIP_TIME_ZONE})::date + 1 as days_asked`;
 
 /**
  * The person's standing in every organisation that requires two-step and that they belong
@@ -161,9 +189,11 @@ export async function standings(db: Db, q: StandingsQuery): Promise<Standing[]> 
         sql`, `,
       )})`
     : sql``;
+  const day = skipDay(q.now ?? new Date());
   const rows = (await db.execute(sql`
     select p.org_id::text as org_id, o.name as org_name,
-      ${facts(sql`p.org_id`, user, skipDay(q.now ?? new Date()))}
+      ${facts(sql`p.org_id`, user, day)},
+      ${daysAsked(user, day)}
     from org_two_step_policy p
     join org o on o.id = p.org_id
     left join org_sso_connection c on c.org_id = p.org_id
