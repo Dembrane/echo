@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { Facts } from "@/components/common/Facts";
 import type { accessSummary } from "./people";
 
@@ -29,7 +29,13 @@ export const AccessFacts = ({
 			},
 			{
 				key: "support",
-				label: <Trans>dembrane support visit</Trans>,
+				label: (
+					<Plural
+						value={summary.support.length}
+						one="dembrane support visit"
+						other="dembrane support visits"
+					/>
+				),
 				value: summary.support.length,
 			},
 		]}

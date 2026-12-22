@@ -2941,6 +2941,7 @@ msgstr "Retour au direct"
 
 #: src/routes/auth/RequestPasswordReset.tsx
 #: src/components/auth/SignedInElsewhere.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 msgid "Back to log in"
 msgstr "Retour à la connexion"
 
@@ -17000,6 +17001,7 @@ msgstr "Tutoriel"
 #~ msgstr "Authentification à deux facteurs activée"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 msgid "Two-step sign-in"
 msgstr "Connexion en deux étapes"
 

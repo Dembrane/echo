@@ -23,6 +23,11 @@ msgstr "{0, plural, one {# member} other {# members}}"
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# permission} other {# permissions}}"
 
+#. placeholder {0}: summary.support.length
+#: src/components/roles/AccessFacts.tsx
+msgid "{0, plural, one {dembrane support visit} other {dembrane support visits}}"
+msgstr "{0, plural, one {dembrane support visit} other {dembrane support visits}}"
+
 #. placeholder {0}: role.member_count
 #: src/components/roles/OrganisationRolesPanel.tsx
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
@@ -140,7 +145,6 @@ msgstr "dembrane support"
 
 #: src/components/roles/AccessSummary.tsx
 #: src/components/roles/AccessReportPanel.tsx
-#: src/components/roles/AccessFacts.tsx
 msgid "dembrane support visit"
 msgstr "dembrane support visit"
 
@@ -420,6 +424,9 @@ msgid "Save role"
 msgstr "Save role"
 
 #: src/components/roles/AccessReportPanel.tsx
+msgid "Search"
+msgstr "Search"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Search people, workspaces or projects"
 msgstr "Search people, workspaces or projects"

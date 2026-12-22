@@ -23,6 +23,11 @@ msgstr "{0, plural, one {# учасник} few {# учасники} many {# уч
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# дозвіл} few {# дозволи} many {# дозволів} other {# дозволу}}"
 
+#. placeholder {0}: summary.support.length
+#: src/components/roles/AccessFacts.tsx
+msgid "{0, plural, one {dembrane support visit} other {dembrane support visits}}"
+msgstr "{0, plural, one {візит підтримки dembrane} few {візити підтримки dembrane} many {візитів підтримки dembrane} other {візиту підтримки dembrane}}"
+
 #. placeholder {0}: role.member_count
 #: src/components/roles/OrganisationRolesPanel.tsx
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
@@ -140,7 +145,6 @@ msgstr "Підтримка dembrane"
 
 #: src/components/roles/AccessSummary.tsx
 #: src/components/roles/AccessReportPanel.tsx
-#: src/components/roles/AccessFacts.tsx
 msgid "dembrane support visit"
 msgstr "Візит підтримки dembrane"
 
@@ -420,6 +424,9 @@ msgid "Save role"
 msgstr "Зберегти роль"
 
 #: src/components/roles/AccessReportPanel.tsx
+msgid "Search"
+msgstr "Пошук"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Search people, workspaces or projects"
 msgstr "Пошук людей, робочих просторів або проєктів"

@@ -2941,6 +2941,7 @@ msgstr "Back to live"
 
 #: src/routes/auth/RequestPasswordReset.tsx
 #: src/components/auth/SignedInElsewhere.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 msgid "Back to log in"
 msgstr "Back to log in"
 
@@ -17003,6 +17004,7 @@ msgstr "Tutorial"
 #~ msgstr "Two-factor authentication enabled"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 msgid "Two-step sign-in"
 msgstr "Two-step sign-in"
 

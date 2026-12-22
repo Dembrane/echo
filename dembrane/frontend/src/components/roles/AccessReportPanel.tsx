@@ -312,7 +312,7 @@ const People = ({
 				<TextInput
 					className={classes.search}
 					aria-label={t`Search people, workspaces or projects`}
-					placeholder={t`Search people, workspaces or projects`}
+					placeholder={t`Search`}
 					rightSection={<MagnifyingGlassIcon size={16} />}
 					value={search}
 					onChange={(e) => {

@@ -87,6 +87,16 @@ describe("AccessReportPanel", () => {
 		expect(screen.getByText("No webhooks are set up.")).toBeDefined();
 	});
 
+	it("counts no support visits in the plural, with a search hint that fits a phone", () => {
+		panel();
+		expect(screen.getByText("dembrane support visits")).toBeDefined();
+		expect(
+			screen
+				.getByLabelText("Search people, workspaces or projects")
+				.getAttribute("placeholder"),
+		).toBe("Search");
+	});
+
 	it("records a review and shows the last one", async () => {
 		panel();
 		expect(screen.getByText("Not reviewed yet")).toBeDefined();

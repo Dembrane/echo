@@ -78,6 +78,7 @@
     "Role saved": "Role uložena",
     "Roles and permissions": "Role a oprávnění",
     "Save role": "Uložit roli",
+    "Search": "Hledat",
     "Search people, workspaces or projects": "Hledat lidi, pracovní prostory nebo projekty",
     "See invoices": "Zobrazit faktury",
     "See the organisation account": "Zobrazit účet organizace",
@@ -108,6 +109,7 @@
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# oprávnění} few {# oprávnění} many {# oprávnění} other {# oprávnění}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Uložením se hned změní přístup # člena.} few {Uložením se hned změní přístup # členů.} many {Uložením se hned změní přístup # člena.} other {Uložením se hned změní přístup # členů.}}",
     "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát} few {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát} other {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát}}",
+    "{0, plural, one {dembrane support visit} other {dembrane support visits}}": "{0, plural, one {návštěva podpory dembrane} few {návštěvy podpory dembrane} many {návštěvy podpory dembrane} other {návštěv podpory dembrane}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, udělil/a {giver}. Od {date}"
   },
   "de-DE": {
@@ -197,6 +199,7 @@
     "Role saved": "Rolle gespeichert",
     "Roles and permissions": "Rollen und Berechtigungen",
     "Save role": "Rolle speichern",
+    "Search": "Suchen",
     "Search people, workspaces or projects": "Personen, Arbeitsbereiche oder Projekte suchen",
     "See invoices": "Rechnungen ansehen",
     "See the organisation account": "Das Organisationskonto ansehen",
@@ -228,6 +231,7 @@
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# Berechtigung} other {# Berechtigungen}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Speichern ändert sofort den Zugriff von # Mitglied.} other {Speichern ändert sofort den Zugriff von # Mitgliedern.}}",
     "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Zwei-Faktor-Anmeldung nicht eingerichtet, noch # Mal überspringbar} other {Zwei-Faktor-Anmeldung nicht eingerichtet, noch # Mal überspringbar}}",
+    "{0, plural, one {dembrane support visit} other {dembrane support visits}}": "{0, plural, one {dembrane-Supportbesuch} other {dembrane-Supportbesuche}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, erteilt von {giver}. Seit {date}"
   },
   "es-ES": {
@@ -317,6 +321,7 @@
     "Role saved": "Rol guardado",
     "Roles and permissions": "Roles y permisos",
     "Save role": "Guardar rol",
+    "Search": "Buscar",
     "Search people, workspaces or projects": "Buscar personas, espacios de trabajo o proyectos",
     "See invoices": "Ver facturas",
     "See the organisation account": "Ver la cuenta de la organización",
@@ -348,6 +353,7 @@
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# permiso} other {# permisos}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Al guardar cambia al instante el acceso de # miembro.} other {Al guardar cambia al instante el acceso de # miembros.}}",
     "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Verificación en dos pasos sin configurar, queda # omisión} other {Verificación en dos pasos sin configurar, quedan # omisiones}}",
+    "{0, plural, one {dembrane support visit} other {dembrane support visits}}": "{0, plural, one {visita del soporte de dembrane} other {visitas del soporte de dembrane}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, otorgado por {giver}. Desde el {date}"
   },
   "fr-FR": {
@@ -435,6 +441,7 @@
     "Role saved": "Rôle enregistré",
     "Roles and permissions": "Rôles et autorisations",
     "Save role": "Enregistrer le rôle",
+    "Search": "Rechercher",
     "Search people, workspaces or projects": "Rechercher des personnes, espaces de travail ou projets",
     "See invoices": "Voir les factures",
     "See the organisation account": "Voir le compte de l'organisation",
@@ -466,6 +473,7 @@
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# autorisation} other {# autorisations}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {L'enregistrement modifie immédiatement l'accès de # membre.} other {L'enregistrement modifie immédiatement l'accès de # membres.}}",
     "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Connexion en deux étapes non configurée, # report restant} other {Connexion en deux étapes non configurée, # reports restants}}",
+    "{0, plural, one {dembrane support visit} other {dembrane support visits}}": "{0, plural, one {visite de l’assistance dembrane} other {visites de l’assistance dembrane}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, attribué par {giver}. Depuis le {date}"
   },
   "it-IT": {
@@ -555,6 +563,7 @@
     "Role saved": "Ruolo salvato",
     "Roles and permissions": "Ruoli e permessi",
     "Save role": "Salva ruolo",
+    "Search": "Cerca",
     "Search people, workspaces or projects": "Cerca persone, spazi di lavoro o progetti",
     "See invoices": "Vedere le fatture",
     "See the organisation account": "Vedere l'account dell'organizzazione",
@@ -586,6 +595,7 @@
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# permesso} other {# permessi}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Il salvataggio cambia subito l'accesso di # membro.} other {Il salvataggio cambia subito l'accesso di # membri.}}",
     "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Verifica in due passaggi non configurata, # rinvio rimasto} other {Verifica in due passaggi non configurata, # rinvii rimasti}}",
+    "{0, plural, one {dembrane support visit} other {dembrane support visits}}": "{0, plural, one {visita del supporto dembrane} other {visite del supporto dembrane}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, concesso da {giver}. Da {date}"
   },
   "nl-NL": {
@@ -662,6 +672,7 @@
     "Role saved": "Rol opgeslagen",
     "Roles and permissions": "Rollen en rechten",
     "Save role": "Rol opslaan",
+    "Search": "Zoeken",
     "Search people, workspaces or projects": "Zoek mensen, werkruimtes of projecten",
     "See invoices": "Facturen bekijken",
     "See the organisation account": "Het organisatieaccount bekijken",
@@ -688,7 +699,8 @@
     "dembrane support visit": "Supportbezoek van dembrane",
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# recht} other {# rechten}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Opslaan wijzigt direct de toegang van # lid.} other {Opslaan wijzigt direct de toegang van # leden.}}",
-    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Tweestapsverificatie niet ingesteld, nog # keer overslaan} other {Tweestapsverificatie niet ingesteld, nog # keer overslaan}}"
+    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Tweestapsverificatie niet ingesteld, nog # keer overslaan} other {Tweestapsverificatie niet ingesteld, nog # keer overslaan}}",
+    "{0, plural, one {dembrane support visit} other {dembrane support visits}}": "{0, plural, one {dembrane-supportbezoek} other {dembrane-supportbezoeken}}"
   },
   "uk-UA": {
     "Access through": "Доступ через",
@@ -777,6 +789,7 @@
     "Role saved": "Роль збережено",
     "Roles and permissions": "Ролі та дозволи",
     "Save role": "Зберегти роль",
+    "Search": "Пошук",
     "Search people, workspaces or projects": "Пошук людей, робочих просторів або проєктів",
     "See invoices": "Переглядати рахунки",
     "See the organisation account": "Переглядати обліковий запис організації",
@@ -808,6 +821,7 @@
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# дозвіл} few {# дозволи} many {# дозволів} other {# дозволу}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Збереження одразу змінить доступ # учасника.} few {Збереження одразу змінить доступ # учасників.} many {Збереження одразу змінить доступ # учасників.} other {Збереження одразу змінить доступ # учасника.}}",
     "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Двоетапний вхід не налаштовано, можна пропустити ще # раз} few {Двоетапний вхід не налаштовано, можна пропустити ще # рази} many {Двоетапний вхід не налаштовано, можна пропустити ще # разів} other {Двоетапний вхід не налаштовано, можна пропустити ще # разу}}",
+    "{0, plural, one {dembrane support visit} other {dembrane support visits}}": "{0, plural, one {візит підтримки dembrane} few {візити підтримки dembrane} many {візитів підтримки dembrane} other {візиту підтримки dembrane}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, надано {giver}. З {date}"
   }
 }

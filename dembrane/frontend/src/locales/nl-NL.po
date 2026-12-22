@@ -2938,6 +2938,7 @@ msgstr "Terug naar live"
 
 #: src/routes/auth/RequestPasswordReset.tsx
 #: src/components/auth/SignedInElsewhere.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 msgid "Back to log in"
 msgstr "Terug naar inloggen"
 
@@ -16998,6 +16999,7 @@ msgstr "Tutorial"
 #~ msgstr "Tweestapsverificatie aangezet"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 msgid "Two-step sign-in"
 msgstr "Tweestapsverificatie"
 

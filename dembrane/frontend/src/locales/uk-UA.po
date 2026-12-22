@@ -2941,6 +2941,7 @@ msgstr "Назад до наживо"
 
 #: src/routes/auth/RequestPasswordReset.tsx
 #: src/components/auth/SignedInElsewhere.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 msgid "Back to log in"
 msgstr "Назад до входу"
 
@@ -17003,6 +17004,7 @@ msgstr "Посібник"
 #~ msgstr "Two-factor authentication enabled"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 msgid "Two-step sign-in"
 msgstr "Двоетапний вхід"
 
