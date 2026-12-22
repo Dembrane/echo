@@ -68,7 +68,9 @@ export const DeletionSummary = ({ orgId }: { orgId: string }) => {
 			{days !== undefined && (
 				<KeyValues keyWidth={196}>
 					<KeyValue label={t`Time to restore`}>
-						{plural(days, { one: "# day", other: "# days" })}
+						{settings.data?.mode === "report"
+							? t`No limit until permanent deletion is switched on`
+							: plural(days, { one: "# day", other: "# days" })}
 					</KeyValue>
 				</KeyValues>
 			)}

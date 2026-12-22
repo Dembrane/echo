@@ -193,16 +193,20 @@ describe("the delete dialog's words", () => {
 		);
 	});
 
-	it("promises no permanent deletion where it is not switched on", async () => {
-		settings(7, "report");
-		const { container } = show(
-			<DeletionNotice kind="project" workspaceId="w1" />,
-		);
-		await waitFor(() =>
-			expect(container.textContent).toContain("restore it for 7 days."),
-		);
-		expect(container.textContent).not.toContain("permanently");
-	});
+	it.each([7, 0])(
+		"claims no time limit where permanent deletion is not switched on (%s days)",
+		async (days) => {
+			settings(days, "report");
+			const { container } = show(
+				<DeletionNotice kind="project" workspaceId="w1" />,
+			);
+			await waitFor(() =>
+				expect(container.textContent).toMatch(
+					/A workspace admin can restore it\.$/,
+				),
+			);
+		},
+	);
 
 	it("says it cannot be undone with a window of zero days", async () => {
 		settings(0, "execute");
@@ -230,7 +234,7 @@ describe("the reports tick box", () => {
 				/>
 			</>,
 		);
-		await screen.findByText(/restore it for 7 days/);
+		await screen.findByText(/admin can restore it/);
 		expect(screen.queryByRole("checkbox")).toBeNull();
 	});
 });
@@ -307,6 +311,40 @@ describe("the undo window", () => {
 	});
 });
 
+describe("the undo window before permanent deletion is switched on", () => {
+	it("says nothing is lost by shortening it", async () => {
+		api.orgSettings.mockResolvedValue({ grace_days: 7, mode: "report" });
+		api.gracePreview.mockResolvedValue({ confirm_word: "Harbour", items: 0 });
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(
+				async () =>
+					new Response(
+						JSON.stringify({ email: "a@b.nl", recent_sign_in: true }),
+						{ headers: { "Content-Type": "application/json" } },
+					),
+			),
+		);
+		show(<GraceSetting orgId="o1" />);
+		fireEvent.change(
+			await screen.findByLabelText(
+				"Days before a deleted item is deleted permanently",
+			),
+			{ target: { value: "2" } },
+		);
+		screen.getByText(
+			"Permanent deletion is not switched on yet: everything deleted can still be restored.",
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Save" }));
+		await screen.findByRole("textbox", { name: /Harbour/ });
+		expect(screen.getByRole("dialog").textContent).toContain(
+			"Nothing is lost now. This applies once permanent deletion is switched on.",
+		);
+		vi.unstubAllGlobals();
+		sessionStorage.clear();
+	});
+});
+
 describe("the notice beside what was built on deleted data", () => {
 	it("shows for a marked report and for marked analysis only", async () => {
 		api.notices.mockResolvedValue({ analysis: false, report_ids: [4] });
@@ -346,6 +384,16 @@ describe("recently deleted", () => {
 		page: 1,
 		page_size: 100,
 		total: 1,
+	});
+
+	it("shows no end date for an item nothing will delete", async () => {
+		api.recentlyDeleted.mockResolvedValue({
+			...page("report"),
+			items: [{ ...item, destroy_after: null }],
+		});
+		show(<DeletedItemsList scope={{ workspaceId: "w1" }} />);
+		await screen.findByText("No time limit");
+		expect(screen.queryByText(/Can be restored until/)).toBeNull();
 	});
 
 	it("restores from the row", async () => {

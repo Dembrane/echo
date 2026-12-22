@@ -25,7 +25,13 @@ export const destroyNow = defineJob("destruction.now", z.object({ recordId: z.st
 });
 
 export function destructionWorker(
-  deps: Omit<EngineDeps, "now"> & { db: Db; logger: Logger; now?: () => Date },
+  deps: Omit<EngineDeps, "now"> & {
+    db: Db;
+    logger: Logger;
+    now?: () => Date;
+    /** DESTRUCTION_SINCE: the daily run destroys nothing deleted before it. */
+    since: Date | null;
+  },
 ) {
   const now = deps.now ?? (() => new Date());
   /**
@@ -45,7 +51,13 @@ export function destructionWorker(
     async register(queue: Queue) {
       await queue.work(destroyDue, { concurrency: 1 }, () =>
         recorded(async (engine) => {
-          const out = await runDue({ db: deps.db, engine, logger: deps.logger, now });
+          const out = await runDue({
+            db: deps.db,
+            engine,
+            logger: deps.logger,
+            now,
+            since: deps.since,
+          });
           if (out.due)
             deps.logger.info(
               { signal: "destruction.run", mode: deps.mode, ...out },

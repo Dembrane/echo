@@ -324,6 +324,7 @@ export function buildApp(deps: Deps) {
       accessStore: new DrizzleAccessStore(deps.db),
       jobs: deps.queue,
       mode: deps.config.destruction.mode,
+      since: deps.config.destruction.since ? new Date(deps.config.destruction.since) : null,
       backupRetentionDays:
         deps.config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
       onWorkspaceRestored: async (accountId) => {

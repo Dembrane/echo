@@ -9,6 +9,7 @@ import classes from "./RestoreItem.module.css";
 
 /** How much of the time to restore is used, from 0 to 100. */
 export const timeUsed = (item: DeletedItem, now = Date.now()) => {
+	if (!item.destroy_after) return 0;
 	const from = Date.parse(item.deleted_at);
 	const length = Date.parse(item.destroy_after) - from;
 	if (!(length > 0)) return 100;
@@ -25,7 +26,8 @@ export const RestoreItem = ({
 }) => {
 	const deletedOn = formatTimestamp(item.deleted_at, "short");
 	const deletedBy = item.deleted_by_name;
-	const until = formatTimestamp(item.destroy_after, "short");
+	const until =
+		item.destroy_after && formatTimestamp(item.destroy_after, "short");
 	return (
 		<div data-testid="deleted-item">
 			<div className={classes.top}>
@@ -50,7 +52,7 @@ export const RestoreItem = ({
 				</div>
 				{actions}
 			</div>
-			{!item.destroying && (
+			{!item.destroying && until && (
 				// The action colour, never a warning: time passing is not a fault.
 				<Progress
 					className={classes.bar}
@@ -62,8 +64,10 @@ export const RestoreItem = ({
 			<Text size="xs" mt={4}>
 				{item.destroying ? (
 					<Trans>Being deleted permanently</Trans>
-				) : (
+				) : until ? (
 					<Trans>Can be restored until {until}</Trans>
+				) : (
+					<Trans>No time limit</Trans>
 				)}
 			</Text>
 		</div>

@@ -264,7 +264,8 @@ const contentsText = ({
 const ItemDates = ({ item }: { item: DeletedItem }) => {
 	const deletedOn = formatTimestamp(item.deleted_at, "short");
 	const deletedBy = item.deleted_by_name;
-	const until = formatTimestamp(item.destroy_after, "short");
+	const until =
+		item.destroy_after && formatTimestamp(item.destroy_after, "short");
 	return (
 		<>
 			<Text size="xs">
@@ -280,8 +281,10 @@ const ItemDates = ({ item }: { item: DeletedItem }) => {
 			<Text size="xs">
 				{item.destroying ? (
 					<Trans>Being deleted permanently</Trans>
-				) : (
+				) : until ? (
 					<Trans>Can be restored until {until}</Trans>
+				) : (
+					<Trans>No time limit</Trans>
 				)}
 			</Text>
 		</>

@@ -6,9 +6,15 @@ audience: host
 
 # Deleted data
 
-A deleted conversation, project or workspace disappears at once. It can be restored for a
-number of days (7 unless your organisation changed it). After that dembrane permanently
-deletes it, where permanent deletion is switched on. The page says so when it is not.
+A deleted conversation, project or workspace disappears at once, and can be restored.
+
+Where permanent deletion is switched on, you have a number of days to restore it (7 unless
+your organisation changed it). After that dembrane permanently deletes it. Items deleted
+before permanent deletion was switched on have no time limit.
+
+Where permanent deletion is not switched on, nothing is permanently deleted: every deleted
+item is kept, with its audio and transcript, and can be restored however long ago it was
+deleted. The "Deleted data" page says so.
 
 Workspace admins find "Deleted data" in the workspace settings. Organisation admins find it in
 the organisation settings, under "Security and privacy", on the "Deleted data" page, with the
@@ -18,7 +24,8 @@ deleted workspaces.
 
 - "Restore" brings an item back. A conversation of a deleted project comes back with the
   project. Restore the project first if the conversation was deleted on its own.
-- "Delete permanently" skips the remaining days. It cannot be undone.
+- "Delete permanently" is there where permanent deletion is switched on. It skips the
+  remaining days and cannot be undone.
 - "Undo bulk delete" restores everything one bulk delete took.
 
 ## Delete conversations in bulk
@@ -52,10 +59,11 @@ audio until you delete it too.
 
 ## Time to restore
 
-An organisation admin sets 0 to 30 days. With 0 nothing can be restored, and items are
-permanently deleted within a day. A change also applies to items that are already deleted: a
-shorter time can end the time to restore of items at once. Shortening it shows how many items
-that deletes, asks you to type your organisation's name, needs a login from the last 10 minutes
+An organisation admin sets 0 to 30 days. Where permanent deletion is not switched on, the
+number takes effect once it is. With 0 nothing can be restored, and items are permanently
+deleted within a day. A change also applies to items that are already deleted: a shorter time
+can end the time to restore of items at once. Shortening it shows how many items that
+deletes, asks you to type your organisation's name, needs a login from the last 10 minutes
 and emails every owner.
 
 ## Deletion log and statement

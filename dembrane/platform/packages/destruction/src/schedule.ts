@@ -5,10 +5,14 @@ import type { DestructionEngine } from "./engine";
 import { batches, clientOf, type Sql } from "./sql";
 import { DEFAULT_GRACE_DAYS, METERING_SOURCE, type Target } from "./types";
 
-/** Deleted at least the organisation's undo window ago. `t` is the deleted row. */
-const due = (sql: Sql, now: string) => sql`
+/**
+ * Deleted at least the organisation's undo window ago, and on or after the day permanent
+ * deletion was switched on. `t` is the deleted row.
+ */
+const due = (sql: Sql, now: string, since: Date | null) => sql`
   t.deleted_at is not null and t.deleted_at <= ${now}::timestamptz
-    - make_interval(days => coalesce(s.grace_days, ${DEFAULT_GRACE_DAYS}::int))`;
+    - make_interval(days => coalesce(s.grace_days, ${DEFAULT_GRACE_DAYS}::int))
+  ${since ? sql`and t.deleted_at >= ${since.toISOString()}::timestamptz` : sql``}`;
 
 export interface DueItem extends Target {
   readonly workspaceId: string | null;
@@ -19,25 +23,29 @@ export interface DueItem extends Target {
  * that the sample job would seed again), as are the rows that only meter transcriptions.
  * A workspace that still holds a live project is never destroyed.
  */
-export async function dueItems(sql: Sql, now: string): Promise<DueItem[]> {
+export async function dueItems(
+  sql: Sql,
+  now: string,
+  since: Date | null = null,
+): Promise<DueItem[]> {
   const workspaces = await sql<DueItem[]>`
     select 'workspace' as type, t.id, t.id as "workspaceId" from workspace t
     left join org_destruction_setting s on s.org_id = t.org_id
-    where ${due(sql, now)} and not exists (select 1 from project p
+    where ${due(sql, now, since)} and not exists (select 1 from project p
       where p.workspace_id = t.id and p.deleted_at is null and not p.is_sample)
     order by t.deleted_at, t.id`;
   const projects = await sql<DueItem[]>`
     select 'project' as type, t.id, t.workspace_id as "workspaceId" from project t
     left join workspace w on w.id = t.workspace_id
     left join org_destruction_setting s on s.org_id = w.org_id
-    where ${due(sql, now)} and not t.is_sample
+    where ${due(sql, now, since)} and not t.is_sample
     order by t.deleted_at, t.id`;
   const conversations = await sql<DueItem[]>`
     select 'conversation' as type, t.id, p.workspace_id as "workspaceId" from conversation t
     join project p on p.id = t.project_id
     left join workspace w on w.id = p.workspace_id
     left join org_destruction_setting s on s.org_id = w.org_id
-    where ${due(sql, now)} and not p.is_sample
+    where ${due(sql, now, since)} and not p.is_sample
       and t.source is distinct from ${METERING_SOURCE}
     order by t.deleted_at, t.id`;
   return [...workspaces, ...projects, ...conversations];
@@ -70,15 +78,18 @@ export async function runDue(d: {
   engine: DestructionEngine;
   logger: Logger;
   now: () => Date;
+  /** DESTRUCTION_SINCE: nothing deleted before it is destroyed. */
+  since: Date | null;
 }): Promise<RunResult> {
+  if (d.engine.mode === "execute" && !d.since)
+    throw new Error("DESTRUCTION_SINCE is not set: permanent deletion destroys nothing without it");
   const sql = clientOf(d.db);
   // A stopped destruction of a deleted item is both unfinished and due: once is enough.
   const items = [
     ...new Map(
-      [...(await unfinished(sql)), ...(await dueItems(sql, d.now().toISOString()))].map((i) => [
-        `${i.type}:${i.id}`,
-        i,
-      ]),
+      [...(await unfinished(sql)), ...(await dueItems(sql, d.now().toISOString(), d.since))].map(
+        (i) => [`${i.type}:${i.id}`, i],
+      ),
     ).values(),
   ];
   if (d.engine.mode !== "execute") {

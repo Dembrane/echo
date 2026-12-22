@@ -29,6 +29,8 @@ export const DeletionNotice = ({
 			)}
 			{days === undefined ? (
 				<Question kind={kind} />
+			) : data?.mode === "report" ? (
+				<Restorable kind={kind} />
 			) : (
 				<UndoWindow days={days} kind={kind} />
 			)}
@@ -83,6 +85,14 @@ const Question = ({ kind }: { kind: Kind }) =>
 		<Trans>Delete this project?</Trans>
 	) : (
 		<Trans>Delete this workspace?</Trans>
+	);
+
+/** Where nothing is deleted permanently, what was deleted keeps no time limit. */
+const Restorable = ({ kind }: { kind: Kind }) =>
+	kind === "workspace" ? (
+		<Trans>An organisation admin can restore it.</Trans>
+	) : (
+		<Trans>A workspace admin can restore it.</Trans>
 	);
 
 const UndoWindow = ({ days, kind }: { days: number; kind: Kind }) => {

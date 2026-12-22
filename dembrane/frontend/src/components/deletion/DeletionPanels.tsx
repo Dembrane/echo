@@ -180,6 +180,14 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 				onChange={setEdited}
 				styles={{ wrapper: { width: 120 } }}
 			/>
+			{data.mode === "report" && (
+				<Text size="sm">
+					<Trans>
+						Permanent deletion is not switched on yet: everything deleted can
+						still be restored.
+					</Trans>
+				</Text>
+			)}
 			<Group>
 				<Button
 					variant="filled"
@@ -202,7 +210,14 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 				>
 					{preview.data ? (
 						<Text size="sm">
-							<Destroyed items={preview.data.items} days={shortening} />
+							{data.mode === "report" ? (
+								<Trans>
+									Nothing is lost now. This applies once permanent deletion is
+									switched on.
+								</Trans>
+							) : (
+								<Destroyed items={preview.data.items} days={shortening} />
+							)}
 						</Text>
 					) : (
 						<Skeleton height={20} />

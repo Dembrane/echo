@@ -144,6 +144,7 @@ run("the guard on risky actions", () => {
         accessStore,
         jobs: { enqueue: async () => newId() } as never,
         mode: "execute",
+        since: new Date(0),
         backupRetentionDays: 7,
         onWorkspaceRestored: async () => {},
         now: () => new Date(),

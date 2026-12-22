@@ -40,6 +40,7 @@ import {
   MAX_GRACE_DAYS,
   METERING_SOURCE,
   type MetadataMode,
+  runsOut,
   type Target,
 } from "./types";
 
@@ -49,6 +50,8 @@ export interface DestructionDeps {
   readonly accessStore: AccessStore;
   readonly jobs: JobSink;
   readonly mode: DestructionMode;
+  /** DESTRUCTION_SINCE: what was deleted before it keeps no time limit. */
+  readonly since: Date | null;
   readonly backupRetentionDays: number;
   /** A restored workspace takes its seats back: reconciles its billing account. */
   readonly onWorkspaceRestored: (billingAccountId: string) => Promise<void>;
@@ -114,6 +117,18 @@ export function destructionService(d: DestructionDeps) {
   const deadline = (deletedAt: string, graceDays: number) =>
     new Date(Date.parse(deletedAt) + graceDays * DAY_MS);
 
+  /** When an item stops being restorable; null where nothing will ever destroy it. */
+  const endsAt = (deletedAt: string, graceDays: number) =>
+    runsOut(d.mode, d.since, deletedAt) ? deadline(deletedAt, graceDays) : null;
+
+  /** `runsOut` the other way round, for a query: the rows that keep no time limit. */
+  const kept = (column: string) =>
+    d.mode !== "execute"
+      ? sql`true`
+      : d.since
+        ? sql`${sql(column)} < ${d.since.toISOString()}::timestamptz`
+        : sql`false`;
+
   /**
    * Locks a deleted item that belongs to the scope and is still inside its undo window, the
    * one state in which it can be restored or destroyed now.
@@ -140,8 +155,8 @@ export function destructionService(d: DestructionDeps) {
     }
     if (!row || !belongs || !row.deleted_at) throw new NotFoundError("destruction.not_found");
     if (record && record.status !== "scheduled") throw new ConflictError("destruction.in_progress");
-    if (deadline(row.deleted_at as string, graceDays) <= d.now())
-      throw new ConflictError("destruction.window_closed");
+    const ends = endsAt(row.deleted_at as string, graceDays);
+    if (ends && ends <= d.now()) throw new ConflictError("destruction.window_closed");
     return row;
   }
 
@@ -241,7 +256,8 @@ export function destructionService(d: DestructionDeps) {
       const now = iso();
       const lost = (column: string) => sql`
         ${sql(column)} <= ${now}::timestamptz - make_interval(days => ${days}::int)
-        and ${sql(column)} > ${now}::timestamptz - make_interval(days => ${current}::int)`;
+        and ${sql(column)} > ${now}::timestamptz - make_interval(days => ${current}::int)
+        and not ${kept(column)}`;
       const open = (type: string, column: string) => sql`not exists (
         select 1 from destruction_record r where r.object_type = ${type}
           and r.object_id = ${sql(column)} and r.status <> 'scheduled')`;
@@ -328,7 +344,8 @@ export function destructionService(d: DestructionDeps) {
         left join destruction_record r on r.object_type = i.type and r.object_id = i.id
         left join app_user u on u.id = r.requested_by
         where r.status = 'destroying'
-          or i.deleted_at > ${now}::timestamptz - make_interval(days => ${grace}::int)`;
+          or i.deleted_at > ${now}::timestamptz - make_interval(days => ${grace}::int)
+          or ${kept("i.deleted_at")}`;
       // A project's rows say what goes with it, for the dialog that deletes it for good.
       const rows = await sql`
         select l.*,
@@ -353,7 +370,7 @@ export function destructionService(d: DestructionDeps) {
           project_id: (r.project_id as string | null) ?? null,
           project_name: (r.project_name as string | null) ?? null,
           deleted_at: new Date(r.deleted_at as string).toISOString(),
-          destroy_after: deadline(r.deleted_at as string, grace).toISOString(),
+          destroy_after: endsAt(r.deleted_at as string, grace)?.toISOString() ?? null,
           deleted_by_name: (r.deleted_by_name as string | null) ?? null,
           batch_id: r.trigger === "bulk" ? (r.batch_id as string) : null,
           with_reports: r.with_reports === true,
@@ -409,7 +426,8 @@ export function destructionService(d: DestructionDeps) {
               and r.object_type = 'conversation' and r.status = 'scheduled'
               and c.id = r.object_id and p.id = c.project_id and p.deleted_at is null
               and p.workspace_id = ${workspaceId}
-              and c.deleted_at > ${iso()}::timestamptz - make_interval(days => ${grace}::int)
+              and (c.deleted_at > ${iso()}::timestamptz - make_interval(days => ${grace}::int)
+                or ${kept("c.deleted_at")})
             returning c.id
           )
           delete from destruction_record where object_type = 'conversation'
@@ -447,7 +465,8 @@ export function destructionService(d: DestructionDeps) {
         left join destruction_record r on r.object_type = 'workspace' and r.object_id = w.id
         left join app_user u on u.id = r.requested_by
         where w.org_id = ${orgId} and w.deleted_at is not null and (r.status = 'destroying'
-          or w.deleted_at > ${iso()}::timestamptz - make_interval(days => ${grace}::int))
+          or w.deleted_at > ${iso()}::timestamptz - make_interval(days => ${grace}::int)
+          or ${kept("w.deleted_at")})
         order by w.deleted_at desc, w.id`;
       return {
         ...info(grace),
@@ -456,7 +475,7 @@ export function destructionService(d: DestructionDeps) {
           id: r.id as string,
           name: (r.name as string | null) ?? null,
           deleted_at: new Date(r.deleted_at as string).toISOString(),
-          destroy_after: deadline(r.deleted_at as string, grace).toISOString(),
+          destroy_after: endsAt(r.deleted_at as string, grace)?.toISOString() ?? null,
           deleted_by_name: (r.deleted_by_name as string | null) ?? null,
           destroying: r.status === "destroying",
           /** What goes with it, for the dialog that deletes it for good. */

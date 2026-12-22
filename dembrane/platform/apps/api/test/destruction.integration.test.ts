@@ -98,6 +98,8 @@ run("permanent deletion", () => {
   const seats: string[] = [];
   const byId = new Map<string, Signed>();
   const now = () => new Date();
+  /** DESTRUCTION_SINCE: the day permanent deletion was switched on, long ago unless a test says. */
+  let since: Date | null = new Date(0);
 
   const engine = (mode: DestructionMode = "execute", audio = s.audio) =>
     destructionEngine({
@@ -111,7 +113,7 @@ run("permanent deletion", () => {
       now,
     });
   const daily = (mode: DestructionMode = "execute") =>
-    runDue({ db: database.db, engine: engine(mode), logger, now });
+    runDue({ db: database.db, engine: engine(mode), logger, now, since });
 
   /** What the owners hear about a shorter window; silent unless a test listens. */
   let graceNotice: DestructionDeps["onGraceShortened"] = async () => {};
@@ -148,6 +150,7 @@ run("permanent deletion", () => {
         accessStore: new DrizzleAccessStore(database.db),
         jobs: jobs as never,
         mode,
+        since,
         backupRetentionDays: 7,
         onWorkspaceRestored: async (id) => {
           seats.push(id);
@@ -344,6 +347,68 @@ run("permanent deletion", () => {
     );
     expect(res.data.code).toBe("destruction.disabled");
     await sql`update conversation set deleted_at = ${ago(8)} where id = ${c.id}`;
+  });
+
+  test("in report mode a deleted item is listed and restorable however long ago", async () => {
+    const { c } = await seeded();
+    await deleteConversation(c.id, 40);
+    const list = await call(anne, "GET", `${base()}/recently-deleted`, undefined, "report");
+    expect(list.data.items.find((i) => i.id === c.id)).toMatchObject({ destroy_after: null });
+    const preview = await call(
+      anne,
+      "GET",
+      `${orgBase()}/settings/preview?grace_days=0`,
+      undefined,
+      "report",
+    );
+    expect(preview.data).toMatchObject({ items: 0 });
+    const res = await call(
+      anne,
+      "POST",
+      `${base()}/restore`,
+      { type: "conversation", id: c.id },
+      "report",
+    );
+    expect(res.status).toBe(200);
+  });
+
+  test("what was deleted before the start date is never destroyed by the run, and stays restorable", async () => {
+    const before = await seeded();
+    const after = await seeded();
+    await deleteConversation(before.c.id, 40);
+    await deleteConversation(after.c.id, 10);
+    since = new Date(Date.now() - 20 * 86_400_000);
+    try {
+      const list = await call(anne, "GET", `${base()}/recently-deleted`);
+      const listed = list.data.items.map((i) => i.id);
+      expect(listed).toContain(before.c.id);
+      expect(listed).not.toContain(after.c.id);
+      expect(list.data.items.find((i) => i.id === before.c.id)).toMatchObject({
+        destroy_after: null,
+      });
+      await daily();
+      expect(await exists("conversation", before.c.id)).toBe(true);
+      expect(await exists("conversation", after.c.id)).toBe(false);
+      const res = await call(anne, "POST", `${base()}/restore`, {
+        type: "conversation",
+        id: before.c.id,
+      });
+      expect(res.status).toBe(200);
+    } finally {
+      since = new Date(0);
+    }
+  });
+
+  test("without a start date the run destroys nothing", async () => {
+    const { c } = await seeded();
+    await deleteConversation(c.id, 8);
+    since = null;
+    try {
+      await expect(daily()).rejects.toThrow("DESTRUCTION_SINCE");
+      expect(await exists("conversation", c.id)).toBe(true);
+    } finally {
+      since = new Date(0);
+    }
   });
 
   test("after destroying a conversation nothing holds its id, and nothing else is lost", async () => {
@@ -683,6 +748,7 @@ run("permanent deletion", () => {
       audioPaths: s.audioPaths,
       logger,
       mode: "execute",
+      since: new Date(0),
       backupRetentionDays: 7,
     });
     await queue.start(worker.jobs);
@@ -1271,6 +1337,7 @@ run("permanent deletion", () => {
       engine: engine("execute", counted),
       logger,
       now,
+      since,
     });
     expect(out.failed).toBe(0);
     expect(listings).toBe(1);

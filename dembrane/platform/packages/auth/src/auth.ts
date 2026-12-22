@@ -229,7 +229,7 @@ export function createAuth(opts: AuthOptions) {
           await opts.sendCode(email, otp, type);
         },
       }),
-      twoStepSignIn(opts.db, { loginURL }),
+      twoStepSignIn({ loginURL }),
       twoStepRules(opts.db),
       bearer(),
       oneBrowser({ db: opts.db, onOverlap: opts.onOverlap }),

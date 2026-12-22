@@ -95,7 +95,7 @@ type Answer = { headers?: Headers | null; response?: unknown } | undefined;
  * Better Auth's two-factor plugin, asked on every way in. `loginURL` is the dashboard page
  * that takes the code after a redirect.
  */
-export function twoStepSignIn(db: Db, opts: { loginURL: string }) {
+export function twoStepSignIn(opts: { loginURL: string }) {
   const plugin = twoFactor({
     issuer: "dembrane",
     // Code, Google and Microsoft accounts have no password; `recentOrPassword` below

@@ -13,5 +13,5 @@ export default {
   popcorn: { showFlow: true },
   accounts: { offerMessages: true },
   samples: { enabled: true },
-  destruction: { mode: "execute", backupRetentionDays: 7 },
+  destruction: { mode: "execute", backupRetentionDays: 7, since: "2000-01-01" },
 } satisfies Environment;

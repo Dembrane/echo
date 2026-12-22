@@ -22,7 +22,8 @@ export interface DeletedItem {
 	name: string | null;
 	project_name?: string | null;
 	deleted_at: string;
-	destroy_after: string;
+	/** When the time to restore ends; null where nothing will delete it. */
+	destroy_after: string | null;
 	deleted_by_name: string | null;
 	/** Set when the item went in a bulk delete, which can be undone as one. */
 	batch_id?: string | null;

@@ -5,6 +5,13 @@ export type { DestroyableType };
 /** `report` logs what would be destroyed and changes nothing; `execute` destroys. */
 export type DestructionMode = "report" | "execute";
 
+/**
+ * Whether the daily run ever destroys an item deleted then. Only one it will has a time to
+ * restore that ends; every other stays restorable.
+ */
+export const runsOut = (mode: DestructionMode, since: Date | null, deletedAt: string): boolean =>
+  mode === "execute" && (!since || Date.parse(deletedAt) >= since.getTime());
+
 export type MetadataMode = "delete" | "anonymise" | "keep";
 export const METADATA_MODES: readonly MetadataMode[] = ["delete", "anonymise", "keep"];
 

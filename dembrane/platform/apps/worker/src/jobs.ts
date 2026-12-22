@@ -275,6 +275,7 @@ export function registrations(deps: {
       audioPaths: deps.conversations.audioUrls,
       logger,
       mode: config.destruction.mode,
+      since: config.destruction.since ? new Date(config.destruction.since) : null,
       backupRetentionDays: config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
     }),
     // Every workspace's best-practices sample where samples are on, but none in the synthetic

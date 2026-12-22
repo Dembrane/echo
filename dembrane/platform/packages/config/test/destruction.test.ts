@@ -9,7 +9,15 @@ describe("the backup retention a destruction is dated with", () => {
     expect(() => prod({ DESTRUCTION_MODE: "execute" })).toThrow(
       /BACKUP_RETENTION_DAYS.*required when DESTRUCTION_MODE is execute/,
     );
-    expect(prod({ DESTRUCTION_MODE: "execute", BACKUP_RETENTION_DAYS: "14" })).toMatchObject({
+    expect(() => prod({ DESTRUCTION_MODE: "execute", BACKUP_RETENTION_DAYS: "14" })).toThrow(
+      /DESTRUCTION_SINCE.*required when DESTRUCTION_MODE is execute/,
+    );
+    const both = {
+      DESTRUCTION_MODE: "execute",
+      BACKUP_RETENTION_DAYS: "14",
+      DESTRUCTION_SINCE: "2027-02-01",
+    };
+    expect(prod(both)).toMatchObject({
       mode: "execute",
       backupRetentionDays: 14,
     });
