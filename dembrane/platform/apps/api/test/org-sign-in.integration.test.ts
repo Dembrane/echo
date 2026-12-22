@@ -494,6 +494,13 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
     return enabled.body.backupCodes as string[];
   };
 
+  /** Their sessions count as having given the code, which changing two-step asks for. */
+  const gaveCode = (userId: string) =>
+    database.db
+      .update(schema.auth_session)
+      .set({ secondStepAt: new Date() })
+      .where(eq(schema.auth_session.userId, userId));
+
   const connectionRow = async (orgId: string) =>
     (
       await database.db
@@ -2225,6 +2232,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         .update(schema.auth_user)
         .set({ twoFactorEnabled: true })
         .where(eq(schema.auth_user.id, o.member.id));
+      await gaveCode(o.member.id);
       const [before] = await sessionsOf(o.member);
       const changed = await authPost(browsers.microsoft, "/two-factor/disable", {
         password: PASSWORD,
@@ -2457,6 +2465,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const demoted = await call(other, "PATCH", member(elsewhere, o.member), { role: "member" });
       expect(demoted.status).toBe(200);
       expect(await agentLive(grant)).toBe(true);
+      await gaveCode(o.member.id);
       const off = await authPost(browser, "/two-factor/disable", { password: PASSWORD });
       expect(off.status).toBe(200);
       expect(await agentLive(grant)).toBe(true);
@@ -2480,6 +2489,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await mark(false);
       const { browser } = await passwordSignIn(outside.email);
       await mark(true);
+      await gaveCode(outside.id);
 
       const off = await authPost(browser, "/two-factor/disable", { password: PASSWORD });
       expect(off.status).toBe(200);
