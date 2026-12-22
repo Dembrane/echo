@@ -88,7 +88,9 @@ describe("resolveNextPath", () => {
 
 		it("lands a signer on the document without a workspace in the org", () => {
 			expect(resolveNextPath(sign, [])).toBe(sign);
-			expect(resolveNextPath(`/nl-NL${sign}`, workspaces)).toBe(`/nl-NL${sign}`);
+			expect(resolveNextPath(`/nl-NL${sign}`, workspaces)).toBe(
+				`/nl-NL${sign}`,
+			);
 			expect(resolveNextPath(account, [])).toBe(account);
 		});
 
@@ -102,10 +104,14 @@ describe("resolveNextPath", () => {
 			expect(isAccountPath(sign)).toBe(true);
 			expect(isAccountPath(`${sign}?x=1#top`)).toBe(true);
 			expect(isAccountPath(`/o/${ORG_B}/account/documents/${DOC}`)).toBe(false);
-			expect(isAccountPath(`/o/${ORG_B}/account/documents/not-a-uuid/sign`)).toBe(false);
+			expect(
+				isAccountPath(`/o/${ORG_B}/account/documents/not-a-uuid/sign`),
+			).toBe(false);
 			expect(isAccountPath("/o/not-a-uuid/account")).toBe(false);
 			expect(isAccountPath(`/o/${ORG_B}/members`)).toBe(false);
-			expect(resolveNextPath(`/o/${ORG_B}/account/documents/${DOC}`, [])).toBeNull();
+			expect(
+				resolveNextPath(`/o/${ORG_B}/account/documents/${DOC}`, []),
+			).toBeNull();
 		});
 	});
 });

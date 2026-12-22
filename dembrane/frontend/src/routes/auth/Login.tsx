@@ -183,6 +183,8 @@ export const LoginRoute = () => {
 	} | null>(null);
 	const [replacing, setReplacing] = useState(false);
 	const [replacementError, setReplacementError] = useState("");
+	// The chosen device, while the server still wants the two-step code first.
+	const [codeFor, setCodeFor] = useState("");
 	const microsoft = useMicrosoftSignIn();
 	// The typed address when its organisation signs in with Microsoft: the password gives
 	// way to the Microsoft button. Owners may ask for the password back.
@@ -334,6 +336,7 @@ export const LoginRoute = () => {
 		if (!elsewhere || replacing) return;
 		setReplacing(true);
 		setReplacementError("");
+		setCodeFor("");
 		try {
 			await replaceOtherDevice(sessionId);
 			await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
@@ -358,9 +361,13 @@ export const LoginRoute = () => {
 				);
 				return;
 			}
+			const code = authErrorCode(error);
+			if (code === "TWO_STEP_CODE_REQUIRED") {
+				setCodeFor(sessionId);
+				return;
+			}
 			const state = await otherSessions().catch(() => null);
 			if (state?.held) setElsewhere({ ...elsewhere, devices: state.devices });
-			const code = authErrorCode(error);
 			setReplacementError(
 				code === "HTTP_409" || code === "CONFLICT"
 					? t`Your active devices changed. Choose a device again.`
@@ -373,6 +380,7 @@ export const LoginRoute = () => {
 
 	const stayLoggedOut = async () => {
 		setElsewhere(null);
+		setCodeFor("");
 		setOtpRequired(false);
 		setCode("");
 		await signOut().catch(() => {});
@@ -674,6 +682,7 @@ export const LoginRoute = () => {
 					error={replacementError}
 					onConfirm={logInOnThisDevice}
 					onCancel={stayLoggedOut}
+					onCode={codeFor ? () => void logInOnThisDevice(codeFor) : undefined}
 				/>
 			)}
 			<Stack className="h-full">

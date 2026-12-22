@@ -790,6 +790,52 @@ it("signing out a selected device lands on onboarding with the fresh /v2/me, not
 	).toEqual({ sessionId: "laptop-session" });
 }, 15_000);
 
+it("a sign-in that still owes the two-step code gives it before signing a device out", async () => {
+	let given = false;
+	let held = true;
+	const calls = stubFetch((url) => {
+		if (url.endsWith("/auth/sign-in/email")) return json(200, {});
+		if (url.endsWith("/auth/other-sessions"))
+			return json(200, { devices: activeDevices, held, since: null });
+		if (url.endsWith("/auth/two-factor/verify-backup-code")) {
+			given = true;
+			return json(200, {});
+		}
+		if (url.endsWith("/auth/other-sessions/replace-device")) {
+			if (!given) return json(403, { code: "TWO_STEP_CODE_REQUIRED" });
+			held = false;
+			return json(200, {});
+		}
+		if (url.endsWith("/v2/me"))
+			return held
+				? json(401, {})
+				: json(200, { has_pending_invites: true, onboarding_completed: false });
+		return undefined;
+	});
+	wrap(
+		<Routes>
+			<Path path="/login" element={<LoginRoute />} />
+			<Path path="/:language/onboarding" element={<p>signed in</p>} />
+		</Routes>,
+		"/login",
+	);
+	logIn("host@example.com");
+	await screen.findByTestId("auth-login-elsewhere", {}, { timeout: 5000 });
+	fireEvent.click(screen.getByRole("radio", { name: /Chrome on Windows/ }));
+	fireEvent.click(screen.getByTestId("auth-login-elsewhere-confirm"));
+	fireEvent.click(await screen.findByTestId("two-step-code-switch"));
+	fireEvent.change(screen.getByTestId("two-step-recovery-input"), {
+		target: { value: "abcde-fghij" },
+	});
+	fireEvent.click(screen.getByTestId("two-step-code-submit"));
+	await screen.findByText("signed in", {}, { timeout: 5000 });
+	expect(
+		calls.filter((call) =>
+			call.url.endsWith("/auth/other-sessions/replace-device"),
+		),
+	).toHaveLength(2);
+}, 15_000);
+
 it("cancelling a third-device sign-in never asks to replace another device", async () => {
 	const calls = stubFetch((url) => {
 		if (url.endsWith("/auth/sign-in/email")) return json(200, {});

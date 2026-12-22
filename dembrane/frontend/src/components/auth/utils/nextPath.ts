@@ -41,7 +41,8 @@ export const extractOrgIdFromPath = (path: string): string | null =>
 /** /o/:orgId/account, and /o/:orgId/account/documents/:docId/sign. */
 export const isAccountPath = (path: string): boolean => {
 	const s = pathSegments(path);
-	if (s[0] !== "o" || !UUID_RE.test(s[1] ?? "") || s[2] !== "account") return false;
+	if (s[0] !== "o" || !UUID_RE.test(s[1] ?? "") || s[2] !== "account")
+		return false;
 	if (s.length === 3) return true;
 	return (
 		s.length === 6 &&

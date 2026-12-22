@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Button, Radio, Stack, Text, Title } from "@mantine/core";
 import { useEffect, useState } from "react";
+import { CodeStep } from "@/components/twoStep/CodeStep";
 import type { OtherDevice } from "@/lib/auth";
 import { testId } from "@/lib/testUtils";
 
@@ -23,12 +24,15 @@ export const SignedInElsewhere = ({
 	error,
 	onConfirm,
 	onCancel,
+	onCode,
 }: {
 	devices: OtherDevice[];
 	loading: boolean;
 	error?: string;
 	onConfirm: (sessionId: string) => void;
 	onCancel: () => void;
+	/** Set when this sign-in still owes its two-step code; called once it is given. */
+	onCode?: () => void;
 }) => {
 	const [ready, setReady] = useState(false);
 	const [choice, setChoice] = useState("");
@@ -77,104 +81,122 @@ export const SignedInElsewhere = ({
 						width: "100%",
 					}}
 				>
-					<Stack gap="lg">
-						<Stack gap="xs">
+					{onCode ? (
+						<Stack gap="lg">
 							<Title order={2}>
-								<Trans>Choose a device to sign out</Trans>
+								<Trans>Two-step sign-in</Trans>
 							</Title>
-							<Text size="sm" lh={1.6}>
-								<Trans>
-									Your account can be signed in on up to two devices. Choose one
-									to sign out so you can continue here.
-								</Trans>
-							</Text>
-							<Text size="xs" c="dimmed" lh={1.6}>
-								<Trans>
-									Sharing this login with a colleague? An admin of your
-									organisation can invite them, so each of you has a login of
-									your own.
-								</Trans>
-							</Text>
-						</Stack>
-						<Radio.Group
-							value={selected}
-							onChange={setChoice}
-							aria-label={t`Choose a device to sign out`}
-						>
-							<Stack gap="md">
-								{devices.map((device) => {
-									const label = nameOf(device);
-									const lastActiveAt = new Date(
-										device.lastActiveAt,
-									).toLocaleString(undefined, {
-										dateStyle: "medium",
-										timeStyle: "short",
-									});
-									return (
-										<Radio
-											data-testid="signed-in-elsewhere-last-active-radio"
-											key={device.id}
-											value={device.id}
-											disabled={loading}
-											label={
-												<Stack gap={0}>
-													<Text size="sm">{label}</Text>
-													<Text size="xs" c="dimmed">
-														<Trans>Last active {lastActiveAt}</Trans>
-													</Text>
-												</Stack>
-											}
-										/>
-									);
-								})}
-							</Stack>
-						</Radio.Group>
-						<Stack gap="sm">
-							{error && (
-								<Text role="alert" c="red" size="sm">
-									{error}
-								</Text>
-							)}
-							<Button
-								variant="filled"
-								fullWidth
-								size="md"
-								loading={loading}
-								disabled={!selected}
-								onClick={() => {
-									if (selected) onConfirm(selected);
-								}}
-								{...testId("auth-login-elsewhere-confirm")}
-							>
-								<Trans>Sign out selected device and continue</Trans>
-							</Button>
-							<Text size="xs" c="dimmed">
-								{devices.length <= 2 ? (
-									<Trans>The other device will stay signed in.</Trans>
-								) : stayingName ? (
-									<Trans>
-										{stayingName} will stay signed in. Your other devices will
-										be signed out.
-									</Trans>
-								) : (
-									<Trans>
-										Only your most recently active other device will stay signed
-										in.
-									</Trans>
-								)}
-							</Text>
+							<CodeStep onDone={onCode} />
 							<Button
 								fullWidth
 								variant="subtle"
 								color="gray"
-								disabled={loading}
 								onClick={onCancel}
 								{...testId("auth-login-elsewhere-cancel")}
 							>
 								<Trans>Back to log in</Trans>
 							</Button>
 						</Stack>
-					</Stack>
+					) : (
+						<Stack gap="lg">
+							<Stack gap="xs">
+								<Title order={2}>
+									<Trans>Choose a device to sign out</Trans>
+								</Title>
+								<Text size="sm" lh={1.6}>
+									<Trans>
+										Your account can be signed in on up to two devices. Choose
+										one to sign out so you can continue here.
+									</Trans>
+								</Text>
+								<Text size="xs" c="dimmed" lh={1.6}>
+									<Trans>
+										Sharing this login with a colleague? An admin of your
+										organisation can invite them, so each of you has a login of
+										your own.
+									</Trans>
+								</Text>
+							</Stack>
+							<Radio.Group
+								value={selected}
+								onChange={setChoice}
+								aria-label={t`Choose a device to sign out`}
+							>
+								<Stack gap="md">
+									{devices.map((device) => {
+										const label = nameOf(device);
+										const lastActiveAt = new Date(
+											device.lastActiveAt,
+										).toLocaleString(undefined, {
+											dateStyle: "medium",
+											timeStyle: "short",
+										});
+										return (
+											<Radio
+												data-testid="signed-in-elsewhere-last-active-radio"
+												key={device.id}
+												value={device.id}
+												disabled={loading}
+												label={
+													<Stack gap={0}>
+														<Text size="sm">{label}</Text>
+														<Text size="xs" c="dimmed">
+															<Trans>Last active {lastActiveAt}</Trans>
+														</Text>
+													</Stack>
+												}
+											/>
+										);
+									})}
+								</Stack>
+							</Radio.Group>
+							<Stack gap="sm">
+								{error && (
+									<Text role="alert" c="red" size="sm">
+										{error}
+									</Text>
+								)}
+								<Button
+									variant="filled"
+									fullWidth
+									size="md"
+									loading={loading}
+									disabled={!selected}
+									onClick={() => {
+										if (selected) onConfirm(selected);
+									}}
+									{...testId("auth-login-elsewhere-confirm")}
+								>
+									<Trans>Sign out selected device and continue</Trans>
+								</Button>
+								<Text size="xs" c="dimmed">
+									{devices.length <= 2 ? (
+										<Trans>The other device will stay signed in.</Trans>
+									) : stayingName ? (
+										<Trans>
+											{stayingName} will stay signed in. Your other devices will
+											be signed out.
+										</Trans>
+									) : (
+										<Trans>
+											Only your most recently active other device will stay
+											signed in.
+										</Trans>
+									)}
+								</Text>
+								<Button
+									fullWidth
+									variant="subtle"
+									color="gray"
+									disabled={loading}
+									onClick={onCancel}
+									{...testId("auth-login-elsewhere-cancel")}
+								>
+									<Trans>Back to log in</Trans>
+								</Button>
+							</Stack>
+						</Stack>
+					)}
 				</div>
 			</div>
 		</div>
