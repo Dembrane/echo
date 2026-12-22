@@ -119,6 +119,10 @@ msgstr "Potvrzeno: {confirmedBy}, {confirmedOn}."
 msgid "Copied"
 msgstr "Zkopírováno"
 
+#: src/components/twoStep/SetupStep.tsx
+msgid "Copy"
+msgstr "Kopírovat"
+
 #: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copy codes"
 msgstr "Kopírovat kódy"
@@ -389,6 +393,10 @@ msgstr "Přestat vyžadovat"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Stop requiring two-step sign-in?"
 msgstr "Přestat vyžadovat dvoufázové přihlášení?"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Tap the QR code to open your authenticator app, then enter the 6-digit code it shows."
+msgstr "Klepnutím na QR kód otevřete ověřovací aplikaci a potom zadejte šestimístný kód, který zobrazí."
 
 #: src/components/twoStep/SetupStep.tsx
 #: src/components/twoStep/CodeStep.tsx

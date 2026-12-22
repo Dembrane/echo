@@ -119,6 +119,10 @@ msgstr "Confirmé par {confirmedBy} le {confirmedOn}."
 msgid "Copied"
 msgstr "Copié"
 
+#: src/components/twoStep/SetupStep.tsx
+msgid "Copy"
+msgstr "Copier"
+
 #: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copy codes"
 msgstr "Copier les codes"
@@ -389,6 +393,10 @@ msgstr "Ne plus l'exiger"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Stop requiring two-step sign-in?"
 msgstr "Ne plus exiger la connexion en deux étapes ?"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Tap the QR code to open your authenticator app, then enter the 6-digit code it shows."
+msgstr "Touchez le code QR pour ouvrir votre application d'authentification, puis saisissez le code à 6 chiffres qu'elle affiche."
 
 #: src/components/twoStep/SetupStep.tsx
 #: src/components/twoStep/CodeStep.tsx

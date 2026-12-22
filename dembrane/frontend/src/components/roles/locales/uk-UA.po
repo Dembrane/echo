@@ -28,6 +28,11 @@ msgstr "{0, plural, one {# дозвіл} few {# дозволи} many {# дозв
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 msgstr "{0, plural, one {Збереження одразу змінить доступ # учасника.} few {Збереження одразу змінить доступ # учасників.} many {Збереження одразу змінить доступ # учасників.} other {Збереження одразу змінить доступ # учасника.}}"
 
+#. placeholder {0}: row.two_step_skips_left ?? 0
+#: src/components/roles/AccessReportPanel.tsx
+msgid "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}"
+msgstr "{0, plural, one {Двоетапний вхід не налаштовано, можна пропустити ще # раз} few {Двоетапний вхід не налаштовано, можна пропустити ще # рази} many {Двоетапний вхід не налаштовано, можна пропустити ще # разів} other {Двоетапний вхід не налаштовано, можна пропустити ще # разу}}"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "{accessThrough}, given by {giver}. Since {date}"
 msgstr "{accessThrough}, надано {giver}. З {date}"
@@ -461,12 +466,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Ця роль має дозволи, яких у Вас немає, тому Ви не можете її змінити."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step sign-in off"
-msgstr "Двоетапний вхід вимкнено"
+msgid "Two-step sign-in not set up"
+msgstr "Двоетапний вхід не налаштовано"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step sign-in off"
+#~ msgstr "Двоетапний вхід вимкнено"
 
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Two-step sign-in on"
 msgstr "Двоетапний вхід увімкнено"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Two-step sign-in set up with Microsoft"
+msgstr "Двоетапний вхід налаштовано через Microsoft"
 
 #: src/components/roles/AccessReportPanel.tsx
 #~ msgid "Two-step verification off"

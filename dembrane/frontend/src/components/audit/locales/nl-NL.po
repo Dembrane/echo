@@ -31,6 +31,10 @@ msgid "{n} months"
 msgstr "{n} maanden"
 
 #: src/components/audit/Changes.tsx
+msgid "{name}: {before} to {after}"
+msgstr "{name}: van {before} naar {after}"
+
+#: src/components/audit/Changes.tsx
 msgid "{value, plural, one {# day} other {# days}}"
 msgstr "{value, plural, one {# dag} other {# dagen}}"
 

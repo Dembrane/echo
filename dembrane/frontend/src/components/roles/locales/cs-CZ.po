@@ -28,6 +28,11 @@ msgstr "{0, plural, one {# oprávnění} few {# oprávnění} many {# oprávněn
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 msgstr "{0, plural, one {Uložením se hned změní přístup # člena.} few {Uložením se hned změní přístup # členů.} many {Uložením se hned změní přístup # člena.} other {Uložením se hned změní přístup # členů.}}"
 
+#. placeholder {0}: row.two_step_skips_left ?? 0
+#: src/components/roles/AccessReportPanel.tsx
+msgid "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}"
+msgstr "{0, plural, one {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát} few {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát} other {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát}}"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "{accessThrough}, given by {giver}. Since {date}"
 msgstr "{accessThrough}, udělil/a {giver}. Od {date}"
@@ -461,12 +466,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Tato role má oprávnění, která nemáte, a proto ji nemůžete změnit."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step sign-in off"
-msgstr "Dvoufázové přihlášení vypnuto"
+msgid "Two-step sign-in not set up"
+msgstr "Dvoufázové přihlášení není nastaveno"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step sign-in off"
+#~ msgstr "Dvoufázové přihlášení vypnuto"
 
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Two-step sign-in on"
 msgstr "Dvoufázové přihlášení zapnuto"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Two-step sign-in set up with Microsoft"
+msgstr "Dvoufázové přihlášení nastaveno přes Microsoft"
 
 #: src/components/roles/AccessReportPanel.tsx
 #~ msgid "Two-step verification off"

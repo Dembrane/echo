@@ -119,6 +119,10 @@ msgstr "Підтверджено: {confirmedBy}, {confirmedOn}."
 msgid "Copied"
 msgstr "Скопійовано"
 
+#: src/components/twoStep/SetupStep.tsx
+msgid "Copy"
+msgstr "Копіювати"
+
 #: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copy codes"
 msgstr "Скопіювати коди"
@@ -389,6 +393,10 @@ msgstr "Скасувати вимогу"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Stop requiring two-step sign-in?"
 msgstr "Скасувати вимогу двоетапного входу?"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Tap the QR code to open your authenticator app, then enter the 6-digit code it shows."
+msgstr "Торкніться QR-коду, щоб відкрити застосунок автентифікації, а потім введіть 6-значний код, який він покаже."
 
 #: src/components/twoStep/SetupStep.tsx
 #: src/components/twoStep/CodeStep.tsx

@@ -88,8 +88,10 @@
     "Sign agreements": "Podepisovat smlouvy",
     "Since": "Od",
     "This role has permissions you don't have, so you can't change it.": "Tato role má oprávnění, která nemáte, a proto ji nemůžete změnit.",
+    "Two-step sign-in not set up": "Dvoufázové přihlášení není nastaveno",
     "Two-step sign-in off": "Dvoufázové přihlášení vypnuto",
     "Two-step sign-in on": "Dvoufázové přihlášení zapnuto",
+    "Two-step sign-in set up with Microsoft": "Dvoufázové přihlášení nastaveno přes Microsoft",
     "Two-step verification off": "Dvoufázové ověření vypnuto",
     "Two-step verification on": "Dvoufázové ověření zapnuto",
     "Use chat": "Používat chat",
@@ -105,6 +107,7 @@
     "dembrane support visit": "Návštěva podpory dembrane",
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# oprávnění} few {# oprávnění} many {# oprávnění} other {# oprávnění}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Uložením se hned změní přístup # člena.} few {Uložením se hned změní přístup # členů.} many {Uložením se hned změní přístup # člena.} other {Uložením se hned změní přístup # členů.}}",
+    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát} few {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát} other {Dvoufázové přihlášení není nastaveno, lze přeskočit ještě #krát}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, udělil/a {giver}. Od {date}"
   },
   "de-DE": {
@@ -204,8 +207,10 @@
     "Sign agreements": "Verträge unterzeichnen",
     "Since": "Seit",
     "This role has permissions you don't have, so you can't change it.": "Diese Rolle hat Berechtigungen, die Sie nicht haben. Sie können sie daher nicht ändern.",
+    "Two-step sign-in not set up": "Zwei-Faktor-Anmeldung nicht eingerichtet",
     "Two-step sign-in off": "Zwei-Faktor-Anmeldung aus",
     "Two-step sign-in on": "Zwei-Faktor-Anmeldung an",
+    "Two-step sign-in set up with Microsoft": "Zwei-Faktor-Anmeldung über Microsoft eingerichtet",
     "Two-step verification off": "Zweistufige Verifizierung aus",
     "Two-step verification on": "Zweistufige Verifizierung an",
     "Use chat": "Chat verwenden",
@@ -222,6 +227,7 @@
     "{0, plural, one {# member} other {# members}}": "{0, plural, one {# Mitglied} other {# Mitglieder}}",
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# Berechtigung} other {# Berechtigungen}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Speichern ändert sofort den Zugriff von # Mitglied.} other {Speichern ändert sofort den Zugriff von # Mitgliedern.}}",
+    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Zwei-Faktor-Anmeldung nicht eingerichtet, noch # Mal überspringbar} other {Zwei-Faktor-Anmeldung nicht eingerichtet, noch # Mal überspringbar}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, erteilt von {giver}. Seit {date}"
   },
   "es-ES": {
@@ -321,8 +327,10 @@
     "Sign agreements": "Firmar acuerdos",
     "Since": "Desde",
     "This role has permissions you don't have, so you can't change it.": "Este rol tiene permisos que tú no tienes, así que no puedes cambiarlo.",
+    "Two-step sign-in not set up": "Verificación en dos pasos sin configurar",
     "Two-step sign-in off": "Verificación en dos pasos desactivada",
     "Two-step sign-in on": "Verificación en dos pasos activada",
+    "Two-step sign-in set up with Microsoft": "Verificación en dos pasos configurada con Microsoft",
     "Two-step verification off": "Verificación en dos pasos desactivada",
     "Two-step verification on": "Verificación en dos pasos activada",
     "Use chat": "Usar el chat",
@@ -339,6 +347,7 @@
     "{0, plural, one {# member} other {# members}}": "{0, plural, one {# miembro} other {# miembros}}",
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# permiso} other {# permisos}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Al guardar cambia al instante el acceso de # miembro.} other {Al guardar cambia al instante el acceso de # miembros.}}",
+    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Verificación en dos pasos sin configurar, queda # omisión} other {Verificación en dos pasos sin configurar, quedan # omisiones}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, otorgado por {giver}. Desde el {date}"
   },
   "fr-FR": {
@@ -436,8 +445,10 @@
     "Sign agreements": "Signer des accords",
     "Since": "Depuis",
     "This role has permissions you don't have, so you can't change it.": "Ce rôle a des autorisations que vous n'avez pas, vous ne pouvez donc pas le modifier.",
+    "Two-step sign-in not set up": "Connexion en deux étapes non configurée",
     "Two-step sign-in off": "Connexion en deux étapes désactivée",
     "Two-step sign-in on": "Connexion en deux étapes activée",
+    "Two-step sign-in set up with Microsoft": "Connexion en deux étapes configurée via Microsoft",
     "Two-step verification off": "Validation en deux étapes désactivée",
     "Two-step verification on": "Validation en deux étapes activée",
     "Use chat": "Utiliser le chat",
@@ -454,6 +465,7 @@
     "{0, plural, one {# member} other {# members}}": "{0, plural, one {# membre} other {# membres}}",
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# autorisation} other {# autorisations}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {L'enregistrement modifie immédiatement l'accès de # membre.} other {L'enregistrement modifie immédiatement l'accès de # membres.}}",
+    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Connexion en deux étapes non configurée, # report restant} other {Connexion en deux étapes non configurée, # reports restants}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, attribué par {giver}. Depuis le {date}"
   },
   "it-IT": {
@@ -553,8 +565,10 @@
     "Sign agreements": "Firmare accordi",
     "Since": "Dal",
     "This role has permissions you don't have, so you can't change it.": "Questo ruolo ha permessi che non hai, quindi non puoi modificarlo.",
+    "Two-step sign-in not set up": "Verifica in due passaggi non configurata",
     "Two-step sign-in off": "Verifica in due passaggi disattivata",
     "Two-step sign-in on": "Verifica in due passaggi attivata",
+    "Two-step sign-in set up with Microsoft": "Verifica in due passaggi configurata con Microsoft",
     "Two-step verification off": "Verifica in due passaggi disattivata",
     "Two-step verification on": "Verifica in due passaggi attivata",
     "Use chat": "Usare la chat",
@@ -571,6 +585,7 @@
     "{0, plural, one {# member} other {# members}}": "{0, plural, one {# membro} other {# membri}}",
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# permesso} other {# permessi}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Il salvataggio cambia subito l'accesso di # membro.} other {Il salvataggio cambia subito l'accesso di # membri.}}",
+    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Verifica in due passaggi non configurata, # rinvio rimasto} other {Verifica in due passaggi non configurata, # rinvii rimasti}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, concesso da {giver}. Da {date}"
   },
   "nl-NL": {
@@ -657,8 +672,10 @@
     "Sign agreements": "Overeenkomsten ondertekenen",
     "Since": "Sinds",
     "This role has permissions you don't have, so you can't change it.": "Deze rol heeft rechten die jij niet hebt, dus je kunt hem niet wijzigen.",
+    "Two-step sign-in not set up": "Tweestapsverificatie niet ingesteld",
     "Two-step sign-in off": "Tweestapsverificatie uit",
     "Two-step sign-in on": "Tweestapsverificatie aan",
+    "Two-step sign-in set up with Microsoft": "Tweestapsverificatie ingesteld via Microsoft",
     "Use chat": "Chat gebruiken",
     "Use your own logo": "Je eigen logo gebruiken",
     "Webhooks": "Webhooks",
@@ -670,7 +687,8 @@
     "access role\u0004Role": "Rol",
     "dembrane support visit": "Supportbezoek van dembrane",
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# recht} other {# rechten}}",
-    "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Opslaan wijzigt direct de toegang van # lid.} other {Opslaan wijzigt direct de toegang van # leden.}}"
+    "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Opslaan wijzigt direct de toegang van # lid.} other {Opslaan wijzigt direct de toegang van # leden.}}",
+    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Tweestapsverificatie niet ingesteld, nog # keer overslaan} other {Tweestapsverificatie niet ingesteld, nog # keer overslaan}}"
   },
   "uk-UA": {
     "Access through": "Доступ через",
@@ -769,8 +787,10 @@
     "Sign agreements": "Підписувати угоди",
     "Since": "З",
     "This role has permissions you don't have, so you can't change it.": "Ця роль має дозволи, яких у Вас немає, тому Ви не можете її змінити.",
+    "Two-step sign-in not set up": "Двоетапний вхід не налаштовано",
     "Two-step sign-in off": "Двоетапний вхід вимкнено",
     "Two-step sign-in on": "Двоетапний вхід увімкнено",
+    "Two-step sign-in set up with Microsoft": "Двоетапний вхід налаштовано через Microsoft",
     "Two-step verification off": "Двоетапна перевірка вимкнена",
     "Two-step verification on": "Двоетапна перевірка увімкнена",
     "Use chat": "Користуватися чатом",
@@ -787,6 +807,7 @@
     "{0, plural, one {# member} other {# members}}": "{0, plural, one {# учасник} few {# учасники} many {# учасників} other {# учасників}}",
     "{0, plural, one {# permission} other {# permissions}}": "{0, plural, one {# дозвіл} few {# дозволи} many {# дозволів} other {# дозволу}}",
     "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}": "{0, plural, one {Збереження одразу змінить доступ # учасника.} few {Збереження одразу змінить доступ # учасників.} many {Збереження одразу змінить доступ # учасників.} other {Збереження одразу змінить доступ # учасника.}}",
+    "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}": "{0, plural, one {Двоетапний вхід не налаштовано, можна пропустити ще # раз} few {Двоетапний вхід не налаштовано, можна пропустити ще # рази} many {Двоетапний вхід не налаштовано, можна пропустити ще # разів} other {Двоетапний вхід не налаштовано, можна пропустити ще # разу}}",
     "{accessThrough}, given by {giver}. Since {date}": "{accessThrough}, надано {giver}. З {date}"
   }
 }

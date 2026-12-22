@@ -2197,3 +2197,8 @@ msgstr "Your session has ended. Log in again to continue."
 #: src/lib/errors/messages/document.ts
 msgid "error.document.signed_awaiting"
 msgstr "Your signature is in. The other signature is still to come."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.set_up_recently"
+msgstr "Your two-step sign-in is less than 7 days old. Ask a colleague to reset this one."

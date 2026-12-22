@@ -28,6 +28,11 @@ msgstr "{0, plural, one {# permission} other {# permissions}}"
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 msgstr "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 
+#. placeholder {0}: row.two_step_skips_left ?? 0
+#: src/components/roles/AccessReportPanel.tsx
+msgid "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}"
+msgstr "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "{accessThrough}, given by {giver}. Since {date}"
 msgstr "{accessThrough}, given by {giver}. Since {date}"
@@ -461,12 +466,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "This role has permissions you don't have, so you can't change it."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step sign-in off"
-msgstr "Two-step sign-in off"
+msgid "Two-step sign-in not set up"
+msgstr "Two-step sign-in not set up"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step sign-in off"
+#~ msgstr "Two-step sign-in off"
 
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Two-step sign-in on"
 msgstr "Two-step sign-in on"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Two-step sign-in set up with Microsoft"
+msgstr "Two-step sign-in set up with Microsoft"
 
 #: src/components/roles/AccessReportPanel.tsx
 #~ msgid "Two-step verification off"

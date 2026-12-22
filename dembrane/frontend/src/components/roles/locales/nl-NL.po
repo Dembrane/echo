@@ -28,6 +28,11 @@ msgstr "{0, plural, one {# recht} other {# rechten}}"
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 msgstr "{0, plural, one {Opslaan wijzigt direct de toegang van # lid.} other {Opslaan wijzigt direct de toegang van # leden.}}"
 
+#. placeholder {0}: row.two_step_skips_left ?? 0
+#: src/components/roles/AccessReportPanel.tsx
+msgid "{0, plural, one {Two-step sign-in not set up, # skip left} other {Two-step sign-in not set up, # skips left}}"
+msgstr "{0, plural, one {Tweestapsverificatie niet ingesteld, nog # keer overslaan} other {Tweestapsverificatie niet ingesteld, nog # keer overslaan}}"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "{accessThrough}, given by {giver}. Since {date}"
 msgstr "{accessThrough}, toegekend door {giver}. Sinds {date}"
@@ -461,12 +466,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Deze rol heeft rechten die jij niet hebt, dus je kunt hem niet wijzigen."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step sign-in off"
-msgstr "Tweestapsverificatie uit"
+msgid "Two-step sign-in not set up"
+msgstr "Tweestapsverificatie niet ingesteld"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step sign-in off"
+#~ msgstr "Tweestapsverificatie uit"
 
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Two-step sign-in on"
 msgstr "Tweestapsverificatie aan"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Two-step sign-in set up with Microsoft"
+msgstr "Tweestapsverificatie ingesteld via Microsoft"
 
 #: src/components/roles/AccessReportPanel.tsx
 #~ msgid "Two-step verification off"

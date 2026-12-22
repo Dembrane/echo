@@ -2197,3 +2197,8 @@ msgstr "Vaše relace vypršela. Chcete-li pokračovat, znovu se přihlaste."
 #: src/lib/errors/messages/document.ts
 msgid "error.document.signed_awaiting"
 msgstr "Váš podpis je zaznamenán. Druhý podpis teprve přijde."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.set_up_recently"
+msgstr "Vaše dvoufázové přihlášení je mladší než 7 dní. Požádejte o resetování kolegu."

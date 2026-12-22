@@ -2197,3 +2197,8 @@ msgstr "Votre session a expiré. Connectez-vous à nouveau pour continuer."
 #: src/lib/errors/messages/document.ts
 msgid "error.document.signed_awaiting"
 msgstr "Votre signature est enregistrée. L'autre signature doit encore suivre."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.set_up_recently"
+msgstr "Votre connexion en deux étapes a moins de 7 jours. Demandez à un collègue de réinitialiser celle-ci."

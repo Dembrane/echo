@@ -2197,3 +2197,8 @@ msgstr "Tu sesión ha terminado. Inicia sesión de nuevo para continuar."
 #: src/lib/errors/messages/document.ts
 msgid "error.document.signed_awaiting"
 msgstr "Tu firma está registrada. Falta la otra firma."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.set_up_recently"
+msgstr "Tu verificación en dos pasos tiene menos de 7 días. Pide a un compañero que restablezca esta."

@@ -31,6 +31,10 @@ msgid "{n} months"
 msgstr "{n} міс."
 
 #: src/components/audit/Changes.tsx
+msgid "{name}: {before} to {after}"
+msgstr "{name}: з {before} на {after}"
+
+#: src/components/audit/Changes.tsx
 msgid "{value, plural, one {# day} other {# days}}"
 msgstr "{value, plural, one {# день} few {# дні} many {# днів} other {# днів}}"
 
