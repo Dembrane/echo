@@ -980,6 +980,36 @@ run("organisations that require two-step sign-in", () => {
     expect(await (await agent()).requireOrg(s.a.id)).toBe(s.a.id);
   });
 
+  test("a held sign-in cannot let an agent into that organisation", async () => {
+    const s = await setting("consent");
+    await sql`update org set agent_access_enabled = true where id in ${sql([s.a.id, s.b.id])}`;
+    await require(s.a, s.boss, 0);
+    const { browser } = await byPassword(s.member);
+    const requestId = newId();
+    await agentStorage(database.db).park(
+      "authz",
+      requestId,
+      { client_id: newId(), scopes: ["read"], redirect_uri: "https://agent.example/back" },
+      600,
+      new Date(),
+    );
+    const approve = (org_ids: string[]) =>
+      call(browser, "POST", `/api/v2/agent-access/authorize-requests/${requestId}/approve`, {
+        org_ids,
+        consent_accepted: true,
+      });
+    const granted = async () =>
+      (await sql`select org_ids from agent_grant where app_user_id = ${s.member.appUserId}`).map(
+        (r) => r.org_ids,
+      );
+    const refused = await approve([s.a.id, s.b.id]);
+    expect([refused.status, refused.body?.code]).toEqual([403, "two_step.required"]);
+    expect(await granted()).toEqual([]);
+    // The request is still open for the organisations the person can open.
+    expect((await approve([s.b.id])).status).toBe(200);
+    expect(await granted()).toEqual([[s.b.id]]);
+  });
+
   test("notifications about a held organisation wait with it", async () => {
     const s = await setting("notices");
     for (const [title, ref] of [

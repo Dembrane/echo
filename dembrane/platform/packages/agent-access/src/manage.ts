@@ -187,6 +187,9 @@ export function manageRoutes(d: AgentDeps, capture: Capture) {
     );
     const orgIds = body.org_ids.filter((o) => allowed.has(o));
     if (!orgIds.length) throw new BadRequestError("agent_access.no_enabled_organisation");
+    // The gate reads one organisation from a request; this one names a list.
+    const held = orgIds.find((id) => isOrgHeld(id));
+    if (held) throw new ForbiddenError("two_step.required", { params: { org_id: held } });
     let redirectUrl: string;
     try {
       redirectUrl = await approveAuthorizeRequest(d, {
