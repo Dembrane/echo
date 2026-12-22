@@ -1,8 +1,14 @@
+import { opensTo } from "./open";
 import type { Derived, Effect } from "./rows/touched";
 import type { Row, Sql } from "./sql";
 
-/** Whose records are read: one workspace's, or a whole organisation's. */
-export type Scope = { readonly workspaceId: string } | { readonly orgId: string };
+/**
+ * Whose records are read: one workspace's, or a whole organisation's. `only` names a person
+ * who sees their workspace's records for what they can open.
+ */
+export type Scope =
+  | { readonly workspaceId: string; readonly only: string | null }
+  | { readonly orgId: string };
 
 export interface RecordFilters {
   readonly from?: string | null;
@@ -35,10 +41,26 @@ export interface RecordRow {
   readonly derived: Derived[] | null;
 }
 
-const inScope = (sql: Sql, scope: Scope) =>
-  "workspaceId" in scope
-    ? sql`r.workspace_id = ${scope.workspaceId}`
-    : sql`r.org_id = ${scope.orgId}`;
+/**
+ * A record of a project that still exists is for those who can open it. Where the project is
+ * gone, or the record does not keep it, only the person who asked for the deletion.
+ */
+const seenBy = (sql: Sql, only: string) => {
+  const project = sql`case r.object_type when 'project' then r.object_id else coalesce(
+    (select c.project_id from conversation c where c.id = r.object_id),
+    (r.metadata->>'project_id')::uuid,
+    (select up.object_id from destruction_record up
+      where up.id = r.parent_id and up.object_type = 'project')) end`;
+  return sql`case when exists (select 1 from project p where p.id = ${project})
+    then exists (select 1 from project p where p.id = ${project} and ${opensTo(sql, "p", only)})
+    else r.requested_by = ${only} end`;
+};
+
+const inScope = (sql: Sql, scope: Scope) => {
+  if ("orgId" in scope) return sql`r.org_id = ${scope.orgId}`;
+  const workspace = sql`r.workspace_id = ${scope.workspaceId}`;
+  return scope.only ? sql`${workspace} and ${seenBy(sql, scope.only)}` : workspace;
+};
 
 /** A batch is what one action did: its own records and everything destroyed as part of them. */
 const batchTree = (sql: Sql, batchId: string) => sql`r.id in (

@@ -411,6 +411,88 @@ run("permanent deletion", () => {
     }
   });
 
+  /** A member whose custom role lets them delete projects, beside one private project not theirs. */
+  const roleHolder = async (name: string) => {
+    const rita = await person(sql, name);
+    byId.set(rita.directusUserId, rita);
+    const role = newId();
+    await sql`insert into org_custom_role (id, org_id, name, policies)
+      values (${role}, ${town.org}, ${name}, '["project:delete"]'::json)`;
+    await sql`insert into org_membership (id, org_id, user_id, role)
+      values (${newId()}, ${town.org}, ${rita.appUserId}, 'member')`;
+    await sql`insert into workspace_membership (id, workspace_id, user_id, role, source,
+        custom_role_id)
+      values (${newId()}, ${town.workspace}, ${rita.appUserId}, 'member', 'direct', ${role})`;
+    const open = await seeded(`Open ${name}`);
+    const shared = await seeded(`Shared ${name}`);
+    const closed = await seeded(`Closed ${name}`);
+    for (const { projectId } of [shared, closed])
+      await sql`update project set visibility = 'private' where id = ${projectId}`;
+    await sql`insert into project_membership (id, project_id, user_id)
+      values (${newId()}, ${shared.projectId}, ${rita.appUserId})`;
+    return { rita, open, shared, closed };
+  };
+  const inProjects = (rows: Reply["items"]) => rows.map((i) => i.id);
+
+  test("a custom role that deletes projects lists, restores and bulk deletes only what it can open", async () => {
+    const { rita, open, shared, closed } = await roleHolder("Rita Rol");
+    for (const p of [open, shared, closed]) await deleteConversation(p.c.id);
+    const listed = async (who: Person) =>
+      inProjects((await call(who, "GET", `${base()}/recently-deleted`)).data.items);
+    expect(await listed(anne)).toEqual(expect.arrayContaining([closed.c.id]));
+    const seen = await listed(rita);
+    expect(seen).toEqual(expect.arrayContaining([open.c.id, shared.c.id]));
+    expect(seen).not.toContain(closed.c.id);
+    for (const action of ["restore", "destroy"]) {
+      const res = await call(rita, "POST", `${base()}/${action}`, {
+        type: "conversation",
+        id: closed.c.id,
+      });
+      expect([action, res.status]).toEqual([action, 404]);
+    }
+
+    const options = await call(rita, "GET", `${base()}/bulk/options`);
+    const projects = options.data.projects.map((p) => p.id);
+    expect(projects).toContain(shared.projectId);
+    expect(projects).not.toContain(closed.projectId);
+    const filter = { project_ids: [closed.projectId] };
+    const preview = await call(rita, "POST", `${base()}/bulk/preview`, filter);
+    expect(preview.data).toMatchObject({ conversations: 0 });
+    expect((await call(anne, "POST", `${base()}/bulk/preview`, filter)).data).toMatchObject({
+      conversations: 1,
+    });
+    const bulk = await call(anne, "POST", `${base()}/bulk`, { ...filter, confirm_count: 1 });
+    const batch = bulk.data.batch_id;
+    const undone = await call(rita, "POST", `${base()}/restore-batch`, { batch_id: batch });
+    expect(undone.status).toBe(409);
+    const [kept] = await sql`select deleted_at from conversation where id = ${closed.keep.id}`;
+    expect(kept?.deleted_at).not.toBeNull();
+  });
+
+  test("a custom role reads the deletion log and statement of what it can open only", async () => {
+    const { rita, open, closed } = await roleHolder("Riet Rol");
+    await call(anne, "PATCH", `${base()}/settings`, { metadata_on_destruction: "keep" });
+    try {
+      for (const p of [open, closed]) await deleteConversation(p.c.id, 8);
+      await daily();
+    } finally {
+      await call(anne, "PATCH", `${base()}/settings`, { metadata_on_destruction: "delete" });
+    }
+    const logOf = async (who: Person) => {
+      const res = await call(who, "GET", `${base()}/log`);
+      return res.data.records;
+    };
+    const all = await logOf(anne);
+    expect(all.map((r) => r.object_id)).toEqual(expect.arrayContaining([open.c.id, closed.c.id]));
+    const seen = (await logOf(rita)).map((r) => r.object_id);
+    expect(seen).toContain(open.c.id);
+    expect(seen).not.toContain(closed.c.id);
+    const csv = await call(rita, "GET", `${base()}/log.csv`);
+    const text = new TextDecoder().decode(csv.bytes ?? new Uint8Array());
+    expect(text).toContain(open.c.id);
+    expect(text).not.toContain(closed.c.id);
+  });
+
   test("after destroying a conversation nothing holds its id, and nothing else is lost", async () => {
     const { projectId, c, keep, d } = await seeded();
     // A retranscription: its own conversation, playing the original's merged audio.

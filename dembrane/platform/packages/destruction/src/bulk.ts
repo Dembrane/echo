@@ -1,4 +1,5 @@
 import { newId } from "@dembrane/core";
+import { opensTo } from "./open";
 import { batches, inTransaction, type Sql } from "./sql";
 import { METERING_SOURCE } from "./types";
 
@@ -10,8 +11,9 @@ export interface BulkFilters {
   readonly endedBefore: string | null;
 }
 
-const matching = (sql: Sql, workspaceId: string, f: BulkFilters) => sql`
+const matching = (sql: Sql, workspaceId: string, f: BulkFilters, only: string | null) => sql`
   p.workspace_id = ${workspaceId} and p.deleted_at is null and not p.is_sample
+  and ${opensTo(sql, "p", only)}
   and c.deleted_at is null and c.source is distinct from ${METERING_SOURCE}
   and (${f.projectIds.length === 0} or c.project_id = any(${f.projectIds as string[]}::uuid[]))
   and (${f.tagIds.length === 0} or exists (select 1 from conversation_project_tag t
@@ -20,10 +22,15 @@ const matching = (sql: Sql, workspaceId: string, f: BulkFilters) => sql`
     (select max(k.timestamp) from conversation_chunk k where k.conversation_id = c.id),
     c.created_at) < ${f.endedBefore}::timestamptz)`;
 
-export async function selected(sql: Sql, workspaceId: string, f: BulkFilters): Promise<string[]> {
+export async function selected(
+  sql: Sql,
+  workspaceId: string,
+  f: BulkFilters,
+  only: string | null,
+): Promise<string[]> {
   const rows = await sql<{ id: string }[]>`
     select c.id from conversation c join project p on p.id = c.project_id
-    where ${matching(sql, workspaceId, f)} order by c.id`;
+    where ${matching(sql, workspaceId, f, only)} order by c.id`;
   return rows.map((r) => r.id);
 }
 
@@ -42,6 +49,7 @@ export async function bulkSoftDelete(
   by: string,
   now: string,
   withReports: boolean,
+  only: string | null,
 ): Promise<{ batchId: string; deleted: number }> {
   const batchId = newId();
   let deleted = 0;
@@ -52,7 +60,7 @@ export async function bulkSoftDelete(
           update conversation c set deleted_at = ${now}, updated_at = ${now}
           from project p
           where p.id = c.project_id and c.id = any(${batch}::uuid[])
-            and ${matching(tx, workspaceId, f)}
+            and ${matching(tx, workspaceId, f, only)}
           returning c.id
         )
         insert into destruction_record (id, batch_id, org_id, workspace_id, object_type,

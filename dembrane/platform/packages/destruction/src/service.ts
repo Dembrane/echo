@@ -15,6 +15,7 @@ import { type BulkFilters, bulkSoftDelete, selected } from "./bulk";
 import { recordIntent } from "./intent";
 import { destroyNow } from "./jobs";
 import { readNotices } from "./notices";
+import { opensTo } from "./open";
 import {
   countRecords,
   pendingInBatch,
@@ -89,11 +90,18 @@ export function destructionService(d: DestructionDeps) {
   const settings = destructionSettings(sql);
   const iso = () => d.now().toISOString();
 
-  /** Recently deleted, bulk delete, restore and the log are the admins' (project:delete). */
-  async function admin(who: Caller, workspaceId: string): Promise<{ orgId: string | null }> {
+  /**
+   * Recently deleted, bulk delete, restore and the log take project:delete. `only` is set for
+   * someone who holds it without being admin or owner: they reach the projects they can open.
+   */
+  async function admin(
+    who: Caller,
+    workspaceId: string,
+  ): Promise<{ orgId: string | null; only: string | null }> {
     if (!isUuid(workspaceId)) throw new NotFoundError("workspace.not_found");
     const access = await d.access.workspace(who, workspaceId, "project:delete", d.now());
-    return { orgId: access.workspace.orgId };
+    const all = access.role === "admin" || access.role === "owner";
+    return { orgId: access.workspace.orgId, only: all ? null : who.appUserId };
   }
 
   /** Deleted workspaces have no members to ask: their organisation's admins decide. */
@@ -146,10 +154,9 @@ export function destructionService(d: DestructionDeps) {
     let belongs = false;
     if (row && "orgId" in scope) belongs = row.org_id === scope.orgId;
     else if (row && "workspaceId" in scope) {
-      const [p] =
-        target.type === "project"
-          ? [row]
-          : await tx`select workspace_id, is_sample from project where id = ${row.project_id as string}`;
+      const projectId = (target.type === "project" ? row.id : row.project_id) as string;
+      const [p] = await tx`select workspace_id, is_sample from project
+        where project.id = ${projectId} and ${opensTo(tx, "project", scope.only)}`;
       belongs =
         p?.workspace_id === scope.workspaceId && !p.is_sample && row.source !== METERING_SOURCE;
     }
@@ -321,7 +328,7 @@ export function destructionService(d: DestructionDeps) {
     // ── recently deleted ────────────────────────────────────────────
 
     async recentlyDeleted(who: Caller, workspaceId: string, page: number) {
-      const { orgId } = await admin(who, workspaceId);
+      const { orgId, only } = await admin(who, workspaceId);
       const grace = await settings.graceDays(orgId);
       const now = iso();
       // Restorable items, and those whose destruction is running.
@@ -330,13 +337,14 @@ export function destructionService(d: DestructionDeps) {
           select 'project' as type, t.id, t.name, null::uuid as project_id,
             null::text as project_name, t.deleted_at
           from project t where t.workspace_id = ${workspaceId} and not t.is_sample
-            and t.deleted_at is not null
+            and t.deleted_at is not null and ${opensTo(sql, "t", only)}
           union all
           select 'conversation', c.id, coalesce(nullif(c.title, ''), c.participant_name),
             p.id, p.name, c.deleted_at
           from conversation c join project p on p.id = c.project_id
           where p.workspace_id = ${workspaceId} and not p.is_sample and p.deleted_at is null
             and c.deleted_at is not null and c.source is distinct from ${METERING_SOURCE}
+            and ${opensTo(sql, "p", only)}
         )
         select i.*, r.status, r.batch_id, r.trigger, r.with_reports,
           coalesce(nullif(u.display_name, ''), u.email) as deleted_by_name
@@ -383,10 +391,10 @@ export function destructionService(d: DestructionDeps) {
     },
 
     async restore(who: Caller, workspaceId: string, target: Target) {
-      const { orgId } = await admin(who, workspaceId);
+      const { orgId, only } = await admin(who, workspaceId);
       const grace = await settings.graceDays(orgId);
       const run = (tx: Sql) => async () => {
-        const row = await lockRestorable(tx, target, { workspaceId }, grace);
+        const row = await lockRestorable(tx, target, { workspaceId, only }, grace);
         if (target.type === "conversation") await requireLiveProject(tx, row.project_id as string);
         await undelete(tx, target);
       };
@@ -404,7 +412,7 @@ export function destructionService(d: DestructionDeps) {
 
     /** Undoes one bulk delete: every conversation of the batch that can still come back. */
     async restoreBatch(who: Caller, workspaceId: string, batchId: string) {
-      const { orgId } = await admin(who, workspaceId);
+      const { orgId, only } = await admin(who, workspaceId);
       if (!isUuid(batchId)) throw new NotFoundError("destruction.not_found");
       const grace = await settings.graceDays(orgId);
       const restored = await inTransaction(sql, async (tx) => {
@@ -425,7 +433,7 @@ export function destructionService(d: DestructionDeps) {
             where r.batch_id = ${batchId} and r.workspace_id = ${workspaceId}
               and r.object_type = 'conversation' and r.status = 'scheduled'
               and c.id = r.object_id and p.id = c.project_id and p.deleted_at is null
-              and p.workspace_id = ${workspaceId}
+              and p.workspace_id = ${workspaceId} and ${opensTo(tx, "p", only)}
               and (c.deleted_at > ${iso()}::timestamptz - make_interval(days => ${grace}::int)
                 or ${kept("c.deleted_at")})
             returning c.id
@@ -440,10 +448,10 @@ export function destructionService(d: DestructionDeps) {
     },
 
     async destroyNow(who: Caller, workspaceId: string, target: Target, guard: RiskGuard) {
-      const { orgId } = await admin(who, workspaceId);
+      const { orgId, only } = await admin(who, workspaceId);
       if (target.type === "workspace") throw new NotFoundError("destruction.not_found");
       const grace = await settings.graceDays(orgId);
-      return destroy(who, orgId, target, { workspaceId }, grace, guard);
+      return destroy(who, orgId, target, { workspaceId, only }, grace, guard);
     },
 
     // ── deleted workspaces, by their organisation's admins ──────────
@@ -521,22 +529,24 @@ export function destructionService(d: DestructionDeps) {
 
     /** What the filters can be set to: the workspace's projects and their tags. */
     async bulkOptions(who: Caller, workspaceId: string) {
-      await admin(who, workspaceId);
+      const { only } = await admin(who, workspaceId);
       const projects = await sql<{ id: string; name: string | null }[]>`
         select id, name from project where workspace_id = ${workspaceId}
-          and deleted_at is null and not is_sample order by lower(name), id`;
+          and deleted_at is null and not is_sample and ${opensTo(sql, "project", only)}
+        order by lower(name), id`;
       const tags = await sql<{ id: string; text: string | null; project_id: string }[]>`
         select t.id, t.text, t.project_id from project_tag t
         join project p on p.id = t.project_id
         where p.workspace_id = ${workspaceId} and p.deleted_at is null and not p.is_sample
+          and ${opensTo(sql, "p", only)}
         order by lower(t.text), t.id`;
       return { projects, tags };
     },
 
     async bulkPreview(who: Caller, workspaceId: string, f: BulkFilters) {
-      await admin(who, workspaceId);
+      const { only } = await admin(who, workspaceId);
       requireFilter(f);
-      return { conversations: (await selected(sql, workspaceId, f)).length };
+      return { conversations: (await selected(sql, workspaceId, f, only)).length };
     },
 
     /** `confirm` is the count the person typed: the selection must still be that size. */
@@ -547,26 +557,27 @@ export function destructionService(d: DestructionDeps) {
       confirm: number,
       withReports: boolean,
     ) {
-      await admin(who, workspaceId);
+      const { only } = await admin(who, workspaceId);
       requireFilter(f);
-      const ids = await selected(sql, workspaceId, f);
+      const ids = await selected(sql, workspaceId, f, only);
       if (!ids.length || ids.length !== confirm)
         throw new ConflictError("destruction.selection_changed", {
           params: { count: ids.length },
         });
-      const out = await bulkSoftDelete(sql, workspaceId, f, ids, who.appUserId, iso(), withReports);
+      const by = who.appUserId;
+      const out = await bulkSoftDelete(sql, workspaceId, f, ids, by, iso(), withReports, only);
       return { batch_id: out.batchId, deleted: out.deleted };
     },
 
     // ── the deletion log ────────────────────────────────────────────
 
     async workspaceLog(who: Caller, workspaceId: string, f: RecordFilters, page: number) {
-      await admin(who, workspaceId);
-      return log({ workspaceId }, f, page);
+      const { only } = await admin(who, workspaceId);
+      return log({ workspaceId, only }, f, page);
     },
     async workspaceCsv(who: Caller, workspaceId: string, f: RecordFilters) {
-      await admin(who, workspaceId);
-      return toCsv(await readRecords(sql, { workspaceId }, f, null));
+      const { only } = await admin(who, workspaceId);
+      return toCsv(await readRecords(sql, { workspaceId, only }, f, null));
     },
     async workspaceStatement(
       who: Caller,
@@ -574,8 +585,8 @@ export function destructionService(d: DestructionDeps) {
       batchId: string,
       language: StatementLanguage,
     ) {
-      const { orgId } = await admin(who, workspaceId);
-      return statement({ workspaceId }, orgId, batchId, language);
+      const { orgId, only } = await admin(who, workspaceId);
+      return statement({ workspaceId, only }, orgId, batchId, language);
     },
     async orgLog(who: Caller, orgId: string, f: RecordFilters, page: number) {
       await manager(who, orgId);
