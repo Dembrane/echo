@@ -23,6 +23,11 @@ msgstr "{0, plural, =0 {Alle haben bereits die Zwei-Faktor-Anmeldung.} one {# Mi
 msgid "{0, plural, one {{closedNames} stays closed until you set it up.} other {{closedNames} stay closed until you set it up.}}"
 msgstr "{0, plural, one {{closedNames} bleibt geschlossen, bis du sie einrichtest.} other {{closedNames} bleiben geschlossen, bis du sie einrichtest.}}"
 
+#. placeholder {0}: named(waiting).length
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{0, plural, one {{names} requires two-step sign-in.} other {{names} require two-step sign-in.}}"
+msgstr "{0, plural, one {{names} verlangt die Zwei-Faktor-Anmeldung.} other {{names} verlangen die Zwei-Faktor-Anmeldung.}}"
+
 #. placeholder {0}: data.lacking
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
@@ -43,8 +48,12 @@ msgid "{done} of {total} members have two-step sign-in"
 msgstr "{done} von {total} Mitgliedern haben die Zwei-Faktor-Anmeldung"
 
 #: src/components/twoStep/TwoStepScreen.tsx
-msgid "{names} requires two-step sign-in."
-msgstr "{names} verlangt die Zwei-Faktor-Anmeldung."
+msgid "{first} and {last}"
+msgstr "{first} und {last}"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+#~ msgid "{names} requires two-step sign-in."
+#~ msgstr "{names} verlangt die Zwei-Faktor-Anmeldung."
 
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "{skipsLeft, plural, one {You can skip this # more time. A skip lasts for the rest of today.} other {You can skip this # more times. A skip lasts for the rest of today.}}"

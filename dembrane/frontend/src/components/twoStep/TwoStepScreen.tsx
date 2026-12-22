@@ -1,4 +1,4 @@
-import { Plural, Trans } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Anchor, Box, Button, Group, Stack, Text, Title } from "@mantine/core";
 import { Logo } from "@/components/common/Logo";
 import { Toaster } from "@/components/common/Toaster";
@@ -41,11 +41,17 @@ export const TwoStepScreen = ({
 	const skippable = waiting.filter((o) => o.skips_left > 0);
 	const canSkip = !needsCode && skippable.length > 0;
 	const skipsLeft = Math.min(...skippable.map((o) => o.skips_left));
-	const listed = (orgs: TwoStepOrg[]) =>
-		orgs
-			.map((o) => o.name)
-			.filter(Boolean)
-			.join(", ");
+	const { t } = useLingui();
+	const named = (orgs: TwoStepOrg[]) =>
+		orgs.map((o) => o.name).filter((name): name is string => Boolean(name));
+	/** "Harbour, Meadow and Quay". */
+	const listed = (orgs: TwoStepOrg[]) => {
+		const all = named(orgs);
+		const last = all.pop();
+		if (!all.length) return last ?? "";
+		const first = all.join(", ");
+		return t`${first} and ${last}`;
+	};
 	const names = listed(waiting);
 	const closed = waiting.filter((o) => o.skips_left === 0);
 	const closedNames = listed(closed);
@@ -85,7 +91,11 @@ export const TwoStepScreen = ({
 						</Title>
 						<Text>
 							{names ? (
-								<Trans>{names} requires two-step sign-in.</Trans>
+								<Plural
+									value={named(waiting).length}
+									one={`${names} requires two-step sign-in.`}
+									other={`${names} require two-step sign-in.`}
+								/>
 							) : (
 								<Trans>This organisation requires two-step sign-in.</Trans>
 							)}

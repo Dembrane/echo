@@ -87,7 +87,8 @@ export const TwoStepGate = ({ children }: PropsWithChildren) => {
 			? id
 			: area === "w" && id
 				? (workspaces.find((w) => w.id === id)?.org_id ??
-					status.data?.orgs.find((o) => o.workspace_ids?.includes(id))?.org_id ??
+					status.data?.orgs.find((o) => o.workspace_ids?.includes(id))
+						?.org_id ??
 					null)
 				: null;
 	const neutral = area !== "o" && area !== "w" ? true : !id;

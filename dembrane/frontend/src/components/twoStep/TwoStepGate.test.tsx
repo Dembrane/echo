@@ -57,10 +57,10 @@ const org = (over: Partial<TwoStepOrg> = {}): TwoStepOrg => ({
 	name: "Harbour",
 	org_id: "o1",
 	provider: null,
-	workspace_ids: ["w1"],
 	skips_allowed: 2,
 	skips_left: 2,
 	state: "setup",
+	workspace_ids: ["w1"],
 	...over,
 });
 
@@ -152,6 +152,9 @@ describe("the two-step gate", () => {
 			workspace_ids: [],
 		});
 		const calls = show("/", org(), false, [meadow]);
+		expect(
+			await screen.findByText("Harbour and Meadow require two-step sign-in."),
+		).toBeTruthy();
 		expect(
 			(await screen.findByTestId("two-step-skips-left")).textContent,
 		).toContain("2 more times");

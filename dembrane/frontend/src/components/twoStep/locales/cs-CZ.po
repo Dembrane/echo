@@ -23,6 +23,11 @@ msgstr "{0, plural, =0 {Dvoufázové přihlášení už mají všichni.} one {# 
 msgid "{0, plural, one {{closedNames} stays closed until you set it up.} other {{closedNames} stay closed until you set it up.}}"
 msgstr "{0, plural, one {{closedNames} zůstane zavřená, dokud ho nenastavíte.} few {{closedNames} zůstanou zavřené, dokud ho nenastavíte.} many {{closedNames} zůstanou zavřené, dokud ho nenastavíte.} other {{closedNames} zůstanou zavřené, dokud ho nenastavíte.}}"
 
+#. placeholder {0}: named(waiting).length
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{0, plural, one {{names} requires two-step sign-in.} other {{names} require two-step sign-in.}}"
+msgstr "{0, plural, one {{names} vyžaduje dvoufázové přihlášení.} few {{names} vyžadují dvoufázové přihlášení.} many {{names} vyžadují dvoufázové přihlášení.} other {{names} vyžadují dvoufázové přihlášení.}}"
+
 #. placeholder {0}: data.lacking
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
@@ -43,8 +48,12 @@ msgid "{done} of {total} members have two-step sign-in"
 msgstr "Dvoufázové přihlášení má {done} z {total} členů"
 
 #: src/components/twoStep/TwoStepScreen.tsx
-msgid "{names} requires two-step sign-in."
-msgstr "{names} vyžaduje dvoufázové přihlášení."
+msgid "{first} and {last}"
+msgstr "{first} a {last}"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+#~ msgid "{names} requires two-step sign-in."
+#~ msgstr "{names} vyžaduje dvoufázové přihlášení."
 
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "{skipsLeft, plural, one {You can skip this # more time. A skip lasts for the rest of today.} other {You can skip this # more times. A skip lasts for the rest of today.}}"

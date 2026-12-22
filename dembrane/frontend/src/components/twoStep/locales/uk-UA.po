@@ -23,6 +23,11 @@ msgstr "{0, plural, =0 {Двоетапний вхід уже є в усіх.} on
 msgid "{0, plural, one {{closedNames} stays closed until you set it up.} other {{closedNames} stay closed until you set it up.}}"
 msgstr "{0, plural, one {{closedNames} залишається закритою, доки ви його не налаштуєте.} few {{closedNames} залишаються закритими, доки ви його не налаштуєте.} many {{closedNames} залишаються закритими, доки ви його не налаштуєте.} other {{closedNames} залишаються закритими, доки ви його не налаштуєте.}}"
 
+#. placeholder {0}: named(waiting).length
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{0, plural, one {{names} requires two-step sign-in.} other {{names} require two-step sign-in.}}"
+msgstr "{0, plural, one {{names} вимагає двоетапного входу.} few {{names} вимагають двоетапного входу.} many {{names} вимагають двоетапного входу.} other {{names} вимагають двоетапного входу.}}"
+
 #. placeholder {0}: data.lacking
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
@@ -43,8 +48,12 @@ msgid "{done} of {total} members have two-step sign-in"
 msgstr "Двоетапний вхід мають {done} з {total} учасників"
 
 #: src/components/twoStep/TwoStepScreen.tsx
-msgid "{names} requires two-step sign-in."
-msgstr "{names} вимагає двоетапний вхід."
+msgid "{first} and {last}"
+msgstr "{first} і {last}"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+#~ msgid "{names} requires two-step sign-in."
+#~ msgstr "{names} вимагає двоетапний вхід."
 
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "{skipsLeft, plural, one {You can skip this # more time. A skip lasts for the rest of today.} other {You can skip this # more times. A skip lasts for the rest of today.}}"
