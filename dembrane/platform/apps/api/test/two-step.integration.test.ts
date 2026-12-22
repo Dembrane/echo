@@ -761,6 +761,54 @@ run("organisations that require two-step sign-in", () => {
     await open(back.browser, s.a);
   });
 
+  const resetPath = (o: Org, who: Person) =>
+    `/api/v2/orgs/${o.id}/members/${who.appUserId}/two-step/reset`;
+  const resetMember = (s: Awaited<ReturnType<typeof setting>>) =>
+    call(s.boss, "POST", resetPath(s.a, s.member), { confirm: "member" });
+
+  test("an organisation that was deleted and can be brought back still counts for a reset", async () => {
+    const s = await setting("reset-deleted");
+    await setUp(s.member);
+    await sql`update org set deleted_at = now() where id = ${s.b.id}`;
+    const res = await resetMember(s);
+    expect([res.status, res.body.code]).toEqual([403, "two_step.reset_elsewhere"]);
+  });
+
+  test.each([
+    [
+      "added to",
+      async (tx: postgres.TransactionSql, o: Org, who: Person) => {
+        await tx`insert into org_membership (id, org_id, user_id, role)
+          values (${newId()}, ${o.id}, ${who.appUserId}, 'member')`;
+      },
+    ],
+    [
+      "brought back into",
+      async (tx: postgres.TransactionSql, o: Org, who: Person) => {
+        await tx`update org_membership set deleted_at = null
+          where org_id = ${o.id} and user_id = ${who.appUserId}`;
+      },
+    ],
+  ] as const)("a reset waits for a person being %s another organisation", async (kind, change) => {
+    const s = await setting(`reset-${kind.split(" ")[0]}`);
+    await setUp(s.member);
+    // The person is in `a` alone; the change to another organisation is not committed yet.
+    await sql`update workspace_membership set deleted_at = now()
+      where workspace_id = ${s.b.workspace} and user_id = ${s.member.appUserId}`;
+    await sql`update org_membership set deleted_at = now()
+      where org_id = ${s.b.id} and user_id = ${s.member.appUserId}`;
+    const c = await org([]);
+    const into = kind === "added to" ? c : s.b;
+    const waiting: { reset?: ReturnType<typeof resetMember> } = {};
+    await sql.begin(async (tx) => {
+      await change(tx, into, s.member);
+      waiting.reset = resetMember(s);
+      await Bun.sleep(300);
+    });
+    const res = await (waiting.reset as ReturnType<typeof resetMember>);
+    expect([res.status, res.body.code]).toEqual([403, "two_step.reset_elsewhere"]);
+  });
+
   test("dembrane support resets someone no organisation's owner may", async () => {
     const s = await setting("support-reset");
     const browser = await setUp(s.member);

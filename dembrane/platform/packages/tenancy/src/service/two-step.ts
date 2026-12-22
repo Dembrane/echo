@@ -73,7 +73,8 @@ export function twoStepService(deps: TenancyDeps) {
 
   /**
    * Members of this organisation who also belong to another one, as a member of it or of one
-   * of its workspaces. Their two-step is not one organisation's to remove.
+   * of its workspaces. Their two-step is not one organisation's to remove. A deleted
+   * organisation or workspace counts too: it can be brought back.
    */
   async function alsoElsewhere(conn: Conn, orgId: string, userId?: string) {
     const only = userId ? sql`and x.user_id = ${userId}::uuid` : sql``;
@@ -83,10 +84,9 @@ export function twoStepService(deps: TenancyDeps) {
         union all
         select wm.user_id, w.org_id from workspace_membership wm
           join workspace w on w.id = wm.workspace_id
-          where wm.deleted_at is null and w.deleted_at is null
+          where wm.deleted_at is null
       ) x
-      join org o on o.id = x.org_id
-      where o.deleted_at is null and x.org_id <> ${orgId}::uuid ${only}
+      where x.org_id <> ${orgId}::uuid ${only}
         and x.user_id in (
           select m.user_id from org_membership m
             where m.org_id = ${orgId}::uuid and m.deleted_at is null
@@ -390,6 +390,8 @@ export function twoStepService(deps: TenancyDeps) {
         email: user.email ?? "",
       };
       await db.transaction(async (tx) => {
+        // Held until the end: joining another organisation waits for this, or is seen by it.
+        await tx.execute(sql`select 1 from app_user where id = ${userId}::uuid for update`);
         if ((await alsoElsewhere(tx, orgId, userId)).has(userId))
           throw new ForbiddenError("two_step.reset_elsewhere");
         guard(person.name);
