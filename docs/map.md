@@ -53,6 +53,10 @@ One task per page, matching the labels on screen.
 - [Manage your account, sign-in and audit logs](./users/host/account-and-settings.md)
 - [Log in with Microsoft](./users/host/sign-in-with-microsoft.md)
 - [Require two-step sign-in](./users/host/require-two-step-sign-in.md)
+- [Set session time-outs](./users/host/session-timeouts.md)
+- [Make your own roles](./users/host/custom-roles.md)
+- [Review who has access](./users/host/access-report.md)
+- [Read and keep the audit log](./users/host/audit-log-retention.md)
 - [Contact support and manage support access](./users/host/getting-help.md)
 
 ### For participants

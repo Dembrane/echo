@@ -15,7 +15,7 @@ accountmenu linksonder in de zijbalk en kies "Gebruikersinstellingen".
 |---|---|
 | Je naam of avatar bijwerken | "Account en beveiliging" |
 | Je wachtwoord wijzigen of tweestapsverificatie aanzetten | "Account en beveiliging" |
-| Je inlog- en activiteitenspoor bekijken of exporteren | "Account en beveiliging" > "Auditlogboeken" |
+| Je inlog- en activiteitenspoor bekijken of exporteren | "Account en beveiliging" > "Auditlogboek" |
 | Elke organisatie en werkruimte zien waar je bij hoort | "Mijn toegang" |
 | Thema, lettergrootte of taal van het dashboard wisselen | "Weergave" |
 | Bekijken wat de assistent over je onthoudt | "Assistent" |
@@ -60,18 +60,18 @@ kun je tweestapsverificatie niet uitzetten.
 
 Je account kan op **twee apparaten tegelijk** ingelogd blijven (bijvoorbeeld je laptop en een
 projector of telefoon in de zaal). Sessies duren 7 dagen en worden verlengd zolang je dembrane
-gebruikt.
+gebruikt. Je organisatie kan [kortere time-outs](./session-timeouts.nl-NL.md) instellen.
 
 Log je in op een derde apparaat, dan toont dembrane "Kies een apparaat om uit te loggen", met je
 actieve sessies. Kies het apparaat dat eraf moet en druk op "Geselecteerd apparaat uitloggen en
 doorgaan".
 
-## Auditlogboeken bekijken en exporteren
+## Je auditlogboek bekijken en exporteren
 
-Onderaan "Account en beveiliging" toont "Auditlogboeken" een overzicht met tijdstempels van
+Onderaan "Account en beveiliging" toont "Auditlogboek" een overzicht met tijdstempels van
 beveiligings- en accountactiviteit.
 
-- Druk op "Auditlogboeken vernieuwen" om de nieuwste regels te laden.
+- Druk op "Auditlogboek vernieuwen" om de nieuwste regels te laden.
 - Druk op "Exporteer" om het logboek te downloaden.
 - Gebruik "Vorige" en "Volgende" om door oudere regels te bladeren.
 

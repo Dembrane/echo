@@ -117,6 +117,22 @@
         "title": "Require two-step sign-in"
       },
       {
+        "path": "users/host/session-timeouts.md",
+        "title": "Set session time-outs"
+      },
+      {
+        "path": "users/host/custom-roles.md",
+        "title": "Make your own roles"
+      },
+      {
+        "path": "users/host/access-report.md",
+        "title": "Review who has access"
+      },
+      {
+        "path": "users/host/audit-log-retention.md",
+        "title": "Read & keep the audit log"
+      },
+      {
         "path": "users/host/account-and-settings.md",
         "title": "Manage account & audit logs"
       },

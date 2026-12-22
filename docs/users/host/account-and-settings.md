@@ -14,7 +14,7 @@ menu at the bottom left of the sidebar and choose "User settings".
 |---|---|
 | Update your name or avatar | "Account & security" |
 | Change your password or turn on two-step sign-in | "Account & security" |
-| Inspect or export your sign-in and activity trail | "Account & security" > "Audit logs" |
+| Inspect or export your sign-in and activity trail | "Account & security" > "Audit log" |
 | See every organisation and workspace you belong to | "My access" |
 | Switch theme, font size or dashboard language | "Appearance" |
 | Review what the assistant remembers about you | "Assistant" |
@@ -55,18 +55,19 @@ You cannot switch two-step sign-in off while an organisation you belong to
 ## Two devices at a time
 
 Your account can stay signed in on **two devices at a time** (for example, your laptop and a
-room projector or phone). Sessions last 7 days and extend while you use dembrane.
+room projector or phone). Sessions last 7 days and extend while you use dembrane. Your organisation can set
+[shorter time-outs](./session-timeouts.md).
 
 When you sign in on a third device, dembrane shows "Choose a device to sign out", listing your
 active sessions. Pick the device to disconnect and press "Sign out selected device and
 continue".
 
-## View and export audit logs
+## View and export your audit log
 
-At the bottom of "Account & security", "Audit logs" shows a timestamped record of security and
+At the bottom of "Account & security", "Audit log" shows a timestamped record of security and
 account activity.
 
-- Press "Refresh audit logs" to load the latest entries.
+- Press "Refresh audit log" to load the latest entries.
 - Press "Export" to download the log.
 - Use "Previous" and "Next" to page through older records.
 
