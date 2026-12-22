@@ -143,6 +143,7 @@ const GenerationControls = ({
 	const failed = attempt?.status === "failed";
 	return (
 		<Button
+			data-testid="generation-controls-try-again-button"
 			variant={hasResult ? undefined : "filled"}
 			loading={isStarting}
 			disabled={!hasResult && nothingToRead}
@@ -797,6 +798,7 @@ export const MapPage = ({ projectId, workspaceId, fixture }: MapPageProps) => {
 								other="# arguments could not be placed on the map."
 							/>
 							<Button
+								data-testid="map-hide-missing-arguments-button"
 								size="compact-sm"
 								variant="subtle"
 								onClick={() => setShowUnplaced((shown) => !shown)}
@@ -820,6 +822,7 @@ export const MapPage = ({ projectId, workspaceId, fixture }: MapPageProps) => {
 								<Trans>Showing the arguments of one result.</Trans>
 							</Text>
 							<Button
+								data-testid="map-show-current-arguments-button"
 								size="compact-sm"
 								variant="subtle"
 								onClick={() => setUrlState({ scope: null })}
@@ -841,6 +844,7 @@ export const MapPage = ({ projectId, workspaceId, fixture }: MapPageProps) => {
 								</Trans>
 							</Text>
 							<Button
+								data-testid="map-show-every-tag-button"
 								size="compact-sm"
 								variant="subtle"
 								onClick={() => setUrlState({ tags: [] })}
@@ -859,6 +863,7 @@ export const MapPage = ({ projectId, workspaceId, fixture }: MapPageProps) => {
 								/>
 							</Text>
 							<Button
+								data-testid="map-show-all-conversations-button"
 								size="compact-sm"
 								variant="subtle"
 								onClick={() => setUrlState({ hidden: [] })}

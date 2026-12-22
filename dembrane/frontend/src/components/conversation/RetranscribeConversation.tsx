@@ -234,6 +234,7 @@ export const RetranscribeConversationModal = ({
 								</Trans>
 							</Text>
 							<Anchor
+								data-testid="retranscribe-conversation-modal-read-the-troubleshooting-guide-for-link"
 								size="sm"
 								target="_blank"
 								href={TRANSCRIPT_TROUBLESHOOTING_DOCS_URL}

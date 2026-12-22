@@ -19,6 +19,7 @@ export const BackButton = ({ to, label, center }: BackButtonProps) => {
 		return (
 			<RailTip label={label}>
 				<I18nLink
+					data-testid="nav-back-link"
 					to={to}
 					className={cn(
 						RAIL_ITEM_CLASS,
@@ -36,6 +37,7 @@ export const BackButton = ({ to, label, center }: BackButtonProps) => {
 		return (
 			<div className="sticky top-0 z-10 -mx-1.5 -mt-1.5 bg-[var(--app-background)] px-1.5 pt-1.5">
 				<I18nLink
+					data-testid="nav-back-link"
 					to={to}
 					className="group relative flex h-[30px] items-center gap-2 px-2 text-sm leading-tight text-[var(--app-text)] transition-colors hover:bg-[var(--app-quiet)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
 				>
@@ -52,6 +54,7 @@ export const BackButton = ({ to, label, center }: BackButtonProps) => {
 
 	return (
 		<I18nLink
+			data-testid="nav-back-link"
 			to={to}
 			className="group flex h-[30px] items-center gap-2 px-2 text-sm leading-tight text-[var(--app-text)] transition-colors hover:bg-[var(--app-quiet)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
 		>

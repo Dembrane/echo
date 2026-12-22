@@ -240,6 +240,7 @@ function NewDemo() {
 			<Stack gap="lg" data-testid="new-demo-form">
 				<Stack gap={4}>
 					<Anchor
+						data-testid="new-demo-accounts-link"
 						component={I18nLink}
 						to="/admin/accounts"
 						size="sm"
@@ -307,6 +308,7 @@ function NewDemo() {
 							<Trans>Demo language</Trans>
 						</Text>
 						<SegmentedControl
+							data-testid="new-demo-language-segmented"
 							value={language}
 							onChange={(v) => setLanguage(v as typeof language)}
 							data={[
@@ -362,6 +364,7 @@ function NewDemo() {
 							<Stack gap="sm">
 								{organisations.map((o) => (
 									<Radio
+										data-testid="new-demo-radio"
 										key={o.id}
 										value={o.id}
 										label={o.name}
@@ -369,6 +372,7 @@ function NewDemo() {
 									/>
 								))}
 								<Radio
+									data-testid="new-demo-a-new-organisation-radio"
 									value={NEW_ORGANISATION}
 									label={t`A new organisation`}
 									description={<NewOrganisationLine address={check.email} />}
@@ -398,6 +402,7 @@ function NewDemo() {
 												<Trans>Template</Trans>
 											</Text>
 											<SegmentedControl
+												data-testid="new-demo-template-segmented"
 												value={template}
 												onChange={(v) => setTemplate(v as typeof template)}
 												data={[
@@ -411,6 +416,7 @@ function NewDemo() {
 												<Trans>Offer language</Trans>
 											</Text>
 											<SegmentedControl
+												data-testid="new-demo-offer-language-segmented"
 												value={offerLanguage}
 												onChange={(v) =>
 													setOfferLanguage(v as typeof offerLanguage)
@@ -496,6 +502,7 @@ function Repeats({
 								</Trans>
 							)}{" "}
 							<Anchor
+								data-testid="repeats-open-the-demo-link"
 								component={I18nLink}
 								to={`/admin/accounts/demos/${d.id}`}
 								className="whitespace-nowrap"
@@ -510,6 +517,7 @@ function Repeats({
 					<Text key={id} size="sm">
 						<Trans>An organisation named {name} already exists.</Trans>{" "}
 						<Anchor
+							data-testid="repeats-open-the-account-link"
 							component={I18nLink}
 							to={`/admin/accounts/${id}`}
 							className="whitespace-nowrap"

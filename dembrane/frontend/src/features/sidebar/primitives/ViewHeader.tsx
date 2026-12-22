@@ -15,6 +15,7 @@ export const ViewHeader = ({ to, title }: ViewHeaderProps) => {
 		return (
 			<RailTip label={title}>
 				<I18nLink
+					data-testid="nav-view-header-link"
 					to={to}
 					className={cn(RAIL_ITEM_CLASS, "hover:bg-[var(--app-quiet)]")}
 					style={{ color: roles.text }}
@@ -28,6 +29,7 @@ export const ViewHeader = ({ to, title }: ViewHeaderProps) => {
 
 	return (
 		<I18nLink
+			data-testid="nav-view-header-link"
 			to={to}
 			className="group flex h-[36px] items-center gap-2 px-2 text-sm leading-tight transition-colors hover:bg-[var(--app-quiet)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--app-action)]"
 			style={{ color: roles.text }}

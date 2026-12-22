@@ -313,6 +313,7 @@ export const OrganisationUsageRollup = ({ orgId }: { orgId: string }) => {
 			{
 				cell: ({ row }) => (
 					<ActionIcon
+						data-testid="organisation-usage-rollup-hide-projects-button"
 						variant="subtle"
 						color="gray"
 						onClick={() =>
@@ -360,6 +361,7 @@ export const OrganisationUsageRollup = ({ orgId }: { orgId: string }) => {
 							</Tooltip>
 						)}
 						<UnstyledButton
+							data-testid="organisation-usage-rollup-button"
 							onClick={() => navigate(`/w/${row.original.id}/settings/billing`)}
 							style={{ cursor: "pointer" }}
 						>
@@ -564,6 +566,7 @@ export const OrganisationUsageRollup = ({ orgId }: { orgId: string }) => {
 						style={{ minWidth: 160 }}
 					/>
 					<SegmentedControl
+						data-testid="organisation-usage-rollup-status-filter-segmented"
 						size="xs"
 						value={statusFilter}
 						onChange={(v) =>
@@ -578,6 +581,7 @@ export const OrganisationUsageRollup = ({ orgId }: { orgId: string }) => {
 					<Menu shadow="md" width={220} position="bottom-end">
 						<Menu.Target>
 							<Button
+								data-testid="organisation-usage-rollup-columns-button"
 								size="xs"
 								leftSection={<SlidersHorizontalIcon size={20} />}
 							>
@@ -590,6 +594,7 @@ export const OrganisationUsageRollup = ({ orgId }: { orgId: string }) => {
 							</Menu.Label>
 							{visibilityMenuItems.map((c) => (
 								<Menu.Item
+									data-testid="organisation-usage-rollup-column-visibility-menu-item"
 									key={c.id}
 									closeMenuOnClick={false}
 									onClick={() =>
@@ -600,6 +605,7 @@ export const OrganisationUsageRollup = ({ orgId }: { orgId: string }) => {
 									}
 								>
 									<Checkbox
+										data-testid="organisation-usage-rollup-column-visibility-checkbox"
 										size="xs"
 										label={c.label}
 										checked={columnVisibility[c.id] !== false}
@@ -630,6 +636,7 @@ export const OrganisationUsageRollup = ({ orgId }: { orgId: string }) => {
 												<Table.Th key={h.id} style={{ padding: 0 }}>
 													{canSort ? (
 														<UnstyledButton
+															data-testid="organisation-usage-rollup-click-to-sort-button"
 															onClick={h.column.getToggleSortingHandler()}
 															title={t`Click to sort`}
 															px="sm"
@@ -1051,6 +1058,7 @@ function NeedsAttentionPanel({
 								{item.message}
 							</Text>
 							<Button
+								data-testid="needs-attention-panel-open-button"
 								size="xs"
 								flex="0 0 auto"
 								onClick={() => onOpen(item.workspaceId)}
@@ -1061,7 +1069,12 @@ function NeedsAttentionPanel({
 					))}
 				</Stack>
 				{hidden > 0 && !showAll && (
-					<Anchor component="button" size="xs" onClick={() => setShowAll(true)}>
+					<Anchor
+						data-testid="needs-attention-panel-show-link"
+						component="button"
+						size="xs"
+						onClick={() => setShowAll(true)}
+					>
 						<Trans>Show {hidden} more</Trans>
 					</Anchor>
 				)}

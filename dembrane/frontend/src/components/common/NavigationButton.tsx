@@ -90,6 +90,7 @@ export const NavigationButton = ({
 
 				{!!rightSection && (
 					<UnstyledButton
+						data-testid="navigation-button-side-button"
 						onClick={(e) => {
 							e.stopPropagation(); // Prevent the main link from being activated
 						}}

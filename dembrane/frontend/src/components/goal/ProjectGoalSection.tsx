@@ -146,6 +146,7 @@ export const ProjectGoalSection = ({
 							/>
 							<Group justify="flex-start" gap="sm">
 								<Button
+									data-testid="project-goal-section-save-button"
 									variant="filled"
 									size="sm"
 									loading={saveGoalMutation.isPending}
@@ -154,6 +155,7 @@ export const ProjectGoalSection = ({
 									<Trans>Save</Trans>
 								</Button>
 								<Button
+									data-testid="project-goal-section-cancel-button"
 									variant="subtle"
 									color="gray"
 									size="sm"
@@ -168,6 +170,7 @@ export const ProjectGoalSection = ({
 						</Stack>
 					) : readOnly ? null : (
 						<Button
+							data-testid="project-goal-section-edit-goal-button"
 							size="sm"
 							className="self-start"
 							onClick={() => {
@@ -182,6 +185,7 @@ export const ProjectGoalSection = ({
 					{revisions.length > 0 ? (
 						<Stack gap="xs">
 							<Button
+								data-testid="project-goal-section-revision-history-button"
 								variant="subtle"
 								size="xs"
 								className="self-start"

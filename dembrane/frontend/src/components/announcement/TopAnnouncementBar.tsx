@@ -90,6 +90,7 @@ export function TopAnnouncementBar() {
 					{title}
 				</Text>
 				<ActionIcon
+					data-testid="top-announcement-bar-dismiss-button"
 					variant="subtle"
 					color="gray"
 					onClick={handleClose}

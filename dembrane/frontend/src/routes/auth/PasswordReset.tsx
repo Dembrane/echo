@@ -72,6 +72,7 @@ export const PasswordResetRoute = () => {
 								required
 							/>
 							<Button
+								data-testid="password-reset-reset-password-button"
 								variant="filled"
 								size="md"
 								type="submit"

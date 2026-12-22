@@ -44,7 +44,12 @@ export const CheckYourEmailRoute = () => {
 					<Text size="xs" c="dimmed">
 						<Trans>
 							Used the wrong address?{" "}
-							<Anchor component={I18nLink} to="/register" size="xs">
+							<Anchor
+								data-testid="check-your-email-register-again-link"
+								component={I18nLink}
+								to="/register"
+								size="xs"
+							>
 								Register again
 							</Anchor>
 							.
@@ -53,7 +58,11 @@ export const CheckYourEmailRoute = () => {
 					<Text size="xs" c="dimmed">
 						<Trans>
 							Still stuck? Email{" "}
-							<Anchor href="mailto:support@dembrane.com" size="xs">
+							<Anchor
+								data-testid="check-your-email-support-dembrane-com-link"
+								href="mailto:support@dembrane.com"
+								size="xs"
+							>
 								support@dembrane.com
 							</Anchor>
 							.

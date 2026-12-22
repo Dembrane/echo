@@ -163,7 +163,10 @@ export const CustomTopicModal = ({
 				</Stack>
 
 				<Stack gap="xs">
-					<UnstyledButton onClick={toggleTranslations}>
+					<UnstyledButton
+						data-testid="custom-topic-modal-add-translations-button"
+						onClick={toggleTranslations}
+					>
 						<Group gap="xs" wrap="nowrap">
 							{translationsOpen ? (
 								<CaretDownIcon size={16} />
@@ -251,7 +254,12 @@ export const CustomTopicModal = ({
 					>
 						{mode === "create" ? <Trans>Add topic</Trans> : <Trans>Save</Trans>}
 					</Button>
-					<Button variant="subtle" color="gray" onClick={onClose}>
+					<Button
+						data-testid="custom-topic-modal-cancel-button"
+						variant="subtle"
+						color="gray"
+						onClick={onClose}
+					>
 						<Trans>Cancel</Trans>
 					</Button>
 				</Group>

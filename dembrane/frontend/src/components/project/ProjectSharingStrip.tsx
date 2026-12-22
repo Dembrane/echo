@@ -90,6 +90,7 @@ export function ProjectSharingStrip({
 							)}
 							{offers(workspace, "project:share") && (
 								<Button
+									data-testid="project-sharing-strip-manage-button"
 									variant="subtle"
 									size="compact-sm"
 									ml="auto"
@@ -114,6 +115,7 @@ export function ProjectSharingStrip({
 							</Text>
 							{offers(workspace, "project:set_private") && (
 								<Button
+									data-testid="project-sharing-strip-make-private-button"
 									variant="subtle"
 									size="compact-sm"
 									ml="auto"

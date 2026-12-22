@@ -261,6 +261,7 @@ function PeriodSelector({
 	];
 	return (
 		<SegmentedControl
+			data-testid="period-selector-segmented"
 			size="xs"
 			value={String(value)}
 			onChange={(next) => onChange(Number(next))}
@@ -459,6 +460,7 @@ function DiscountEditor({
 					</Text>
 				)}
 				<Button
+					data-testid="discount-editor-save-discount-button"
 					size="xs"
 					disabled={!hasChanges}
 					loading={mutation.isPending}
@@ -537,6 +539,7 @@ function OrgPartnerToggle({
 					{mutation.isError && <ErrorNotice error={mutation.error} />}
 				</Stack>
 				<Checkbox
+					data-testid="org-partner-toggle-partner-checkbox"
 					checked={isPartner}
 					disabled={mutation.isPending}
 					onChange={(e) => mutation.mutate(e.currentTarget.checked)}
@@ -642,6 +645,7 @@ function ChangeTierControl({ row }: { row: BillingRow }) {
 						aria-label={t`New tier`}
 					/>
 					<Button
+						data-testid="change-tier-control-apply-button"
 						size="xs"
 						disabled={!tier || tier === row.tier || hasLiveSubscription}
 						loading={mutation.isPending}
@@ -800,6 +804,7 @@ function BillingModeControl({
 				</Text>
 				<Group>
 					<Button
+						data-testid="billing-mode-control-switch-to-self-serve-billing-button"
 						size="xs"
 						loading={mutation.isPending}
 						disabled={!!disabledReason}
@@ -833,11 +838,13 @@ function BillingModeControl({
 						>
 							<Stack gap="xs">
 								<Radio
+									data-testid="billing-mode-control-downgrade-to-free-now-radio"
 									value="free"
 									label={t`Downgrade to Free now`}
 									description={t`Drops to the free tier. They can subscribe to a paid plan anytime.`}
 								/>
 								<Radio
+									data-testid="billing-mode-control-keep-until-a-date-radio"
 									value="keep"
 									label={t`Keep ${tier} until a date`}
 									description={t`Keeps the tier until the date below, then reverts to Free unless they subscribe.`}
@@ -856,6 +863,7 @@ function BillingModeControl({
 						)}
 						<Group justify="flex-start" gap="sm">
 							<Button
+								data-testid="billing-mode-control-switch-to-self-serve-button"
 								variant="filled"
 								loading={mutation.isPending}
 								disabled={saasMode === "keep" && !expiryDate}
@@ -863,7 +871,12 @@ function BillingModeControl({
 							>
 								<Trans>Switch to self-serve</Trans>
 							</Button>
-							<Button variant="subtle" color="gray" onClick={closeConfirm}>
+							<Button
+								data-testid="billing-mode-control-cancel-button"
+								variant="subtle"
+								color="gray"
+								onClick={closeConfirm}
+							>
 								<Trans>Cancel</Trans>
 							</Button>
 						</Group>
@@ -1002,7 +1015,11 @@ function TierBreakdownPanel({ rows }: { rows: BillingRow[] }) {
 
 	return (
 		<Paper withBorder p="sm">
-			<UnstyledButton onClick={toggle} style={{ width: "100%" }}>
+			<UnstyledButton
+				data-testid="tier-breakdown-panel-breakdown-by-tier-button"
+				onClick={toggle}
+				style={{ width: "100%" }}
+			>
 				<Group justify="space-between" wrap="nowrap">
 					<Group gap="xs">
 						{opened ? (
@@ -1226,6 +1243,7 @@ function AccountActionsModal({
 								</Text>
 							</Stack>
 							<Button
+								data-testid="account-actions-modal-workspace-actions-button"
 								size="xs"
 								onClick={() => {
 									onClose();
@@ -1308,6 +1326,7 @@ function AccountBillingTable({
 								>
 									<Table.Td>
 										<ActionIcon
+											data-testid="account-billing-table-expand-workspaces-button"
 											variant="subtle"
 											color="gray"
 											onClick={() => toggle(account.billing_account_id)}
@@ -1364,6 +1383,7 @@ function AccountBillingTable({
 									</Table.Td>
 									<Table.Td>
 										<ActionIcon
+											data-testid="account-billing-table-open-account-actions-button"
 											variant="subtle"
 											color="gray"
 											onClick={() => onOpenAccount(account)}
@@ -1411,6 +1431,7 @@ function AccountBillingTable({
 															<Table.Tr key={ws.workspace_id}>
 																<Table.Td>
 																	<Anchor
+																		data-testid="account-billing-table-link"
 																		component={I18nLink}
 																		to={`/w/${ws.workspace_id}/settings/billing`}
 																		size="xs"
@@ -1452,6 +1473,7 @@ function AccountBillingTable({
 																</Table.Td>
 																<Table.Td style={{ width: 36 }}>
 																	<ActionIcon
+																		data-testid="account-billing-table-open-workspace-actions-button"
 																		variant="subtle"
 																		color="gray"
 																		onClick={() => onOpenWorkspace(ws)}
@@ -1736,6 +1758,7 @@ function UsageAndBillingPanel() {
 					style={{ minWidth: 180 }}
 				/>
 				<SegmentedControl
+					data-testid="usage-and-billing-panel-status-filter-segmented"
 					size="xs"
 					value={statusFilter}
 					onChange={(next) =>
@@ -1748,6 +1771,7 @@ function UsageAndBillingPanel() {
 					]}
 				/>
 				<Button
+					data-testid="usage-and-billing-panel-export-csv-button"
 					size="xs"
 					leftSection={<DownloadSimpleIcon size={20} />}
 					onClick={handleExport}
@@ -1835,6 +1859,7 @@ function SimpleDataTable<T extends object>({
 									<Table.Th key={h.id} ta={align} style={{ padding: 0 }}>
 										{canSort ? (
 											<UnstyledButton
+												data-testid="simple-data-table-click-to-sort-button"
 												onClick={h.column.getToggleSortingHandler()}
 												title={t`Click to sort`}
 												style={{
@@ -1921,6 +1946,7 @@ function PartnersPanel() {
 				cell: ({ row }) =>
 					row.original.workspace_id ? (
 						<Anchor
+							data-testid="partners-panel-link"
 							component={I18nLink}
 							to={`/w/${row.original.workspace_id}/settings/billing`}
 							size="xs"
@@ -1941,6 +1967,7 @@ function PartnersPanel() {
 				cell: ({ row }) =>
 					row.original.partner_team_id ? (
 						<Anchor
+							data-testid="partners-panel-link-2"
 							component={I18nLink}
 							to={`/o/${row.original.partner_team_id}`}
 							size="xs"
@@ -1960,6 +1987,7 @@ function PartnersPanel() {
 				cell: ({ row }) =>
 					row.original.from_org_id ? (
 						<Anchor
+							data-testid="partners-panel-link-3"
 							component={I18nLink}
 							to={`/o/${row.original.from_org_id}`}
 							size="xs"
@@ -2078,6 +2106,7 @@ function ExternalLedOrgsSection() {
 				accessorFn: (r) => r.org_name ?? "",
 				cell: ({ row }) => (
 					<Anchor
+						data-testid="external-led-orgs-section-link"
 						component={I18nLink}
 						to={`/o/${row.original.org_id}/overview`}
 						size="xs"
@@ -2274,6 +2303,7 @@ function PaymentsPanel() {
 				cell: ({ row }) =>
 					row.original.org_id ? (
 						<Anchor
+							data-testid="payments-panel-link"
 							component={I18nLink}
 							to={`/o/${row.original.org_id}`}
 							size="xs"
@@ -2370,6 +2400,7 @@ function PaymentsPanel() {
 				cell: ({ row }) =>
 					row.original.dashboard_url ? (
 						<Anchor
+							data-testid="payments-panel-open-link"
 							href={row.original.dashboard_url}
 							target="_blank"
 							rel="noopener noreferrer"
@@ -2441,6 +2472,7 @@ function PaymentsPanel() {
 					</Text>
 				</Stack>
 				<Button
+					data-testid="payments-panel-open-mollie-dashboard-button"
 					component="a"
 					href={data.mollie_dashboard_url}
 					target="_blank"
@@ -2511,6 +2543,7 @@ function PaymentsPanel() {
 						/>
 					</Text>
 					<SegmentedControl
+						data-testid="payments-panel-status-filter-segmented"
 						size="xs"
 						value={statusFilter}
 						onChange={(next) => setStatusFilter(next as PaymentStatusFilter)}
@@ -2738,7 +2771,11 @@ function ManagedBillingPanel() {
 									tt="capitalize"
 									w={180}
 								/>
-								<Button loading={busy === "set-managed"} onClick={onSetManaged}>
+								<Button
+									data-testid="managed-billing-panel-set-managed-button"
+									loading={busy === "set-managed"}
+									onClick={onSetManaged}
+								>
 									<Trans>Set managed</Trans>
 								</Button>
 							</Group>
@@ -2752,6 +2789,7 @@ function ManagedBillingPanel() {
 									w={320}
 								/>
 								<Button
+									data-testid="managed-billing-panel-assign-button"
 									loading={busy === "assign-manager"}
 									disabled={!managerId.trim()}
 									onClick={onAssignManager}
@@ -2786,7 +2824,11 @@ function ManagedBillingPanel() {
 								min={0}
 								w={220}
 							/>
-							<Button loading={busy === "issue-link"} onClick={onIssueLink}>
+							<Button
+								data-testid="managed-billing-panel-issue-payment-link-button"
+								loading={busy === "issue-link"}
+								onClick={onIssueLink}
+							>
 								<Trans>Issue payment link</Trans>
 							</Button>
 						</Group>
@@ -2803,6 +2845,7 @@ function ManagedBillingPanel() {
 								w={220}
 							/>
 							<Checkbox
+								data-testid="managed-billing-panel-e-invoice-checkbox"
 								label={t`E-invoice`}
 								checked={isEinvoice}
 								onChange={(e) => setIsEinvoice(e.currentTarget.checked)}
@@ -2817,12 +2860,17 @@ function ManagedBillingPanel() {
 						/>
 						<Group gap="sm">
 							<Button
+								data-testid="managed-billing-panel-issue-invoice-button"
 								loading={busy === "issue-invoice"}
 								onClick={onIssueInvoice}
 							>
 								<Trans>Issue invoice</Trans>
 							</Button>
-							<Button loading={busy === "mark-paid"} onClick={onMarkPaid}>
+							<Button
+								data-testid="managed-billing-panel-mark-invoice-paid-button"
+								loading={busy === "mark-paid"}
+								onClick={onMarkPaid}
+							>
 								<Trans>Mark invoice paid</Trans>
 							</Button>
 						</Group>

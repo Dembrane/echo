@@ -137,6 +137,7 @@ export function PdfPages({
 						</Text>
 						<Group gap="xs">
 							<Button
+								data-testid="pdf-pages-try-again-button"
 								size="xs"
 								variant="light"
 								onClick={() => setAttempt((n) => n + 1)}
@@ -145,6 +146,7 @@ export function PdfPages({
 							</Button>
 							{fileHref && (
 								<Button
+									data-testid="pdf-pages-open-the-pdf-button"
 									size="xs"
 									variant="subtle"
 									component="a"
@@ -262,6 +264,7 @@ function PdfPage({
 				>
 					{links.map((l) => (
 						<a
+							data-testid="pdf-link"
 							key={`${l.href}-${l.left}-${l.top}`}
 							href={l.href}
 							target="_blank"

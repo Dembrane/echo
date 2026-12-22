@@ -212,7 +212,12 @@ export function AcceptedOutsideModal({
 						>
 							<Stack gap="sm" mt="xs">
 								{options.map((o) => (
-									<Radio key={o} value={o} label={o} />
+									<Radio
+										data-testid="accepted-outside-modal-radio"
+										key={o}
+										value={o}
+										label={o}
+									/>
 								))}
 							</Stack>
 						</Radio.Group>
@@ -225,7 +230,12 @@ export function AcceptedOutsideModal({
 						>
 							<Stack gap="sm" mt="xs">
 								{options.map((o) => (
-									<Checkbox key={o} value={o} label={o} />
+									<Checkbox
+										data-testid="accepted-outside-modal-checkbox"
+										key={o}
+										value={o}
+										label={o}
+									/>
 								))}
 							</Stack>
 						</Checkbox.Group>
@@ -262,7 +272,11 @@ export function AcceptedOutsideModal({
 				</Stack>
 				{accept.error && <ErrorNotice error={accept.error} />}
 				<Group>
-					<Button variant="default" onClick={onClose}>
+					<Button
+						data-testid="accepted-outside-modal-cancel-button"
+						variant="default"
+						onClick={onClose}
+					>
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button
@@ -325,7 +339,11 @@ export function VoidAcceptanceModal({
 				/>
 				{voidDoc.error && <ErrorNotice error={voidDoc.error} />}
 				<Group>
-					<Button variant="default" onClick={onClose}>
+					<Button
+						data-testid="void-acceptance-modal-cancel-button"
+						variant="default"
+						onClick={onClose}
+					>
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button

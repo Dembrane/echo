@@ -289,6 +289,7 @@ export const DiscoverableWorkspaces = ({
 						<Box component="label" className={list.person}>
 							<div className={list.marker}>
 								<Checkbox
+									data-testid="discoverable-workspaces-toggle-all-checkbox"
 									checked={allSelected}
 									indeterminate={someSelected}
 									onChange={toggleAll}
@@ -305,6 +306,7 @@ export const DiscoverableWorkspaces = ({
 						<Box component="label" className={list.person}>
 							<div className={list.marker}>
 								<Checkbox
+									data-testid="discoverable-workspaces-toggle-checkbox"
 									checked={selected.has(ws.id)}
 									onChange={() => toggle(ws.id)}
 								/>
@@ -330,6 +332,7 @@ export const DiscoverableWorkspaces = ({
 							<div className={list.tags}>
 								{ws.action === "request-access" && (
 									<Button
+										data-testid="discoverable-workspaces-request-access-button"
 										size="compact-xs"
 										loading={
 											requestMutation.isPending &&
@@ -354,6 +357,7 @@ export const DiscoverableWorkspaces = ({
 			{selectedIds.length > 0 && (
 				<Group justify="flex-start" gap="sm" mt="sm">
 					<Button
+						data-testid="discoverable-workspaces-join-as-admin-button"
 						size="compact-sm"
 						variant="filled"
 						onClick={() => {
@@ -404,7 +408,7 @@ export const DiscoverableWorkspaces = ({
 					onChange={(value) => setOpen(value === "join")}
 				>
 					<Accordion.Item value="join">
-						<Accordion.Control>
+						<Accordion.Control data-testid="discoverable-workspaces-accordion">
 							<Text span>{headerLabel}</Text>
 							{count}
 						</Accordion.Control>

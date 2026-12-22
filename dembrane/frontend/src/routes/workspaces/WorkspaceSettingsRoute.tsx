@@ -695,6 +695,7 @@ export const WorkspaceSettingsRoute = () => {
 							</Group>
 						</Stack>
 						<Button
+							data-testid="workspace-settings-back-to-workspaces-button"
 							variant="subtle"
 							size="xs"
 							color="gray"
@@ -1213,6 +1214,7 @@ export const WorkspaceSettingsRoute = () => {
 																	// bubble through the mutation toast.
 																	<Tooltip label={t`Leave workspace`}>
 																		<ActionIcon
+																			data-testid="workspace-settings-leave-workspace-button"
 																			color="red"
 																			variant="subtle"
 																			loading={leaveMutation.isPending}
@@ -1246,6 +1248,7 @@ export const WorkspaceSettingsRoute = () => {
 																	canManage && (
 																		<Tooltip label={t`Remove member`}>
 																			<ActionIcon
+																				data-testid="workspace-settings-remove-member-button"
 																				color="red"
 																				variant="subtle"
 																				loading={removeMutation.isPending}
@@ -1371,6 +1374,7 @@ export const WorkspaceSettingsRoute = () => {
 														/>
 														<Group>
 															<Button
+																data-testid="workspace-settings-delete-workspace-button"
 																variant="filled"
 																size="sm"
 																color="red"
@@ -1409,6 +1413,7 @@ export const WorkspaceSettingsRoute = () => {
 									if (!myMembership) return null;
 									return (
 										<Button
+											data-testid="workspace-settings-leave-workspace-open-confirm-button"
 											size="compact-xs"
 											variant="subtle"
 											color="gray"
@@ -1739,6 +1744,7 @@ function PrivacyAndDefaultsSection({
 												style={{ maxWidth: 200 }}
 											/>
 											<Button
+												data-testid="privacy-and-defaults-section-remove-button"
 												variant="subtle"
 												color="red"
 												size="compact-sm"
@@ -1764,6 +1770,7 @@ function PrivacyAndDefaultsSection({
 										>
 											{(props) => (
 												<Button
+													data-testid="privacy-and-defaults-section-upload-logo-button"
 													size="compact-sm"
 													leftSection={<UploadSimpleIcon size={20} />}
 													loading={uploadLogoMutation.isPending}
@@ -1806,6 +1813,7 @@ function PrivacyAndDefaultsSection({
 												style={{ maxWidth: 200 }}
 											/>
 											<Button
+												data-testid="privacy-and-defaults-section-remove-open-remove-logo-confirm-button"
 												variant="subtle"
 												color="red"
 												size="compact-sm"
@@ -1985,6 +1993,7 @@ function PrivacyAndDefaultsSection({
 			>
 				<Stack gap="sm" mt={4}>
 					<Radio
+						data-testid="privacy-and-defaults-section-everyone-in-your-organisation-radio"
 						value="open_to_organisation"
 						disabled={!canEdit}
 						label={
@@ -2004,6 +2013,7 @@ function PrivacyAndDefaultsSection({
 					{gateNonOpen(
 						"invite_only",
 						<Radio
+							data-testid="privacy-and-defaults-section-invite-only-radio"
 							value="invite_only"
 							disabled={nonOpenDisabled}
 							label={
@@ -2024,6 +2034,7 @@ function PrivacyAndDefaultsSection({
 					{gateNonOpen(
 						"private",
 						<Radio
+							data-testid="privacy-and-defaults-section-private-radio"
 							value="private"
 							disabled={nonOpenDisabled}
 							label={
@@ -2046,6 +2057,7 @@ function PrivacyAndDefaultsSection({
 			{canEdit && privacyDirty && (
 				<Group>
 					<Button
+						data-testid="privacy-and-defaults-section-save-access-button"
 						variant="filled"
 						loading={privacyMutation.isPending}
 						onClick={() => privacyMutation.mutate()}
@@ -2053,6 +2065,7 @@ function PrivacyAndDefaultsSection({
 						<Trans>Save access</Trans>
 					</Button>
 					<Button
+						data-testid="privacy-and-defaults-section-cancel-button"
 						variant="subtle"
 						color="gray"
 						onClick={() => setVisibility(null)}
@@ -2064,6 +2077,7 @@ function PrivacyAndDefaultsSection({
 			)}
 			<Divider />
 			<Switch
+				data-testid="privacy-and-defaults-section-allow-dembrane-staff-to-access-switch"
 				checked={allowSupportAccess}
 				disabled={!canEdit || supportAccessMutation.isPending}
 				onChange={(e) => supportAccessMutation.mutate(e.currentTarget.checked)}

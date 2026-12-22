@@ -421,7 +421,12 @@ export const CreateProjectRoute = () => {
 					<Text size="sm" c="dimmed" ta="center" maw={420}>
 						<Trans>Ask a workspace admin to create the project for you.</Trans>
 					</Text>
-					<Button variant="subtle" size="xs" onClick={backToProjects}>
+					<Button
+						data-testid="create-project-back-to-projects-button"
+						variant="subtle"
+						size="xs"
+						onClick={backToProjects}
+					>
 						<Trans>Back to projects</Trans>
 					</Button>
 				</Stack>
@@ -489,6 +494,7 @@ export const CreateProjectRoute = () => {
 						{!digestActive && (
 							<Group gap="sm">
 								<Button
+									data-testid="create-project-cancel-button"
 									variant="subtle"
 									color="gray"
 									size="sm"
@@ -650,6 +656,7 @@ export const CreateProjectRoute = () => {
 									>
 										<Stack gap="sm" mt="sm">
 											<Radio
+												data-testid="create-project-open-to-the-workspace-radio"
 												value="workspace"
 												label={
 													<Stack gap="xs">
@@ -666,6 +673,7 @@ export const CreateProjectRoute = () => {
 												}
 											/>
 											<Radio
+												data-testid="create-project-private-radio"
 												value="private"
 												disabled={!privateAvailable}
 												label={
@@ -696,6 +704,7 @@ export const CreateProjectRoute = () => {
 
 									{ENABLE_AGENTIC_CHAT ? (
 										<Switch
+											data-testid="create-project-set-up-with-the-assistant-switch"
 											checked={setupWithAssistant}
 											onChange={(event) =>
 												setSetupWithAssistant(event.currentTarget.checked)

@@ -25,6 +25,7 @@ export const ProjectHostGuideLink = ({
 
 	return (
 		<Button
+			data-testid="project-host-guide-link-host-guide-button"
 			component={I18nLink}
 			to={`/w/${workspaceId}/projects/${projectId}/host-guide`}
 			variant={variant}

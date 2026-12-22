@@ -21,6 +21,7 @@ export const ScrollToBottomButton = ({
 	return (
 		<Tooltip label={t`Scroll to bottom`}>
 			<ActionIcon
+				data-testid="scroll-to-bottom-button-scroll-to-bottom-button"
 				variant="outline"
 				aria-label={t`Scroll to bottom`}
 				style={{

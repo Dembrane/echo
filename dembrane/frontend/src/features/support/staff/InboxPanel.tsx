@@ -259,7 +259,11 @@ function Inbox() {
 							<Title order={4}>
 								<Trans>All metrics</Trans>
 							</Title>
-							<CloseButton onClick={toggleMetrics} aria-label={t`Close`} />
+							<CloseButton
+								data-testid="inbox-close-close-button"
+								onClick={toggleMetrics}
+								aria-label={t`Close`}
+							/>
 						</div>
 					</div>
 					<div className={`${classes.scroll} ${classes.metrics}`}>
@@ -315,6 +319,7 @@ function PageHead({
 			</div>
 			<Group gap="xs" wrap="nowrap">
 				<Button
+					data-testid="page-head-all-metrics-button"
 					variant="subtle"
 					leftSection={<ChartBarIcon size={16} />}
 					aria-pressed={metrics}
@@ -456,6 +461,7 @@ function ListView({
 						rightSection={
 							search ? (
 								<CloseButton
+									data-testid="list-view-clear-search-close-button"
 									size="sm"
 									aria-label={t`Clear search`}
 									onClick={() => {
@@ -505,6 +511,7 @@ function ListView({
 								<Trans>Organisation</Trans>
 							)}
 							<CloseButton
+								data-testid="list-view-clear-organisation-close-button"
 								size="sm"
 								onClick={() => write((p) => p.delete("org"))}
 								aria-label={t`Clear organisation`}
@@ -641,6 +648,7 @@ function Table({
 				</span>
 				{list.hasNextPage && (
 					<Button
+						data-testid="table-show-more-button"
 						variant="default"
 						size="xs"
 						loading={list.isFetchingNextPage}

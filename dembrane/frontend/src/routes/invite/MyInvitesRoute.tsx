@@ -123,7 +123,11 @@ export const MyInvitesRoute = () => {
 					<Text size="sm" c="dimmed">
 						<Trans>No pending invites</Trans>
 					</Text>
-					<Button size="sm" onClick={() => navigate("/o")}>
+					<Button
+						data-testid="my-invites-back-to-workspaces-button"
+						size="sm"
+						onClick={() => navigate("/o")}
+					>
 						<Trans>Back to workspaces</Trans>
 					</Button>
 				</Stack>
@@ -215,6 +219,7 @@ export const MyInvitesRoute = () => {
 
 									<Group gap="sm">
 										<Button
+											data-testid="my-invites-try-again-button"
 											variant="filled"
 											flex={1}
 											size="sm"
@@ -228,6 +233,7 @@ export const MyInvitesRoute = () => {
 											)}
 										</Button>
 										<Button
+											data-testid="my-invites-decline-button"
 											size="sm"
 											variant="subtle"
 											color="gray"

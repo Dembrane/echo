@@ -118,6 +118,7 @@ export const StaffTrainingPanel = () => {
 					style={{ flex: 1 }}
 				/>
 				<SegmentedControl
+					data-testid="staff-training-panel-status-filter-segmented"
 					value={statusFilter || "all"}
 					onChange={(v) => setStatusFilter(v === "all" ? "" : v)}
 					data={[

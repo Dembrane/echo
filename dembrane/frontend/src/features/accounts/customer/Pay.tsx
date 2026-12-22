@@ -229,6 +229,7 @@ function BankDetails({ doc }: { doc: DocumentSummaryT }) {
 							<CopyButton value={copy ?? value}>
 								{({ copied, copy: doCopy }) => (
 									<Button
+										data-testid="bank-details-copied-button"
 										size="compact-sm"
 										variant="subtle"
 										onClick={doCopy}

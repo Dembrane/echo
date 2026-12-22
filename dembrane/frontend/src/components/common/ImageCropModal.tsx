@@ -139,10 +139,19 @@ export const ImageCropModal = ({
 				</Stack>
 
 				<Group justify="flex-start" gap="sm">
-					<Button variant="filled" onClick={handleSave}>
+					<Button
+						data-testid="image-crop-modal-apply-button"
+						variant="filled"
+						onClick={handleSave}
+					>
 						<Trans>Apply</Trans>
 					</Button>
-					<Button variant="subtle" color="gray" onClick={onClose}>
+					<Button
+						data-testid="image-crop-modal-cancel-button"
+						variant="subtle"
+						color="gray"
+						onClick={onClose}
+					>
 						<Trans>Cancel</Trans>
 					</Button>
 				</Group>

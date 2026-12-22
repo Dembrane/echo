@@ -153,6 +153,7 @@ export const CustomVerificationTopicSuggestionCard = ({
 				<Group justify="flex-start" gap="xs">
 					{dismissed ? (
 						<Button
+							data-testid="custom-verification-topic-suggestion-card-review-again-button"
 							variant="subtle"
 							color="gray"
 							size="xs"
@@ -174,6 +175,7 @@ export const CustomVerificationTopicSuggestionCard = ({
 								</Button>
 							)}
 							<Button
+								data-testid="custom-verification-topic-suggestion-card-dismiss-button"
 								variant="subtle"
 								color="gray"
 								size="xs"

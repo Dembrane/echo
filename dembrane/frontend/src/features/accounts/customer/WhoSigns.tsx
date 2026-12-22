@@ -343,7 +343,11 @@ export function WhoSigns({
 						{offerOther ? (
 							<span />
 						) : (
-							<Button variant="subtle" onClick={onClose}>
+							<Button
+								data-testid="who-signs-close-button"
+								variant="subtle"
+								onClick={onClose}
+							>
 								<Trans>Close</Trans>
 							</Button>
 						)}

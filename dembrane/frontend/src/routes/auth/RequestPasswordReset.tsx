@@ -57,7 +57,12 @@ export const RequestPasswordResetRoute = () => {
 									</Trans>
 								</Alert>
 							)}
-							<Anchor component={I18nLink} to="/login" size="sm">
+							<Anchor
+								data-testid="request-password-reset-back-to-log-in-link"
+								component={I18nLink}
+								to="/login"
+								size="sm"
+							>
 								<Trans>Back to log in</Trans>
 							</Anchor>
 						</Stack>

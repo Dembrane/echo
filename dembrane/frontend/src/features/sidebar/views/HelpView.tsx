@@ -27,6 +27,7 @@ export const HelpView = () => {
 		<nav className="flex h-full flex-col gap-0.5 p-1.5">
 			<ViewHeader to={backTo ?? "/o"} title={<Trans>Help</Trans>} />
 			<NavButton
+				testId="nav-support-button"
 				label={<Trans>Support</Trans>}
 				icon={Lifebuoy}
 				badge={unread > 0 ? unread : undefined}
@@ -34,12 +35,14 @@ export const HelpView = () => {
 				onClick={openSupport}
 			/>
 			<NavButton
+				testId="nav-documentation-button"
 				label={<Trans>Documentation</Trans>}
 				icon={Note}
 				external
 				onClick={() => window.open(docUrl, "_blank", "noopener,noreferrer")}
 			/>
 			<NavButton
+				testId="nav-slack-community-button"
 				label={<Trans>Slack community</Trans>}
 				icon={Users}
 				external
@@ -48,6 +51,7 @@ export const HelpView = () => {
 				}
 			/>
 			<NavButton
+				testId="nav-system-status-button"
 				label={<Trans>System status</Trans>}
 				icon={Pulse}
 				onClick={() => undefined}
@@ -57,6 +61,7 @@ export const HelpView = () => {
 
 			<div className="mt-auto" />
 			<NavButton
+				testId="nav-give-feedback-button"
 				label={<Trans>Give feedback</Trans>}
 				icon={ChatCircle}
 				iconColor="var(--app-action)"

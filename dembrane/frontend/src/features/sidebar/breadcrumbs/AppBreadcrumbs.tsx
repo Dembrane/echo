@@ -468,6 +468,7 @@ export const AppBreadcrumbs = () => {
 					<Menu position="bottom-start">
 						<Menu.Target>
 							<UnstyledButton
+								data-testid="breadcrumb-path-button"
 								aria-label={t`Show the path to this page`}
 								className="flex h-8 w-8 items-center justify-center hover:bg-[var(--app-quiet)]"
 								style={{ color: "var(--app-text)" }}
@@ -479,6 +480,7 @@ export const AppBreadcrumbs = () => {
 							{crumbs.slice(0, -1).map((c, i) =>
 								c.href ? (
 									<Menu.Item
+										data-testid="breadcrumb-menu-item"
 										key={`${c.label}-${i}`}
 										component={I18nLink}
 										to={c.href}
@@ -511,6 +513,7 @@ export const AppBreadcrumbs = () => {
 						)}
 						{c.href && !isLast ? (
 							<I18nLink
+								data-testid="breadcrumb-link"
 								to={c.href}
 								className="truncate hover:underline"
 								style={{ color: "var(--app-text)" }}

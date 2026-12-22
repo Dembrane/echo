@@ -71,6 +71,7 @@ export const FeedbackPortalModal = ({
 							new, spotted a translation that feels off, or just want to share
 							how things have been going. Hit a bug? Use{" "}
 							<Anchor
+								data-testid="feedback-portal-modal-report-an-issue-link"
 								component="button"
 								type="button"
 								onClick={handleReportIssue}
@@ -93,6 +94,7 @@ export const FeedbackPortalModal = ({
 							someone having access they shouldn't, or a possible security
 							vulnerability, please use our{" "}
 							<Anchor
+								data-testid="feedback-portal-modal-security-reporting-form-link"
 								href={securityFormUrl}
 								target="_blank"
 								rel="noopener noreferrer"
@@ -101,7 +103,10 @@ export const FeedbackPortalModal = ({
 							</Anchor>{" "}
 							instead. It reaches a different team on a faster track. For
 							anything urgent, email{" "}
-							<Anchor href="mailto:privacy@dembrane.com">
+							<Anchor
+								data-testid="feedback-portal-modal-privacy-dembrane-com-link"
+								href="mailto:privacy@dembrane.com"
+							>
 								privacy@dembrane.com
 							</Anchor>
 						</Trans>
@@ -116,6 +121,7 @@ export const FeedbackPortalModal = ({
 					/>
 					<Stack gap="xs">
 						<Anchor
+							data-testid="feedback-portal-modal-scan-or-click-the-qr-link"
 							href={feedbackUrl}
 							target="_blank"
 							rel="noopener noreferrer"
@@ -130,7 +136,12 @@ export const FeedbackPortalModal = ({
 							<Text size="xs" c="dimmed">
 								<Trans>Or prefer to chat directly?</Trans>
 							</Text>
-							<Anchor href={BookingLinks.BOOK_A_CALL} target="_blank" size="xs">
+							<Anchor
+								data-testid="feedback-portal-modal-book-a-call-with-us-link"
+								href={BookingLinks.BOOK_A_CALL}
+								target="_blank"
+								size="xs"
+							>
 								<Trans>Book a call with us</Trans>
 							</Anchor>
 						</Group>
@@ -140,6 +151,7 @@ export const FeedbackPortalModal = ({
 				<Divider />
 
 				<Anchor
+					data-testid="feedback-portal-modal-join-our-slack-community-link"
 					href={COMMUNITY_SLACK_URL}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -151,7 +163,12 @@ export const FeedbackPortalModal = ({
 					</Group>
 				</Anchor>
 				<Group justify="flex-start" gap="sm">
-					<Button variant="subtle" color="gray" onClick={onClose}>
+					<Button
+						data-testid="feedback-portal-modal-close-button"
+						variant="subtle"
+						color="gray"
+						onClick={onClose}
+					>
 						<Trans>Close</Trans>
 					</Button>
 				</Group>

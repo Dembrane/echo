@@ -117,6 +117,7 @@ export const ReportFocusSelector = ({
 				<Stack gap="sm">
 					{options.map((option) => (
 						<Checkbox
+							data-testid="report-focus-selector-checkbox"
 							key={option.id}
 							value={option.id}
 							label={getLabel(option.labels, language)}
@@ -126,6 +127,7 @@ export const ReportFocusSelector = ({
 				</Stack>
 			</Checkbox.Group>
 			<Checkbox
+				data-testid="report-focus-selector-or-write-your-own-checkbox"
 				checked={showCustom}
 				onChange={handleToggleCustom}
 				label={<Trans>Or write your own</Trans>}

@@ -194,6 +194,7 @@ function FreeLimitRow({ limit }: { limit: FreeLimit }) {
 				<Stack gap="xs">
 					{unit === "switch" ? (
 						<Switch
+							data-testid="free-limits-panel-save-value-switch"
 							checked={limit.value === 1}
 							disabled={mutation.isPending}
 							onChange={(e) => saveValue(e.currentTarget.checked ? 1 : 0)}
@@ -221,6 +222,7 @@ function FreeLimitRow({ limit }: { limit: FreeLimit }) {
 								}
 							/>
 							<Button
+								data-testid="free-limits-panel-save-button"
 								size="xs"
 								disabled={!canSave}
 								loading={mutation.isPending}

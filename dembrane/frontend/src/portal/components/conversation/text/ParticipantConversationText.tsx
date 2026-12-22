@@ -268,7 +268,10 @@ export const ParticipantConversationText = () => {
 						</Button>
 					)}
 
-					<I18nLink to={audioModeUrl}>
+					<I18nLink
+						data-testid="participant-conversation-text-switch-to-audio-link"
+						to={audioModeUrl}
+					>
 						<Button
 							size="lg"
 							px="lg"

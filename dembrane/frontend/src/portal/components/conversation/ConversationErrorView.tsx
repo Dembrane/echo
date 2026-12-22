@@ -13,6 +13,7 @@ export const ConversationErrorView = ({
 }: ConversationErrorViewProps) => {
 	const reloadButton = (
 		<Button
+			data-testid="conversation-error-view-reload-page-button"
 			variant={newConversationLink ? undefined : "filled"}
 			size="md"
 			onClick={() => window.location.reload()}
@@ -53,6 +54,7 @@ export const ConversationErrorView = ({
 				<Group gap="sm">
 					{newConversationLink && (
 						<Button
+							data-testid="conversation-error-view-start-new-conversation-button"
 							leftSection={<PlusIcon size={20} />}
 							variant="filled"
 							size="md"

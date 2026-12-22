@@ -58,7 +58,11 @@ export function ChatTurnLimitCard({
 						project or upgrade to keep going.
 					</Trans>
 				</Text>
-				<Button size="xs" onClick={onUpgrade}>
+				<Button
+					data-testid="chat-turn-limit-card-see-upgrade-options-button"
+					size="xs"
+					onClick={onUpgrade}
+				>
 					{t`See upgrade options`}
 				</Button>
 			</Stack>

@@ -618,7 +618,11 @@ export const UploadConversationDropzone = (
 	// until the project is there.
 	if (projectQuery.isLoading) {
 		return (
-			<Button leftSection={<UploadSimpleIcon size={20} />} disabled>
+			<Button
+				data-testid="upload-conversation-dropzone-upload-button"
+				leftSection={<UploadSimpleIcon size={20} />}
+				disabled
+			>
 				{t`Upload`}
 			</Button>
 		);

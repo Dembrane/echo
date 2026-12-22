@@ -181,6 +181,7 @@ export const TwoFactorSettingsCard = ({
 
 					<Group>
 						<Button
+							data-testid="two-factor-settings-card-generate-secret-button"
 							variant="filled"
 							onClick={handleGenerateSecret}
 							loading={generateSecretMutation.isPending}
@@ -243,6 +244,7 @@ export const TwoFactorSettingsCard = ({
 
 				<Group>
 					<Button
+						data-testid="two-factor-settings-card-enable-2-fa-button"
 						variant="filled"
 						onClick={() => handleEnableTwoFactor()}
 						loading={enableTwoFactorMutation.isPending}
@@ -251,6 +253,7 @@ export const TwoFactorSettingsCard = ({
 						<Trans>Enable 2FA</Trans>
 					</Button>
 					<Button
+						data-testid="two-factor-settings-card-start-over-button"
 						variant="subtle"
 						color="gray"
 						onClick={() => {
@@ -288,6 +291,7 @@ export const TwoFactorSettingsCard = ({
 								<Skeleton height={32} width={80} />
 							) : (
 								<Switch
+									data-testid="two-factor-settings-card-enabled-switch"
 									size="md"
 									checked={isTwoFactorEnabled}
 									label={isTwoFactorEnabled ? t`Enabled` : t`Disabled`}
@@ -310,7 +314,12 @@ export const TwoFactorSettingsCard = ({
 								<List spacing="xs" size="sm">
 									{AUTH_APP_LINKS.map((link) => (
 										<List.Item key={link.href}>
-											<Anchor href={link.href} target="_blank" rel="noreferrer">
+											<Anchor
+												data-testid="two-factor-settings-card-link"
+												href={link.href}
+												target="_blank"
+												rel="noreferrer"
+											>
 												{link.label}
 											</Anchor>
 										</List.Item>
@@ -367,6 +376,7 @@ export const TwoFactorSettingsCard = ({
 
 					<Group>
 						<Button
+							data-testid="two-factor-settings-card-disable-2-fa-button"
 							variant="filled"
 							color="red"
 							onClick={() => handleDisableTwoFactor()}
@@ -375,7 +385,12 @@ export const TwoFactorSettingsCard = ({
 						>
 							<Trans>Disable 2FA</Trans>
 						</Button>
-						<Button variant="subtle" color="gray" onClick={closeDisableModal}>
+						<Button
+							data-testid="two-factor-settings-card-cancel-button"
+							variant="subtle"
+							color="gray"
+							onClick={closeDisableModal}
+						>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>
@@ -395,6 +410,7 @@ const CopySecretButton = ({ secret }: { secret: string }) => {
 			{({ copied, copy }) => (
 				<Tooltip label={copied ? t`Copied` : t`Copy secret`} withArrow>
 					<ActionIcon
+						data-testid="copy-secret-button-secret-copied-button"
 						variant="subtle"
 						color={copied ? "teal" : "gray"}
 						onClick={copy}

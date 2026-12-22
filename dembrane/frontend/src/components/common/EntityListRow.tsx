@@ -30,6 +30,7 @@ export function EntityListRow({
 	if (href) {
 		return (
 			<I18nLink
+				data-testid="entity-list-row-paper-link"
 				to={href}
 				className="no-underline block"
 				style={{ color: "inherit" }}

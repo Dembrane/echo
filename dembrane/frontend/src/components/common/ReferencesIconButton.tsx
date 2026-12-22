@@ -12,6 +12,7 @@ export const ReferencesIconButton = ({
 	return (
 		<Tooltip transitionProps={{ duration: 200 }} label={t`Show references`}>
 			<ActionIcon
+				data-testid="references-icon-button-show-references-button"
 				variant={showCitations ? "light" : "subtle"}
 				color={showCitations ? "primary" : "gray"}
 				onClick={() => setShowCitations(!showCitations)}

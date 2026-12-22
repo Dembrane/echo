@@ -445,6 +445,7 @@ export const TemplatesModal = ({
 				<Modal {...modalProps}>
 					<div className="flex h-full flex-col min-h-0">
 						<Button
+							data-testid="templates-modal-back-button"
 							variant="subtle"
 							color="gray"
 							size="compact-sm"
@@ -485,6 +486,7 @@ export const TemplatesModal = ({
 							/>
 							{view === "create" && canCreateWorkspaceTemplate && (
 								<Switch
+									data-testid="templates-modal-share-with-workspace-switch"
 									label={t`Share with workspace`}
 									description={t`Visible to everyone in this workspace. Leave off to keep it personal.`}
 									checked={formScope === "workspace"}
@@ -505,6 +507,7 @@ export const TemplatesModal = ({
 						<Divider my="sm" />
 						<Group justify="flex-start" gap="sm">
 							<Button
+								data-testid="templates-modal-save-template-button"
 								variant="filled"
 								onClick={view === "create" ? handleSaveCreate : handleSaveEdit}
 								loading={view === "create" ? isCreating : isUpdating}
@@ -514,6 +517,7 @@ export const TemplatesModal = ({
 							</Button>
 							{view === "edit" && editingId && (
 								<Button
+									data-testid="templates-modal-delete-button"
 									variant="subtle"
 									color="red"
 									onClick={() => setDeletingTemplateId(editingId)}
@@ -591,6 +595,7 @@ export const TemplatesModal = ({
 						{tmpl.source === "dembrane" && (
 							<Tooltip label={t`Duplicate`}>
 								<ActionIcon
+									data-testid="templates-modal-duplicate-button"
 									variant="subtle"
 									onClick={(e) => {
 										e.stopPropagation();
@@ -606,6 +611,7 @@ export const TemplatesModal = ({
 								{tmpl.canEdit && (
 									<Tooltip label={t`Edit`}>
 										<ActionIcon
+											data-testid="templates-modal-edit-button"
 											variant="subtle"
 											onClick={(e) => {
 												e.stopPropagation();
@@ -619,6 +625,7 @@ export const TemplatesModal = ({
 								)}
 								<Tooltip label={t`Duplicate`}>
 									<ActionIcon
+										data-testid="templates-modal-duplicate-e-stop-propagation-button"
 										variant="subtle"
 										onClick={(e) => {
 											e.stopPropagation();
@@ -631,6 +638,7 @@ export const TemplatesModal = ({
 								{tmpl.canEdit && (
 									<Tooltip label={t`Delete`}>
 										<ActionIcon
+											data-testid="templates-modal-delete-e-stop-propagation-button"
 											variant="subtle"
 											color="red"
 											loading={isDeleting}
@@ -650,6 +658,7 @@ export const TemplatesModal = ({
 							(showDragHandle ? (
 								<Tooltip label={t`Unpin`}>
 									<ActionIcon
+										data-testid="templates-modal-unpin-button"
 										variant="subtle"
 										color="primary"
 										onClick={(e) => {
@@ -669,6 +678,7 @@ export const TemplatesModal = ({
 									}
 								>
 									<ActionIcon
+										data-testid="templates-modal-pinned-is-full-max-5-button"
 										variant="subtle"
 										disabled={quickAccessItems.length >= 5}
 										onClick={(e) => {
@@ -706,6 +716,7 @@ export const TemplatesModal = ({
 						{/* Contextual suggestions toggle + subtitle */}
 						{onToggleAiSuggestions && (
 							<Switch
+								data-testid="templates-modal-contextual-suggestions-switch"
 								label={t`Contextual suggestions`}
 								description={t`Suggest dynamic suggestions based on your conversation.`}
 								checked={!hideAiSuggestions}
@@ -725,6 +736,7 @@ export const TemplatesModal = ({
 								rightSection={
 									searchQuery ? (
 										<ActionIcon
+											data-testid="templates-modal-clear-search-button"
 											variant="subtle"
 											aria-label={t`Clear search`}
 											onClick={() => setSearchQuery("")}
@@ -740,6 +752,7 @@ export const TemplatesModal = ({
 
 							{/* Create template — primary CTA */}
 							<Button
+								data-testid="templates-modal-create-template-button"
 								variant="filled"
 								leftSection={<PlusIcon size={20} />}
 								onClick={handleStartCreate}
@@ -807,6 +820,7 @@ export const TemplatesModal = ({
 										<Trans>All templates</Trans>
 									</Title>
 									<Chip
+										data-testid="templates-modal-my-templates-chip"
 										size="xs"
 										checked={filterMine}
 										onChange={setFilterMine}

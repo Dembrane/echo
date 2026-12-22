@@ -58,6 +58,7 @@ const EmailItem = ({ email }: { email: string }) => {
 			<Text size="sm">{email}</Text>
 			<Tooltip label={clipboard.copied ? t`Copied` : t`Copy`}>
 				<ActionIcon
+					data-testid="email-item-copied-button"
 					variant="subtle"
 					color={clipboard.copied ? "green" : "gray"}
 					onClick={() => clipboard.copy(email)}
@@ -392,6 +393,7 @@ export const ConversationEdit = ({
 									)}
 								</Text>
 								<Button
+									data-testid="conversation-edit-hide-button"
 									variant="subtle"
 									size="compact-xs"
 									onClick={() => setShowEmails(!showEmails)}

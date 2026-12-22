@@ -35,6 +35,7 @@ const ConversationList = ({
 		<Stack gap="xs">
 			{conversations.map((conversation, index) => (
 				<I18nLink
+					data-testid="conversation-list-item-click-link"
 					key={conversation.id}
 					to={`/w/${workspaceId}/projects/${projectId}/conversations/${conversation.id}`}
 					onClick={onItemClick}
@@ -97,6 +98,7 @@ const ConversationsModal = ({
 			<Divider />
 			<Group justify="flex-start">
 				<Button
+					data-testid="conversations-modal-close-button"
 					variant="subtle"
 					color="gray"
 					onClick={onClose}
@@ -137,6 +139,7 @@ export const ConversationLinks = ({
 			<Group gap="sm" align="center" wrap="wrap">
 				{visibleConversations.map((conversation) => (
 					<I18nLink
+						data-testid="conversation-links-link"
 						key={conversation.id}
 						to={`/w/${workspaceId}/projects/${projectId}/conversations/${conversation.id}`}
 					>

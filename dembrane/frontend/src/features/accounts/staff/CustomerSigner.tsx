@@ -287,6 +287,7 @@ function NameSignerForm({
 				{/* Back in the left corner, the pill in the right corner (rules.css). */}
 				<Group data-steps justify="space-between" gap="xs">
 					<Button
+						data-testid="name-signer-form-back-button"
 						variant="subtle"
 						color="gray"
 						onClick={() => setConfirming(false)}
@@ -328,7 +329,12 @@ function NameSignerForm({
 				>
 					<Trans>Name the signer</Trans>
 				</Button>
-				<Button variant="subtle" color="gray" onClick={onClose}>
+				<Button
+					data-testid="name-signer-form-cancel-button"
+					variant="subtle"
+					color="gray"
+					onClick={onClose}
+				>
 					<Trans>Cancel</Trans>
 				</Button>
 			</Group>

@@ -268,6 +268,7 @@ export const RegisterRoute = () => {
 													<Trans>
 														I have read and accept the{" "}
 														<Anchor
+															data-testid="register-terms-link"
 															href={LEGAL_TERMS_URL}
 															target="_blank"
 															rel="noreferrer"
@@ -332,6 +333,7 @@ export const RegisterRoute = () => {
 								{/* A row of steps: Back on the left, the pill on the right (rules.css). */}
 								<Group data-steps gap="md" wrap="nowrap">
 									<Button
+										data-testid="register-back-button"
 										variant="subtle"
 										color="gray"
 										size="md"

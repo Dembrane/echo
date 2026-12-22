@@ -46,6 +46,7 @@ export const OverBudgetState = ({
 
 			<Group gap="sm">
 				<Button
+					data-testid="over-budget-state-open-map-button"
 					variant="filled"
 					disabled={!admit}
 					onClick={() => admit && onRaise(admit)}

@@ -264,6 +264,7 @@ export const ProjectsHomeRoute = () => {
 							</Title>
 							{canManageWorkspace && (
 								<Button
+									data-testid="projects-home-settings-button"
 									variant="subtle"
 									size="xs"
 									color="gray"

@@ -254,6 +254,7 @@ export const ProjectConversationRoute = () => {
 						/>
 					)}
 					<Button
+						data-testid="project-conversation-back-to-conversations-button"
 						size="sm"
 						onClick={() =>
 							navigate(`/w/${workspaceId}/projects/${projectId}/conversations`)
@@ -501,6 +502,7 @@ export const ProjectConversationRoute = () => {
 							</Trans>
 						</Text>
 						<Anchor
+							data-testid="project-conversation-read-the-troubleshooting-guide-for-link"
 							size="sm"
 							target="_blank"
 							href={TRANSCRIPT_TROUBLESHOOTING_DOCS_URL}

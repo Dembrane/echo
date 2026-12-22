@@ -172,7 +172,10 @@ export const ParticipantPostConversation = () => {
 						>
 							<Trans>Show QR code</Trans>
 						</Button>
-						<I18nLink to={initiateLink}>
+						<I18nLink
+							data-testid="participant-post-conversation-record-another-conversation-link"
+							to={initiateLink}
+						>
 							<Button
 								component="a"
 								size="md"

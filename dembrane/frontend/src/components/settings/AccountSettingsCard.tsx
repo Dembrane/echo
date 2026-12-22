@@ -142,6 +142,7 @@ export const AccountSettingsCard = () => {
 								>
 									{(props) => (
 										<Button
+											data-testid="account-settings-card-upload-avatar-button"
 											size="compact-sm"
 											leftSection={<UploadSimpleIcon size={20} />}
 											loading={uploadAvatarMutation.isPending}
@@ -153,6 +154,7 @@ export const AccountSettingsCard = () => {
 								</FileButton>
 								{avatarFileId && (
 									<Button
+										data-testid="account-settings-card-remove-button"
 										variant="subtle"
 										color="red"
 										size="compact-sm"
@@ -184,6 +186,7 @@ export const AccountSettingsCard = () => {
 					{hasNameChanged && (
 						<Group>
 							<Button
+								data-testid="account-settings-card-save-button"
 								variant="filled"
 								onClick={() => updateNameMutation.mutate(name.trim())}
 								loading={updateNameMutation.isPending}

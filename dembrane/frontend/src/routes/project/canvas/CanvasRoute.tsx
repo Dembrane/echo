@@ -309,6 +309,7 @@ function VersionStrip({
 					)}
 					{selected ? (
 						<Button
+							data-testid="version-strip-back-to-live-button"
 							size="xs"
 							variant="subtle"
 							color="gray"
@@ -651,6 +652,7 @@ export const CanvasRoute = () => {
 								<Menu.Dropdown>
 									{canChat && openChatPath && chatBasePath ? (
 										<Menu.Item
+											data-testid="canvas-new-chat-about-this-canvas-menu-item"
 											leftSection={<ChatCircleIcon size={16} />}
 											onClick={() => {
 												setMenuOpened(false);

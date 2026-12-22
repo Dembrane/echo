@@ -243,6 +243,7 @@ export const ProjectLegalBasisSection = ({
 									<Group gap="md" wrap="nowrap">
 										{!cardVisible ? (
 											<Button
+												data-testid="project-legal-basis-section-override-for-this-project-button"
 												size="sm"
 												onClick={() => setOverrideFormOpen(true)}
 											>
@@ -251,6 +252,7 @@ export const ProjectLegalBasisSection = ({
 										) : overrideFormOpen &&
 											data._legal.effective.source !== "project" ? (
 											<Anchor
+												data-testid="project-legal-basis-section-cancel-override-link"
 												size="sm"
 												onClick={() => setOverrideFormOpen(false)}
 											>
@@ -258,6 +260,7 @@ export const ProjectLegalBasisSection = ({
 											</Anchor>
 										) : null}
 										<Anchor
+											data-testid="project-legal-basis-section-workspace-settings-link"
 											size="sm"
 											onClick={() =>
 												navigate(`/w/${workspaceId}/settings/general`)

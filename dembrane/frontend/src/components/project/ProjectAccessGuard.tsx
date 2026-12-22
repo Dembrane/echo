@@ -118,15 +118,28 @@ export const ProjectAccessGuard = ({ children }: { children: ReactNode }) => {
 					{presented?.message}
 				</Text>
 				{target?.href ? (
-					<Button component="a" href={target.href} size="sm">
+					<Button
+						data-testid="project-access-guard-button"
+						component="a"
+						href={target.href}
+						size="sm"
+					>
 						{target.label}
 					</Button>
 				) : is404 || !target ? (
-					<Button size="sm" onClick={() => navigate("/")}>
+					<Button
+						data-testid="project-access-guard-go-home-button"
+						size="sm"
+						onClick={() => navigate("/")}
+					>
 						<Trans>Go home</Trans>
 					</Button>
 				) : (
-					<Button size="sm" onClick={target.onClick}>
+					<Button
+						data-testid="project-access-guard-button-2"
+						size="sm"
+						onClick={target.onClick}
+					>
 						{target.label}
 					</Button>
 				)}

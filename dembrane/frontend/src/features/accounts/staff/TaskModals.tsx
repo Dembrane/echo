@@ -146,6 +146,7 @@ export function SendBackModal({
 				/>
 				<Group justify="flex-end">
 					<Button
+						data-testid="send-back-modal-send-back-button"
 						disabled={!note.trim()}
 						loading={review.isPending}
 						onClick={() =>

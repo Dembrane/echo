@@ -362,6 +362,7 @@ export const ConversationRow = ({
 						{!selectionMode && canDownloadAudio && (
 							<Tooltip label={t`Download audio`}>
 								<ActionIcon
+									data-testid="conversation-row-download-audio-button"
 									variant="subtle"
 									color="gray"
 									aria-label={t`Download audio`}
@@ -381,6 +382,7 @@ export const ConversationRow = ({
 						{!selectionMode && canManage && (
 							<Tooltip label={t`Manage`}>
 								<ActionIcon
+									data-testid="conversation-row-manage-button"
 									variant="subtle"
 									color="gray"
 									aria-label={t`Manage`}
@@ -396,6 +398,7 @@ export const ConversationRow = ({
 						)}
 						<Tooltip label={t`Open conversation`}>
 							<ActionIcon
+								data-testid="conversation-row-open-conversation-button"
 								variant="subtle"
 								color="gray"
 								aria-label={t`Open conversation`}
@@ -662,7 +665,11 @@ export const ProjectConversationsPanel = ({
 								<Tooltip
 									label={t`Upload limit reached. Upgrade your workspace.`}
 								>
-									<Button disabled leftSection={<UploadSimpleIcon size={20} />}>
+									<Button
+										data-testid="project-conversations-panel-upload-button"
+										disabled
+										leftSection={<UploadSimpleIcon size={20} />}
+									>
 										<Trans>Upload</Trans>
 									</Button>
 								</Tooltip>
@@ -705,6 +712,7 @@ export const ProjectConversationsPanel = ({
 							rightSection={
 								search ? (
 									<ActionIcon
+										data-testid="project-conversations-panel-clear-search-button"
 										variant="transparent"
 										aria-label={t`Clear search`}
 										onClick={() => setSearch("")}
@@ -740,6 +748,7 @@ export const ProjectConversationsPanel = ({
 						/>
 					</Group>
 					<Switch
+						data-testid="project-conversations-panel-verified-switch"
 						label={t`Verified`}
 						checked={showOnlyVerified}
 						onChange={(event) =>
@@ -749,6 +758,7 @@ export const ProjectConversationsPanel = ({
 					/>
 					<Tooltip label={t`Reset filters`}>
 						<ActionIcon
+							data-testid="project-conversations-panel-reset-filters-button"
 							variant="subtle"
 							color="gray"
 							aria-label={t`Reset filters`}
@@ -807,6 +817,7 @@ export const ProjectConversationsPanel = ({
 							</Button>
 							{selectedConversationIds.size > 0 && (
 								<Button
+									data-testid="project-conversations-panel-clear-button"
 									variant="subtle"
 									color="gray"
 									size="xs"
@@ -852,7 +863,11 @@ export const ProjectConversationsPanel = ({
 							)}
 						</Text>
 						{hasActiveFilters && (
-							<Button size="xs" onClick={resetFilters}>
+							<Button
+								data-testid="project-conversations-panel-clear-filters-button"
+								size="xs"
+								onClick={resetFilters}
+							>
 								<Trans>Clear filters</Trans>
 							</Button>
 						)}

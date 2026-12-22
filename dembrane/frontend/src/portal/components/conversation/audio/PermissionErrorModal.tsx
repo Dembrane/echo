@@ -48,6 +48,7 @@ export const PermissionErrorModal = ({
 					</Text>
 
 					<Button
+						data-testid="permission-error-modal-open-troubleshooting-guide-button"
 						component="a"
 						href="https://dembrane.notion.site/Troubleshooting-Microphone-Permissions-All-Languages-bd340257647742cd9cd960f94c4223bb?pvs=74"
 						target="_blank"
@@ -62,6 +63,7 @@ export const PermissionErrorModal = ({
 					</Button>
 					<Divider />
 					<Button
+						data-testid="permission-error-modal-check-microphone-access-button"
 						size="lg"
 						leftSection={<ArrowsClockwiseIcon size={20} />}
 						variant={troubleShootingGuideOpened ? "filled" : undefined}

@@ -17,11 +17,16 @@ interface Props {
  * chrome, no icons. Keeps the focus on the usage numbers; the
  * refresh is there when you need it, not competing for attention.
  */
-export function UsageFreshness({ dataUpdatedAt, refreshing, onRefresh }: Props) {
+export function UsageFreshness({
+	dataUpdatedAt,
+	refreshing,
+	onRefresh,
+}: Props) {
 	return (
 		<Text size="xs" c="dimmed">
 			{t`Updated ${formatRelativeAgo(dataUpdatedAt ?? undefined)} · `}
 			<Anchor
+				data-testid="usage-freshness-refreshing-link"
 				component="button"
 				type="button"
 				size="xs"

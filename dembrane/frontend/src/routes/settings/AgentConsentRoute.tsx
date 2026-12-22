@@ -218,6 +218,7 @@ export const AgentConsentRoute = () => {
 						{error && !expired && <ErrorNotice error={error} />}
 						<Group>
 							<Button
+								data-testid="agent-consent-back-to-connect-your-agent-button"
 								variant="subtle"
 								color="gray"
 								onClick={() => navigate("/connect-agent")}
@@ -338,7 +339,11 @@ export const AgentConsentRoute = () => {
 							<Text size="xs" c="dimmed">
 								<Trans>
 									You can revoke this later under{" "}
-									<Anchor size="xs" onClick={() => navigate("/connect-agent")}>
+									<Anchor
+										data-testid="agent-consent-help-connect-your-agent-link"
+										size="xs"
+										onClick={() => navigate("/connect-agent")}
+									>
 										Help, Connect your agent
 									</Anchor>
 									.

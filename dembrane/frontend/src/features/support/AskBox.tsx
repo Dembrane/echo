@@ -221,6 +221,7 @@ export function AskBox({
 					</Text>
 					{/* One radio group: a single Tab stop, arrow keys move the choice. */}
 					<SegmentedControl
+						data-testid="ask-box-ask-set-segmented"
 						aria-labelledby="support-ask-kind"
 						data={TOPIC_ORDER.map((k) => ({
 							label: categoryLabel(k),
@@ -383,7 +384,11 @@ export function AskBox({
 								without one.
 							</Trans>
 						</Text>
-						<Button size="xs" onClick={refetch}>
+						<Button
+							data-testid="ask-box-try-again-button"
+							size="xs"
+							onClick={refetch}
+						>
 							<Trans>Try again</Trans>
 						</Button>
 					</Group>
@@ -425,6 +430,7 @@ export function AskBox({
 					))}
 				{cancelTo && (
 					<Anchor
+						data-testid="ask-box-cancel-link"
 						component={I18nLink}
 						to={cancelTo}
 						size="sm"

@@ -111,7 +111,7 @@ export const VerifiedArtefactsSection = ({
 							value={artefact.id}
 							{...testId(`conversation-artefact-item-${artefact.id}`)}
 						>
-							<Accordion.Control>
+							<Accordion.Control data-testid="verified-artefacts-section-approved-accordion">
 								<Group gap="sm" wrap="nowrap">
 									<Stack gap={2}>
 										<Text>

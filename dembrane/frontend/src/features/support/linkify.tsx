@@ -40,6 +40,7 @@ export function Linkified({ text }: { text: string }) {
 		out.push(
 			text.slice(at, m.index),
 			<a
+				data-testid="linkified-link"
 				key={m.index}
 				href={href}
 				target="_blank"

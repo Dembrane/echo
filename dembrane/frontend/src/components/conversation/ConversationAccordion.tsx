@@ -257,6 +257,7 @@ export const MoveConversationButton = ({
 	return (
 		<>
 			<Button
+				data-testid="move-conversation-button-move-to-project-button"
 				onClick={open}
 				variant="outline"
 				color="primary"
@@ -313,7 +314,11 @@ export const MoveConversationButton = ({
 															index === allProjects.length - 1 ? ref : undefined
 														}
 													>
-														<Radio value={project.id} label={project.name} />
+														<Radio
+															data-testid="move-conversation-button-radio"
+															value={project.id}
+															label={project.name}
+														/>
 													</div>
 												))}
 												{projectsQuery.isFetchingNextPage && (
@@ -330,6 +335,7 @@ export const MoveConversationButton = ({
 
 						<Group justify="flex-end" mt="md">
 							<Button
+								data-testid="move-conversation-button-cancel-button"
 								variant="subtle"
 								onClick={close}
 								disabled={moveConversationMutation.isPending}
@@ -337,6 +343,7 @@ export const MoveConversationButton = ({
 								{t`Cancel`}
 							</Button>
 							<Button
+								data-testid="move-conversation-button-move-button"
 								variant="filled"
 								type="submit"
 								loading={moveConversationMutation.isPending}
@@ -1087,7 +1094,7 @@ export const ConversationAccordion = ({
 
 	return (
 		<Accordion.Item value="conversations">
-			<Accordion.Control>
+			<Accordion.Control data-testid="conversation-accordion-conversations-accordion">
 				<Group justify="space-between">
 					<Title order={3} {...testId("conversations-accordion-title")}>
 						<span className="min-w-[48px] pr-2 font-normal text-[var(--app-muted)]">
@@ -1106,6 +1113,7 @@ export const ConversationAccordion = ({
 						{usageGates.uploads_locked ? (
 							<Tooltip label={t`Upload limit reached. Upgrade your workspace.`}>
 								<Button
+									data-testid="conversation-accordion-upload-button"
 									rightSection={<PlusIcon size={16} />}
 									variant="outline"
 									disabled
@@ -1463,9 +1471,11 @@ export const ConversationAccordion = ({
 								No conversations found. Start a conversation using the
 								participation invite link from the{" "}
 								<I18nLink
+									data-testid="conversation-accordion-project-overview-link"
 									to={`/w/${conversationWorkspaceId}/projects/${projectId}/home`}
 								>
 									<Anchor
+										data-testid="conversation-accordion-project-overview-link-2"
 										onClick={(e) => {
 											if (qrCodeRef?.current && isMobile) {
 												e.preventDefault();

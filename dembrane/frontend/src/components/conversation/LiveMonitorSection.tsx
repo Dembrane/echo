@@ -570,6 +570,7 @@ const MonitorGroupSection = ({
 					{overflow > 0 && (
 						<Group>
 							<Button
+								data-testid="monitor-group-section-show-button"
 								variant="subtle"
 								color="gray"
 								size="xs"
@@ -698,6 +699,7 @@ export const LiveMonitorSection = ({
 						</Title>
 						<Group gap="xs" align="center">
 							<SegmentedControl
+								data-testid="live-monitor-section-group-by-segmented"
 								size="xs"
 								value={groupBy}
 								onChange={handleGroupByChange}

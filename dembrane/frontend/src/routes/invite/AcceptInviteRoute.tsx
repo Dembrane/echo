@@ -277,6 +277,7 @@ export const AcceptInviteRoute = () => {
 												</Stack>
 											</Alert>
 											<Button
+												data-testid="accept-invite-log-in-button"
 												variant="filled"
 												size="md"
 												fullWidth
@@ -309,6 +310,7 @@ export const AcceptInviteRoute = () => {
 											</Text>
 											<Stack gap="sm">
 												<Button
+													data-testid="accept-invite-create-an-account-to-join-button"
 													variant="filled"
 													size="md"
 													fullWidth
@@ -317,6 +319,7 @@ export const AcceptInviteRoute = () => {
 													<Trans>Create an account to join</Trans>
 												</Button>
 												<Button
+													data-testid="accept-invite-already-have-an-account-log-button"
 													size="md"
 													fullWidth
 													onClick={() => navigate(loginUrl)}
@@ -347,6 +350,7 @@ export const AcceptInviteRoute = () => {
 									</Stack>
 								</Alert>
 								<Button
+									data-testid="accept-invite-log-out-and-use-the-button"
 									variant="filled"
 									size="md"
 									fullWidth
@@ -356,6 +360,7 @@ export const AcceptInviteRoute = () => {
 									<Trans>Log out and use the invited email</Trans>
 								</Button>
 								<Button
+									data-testid="accept-invite-back-to-my-workspaces-button"
 									size="md"
 									fullWidth
 									variant="subtle"
@@ -476,6 +481,7 @@ export const AcceptInviteRoute = () => {
 												? inviteState.org_id
 												: inviteState.workspace_id) && (
 												<Button
+													data-testid="accept-invite-take-me-to-button"
 													variant="filled"
 													size="md"
 													fullWidth
@@ -491,6 +497,7 @@ export const AcceptInviteRoute = () => {
 												</Button>
 											)}
 										<Button
+											data-testid="accept-invite-back-to-my-workspaces-button-2"
 											size="md"
 											fullWidth
 											variant="subtle"
@@ -518,6 +525,7 @@ export const AcceptInviteRoute = () => {
 												? inviteState.org_id
 												: inviteState.workspace_id) && (
 												<Button
+													data-testid="accept-invite-take-me-to-button-2"
 													variant="filled"
 													size="md"
 													fullWidth
@@ -557,6 +565,7 @@ export const AcceptInviteRoute = () => {
 											</Text>
 											<Stack gap="sm">
 												<Button
+													data-testid="accept-invite-try-again-button"
 													variant="filled"
 													size="md"
 													fullWidth
@@ -570,6 +579,7 @@ export const AcceptInviteRoute = () => {
 													)}
 												</Button>
 												<Button
+													data-testid="accept-invite-not-now-button"
 													size="md"
 													fullWidth
 													variant="subtle"

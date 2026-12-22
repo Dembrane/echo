@@ -172,6 +172,7 @@ export const AccessRequestsList = ({
 							</Group>
 							<Group gap="sm" wrap="nowrap">
 								<Button
+									data-testid="access-requests-list-approve-button"
 									size="xs"
 									loading={
 										approveMutation.isPending &&
@@ -182,6 +183,7 @@ export const AccessRequestsList = ({
 									<Trans>Approve</Trans>
 								</Button>
 								<Button
+									data-testid="access-requests-list-decline-button"
 									size="xs"
 									loading={
 										rejectMutation.isPending &&

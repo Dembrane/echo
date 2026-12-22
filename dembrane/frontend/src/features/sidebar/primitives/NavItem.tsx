@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { TIMINGS } from "../animations/motion";
 import { useSidebarView } from "../hooks/useSidebarView";
 import { RAIL_ITEM_CLASS, RailTip, useInRail } from "../shell/rail";
+import { navTestId } from "./navTestId";
 
 interface NavItemProps {
 	to: string;
@@ -174,6 +175,7 @@ export const NavItem = ({
 		return (
 			<RailTip label={name} forceOpen={status?.popout}>
 				<NavLink
+					data-testid={navTestId(to)}
 					to={localePath}
 					end={end}
 					onClick={onClick}
@@ -231,6 +233,7 @@ export const NavItem = ({
 
 	return (
 		<NavLink
+			data-testid={navTestId(to)}
 			to={localePath}
 			end={end}
 			onClick={onClick}

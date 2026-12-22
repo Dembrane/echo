@@ -165,7 +165,11 @@ export function PresentResultsPanel({
 								<Text size="sm">
 									<Trans>Results could not be loaded.</Trans>
 								</Text>
-								<Button size="xs" onClick={results.refetch}>
+								<Button
+									data-testid="present-results-panel-try-again-button"
+									size="xs"
+									onClick={results.refetch}
+								>
 									<Trans>Try again</Trans>
 								</Button>
 							</Group>

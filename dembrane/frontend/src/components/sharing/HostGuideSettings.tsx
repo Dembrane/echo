@@ -96,6 +96,7 @@ export function HostGuideSettings({
 				</Stack>
 			)}
 			<Button
+				data-testid="host-guide-settings-edit-the-host-guide-button"
 				component={I18nLink}
 				to={`/w/${workspaceId}/projects/${projectId}/host-guide`}
 				target="_blank"

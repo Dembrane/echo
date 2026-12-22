@@ -349,6 +349,7 @@ function OfferForm({
 						<Trans>Template</Trans>
 					</Text>
 					<SegmentedControl
+						data-testid="offer-form-template-segmented"
 						value={template}
 						onChange={(v) => setTemplate(v as typeof template)}
 						data={[
@@ -363,6 +364,7 @@ function OfferForm({
 						<Trans>Language</Trans>
 					</Text>
 					<SegmentedControl
+						data-testid="offer-form-language-segmented"
 						value={language}
 						onChange={(v) => setLanguage(v as typeof language)}
 						data={[
@@ -660,6 +662,7 @@ function OfferForm({
 										data-testid="amendment-title"
 									/>
 									<ActionIcon
+										data-testid="offer-form-remove-change-button"
 										variant="subtle"
 										color="gray"
 										aria-label={t`Remove change`}

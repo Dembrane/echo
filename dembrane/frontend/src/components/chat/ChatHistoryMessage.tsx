@@ -135,6 +135,7 @@ const DocsChoiceCard = ({
 	title: React.ReactNode;
 }) => (
 	<a
+		data-testid="docs-choice-card-title-link"
 		href={href}
 		target="_blank"
 		rel="noreferrer"
@@ -313,6 +314,7 @@ export const ChatHistoryMessage = ({
 				if (href?.startsWith("#")) {
 					return (
 						<a
+							data-testid="chat-history-message-event-prevent-default-link"
 							href={href}
 							className={className}
 							{...props}
@@ -354,6 +356,7 @@ export const ChatHistoryMessage = ({
 
 				return (
 					<a
+						data-testid="chat-history-message-link"
 						href={href}
 						className={cn(
 							"text-[var(--app-action)] underline underline-offset-2 transition-colors hover:text-[var(--app-text)]",
@@ -413,6 +416,7 @@ export const ChatHistoryMessage = ({
 									{message.role === "user" && onSaveAsTemplate && (
 										<Tooltip label={t`Save as template`}>
 											<ActionIcon
+												data-testid="chat-history-message-save-as-template-button"
 												variant="subtle"
 												color="gray"
 												onClick={() => onSaveAsTemplate(message.content)}

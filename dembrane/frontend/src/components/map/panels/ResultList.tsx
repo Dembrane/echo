@@ -57,6 +57,7 @@ export const ResultList = memo(function ResultList({
 							return (
 								<li key={node.id}>
 									<UnstyledButton
+										data-testid="result-list-not-placed-on-the-map-button"
 										onClick={() =>
 											store.setSelectedNodeId(selected ? null : node.id)
 										}

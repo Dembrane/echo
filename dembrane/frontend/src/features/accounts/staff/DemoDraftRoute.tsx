@@ -71,6 +71,7 @@ function DemoDraft() {
 					)}
 				</Text>
 				<Anchor
+					data-testid="demo-draft-back-to-the-demo-link"
 					component={I18nLink}
 					to={`/admin/accounts/demos/${demoId}`}
 					size="sm"

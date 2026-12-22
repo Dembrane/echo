@@ -91,6 +91,7 @@ export function WorkspaceSelectList({
 					rightSection={
 						search ? (
 							<ActionIcon
+								data-testid="workspace-select-list-clear-search-button"
 								variant="subtle"
 								color="gray"
 								size="xs"
@@ -152,6 +153,7 @@ export function WorkspaceSelectList({
 								<Group justify="space-between" wrap="nowrap">
 									<Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
 										<Checkbox
+											data-testid="workspace-select-list-select-checkbox"
 											checked={isSelected}
 											disabled={interactionDisabled}
 											onChange={() => onToggle(ws.id)}

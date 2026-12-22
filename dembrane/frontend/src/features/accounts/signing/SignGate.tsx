@@ -166,7 +166,12 @@ function NotYou({ invitee, email }: { invitee: string; email: string }) {
 					<Trans>Sign out and continue</Trans>
 				</Button>
 				<Group justify="center">
-					<Anchor component={I18nLink} to="/o" size="sm">
+					<Anchor
+						data-testid="not-you-stay-signed-in-as-link"
+						component={I18nLink}
+						to="/o"
+						size="sm"
+					>
 						<Trans>Stay signed in as {email}</Trans>
 					</Anchor>
 				</Group>
@@ -525,6 +530,7 @@ function OpenInvite({
 						{/* Same for every address, so it never says whether one is known. */}
 						<Stack gap={4} align="center">
 							<Button
+								data-testid="open-invite-send-a-new-code-in-button"
 								variant="subtle"
 								color="gray"
 								disabled={resendCooldown.wait > 0}
@@ -562,6 +568,7 @@ function OpenInvite({
 						</>
 					)}
 					<Anchor
+						data-testid="open-invite-how-we-handle-your-details-link"
 						href={LEGAL_PRIVACY_URL}
 						target="_blank"
 						rel="noreferrer"

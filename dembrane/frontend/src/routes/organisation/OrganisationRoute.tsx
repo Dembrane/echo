@@ -301,6 +301,7 @@ function RoleBadgeMenu({
 			<Menu.Dropdown>
 				{options.map((role) => (
 					<Menu.Item
+						data-testid="role-badge-menu-menu-item"
 						key={role}
 						disabled={!customName && role === currentRole}
 						onClick={() => onChange(role)}
@@ -819,7 +820,10 @@ export const OrganisationRoute = () => {
 					<Title order={2}>
 						<Trans>Organisation not found</Trans>
 					</Title>
-					<Button onClick={() => navigate("/o")}>
+					<Button
+						data-testid="organisation-back-button"
+						onClick={() => navigate("/o")}
+					>
 						<Trans>Back</Trans>
 					</Button>
 				</Stack>
@@ -991,7 +995,10 @@ export const OrganisationRoute = () => {
 									<Trans>
 										For invoices, a shared contract, to discuss a partnership,
 										or anything custom, email{" "}
-										<Anchor href="mailto:support@dembrane.com">
+										<Anchor
+											data-testid="organisation-support-dembrane-com-link"
+											href="mailto:support@dembrane.com"
+										>
 											support@dembrane.com
 										</Anchor>
 										.
@@ -1323,7 +1330,10 @@ function OverviewPanel({
 					<Text size="sm" c="dimmed">
 						<Trans>
 							Deleting an organisation is a support-assisted operation. Email{" "}
-							<Anchor href="mailto:support@dembrane.com">
+							<Anchor
+								data-testid="overview-panel-support-dembrane-com-link"
+								href="mailto:support@dembrane.com"
+							>
 								support@dembrane.com
 							</Anchor>{" "}
 							and we'll walk through it with you — all workspaces must be empty
@@ -1612,6 +1622,7 @@ function OrganisationOverviewPanel({
 						{isManager && (
 							<Group gap={4}>
 								<Button
+									data-testid="organisation-overview-panel-create-workspace-button"
 									leftSection={<PlusIcon size={20} />}
 									onClick={onRequestWorkspace}
 									opacity={atWorkspaceLimit ? 0.8 : 1}
@@ -2086,6 +2097,7 @@ function OrganisationPersonCard({
 						)}
 						{canSeeWorkspaceBreakdown && (
 							<ActionIcon
+								data-testid="organisation-person-card-hide-detail-button"
 								variant="subtle"
 								color="gray"
 								onClick={() => setOpen((v) => !v)}
@@ -2191,6 +2203,7 @@ function OrganisationPersonCard({
 												// 403 here — an org admin isn't a member of a private
 												// workspace yet. Always grants admin.
 												<Button
+													data-testid="organisation-person-card-join-button"
 													size="compact-xs"
 													leftSection={<PlusIcon size={12} />}
 													onClick={() =>
@@ -2228,6 +2241,7 @@ function OrganisationPersonCard({
 												// External members can only be added back as external
 												// (ADR-0003), so no role choice here.
 												<Button
+													data-testid="organisation-person-card-add-button"
 													size="compact-xs"
 													leftSection={<PlusIcon size={12} />}
 													onClick={() =>
@@ -2260,6 +2274,7 @@ function OrganisationPersonCard({
 												<Menu shadow="md" width={150} position="bottom-end">
 													<Menu.Target>
 														<Button
+															data-testid="organisation-person-card-add-plus-button"
 															size="compact-xs"
 															leftSection={<PlusIcon size={12} />}
 															rightSection={<CaretDownIcon size={10} />}
@@ -2270,6 +2285,7 @@ function OrganisationPersonCard({
 													<Menu.Dropdown>
 														{WS_ROLE_OPTIONS.map((roleOpt) => (
 															<Menu.Item
+																data-testid="organisation-person-card-open-confirm-menu-item"
 																key={roleOpt}
 																onClick={() =>
 																	openConfirm({
@@ -2317,6 +2333,7 @@ function OrganisationPersonCard({
 						{isAdmin && !isSelf && (
 							<Group justify="flex-start" mt={4}>
 								<Button
+									data-testid="organisation-person-card-remove-from-organisation-button"
 									size="compact-xs"
 									variant="subtle"
 									color="red"

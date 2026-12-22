@@ -170,6 +170,7 @@ export const MyAccessCard = () => {
 										</Group>
 										{organisation && (
 											<Button
+												data-testid="my-access-card-open-organisation-button"
 												size="compact-xs"
 												variant="subtle"
 												onClick={() => navigate(`/o/${organisation.id}`)}
@@ -190,6 +191,7 @@ export const MyAccessCard = () => {
 									>
 										{workspaces.map((ws) => (
 											<UnstyledButton
+												data-testid="my-access-card-partner-button"
 												key={ws.id}
 												className="app-do"
 												px="sm"

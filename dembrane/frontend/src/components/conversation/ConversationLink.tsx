@@ -9,7 +9,12 @@ interface ConversationLinkProps {
 }
 
 const ConversationAnchor = ({ to, name }: { to: string; name: string }) => (
-	<Anchor component={I18nLink} to={to} size="sm">
+	<Anchor
+		data-testid="conversation-anchor-link"
+		component={I18nLink}
+		to={to}
+		size="sm"
+	>
 		{name}
 	</Anchor>
 );

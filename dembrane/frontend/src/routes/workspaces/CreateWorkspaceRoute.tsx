@@ -365,6 +365,7 @@ export const CreateWorkspaceRoute = () => {
 					</Text>
 					<Group>
 						<Button
+							data-testid="create-workspace-back-button"
 							variant="subtle"
 							color="gray"
 							onClick={() => navigate(backDestination)}
@@ -513,6 +514,7 @@ export const CreateWorkspaceRoute = () => {
 									>
 										<Stack gap="sm" mt="sm">
 											<Radio
+												data-testid="create-workspace-for-internal-use-radio"
 												value="internal"
 												label={
 													<Stack gap={2}>
@@ -529,6 +531,7 @@ export const CreateWorkspaceRoute = () => {
 												}
 											/>
 											<Radio
+												data-testid="create-workspace-for-an-external-organisation-radio"
 												value="client"
 												label={
 													<Stack gap={2}>
@@ -754,6 +757,7 @@ export const CreateWorkspaceRoute = () => {
 				    (rules.css). */}
 				<Group data-steps justify="space-between" mt="sm">
 					<Button
+						data-testid="create-workspace-cancel-button"
 						variant="subtle"
 						color="gray"
 						size="md"
@@ -763,6 +767,7 @@ export const CreateWorkspaceRoute = () => {
 					</Button>
 					{step < 3 ? (
 						<Button
+							data-testid="create-workspace-continue-button"
 							variant="filled"
 							size="md"
 							px="xl"
@@ -776,6 +781,7 @@ export const CreateWorkspaceRoute = () => {
 						</Button>
 					) : (
 						<Button
+							data-testid="create-workspace-create-workspace-button"
 							variant="filled"
 							size="md"
 							px="xl"

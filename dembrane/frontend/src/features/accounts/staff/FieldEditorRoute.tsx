@@ -248,6 +248,7 @@ function Editor() {
 				>
 					<Stack gap={2} style={{ minWidth: 0 }}>
 						<Anchor
+							data-testid="editor-back-to-the-account-link"
 							component={I18nLink}
 							to={`/admin/accounts/${orgId}`}
 							size="sm"
@@ -411,6 +412,7 @@ function Editor() {
 											/>
 										)}
 										<Switch
+											data-testid="editor-required-switch"
 											label={t`Required`}
 											size="xs"
 											checked={current.required}
@@ -421,6 +423,7 @@ function Editor() {
 											}
 										/>
 										<Button
+											data-testid="editor-remove-field-button"
 											size="xs"
 											variant="subtle"
 											color="red"

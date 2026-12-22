@@ -329,6 +329,7 @@ type RowProps = {
 function ToggleButton({ open, onToggle }: Pick<RowProps, "open" | "onToggle">) {
 	return (
 		<ActionIcon
+			data-testid="toggle-button-show-breakdown-button"
 			variant="subtle"
 			color="gray"
 			aria-label={t`Show breakdown`}
@@ -353,6 +354,7 @@ function ActionsButton({
 }) {
 	return (
 		<ActionIcon
+			data-testid="actions-button-open-account-actions-button"
 			variant="subtle"
 			color="gray"
 			onClick={(e) => {
@@ -597,6 +599,7 @@ export function AiCostsPanel({
 					</Text>
 				</Stack>
 				<SegmentedControl
+					data-testid="ai-costs-panel-offset-segmented"
 					size="xs"
 					value={String(offset)}
 					onChange={(v) => setOffset(v === "1" ? 1 : 0)}
