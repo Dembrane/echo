@@ -10,6 +10,8 @@ public struct DembraneEndpoints: Sendable, Equatable {
 
     // Authenticated (BFF / v2)
     public func me() -> URL { api.appending(path: "v2/me") }
+    /// Where the person stands in the organisations that require two-step sign-in.
+    public func twoStep() -> URL { api.appending(path: "v2/me/two-step") }
     public func register() -> URL { api.appending(path: "v2/auth/register") }
     /// Suspends the account immediately; data is purged within 30 days.
     public func deleteAccount() -> URL { api.appending(path: "user-settings/account") }

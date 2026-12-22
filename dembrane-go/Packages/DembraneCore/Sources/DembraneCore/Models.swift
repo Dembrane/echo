@@ -57,6 +57,23 @@ public struct Me: Codable, Sendable, Equatable {
     public let avatar: String?    // Directus file id for the profile avatar, if any
 }
 
+/// Where the person stands in each organisation that requires two-step sign-in.
+public struct TwoStepStanding: Decodable, Sendable, Equatable {
+    public struct Organisation: Decodable, Sendable, Equatable {
+        public let name: String
+        public let state: String
+
+        /// Two-step still has to be set up, on the web. Otherwise only this
+        /// sign-in lacks the code.
+        public var needsSetUp: Bool { state == "setup" }
+    }
+
+    public let orgs: [Organisation]
+
+    /// The organisations whose workspaces stay closed to this sign-in.
+    public var held: [Organisation] { orgs.filter { $0.state == "setup" || $0.state == "code" } }
+}
+
 public struct OrgSummary: Codable, Sendable, Hashable {
     public let id: String?
     public let name: String

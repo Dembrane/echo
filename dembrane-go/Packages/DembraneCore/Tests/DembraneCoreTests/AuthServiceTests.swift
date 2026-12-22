@@ -304,6 +304,76 @@ final class AuthServiceTests: XCTestCase {
         XCTAssertEqual(log.paths().prefix(2), ["/api/auth/email-otp/send-verification-otp", "/api/auth/sign-in/email-otp"])
     }
 
+    /// An account with two-step on: the emailed code is answered with a challenge.
+    private static func challenged(_ req: URLRequest) -> (HTTPURLResponse, Data) {
+        reply(req, 200, #"{"twoFactorRedirect":true,"twoFactorMethods":["totp"]}"#,
+              headers: ["Set-Cookie": "__Secure-dembrane.two_factor=tf.sig; Max-Age=600; Path=/; HttpOnly; Secure"])
+    }
+
+    func testAnEmailedCodeThenAsksForTheAuthenticatorCode() async throws {
+        let log = Log()
+        MockURLProtocol.handler = { req in
+            log.add(req)
+            switch req.url!.path {
+            case let p where p.hasSuffix("/sign-in/email-otp"): return Self.challenged(req)
+            case let p where p.hasSuffix("/two-factor/verify-totp"):
+                return Self.reply(req, 200, #"{"token":"raw"}"#, headers: ["set-auth-token": "raw.signature"])
+            default: return Self.reply(req, 200, #"{"held":false,"since":null}"#)
+            }
+        }
+        let auth = makeAuth()
+        do {
+            _ = try await auth.login(email: "a@b.com", code: "111111")
+            XCTFail("expected otpRequired")
+        } catch {
+            XCTAssertEqual(error as? AuthError, .otpRequired)
+        }
+
+        let session = try await auth.login(email: "a@b.com", code: "111111", otp: "123456")
+        XCTAssertEqual(session.accessToken, "raw.signature")
+        // The emailed code works once, so the second call must not spend it again.
+        XCTAssertEqual(log.paths().filter { $0.hasSuffix("/sign-in/email-otp") }.count, 1)
+        let verify = log.all.first { $0.url!.path.hasSuffix("/two-factor/verify-totp") }
+        XCTAssertEqual(verify?.value(forHTTPHeaderField: "Cookie"), "__Secure-dembrane.two_factor=tf.sig")
+        XCTAssertEqual(verify?.value(forHTTPHeaderField: "Origin"), "https://dashboard.staging.dembrane.com")
+    }
+
+    func testAWrongAuthenticatorCodeKeepsTheEmailedSignInWaiting() async throws {
+        let log = Log()
+        let answers = Captured()
+        MockURLProtocol.handler = { req in
+            log.add(req)
+            switch req.url!.path {
+            case let p where p.hasSuffix("/sign-in/email-otp"): return Self.challenged(req)
+            case let p where p.hasSuffix("/two-factor/verify-totp"):
+                if answers.value == nil {
+                    answers.value = [:]
+                    return Self.reply(req, 401, #"{"message":"Invalid code","code":"INVALID_CODE"}"#)
+                }
+                return Self.reply(req, 200, #"{"token":"raw"}"#)
+            default: return Self.reply(req, 200, #"{"held":false,"since":null}"#)
+            }
+        }
+        let auth = makeAuth()
+        do { _ = try await auth.login(email: "a@b.com", code: "111111", otp: "000000"); XCTFail("expected a throw") }
+        catch { XCTAssertEqual(error as? AuthError, .otpRequired) }
+
+        let session = try await auth.login(email: "a@b.com", code: "111111", otp: "123456")
+        XCTAssertEqual(session.accessToken, "raw")
+        XCTAssertEqual(log.paths().filter { $0.hasSuffix("/sign-in/email-otp") }.count, 1)
+    }
+
+    func testAnEndedChallengeAsksForANewEmailedCode() async {
+        for (status, code) in [(401, "INVALID_TWO_FACTOR_COOKIE"), (400, "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE")] {
+            MockURLProtocol.handler = { req in
+                if req.url!.path.hasSuffix("/sign-in/email-otp") { return Self.challenged(req) }
+                return Self.reply(req, status, #"{"message":"no","code":"\#(code)"}"#)
+            }
+            do { _ = try await makeAuth().login(email: "a@b.com", code: "111111", otp: "123456"); XCTFail("expected a throw") }
+            catch { XCTAssertEqual(error as? AuthError, .invalidCode, code) }
+        }
+    }
+
     func testWrongEmailedCodeThrows() async {
         MockURLProtocol.handler = { req in
             Self.reply(req, 400, #"{"message":"Invalid OTP","code":"INVALID_OTP"}"#)
