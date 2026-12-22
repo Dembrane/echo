@@ -18,6 +18,11 @@ msgstr ""
 msgid "{0, plural, =0 {Everyone already has two-step sign-in.} one {# member doesn't have it yet.} other {# members don't have it yet.}}"
 msgstr "{0, plural, =0 {Tout le monde a déjà la connexion en deux étapes.} one {# membre ne l'a pas encore.} other {# membres ne l'ont pas encore.}}"
 
+#. placeholder {0}: closed.length
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{0, plural, one {{closedNames} stays closed until you set it up.} other {{closedNames} stay closed until you set it up.}}"
+msgstr "{0, plural, one {{closedNames} reste fermée tant que vous ne l'avez pas configurée.} other {{closedNames} restent fermées tant que vous ne l'avez pas configurée.}}"
+
 #. placeholder {0}: data.lacking
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
@@ -142,6 +147,10 @@ msgstr "Saisissez votre code de connexion en deux étapes"
 msgid "Every Microsoft login counts."
 msgstr "Chaque connexion Microsoft compte."
 
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "For {microsoftNames}, logging in with Microsoft also counts."
+msgstr "Pour {microsoftNames}, la connexion avec Microsoft compte aussi."
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "For everyone in this organisation and its workspaces."
 msgstr "Pour toute personne de cette organisation et de ses espaces de travail."
@@ -191,6 +200,10 @@ msgstr "Reconnectez-vous pour configurer la connexion en deux étapes."
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Log out"
 msgstr "Se déconnecter"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Logging in with Microsoft also counts."
+msgstr "La connexion avec Microsoft compte aussi."
 
 #: src/components/twoStep/HowMet.tsx
 msgid "Members are asked for an authenticator code too, until you confirm below that your Microsoft requires two-step sign-in."
@@ -243,6 +256,11 @@ msgstr "Non obligatoire"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Not set up"
 msgstr "Non configurée"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgctxt "two-step status"
+msgid "On"
+msgstr "Activée"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Only dembrane support can reset this"
@@ -316,8 +334,8 @@ msgid "Scan this with an authenticator app, then enter the 6-digit code it shows
 msgstr "Scannez ceci avec une application d'authentification, puis saisissez le code à 6 chiffres affiché."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "Set up"
-msgstr "Configurée"
+#~ msgid "Set up"
+#~ msgstr "Configurée"
 
 #: src/components/twoStep/HowMet.tsx
 msgid "Set up Microsoft sign-in to require it"

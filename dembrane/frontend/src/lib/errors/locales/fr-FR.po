@@ -414,6 +414,11 @@ msgid "error.two_step.sign_in_again"
 msgstr "Reconnectez-vous pour modifier la connexion en deux étapes."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.code_needed"
+msgstr "Connectez-vous avec votre code de connexion en deux étapes pour faire cela."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Créez d'abord un résumé de cette conversation, puis réessayez."

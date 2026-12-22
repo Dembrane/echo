@@ -30,10 +30,31 @@ msgstr "{entries, plural, one {# regel van vóór {date} wordt definitief verwij
 msgid "{n} months"
 msgstr "{n} maanden"
 
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# day} other {# days}}"
+msgstr "{value, plural, one {# dag} other {# dagen}}"
+
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# minute} other {# minutes}}"
+msgstr "{value, plural, one {# minuut} other {# minuten}}"
+
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# month} other {# months}}"
+msgstr "{value, plural, one {# maand} other {# maanden}}"
+
 #: src/components/audit/AuditLogsCard.tsx
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Action"
 msgstr "Actie"
+
+#. placeholder {0}: named(added)
+#: src/components/audit/Changes.tsx
+msgid "Added: {0}"
+msgstr "Toegevoegd: {0}"
+
+#: src/components/audit/Changes.tsx
+msgid "Admin"
+msgstr "Beheerder"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Agent"
@@ -51,6 +72,18 @@ msgstr "Alle projecten"
 msgid "All workspaces"
 msgstr "Alle werkruimtes"
 
+#: src/components/audit/Changes.tsx
+msgid "Also creation date, length, language and project ID"
+msgstr "Ook aanmaakdatum, lengte, taal en project-ID"
+
+#: src/components/audit/Changes.tsx
+msgid "Also the title, which can contain a name"
+msgstr "Ook de titel, waarin een naam kan staan"
+
+#: src/components/audit/Changes.tsx
+msgid "Application ID"
+msgstr "Toepassings-ID"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Audit log"
 msgstr "Auditlogboek"
@@ -63,6 +96,18 @@ msgstr "Auditlogboek geëxporteerd naar CSV"
 msgid "Audit log exported to JSON"
 msgstr "Auditlogboek geëxporteerd naar JSON"
 
+#: src/components/audit/Changes.tsx
+msgid "Audit log held until"
+msgstr "Auditlogboek vastgehouden tot"
+
+#: src/components/audit/Changes.tsx
+msgid "Audit log kept"
+msgstr "Auditlogboek bewaard"
+
+#: src/components/audit/Changes.tsx
+msgid "Billing"
+msgstr "Facturering"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "dembrane staff"
 msgstr "dembrane-medewerker"
@@ -71,6 +116,10 @@ msgstr "dembrane-medewerker"
 msgid "Download as"
 msgstr "Downloaden als"
 
+#: src/components/audit/Changes.tsx
+msgid "Email domain"
+msgstr "E-maildomein"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Everyone"
 msgstr "Iedereen"
@@ -78,6 +127,10 @@ msgstr "Iedereen"
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Export"
 msgstr "Exporteer"
+
+#: src/components/audit/Changes.tsx
+msgid "External"
+msgstr "Extern"
 
 #: src/components/audit/format.ts
 msgid "Failed"
@@ -90,6 +143,10 @@ msgstr "Filters"
 #: src/components/audit/AuditLogsCard.tsx
 msgid "First day"
 msgstr "Eerste dag"
+
+#: src/components/audit/Changes.tsx
+msgid "Idle timeout"
+msgstr "Time-out bij inactiviteit"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "IP address"
@@ -104,9 +161,33 @@ msgstr "Regels bewaren voor"
 msgid "Last day"
 msgstr "Laatste dag"
 
+#: src/components/audit/Changes.tsx
+msgid "Maximum session length"
+msgstr "Maximale sessieduur"
+
+#: src/components/audit/Changes.tsx
+msgid "Member"
+msgstr "Lid"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft counts as the second step"
+msgstr "Microsoft telt als tweede stap"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft sign-in required"
+msgstr "Inloggen met Microsoft verplicht"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft tenant"
+msgstr "Microsoft-tenant"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Next"
 msgstr "Volgende"
+
+#: src/components/audit/Changes.tsx
+msgid "No"
+msgstr "Nee"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "No actions found"
@@ -121,17 +202,45 @@ msgstr "Geen regels voldoen aan deze filters."
 msgid "No results"
 msgstr "Geen resultaten"
 
+#: src/components/audit/Changes.tsx
+msgid "None"
+msgstr "Geen"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Object"
 msgstr "Object"
+
+#: src/components/audit/Changes.tsx
+msgid "Observer"
+msgstr "Waarnemer"
+
+#: src/components/audit/Changes.tsx
+msgid "Off"
+msgstr "Uit"
 
 #: src/components/audit/hold.ts
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Vastgezet tot {holdUntil}: regels worden {holdMonths} maanden bewaard."
 
+#: src/components/audit/Changes.tsx
+msgid "Only ID, type, dates and who deleted it"
+msgstr "Alleen ID, soort, datums en wie het verwijderde"
+
+#: src/components/audit/Changes.tsx
+msgid "Owner"
+msgstr "Eigenaar"
+
+#: src/components/audit/Changes.tsx
+msgid "Owners can use a password"
+msgstr "Eigenaren kunnen een wachtwoord gebruiken"
+
 #: src/components/audit/format.ts
 msgid "Participant"
 msgstr "Deelnemer"
+
+#: src/components/audit/Changes.tsx
+msgid "Permissions"
+msgstr "Rechten"
 
 #: src/components/audit/AuditLogsCard.tsx
 #: src/components/audit/AuditLogsCard.tsx
@@ -154,9 +263,26 @@ msgstr "Auditlogboek vernieuwen"
 msgid "Refused"
 msgstr "Geweigerd"
 
+#. placeholder {0}: named(removed)
+#: src/components/audit/Changes.tsx
+msgid "Removed: {0}"
+msgstr "Verwijderd: {0}"
+
+#: src/components/audit/Changes.tsx
+msgid "Restore window"
+msgstr "Termijn om terug te zetten"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Result"
 msgstr "Resultaat"
+
+#: src/components/audit/Changes.tsx
+msgid "Role"
+msgstr "Rol"
+
+#: src/components/audit/Changes.tsx
+msgid "Role name"
+msgstr "Naam van de rol"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Rows per page"
@@ -182,6 +308,10 @@ msgstr "IP-adressen tonen"
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Toont {displayFrom}–{displayTo}"
 
+#: src/components/audit/Changes.tsx
+msgid "Skips allowed"
+msgstr "Toegestane keren overslaan"
+
 #: src/components/audit/format.ts
 msgid "Succeeded"
 msgstr "Gelukt"
@@ -194,6 +324,10 @@ msgstr "Systeem"
 msgid "Time"
 msgstr "Tijd"
 
+#: src/components/audit/Changes.tsx
+msgid "Two-step sign-in required"
+msgstr "Tweestapsverificatie verplicht"
+
 #: src/components/audit/format.ts
 msgid "Unknown"
 msgstr "Onbekend"
@@ -202,6 +336,14 @@ msgstr "Onbekend"
 msgid "What people in this organisation did in dembrane."
 msgstr "Wat mensen in deze organisatie in dembrane hebben gedaan."
 
+#: src/components/audit/Changes.tsx
+msgid "What the deletion log keeps"
+msgstr "Wat het verwijderlogboek bewaart"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Workspace"
 msgstr "Werkruimte"
+
+#: src/components/audit/Changes.tsx
+msgid "Yes"
+msgstr "Ja"

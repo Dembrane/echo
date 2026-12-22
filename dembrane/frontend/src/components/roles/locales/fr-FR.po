@@ -36,6 +36,14 @@ msgstr "{accessThrough}, attribué par {giver}. Depuis le {date}"
 msgid "Access through"
 msgstr "Accès via"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Acts as {person}"
+msgstr "Agit en tant que {person}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Added by {adder}"
+msgstr "Ajouté par {adder}"
+
 #: src/components/roles/permissions.ts
 msgid "Admin"
 msgstr "Administrateur"
@@ -68,6 +76,14 @@ msgstr "Modifier les informations de paiement"
 #: src/components/roles/permissions.ts
 msgid "Chat and reports"
 msgstr "Chat et rapports"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Connected {connected}"
+msgstr "Connecté le {connected}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Connected agents"
+msgstr "Agents connectés"
 
 #: src/components/roles/permissions.ts
 msgid "Contact account support"
@@ -113,6 +129,7 @@ msgstr "Supprimer le rôle"
 #: src/components/roles/AccessSummary.tsx
 #: src/components/roles/AccessReportPanel.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "dembrane support"
 msgstr "Support dembrane"
 
@@ -132,6 +149,7 @@ msgstr "Adhésion directe"
 
 #: src/components/roles/RolesAndPermissions.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Download CSV"
 msgstr "Télécharger le CSV"
 
@@ -149,6 +167,8 @@ msgstr "Modifier le rôle"
 
 #: src/components/roles/AccessSummary.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Ends {ends}"
 msgstr "Se termine le {ends}"
 
@@ -187,13 +207,29 @@ msgstr "Invitation acceptée le {accepted}"
 msgid "Invite members"
 msgstr "Inviter des membres"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Invited {sent}"
+msgstr "Invitation du {sent}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Invited by {inviter} on {sent}"
+msgstr "Invitation de {inviter} le {sent}"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Invitation de {inviter}, acceptée le {accepted}"
 
 #: src/components/roles/AccessReportPanel.tsx
+msgid "Last reviewed on {date} by {name}"
+msgstr "Dernière vérification le {date} par {name}"
+
+#: src/components/roles/AccessReportPanel.tsx
 msgid "Last sign-in {date}"
 msgstr "Dernière connexion le {date}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Last used {used}"
+msgstr "Dernière utilisation le {used}"
 
 #: src/components/roles/permissions.ts
 msgid "Make projects private"
@@ -222,6 +258,10 @@ msgstr "Gérer les webhooks"
 #: src/components/roles/permissions.ts
 msgid "Manage workspace settings"
 msgstr "Gérer les paramètres de l'espace de travail"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Mark as reviewed"
+msgstr "Marquer comme vérifié"
 
 #: src/components/roles/permissions.ts
 msgid "Member"
@@ -252,6 +292,14 @@ msgstr "Nouveau rôle"
 msgid "No"
 msgstr "Non"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "No agents are connected."
+msgstr "Aucun agent n'est connecté."
+
+#: src/components/roles/AccessConnections.tsx
+msgid "No invitations are waiting."
+msgstr "Aucune invitation en attente."
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "No one matches that search."
 msgstr "Personne ne correspond à cette recherche."
@@ -261,9 +309,29 @@ msgstr "Personne ne correspond à cette recherche."
 msgid "No roles of your own yet."
 msgstr "Aucun rôle personnalisé pour le moment."
 
+#: src/components/roles/AccessConnections.tsx
+msgid "No webhooks are set up."
+msgstr "Aucun webhook n'est configuré."
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Not reviewed yet"
+msgstr "Pas encore vérifié"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Not used yet"
+msgstr "Pas encore utilisé"
+
 #: src/components/roles/permissions.ts
 msgid "Observer"
 msgstr "Observateur"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Off"
+msgstr "Désactivé"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Open invitations"
+msgstr "Invitations en attente"
 
 #: src/components/roles/permissions.ts
 msgid "Open projects"
@@ -367,6 +435,10 @@ msgstr "Voir l'utilisation"
 msgid "See which AI providers are used"
 msgstr "Voir les fournisseurs d'IA utilisés"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Sends to {host}"
+msgstr "Envoie vers {host}"
+
 #: src/components/roles/permissions.ts
 msgid "Share private projects"
 msgstr "Partager des projets privés"
@@ -412,8 +484,13 @@ msgstr "Utiliser le chat"
 msgid "Use your own logo"
 msgstr "Utiliser votre propre logo"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Webhooks"
+msgstr "Webhooks"
+
 #: src/components/roles/AccessReportPanel.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Whole organisation"
 msgstr "Toute l'organisation"
 

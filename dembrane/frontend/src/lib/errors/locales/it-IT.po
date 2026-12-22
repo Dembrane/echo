@@ -414,6 +414,11 @@ msgid "error.two_step.sign_in_again"
 msgstr "Accedi di nuovo per modificare la verifica in due passaggi."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.code_needed"
+msgstr "Accedi con il codice di verifica in due passaggi per farlo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Crea prima un riassunto di questa conversazione, poi riprova."

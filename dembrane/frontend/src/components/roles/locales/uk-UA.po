@@ -36,6 +36,14 @@ msgstr "{accessThrough}, надано {giver}. З {date}"
 msgid "Access through"
 msgstr "Доступ через"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Acts as {person}"
+msgstr "Діє від імені: {person}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Added by {adder}"
+msgstr "Додано: {adder}"
+
 #: src/components/roles/permissions.ts
 msgid "Admin"
 msgstr "Адміністратор"
@@ -68,6 +76,14 @@ msgstr "Змінювати платіжні дані"
 #: src/components/roles/permissions.ts
 msgid "Chat and reports"
 msgstr "Чат і звіти"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Connected {connected}"
+msgstr "Підключено {connected}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Connected agents"
+msgstr "Підключені агенти"
 
 #: src/components/roles/permissions.ts
 msgid "Contact account support"
@@ -113,6 +129,7 @@ msgstr "Видалити роль"
 #: src/components/roles/AccessSummary.tsx
 #: src/components/roles/AccessReportPanel.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "dembrane support"
 msgstr "Підтримка dembrane"
 
@@ -132,6 +149,7 @@ msgstr "Пряме членство"
 
 #: src/components/roles/RolesAndPermissions.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Download CSV"
 msgstr "Завантажити CSV"
 
@@ -149,6 +167,8 @@ msgstr "Редагувати роль"
 
 #: src/components/roles/AccessSummary.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Ends {ends}"
 msgstr "Закінчується {ends}"
 
@@ -187,13 +207,29 @@ msgstr "Запрошення прийнято {accepted}"
 msgid "Invite members"
 msgstr "Запрошувати учасників"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Invited {sent}"
+msgstr "Запрошено {sent}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Invited by {inviter} on {sent}"
+msgstr "Запросив(ла) {inviter} {sent}"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Запросив(ла) {inviter}, прийнято {accepted}"
 
 #: src/components/roles/AccessReportPanel.tsx
+msgid "Last reviewed on {date} by {name}"
+msgstr "Востаннє переглянуто {date}: {name}"
+
+#: src/components/roles/AccessReportPanel.tsx
 msgid "Last sign-in {date}"
 msgstr "Останній вхід: {date}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Last used {used}"
+msgstr "Востаннє використано {used}"
 
 #: src/components/roles/permissions.ts
 msgid "Make projects private"
@@ -222,6 +258,10 @@ msgstr "Керувати вебхуками"
 #: src/components/roles/permissions.ts
 msgid "Manage workspace settings"
 msgstr "Керувати налаштуваннями робочого простору"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Mark as reviewed"
+msgstr "Позначити як переглянуте"
 
 #: src/components/roles/permissions.ts
 msgid "Member"
@@ -252,6 +292,14 @@ msgstr "Нова роль"
 msgid "No"
 msgstr "Ні"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "No agents are connected."
+msgstr "Немає підключених агентів."
+
+#: src/components/roles/AccessConnections.tsx
+msgid "No invitations are waiting."
+msgstr "Немає запрошень, що очікують."
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "No one matches that search."
 msgstr "За цим пошуком нікого не знайдено."
@@ -261,9 +309,29 @@ msgstr "За цим пошуком нікого не знайдено."
 msgid "No roles of your own yet."
 msgstr "Власних ролей ще немає."
 
+#: src/components/roles/AccessConnections.tsx
+msgid "No webhooks are set up."
+msgstr "Вебхуки не налаштовано."
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Not reviewed yet"
+msgstr "Ще не переглянуто"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Not used yet"
+msgstr "Ще не використано"
+
 #: src/components/roles/permissions.ts
 msgid "Observer"
 msgstr "Спостерігач"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Off"
+msgstr "Вимкнено"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Open invitations"
+msgstr "Запрошення, що очікують"
 
 #: src/components/roles/permissions.ts
 msgid "Open projects"
@@ -367,6 +435,10 @@ msgstr "Переглядати використання"
 msgid "See which AI providers are used"
 msgstr "Бачити, які постачальники ШІ використовуються"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Sends to {host}"
+msgstr "Надсилає на {host}"
+
 #: src/components/roles/permissions.ts
 msgid "Share private projects"
 msgstr "Ділитися приватними проєктами"
@@ -412,8 +484,13 @@ msgstr "Користуватися чатом"
 msgid "Use your own logo"
 msgstr "Використовувати власний логотип"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Webhooks"
+msgstr "Вебхуки"
+
 #: src/components/roles/AccessReportPanel.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Whole organisation"
 msgstr "Уся організація"
 

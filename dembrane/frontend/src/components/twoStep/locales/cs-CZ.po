@@ -18,6 +18,11 @@ msgstr ""
 msgid "{0, plural, =0 {Everyone already has two-step sign-in.} one {# member doesn't have it yet.} other {# members don't have it yet.}}"
 msgstr "{0, plural, =0 {Dvoufázové přihlášení už mají všichni.} one {# člen ho ještě nemá.} few {# členové ho ještě nemají.} many {# člena ho ještě nemá.} other {# členů ho ještě nemá.}}"
 
+#. placeholder {0}: closed.length
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{0, plural, one {{closedNames} stays closed until you set it up.} other {{closedNames} stay closed until you set it up.}}"
+msgstr "{0, plural, one {{closedNames} zůstane zavřená, dokud ho nenastavíte.} few {{closedNames} zůstanou zavřené, dokud ho nenastavíte.} many {{closedNames} zůstanou zavřené, dokud ho nenastavíte.} other {{closedNames} zůstanou zavřené, dokud ho nenastavíte.}}"
+
 #. placeholder {0}: data.lacking
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
@@ -142,6 +147,10 @@ msgstr "Zadejte kód dvoufázového přihlášení"
 msgid "Every Microsoft login counts."
 msgstr "Počítá se každé přihlášení přes Microsoft."
 
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "For {microsoftNames}, logging in with Microsoft also counts."
+msgstr "Pro {microsoftNames} se počítá i přihlášení přes Microsoft."
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "For everyone in this organisation and its workspaces."
 msgstr "Pro všechny v této organizaci a jejích pracovních prostorech."
@@ -191,6 +200,10 @@ msgstr "Pro nastavení dvoufázového přihlášení se přihlaste znovu."
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Log out"
 msgstr "Odhlásit se"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Logging in with Microsoft also counts."
+msgstr "Počítá se i přihlášení přes Microsoft."
 
 #: src/components/twoStep/HowMet.tsx
 msgid "Members are asked for an authenticator code too, until you confirm below that your Microsoft requires two-step sign-in."
@@ -243,6 +256,11 @@ msgstr "Není povinné"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Not set up"
 msgstr "Nenastaveno"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgctxt "two-step status"
+msgid "On"
+msgstr "Zapnuto"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Only dembrane support can reset this"
@@ -316,8 +334,8 @@ msgid "Scan this with an authenticator app, then enter the 6-digit code it shows
 msgstr "Naskenujte to ověřovací aplikací a zadejte 6místný kód, který zobrazí."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "Set up"
-msgstr "Nastaveno"
+#~ msgid "Set up"
+#~ msgstr "Nastaveno"
 
 #: src/components/twoStep/HowMet.tsx
 msgid "Set up Microsoft sign-in to require it"

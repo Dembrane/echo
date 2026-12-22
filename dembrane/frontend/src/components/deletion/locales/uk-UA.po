@@ -127,6 +127,10 @@ msgstr "Від 0 до 30 днів."
 #~ msgstr "Коротший строк діє й для вже видалених елементів. Жоден із них не можна відновити."
 
 #: src/components/deletion/DeletionNotice.tsx
+msgid "A workspace admin can restore it."
+msgstr "Адміністратор робочого простору може це відновити."
+
+#: src/components/deletion/DeletionNotice.tsx
 msgid "After that it is permanently deleted, with everything in it."
 msgstr "Після цього все буде видалено назавжди разом із вмістом."
 
@@ -157,6 +161,10 @@ msgstr "Також видалити звіти, що їх використали
 #: src/components/deletion/DeletionPanels.tsx
 msgid "Also the title, which can contain a name"
 msgstr "Також назва, яка може містити ім'я"
+
+#: src/components/deletion/DeletionNotice.tsx
+msgid "An organisation admin can restore it."
+msgstr "Адміністратор організації може це відновити."
 
 #: src/components/deletion/RestoreItem.tsx
 #: src/components/deletion/DeletedItemsList.tsx
@@ -297,9 +305,22 @@ msgstr "Елемент"
 msgid "Members lose access at once."
 msgstr "Учасники одразу втрачають доступ."
 
+#: src/components/deletion/DeletionSummary.tsx
+msgid "No limit until permanent deletion is switched on"
+msgstr "Без обмежень, доки не ввімкнено остаточне видалення"
+
+#: src/components/deletion/RestoreItem.tsx
+#: src/components/deletion/DeletedItemsList.tsx
+msgid "No time limit"
+msgstr "Без обмеження в часі"
+
 #: src/components/deletion/DeletionLog.tsx
 msgid "Nothing has been permanently deleted."
 msgstr "Нічого не видалено назавжди."
+
+#: src/components/deletion/DeletionPanels.tsx
+msgid "Nothing is lost now. This applies once permanent deletion is switched on."
+msgstr "Зараз нічого не втрачається. Це діятиме, коли ввімкнуть остаточне видалення."
 
 #: src/components/deletion/DeletedItemsList.tsx
 msgid "Nothing to restore."
@@ -316,6 +337,10 @@ msgstr "Лише ID, тип, дати та хто видалив"
 #: src/components/deletion/DeletedDataNotice.tsx
 msgid "Partly built on data that has since been deleted."
 msgstr "Частково побудовано на даних, які відтоді видалено."
+
+#: src/components/deletion/DeletionPanels.tsx
+msgid "Permanent deletion is not switched on yet: everything deleted can still be restored."
+msgstr "Остаточне видалення ще не ввімкнено: усе видалене ще можна відновити."
 
 #: src/components/deletion/DeletedItemsList.tsx
 #~ msgid "Permanent deletion is not switched on yet. Deleted items are kept."

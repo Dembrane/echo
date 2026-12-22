@@ -127,6 +127,10 @@ msgstr "De 0 a 30 días."
 #~ msgstr "Un plazo más corto también se aplica a los elementos ya eliminados. Ninguno se podrá restaurar."
 
 #: src/components/deletion/DeletionNotice.tsx
+msgid "A workspace admin can restore it."
+msgstr "Un administrador del espacio de trabajo puede restaurarlo."
+
+#: src/components/deletion/DeletionNotice.tsx
 msgid "After that it is permanently deleted, with everything in it."
 msgstr "Después se elimina definitivamente, con todo su contenido."
 
@@ -157,6 +161,10 @@ msgstr "Eliminar también los informes que las usaron"
 #: src/components/deletion/DeletionPanels.tsx
 msgid "Also the title, which can contain a name"
 msgstr "También el título, que puede contener un nombre"
+
+#: src/components/deletion/DeletionNotice.tsx
+msgid "An organisation admin can restore it."
+msgstr "Un administrador de la organización puede restaurarlo."
 
 #: src/components/deletion/RestoreItem.tsx
 #: src/components/deletion/DeletedItemsList.tsx
@@ -297,9 +305,22 @@ msgstr "Elemento"
 msgid "Members lose access at once."
 msgstr "Los miembros pierden el acceso de inmediato."
 
+#: src/components/deletion/DeletionSummary.tsx
+msgid "No limit until permanent deletion is switched on"
+msgstr "Sin límite hasta que se active la eliminación permanente"
+
+#: src/components/deletion/RestoreItem.tsx
+#: src/components/deletion/DeletedItemsList.tsx
+msgid "No time limit"
+msgstr "Sin límite de tiempo"
+
 #: src/components/deletion/DeletionLog.tsx
 msgid "Nothing has been permanently deleted."
 msgstr "No se ha eliminado nada definitivamente."
+
+#: src/components/deletion/DeletionPanels.tsx
+msgid "Nothing is lost now. This applies once permanent deletion is switched on."
+msgstr "Ahora no se pierde nada. Se aplicará cuando se active la eliminación permanente."
 
 #: src/components/deletion/DeletedItemsList.tsx
 msgid "Nothing to restore."
@@ -316,6 +337,10 @@ msgstr "Solo ID, tipo, fechas y quién lo eliminó"
 #: src/components/deletion/DeletedDataNotice.tsx
 msgid "Partly built on data that has since been deleted."
 msgstr "Elaborado en parte con datos que se han eliminado desde entonces."
+
+#: src/components/deletion/DeletionPanels.tsx
+msgid "Permanent deletion is not switched on yet: everything deleted can still be restored."
+msgstr "La eliminación permanente aún no está activada: todo lo eliminado se puede restaurar."
 
 #: src/components/deletion/DeletedItemsList.tsx
 #~ msgid "Permanent deletion is not switched on yet. Deleted items are kept."

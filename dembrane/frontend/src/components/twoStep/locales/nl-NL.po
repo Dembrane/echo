@@ -18,6 +18,11 @@ msgstr ""
 msgid "{0, plural, =0 {Everyone already has two-step sign-in.} one {# member doesn't have it yet.} other {# members don't have it yet.}}"
 msgstr "{0, plural, =0 {Iedereen heeft al tweestapsverificatie.} one {# lid heeft het nog niet.} other {# leden hebben het nog niet.}}"
 
+#. placeholder {0}: closed.length
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{0, plural, one {{closedNames} stays closed until you set it up.} other {{closedNames} stay closed until you set it up.}}"
+msgstr "{0, plural, one {{closedNames} blijft dicht totdat je het instelt.} other {{closedNames} blijven dicht totdat je het instelt.}}"
+
 #. placeholder {0}: data.lacking
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
@@ -142,6 +147,10 @@ msgstr "Voer je code voor tweestapsverificatie in"
 msgid "Every Microsoft login counts."
 msgstr "Elke Microsoft-login telt."
 
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "For {microsoftNames}, logging in with Microsoft also counts."
+msgstr "Voor {microsoftNames} telt inloggen met Microsoft ook."
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "For everyone in this organisation and its workspaces."
 msgstr "Voor iedereen in deze organisatie en haar werkruimtes."
@@ -191,6 +200,10 @@ msgstr "Log opnieuw in om tweestapsverificatie in te stellen."
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Log out"
 msgstr "Uitloggen"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Logging in with Microsoft also counts."
+msgstr "Inloggen met Microsoft telt ook."
 
 #: src/components/twoStep/HowMet.tsx
 msgid "Members are asked for an authenticator code too, until you confirm below that your Microsoft requires two-step sign-in."
@@ -243,6 +256,11 @@ msgstr "Niet verplicht"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Not set up"
 msgstr "Niet ingesteld"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgctxt "two-step status"
+msgid "On"
+msgstr "Aan"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Only dembrane support can reset this"
@@ -316,8 +334,8 @@ msgid "Scan this with an authenticator app, then enter the 6-digit code it shows
 msgstr "Scan dit met een authenticator-app en voer daarna de 6-cijferige code in die de app toont."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "Set up"
-msgstr "Ingesteld"
+#~ msgid "Set up"
+#~ msgstr "Ingesteld"
 
 #: src/components/twoStep/HowMet.tsx
 msgid "Set up Microsoft sign-in to require it"

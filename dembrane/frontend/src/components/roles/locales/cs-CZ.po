@@ -36,6 +36,14 @@ msgstr "{accessThrough}, udělil/a {giver}. Od {date}"
 msgid "Access through"
 msgstr "Přístup přes"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Acts as {person}"
+msgstr "Jedná za: {person}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Added by {adder}"
+msgstr "Přidal(a) {adder}"
+
 #: src/components/roles/permissions.ts
 msgid "Admin"
 msgstr "Admin"
@@ -68,6 +76,14 @@ msgstr "Měnit platební údaje"
 #: src/components/roles/permissions.ts
 msgid "Chat and reports"
 msgstr "Chat a zprávy"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Connected {connected}"
+msgstr "Připojeno {connected}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Connected agents"
+msgstr "Připojení agenti"
 
 #: src/components/roles/permissions.ts
 msgid "Contact account support"
@@ -113,6 +129,7 @@ msgstr "Smazat roli"
 #: src/components/roles/AccessSummary.tsx
 #: src/components/roles/AccessReportPanel.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "dembrane support"
 msgstr "Podpora dembrane"
 
@@ -132,6 +149,7 @@ msgstr "Přímé členství"
 
 #: src/components/roles/RolesAndPermissions.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Download CSV"
 msgstr "Stáhnout CSV"
 
@@ -149,6 +167,8 @@ msgstr "Upravit roli"
 
 #: src/components/roles/AccessSummary.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Ends {ends}"
 msgstr "Končí {ends}"
 
@@ -187,13 +207,29 @@ msgstr "Pozvánka přijata {accepted}"
 msgid "Invite members"
 msgstr "Zvát členy"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Invited {sent}"
+msgstr "Pozváno {sent}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Invited by {inviter} on {sent}"
+msgstr "Pozval(a) {inviter} dne {sent}"
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Pozval(a) {inviter}, přijato {accepted}"
 
 #: src/components/roles/AccessReportPanel.tsx
+msgid "Last reviewed on {date} by {name}"
+msgstr "Naposledy zkontrolováno {date}: {name}"
+
+#: src/components/roles/AccessReportPanel.tsx
 msgid "Last sign-in {date}"
 msgstr "Poslední přihlášení {date}"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Last used {used}"
+msgstr "Naposledy použito {used}"
 
 #: src/components/roles/permissions.ts
 msgid "Make projects private"
@@ -222,6 +258,10 @@ msgstr "Spravovat webhooky"
 #: src/components/roles/permissions.ts
 msgid "Manage workspace settings"
 msgstr "Spravovat nastavení pracovního prostoru"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Mark as reviewed"
+msgstr "Označit jako zkontrolované"
 
 #: src/components/roles/permissions.ts
 msgid "Member"
@@ -252,6 +292,14 @@ msgstr "Nová role"
 msgid "No"
 msgstr "Ne"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "No agents are connected."
+msgstr "Nejsou připojeni žádní agenti."
+
+#: src/components/roles/AccessConnections.tsx
+msgid "No invitations are waiting."
+msgstr "Žádné pozvánky nečekají."
+
 #: src/components/roles/AccessReportPanel.tsx
 msgid "No one matches that search."
 msgstr "Hledání neodpovídá nikdo."
@@ -261,9 +309,29 @@ msgstr "Hledání neodpovídá nikdo."
 msgid "No roles of your own yet."
 msgstr "Zatím žádné vlastní role."
 
+#: src/components/roles/AccessConnections.tsx
+msgid "No webhooks are set up."
+msgstr "Nejsou nastaveny žádné webhooky."
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Not reviewed yet"
+msgstr "Zatím nezkontrolováno"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Not used yet"
+msgstr "Zatím nepoužito"
+
 #: src/components/roles/permissions.ts
 msgid "Observer"
 msgstr "Pozorovatel"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Off"
+msgstr "Vypnuto"
+
+#: src/components/roles/AccessConnections.tsx
+msgid "Open invitations"
+msgstr "Otevřené pozvánky"
 
 #: src/components/roles/permissions.ts
 msgid "Open projects"
@@ -367,6 +435,10 @@ msgstr "Zobrazit využití"
 msgid "See which AI providers are used"
 msgstr "Zobrazit, kteří poskytovatelé AI se používají"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Sends to {host}"
+msgstr "Odesílá na {host}"
+
 #: src/components/roles/permissions.ts
 msgid "Share private projects"
 msgstr "Sdílet soukromé projekty"
@@ -412,8 +484,13 @@ msgstr "Používat chat"
 msgid "Use your own logo"
 msgstr "Používat vlastní logo"
 
+#: src/components/roles/AccessConnections.tsx
+msgid "Webhooks"
+msgstr "Webhooky"
+
 #: src/components/roles/AccessReportPanel.tsx
 #: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessConnections.tsx
 msgid "Whole organisation"
 msgstr "Celá organizace"
 

@@ -414,6 +414,11 @@ msgid "error.two_step.sign_in_again"
 msgstr "Увійдіть знову, щоб змінити двоетапний вхід."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.code_needed"
+msgstr "Увійдіть із кодом двоетапного входу, щоб це зробити."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Спочатку створіть підсумок цієї розмови, а потім спробуйте знову."

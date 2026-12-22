@@ -127,6 +127,10 @@ msgstr "0 až 30 dní."
 #~ msgstr "Kratší lhůta platí i pro již smazané položky. Žádnou z nich nelze vrátit."
 
 #: src/components/deletion/DeletionNotice.tsx
+msgid "A workspace admin can restore it."
+msgstr "Správce pracovního prostoru to může obnovit."
+
+#: src/components/deletion/DeletionNotice.tsx
 msgid "After that it is permanently deleted, with everything in it."
 msgstr "Poté se trvale smaže se vším, co obsahuje."
 
@@ -157,6 +161,10 @@ msgstr "Smazat také zprávy, které z nich vycházely"
 #: src/components/deletion/DeletionPanels.tsx
 msgid "Also the title, which can contain a name"
 msgstr "Také název, který může obsahovat jméno"
+
+#: src/components/deletion/DeletionNotice.tsx
+msgid "An organisation admin can restore it."
+msgstr "Správce organizace to může obnovit."
 
 #: src/components/deletion/RestoreItem.tsx
 #: src/components/deletion/DeletedItemsList.tsx
@@ -297,9 +305,22 @@ msgstr "Položka"
 msgid "Members lose access at once."
 msgstr "Členové okamžitě ztratí přístup."
 
+#: src/components/deletion/DeletionSummary.tsx
+msgid "No limit until permanent deletion is switched on"
+msgstr "Bez lhůty, dokud není zapnuto trvalé mazání"
+
+#: src/components/deletion/RestoreItem.tsx
+#: src/components/deletion/DeletedItemsList.tsx
+msgid "No time limit"
+msgstr "Bez časového omezení"
+
 #: src/components/deletion/DeletionLog.tsx
 msgid "Nothing has been permanently deleted."
 msgstr "Nic nebylo trvale smazáno."
+
+#: src/components/deletion/DeletionPanels.tsx
+msgid "Nothing is lost now. This applies once permanent deletion is switched on."
+msgstr "Teď se nic neztratí. Začne to platit, až se zapne trvalé mazání."
 
 #: src/components/deletion/DeletedItemsList.tsx
 msgid "Nothing to restore."
@@ -316,6 +337,10 @@ msgstr "Jen ID, typ, data a kdo smazal"
 #: src/components/deletion/DeletedDataNotice.tsx
 msgid "Partly built on data that has since been deleted."
 msgstr "Zčásti vychází z dat, která byla mezitím smazána."
+
+#: src/components/deletion/DeletionPanels.tsx
+msgid "Permanent deletion is not switched on yet: everything deleted can still be restored."
+msgstr "Trvalé mazání ještě není zapnuté: vše smazané lze stále obnovit."
 
 #: src/components/deletion/DeletedItemsList.tsx
 #~ msgid "Permanent deletion is not switched on yet. Deleted items are kept."

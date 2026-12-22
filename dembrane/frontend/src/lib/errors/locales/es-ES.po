@@ -414,6 +414,11 @@ msgid "error.two_step.sign_in_again"
 msgstr "Vuelve a iniciar sesión para cambiar la verificación en dos pasos."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.code_needed"
+msgstr "Inicia sesión con tu código de verificación en dos pasos para hacer esto."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Crea primero un resumen de esta conversación y luego inténtalo de nuevo."

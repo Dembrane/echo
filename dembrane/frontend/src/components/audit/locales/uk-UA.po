@@ -30,10 +30,31 @@ msgstr "{entries, plural, one {# запис, створений раніше {da
 msgid "{n} months"
 msgstr "{n} міс."
 
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# day} other {# days}}"
+msgstr "{value, plural, one {# день} few {# дні} many {# днів} other {# днів}}"
+
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# minute} other {# minutes}}"
+msgstr "{value, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилин}}"
+
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# month} other {# months}}"
+msgstr "{value, plural, one {# місяць} few {# місяці} many {# місяців} other {# місяців}}"
+
 #: src/components/audit/AuditLogsCard.tsx
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Action"
 msgstr "Дія"
+
+#. placeholder {0}: named(added)
+#: src/components/audit/Changes.tsx
+msgid "Added: {0}"
+msgstr "Додано: {0}"
+
+#: src/components/audit/Changes.tsx
+msgid "Admin"
+msgstr "Адміністратор"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Agent"
@@ -51,6 +72,18 @@ msgstr "Усі проєкти"
 msgid "All workspaces"
 msgstr "Усі робочі простори"
 
+#: src/components/audit/Changes.tsx
+msgid "Also creation date, length, language and project ID"
+msgstr "Також дата створення, тривалість, мова та ID проєкту"
+
+#: src/components/audit/Changes.tsx
+msgid "Also the title, which can contain a name"
+msgstr "Також назва, яка може містити ім'я"
+
+#: src/components/audit/Changes.tsx
+msgid "Application ID"
+msgstr "ID застосунку"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Audit log"
 msgstr "Журнал аудиту"
@@ -63,6 +96,18 @@ msgstr "Журнал аудиту експортовано в CSV"
 msgid "Audit log exported to JSON"
 msgstr "Журнал аудиту експортовано в JSON"
 
+#: src/components/audit/Changes.tsx
+msgid "Audit log held until"
+msgstr "Журнал аудиту утримується до"
+
+#: src/components/audit/Changes.tsx
+msgid "Audit log kept"
+msgstr "Зберігання журналу аудиту"
+
+#: src/components/audit/Changes.tsx
+msgid "Billing"
+msgstr "Оплата"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "dembrane staff"
 msgstr "Команда dembrane"
@@ -71,6 +116,10 @@ msgstr "Команда dembrane"
 msgid "Download as"
 msgstr "Download as"
 
+#: src/components/audit/Changes.tsx
+msgid "Email domain"
+msgstr "Домен пошти"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Everyone"
 msgstr "Усі"
@@ -78,6 +127,10 @@ msgstr "Усі"
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Export"
 msgstr "Export"
+
+#: src/components/audit/Changes.tsx
+msgid "External"
+msgstr "Зовнішній"
 
 #: src/components/audit/format.ts
 msgid "Failed"
@@ -90,6 +143,10 @@ msgstr "Фільтри"
 #: src/components/audit/AuditLogsCard.tsx
 msgid "First day"
 msgstr "Перший день"
+
+#: src/components/audit/Changes.tsx
+msgid "Idle timeout"
+msgstr "Час очікування бездіяльності"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "IP address"
@@ -104,9 +161,33 @@ msgstr "Зберігати записи"
 msgid "Last day"
 msgstr "Останній день"
 
+#: src/components/audit/Changes.tsx
+msgid "Maximum session length"
+msgstr "Максимальна тривалість сесії"
+
+#: src/components/audit/Changes.tsx
+msgid "Member"
+msgstr "Учасник"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft counts as the second step"
+msgstr "Microsoft зараховується як другий етап"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft sign-in required"
+msgstr "Вхід через Microsoft обов'язковий"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft tenant"
+msgstr "Клієнт Microsoft"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Next"
 msgstr "Next"
+
+#: src/components/audit/Changes.tsx
+msgid "No"
+msgstr "Ні"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "No actions found"
@@ -121,17 +202,45 @@ msgstr "Жоден запис не відповідає цим фільтрам.
 msgid "No results"
 msgstr "No results"
 
+#: src/components/audit/Changes.tsx
+msgid "None"
+msgstr "Немає"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Object"
 msgstr "Об'єкт"
+
+#: src/components/audit/Changes.tsx
+msgid "Observer"
+msgstr "Спостерігач"
+
+#: src/components/audit/Changes.tsx
+msgid "Off"
+msgstr "Вимкнено"
 
 #: src/components/audit/hold.ts
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Утримання до {holdUntil}: записи зберігаються {holdMonths} міс."
 
+#: src/components/audit/Changes.tsx
+msgid "Only ID, type, dates and who deleted it"
+msgstr "Лише ID, тип, дати та хто видалив"
+
+#: src/components/audit/Changes.tsx
+msgid "Owner"
+msgstr "Власник"
+
+#: src/components/audit/Changes.tsx
+msgid "Owners can use a password"
+msgstr "Власники можуть використовувати пароль"
+
 #: src/components/audit/format.ts
 msgid "Participant"
 msgstr "Participant"
+
+#: src/components/audit/Changes.tsx
+msgid "Permissions"
+msgstr "Дозволи"
 
 #: src/components/audit/AuditLogsCard.tsx
 #: src/components/audit/AuditLogsCard.tsx
@@ -154,9 +263,26 @@ msgstr "Оновити журнал аудиту"
 msgid "Refused"
 msgstr "Відхилено"
 
+#. placeholder {0}: named(removed)
+#: src/components/audit/Changes.tsx
+msgid "Removed: {0}"
+msgstr "Вилучено: {0}"
+
+#: src/components/audit/Changes.tsx
+msgid "Restore window"
+msgstr "Термін відновлення"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Result"
 msgstr "Результат"
+
+#: src/components/audit/Changes.tsx
+msgid "Role"
+msgstr "Роль"
+
+#: src/components/audit/Changes.tsx
+msgid "Role name"
+msgstr "Назва ролі"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Rows per page"
@@ -182,6 +308,10 @@ msgstr "Show IP addresses"
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Показано {displayFrom}–{displayTo}"
 
+#: src/components/audit/Changes.tsx
+msgid "Skips allowed"
+msgstr "Дозволені пропуски"
+
 #: src/components/audit/format.ts
 msgid "Succeeded"
 msgstr "Успішно"
@@ -194,6 +324,10 @@ msgstr "Система"
 msgid "Time"
 msgstr "Час"
 
+#: src/components/audit/Changes.tsx
+msgid "Two-step sign-in required"
+msgstr "Двоетапний вхід обов'язковий"
+
 #: src/components/audit/format.ts
 msgid "Unknown"
 msgstr "Unknown"
@@ -202,6 +336,14 @@ msgstr "Unknown"
 msgid "What people in this organisation did in dembrane."
 msgstr "Що люди з цієї організації робили в dembrane."
 
+#: src/components/audit/Changes.tsx
+msgid "What the deletion log keeps"
+msgstr "Що зберігає журнал видалень"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Workspace"
 msgstr "Робочий простір"
+
+#: src/components/audit/Changes.tsx
+msgid "Yes"
+msgstr "Так"

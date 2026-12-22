@@ -30,10 +30,31 @@ msgstr "{entries, plural, one {# voce precedente al {date} verrà eliminata defi
 msgid "{n} months"
 msgstr "{n} mesi"
 
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# day} other {# days}}"
+msgstr "{value, plural, one {# giorno} other {# giorni}}"
+
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# minute} other {# minutes}}"
+msgstr "{value, plural, one {# minuto} other {# minuti}}"
+
+#: src/components/audit/Changes.tsx
+msgid "{value, plural, one {# month} other {# months}}"
+msgstr "{value, plural, one {# mese} other {# mesi}}"
+
 #: src/components/audit/AuditLogsCard.tsx
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Action"
 msgstr "Azione"
+
+#. placeholder {0}: named(added)
+#: src/components/audit/Changes.tsx
+msgid "Added: {0}"
+msgstr "Aggiunto: {0}"
+
+#: src/components/audit/Changes.tsx
+msgid "Admin"
+msgstr "Amministratore"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Agent"
@@ -51,6 +72,18 @@ msgstr "Tutti i progetti"
 msgid "All workspaces"
 msgstr "Tutti gli spazi di lavoro"
 
+#: src/components/audit/Changes.tsx
+msgid "Also creation date, length, language and project ID"
+msgstr "Anche data di creazione, durata, lingua e ID del progetto"
+
+#: src/components/audit/Changes.tsx
+msgid "Also the title, which can contain a name"
+msgstr "Anche il titolo, che può contenere un nome"
+
+#: src/components/audit/Changes.tsx
+msgid "Application ID"
+msgstr "ID applicazione"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Audit log"
 msgstr "Registro di controllo"
@@ -63,6 +96,18 @@ msgstr "Registro di controllo esportato in CSV"
 msgid "Audit log exported to JSON"
 msgstr "Registro di controllo esportato in JSON"
 
+#: src/components/audit/Changes.tsx
+msgid "Audit log held until"
+msgstr "Registro di controllo bloccato fino al"
+
+#: src/components/audit/Changes.tsx
+msgid "Audit log kept"
+msgstr "Conservazione del registro di controllo"
+
+#: src/components/audit/Changes.tsx
+msgid "Billing"
+msgstr "Fatturazione"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "dembrane staff"
 msgstr "Staff di dembrane"
@@ -71,6 +116,10 @@ msgstr "Staff di dembrane"
 msgid "Download as"
 msgstr "Download as"
 
+#: src/components/audit/Changes.tsx
+msgid "Email domain"
+msgstr "Dominio e-mail"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Everyone"
 msgstr "Tutti"
@@ -78,6 +127,10 @@ msgstr "Tutti"
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Export"
 msgstr "Export"
+
+#: src/components/audit/Changes.tsx
+msgid "External"
+msgstr "Esterno"
 
 #: src/components/audit/format.ts
 msgid "Failed"
@@ -90,6 +143,10 @@ msgstr "Filtri"
 #: src/components/audit/AuditLogsCard.tsx
 msgid "First day"
 msgstr "Primo giorno"
+
+#: src/components/audit/Changes.tsx
+msgid "Idle timeout"
+msgstr "Timeout di inattività"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "IP address"
@@ -104,9 +161,33 @@ msgstr "Conserva le voci per"
 msgid "Last day"
 msgstr "Ultimo giorno"
 
+#: src/components/audit/Changes.tsx
+msgid "Maximum session length"
+msgstr "Durata massima della sessione"
+
+#: src/components/audit/Changes.tsx
+msgid "Member"
+msgstr "Membro"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft counts as the second step"
+msgstr "Microsoft conta come secondo passaggio"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft sign-in required"
+msgstr "Accesso con Microsoft obbligatorio"
+
+#: src/components/audit/Changes.tsx
+msgid "Microsoft tenant"
+msgstr "Tenant Microsoft"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Next"
 msgstr "Next"
+
+#: src/components/audit/Changes.tsx
+msgid "No"
+msgstr "No"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "No actions found"
@@ -121,17 +202,45 @@ msgstr "Nessuna voce corrisponde a questi filtri."
 msgid "No results"
 msgstr "No results"
 
+#: src/components/audit/Changes.tsx
+msgid "None"
+msgstr "Nessuno"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Object"
 msgstr "Oggetto"
+
+#: src/components/audit/Changes.tsx
+msgid "Observer"
+msgstr "Osservatore"
+
+#: src/components/audit/Changes.tsx
+msgid "Off"
+msgstr "Disattivato"
 
 #: src/components/audit/hold.ts
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Blocco fino al {holdUntil}: le voci sono conservate per {holdMonths} mesi."
 
+#: src/components/audit/Changes.tsx
+msgid "Only ID, type, dates and who deleted it"
+msgstr "Solo ID, tipo, date e chi l'ha eliminato"
+
+#: src/components/audit/Changes.tsx
+msgid "Owner"
+msgstr "Proprietario"
+
+#: src/components/audit/Changes.tsx
+msgid "Owners can use a password"
+msgstr "I proprietari possono usare una password"
+
 #: src/components/audit/format.ts
 msgid "Participant"
 msgstr "Participant"
+
+#: src/components/audit/Changes.tsx
+msgid "Permissions"
+msgstr "Autorizzazioni"
 
 #: src/components/audit/AuditLogsCard.tsx
 #: src/components/audit/AuditLogsCard.tsx
@@ -154,9 +263,26 @@ msgstr "Aggiorna il registro di controllo"
 msgid "Refused"
 msgstr "Rifiutato"
 
+#. placeholder {0}: named(removed)
+#: src/components/audit/Changes.tsx
+msgid "Removed: {0}"
+msgstr "Rimosso: {0}"
+
+#: src/components/audit/Changes.tsx
+msgid "Restore window"
+msgstr "Periodo per il ripristino"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Result"
 msgstr "Risultato"
+
+#: src/components/audit/Changes.tsx
+msgid "Role"
+msgstr "Ruolo"
+
+#: src/components/audit/Changes.tsx
+msgid "Role name"
+msgstr "Nome del ruolo"
 
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Rows per page"
@@ -182,6 +308,10 @@ msgstr "Show IP addresses"
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Mostrati {displayFrom}–{displayTo}"
 
+#: src/components/audit/Changes.tsx
+msgid "Skips allowed"
+msgstr "Rinvii consentiti"
+
 #: src/components/audit/format.ts
 msgid "Succeeded"
 msgstr "Riuscito"
@@ -194,6 +324,10 @@ msgstr "Sistema"
 msgid "Time"
 msgstr "Ora"
 
+#: src/components/audit/Changes.tsx
+msgid "Two-step sign-in required"
+msgstr "Verifica in due passaggi obbligatoria"
+
 #: src/components/audit/format.ts
 msgid "Unknown"
 msgstr "Unknown"
@@ -202,6 +336,14 @@ msgstr "Unknown"
 msgid "What people in this organisation did in dembrane."
 msgstr "Cosa hanno fatto in dembrane le persone di questa organizzazione."
 
+#: src/components/audit/Changes.tsx
+msgid "What the deletion log keeps"
+msgstr "Cosa conserva il registro delle eliminazioni"
+
 #: src/components/audit/AuditLogsCard.tsx
 msgid "Workspace"
 msgstr "Spazio di lavoro"
+
+#: src/components/audit/Changes.tsx
+msgid "Yes"
+msgstr "Sì"

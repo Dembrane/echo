@@ -414,6 +414,11 @@ msgid "error.two_step.sign_in_again"
 msgstr "Melden Sie sich erneut an, um die Zwei-Faktor-Anmeldung zu ändern."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.code_needed"
+msgstr "Melde dich dafür mit deinem Code der Zwei-Faktor-Anmeldung an."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Erstelle zuerst eine Zusammenfassung dieses Gesprächs und versuche es dann erneut."
