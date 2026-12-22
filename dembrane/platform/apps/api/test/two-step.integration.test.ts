@@ -1234,6 +1234,29 @@ run("organisations that require two-step sign-in", () => {
     expect(await listed(browser)).toContain(theirs);
   });
 
+  test("a person's own log names nothing of an organisation they are held out of", async () => {
+    const s = await setting("own-log");
+    const { browser } = await byPassword(s.member);
+    for (const o of [s.a, s.b]) {
+      const res = await call(browser, "PATCH", `/api/v2/bff/projects/${o.project}`, {
+        context: "Notes",
+      });
+      expect(res.status).toBe(200);
+    }
+    const log = async () => {
+      const [entries, options] = await Promise.all([
+        call(browser, "GET", "/api/user-settings/audit-logs?page_size=500"),
+        call(browser, "GET", "/api/user-settings/audit-logs/options"),
+      ]);
+      expect([entries.status, options.status]).toEqual([200, 200]);
+      return JSON.stringify([entries.body, options.body]);
+    };
+    expect(await log()).toContain(`Project of ${s.a.name}`);
+    await require(s.a, s.boss);
+    expect(await log()).not.toContain(`Project of ${s.a.name}`);
+    expect(await log()).toContain(`Project of ${s.b.name}`);
+  });
+
   test("notifications about a held organisation wait with it", async () => {
     const s = await setting("notices");
     for (const [title, ref] of [

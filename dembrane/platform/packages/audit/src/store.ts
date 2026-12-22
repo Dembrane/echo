@@ -1,6 +1,19 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  notInArray,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { currentName } from "./actors";
 import { type ObjectRef, objectNames } from "./names";
 
@@ -24,6 +37,8 @@ export type ReadScope =
       readonly accountId: string;
       /** The organisations the person belongs to now: only their objects are named anew. */
       readonly memberOf?: readonly string[];
+      /** Organisations the person cannot open yet: entries there name nothing. */
+      readonly held?: readonly string[];
     };
 
 export interface AuditFilter {
@@ -60,11 +75,21 @@ function matching(scope: ReadScope, f: AuditFilter): SQL | undefined {
   );
 }
 
+/** Whether a reader of their own entries may see the names in one. */
+const mayName = (scope: ReadScope, event: { result: string; orgId: string | null }) =>
+  scope.org !== null || (event.result === "ok" && !scope.held?.includes(event.orgId ?? ""));
+
 /**
  * Names of workspaces and projects, read now: the trail stores ids only. In a person's own
- * view a refused request names nothing, since they may never have had access to it.
+ * view a refused request names nothing, since they may never have had access to it, and
+ * neither does anything in an organisation they cannot open yet.
  */
-const named = (scope: ReadScope) => (scope.org === null ? sql`${e.result} = 'ok'` : sql`true`);
+function named(scope: ReadScope): SQL {
+  if (scope.org !== null) return sql`true`;
+  const ok = sql`${e.result} = 'ok'`;
+  if (!scope.held?.length) return ok;
+  return sql`(${ok} and (${e.orgId} is null or ${notInArray(e.orgId, [...scope.held])}))`;
+}
 
 /** The object a reader may have named from the object itself; null for any other entry. */
 function nameable(scope: ReadScope, event: typeof e.$inferSelect): ObjectRef | null {
@@ -112,8 +137,7 @@ export function auditStore(db: Db) {
       const current = await names.current(wanted);
       return rows.map((row) => {
         const ref = nameable(scope, row.event);
-        const written =
-          scope.org !== null || row.event.result === "ok" ? row.event.objectName : null;
+        const written = mayName(scope, row.event) ? row.event.objectName : null;
         return { ...row, objectName: written ?? (ref ? current(ref) : null) };
       });
     },

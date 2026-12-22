@@ -1,4 +1,5 @@
 import {
+  heldOrgIds,
   isOrgHeld,
   ORG_MANAGERS,
   requireStaff,
@@ -65,7 +66,7 @@ async function readScope(
     const all = who.appUserId ? await actors.organisationsOf(who.appUserId, who.isStaff) : [];
     // Their own actions in an organisation they cannot open yet wait with the rest of it.
     const memberOf = all.filter((id) => !isOrgHeld(id));
-    return { org: null, accountId: who.directusUserId, memberOf };
+    return { org: null, accountId: who.directusUserId, memberOf, held: heldOrgIds() };
   }
   await requireManager(store, who, orgId);
   return { org: orgId };
