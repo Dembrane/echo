@@ -103,8 +103,10 @@ Open onder "Bedrijfstoepassingen" dezelfde app. Zet bij "Eigenschappen" de inste
 "Toewijzing vereist?" op "Ja" en voeg daarna mensen of groepen toe onder "Gebruikers en
 groepen". Alle anderen weigert Microsoft.
 
-Tweestapsverificatie gebeurt in Microsoft, volgens jullie eigen beleid. dembrane vraagt na het
-inloggen met Microsoft niet om een eigen tweestapscode.
+Tweestapsverificatie gebeurt in Microsoft, volgens jullie eigen beleid. Wie de eigen
+tweestapsverificatie van dembrane aan heeft staan, krijgt na het inloggen met Microsoft ook om
+die code gevraagd, tenzij de login een tweede stap meldt of je organisatie heeft bevestigd dat
+Microsoft die vereist. Zie [Tweestapsverificatie verplichten](./require-two-step-sign-in.nl-NL.md).
 
 ## 3. Zelf testen
 

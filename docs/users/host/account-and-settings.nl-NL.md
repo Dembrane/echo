@@ -47,9 +47,10 @@ toe:
 3. Scan de QR-code met je authenticator-app, of kopieer het geheim erin.
 4. Vul de code uit de app in en druk op "2FA inschakelen".
 
-> [!TIP]
-> dembrane geeft geen back-upcodes. Gebruik een authenticator-app die je op een nieuwe telefoon
-> kunt terugzetten.
+Dit scherm toont geen herstelcodes, dus gebruik een authenticator-app die je op een nieuwe
+telefoon kunt terugzetten. Herstelcodes krijg je als je tweestapsverificatie instelt omdat een
+organisatie het [verplicht](./require-two-step-sign-in.nl-NL.md), en zolang dat zo is kun je het
+niet uitzetten.
 
 ## Twee apparaten tegelijk
 

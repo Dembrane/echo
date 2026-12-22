@@ -40,6 +40,7 @@ Je hoeft niet technisch te zijn. Kun je een vergadering leiden, dan kun je ook e
 
 - [Je werkruimte beheren](./managing-your-workspace.nl-NL.md): nodig leden uit, wijs rollen toe en stel de werkruimte in.
 - [Inloggen met Microsoft](./sign-in-with-microsoft.nl-NL.md): koppel je Microsoft Entra ID-tenant.
+- [Tweestapsverificatie verplichten](./require-two-step-sign-in.nl-NL.md): vraag iedereen in je organisatie om een tweede stap bij het inloggen.
 - [Account en instellingen](./account-and-settings.nl-NL.md): beheer inloggen, beveiliging en voorkeuren.
 - [Abonnementen, facturatie en gebruik](./tiers-billing-and-usage.nl-NL.md): bekijk je gebruik, je maanduren en de abonnementen.
 - [Webhooks en koppelingen](../../features/webhooks-and-integrations.nl-NL.md): stuur gebeurtenissen van gesprekken en rapporten naar Zapier, Make of je eigen systeem, onder "Beheren", "Geavanceerd".

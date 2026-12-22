@@ -149,9 +149,41 @@ export async function sendSignInCode(email: string): Promise<void> {
 export async function signInWithCode(
 	email: string,
 	otp: string,
-): Promise<void> {
-	await post("/sign-in/email-otp", { email, otp });
+): Promise<{ twoStep: boolean }> {
+	const res = await post<{ twoFactorRedirect?: boolean }>(
+		"/sign-in/email-otp",
+		{ email, otp },
+	);
+	if (res.twoFactorRedirect) return { twoStep: true };
 	clearTimedOut();
+	return { twoStep: false };
+}
+
+/** Finishes a login, or an open session, with a code from the app or a recovery code. */
+export async function verifyTwoStepCode(
+	code: string,
+	recovery = false,
+): Promise<void> {
+	await post(
+		recovery ? "/two-factor/verify-backup-code" : "/two-factor/verify-totp",
+		{ code },
+	);
+	clearTimedOut();
+}
+
+export interface TwoStepEnrolment {
+	totpURI: string;
+	backupCodes: string[];
+}
+
+/** A new authenticator secret and recovery codes; the first code turns two-step on. */
+export async function startTwoStepSetup(
+	password?: string,
+): Promise<TwoStepEnrolment> {
+	return post<TwoStepEnrolment>(
+		"/two-factor/enable",
+		password ? { password } : {},
+	);
 }
 
 /** What an address's domain says about Microsoft sign-in; never whether the person exists. */

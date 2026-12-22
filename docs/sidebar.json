@@ -113,6 +113,10 @@
         "title": "Log in with Microsoft"
       },
       {
+        "path": "users/host/require-two-step-sign-in.md",
+        "title": "Require two-step sign-in"
+      },
+      {
         "path": "users/host/account-and-settings.md",
         "title": "Manage account & audit logs"
       },

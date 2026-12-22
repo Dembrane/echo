@@ -61,6 +61,8 @@ const AuthLayoutInner = (props: PropsWithChildren) => {
 	const skipRedirect =
 		query.get("sso") === "complete" ||
 		query.has("again") ||
+		// A login waiting for its two-step code finishes on the login page too.
+		query.has("two_step") ||
 		SKIP_REDIRECT_PATHS.some((p) => location.pathname.endsWith(p));
 
 	// Checked against their workspaces, as Login does, so a /w/ link of theirs still opens.

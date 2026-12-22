@@ -89,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Ваші ініціали мають} other {Ваш підпис має}} бути зображенням у форматі PNG."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "Обліковий запис підтримки dembrane не можна скинути тут."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "Для цього робочого простору вже очікується передача. Скасуйте її, перш ніж починати нову."
@@ -194,6 +199,11 @@ msgid "error.canvas.feature_off"
 msgstr "Полотна не ввімкнено для цього проєкту."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Власний двоетапний вхід змінюйте в налаштуваннях облікового запису."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Перевірте це поле та спробуйте знову."
@@ -222,6 +232,11 @@ msgstr "Кластери зберігаються на перегенерова�
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Підтвердьте, що ви маєте право погоджувати обробку даних для вашої організації."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Спочатку підключіть вхід через Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
@@ -389,6 +404,11 @@ msgid "error.offer.section_missing"
 msgstr "Рядок {line} не має розділу. Розмістіть кожен рядок під заголовком або жоден."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Увійдіть знову, щоб змінити двоетапний вхід."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Спочатку створіть підсумок цієї розмови, а потім спробуйте знову."
@@ -417,6 +437,11 @@ msgstr "Microsoft відхилив цей секрет. Скопіюйте зн�
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Безкоштовно означає нульовий підсумок. Встановіть ціни на 0 або виберіть інший спосіб виставлення рахунку."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "Пропусків не залишилося. Налаштуйте двоетапний вхід, щоб продовжити."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -457,6 +482,11 @@ msgstr "Одного з цих дозволів більше немає. Оно�
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "Один із цих шаблонів більше недоступний. Вилучіть його зі швидкого доступу та збережіть знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "Одна з ваших організацій вимагає двоетапний вхід, тому він залишається увімкненим."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1264,6 +1294,11 @@ msgid "error.organisation.deleted"
 msgstr "Цієї організації більше не існує."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "Ця організація вимагає двоетапний вхід."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "Цю частину результату не можна редагувати тут."
@@ -1552,6 +1587,11 @@ msgstr "Щоб переміщувати проєкти, ви маєте бути
 #: src/lib/errors/messages/document.ts
 msgid "error.document.verified_email_required"
 msgstr "Щоб підписати, увійдіть із підтвердженою електронною адресою."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Спочатку увімкніть двоетапний вхід для себе."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

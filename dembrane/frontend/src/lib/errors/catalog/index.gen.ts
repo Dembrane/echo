@@ -46,6 +46,7 @@ import { tag } from "./tag.gen";
 import { task } from "./task.gen";
 import { template } from "./template.gen";
 import { training } from "./training.gen";
+import { two_step } from "./two_step.gen";
 import type { CodeSpec, ErrorAudience, SpecParams } from "./types.gen";
 import { upload } from "./upload.gen";
 import { validation } from "./validation.gen";
@@ -95,6 +96,7 @@ export const ERROR_CATALOG = {
   ...notification,
   ...announcement,
   ...training,
+  ...two_step,
   ...billing,
   ...pricing,
   ...document,

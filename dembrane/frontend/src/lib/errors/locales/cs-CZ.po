@@ -89,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Vaše iniciály} other {Váš podpis}} musí být obrázek ve formátu PNG."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "Účet podpory dembrane tady resetovat nelze."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "Předání tohoto pracovního prostoru už čeká na vyřízení. Než začnete nové, zrušte to stávající."
@@ -194,6 +199,11 @@ msgid "error.canvas.feature_off"
 msgstr "Plátna nejsou pro tento projekt zapnutá."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Vlastní dvoufázové přihlášení změňte v nastavení účtu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Zkontrolujte toto pole a zkuste to znovu."
@@ -222,6 +232,11 @@ msgstr "Shluky lze uložit na znovu vygenerované mapě. Vygenerujte mapu znovu 
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Potvrďte, že jste oprávněni schválit zpracování osobních údajů za svou organizaci."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Nejdřív připojte přihlášení přes Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
@@ -389,6 +404,11 @@ msgid "error.offer.section_missing"
 msgstr "Řádek {line} nemá oddíl. Dejte každý řádek pod nadpis, nebo žádný."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Pro změnu dvoufázového přihlášení se přihlaste znovu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Nejprve vytvořte shrnutí tohoto rozhovoru a pak to zkuste znovu."
@@ -417,6 +437,11 @@ msgstr "Microsoft tento tajný klíč odmítl. Zkopírujte hodnotu tajného klí
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Zdarma znamená celkem nula. Nastavte ceny na 0, nebo zvolte jiný způsob fakturace."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "Už nelze přeskočit. Pro pokračování nastavte dvoufázové přihlášení."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -457,6 +482,11 @@ msgstr "Jedno z těchto oprávnění už neexistuje. Obnovte stránku a zkuste t
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "Jedna z těchto šablon již není dostupná. Odeberte ji z rychlého přístupu a uložte znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "Jedna z vašich organizací vyžaduje dvoufázové přihlášení, proto zůstává zapnuté."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1264,6 +1294,11 @@ msgid "error.organisation.deleted"
 msgstr "Tato organizace již neexistuje."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "Tato organizace vyžaduje dvoufázové přihlášení."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "Tuto část výsledku zde nelze upravit."
@@ -1552,6 +1587,11 @@ msgstr "Pro přesun projektů musíte být správcem nebo vlastníkem pracovníh
 #: src/lib/errors/messages/document.ts
 msgid "error.document.verified_email_required"
 msgstr "Pro podepsání se přihlaste pomocí ověřené e-mailové adresy."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Nejdřív si dvoufázové přihlášení zapněte sami."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

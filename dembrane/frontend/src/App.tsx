@@ -25,6 +25,7 @@ import { errorCode } from "./lib/errors/read";
 import { detectAndEmitPilotBlock } from "./lib/pilotBlock";
 import { queryRetry } from "./lib/queryRetry";
 import { sessionEnd } from "./lib/sessionEnd";
+import { noteTwoStepRefusal } from "./lib/twoStepRefused";
 
 // Gated at runtime by ENABLE_AGENTATION (config.ts), not at build time, so no
 // per-deploy env var is needed. The chunk stays lazy: environments where the
@@ -76,6 +77,7 @@ const queryClient = new QueryClient({
 	},
 	mutationCache: new MutationCache({
 		onError: (error, _variables, _context, mutation) => {
+			noteTwoStepRefusal(error);
 			if (detectAndEmitPilotBlock(error)) return;
 			recheckSessionOnExpiry(error);
 			if (mutation.options.onError) return;
@@ -87,6 +89,7 @@ const queryClient = new QueryClient({
 	}),
 	queryCache: new QueryCache({
 		onError: (error) => {
+			noteTwoStepRefusal(error);
 			detectAndEmitPilotBlock(error);
 			recheckSessionOnExpiry(error);
 			if (

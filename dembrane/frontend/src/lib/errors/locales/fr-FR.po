@@ -89,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Vos initiales doivent} other {Votre signature doit}} être une image PNG."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "Un compte d'assistance dembrane ne peut pas être réinitialisé ici."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "Un transfert est déjà en attente pour cet espace de travail. Annulez-le avant d'en commencer un nouveau."
@@ -194,6 +199,11 @@ msgid "error.canvas.feature_off"
 msgstr "Les canevas ne sont pas activés pour ce projet."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Modifiez votre propre connexion en deux étapes dans les paramètres de votre compte."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Vérifiez ce champ et réessayez."
@@ -222,6 +232,11 @@ msgstr "Les groupes se conservent sur une carte régénérée. Régénérez la c
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Confirmez que vous êtes autorisé à accepter le traitement des données pour votre organisation."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Connectez d'abord la connexion Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
@@ -389,6 +404,11 @@ msgid "error.offer.section_missing"
 msgstr "La ligne {line} n'a pas de section. Placez chaque ligne sous un titre, ou aucune."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Reconnectez-vous pour modifier la connexion en deux étapes."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Créez d'abord un résumé de cette conversation, puis réessayez."
@@ -417,6 +437,11 @@ msgstr "Microsoft a refusé ce secret. Copiez la valeur du secret, et non son id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Gratuit signifie un total de zéro. Mettez les prix à 0 ou choisissez une autre façon de facturer."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "Plus aucun report possible. Configurez la connexion en deux étapes pour continuer."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -457,6 +482,11 @@ msgstr "L'une de ces autorisations n'existe plus. Actualisez la page et réessay
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "L'un de ces modèles n'est plus disponible. Retirez-le de l'accès rapide et enregistrez à nouveau."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "L'une de vos organisations exige la connexion en deux étapes, elle reste donc activée."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1264,6 +1294,11 @@ msgid "error.organisation.deleted"
 msgstr "Cette organisation n'existe plus."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "Cette organisation exige la connexion en deux étapes."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "Cette partie du résultat ne peut pas être modifiée ici."
@@ -1552,6 +1587,11 @@ msgstr "Pour déplacer des projets, vous devez être administrateur ou propriét
 #: src/lib/errors/messages/document.ts
 msgid "error.document.verified_email_required"
 msgstr "Pour signer, connectez-vous avec une adresse e-mail vérifiée."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Activez d'abord la connexion en deux étapes pour vous."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

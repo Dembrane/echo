@@ -19,6 +19,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/deletion/**",
 				"<rootDir>/src/components/audit/**",
 				"<rootDir>/src/components/timeouts/**",
+				"<rootDir>/src/components/twoStep/**",
 				"<rootDir>/src/components/organisation/microsoft/**",
 				"<rootDir>/src/components/auth/microsoft/**",
 				"<rootDir>/src/components/risky/**",
@@ -55,6 +56,12 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced",
 			],
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
+		},
+		{
+			// Required two-step sign-in: the setup and code screens and the admin's section,
+			// loaded when one of them shows (src/components/twoStep/i18n.ts).
+			include: ["<rootDir>/src/components/twoStep"],
+			path: "<rootDir>/src/components/twoStep/locales/{locale}",
 		},
 		{
 			// Organisation settings > Security and privacy: the page, its tabs and the

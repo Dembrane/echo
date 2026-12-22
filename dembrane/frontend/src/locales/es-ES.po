@@ -17475,6 +17475,10 @@ msgstr "¿Usar {provider} para la transcripción?"
 msgid "Use a different email"
 msgstr "Usar otro correo"
 
+#: src/routes/auth/Login.tsx
+msgid "Use a recovery code"
+msgstr "Usar un código de recuperación"
+
 #: src/components/release/releaseHistory.ts
 msgid "Use dembrane in Czech."
 msgstr "Usa dembrane en checo."

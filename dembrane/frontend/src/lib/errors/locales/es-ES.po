@@ -89,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Tus iniciales deben} other {Tu firma debe}} ser una imagen PNG."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "Una cuenta de soporte de dembrane no se puede restablecer aquí."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "Ya hay un traspaso pendiente para este espacio de trabajo. Cancélalo antes de iniciar uno nuevo."
@@ -194,6 +199,11 @@ msgid "error.canvas.feature_off"
 msgstr "Los lienzos no están activados para este proyecto."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Cambia tu propia verificación en dos pasos en los ajustes de tu cuenta."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Revisa este campo e inténtalo de nuevo."
@@ -222,6 +232,11 @@ msgstr "Los grupos se guardan en un mapa regenerado. Regenera el mapa e inténta
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Confirma que tienes autorización para aceptar el tratamiento de datos en nombre de tu organización."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Conecta primero el inicio de sesión con Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
@@ -389,6 +404,11 @@ msgid "error.offer.section_missing"
 msgstr "La línea {line} no tiene sección. Pon cada línea bajo un encabezado, o ninguna."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Vuelve a iniciar sesión para cambiar la verificación en dos pasos."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Crea primero un resumen de esta conversación y luego inténtalo de nuevo."
@@ -417,6 +437,11 @@ msgstr "Microsoft ha rechazado este secreto. Copia el Valor del secreto, no su I
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Sin coste significa un total de cero. Pon los precios a 0 o elige otra forma de facturar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "Ya no quedan omisiones. Configura la verificación en dos pasos para continuar."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -457,6 +482,11 @@ msgstr "Uno de estos permisos ya no existe. Actualiza la página e inténtalo de
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "Una de estas plantillas ya no está disponible. Quítala del acceso rápido y vuelve a guardar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "Una de tus organizaciones exige la verificación en dos pasos, así que sigue activada."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1264,6 +1294,11 @@ msgid "error.organisation.deleted"
 msgstr "Esta organización ya no existe."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "Esta organización exige la verificación en dos pasos."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "Esta parte del resultado no se puede editar aquí."
@@ -1552,6 +1587,11 @@ msgstr "Para mover proyectos, necesitas ser administrador o propietario del espa
 #: src/lib/errors/messages/document.ts
 msgid "error.document.verified_email_required"
 msgstr "Para firmar, inicia sesión con una dirección de correo electrónico verificada."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Activa primero la verificación en dos pasos para ti."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

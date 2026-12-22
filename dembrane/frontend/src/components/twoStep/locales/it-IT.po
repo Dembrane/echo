@@ -1,0 +1,326 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-22 17:20+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: it-IT\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: data.lacking
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, =0 {Everyone already has two-step sign-in.} one {# member doesn't have it yet.} other {# members don't have it yet.}}"
+msgstr "{0, plural, =0 {Tutti hanno già la verifica in due passaggi.} one {# membro non ce l'ha ancora.} other {# membri non ce l'hanno ancora.}}"
+
+#. placeholder {0}: data.lacking
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
+msgstr "{0, plural, one {# membro potrà rimandare la configurazione più a lungo.} other {# membri potranno rimandare la configurazione più a lungo.}}"
+
+#. placeholder {0}: member.skips_left ?? 0
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {# skip left} other {# skips left}}"
+msgstr "{0, plural, one {# rinvio rimasto} other {# rinvii rimasti}}"
+
+#. placeholder {0}: data.skips_allowed
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {They're asked to set it up and can skip # time.} other {They're asked to set it up and can skip # times.}}"
+msgstr "{0, plural, one {Viene chiesto loro di configurarla e possono rimandare # volta.} other {Viene chiesto loro di configurarla e possono rimandare # volte.}}"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{done} of {total} members have two-step sign-in"
+msgstr "{done} membri su {total} hanno la verifica in due passaggi"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{names} requires two-step sign-in."
+msgstr "{names} richiede la verifica in due passaggi."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{skipsLeft, plural, one {You can skip this # more time. A skip lasts for the rest of today.} other {You can skip this # more times. A skip lasts for the rest of today.}}"
+msgstr "{skipsLeft, plural, one {Puoi rimandare ancora # volta. Il rinvio vale per il resto della giornata.} other {Puoi rimandare ancora # volte. Ogni rinvio vale per il resto della giornata.}}"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{targetName} is logged out everywhere and sets it up again at their next login."
+msgstr "{targetName} verrà disconnesso ovunque e la configurerà di nuovo al prossimo accesso."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{total, plural, one {# member can open this organisation without it.} other {# members can open this organisation without it.}}"
+msgstr "{total, plural, one {# membro potrà aprire questa organizzazione senza.} other {# membri potranno aprire questa organizzazione senza.}}"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "A Microsoft login that reports a second step."
+msgstr "Un accesso Microsoft che segnala un secondo passaggio."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Account settings"
+msgstr "Impostazioni account"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow fewer skips"
+msgstr "Consenti meno rinvii"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow fewer skips?"
+msgstr "Consentire meno rinvii?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow more skips"
+msgstr "Consenti più rinvii"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow more skips?"
+msgstr "Consentire più rinvii?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "An authenticator app, with recovery codes."
+msgstr "Un'app di autenticazione, con codici di recupero."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Confirmed by {confirmedBy} on {confirmedOn}."
+msgstr "Confermato da {confirmedBy} il {confirmedOn}."
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Copied"
+msgstr "Copiato"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Copy codes"
+msgstr "Copia i codici"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Count every Microsoft login"
+msgstr "Conta ogni accesso Microsoft"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Count every Microsoft login?"
+msgstr "Contare ogni accesso Microsoft?"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Done"
+msgstr "Fatto"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Each skip lasts for the rest of that day."
+msgstr "Ogni rinvio vale per il resto della giornata."
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "Inserisci il codice di 6 cifre della tua app di autenticazione."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Enter your two-step code"
+msgstr "Inserisci il tuo codice"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "For everyone in this organisation and its workspaces."
+msgstr "Per tutti in questa organizzazione e nei suoi spazi di lavoro."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Help"
+msgstr "Aiuto"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Log in again"
+msgstr "Accedi di nuovo"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Log in again to set up two-step sign-in."
+msgstr "Accedi di nuovo per configurare la verifica in due passaggi."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Log out"
+msgstr "Esci"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members who have used up their skips set it up before they can open this organisation."
+msgstr "I membri che hanno finito i rinvii la configurano prima di poter aprire questa organizzazione."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members who log in with Microsoft aren't asked for a second step by dembrane. Confirm only if your Microsoft asks every one of them."
+msgstr "dembrane non chiede un secondo passaggio ai membri che accedono con Microsoft. Conferma solo se il vostro Microsoft lo chiede a tutti."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members whose Microsoft login reports no second step set up two-step sign-in in dembrane."
+msgstr "I membri il cui accesso Microsoft non segnala un secondo passaggio configurano la verifica in due passaggi in dembrane."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "None"
+msgstr "Nessuno"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Not required"
+msgstr "Non obbligatoria"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Not set up"
+msgstr "Non configurata"
+
+#. placeholder {0}: o.name
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Open {0}"
+msgstr "Apri {0}"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Open in your authenticator app"
+msgstr "Apri nella tua app di autenticazione"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Or enter this key:"
+msgstr "Oppure inserisci questa chiave:"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Our Microsoft requires two-step sign-in, so every Microsoft login counts"
+msgstr "Il nostro Microsoft richiede la verifica in due passaggi, quindi ogni accesso Microsoft conta"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Recovery code"
+msgstr "Codice di recupero"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Require two-step sign-in"
+msgstr "Richiedi la verifica in due passaggi"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Require two-step sign-in?"
+msgstr "Richiedere la verifica in due passaggi?"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Required"
+msgstr "Obbligatoria"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset"
+msgstr "Reimposta"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset two-step sign-in"
+msgstr "Reimposta la verifica in due passaggi"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset two-step sign-in?"
+msgstr "Reimpostare la verifica in due passaggi?"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
+msgstr "Conserva questi codici di recupero. Ognuno ti fa accedere una volta se perdi il telefono."
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Scan this with an authenticator app, then enter the 6-digit code it shows."
+msgstr "Scansiona con un'app di autenticazione, poi inserisci il codice di 6 cifre che mostra."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Set up"
+msgstr "Configurata"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+#: src/components/twoStep/SetupStep.tsx
+msgid "Set up two-step sign-in"
+msgstr "Configura la verifica in due passaggi"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Set up with Microsoft"
+msgstr "Configurata con Microsoft"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Show all members"
+msgstr "Mostra tutti i membri"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Skip for today"
+msgstr "Salta per oggi"
+
+#: src/components/twoStep/TwoStepGate.tsx
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "Something went wrong"
+msgstr "Qualcosa è andato storto"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop counting every Microsoft login?"
+msgstr "Non contare più ogni accesso Microsoft?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop counting it"
+msgstr "Non contarlo più"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop requiring it"
+msgstr "Non richiederla più"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop requiring two-step sign-in?"
+msgstr "Non richiedere più la verifica in due passaggi?"
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "That code didn't work."
+msgstr "Il codice non ha funzionato."
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "That password isn't right."
+msgstr "La password non è corretta."
+
+#: src/components/twoStep/CodeStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "That recovery code didn't work."
+msgstr "Il codice di recupero non ha funzionato."
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "That took too long. Log in again."
+msgstr "È passato troppo tempo. Accedi di nuovo."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "They set it up before they can open this organisation again."
+msgstr "La configurano prima di poter riaprire questa organizzazione."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "This organisation requires two-step sign-in."
+msgstr "Questa organizzazione richiede la verifica in due passaggi."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Times a member can skip setup"
+msgstr "Quante volte un membro può rimandare la configurazione"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Too many tries. Wait a moment and try again."
+msgstr "Troppi tentativi. Attendi un momento e riprova."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Turn on two-step sign-in for yourself first"
+msgstr "Attiva prima la verifica in due passaggi per te"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Two-step sign-in"
+msgstr "Verifica in due passaggi"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Two-step sign-in is required"
+msgstr "La verifica in due passaggi è obbligatoria"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Use a recovery code"
+msgstr "Usa un codice di recupero"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Use your authenticator app"
+msgstr "Usa la tua app di autenticazione"
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "Verify code"
+msgstr "Verifica codice"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "What counts"
+msgstr "Cosa conta"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Your password"
+msgstr "La tua password"

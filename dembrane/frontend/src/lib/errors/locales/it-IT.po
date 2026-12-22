@@ -89,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Le tue iniziali devono} other {La tua firma deve}} essere un'immagine PNG."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "Un account di assistenza dembrane non può essere reimpostato qui."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "C'è già un passaggio di consegne in attesa per questo spazio di lavoro. Annullalo prima di avviarne uno nuovo."
@@ -194,6 +199,11 @@ msgid "error.canvas.feature_off"
 msgstr "I canvas non sono abilitati per questo progetto."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Modifica la tua verifica in due passaggi nelle impostazioni del tuo account."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Controlla questo campo e riprova."
@@ -222,6 +232,11 @@ msgstr "I gruppi si salvano su una mappa rigenerata. Rigenera la mappa e riprova
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Conferma di essere autorizzato ad accettare il trattamento dei dati per la tua organizzazione."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Collega prima l'accesso con Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
@@ -389,6 +404,11 @@ msgid "error.offer.section_missing"
 msgstr "La riga {line} non ha una sezione. Metti ogni riga sotto un titolo, oppure nessuna."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Accedi di nuovo per modificare la verifica in due passaggi."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Crea prima un riassunto di questa conversazione, poi riprova."
@@ -417,6 +437,11 @@ msgstr "Microsoft ha rifiutato questo secret. Copia il Valore del secret, non il
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Gratuito significa un totale pari a zero. Imposta i prezzi a 0 o scegli un altro modo di fatturare."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "Non ci sono più rinvii. Configura la verifica in due passaggi per continuare."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -457,6 +482,11 @@ msgstr "Uno di questi permessi non esiste più. Aggiorna la pagina e riprova."
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "Uno di questi modelli non è più disponibile. Rimuovilo dall'accesso rapido e salva di nuovo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "Una delle tue organizzazioni richiede la verifica in due passaggi, quindi resta attiva."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1264,6 +1294,11 @@ msgid "error.organisation.deleted"
 msgstr "Questa organizzazione non esiste più."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "Questa organizzazione richiede la verifica in due passaggi."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "Questa parte del risultato non può essere modificata qui."
@@ -1552,6 +1587,11 @@ msgstr "Per spostare i progetti, devi essere un amministratore o proprietario de
 #: src/lib/errors/messages/document.ts
 msgid "error.document.verified_email_required"
 msgstr "Per firmare, accedi con un indirizzo email verificato."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Attiva prima la verifica in due passaggi per te."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

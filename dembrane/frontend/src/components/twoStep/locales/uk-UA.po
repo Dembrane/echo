@@ -1,0 +1,326 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-22 17:20+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: uk-UA\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: data.lacking
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, =0 {Everyone already has two-step sign-in.} one {# member doesn't have it yet.} other {# members don't have it yet.}}"
+msgstr "{0, plural, =0 {Двоетапний вхід уже є в усіх.} one {# учасник ще не має його.} few {# учасники ще не мають його.} many {# учасників ще не мають його.} other {# учасника ще не мають його.}}"
+
+#. placeholder {0}: data.lacking
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
+msgstr "{0, plural, one {# учасник зможе довше відкладати налаштування.} few {# учасники зможуть довше відкладати налаштування.} many {# учасників зможуть довше відкладати налаштування.} other {# учасника зможуть довше відкладати налаштування.}}"
+
+#. placeholder {0}: member.skips_left ?? 0
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {# skip left} other {# skips left}}"
+msgstr "{0, plural, one {залишився # пропуск} few {залишилося # пропуски} many {залишилося # пропусків} other {залишилося # пропуску}}"
+
+#. placeholder {0}: data.skips_allowed
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {They're asked to set it up and can skip # time.} other {They're asked to set it up and can skip # times.}}"
+msgstr "{0, plural, one {Їх попросять налаштувати його, пропустити можна # раз.} few {Їх попросять налаштувати його, пропустити можна # рази.} many {Їх попросять налаштувати його, пропустити можна # разів.} other {Їх попросять налаштувати його, пропустити можна # раза.}}"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{done} of {total} members have two-step sign-in"
+msgstr "Двоетапний вхід мають {done} з {total} учасників"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{names} requires two-step sign-in."
+msgstr "{names} вимагає двоетапний вхід."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{skipsLeft, plural, one {You can skip this # more time. A skip lasts for the rest of today.} other {You can skip this # more times. A skip lasts for the rest of today.}}"
+msgstr "{skipsLeft, plural, one {Можна пропустити ще # раз. Пропуск діє до кінця дня.} few {Можна пропустити ще # рази. Пропуск діє до кінця дня.} many {Можна пропустити ще # разів. Пропуск діє до кінця дня.} other {Можна пропустити ще # раза. Пропуск діє до кінця дня.}}"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{targetName} is logged out everywhere and sets it up again at their next login."
+msgstr "{targetName} буде виведено з усіх сеансів, а під час наступного входу налаштує його знову."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{total, plural, one {# member can open this organisation without it.} other {# members can open this organisation without it.}}"
+msgstr "{total, plural, one {# учасник зможе відкривати цю організацію без нього.} few {# учасники зможуть відкривати цю організацію без нього.} many {# учасників зможуть відкривати цю організацію без нього.} other {# учасника зможуть відкривати цю організацію без нього.}}"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "A Microsoft login that reports a second step."
+msgstr "Вхід через Microsoft, який повідомляє про другий крок."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Account settings"
+msgstr "Налаштування облікового запису"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow fewer skips"
+msgstr "Дозволити менше пропусків"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow fewer skips?"
+msgstr "Дозволити менше пропусків?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow more skips"
+msgstr "Дозволити більше пропусків"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow more skips?"
+msgstr "Дозволити більше пропусків?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "An authenticator app, with recovery codes."
+msgstr "Застосунок-автентифікатор із кодами відновлення."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Confirmed by {confirmedBy} on {confirmedOn}."
+msgstr "Підтверджено: {confirmedBy}, {confirmedOn}."
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Copied"
+msgstr "Скопійовано"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Copy codes"
+msgstr "Скопіювати коди"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Count every Microsoft login"
+msgstr "Зараховувати кожен вхід через Microsoft"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Count every Microsoft login?"
+msgstr "Зараховувати кожен вхід через Microsoft?"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Done"
+msgstr "Готово"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Each skip lasts for the rest of that day."
+msgstr "Кожен пропуск діє до кінця дня."
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "Введіть 6-значний код із застосунку-автентифікатора."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Enter your two-step code"
+msgstr "Введіть код двоетапного входу"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "For everyone in this organisation and its workspaces."
+msgstr "Для всіх у цій організації та її робочих просторах."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Help"
+msgstr "Довідка"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Log in again"
+msgstr "Увійти знову"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Log in again to set up two-step sign-in."
+msgstr "Увійдіть знову, щоб налаштувати двоетапний вхід."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Log out"
+msgstr "Вийти"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members who have used up their skips set it up before they can open this organisation."
+msgstr "Учасники, які вичерпали пропуски, налаштовують його, перш ніж відкрити цю організацію."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members who log in with Microsoft aren't asked for a second step by dembrane. Confirm only if your Microsoft asks every one of them."
+msgstr "dembrane не просить другого кроку в учасників, які входять через Microsoft. Підтверджуйте, лише якщо ваш Microsoft вимагає його від кожного з них."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members whose Microsoft login reports no second step set up two-step sign-in in dembrane."
+msgstr "Учасники, чий вхід через Microsoft не повідомляє про другий крок, налаштовують двоетапний вхід у dembrane."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "None"
+msgstr "Жодного"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Not required"
+msgstr "Не обов'язковий"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Not set up"
+msgstr "Не налаштовано"
+
+#. placeholder {0}: o.name
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Open {0}"
+msgstr "Відкрити {0}"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Open in your authenticator app"
+msgstr "Відкрити в застосунку-автентифікаторі"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Or enter this key:"
+msgstr "Або введіть цей ключ:"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Our Microsoft requires two-step sign-in, so every Microsoft login counts"
+msgstr "Наш Microsoft вимагає двоетапний вхід, тож зараховується кожен вхід через Microsoft"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Recovery code"
+msgstr "Код відновлення"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Require two-step sign-in"
+msgstr "Зробити двоетапний вхід обов'язковим"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Require two-step sign-in?"
+msgstr "Зробити двоетапний вхід обов'язковим?"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Required"
+msgstr "Обов'язковий"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset"
+msgstr "Скинути"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset two-step sign-in"
+msgstr "Скинути двоетапний вхід"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset two-step sign-in?"
+msgstr "Скинути двоетапний вхід?"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
+msgstr "Збережіть ці коди відновлення. Кожен дає змогу увійти один раз, якщо ви втратите телефон."
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Scan this with an authenticator app, then enter the 6-digit code it shows."
+msgstr "Відскануйте це застосунком-автентифікатором і введіть 6-значний код, який він покаже."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Set up"
+msgstr "Налаштовано"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+#: src/components/twoStep/SetupStep.tsx
+msgid "Set up two-step sign-in"
+msgstr "Налаштуйте двоетапний вхід"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Set up with Microsoft"
+msgstr "Налаштовано через Microsoft"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Show all members"
+msgstr "Показати всіх учасників"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Skip for today"
+msgstr "Пропустити сьогодні"
+
+#: src/components/twoStep/TwoStepGate.tsx
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "Something went wrong"
+msgstr "Щось пішло не так"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop counting every Microsoft login?"
+msgstr "Більше не зараховувати кожен вхід через Microsoft?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop counting it"
+msgstr "Більше не зараховувати"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop requiring it"
+msgstr "Скасувати вимогу"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop requiring two-step sign-in?"
+msgstr "Скасувати вимогу двоетапного входу?"
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "That code didn't work."
+msgstr "Цей код не спрацював."
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "That password isn't right."
+msgstr "Неправильний пароль."
+
+#: src/components/twoStep/CodeStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "That recovery code didn't work."
+msgstr "Цей код відновлення не спрацював."
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "That took too long. Log in again."
+msgstr "Минуло забагато часу. Увійдіть знову."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "They set it up before they can open this organisation again."
+msgstr "Вони налаштовують його, перш ніж знову відкрити цю організацію."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "This organisation requires two-step sign-in."
+msgstr "Ця організація вимагає двоетапний вхід."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Times a member can skip setup"
+msgstr "Скільки разів учасник може пропустити налаштування"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Too many tries. Wait a moment and try again."
+msgstr "Забагато спроб. Зачекайте трохи й спробуйте знову."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Turn on two-step sign-in for yourself first"
+msgstr "Спочатку увімкніть двоетапний вхід для себе"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Two-step sign-in"
+msgstr "Двоетапний вхід"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Two-step sign-in is required"
+msgstr "Двоетапний вхід обов'язковий"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Use a recovery code"
+msgstr "Скористатися кодом відновлення"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Use your authenticator app"
+msgstr "Скористатися застосунком-автентифікатором"
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "Verify code"
+msgstr "Перевірити код"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "What counts"
+msgstr "Що зараховується"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Your password"
+msgstr "Ваш пароль"

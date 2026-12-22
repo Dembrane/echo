@@ -17470,6 +17470,10 @@ msgstr "{provider} gebruiken voor transcriptie?"
 msgid "Use a different email"
 msgstr "Ander e-mailadres gebruiken"
 
+#: src/routes/auth/Login.tsx
+msgid "Use a recovery code"
+msgstr "Een herstelcode gebruiken"
+
 #: src/components/release/releaseHistory.ts
 msgid "Use dembrane in Czech."
 msgstr "Gebruik dembrane in het Tsjechisch."

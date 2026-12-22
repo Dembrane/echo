@@ -89,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Deine Initialen} other {Deine Unterschrift}} müssen als PNG-Bild vorliegen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "Ein Support-Konto von dembrane kann hier nicht zurückgesetzt werden."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "Für diesen Arbeitsbereich steht bereits eine Übergabe aus. Brich diese ab, bevor du eine neue startest."
@@ -194,6 +199,11 @@ msgid "error.canvas.feature_off"
 msgstr "Canvases sind für dieses Projekt nicht aktiviert."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Ändern Sie Ihre eigene Zwei-Faktor-Anmeldung in den Kontoeinstellungen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Überprüfe dieses Feld und versuche es erneut."
@@ -222,6 +232,11 @@ msgstr "Cluster lassen sich auf einer neu erstellten Map speichern. Erstelle die
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Bestätige, dass du berechtigt bist, der Datenverarbeitung für deine Organisation zuzustimmen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Verbinden Sie zuerst die Anmeldung mit Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
@@ -389,6 +404,11 @@ msgid "error.offer.section_missing"
 msgstr "Zeile {line} hat keinen Abschnitt. Stelle jede Zeile unter eine Überschrift, oder keine."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Melden Sie sich erneut an, um die Zwei-Faktor-Anmeldung zu ändern."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Erstelle zuerst eine Zusammenfassung dieses Gesprächs und versuche es dann erneut."
@@ -417,6 +437,11 @@ msgstr "Microsoft hat diesen geheimen Schlüssel abgelehnt. Kopieren Sie den Wer
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Kostenlos heißt eine Summe von null. Setze die Preise auf 0 oder wähle eine andere Art der Rechnung."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "Kein Überspringen mehr möglich. Richten Sie die Zwei-Faktor-Anmeldung ein, um fortzufahren."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -457,6 +482,11 @@ msgstr "Eine dieser Berechtigungen gibt es nicht mehr. Laden Sie die Seite neu u
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "Eine dieser Vorlagen ist nicht mehr verfügbar. Entferne sie aus dem Schnellzugriff und speichere erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "Eine Ihrer Organisationen verlangt die Zwei-Faktor-Anmeldung, daher bleibt sie aktiviert."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1264,6 +1294,11 @@ msgid "error.organisation.deleted"
 msgstr "Diese Organisation existiert nicht mehr."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "Diese Organisation verlangt die Zwei-Faktor-Anmeldung."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "Dieser Teil des Ergebnisses kann hier nicht bearbeitet werden."
@@ -1552,6 +1587,11 @@ msgstr "Um Projekte zu verschieben, musst du Administrator oder Eigentümer des 
 #: src/lib/errors/messages/document.ts
 msgid "error.document.verified_email_required"
 msgstr "Um zu unterschreiben, melde dich mit einer verifizierten E-Mail-Adresse an."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Aktivieren Sie zuerst selbst die Zwei-Faktor-Anmeldung."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

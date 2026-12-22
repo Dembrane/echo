@@ -17475,6 +17475,10 @@ msgstr "Používat {provider} pro přepis?"
 msgid "Use a different email"
 msgstr "Použít jiný e-mail"
 
+#: src/routes/auth/Login.tsx
+msgid "Use a recovery code"
+msgstr "Použít obnovovací kód"
+
 #: src/components/release/releaseHistory.ts
 msgid "Use dembrane in Czech."
 msgstr "Používejte dembrane v češtině."

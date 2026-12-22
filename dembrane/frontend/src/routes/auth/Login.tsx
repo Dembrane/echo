@@ -57,6 +57,7 @@ import {
 	isTimeoutReason,
 	SessionTimeoutNotice,
 } from "@/components/timeouts/SessionTimeoutNotice";
+import { CodeStep } from "@/components/twoStep/CodeStep";
 import { API_BASE_URL } from "@/config";
 import { promptFor } from "@/features/accounts/help/tasksPromptState";
 import {
@@ -159,6 +160,16 @@ export const LoginRoute = () => {
 	const [codeSent, setCodeSent] = useState(false);
 	const [code, setCode] = useState("");
 	const [codeSending, setCodeSending] = useState(false);
+	// The first step passed and a two-step code is still to come: after Google or
+	// Microsoft (in the address), after an emailed code, or for a recovery code.
+	const [codeStep, setCodeStep] = useState<{
+		email: string | null;
+		recovery: boolean;
+	} | null>(() =>
+		searchParams.get("two_step") === "code"
+			? { email: null, recovery: false }
+			: null,
+	);
 	const resendCooldown = useResendCooldown();
 	const [formParent] = useAutoAnimate();
 	const pinInputRef = useRef<HTMLDivElement | null>(null);
@@ -562,8 +573,13 @@ export const LoginRoute = () => {
 		if (loginMutation.isPending || value.length < 6 || loginWait.wait > 0)
 			return;
 		clearNotices();
+		let result: { twoStep: boolean } | undefined;
 		try {
-			await loginMutation.mutateAsync({ code: value, email: codeEmail.trim() });
+			result =
+				(await loginMutation.mutateAsync({
+					code: value,
+					email: codeEmail.trim(),
+				})) ?? undefined;
 		} catch (e) {
 			setCode("");
 			if (authErrorCode(e) === "SSO_REQUIRED")
@@ -571,7 +587,24 @@ export const LoginRoute = () => {
 			else showCodeFailure(e);
 			return;
 		}
+		if (result?.twoStep) {
+			setCodeStep({ email: codeEmail.trim(), recovery: false });
+			return;
+		}
 		await continueSignedIn(codeEmail.trim());
+	};
+
+	const finishCodeStep = async () => {
+		await resetForNewSignIn(queryClient);
+		// A redirect's login goes on to where it was headed.
+		const next = searchParams.get("next");
+		if (codeStep?.email === null && next?.startsWith(window.location.origin)) {
+			window.location.assign(next);
+			return;
+		}
+		const email = codeStep?.email ?? (await sessionEmail()) ?? "";
+		setCodeStep(null);
+		await continueSignedIn(email);
 	};
 
 	const switchToCode = () => {
@@ -691,7 +724,9 @@ export const LoginRoute = () => {
 						/>
 					)}
 
-					{finishing ? null : codeMode ? (
+					{codeStep ? (
+						<CodeStep recovery={codeStep.recovery} onDone={finishCodeStep} />
+					) : finishing ? null : codeMode ? (
 						<Stack gap="md">
 							{error && <Alert color="red">{error}</Alert>}
 							{!codeSent ? (
@@ -880,8 +915,23 @@ export const LoginRoute = () => {
 							</Stack>
 						</form>
 					)}
+					{otpRequired && !codeStep && (
+						<Button
+							variant="subtle"
+							color="gray"
+							onClick={() => {
+								setOtpRequired(false);
+								clearNotices();
+								setCodeStep({ email: getValues("email"), recovery: true });
+							}}
+							{...testId("auth-login-recovery-code")}
+						>
+							<Trans>Use a recovery code</Trans>
+						</Button>
+					)}
+
 					{/* Tertiary ways in, centred under the primary button. */}
-					{finishing ? null : codeMode ? (
+					{finishing || codeStep ? null : codeMode ? (
 						<Stack gap="xs" align="center">
 							{codeSent && (
 								<>
@@ -976,7 +1026,7 @@ export const LoginRoute = () => {
 						)
 					)}
 
-					{!finishing && !microsoftOnly && !ownerBackup && (
+					{!finishing && !codeStep && !microsoftOnly && !ownerBackup && (
 						<>
 							<Divider variant="dashed" label={t`or`} labelPosition="center" />
 

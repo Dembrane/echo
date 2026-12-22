@@ -46,6 +46,7 @@ import { tag } from "./tag";
 import { task } from "./task";
 import { template } from "./template";
 import { training } from "./training";
+import { two_step } from "./two_step";
 import { upload } from "./upload";
 import { validation } from "./validation";
 import { verify } from "./verify";
@@ -103,6 +104,7 @@ export const ERROR_MESSAGES: Partial<Record<ErrorCode, MessageDescriptor>> = {
 	...task,
 	...template,
 	...training,
+	...two_step,
 	...upload,
 	...validation,
 	...verify,

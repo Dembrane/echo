@@ -99,8 +99,10 @@ Under "Enterprise applications", open the same app. In "Properties", switch "Ass
 required?" to "Yes", then add people or groups under "Users and groups". Anyone else is refused
 by Microsoft.
 
-Two-step verification happens in Microsoft, following your own policies. dembrane does not ask
-for its own two-step code after a Microsoft login.
+Two-step verification happens in Microsoft, following your own policies. Someone who has
+dembrane's own two-step sign-in on is also asked for that code after a Microsoft login, unless
+the login reports a second step or your organisation has confirmed that Microsoft requires one.
+See [Require two-step sign-in](./require-two-step-sign-in.md).
 
 ## 3. Test it yourself
 

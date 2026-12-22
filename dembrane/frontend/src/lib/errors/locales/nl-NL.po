@@ -89,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Je paraaf} other {Je handtekening}} moet een PNG-afbeelding zijn."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "Een supportaccount van dembrane kan hier niet worden gereset."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "Er staat al een overdracht klaar voor deze werkruimte. Annuleer deze voordat je een nieuwe start."
@@ -194,6 +199,11 @@ msgid "error.canvas.feature_off"
 msgstr "Canvassen staan niet ingeschakeld voor dit project."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Wijzig je eigen tweestapsverificatie in je accountinstellingen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Controleer dit veld en probeer het opnieuw."
@@ -222,6 +232,11 @@ msgstr "Clusters bewaar je op een opnieuw gegenereerde kaart. Genereer de kaart 
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Bevestig dat je bevoegd bent om namens je organisatie akkoord te gaan met gegevensverwerking."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Koppel eerst inloggen met Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
@@ -389,6 +404,11 @@ msgid "error.offer.section_missing"
 msgstr "Regel {line} heeft geen sectie. Zet elke regel onder een kop, of geen enkele."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Log opnieuw in om tweestapsverificatie te wijzigen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Maak eerst een samenvatting van dit gesprek en probeer het dan opnieuw."
@@ -417,6 +437,11 @@ msgstr "Microsoft weigerde dit geheim. Kopieer de Waarde van het geheim, niet de
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Kosteloos betekent een totaal van nul. Zet de prijzen op 0, of kies een andere manier van factureren."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "Je kunt niet meer overslaan. Stel tweestapsverificatie in om verder te gaan."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -457,6 +482,11 @@ msgstr "Een van deze rechten bestaat niet meer. Vernieuw de pagina en probeer he
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "Een van deze sjablonen is niet meer beschikbaar. Verwijder deze uit snelle toegang en sla opnieuw op."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "Een van je organisaties vereist tweestapsverificatie, dus die blijft aan."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1264,6 +1294,11 @@ msgid "error.organisation.deleted"
 msgstr "Deze organisatie bestaat niet meer."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "Deze organisatie vereist tweestapsverificatie."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "Dit deel van het resultaat kan hier niet worden bewerkt."
@@ -1552,6 +1587,11 @@ msgstr "Om projecten te verplaatsen, moet je beheerder of eigenaar zijn van de {
 #: src/lib/errors/messages/document.ts
 msgid "error.document.verified_email_required"
 msgstr "Log in met een geverifieerd e-mailadres om te ondertekenen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Zet eerst zelf tweestapsverificatie aan."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

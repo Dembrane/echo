@@ -220,6 +220,15 @@ const show = ({
 				roles: { roles: [{ id: "r1", name: "Archivist" }] },
 				"session-policy": { absolute_minutes: 720, idle_minutes: 30 },
 				"sign-in": state,
+				"two-step": {
+					confirm_word: "Harbour",
+					lacking: 1,
+					me: { meets: true, set_up: true },
+					members: [],
+					providers: [],
+					required: true,
+					skips_allowed: 2,
+				},
 			};
 			return new Response(JSON.stringify(answers[path] ?? {}), {
 				headers: { "Content-Type": "application/json" },
@@ -292,6 +301,7 @@ describe("the Security and privacy overview", () => {
 			/^Test passedTested by Ada Owner on Dec 1, 2026$/,
 		);
 		expect(value("sign-in", "Require Microsoft sign-in")).toBe("On");
+		expect(value("sign-in", "Two-step sign-in")).toBe("Required");
 		expect(value("sign-in", "Email domains")).toBe("harbour.exampleVerified");
 		expect(value("sign-in", "Idle timeout")).toBe("30 minutes");
 		expect(value("sign-in", "Maximum session length")).toBe("12 hours");
@@ -378,6 +388,7 @@ describe("the Security and privacy overview", () => {
 				"roles",
 				"session-policy",
 				"sign-in",
+				"two-step",
 			]),
 		);
 	});

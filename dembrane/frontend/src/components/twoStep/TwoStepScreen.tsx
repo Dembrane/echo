@@ -1,0 +1,168 @@
+import { Plural, Trans } from "@lingui/react/macro";
+import { Anchor, Box, Button, Group, Stack, Text, Title } from "@mantine/core";
+import { Logo } from "@/components/common/Logo";
+import { Toaster } from "@/components/common/Toaster";
+import { LanguagePicker } from "@/components/language/LanguagePicker";
+import { testId } from "@/lib/testUtils";
+import type { TwoStepOrg } from "./api";
+import { CodeStep } from "./CodeStep";
+import { SetupStep } from "./SetupStep";
+
+export interface TwoStepScreenProps {
+	/** The organisations waiting on the person. */
+	waiting: TwoStepOrg[];
+	/** The person's other organisations, which open as usual. */
+	others: { id: string; name: string }[];
+	hasPassword: boolean;
+	onDone: () => Promise<void> | void;
+	onStarted: () => void;
+	onSkip: () => void;
+	skipping: boolean;
+	error: string | null;
+	onOpen: (path: string) => void;
+	onLogOut: () => void;
+}
+
+/** What someone sees before an organisation that requires two-step opens to them. */
+export const TwoStepScreen = ({
+	waiting,
+	others,
+	hasPassword,
+	onDone,
+	onStarted,
+	onSkip,
+	skipping,
+	error,
+	onOpen,
+	onLogOut,
+}: TwoStepScreenProps) => {
+	const needsCode = waiting.some((o) => o.state === "code");
+	const skipsLeft = Math.min(...waiting.map((o) => o.skips_left));
+	const canSkip = !needsCode && skipsLeft > 0;
+	const names = waiting
+		.map((o) => o.name)
+		.filter(Boolean)
+		.join(", ");
+
+	return (
+		<div
+			className="flex min-h-dvh flex-col"
+			style={{ backgroundColor: "var(--app-background)" }}
+		>
+			<Group
+				component="header"
+				justify="space-between"
+				wrap="nowrap"
+				h={60}
+				px="md"
+			>
+				<Logo hideTitle={false} alwaysDembrane to="/" />
+				<Box w={190} className="shrink-0">
+					<LanguagePicker />
+				</Box>
+			</Group>
+			<main className="flex flex-1 flex-col items-center px-6 py-8 sm:justify-center">
+				<Stack
+					className="w-full max-w-md"
+					gap="lg"
+					{...testId("two-step-screen")}
+				>
+					<Stack gap="xs">
+						<Title order={2}>
+							{needsCode ? (
+								<Trans>Enter your two-step code</Trans>
+							) : (
+								<Trans>Set up two-step sign-in</Trans>
+							)}
+						</Title>
+						<Text>
+							{names ? (
+								<Trans>{names} requires two-step sign-in.</Trans>
+							) : (
+								<Trans>This organisation requires two-step sign-in.</Trans>
+							)}
+						</Text>
+						{canSkip && (
+							<Text size="sm" c="dimmed" {...testId("two-step-skips-left")}>
+								<Plural
+									value={skipsLeft}
+									one="You can skip this # more time. A skip lasts for the rest of today."
+									other="You can skip this # more times. A skip lasts for the rest of today."
+								/>
+							</Text>
+						)}
+					</Stack>
+
+					{needsCode ? (
+						<CodeStep onDone={onDone} />
+					) : (
+						<SetupStep
+							hasPassword={hasPassword}
+							onDone={onDone}
+							onStarted={onStarted}
+						/>
+					)}
+
+					{error && (
+						<Text size="sm" c="red">
+							{error}
+						</Text>
+					)}
+					{canSkip && (
+						<Button
+							variant="outline"
+							size="md"
+							loading={skipping}
+							onClick={onSkip}
+							{...testId("two-step-skip")}
+						>
+							<Trans>Skip for today</Trans>
+						</Button>
+					)}
+
+					<Stack gap={6} align="center">
+						{!canSkip &&
+							others.slice(0, 3).map((o) => (
+								<Anchor
+									key={o.id}
+									component="button"
+									size="sm"
+									onClick={() => onOpen(`/o/${o.id}/overview`)}
+									{...testId("two-step-open-other")}
+								>
+									<Trans>Open {o.name}</Trans>
+								</Anchor>
+							))}
+						<Group gap="lg" justify="center">
+							<Anchor
+								component="button"
+								size="sm"
+								onClick={() => onOpen("/settings")}
+								{...testId("two-step-account")}
+							>
+								<Trans>Account settings</Trans>
+							</Anchor>
+							<Anchor
+								component="button"
+								size="sm"
+								onClick={() => onOpen("/support")}
+								{...testId("two-step-help")}
+							>
+								<Trans>Help</Trans>
+							</Anchor>
+							<Anchor
+								component="button"
+								size="sm"
+								onClick={onLogOut}
+								{...testId("two-step-log-out")}
+							>
+								<Trans>Log out</Trans>
+							</Anchor>
+						</Group>
+					</Stack>
+				</Stack>
+			</main>
+			<Toaster />
+		</div>
+	);
+};

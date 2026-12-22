@@ -89,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Your initials} other {Your signature}} must be a PNG image."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "A dembrane support account can't be reset here."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "A handover is already waiting for this workspace. Cancel it before you start a new one."
@@ -194,6 +199,11 @@ msgid "error.canvas.feature_off"
 msgstr "Canvases are not switched on for this project."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Change your own two-step sign-in in your account settings."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Check this field and try again."
@@ -222,6 +232,11 @@ msgstr "Clusters can be kept on a regenerated map. Regenerate the map and try ag
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Confirm that you are authorised to agree to data processing for your organisation."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Connect Microsoft sign-in first."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
@@ -389,6 +404,11 @@ msgid "error.offer.section_missing"
 msgstr "Line {line} has no section. Put every line under a heading, or none."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Log in again to change two-step sign-in."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Make a summary of this conversation first, then try again."
@@ -417,6 +437,11 @@ msgstr "Microsoft refused this secret. Copy the secret's Value, not its Secret I
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "No charge means a total of zero. Set the prices to 0, or choose another way to invoice."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "No skips left. Set up two-step sign-in to carry on."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -457,6 +482,11 @@ msgstr "One of these permissions no longer exists. Refresh the page and try agai
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "One of these templates is no longer available. Remove it from quick access and save again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "One of your organisations requires two-step sign-in, so it stays on."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1264,6 +1294,11 @@ msgid "error.organisation.deleted"
 msgstr "This organisation no longer exists."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "This organisation requires two-step sign-in."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "This part of the result cannot be edited here."
@@ -1552,6 +1587,11 @@ msgstr "To move projects, you need to be an admin or owner of the {side} workspa
 #: src/lib/errors/messages/document.ts
 msgid "error.document.verified_email_required"
 msgstr "To sign, sign in with a verified email address."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Turn on two-step sign-in for yourself first."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

@@ -44,9 +44,9 @@ Two-factor authentication adds a six-digit code from an authenticator app at sig
 3. Scan the QR code with your authenticator app, or copy the secret into it.
 4. Enter the code from the app and press "Enable 2FA".
 
-> [!TIP]
-> dembrane does not issue backup codes. Use an authenticator app that you can restore on a new
-> phone.
+This screen does not show recovery codes, so use an authenticator app that you can restore on a
+new phone. You get recovery codes when you set up two-step sign-in because an organisation
+[requires it](./require-two-step-sign-in.md), and you cannot switch it off while one does.
 
 ## Two devices at a time
 

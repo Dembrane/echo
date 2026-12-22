@@ -1,3 +1,4 @@
+import { OrgTwoStepCard } from "@/components/twoStep/OrgTwoStepCard";
 import { MicrosoftSignInCard } from "./MicrosoftSignInCard";
 import { RemoveOrTurnOffCard } from "./RemoveOrTurnOffCard";
 import { SessionPolicyCard } from "./SessionPolicyCard";
@@ -6,6 +7,7 @@ import { SessionPolicyCard } from "./SessionPolicyCard";
 // data, so they change independently.
 export const OrgSecurityPanel = ({ orgId }: { orgId: string }) => (
 	<div>
+		<OrgTwoStepCard orgId={orgId} />
 		<MicrosoftSignInCard orgId={orgId} />
 		<SessionPolicyCard orgId={orgId} />
 		<RemoveOrTurnOffCard orgId={orgId} />
