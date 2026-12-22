@@ -37,12 +37,18 @@ export const TwoStepScreen = ({
 	onLogOut,
 }: TwoStepScreenProps) => {
 	const needsCode = waiting.some((o) => o.state === "code");
-	const skipsLeft = Math.min(...waiting.map((o) => o.skips_left));
-	const canSkip = !needsCode && skipsLeft > 0;
-	const names = waiting
-		.map((o) => o.name)
-		.filter(Boolean)
-		.join(", ");
+	// A skip puts off every organisation that still allows one; the others stay closed.
+	const skippable = waiting.filter((o) => o.skips_left > 0);
+	const canSkip = !needsCode && skippable.length > 0;
+	const skipsLeft = Math.min(...skippable.map((o) => o.skips_left));
+	const listed = (orgs: TwoStepOrg[]) =>
+		orgs
+			.map((o) => o.name)
+			.filter(Boolean)
+			.join(", ");
+	const names = listed(waiting);
+	const closed = waiting.filter((o) => o.skips_left === 0);
+	const closedNames = listed(closed);
 
 	return (
 		<div
@@ -118,6 +124,15 @@ export const TwoStepScreen = ({
 						>
 							<Trans>Skip for today</Trans>
 						</Button>
+					)}
+					{canSkip && closedNames && (
+						<Text size="sm" c="dimmed" {...testId("two-step-stays-closed")}>
+							<Plural
+								value={closed.length}
+								one={`${closedNames} stays closed until you set it up.`}
+								other={`${closedNames} stay closed until you set it up.`}
+							/>
+						</Text>
 					)}
 
 					<Stack gap={6} align="center">

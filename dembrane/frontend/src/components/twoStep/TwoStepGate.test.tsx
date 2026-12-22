@@ -76,7 +76,12 @@ const answer = (orgs: TwoStepOrg[], codesDue = false) =>
 	);
 
 /** The gate at a path, for someone who stands in Harbour as given. */
-function show(path: string, asked: TwoStepOrg, codesDue = false) {
+function show(
+	path: string,
+	asked: TwoStepOrg,
+	codesDue = false,
+	closed: TwoStepOrg[] = [],
+) {
 	const calls: string[] = [];
 	const sent: unknown[] = [];
 	let standing = asked;
@@ -96,7 +101,7 @@ function show(path: string, asked: TwoStepOrg, codesDue = false) {
 			calls.push(url.replace(/^.*\/v2\//, ""));
 			if (url.endsWith("/skip"))
 				standing = { ...asked, skips_left: 1, state: "skipped" };
-			return answer([standing], due);
+			return answer([standing, ...closed], due);
 		}),
 	);
 	render(
@@ -137,6 +142,25 @@ describe("the two-step gate", () => {
 		expect(screen.getByTestId("two-step-account")).toBeTruthy();
 		expect(screen.getByTestId("two-step-help")).toBeTruthy();
 		expect(screen.queryByText("the organisation")).toBeNull();
+	});
+
+	it("offers the skip while one organisation allows it, and names the one that stays closed", async () => {
+		const meadow = org({
+			name: "Meadow",
+			org_id: "o2",
+			skips_left: 0,
+			workspace_ids: [],
+		});
+		const calls = show("/", org(), false, [meadow]);
+		expect(
+			(await screen.findByTestId("two-step-skips-left")).textContent,
+		).toContain("2 more times");
+		expect(screen.getByTestId("two-step-stays-closed").textContent).toBe(
+			"Meadow stays closed until you set it up.",
+		);
+		fireEvent.click(screen.getByTestId("two-step-skip"));
+		await screen.findByText("the organisation");
+		expect(calls).toContain("me/two-step/skip");
 	});
 
 	it("leaves another organisation and the person's own pages open", async () => {

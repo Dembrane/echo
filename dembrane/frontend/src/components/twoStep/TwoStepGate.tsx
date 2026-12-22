@@ -55,10 +55,16 @@ export const TwoStepGate = ({ children }: PropsWithChildren) => {
 	const [settingUp, setSettingUp] = useState<TwoStepOrg[] | null>(null);
 	const [refused, setRefused] = useState<string | null>(null);
 	const [elsewhere, setElsewhere] = useState(readElsewhere);
+	const workElsewhere = () => {
+		sessionStorage.setItem(ELSEWHERE_KEY, "1");
+		setElsewhere(true);
+	};
 	const skip = useMutation({
 		meta: { errorToast: false },
 		mutationFn: skipTwoStep,
 		onSuccess: (next) => {
+			// Someone who skips has chosen to carry on, though one may still be closed.
+			if (next.orgs.some((o) => o.state === "setup")) workElsewhere();
 			queryClient.setQueryData(twoStepKey, next);
 			void queryClient.invalidateQueries();
 		},
@@ -139,8 +145,7 @@ export const TwoStepGate = ({ children }: PropsWithChildren) => {
 			skipping={skip.isPending}
 			error={skip.isError ? t`Something went wrong` : null}
 			onOpen={(to) => {
-				sessionStorage.setItem(ELSEWHERE_KEY, "1");
-				setElsewhere(true);
+				workElsewhere();
 				setSettingUp(null);
 				navigate(to);
 			}}
