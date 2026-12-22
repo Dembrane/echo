@@ -26,7 +26,7 @@ msgstr "{0, plural, one {{closedNames} blijft dicht totdat je het instelt.} othe
 #. placeholder {0}: named(waiting).length
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "{0, plural, one {{names} requires two-step sign-in.} other {{names} require two-step sign-in.}}"
-msgstr "{0, plural, one {{names} verplicht tweestapsverificatie.} other {{names} verplichten tweestapsverificatie.}}"
+msgstr "{0, plural, one {{names} vereist tweestapsverificatie.} other {{names} vereisen tweestapsverificatie.}}"
 
 #. placeholder {0}: data.lacking
 #: src/components/twoStep/OrgTwoStepCard.tsx

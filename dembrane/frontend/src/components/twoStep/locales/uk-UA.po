@@ -26,7 +26,7 @@ msgstr "{0, plural, one {{closedNames} залишається закритою, 
 #. placeholder {0}: named(waiting).length
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "{0, plural, one {{names} requires two-step sign-in.} other {{names} require two-step sign-in.}}"
-msgstr "{0, plural, one {{names} вимагає двоетапного входу.} few {{names} вимагають двоетапного входу.} many {{names} вимагають двоетапного входу.} other {{names} вимагають двоетапного входу.}}"
+msgstr "{0, plural, one {{names} вимагає двоетапний вхід.} few {{names} вимагають двоетапний вхід.} many {{names} вимагають двоетапний вхід.} other {{names} вимагають двоетапний вхід.}}"
 
 #. placeholder {0}: data.lacking
 #: src/components/twoStep/OrgTwoStepCard.tsx
