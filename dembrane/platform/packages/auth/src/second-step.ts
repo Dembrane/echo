@@ -1,6 +1,7 @@
 import type { Db } from "@dembrane/db";
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { bearer } from "better-auth/plugins/bearer";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import {
   clearWrongCodes,
@@ -149,6 +150,23 @@ async function recentOrPassword(ctx: GenericEndpointContext, userId: string, cre
     });
 }
 
+/** The bearer plugin's step that turns the token into the session cookie. */
+type ReadBearer = {
+  matcher: (context: GenericEndpointContext) => boolean;
+  handler: (context: object) => Promise<{ context?: { headers?: Headers } } | undefined>;
+};
+
+/**
+ * The session the route is about to act for. A before-hook sees the request as it arrived,
+ * so a bearer token is read here the way the bearer plugin reads it for the route.
+ */
+async function sessionOfRequest(ctx: GenericEndpointContext) {
+  const read = bearer().hooks.before[0] as unknown as ReadBearer;
+  if (!read.matcher(ctx)) return getSessionFromCtx(ctx);
+  const headers = (await read.handler({ ...ctx, returnHeaders: false }))?.context?.headers;
+  return getSessionFromCtx(headers ? { ...ctx, headers } : ctx);
+}
+
 /** The rules around the two-factor routes: who may change two-step, and what a code marks. */
 export function twoStepRules(db: Db): BetterAuthPlugin {
   return {
@@ -161,7 +179,7 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
             const body = ctx.body as Record<string, unknown> | undefined;
             // The sign-in challenge counts its own attempts; a signed-in session has no
             // other limit on guessing.
-            const found = await getSessionFromCtx(ctx);
+            const found = await sessionOfRequest(ctx);
             if (found && !(await countCodeAttempt(db, found.user.id)))
               throw new APIError("TOO_MANY_REQUESTS", {
                 code: "ACCOUNT_TEMPORARILY_LOCKED",
@@ -173,9 +191,9 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
         {
           matcher: (context) => GUARDED.has(context.path ?? ""),
           handler: createAuthMiddleware(async (ctx) => {
-            const found = await getSessionFromCtx(ctx);
-            // Without a session the route itself refuses.
-            if (!found) return;
+            const found = await sessionOfRequest(ctx);
+            // Whoever this is, the rules below have not been asked about them.
+            if (!found) throw new APIError("UNAUTHORIZED");
             if (ctx.path === OFF_PATH && (await requiredOfPerson(db, found.user.id)))
               throw new APIError("FORBIDDEN", {
                 code: "TWO_STEP_REQUIRED_BY_ORG",

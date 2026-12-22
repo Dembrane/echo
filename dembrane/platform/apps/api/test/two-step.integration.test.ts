@@ -21,7 +21,6 @@ import { fakeEntra, type Grant } from "./support/fake-entra";
 // A scratch database per run: TEST_DATABASE_ADMIN_URL=postgres://u:p@host:5432/postgres
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
-const dbName = `two_step_${process.pid}`;
 const PASSWORD = "a-long-enough-password";
 
 const loaded = loadConfig({
@@ -60,9 +59,14 @@ function totp(secret: string): string {
   return String((mac.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, "0");
 }
 
+/** How a signed-in client sends its session: as the cookie, or as a bearer token. */
+type Way = "cookie" | "bearer";
+const SESSION_COOKIE = "dembrane.session_token";
+
 /** A browser: keeps the cookies it is given and sends them back. */
 class Browser {
   private cookies = new Map<string, string>();
+  constructor(private readonly way: Way) {}
   take(res: Response) {
     for (const line of res.headers.getSetCookie()) {
       const [pair = "", ...attributes] = line.split(";");
@@ -76,10 +80,16 @@ class Browser {
   set(name: string, value: string) {
     this.cookies.set(name, value);
   }
-  send(): Record<string, string> {
+  /** `as: "cookie"` is for what only a browser may do, whatever the client under test. */
+  send(as: Way = this.way): Record<string, string> {
+    const token = as === "bearer" ? this.cookies.get(SESSION_COOKIE) : undefined;
     return {
       origin: DASHBOARD,
-      cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; "),
+      cookie: [...this.cookies]
+        .filter(([name]) => !(token && name === SESSION_COOKIE))
+        .map(([k, v]) => `${k}=${v}`)
+        .join("; "),
+      ...(token && { authorization: `Bearer ${token}` }),
     };
   }
 }
@@ -93,8 +103,9 @@ interface Person {
   backupCodes?: string[];
 }
 
-run("organisations that require two-step sign-in", () => {
+const suite = (way: Way) => () => {
   setDefaultTimeout(60_000);
+  const dbName = `two_step_${way}_${process.pid}`;
   let database: ReturnType<typeof createDb>;
   let sql: ReturnType<typeof postgres>;
   let auth: ReturnType<typeof createAuth>;
@@ -266,11 +277,12 @@ run("organisations that require two-step sign-in", () => {
     method: string,
     path: string,
     body?: unknown,
+    as?: Way,
   ): Promise<{ status: number; body: Json; location: string | null }> => {
     const res = browser.take(
       await app.request(`${API}${path}`, {
         method,
-        headers: { "content-type": "application/json", ...browser.send() },
+        headers: { "content-type": "application/json", ...browser.send(as) },
         ...(body !== undefined && { body: JSON.stringify(body) }),
       }),
     );
@@ -284,14 +296,14 @@ run("organisations that require two-step sign-in", () => {
     (await call(browser, "GET", "/api/auth/get-session")).body?.user?.email ?? null;
 
   const byPassword = async (who: Person) => {
-    const browser = new Browser();
+    const browser = new Browser(way);
     const res = await post(browser, "/sign-in/email", { email: who.email, password: PASSWORD });
     expect(res.status).toBe(200);
     return { browser, ...res };
   };
 
   const byCode = async (who: Person) => {
-    const browser = new Browser();
+    const browser = new Browser(way);
     await post(browser, "/email-otp/send-verification-otp", { email: who.email, type: "sign-in" });
     const res = await post(browser, "/sign-in/email-otp", {
       email: who.email,
@@ -303,7 +315,7 @@ run("organisations that require two-step sign-in", () => {
 
   /** Google's answer to the code, in place of the network. */
   const byGoogle = async (who: Person) => {
-    const browser = new Browser();
+    const browser = new Browser(way);
     const res = await post(browser, "/sign-in/social", {
       provider: "google",
       callbackURL: `${DASHBOARD}/home`,
@@ -330,7 +342,7 @@ run("organisations that require two-step sign-in", () => {
   };
 
   const byMicrosoft = async (who: Person, grant: Grant = {}) => {
-    const browser = new Browser();
+    const browser = new Browser(way);
     const started = await post(browser, "/org-sign-in/start", {
       email: who.email,
       callbackURL: `${DASHBOARD}/home`,
@@ -375,7 +387,7 @@ run("organisations that require two-step sign-in", () => {
 
   const twoStep = (o: Org) => `/api/v2/orgs/${o.id}/two-step`;
   const require = async (o: Org, by: Browser, skips_allowed = 0, confirm: string = o.name) =>
-    call(by, "PUT", twoStep(o), { required: true, skips_allowed, confirm });
+    call(by, "PUT", twoStep(o), { required: true, skips_allowed, confirm }, "cookie");
 
   /** Each way into an organisation's data the tests ask about. */
   const paths = (o: Org) => [
@@ -596,15 +608,21 @@ run("organisations that require two-step sign-in", () => {
     await connect(s.a, "ms-confirm.example");
     await require(s.a, s.boss);
     const provider = `${twoStep(s.a)}/providers/microsoft`;
-    const typed = await call(s.boss, "PUT", provider, { confirmed: true });
+    const typed = await call(s.boss, "PUT", provider, { confirmed: true }, "cookie");
     expect(typed.status).toBe(400);
-    const confirmed = await call(s.boss, "PUT", provider, { confirmed: true, confirm: s.a.name });
+    const confirmed = await call(
+      s.boss,
+      "PUT",
+      provider,
+      { confirmed: true, confirm: s.a.name },
+      "cookie",
+    );
     expect(confirmed.body.providers[0].confirmed).toMatchObject({ by_name: "owner" });
     const { browser } = await byMicrosoft(s.member);
     await open(browser, s.a);
     // The confirmation says nothing about a password sign-in.
     await heldOut((await byPassword(s.member)).browser, s.a);
-    expect((await call(s.boss, "PUT", provider, { confirmed: false })).status).toBe(200);
+    expect((await call(s.boss, "PUT", provider, { confirmed: false }, "cookie")).status).toBe(200);
     await heldOut(browser, s.a);
     expect((await actions(s.a)).filter((a) => a.startsWith("two_step"))).toEqual(
       expect.arrayContaining(["two_step.provider_confirm:ok", "two_step.provider_unconfirm:ok"]),
@@ -654,15 +672,22 @@ run("organisations that require two-step sign-in", () => {
     expect((await skip(browser, s.a)).status).toBe(200);
     await nextDay(s.member);
     await heldOut(browser, s.a);
-    const off = await call(s.boss, "PUT", twoStep(s.a), { required: false, skips_allowed: 1 });
+    const unconfirmed = { required: false, skips_allowed: 1 };
+    const off = await call(s.boss, "PUT", twoStep(s.a), unconfirmed, "cookie");
     expect(off.status).toBe(400);
     expect(
       (
-        await call(s.boss, "PUT", twoStep(s.a), {
-          required: false,
-          skips_allowed: 1,
-          confirm: s.a.name,
-        })
+        await call(
+          s.boss,
+          "PUT",
+          twoStep(s.a),
+          {
+            required: false,
+            skips_allowed: 1,
+            confirm: s.a.name,
+          },
+          "cookie",
+        )
       ).status,
     ).toBe(200);
     await open(browser, s.a);
@@ -721,10 +746,12 @@ run("organisations that require two-step sign-in", () => {
     await open(browser, s.a);
     const path = (who: Person) => `/api/v2/orgs/${s.a.id}/members/${who.appUserId}/two-step/reset`;
     // A member cannot, an owner cannot do their own, and the name is typed.
-    expect((await call(browser, "POST", path(s.owner), { confirm: "owner" })).status).toBe(403);
-    expect((await call(s.boss, "POST", path(s.owner), { confirm: "owner" })).body.code).toBe(
-      "two_step.reset_self",
-    );
+    expect(
+      (await call(browser, "POST", path(s.owner), { confirm: "owner" }, "cookie")).status,
+    ).toBe(403);
+    expect(
+      (await call(s.boss, "POST", path(s.owner), { confirm: "owner" }, "cookie")).body.code,
+    ).toBe("two_step.reset_self");
     // The member also belongs to another organisation, so this owner may not reset them:
     // as a member of it, and still as a member of only one of its workspaces.
     const resettable = async () =>
@@ -733,7 +760,7 @@ run("organisations that require two-step sign-in", () => {
       ).resettable;
     for (const table of ["org_membership", "workspace_membership"] as const) {
       expect(await resettable()).toBe(false);
-      const refused = await call(s.boss, "POST", path(s.member), { confirm: "member" });
+      const refused = await call(s.boss, "POST", path(s.member), { confirm: "member" }, "cookie");
       expect([refused.status, refused.body.code]).toEqual([403, "two_step.reset_elsewhere"]);
       expect(JSON.stringify(refused.body)).not.toContain(s.b.name);
       expect(await signedInAs(browser)).toBe(s.member.email);
@@ -746,9 +773,13 @@ run("organisations that require two-step sign-in", () => {
           }`;
     }
     expect(await resettable()).toBe(true);
-    expect((await call(s.boss, "POST", path(s.member), { confirm: "nobody" })).status).toBe(400);
+    expect(
+      (await call(s.boss, "POST", path(s.member), { confirm: "nobody" }, "cookie")).status,
+    ).toBe(400);
     sent.length = 0;
-    expect((await call(s.boss, "POST", path(s.member), { confirm: "member" })).status).toBe(200);
+    expect(
+      (await call(s.boss, "POST", path(s.member), { confirm: "member" }, "cookie")).status,
+    ).toBe(200);
     expect(await signedInAs(browser)).toBeNull();
     const [account] = await sql`select two_factor_enabled from auth_user where id = ${s.member.id}`;
     expect(account?.two_factor_enabled).toBe(false);
@@ -764,7 +795,7 @@ run("organisations that require two-step sign-in", () => {
   const resetPath = (o: Org, who: Person) =>
     `/api/v2/orgs/${o.id}/members/${who.appUserId}/two-step/reset`;
   const resetMember = (s: Awaited<ReturnType<typeof setting>>) =>
-    call(s.boss, "POST", resetPath(s.a, s.member), { confirm: "member" });
+    call(s.boss, "POST", resetPath(s.a, s.member), { confirm: "member" }, "cookie");
 
   test("an organisation that was deleted and can be brought back still counts for a reset", async () => {
     const s = await setting("reset-deleted");
@@ -815,7 +846,13 @@ run("organisations that require two-step sign-in", () => {
     const path = "/api/v2/admin/people/two-step/reset";
     const body = { email: s.member.email, confirm: s.member.email };
     // An owner is not staff, and learns nothing about an address.
-    const owner = await call(s.boss, "POST", path, { ...body, email: "nobody@example.org" });
+    const owner = await call(
+      s.boss,
+      "POST",
+      path,
+      { ...body, email: "nobody@example.org" },
+      "cookie",
+    );
     expect([owner.status, owner.body.code]).toEqual([403, "access.staff_only"]);
     const staff = await person("helper@support-reset-staff.example");
     const role = newId();
@@ -827,14 +864,28 @@ run("organisations that require two-step sign-in", () => {
     expect([refused.status, refused.body.code]).toEqual([403, "two_step.code_needed"]);
     expect(await signedInAs(browser)).toBe(s.member.email);
     const support = await setUp(staff);
-    const own = await call(support, "POST", path, { email: staff.email, confirm: staff.email });
+    const own = await call(
+      support,
+      "POST",
+      path,
+      { email: staff.email, confirm: staff.email },
+      "cookie",
+    );
     expect([own.status, own.body.code]).toEqual([403, "two_step.reset_self"]);
-    const unknown = await call(support, "POST", path, { ...body, email: "nobody@example.org" });
+    const unknown = await call(
+      support,
+      "POST",
+      path,
+      { ...body, email: "nobody@example.org" },
+      "cookie",
+    );
     expect(unknown.status).toBe(404);
-    expect((await call(support, "POST", path, { ...body, confirm: "x" })).status).toBe(400);
+    expect((await call(support, "POST", path, { ...body, confirm: "x" }, "cookie")).status).toBe(
+      400,
+    );
     expect(await signedInAs(browser)).toBe(s.member.email);
     sent.length = 0;
-    expect((await call(support, "POST", path, body)).status).toBe(200);
+    expect((await call(support, "POST", path, body, "cookie")).status).toBe(200);
     expect(await signedInAs(browser)).toBeNull();
     const [account] = await sql`select two_factor_enabled from auth_user where id = ${s.member.id}`;
     expect(account?.two_factor_enabled).toBe(false);
@@ -842,7 +893,7 @@ run("organisations that require two-step sign-in", () => {
     // A sign-in that has aged is asked to log in again first.
     await sql`update auth_session set created_at = now() - interval '11 minutes'
       where user_id = ${staff.id}`;
-    const late = await call(support, "POST", path, body);
+    const late = await call(support, "POST", path, body, "cookie");
     expect([late.status, late.body.code]).toEqual([403, "auth.sign_in_again"]);
   });
 
@@ -860,7 +911,7 @@ run("organisations that require two-step sign-in", () => {
     await setUp(target);
     sent.length = 0;
     const body = { email: target.email, confirm: target.email };
-    const res = await call(browser, "POST", "/api/v2/admin/people/two-step/reset", body);
+    const res = await call(browser, "POST", "/api/v2/admin/people/two-step/reset", body, "cookie");
     expect(res.status).toBe(200);
     const told = sent.map((j) => j.data.to).filter((to) => to.endsWith("@reset-colleague.example"));
     expect(told).toContain(third.email);
@@ -992,16 +1043,22 @@ run("organisations that require two-step sign-in", () => {
       if (grounds.includes("token"))
         await sql`update org_sso_connection set tested_second_step = true where org_id = ${s.a.id}`;
       else
-        await call(s.boss, "PUT", `${twoStep(s.a)}/providers/microsoft`, {
-          confirmed: true,
-          confirm: s.a.name,
-        });
+        await call(
+          s.boss,
+          "PUT",
+          `${twoStep(s.a)}/providers/microsoft`,
+          {
+            confirmed: true,
+            confirm: s.a.name,
+          },
+          "cookie",
+        );
       expect((await enforce(s.a, s.boss)).status).toBe(200);
       const view = (await call(s.boss, "GET", twoStep(s.a))).body;
       expect(view.providers[0].only).toBe(true);
 
       // On the domain: no password any more.
-      const refused = await post(new Browser(), "/sign-in/email", {
+      const refused = await post(new Browser(way), "/sign-in/email", {
         email: s.member.email,
         password: PASSWORD,
       });
@@ -1013,11 +1070,17 @@ run("organisations that require two-step sign-in", () => {
       await open(outside.browser, s.a);
 
       // Lifting the two-step requirement leaves who can log in how as it was.
-      const off = await call(s.boss, "PUT", twoStep(s.a), {
-        required: false,
-        skips_allowed: 0,
-        confirm: s.a.name,
-      });
+      const off = await call(
+        s.boss,
+        "PUT",
+        twoStep(s.a),
+        {
+          required: false,
+          skips_allowed: 0,
+          confirm: s.a.name,
+        },
+        "cookie",
+      );
       expect(off.body).toMatchObject({ required: false });
       expect(off.body.providers[0].only).toBe(true);
     },
@@ -1171,23 +1234,35 @@ run("organisations that require two-step sign-in", () => {
     await require(s.a, s.boss, 0);
     const confirmed = async () =>
       (await call(s.boss, "GET", twoStep(s.a))).body.providers[0].confirmed;
-    const said = await call(s.boss, "PUT", `${twoStep(s.a)}/providers/microsoft`, {
-      confirmed: true,
-      confirm: s.a.name,
-    });
+    const said = await call(
+      s.boss,
+      "PUT",
+      `${twoStep(s.a)}/providers/microsoft`,
+      {
+        confirmed: true,
+        confirm: s.a.name,
+      },
+      "cookie",
+    );
     expect([said.status, (await confirmed()) !== null]).toEqual([200, true]);
     const sso = `/api/v2/orgs/${s.a.id}/sign-in`;
     if (how === "removing the connection") {
-      expect((await call(s.boss, "DELETE", sso)).status).toBe(200);
+      expect((await call(s.boss, "DELETE", sso, undefined, "cookie")).status).toBe(200);
       await sql`delete from org_sso_domain where org_id = ${s.a.id}`;
       await connect(s.a, `${slug}.example`);
     } else if (how === "naming another tenant") {
       const moved = await withFakeMicrosoft(() =>
-        call(s.boss, "PUT", sso, {
-          tenant_id: OTHER_TENANT,
-          client_id: CLIENT,
-          client_secret: SECRET,
-        }),
+        call(
+          s.boss,
+          "PUT",
+          sso,
+          {
+            tenant_id: OTHER_TENANT,
+            client_id: CLIENT,
+            client_secret: SECRET,
+          },
+          "cookie",
+        ),
       );
       expect([moved.status, moved.body?.code]).toEqual([200, undefined]);
     } else
@@ -1455,7 +1530,7 @@ run("organisations that require two-step sign-in", () => {
       expiresAt: new Date(Date.now() + 86_400_000),
     });
     const value = `${hmac(`${s.member.id}!${identifier}`).digest("base64url")}!${identifier}`;
-    const browser = new Browser();
+    const browser = new Browser(way);
     browser.set(
       "dembrane.trust_device",
       encodeURIComponent(`${value}.${hmac(value).digest("base64")}`),
@@ -1472,4 +1547,7 @@ run("organisations that require two-step sign-in", () => {
     expect(skipDay(new Date("2026-12-22T23:00:00Z"))).toBe("2026-12-23");
     expect(skipDay(new Date("2027-06-30T22:00:00Z"))).toBe("2027-07-01");
   });
-});
+};
+
+for (const way of ["cookie", "bearer"] as const)
+  run(`organisations that require two-step sign-in, signed in by ${way}`, suite(way));
