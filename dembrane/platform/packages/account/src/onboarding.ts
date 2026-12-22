@@ -1,3 +1,4 @@
+import { assertOrgOpen } from "@dembrane/access";
 import { NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
@@ -45,6 +46,9 @@ export async function completeOnboarding(
     if (!me) throw new Error("Failed to create user profile");
   }
   const userId = me.id;
+  // What follows can add a workspace to the organisation the person owns and move projects
+  // into it, so it has to be one they can open.
+  assertOrgOpen(await store.ownedOrgId(userId));
   // Invites are matched to the verified identity email (spec C-2), never a profile copy.
   const email = await store.verifiedEmail(who.directusUserId);
   const iso = now.toISOString();

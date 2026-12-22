@@ -1350,6 +1350,27 @@ const suite = (way: Way) => () => {
     expect(await confirmed()).toBeNull();
   });
 
+  test("onboarding makes nothing in an organisation its owner cannot open yet", async () => {
+    const boss = await person("boss@held-onboarding.example");
+    const second = await person("second@held-onboarding.example");
+    const o = await org([
+      [boss, "owner"],
+      [second, "owner"],
+    ]);
+    await setUp(boss);
+    await require(o, await withCode(boss));
+    const loose = newId();
+    await sql`insert into project (id, name, language, directus_user_id, is_conversation_allowed)
+      values (${loose}, 'From before', 'en', ${second.id}, true)`;
+    const { browser } = await byPassword(second);
+    const res = await call(browser, "POST", "/api/v2/onboarding/complete", {});
+    expect([res.status, res.body?.code]).toEqual([403, "two_step.required"]);
+    const [left] = await sql`select workspace_id from project where id = ${loose}`;
+    expect(left?.workspace_id).toBeNull();
+    const made = await sql`select id from workspace where org_id = ${o.id}`;
+    expect(made.map((w) => w.id)).toEqual([o.workspace]);
+  });
+
   test("support stays open to a held admin, with only the tickets they raised", async () => {
     const s = await setting("support-held");
     await sql`update org_membership set role = 'admin'
