@@ -8,7 +8,13 @@ import { and, eq, isNull, ne, notLike, or } from "drizzle-orm";
 import type { Auth } from "./auth";
 import { STAFF_KEY_PREFIX } from "./overlap";
 import { endLapsedBackup } from "./sso/backup";
-import { forgetSecondSteps, markCodesShown, markSecondStep, requiredOfPerson } from "./two-step";
+import {
+  countCodeAttempt,
+  forgetSecondSteps,
+  markCodesShown,
+  markSecondStep,
+  requiredOfPerson,
+} from "./two-step";
 
 const { auth_user, auth_account, auth_session, auth_two_factor, directus_users } = schema;
 
@@ -174,10 +180,12 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
     async disableTotp(
       userId: string,
       code: string,
-    ): Promise<"ok" | "invalid" | "not_enabled" | "required_by_org"> {
+    ): Promise<"ok" | "invalid" | "locked" | "not_enabled" | "required_by_org"> {
       const row = await twoFactorRow(userId);
       if (!row?.verified) return "not_enabled";
       if (await requiredOfPerson(db, userId)) return "required_by_org";
+      // One count with the sign-in routes; a right code removes the row and the count with it.
+      if (!(await countCodeAttempt(db, userId))) return "locked";
       if (!(await totpMatches(row.secret, code))) return "invalid";
       await db.transaction(async (tx) => {
         await tx.delete(auth_two_factor).where(eq(auth_two_factor.id, row.id));

@@ -3,6 +3,7 @@ import {
   ForbiddenError,
   NotFoundError,
   newId,
+  RateLimitedError,
   UnauthenticatedError,
   ValidationError,
 } from "@dembrane/core";
@@ -166,6 +167,10 @@ export function settingsRoutes(deps: AccountDeps) {
           params: { user_id: who.directusUserId },
         });
       if (r === "required_by_org") throw new ForbiddenError("two_step.required_by_org");
+      if (r === "locked")
+        throw new RateLimitedError("rate_limit.exceeded", {
+          params: { retry_after_seconds: 15 * 60 },
+        });
       if (r === "invalid") throw new BadRequestError("account.otp_invalid");
       return c.json({ status: "ok" });
     })
