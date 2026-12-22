@@ -113,7 +113,8 @@ export function signInService(deps: TenancyDeps) {
       select exists(select 1 from org_two_step_policy p
           where p.org_id = ${c.orgId}::uuid and p.required)
         and not exists(select 1 from org_two_step_provider v
-          where v.org_id = ${c.orgId}::uuid and v.provider = 'microsoft') as lacks`)) as unknown as {
+          where v.org_id = ${c.orgId}::uuid and v.provider = 'microsoft'
+            and v.tenant_id = ${c.tenantId}) as lacks`)) as unknown as {
       lacks: boolean;
     }[];
     return row?.lacks === true && !testSaysSecondStep(c);

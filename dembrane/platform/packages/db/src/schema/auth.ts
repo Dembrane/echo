@@ -197,6 +197,8 @@ export const org_two_step_provider = pgTable(
       .notNull()
       .references(() => org.id, { onDelete: "cascade" }),
     provider: text("provider").notNull(),
+    /** The tenant the word was about: it counts for no other. */
+    tenant_id: text("tenant_id"),
     confirmed_by: uuid("confirmed_by").references(() => app_user.id, { onDelete: "set null" }),
     confirmed_at: timestamp("confirmed_at", { withTimezone: true }).notNull().defaultNow(),
   },

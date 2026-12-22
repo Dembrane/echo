@@ -78,8 +78,19 @@ export async function updateConnection(
   await db.update(org_sso_connection).set(patch).where(eq(org_sso_connection.orgId, orgId));
 }
 
+/** Takes back an admin's word about the organisation's provider: it was about this one. */
+export async function forgetProviderConfirmation(db: Conn, orgId: string) {
+  const { org_two_step_provider } = schema;
+  await db
+    .delete(org_two_step_provider)
+    .where(
+      and(eq(org_two_step_provider.org_id, orgId), eq(org_two_step_provider.provider, "microsoft")),
+    );
+}
+
 export async function deleteConnection(db: Conn, orgId: string) {
   await db.delete(org_sso_connection).where(eq(org_sso_connection.orgId, orgId));
+  await forgetProviderConfirmation(db, orgId);
 }
 
 export async function domainsOf(db: Conn, orgId: string): Promise<DomainRow[]> {

@@ -121,7 +121,8 @@ const facts = (orgId: SQL, user: SQL, day: string) => sql`
   coalesce(p.skips_allowed, ${DEFAULT_SKIPS}) as skips_allowed,
   c.tenant_id,
   exists(select 1 from org_two_step_provider v
-    where v.org_id = ${orgId} and v.provider = 'microsoft') as confirmed,
+    where v.org_id = ${orgId} and v.provider = 'microsoft'
+      and v.tenant_id = c.tenant_id) as confirmed,
   (select u.two_factor_enabled from auth_user u where u.id = ${user}) as two_factor,
   exists(select 1 from auth_account a
     where a.user_id = ${user} and a.provider_id = ${ENTRA_PROVIDER_ID}

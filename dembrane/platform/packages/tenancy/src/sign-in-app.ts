@@ -4,6 +4,7 @@ import { type Conn, isUuid } from "./db";
 import { checkWindow } from "./sign-in-domains";
 import {
   domainsOf,
+  forgetProviderConfirmation,
   insertConnection,
   lockConnection,
   lockSetup,
@@ -117,7 +118,9 @@ export async function writeConnection(
       ...(changed && { enforced: false, authTimeSeenAt: null }),
     });
   const tenantBefore = current?.tenantId ?? setup?.tenantId;
-  if (tenantBefore && tenantBefore !== tenantId)
+  const moved = Boolean(tenantBefore && tenantBefore !== tenantId);
+  if (moved) await forgetProviderConfirmation(tx, orgId);
+  if (moved)
     for (const d of await domainsOf(tx, orgId))
       await updateDomain(tx, d.id, { verifiedAt: null, token: newToken(), ...checkWindow(now) });
   if (setup && setup.tenantId !== tenantId) await updateSetupTenant(tx, orgId, tenantId);

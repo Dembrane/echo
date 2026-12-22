@@ -141,10 +141,11 @@ export function twoStepService(deps: TenancyDeps) {
       .from(org_sso_connection)
       .where(eq(org_sso_connection.orgId, orgId));
     const confirmations = (await db.execute(sql`
-      select v.provider, v.confirmed_at, coalesce(a.display_name, a.email) as by_name
+      select v.provider, v.tenant_id, v.confirmed_at, coalesce(a.display_name, a.email) as by_name
       from org_two_step_provider v left join app_user a on a.id = v.confirmed_by
       where v.org_id = ${orgId}::uuid`)) as unknown as {
       provider: string;
+      tenant_id: string | null;
       confirmed_at: string | Date;
       by_name: string | null;
     }[];
@@ -159,7 +160,9 @@ export function twoStepService(deps: TenancyDeps) {
       required,
       skips_allowed: row?.skips_allowed ?? DEFAULT_SKIPS,
       providers: TWO_STEP_PROVIDERS.map((provider) => {
-        const said = [...confirmations].find((c) => c.provider === provider);
+        const said = [...confirmations].find(
+          (c) => c.provider === provider && c.tenant_id === connection?.tenantId,
+        );
         return {
           provider,
           connected: Boolean(connection),
@@ -333,20 +336,25 @@ export function twoStepService(deps: TenancyDeps) {
       if (!confirmed) await db.delete(org_two_step_provider).where(where);
       else {
         const [connection] = await db
-          .select({ org_id: org_sso_connection.orgId })
+          .select({ tenantId: org_sso_connection.tenantId })
           .from(org_sso_connection)
           .where(eq(org_sso_connection.orgId, orgId));
         if (!connection) throw new BadRequestError("two_step.provider_not_connected");
         await db.transaction(async (tx) => {
+          const word = {
+            tenant_id: connection.tenantId,
+            confirmed_by: member.appUserId,
+            confirmed_at: clock(deps),
+          };
           const added = await tx
             .insert(org_two_step_provider)
-            .values({
-              org_id: orgId,
-              provider: way,
-              confirmed_by: member.appUserId,
-              confirmed_at: clock(deps),
+            .values({ org_id: orgId, provider: way, ...word })
+            // Already given for this tenant: nothing widens, so nothing is asked or told.
+            .onConflictDoUpdate({
+              target: [org_two_step_provider.org_id, org_two_step_provider.provider],
+              set: word,
+              setWhere: sql`${org_two_step_provider.tenant_id} is distinct from ${connection.tenantId}`,
             })
-            .onConflictDoNothing()
             .returning({ org_id: org_two_step_provider.org_id });
           if (!added.length) return;
           guard(typedName({ id: orgId, name: org.name ?? null }));

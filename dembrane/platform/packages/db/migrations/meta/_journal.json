@@ -603,6 +603,13 @@
       "when": 1797960028400,
       "tag": "0085_expand_two_step_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1797965901955,
+      "tag": "0086_expand_two_step_tenant",
+      "breakpoints": true
     }
   ]
 }

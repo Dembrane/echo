@@ -34,6 +34,7 @@ const DASHBOARD = new URL(loaded.values.http.dashboardUrl).origin;
 const LOGIN = `${DASHBOARD}/login`;
 const API = "http://localhost:8080";
 const TENANT = "11111111-1111-4111-8111-111111111111";
+const OTHER_TENANT = "22222222-2222-4222-8222-222222222222";
 const CLIENT = "33333333-3333-4333-8333-333333333333";
 const SECRET = "fake-secret-value-for-tests-0001";
 
@@ -109,7 +110,7 @@ run("organisations that require two-step sign-in", () => {
     await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 4 });
     sql = postgres(url, { max: 2, onnotice: () => {} });
-    entra = await fakeEntra([TENANT]);
+    entra = await fakeEntra([TENANT, OTHER_TENANT]);
     entra.register(CLIENT, SECRET);
     auth = createAuth({
       db: database.db,
@@ -1048,7 +1049,7 @@ run("organisations that require two-step sign-in", () => {
   test("a held organisation's workspaces and settings stay closed however its id is written", async () => {
     const s = await heldAdmin("ids");
     for (const id of [s.a.id.replaceAll("-", ""), s.a.id.toUpperCase(), `{${s.a.id}}`])
-      for (const path of ["workspaces", "two-step", "roles", "sso"]) {
+      for (const path of ["workspaces", "two-step", "roles", "sign-in"]) {
         const res = await call(s.browser, "GET", `/api/v2/orgs/${encodeURIComponent(id)}/${path}`);
         const shown = res.status === 200 ? res.body : undefined;
         expect([id, path, shown]).toEqual([id, path, undefined]);
@@ -1060,6 +1061,55 @@ run("organisations that require two-step sign-in", () => {
     const text = JSON.stringify(all.body);
     expect(text).toContain(s.b.workspace);
     expect(text).not.toContain(s.a.workspace);
+  });
+
+  /** The app's own calls to Microsoft, answered by the stand-in. */
+  const withFakeMicrosoft = async <T>(run: () => Promise<T>): Promise<T> => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      const url = String(input instanceof Request ? input.url : input);
+      return real(url.replace("https://login.microsoftonline.com", entra.url), init);
+    }) as typeof fetch;
+    try {
+      return await run();
+    } finally {
+      globalThis.fetch = real;
+    }
+  };
+
+  test.each([
+    "removing the connection",
+    "naming another tenant",
+    "a connection changed by any other road",
+  ])("the confirmation about a tenant lapses with %s", async (how) => {
+    const slug = how.replaceAll(/[^a-z]/g, "").slice(0, 12);
+    const s = await setting(slug);
+    await connect(s.a, `${slug}.example`);
+    await require(s.a, s.boss, 0);
+    const confirmed = async () =>
+      (await call(s.boss, "GET", twoStep(s.a))).body.providers[0].confirmed;
+    const said = await call(s.boss, "PUT", `${twoStep(s.a)}/providers/microsoft`, {
+      confirmed: true,
+      confirm: s.a.name,
+    });
+    expect([said.status, (await confirmed()) !== null]).toEqual([200, true]);
+    const sso = `/api/v2/orgs/${s.a.id}/sign-in`;
+    if (how === "removing the connection") {
+      expect((await call(s.boss, "DELETE", sso)).status).toBe(200);
+      await sql`delete from org_sso_domain where org_id = ${s.a.id}`;
+      await connect(s.a, `${slug}.example`);
+    } else if (how === "naming another tenant") {
+      const moved = await withFakeMicrosoft(() =>
+        call(s.boss, "PUT", sso, {
+          tenant_id: OTHER_TENANT,
+          client_id: CLIENT,
+          client_secret: SECRET,
+        }),
+      );
+      expect([moved.status, moved.body?.code]).toEqual([200, undefined]);
+    } else
+      await sql`update org_sso_connection set tenant_id = ${OTHER_TENANT} where org_id = ${s.a.id}`;
+    expect(await confirmed()).toBeNull();
   });
 
   test("notifications about a held organisation wait with it", async () => {
