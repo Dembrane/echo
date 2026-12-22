@@ -1248,13 +1248,21 @@ const suite = (way: Way) => () => {
   const workspacesOf = async (o: Org) =>
     (await sql`select count(*)::int as n from workspace where org_id = ${o.id}`)[0]?.n;
 
+  /** More than the gate reads of a body, so what names the organisation is left to the route. */
+  const UNREAD = "x".repeat(1_100_000);
+
   test.each([
     ["no organisation named", "application/json", () => ({ name: "New" })],
     ["a plain text body", "text/plain", (org: string) => ({ name: "New", org_id: org })],
     [
-      "a very large body",
+      "a plain text body the gate does not read",
+      "text/plain",
+      (org: string) => ({ padding: UNREAD, name: "New", org_id: org }),
+    ],
+    [
+      "a body the gate does not read",
       "application/json",
-      (org: string) => ({ padding: "x".repeat(70_000), name: "New", org_id: org }),
+      (org: string) => ({ padding: UNREAD, name: "New", org_id: org }),
     ],
     [
       "the id written without hyphens",
