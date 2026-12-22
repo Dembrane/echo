@@ -390,18 +390,6 @@ run("the organisation audit trail, through the whole API", () => {
       result: "ok",
     });
 
-    const changed = await send("PATCH", "/api/user-settings/password", {
-      as: people.member,
-      body: { current_password: PASSWORD, new_password: "PRIVATE-New-Password-1!x" },
-    });
-    expect(changed.res.status).toBe(200);
-    expect(only(changed.entries)).toMatchObject({
-      org_id: harbour.org,
-      actor_email: people.member.email,
-      action: "auth.password_change",
-      result: "ok",
-    });
-
     const token = ok.res.headers.get("set-auth-token") as string;
     const out = await send("POST", "/api/auth/sign-out", {
       body: {},
@@ -413,7 +401,18 @@ run("the organisation audit trail, through the whole API", () => {
       actor_email: people.member.email,
       action: "auth.sign_out",
     });
-    // The change signed nobody out here, so the member's first session still works below.
+
+    const changed = await send("PATCH", "/api/user-settings/password", {
+      as: people.member,
+      body: { current_password: PASSWORD, new_password: "PRIVATE-New-Password-1!x" },
+    });
+    expect(changed.res.status).toBe(200);
+    expect(only(changed.entries)).toMatchObject({
+      org_id: harbour.org,
+      actor_email: people.member.email,
+      action: "auth.password_change",
+      result: "ok",
+    });
   });
 
   test("a failed sign-in sent by someone signed in names the account that was tried", async () => {
@@ -973,16 +972,6 @@ run("the organisation audit trail, through the whole API", () => {
     const [logged] = await sql`select count(*)::int as n from staff_audit_event
       where action = 'support.ticket.message' and target_id = ${ticket}`;
     expect(logged?.n).toBe(4);
-    // A note that also resolves the ticket is seen by the customer.
-    const resolving = await send("POST", `${path}/messages`, {
-      as: staff,
-      body: { body: "PRIVATE-NOTE", note: true, resolve: true },
-    });
-    expect(only(resolving.entries)).toMatchObject({
-      action: "support.ticket_resolve",
-      org_id: harbour.org,
-    });
-
     const internal = await send("POST", "/api/v2/admin/support/tickets", {
       as: staff,
       body: { internal: true, subject: "PRIVATE-SUBJECT", body: "PRIVATE-BODY" },

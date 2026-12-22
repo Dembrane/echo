@@ -574,15 +574,8 @@ export function supportRoutes(d: SupportDeps) {
       "resolve",
       "version",
     ]);
-    // A note that also resolves the ticket changes what the customer sees.
-    noteAction(
-      !b.note
-        ? "support.ticket_reply"
-        : b.resolve
-          ? "support.ticket_resolve"
-          : "support.ticket_note",
-    );
-    if (!full && (!b.note || b.resolve)) throw new ForbiddenError("access.staff_only");
+    noteAction(b.note ? "support.ticket_note" : "support.ticket_reply");
+    if (!full && !b.note) throw new ForbiddenError("access.staff_only");
     const t = await staffMessage(
       d.db,
       who,

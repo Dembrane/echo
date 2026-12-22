@@ -151,7 +151,9 @@ export async function startHarness(
   const noModel = new Proxy(
     {},
     {
-      get() {
+      get(_, part) {
+        // Building the app asks which optional parts exist; anything else is a model call.
+        if (part === "standalone" || part === "withModel") return undefined;
         throw new Error("no model calls in the security suite");
       },
     },

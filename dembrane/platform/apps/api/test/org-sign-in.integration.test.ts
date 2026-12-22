@@ -2221,12 +2221,16 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       expect((await sessionsOf(o.member)).map((s) => s.ssoTenantId)).toEqual([TENANT]);
 
       // A session that replaces a Microsoft one still counts as one.
-      const changed = await authPost(browsers.microsoft, "/change-password", {
-        currentPassword: PASSWORD,
-        newPassword: `${PASSWORD}-2`,
-        revokeOtherSessions: true,
+      await database.db
+        .update(schema.auth_user)
+        .set({ twoFactorEnabled: true })
+        .where(eq(schema.auth_user.id, o.member.id));
+      const [before] = await sessionsOf(o.member);
+      const changed = await authPost(browsers.microsoft, "/two-factor/disable", {
+        password: PASSWORD,
       });
       expect(changed.status).toBe(200);
+      expect((await sessionsOf(o.member)).map((s) => s.id)).not.toContain(before?.id);
       expect((await sessionsOf(o.member)).map((s) => s.ssoTenantId)).toEqual([TENANT]);
       o.adminBrowser = await freshMicrosoft(o.manager.email);
 

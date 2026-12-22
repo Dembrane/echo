@@ -51,6 +51,7 @@ const routes = new Set(
     limiter: new RateLimiter(new MemoryRateCounter()),
     billing: { service: {}, store: {}, notifier: {}, mollie: {} },
     db: {},
+    models: {},
     audit: null,
     hub: null,
   } as unknown as Deps)
@@ -152,6 +153,7 @@ test("every recorded route has a name with words", () => {
 test("every change the sign-in library serves has a name", () => {
   const auth = createAuth({
     db: {},
+    models: {},
     secret: "s".repeat(48),
     baseURL: "http://localhost",
     trustedOrigins: [],
