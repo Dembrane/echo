@@ -158,7 +158,11 @@ run("organisations that require two-step sign-in", () => {
       identity: identityAccount(auth, database.db),
       notifier: {} as Deps["notifier"],
       // The tests sign one address in more often than the limits allow.
-      limiter: { check: async () => {}, allow: async () => true } as unknown as Deps["limiter"],
+      limiter: {
+        check: async () => {},
+        checkUser: async () => {},
+        allow: async () => true,
+      } as unknown as Deps["limiter"],
       jobs: { enqueue: async () => null },
       files: {} as Deps["files"],
       staffAudit: new MemoryStaffAudit(),
@@ -1141,6 +1145,45 @@ run("organisations that require two-step sign-in", () => {
     } else
       await sql`update org_sso_connection set tenant_id = ${OTHER_TENANT} where org_id = ${s.a.id}`;
     expect(await confirmed()).toBeNull();
+  });
+
+  test("support stays open to a held admin, with only the tickets they raised", async () => {
+    const s = await setting("support-held");
+    await sql`update org_membership set role = 'admin'
+      where org_id = ${s.a.id} and user_id = ${s.member.appUserId}`;
+    await sql`update workspace_membership set role = 'admin'
+      where workspace_id = ${s.a.workspace} and user_id = ${s.member.appUserId}`;
+    const TICKETS = "/api/v2/support/tickets";
+    const raise = (by: Browser, extra: Record<string, unknown> = {}) =>
+      call(by, "POST", TICKETS, {
+        id: newId(),
+        workspace_id: s.a.workspace,
+        kind: "request",
+        subject: "A question",
+        body: "Please help",
+        ...extra,
+      });
+    const listed = async (by: Browser) =>
+      (await call(by, "GET", TICKETS)).body.tickets.map((t: Json) => t.id).sort();
+    const theirs = (await raise(s.boss)).body.id;
+    const { browser } = await byPassword(s.member);
+    const own = (await raise(browser)).body.id;
+    expect(await listed(browser)).toEqual([own, theirs].sort());
+
+    await require(s.a, s.boss, 0);
+    expect(await listed(browser)).toEqual([own]);
+    for (const [method, path, body] of [
+      ["GET", `${TICKETS}/${theirs}`, undefined],
+      ["POST", `${TICKETS}/${theirs}/messages`, { id: newId(), body: "from a held admin" }],
+      ["POST", `${TICKETS}/${theirs}/resolve`, {}],
+    ] as const)
+      expect([path, (await call(browser, method, path, body)).status]).toEqual([path, 404]);
+    expect((await call(browser, "GET", `${TICKETS}/${own}`)).status).toBe(200);
+    // Asking for help stays possible, without letting anyone into the workspace.
+    expect((await raise(browser)).status).toBe(201);
+    expect((await raise(browser, { offer_access: true })).status).toBe(403);
+    await setUp(s.member, browser);
+    expect(await listed(browser)).toContain(theirs);
   });
 
   test("notifications about a held organisation wait with it", async () => {

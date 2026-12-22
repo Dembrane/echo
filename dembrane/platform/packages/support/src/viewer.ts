@@ -1,5 +1,6 @@
 import {
   deriveWorkspaceRole,
+  isOrgHeld,
   isStaffSupport,
   liveWorkspaceMembership,
   membershipPolicies,
@@ -40,6 +41,7 @@ async function workspaceRoles(c: Conn, me: string, now: Date) {
   const direct = await c
     .select({
       id: wm.workspace_id,
+      orgId: workspace.org_id,
       role: wm.role,
       source: wm.source,
       extra: wm.custom_policies,
@@ -74,7 +76,8 @@ async function workspaceRoles(c: Conn, me: string, now: Date) {
       .map((d) => {
         const role = normaliseRole(d.role);
         const custom = d.customRoleId ? { policies: d.customRolePolicies } : undefined;
-        return { id: d.id, role, manages: managesSettings(role, d.extra, custom) };
+        const manages = managesSettings(role, d.extra, custom);
+        return { id: d.id, orgId: d.orgId, role, manages };
       }),
     ...ofOrgs
       .filter((w) => !directIn.has(w.id))
@@ -82,6 +85,7 @@ async function workspaceRoles(c: Conn, me: string, now: Date) {
         const role = deriveWorkspaceRole(workspaceReach(w), roleIn.get(w.orgId) ?? null, me);
         return {
           id: w.id,
+          orgId: w.orgId,
           role,
           manages: role !== null && ROLE_POLICIES[role].has("settings:manage"),
         };
@@ -95,12 +99,17 @@ export async function viewerFacts(c: Conn, who: Principal, now = new Date()): Pr
   const facts = { userId: who.directusUserId, staff: false };
   if (!me) return { ...facts, accountOrgIds: new Set(), adminWorkspaceIds: new Set() };
   const { orgs, roles } = await workspaceRoles(c, me, now);
+  // Held out of an organisation, a person keeps only the tickets they raised there.
   return {
     ...facts,
     accountOrgIds: new Set(
-      orgs.filter((o) => orgRoleHas(o.role, "account:support")).map((o) => o.orgId),
+      orgs
+        .filter((o) => orgRoleHas(o.role, "account:support") && !isOrgHeld(o.orgId))
+        .map((o) => o.orgId),
     ),
-    adminWorkspaceIds: new Set(roles.filter((w) => w.manages).map((w) => w.id)),
+    adminWorkspaceIds: new Set(
+      roles.filter((w) => w.manages && !isOrgHeld(w.orgId)).map((w) => w.id),
+    ),
   };
 }
 

@@ -17,7 +17,6 @@ const OPEN: readonly RegExp[] = [
   /^\/api\/participant\//,
   /^\/api\/v2\/me\/?$/,
   /^\/api\/v2\/me\/(session|two-step|announcements)(\/|$)/,
-  /^\/api\/v2\/support\//,
   /^\/api\/user-settings\/(me|tfa\/[a-z]+)$/,
 ];
 
@@ -97,11 +96,15 @@ export function twoStepGate(deps: Deps): MiddlewareHandler<Env> {
   return async (c, next) => {
     const who = c.get("principal");
     const session = c.get("session");
-    if (!who || !session || OPEN.some((open) => open.test(c.req.path))) return next();
+    // Help stays open to a held member and still has to know what they are held out of.
+    const help = c.req.path.startsWith("/api/v2/support/");
+    if (!who || !session || (!help && OPEN.some((open) => open.test(c.req.path)))) return next();
     // Nothing is left to ask once this sign-in has given the code.
     if (signInOf(session)?.secondStepAt) return next();
 
     // Staff reach organisations they do not belong to, under those organisations' rules.
+    if (help) return withHeldOrgs(await heldFrom(deps.db, session, []), next);
+
     const staff = who.isStaff || (who.staffPolicies?.length ?? 0) > 0;
     const asked = staff ? await named(c) : null;
     const alsoFor = [...(asked ?? [])];

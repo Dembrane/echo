@@ -11,6 +11,9 @@ const held = new AsyncLocalStorage<ReadonlySet<string>>();
 
 export const withHeldOrgs = <T>(orgs: ReadonlySet<string>, run: () => T): T => held.run(orgs, run);
 
+/** Runs as if nothing were held: asking for help has to work from where one is held out. */
+export const withoutHold = <T>(run: () => T): T => held.run(new Set(), run);
+
 /** The database's form of an id, whichever of the spellings it accepts was sent. */
 function stored(id: string): string {
   const bare = id.replace(/[{}-]/g, "").toLowerCase();
