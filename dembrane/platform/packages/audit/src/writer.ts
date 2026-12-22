@@ -7,9 +7,23 @@ export type AuditEntry = Omit<typeof schema.audit_event.$inferInsert, "recordedA
 
 const ATTEMPTS = 4;
 const BACKOFF_MS = 500;
+/** Between the later tries of an entry that would not be written: about twelve minutes. */
+const RETRY_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000, 60_000, 300_000, 300_000];
+/** The most entries held for a later try, so a long outage cannot fill the memory. */
+const MAX_WAITING = 5_000;
 
 type Build = () => Promise<AuditEntry[]>;
 type Context = Record<string, unknown>;
+
+/** One request's entries that are not written yet. */
+interface Job {
+  readonly build: Build;
+  readonly context: Context;
+  /** Null until the entries could be built. */
+  entries: AuditEntry[] | null;
+  retry: number;
+  timer?: Timer;
+}
 
 /** The longest a response waits for its entry; the write carries on after that. */
 const WAIT_MS = 5_000;
@@ -19,20 +33,36 @@ const kept = (entry: AuditEntry): AuditEntry =>
   entry.actorKind === "participant" ? { ...entry, ip: shortAddress(entry.ip) } : entry;
 
 /**
- * Writes audit entries. A change waits for its entry, so a process that stops after
+ * Writes audit entries. A change waits for its first try, so a process that stops after
  * answering has not lost it; a read does not wait. A failing database never fails the
- * request. An entry is never dropped quietly: one that cannot be written is logged whole
- * under `audit.write_failed`, which alerting counts and from which it can be written back.
+ * request, and what it refuses is tried again in the background.
+ *
+ * Nothing is dropped quietly. `audit.write_failed` is the one signal to alert on: an entry
+ * is not in the trail and must be written back from that log line, which holds it whole.
+ * The alert itself belongs to the deployment. `audit.write_retrying` says an entry is
+ * waiting, and holds it too, in case the process stops before it is written.
  */
 export function auditWriter(
   db: Db,
   logger: Logger,
-  opts: { attempts?: number; backoffMs?: number; waitMs?: number } = {},
+  opts: {
+    attempts?: number;
+    backoffMs?: number;
+    waitMs?: number;
+    retryMs?: readonly number[];
+    maxWaiting?: number;
+  } = {},
 ) {
   const attempts = opts.attempts ?? ATTEMPTS;
   const backoffMs = opts.backoffMs ?? BACKOFF_MS;
   const waitMs = opts.waitMs ?? WAIT_MS;
-  const pending = new Set<Promise<void>>();
+  const retryMs = opts.retryMs ?? RETRY_MS;
+  const maxWaiting = opts.maxWaiting ?? MAX_WAITING;
+  const pending = new Set<Promise<unknown>>();
+  const waiting = new Set<Job>();
+  let held = 0;
+
+  const size = (job: Job) => job.entries?.length || 1;
 
   async function insert(entries: AuditEntry[], tries: number): Promise<void> {
     for (let attempt = 1; ; attempt++) {
@@ -46,46 +76,74 @@ export function auditWriter(
     }
   }
 
-  const lost = (err: unknown, context: Context, entries: readonly unknown[]) =>
-    logger.error(
-      {
-        signal: "audit.write_failed",
-        requestId: context.requestId,
-        err: { message: (err as Error).message },
-        entries,
-      },
-      "audit entry not written",
-    );
+  const said = (err: unknown, job: Job) => ({
+    requestId: job.context.requestId,
+    err: { message: (err as Error).message },
+    entries: job.entries ?? [job.context],
+  });
+
+  const lost = (err: unknown, job: Job) =>
+    logger.error({ signal: "audit.write_failed", ...said(err, job) }, "audit entry not written");
+
+  async function once(job: Job, tries: number): Promise<void> {
+    job.entries ??= (await job.build()).map(kept);
+    if (job.entries.length) await insert(job.entries, tries);
+  }
+
+  function later(job: Job, err: unknown) {
+    const delay = retryMs[job.retry];
+    if (delay === undefined || held + size(job) > maxWaiting) return lost(err, job);
+    if (job.retry === 0)
+      logger.warn(
+        { signal: "audit.write_retrying", ...said(err, job) },
+        "audit entry waits to be written",
+      );
+    held += size(job);
+    waiting.add(job);
+    job.timer = setTimeout(() => void track(again(job)), delay);
+    job.timer.unref?.();
+  }
+
+  function take(job: Job) {
+    clearTimeout(job.timer);
+    waiting.delete(job);
+    held -= size(job);
+  }
+
+  async function again(job: Job): Promise<void> {
+    take(job);
+    try {
+      await once(job, 1);
+    } catch (err) {
+      job.retry++;
+      later(job, err);
+    }
+  }
+
+  function track<T>(task: Promise<T>): Promise<T> {
+    const tracked = task.finally(() => pending.delete(tracked));
+    pending.add(tracked);
+    return tracked;
+  }
 
   /** Builds and writes one request's entries; never rejects. */
   function start(build: Build, context: Context, tries: number): Promise<void> {
-    const task = (async () => {
-      let entries: AuditEntry[];
-      try {
-        entries = (await build()).map(kept);
-      } catch (err) {
-        lost(err, context, [context]);
-        return;
-      }
-      if (!entries.length) return;
-      await insert(entries, tries).catch((err) => lost(err, context, entries));
-    })().finally(() => pending.delete(task));
-    pending.add(task);
-    return task;
+    const job: Job = { build, context, entries: null, retry: 0 };
+    return track(once(job, tries).catch((err) => later(job, err)));
   }
 
   return {
     /**
-     * Takes the work of building and writing one request's entries and returns at once;
-     * a failed write is retried. `context` identifies the request in the log.
+     * Takes the work of building and writing one request's entries and returns at once.
+     * `context` identifies the request in the log.
      */
     record(build: Build, context: Context): void {
       void start(build, context, attempts);
     },
 
     /**
-     * Resolves once the entries are written, or logged as not written. One insert and no
-     * retry, because the caller's response is waiting.
+     * Resolves once the first try is over. One insert, because the caller's response is
+     * waiting; the later tries do not hold it.
      */
     async write(build: Build, context: Context): Promise<void> {
       let timer: Timer | undefined;
@@ -98,9 +156,22 @@ export function auditWriter(
       clearTimeout(timer);
     },
 
-    /** Waits for every write in flight; for shutdown and tests. */
+    /**
+     * Waits for every write in flight and tries what still waits once more; for shutdown
+     * and tests. What that last try cannot write is reported as not written.
+     */
     async flush(): Promise<void> {
       while (pending.size) await Promise.allSettled([...pending]);
+      let down: unknown;
+      for (const job of [...waiting]) {
+        take(job);
+        // One refusal is enough to know: the rest are not tried against a database that is gone.
+        if (!down)
+          await once(job, 1).catch((err) => {
+            down = err;
+          });
+        if (down) lost(down, job);
+      }
     },
   };
 }

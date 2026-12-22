@@ -15,12 +15,15 @@ const BATCH = 5_000;
 
 /**
  * Removes entries past retention, one organisation at a time and in small batches, so no
- * delete holds the table for long. Each organisation's trail says how many it lost.
+ * delete holds the table for long. Each organisation's trail says how many it lost. One
+ * that fails is logged under `audit.purge_failed` and leaves the rest to go on; the run
+ * then fails, so the queue shows it.
  */
 export async function runAuditPurge(d: { db: Db; logger: Logger }, batch = BATCH): Promise<number> {
   const store = auditStore(d.db);
   let removed = 0;
-  for (const orgId of await store.organisationsInTrail()) {
+  let failed = 0;
+  const purge = async (orgId: string | null) => {
     let here = 0;
     try {
       for (;;) {
@@ -39,8 +42,17 @@ export async function runAuditPurge(d: { db: Db; logger: Logger }, batch = BATCH
           count: here,
         });
     }
-  }
+  };
+  for (const orgId of await store.organisationsInTrail())
+    await purge(orgId).catch((err: Error) => {
+      failed++;
+      d.logger.error(
+        { signal: "audit.purge_failed", orgId, err: { message: err.message } },
+        "audit entries past retention not removed",
+      );
+    });
   d.logger.info({ signal: "audit.purged", removed }, "audit entries past retention removed");
+  if (failed) throw new Error(`audit purge failed for ${failed} organisation(s)`);
   return removed;
 }
 

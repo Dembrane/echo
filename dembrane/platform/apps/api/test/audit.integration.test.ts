@@ -1161,6 +1161,47 @@ run("the organisation audit trail, through the whole API", () => {
     expect(before - after).toBe(ages.filter(([, , kept]) => !kept).length - said.length);
   });
 
+  test("one organisation whose purge fails does not stop the purge of the rest", async () => {
+    const orgs = [newId(), newId(), newId()].sort() as [string, string, string];
+    const [first, stuck, last] = orgs;
+    const owner = postgres(url, { max: 1, onnotice: () => {} });
+    await owner`set session_replication_role = replica`;
+    for (const orgId of orgs)
+      await owner`insert into audit_event (id, event_id, occurred_at, recorded_at, org_id,
+          actor_kind, action, status, result, host, application)
+        values (gen_random_uuid(), gen_random_uuid(), now(), now() - make_interval(months => 13),
+          ${orgId}, 'system', 'test.stuck', 200, 'ok', 'localhost', 'api')`;
+    await owner`set session_replication_role = origin`;
+    await owner.unsafe(`create function test_stuck_purge() returns trigger language plpgsql as
+      $$ begin if old.org_id = '${stuck}'::uuid then raise 'stuck'; end if; return old; end $$`);
+    await owner.unsafe(`create trigger test_stuck_purge before delete on audit_event
+      for each row execute function test_stuck_purge()`);
+    const lines: string[] = [];
+    const logger = createLogger(
+      { service: "t", release: "r", env: "test", level: "error" },
+      new Writable({
+        write: (c, _e, cb) => {
+          lines.push(c.toString());
+          cb();
+        },
+      }),
+    );
+    try {
+      // The run still fails, so the queue shows it.
+      await expect(runAuditPurge({ db: database.db, logger })).rejects.toThrow("1 organisation");
+    } finally {
+      await owner.unsafe("drop trigger test_stuck_purge on audit_event");
+      await owner.unsafe("drop function test_stuck_purge()");
+      await owner.end();
+    }
+    const left = await sql`select org_id::text as org_id from audit_event
+      where action = 'test.stuck' order by org_id`;
+    expect(left.map((r) => r.org_id)).toEqual([stuck]);
+    expect([first, last]).not.toContain(left[0]?.org_id);
+    expect(lines.join("")).toContain("audit.purge_failed");
+    expect(lines.join("")).toContain(stuck);
+  });
+
   test("one purge call removes one organisation's old entries and no other's", async () => {
     const [mine, theirs] = [newId(), newId()];
     const owner = postgres(url, { max: 1, onnotice: () => {} });
@@ -1526,7 +1567,9 @@ run("the organisation audit trail, through the whole API", () => {
       }),
     );
     const gone = createDb({ url: `${url}_missing`, poolMax: 1 });
-    const broken = buildApp({ ...deps, audit: { ...trail, writer: auditWriter(gone.db, logger) } });
+    // No later tries here: what the last one leaves behind is what has to be told.
+    const writer = auditWriter(gone.db, logger, { retryMs: [] });
+    const broken = buildApp({ ...deps, audit: { ...trail, writer } });
     const res = await broken.request("/api/v2/bff/tags", {
       method: "POST",
       headers: {
