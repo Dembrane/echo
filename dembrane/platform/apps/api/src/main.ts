@@ -63,6 +63,7 @@ import { httpDeliver, samInboxAll, webhookJobs } from "@dembrane/webhooks";
 import { buildApp } from "./app";
 import { API_ASSETS } from "./assets";
 import { principalLookup } from "./principals";
+import { shutDown } from "./shutdown";
 import { signInCallbackOrigin } from "./sign-in-origin";
 import { overlapReporter } from "./sign-in-overlap";
 
@@ -439,23 +440,28 @@ const server = Bun.serve({
 });
 logger.info({ port: server.port, config: describe(loaded) }, "api started");
 
-// Cloud Run sends SIGTERM and allows 10s: stop taking requests, finish in-flight ones, flush.
+// Cloud Run sends SIGTERM and allows 10s: see shutdown.ts for what gets how much of it.
 let stopping = false;
 async function shutdown(signal: string) {
   if (stopping) return;
   stopping = true;
   logger.info({ signal }, "shutting down");
-  await server.stop();
-  // Audit entries, held rows and spend land before the pool closes.
-  await audit.writer.flush();
-  await metering.flush().catch((err) => logger.warn({ err }, "metering flush at shutdown failed"));
-  await Promise.allSettled([
-    queue.stop(),
-    hub.stop(),
-    listener.end(),
-    database.close(),
-    tracing.shutdown(),
-  ]);
+  await shutDown(
+    {
+      drain: () => server.stop(),
+      usage: () => metering.flush(),
+      audit: (limitMs) => audit.writer.flush(limitMs),
+      close: () =>
+        Promise.allSettled([
+          queue.stop(),
+          hub.stop(),
+          listener.end(),
+          database.close(),
+          tracing.shutdown(),
+        ]),
+    },
+    logger,
+  );
   process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown("SIGTERM"));
