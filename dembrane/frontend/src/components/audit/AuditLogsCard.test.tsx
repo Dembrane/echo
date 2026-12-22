@@ -157,11 +157,11 @@ describe("AuditLogsCard", () => {
 		);
 		renderCard();
 		expect(
-			await screen.findByText("Idle timeout: Off → 15 minutes"),
+			await screen.findByText("Idle timeout: Off to 15 minutes"),
 		).toBeDefined();
 		// The same words the setting itself uses for these lengths.
 		expect(
-			screen.getByText("Maximum session length: 1 hour → 24 hours"),
+			screen.getByText("Maximum session length: 1 hour to 24 hours"),
 		).toBeDefined();
 		expect(screen.getByText("Added: Read reports")).toBeDefined();
 		expect(screen.getByText("Removed: Open projects")).toBeDefined();

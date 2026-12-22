@@ -92,7 +92,10 @@ const lines = ({ field, from, to }: AuditLogChange): string[] => {
 	if (field === "role_name" || field === "email_domain")
 		if (from === null || to === null)
 			return [`${name}: ${text(field, from ?? to)}`];
-	return [`${name}: ${text(field, from)} → ${text(field, to)}`];
+	// In words: the arrow sign is missing from some phones' fonts.
+	const before = text(field, from);
+	const after = text(field, to);
+	return [t`${name}: ${before} to ${after}`];
 };
 
 /** What a change of settings was and is, under the action that made it. */
