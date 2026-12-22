@@ -70,6 +70,9 @@ class Browser {
     }
     return res;
   }
+  set(name: string, value: string) {
+    this.cookies.set(name, value);
+  }
   send(): Record<string, string> {
     return {
       origin: DASHBOARD,
@@ -1038,6 +1041,101 @@ run("organisations that require two-step sign-in", () => {
     await heldOut(browser, s.a);
     const res = await call(browser, "GET", `/api/participant/projects/${s.a.project}`);
     expect(res.status).toBe(200);
+  });
+
+  // ---- what a sign-in that was never asked for the code may do ----
+
+  const settingsCalls = [
+    "/two-factor/get-totp-uri",
+    "/two-factor/generate-backup-codes",
+    "/two-factor/enable",
+    "/two-factor/disable",
+  ];
+
+  test.each(["from before the code was asked", "through Microsoft without a claim"])(
+    "a session %s asks the code before two-step can be read or changed",
+    async (kind) => {
+      const slug = kind.startsWith("from") ? "tools-old" : "tools-ms";
+      const s = await setting(slug);
+      await setUp(s.member);
+      let browser: Browser;
+      if (kind.startsWith("from")) {
+        browser = await withCode(s.member);
+        await sql`update auth_session set second_step_at = null where user_id = ${s.member.id}`;
+      } else {
+        await connect(s.a, `${slug}.example`);
+        browser = (await byMicrosoft(s.member)).browser;
+      }
+      expect(await signedInAs(browser)).toBe(s.member.email);
+      const before = await sql`select secret, backup_codes from auth_two_factor
+        where user_id = ${s.member.id}`;
+      for (const path of settingsCalls) {
+        const res = await post(browser, path, { password: PASSWORD });
+        expect([path, res.status, res.body?.code]).toEqual([path, 403, "TWO_STEP_CODE_REQUIRED"]);
+      }
+      // Nothing moved.
+      expect(
+        await sql`select secret, backup_codes from auth_two_factor where user_id = ${s.member.id}`,
+      ).toEqual(before);
+      const [user] = await sql`select two_factor_enabled from auth_user where id = ${s.member.id}`;
+      expect(user?.two_factor_enabled).toBe(true);
+      // The code, typed in this session, opens them.
+      expect((await enterCode(browser, s.member)).status).toBe(200);
+      for (const path of settingsCalls.slice(0, 2))
+        expect((await post(browser, path, { password: PASSWORD })).status).toBe(200);
+      // An existing setup is never written over.
+      const again = await post(browser, "/two-factor/enable", { password: PASSWORD });
+      expect([again.status, again.body?.code]).toEqual([400, "TOTP_ALREADY_ENABLED"]);
+    },
+  );
+
+  test("wrong codes from a signed-in session lock the code check", async () => {
+    const s = await setting("guesses");
+    await setUp(s.member);
+    const browser = await withCode(s.member);
+    await sql`update auth_session set second_step_at = null where user_id = ${s.member.id}`;
+    const wrong = () => post(browser, "/two-factor/verify-totp", { code: "000000" });
+    for (let i = 0; i < 10; i++) expect((await wrong()).status).toBe(401);
+    const locked = await enterCode(browser, s.member);
+    expect([locked.status, locked.body?.code]).toEqual([429, "ACCOUNT_TEMPORARILY_LOCKED"]);
+  });
+
+  test("a device is never trusted, so the code is asked at every login", async () => {
+    const s = await setting("devices");
+    await setUp(s.member);
+    for (const [path, value] of [
+      ["/two-factor/verify-totp", () => code(s.member)],
+      ["/two-factor/verify-backup-code", () => s.member.backupCodes?.[0] as string],
+    ] as const) {
+      const { browser } = await byPassword(s.member);
+      expect((await post(browser, path, { code: value(), trustDevice: true })).status).toBe(200);
+      await post(browser, "/sign-out");
+      const next = await post(browser, "/sign-in/email", {
+        email: s.member.email,
+        password: PASSWORD,
+      });
+      expect([path, next.body.twoFactorRedirect]).toEqual([path, true]);
+    }
+    // A device trusted before now is asked too.
+    const context = await auth.$context;
+    const identifier = "trust-device-from-before";
+    const hmac = (value: string) => createHmac("sha256", context.secret).update(value);
+    await context.internalAdapter.createVerificationValue({
+      identifier,
+      value: s.member.id,
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+    const value = `${hmac(`${s.member.id}!${identifier}`).digest("base64url")}!${identifier}`;
+    const browser = new Browser();
+    browser.set(
+      "dembrane.trust_device",
+      encodeURIComponent(`${value}.${hmac(value).digest("base64")}`),
+    );
+    const res = await post(browser, "/sign-in/email", {
+      email: s.member.email,
+      password: PASSWORD,
+    });
+    expect(res.body.twoFactorRedirect).toBe(true);
   });
 
   test("the day turns at midnight in Amsterdam", () => {

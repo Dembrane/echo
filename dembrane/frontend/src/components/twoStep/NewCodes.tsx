@@ -4,6 +4,7 @@ import { Alert, Button, PasswordInput, Stack, Text } from "@mantine/core";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { AuthError, newRecoveryCodes } from "@/lib/auth";
 import { testId } from "@/lib/testUtils";
+import { CodeStep } from "./CodeStep";
 import { useTwoStepCatalog } from "./i18n";
 import { loginAgain, RecoveryCodes } from "./RecoveryCodes";
 
@@ -21,9 +22,10 @@ const Form = ({ hasPassword, onDone, later }: NewCodesProps) => {
 	const [error, setError] = useState("");
 	const [stale, setStale] = useState(false);
 	const [pending, setPending] = useState(false);
+	// This login never gave a code, so it gives one before its codes are replaced.
+	const [needsCode, setNeedsCode] = useState(false);
 
-	const make = async (e: FormEvent) => {
-		e.preventDefault();
+	const make = async () => {
 		setPending(true);
 		setError("");
 		try {
@@ -33,6 +35,7 @@ const Form = ({ hasPassword, onDone, later }: NewCodesProps) => {
 			const read =
 				failed instanceof AuthError ? failed.errors[0]?.extensions.code : "";
 			if (read === "TWO_STEP_SIGN_IN_AGAIN") setStale(true);
+			else if (read === "TWO_STEP_CODE_REQUIRED") setNeedsCode(true);
 			else if (read === "INVALID_PASSWORD")
 				setError(t`That password isn't right.`);
 			else setError(t`Something went wrong`);
@@ -40,6 +43,21 @@ const Form = ({ hasPassword, onDone, later }: NewCodesProps) => {
 			setPending(false);
 		}
 	};
+
+	const submit = (e: FormEvent) => {
+		e.preventDefault();
+		void make();
+	};
+
+	if (needsCode)
+		return (
+			<CodeStep
+				onDone={() => {
+					setNeedsCode(false);
+					return make();
+				}}
+			/>
+		);
 
 	if (stale)
 		return (
@@ -80,7 +98,7 @@ const Form = ({ hasPassword, onDone, later }: NewCodesProps) => {
 		);
 
 	return (
-		<form onSubmit={make}>
+		<form onSubmit={submit}>
 			<Stack gap="md">
 				{error && <Alert color="red">{error}</Alert>}
 				<Text size="sm">

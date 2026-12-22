@@ -288,6 +288,44 @@ export async function markSecondStep(db: Db, sessionId: string, at = new Date())
     .where(eq(schema.auth_session.id, sessionId));
 }
 
+const MAX_WRONG_CODES = 10;
+const LOCK_MS = 15 * 60_000;
+
+/**
+ * Takes one try at the code from a signed-in session, before it is checked, so tries sent
+ * at once cannot pass the count together. False while the check is locked.
+ */
+export async function countCodeAttempt(db: Db, userId: string, at = new Date()): Promise<boolean> {
+  const now = at.toISOString();
+  const until = new Date(at.getTime() + LOCK_MS).toISOString();
+  const rows = (await db.execute(sql`
+    update auth_two_factor set
+      failed_verification_count = case when locked_until <= ${now}::timestamptz then 1
+        else coalesce(failed_verification_count, 0) + 1 end,
+      locked_until = case when locked_until <= ${now}::timestamptz then null
+        when coalesce(failed_verification_count, 0) + 1 >= ${MAX_WRONG_CODES} then ${until}::timestamptz
+        else locked_until end
+    where user_id = ${userId}::uuid and (locked_until is null or locked_until <= ${now}::timestamptz)
+    returning 1`)) as unknown as unknown[];
+  if (rows.length > 0) return true;
+  const { auth_two_factor } = schema;
+  const [row] = await db
+    .select({ id: auth_two_factor.id })
+    .from(auth_two_factor)
+    .where(eq(auth_two_factor.userId, userId))
+    .limit(1);
+  // Nothing set up yet: there is no code to guess.
+  return row === undefined;
+}
+
+/** A code was right: the count of wrong ones starts again. */
+export async function clearWrongCodes(db: Db, userId: string): Promise<void> {
+  await db
+    .update(schema.auth_two_factor)
+    .set({ failedVerificationCount: 0, lockedUntil: null })
+    .where(eq(schema.auth_two_factor.userId, userId));
+}
+
 /** Records that this person has seen their recovery codes, or said they have them. */
 export async function markCodesShown(db: Db, userId: string, at = new Date()): Promise<void> {
   const { auth_two_factor } = schema;

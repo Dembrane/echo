@@ -2,12 +2,20 @@ import type { Db } from "@dembrane/db";
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins/two-factor";
-import { forgetSecondSteps, markCodesShown, markSecondStep, requiredOfPerson } from "./two-step";
+import {
+  clearWrongCodes,
+  countCodeAttempt,
+  forgetSecondSteps,
+  markCodesShown,
+  markSecondStep,
+  requiredOfPerson,
+} from "./two-step";
 
 /**
  * Two-step sign-in beyond the password. Better Auth asks for the code after a password; the
  * same question is asked here after an emailed code and Google, using the plugin's own
- * challenge so trusted devices, attempt limits, lockout and recovery codes work alike. An
+ * challenge so attempt limits, lockout and recovery codes work alike. No device is trusted:
+ * the plugin's offer to skip the code for a month is turned down on the way in and out. An
  * organisation's own provider is not challenged at sign-in: where it gives no grounds, the
  * organisation that requires two-step asks for the code before it opens.
  */
@@ -22,7 +30,13 @@ const FRESH = new Set([...ALSO_CHALLENGED, "/sign-in/email", "/sign-up/email"]);
 const CODE_PATHS = new Set(["/two-factor/verify-totp", "/two-factor/verify-backup-code"]);
 const OFF_PATH = "/two-factor/disable";
 const NEW_CODES_PATH = "/two-factor/generate-backup-codes";
-/** Changes to two-step that a password guards, or a recent sign-in where there is none. */
+/** Every route that takes a code, and so could be asked to trust the device. */
+const TAKES_CODE = new Set([...CODE_PATHS, "/two-factor/verify-otp"]);
+/**
+ * Changes to two-step that a password guards, or a recent sign-in where there is none.
+ * With two-step on they also need the code to have been typed in this sign-in: each of
+ * them reads or replaces what the code is made from.
+ */
 const GUARDED = new Set([
   "/two-factor/enable",
   OFF_PATH,
@@ -30,6 +44,16 @@ const GUARDED = new Set([
   NEW_CODES_PATH,
 ]);
 const RECENT_MS = 10 * 60_000;
+
+/** The request's headers without the cookie that would let a device skip the code. */
+function untrusted(headers: Headers | undefined): Headers {
+  const next = new Headers(headers);
+  const kept = (next.get("cookie") ?? "")
+    .split(";")
+    .filter((pair) => !(pair.split("=")[0] ?? "").trim().endsWith("trust_device"));
+  next.set("cookie", kept.join(";"));
+  return next;
+}
 
 /** Set by the organisation sign-in callback only, over anything the request carried. */
 export const PROVIDER_SECOND_STEP_HEADER = "x-sso-second-step";
@@ -89,14 +113,8 @@ export function twoStepSignIn(db: Db, opts: { loginURL: string }) {
     const redirect = BY_REDIRECT.has(ctx.path)
       ? (ctx.context as { returned?: { headers?: Headers | Record<string, string> } }).returned
       : undefined;
-    const answer = (await ask(ctx)) ?? {};
-    if (!data.user.twoFactorEnabled) return answer;
-    if (ctx.context.newSession) {
-      // Let through without a code: a device the person asked to be trusted.
-      await markSecondStep(db, data.session.id);
-      return answer;
-    }
-    if (!BY_REDIRECT.has(ctx.path)) return answer;
+    const answer = (await ask({ ...ctx, headers: untrusted(ctx.headers) })) ?? {};
+    if (!data.user.twoFactorEnabled || !BY_REDIRECT.has(ctx.path)) return answer;
     const next = new Headers(redirect?.headers).get("location");
     const url = new URL(opts.loginURL);
     url.searchParams.set("two_step", "code");
@@ -138,6 +156,21 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
     hooks: {
       before: [
         {
+          matcher: (context) => TAKES_CODE.has(context.path ?? ""),
+          handler: createAuthMiddleware(async (ctx) => {
+            const body = ctx.body as Record<string, unknown> | undefined;
+            // The sign-in challenge counts its own attempts; a signed-in session has no
+            // other limit on guessing.
+            const found = await getSessionFromCtx(ctx);
+            if (found && !(await countCodeAttempt(db, found.user.id)))
+              throw new APIError("TOO_MANY_REQUESTS", {
+                code: "ACCOUNT_TEMPORARILY_LOCKED",
+                message: "Too many tries. Try again later",
+              });
+            if (body?.trustDevice) return { context: { body: { ...body, trustDevice: false } } };
+          }),
+        },
+        {
           matcher: (context) => GUARDED.has(context.path ?? ""),
           handler: createAuthMiddleware(async (ctx) => {
             const found = await getSessionFromCtx(ctx);
@@ -149,6 +182,12 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
                 message: "An organisation you belong to requires two-step sign-in",
               });
             await recentOrPassword(ctx, found.user.id, new Date(found.session.createdAt));
+            const { secondStepAt } = found.session as { secondStepAt?: unknown };
+            if ((found.user as { twoFactorEnabled?: unknown }).twoFactorEnabled && !secondStepAt)
+              throw new APIError("FORBIDDEN", {
+                code: "TWO_STEP_CODE_REQUIRED",
+                message: "Enter your two-step sign-in code first",
+              });
           }),
         },
       ],
@@ -157,9 +196,12 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
           // A code accepted on a session that was already signed in: it has now passed.
           matcher: (context) => CODE_PATHS.has(context.path ?? ""),
           handler: createAuthMiddleware(async (ctx) => {
-            if (ctx.context.returned instanceof APIError || ctx.context.newSession) return;
-            const current = ctx.context.session ?? (await getSessionFromCtx(ctx));
-            if (current) await markSecondStep(db, current.session.id);
+            if (ctx.context.returned instanceof APIError) return;
+            const made = ctx.context.newSession;
+            const current = made ?? ctx.context.session ?? (await getSessionFromCtx(ctx));
+            if (!current) return;
+            await clearWrongCodes(db, current.user.id);
+            if (!made) await markSecondStep(db, current.session.id);
           }),
         },
         {
