@@ -23,7 +23,7 @@ import {
   recordSignIn,
   STAFF_KEY_PREFIX,
 } from "./overlap";
-import { pendingProvider, sessionSecondStep, twoStepRules, twoStepSignIn } from "./second-step";
+import { sessionSecondStep, twoStepRules, twoStepSignIn } from "./second-step";
 
 export interface AuthOptions {
   readonly db: Db;
@@ -281,9 +281,7 @@ export function createAuth(opts: AuthOptions) {
                 .limit(1);
               return user?.email;
             });
-            // A code finishing a provider sign-in keeps what that sign-in proved.
-            const pending = await pendingProvider(ctx);
-            const ssoTenantId = pending ? pending.ssoTenantId : sessionTenant(ctx, session);
+            const ssoTenantId = sessionTenant(ctx, session);
             await refuseSecondStep(opts.db, ctx?.path, session.userId, ssoTenantId);
             const [row] = await opts.db
               .select({ status: schema.directus_users.status })
@@ -303,10 +301,8 @@ export function createAuth(opts: AuthOptions) {
                 ...session,
                 ...hold,
                 ssoTenantId,
-                authenticatedAt: pending
-                  ? pending.authenticatedAt && new Date(pending.authenticatedAt)
-                  : sessionAuthenticatedAt(ctx, session),
-                ...sessionSecondStep(ctx, session, pending),
+                authenticatedAt: sessionAuthenticatedAt(ctx, session),
+                ...sessionSecondStep(ctx, session),
                 lastSeenAt: now,
                 lastActiveAt: now,
               },

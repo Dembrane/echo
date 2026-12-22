@@ -43,7 +43,6 @@ export {
   MAX_SKIPS,
   type MemberFacts,
   memberFacts,
-  providerConfirmed,
   requiredOfPerson,
   resetTwoStep,
   type SignIn,

@@ -296,25 +296,6 @@ export async function forgetSecondSteps(db: Db, userId: string): Promise<void> {
     .where(and(eq(schema.auth_session.userId, userId)));
 }
 
-/** Whether an admin of this organisation has confirmed that the provider asks two-step. */
-export async function providerConfirmed(
-  db: Db,
-  orgId: string,
-  provider: TwoStepProvider,
-): Promise<boolean> {
-  const [row] = await db
-    .select({ orgId: schema.org_two_step_provider.org_id })
-    .from(schema.org_two_step_provider)
-    .where(
-      and(
-        eq(schema.org_two_step_provider.org_id, orgId),
-        eq(schema.org_two_step_provider.provider, provider),
-      ),
-    )
-    .limit(1);
-  return row !== undefined;
-}
-
 /**
  * Takes a person's two-step away so they can set it up again: the authenticator and its
  * recovery codes, every trusted device and every sign-in. API keys are not sign-ins and stay.

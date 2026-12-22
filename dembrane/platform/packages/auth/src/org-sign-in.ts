@@ -21,7 +21,7 @@ import {
 import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { DEVICE_ID_HEADER, deviceIdFrom } from "./overlap";
-import { PROVIDER_COUNTS_HEADER, PROVIDER_SECOND_STEP_HEADER } from "./second-step";
+import { PROVIDER_SECOND_STEP_HEADER } from "./second-step";
 import { endLapsedBackup } from "./sso/backup";
 import {
   connectionForEmail,
@@ -43,7 +43,6 @@ import {
   readIdToken,
   type SsoError,
 } from "./sso/entra";
-import { providerConfirmed } from "./two-step";
 
 // Sign-in with an organisation's own Microsoft Entra ID tenant. Every organisation registers
 // the same redirect URI; the server-side state says which connection a callback belongs to.
@@ -531,13 +530,9 @@ export function orgSignIn(
           const asked = flow.data.again && !connection.authTimeSeenAt;
           const provedAt = read.claims.authTime ?? (asked ? read.claims.issuedAt : 0);
           ctx.headers?.set(AUTH_TIME_HEADER, String(provedAt));
-          // Grounds for counting Microsoft as the second step: its token says one was used,
-          // or an admin of this organisation confirmed that their tenant asks for one.
-          // Both always set, for the same reason as above.
+          // Whether the token says a second factor was used. Always set, for the same reason.
           const { secondFactor } = read.claims;
-          const counts = secondFactor || (await providerConfirmed(db, orgId, "microsoft"));
           ctx.headers?.set(PROVIDER_SECOND_STEP_HEADER, secondFactor ? "1" : "0");
-          ctx.headers?.set(PROVIDER_COUNTS_HEADER, counts ? "1" : "0");
           const result = await handleOAuthUserInfo(ctx, {
             userInfo: { id: accountId, email, name: read.claims.name, emailVerified: true },
             account: { providerId: ENTRA_PROVIDER_ID, accountId },

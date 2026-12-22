@@ -565,11 +565,12 @@ run("organisations that require two-step sign-in", () => {
     await require(s.a, s.boss);
     const plain = await byMicrosoft(s.member, { claims: { amr: ["pwd"] } });
     await heldOut(plain.browser, s.a);
-    // With two-step on, dembrane asks its own code after Microsoft.
+    // With two-step on, Microsoft still signs the person in; this organisation asks the code.
     await setUp(s.member, plain.browser);
     const again = await byMicrosoft(s.member);
-    expect(again.to.searchParams.get("two_step")).toBe("code");
-    expect(await signedInAs(again.browser)).toBeNull();
+    expect(again.to.href).toBe(`${DASHBOARD}/home`);
+    expect(await signedInAs(again.browser)).toBe(s.member.email);
+    await heldOut(again.browser, s.a);
     expect((await enterCode(again.browser, s.member)).status).toBe(200);
     await open(again.browser, s.a);
     const [row] = await sql`select sso_tenant_id from auth_session
