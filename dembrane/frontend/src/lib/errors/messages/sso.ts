@@ -38,6 +38,10 @@ export const sso = {
 		id: "error.sso.enforce_needs_domain",
 		message: "First verify a domain.",
 	}),
+	"sso.enforce_needs_second_step": msg({
+		id: "error.sso.enforce_needs_second_step",
+		message: "First confirm that your Microsoft requires two-step sign-in.",
+	}),
 	"sso.enforce_needs_test": msg({
 		id: "error.sso.enforce_needs_test",
 		message: "First test the sign-in yourself.",

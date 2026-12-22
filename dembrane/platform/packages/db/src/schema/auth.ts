@@ -144,6 +144,8 @@ export const auth_two_factor = pgTable(
     verified: boolean("verified").notNull().default(true),
     failedVerificationCount: integer("failed_verification_count").notNull().default(0),
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    /** When this person was shown recovery codes, or said they had them; null asks once. */
+    codesShownAt: timestamp("codes_shown_at", { withTimezone: true }),
   },
   (t) => [index("auth_two_factor_user_id_index").on(t.userId)],
 );

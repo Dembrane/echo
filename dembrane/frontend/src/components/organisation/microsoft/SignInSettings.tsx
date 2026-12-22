@@ -11,7 +11,6 @@ import { useRisky } from "@/components/risky/useRisky";
 import { ConnectionForm } from "./ConnectionForm";
 import { ConnectionSummary } from "./ConnectionSummary";
 import { DomainList } from "./DomainList";
-import { Enforcement } from "./Enforcement";
 import { Intro } from "./Intro";
 import { SecretAlert } from "./SecretAlert";
 import { SetUpNotice, SetupEntry } from "./SetupEntry";
@@ -24,14 +23,13 @@ const READ_ONCE = [...FROM_MICROSOFT, EDIT_PARAM, DONE_PARAM];
 
 /**
  * What the page came back from Microsoft with, taken out of the address once read: a test's
- * result, or a return from a change that ended the admin's own session.
+ * result, and the mark of a return from a change that ended the admin's own session.
  */
 function useReturn() {
 	const [params, setParams] = useSearchParams();
 	const [came] = useState(() => {
 		const error = asSsoError(params.get("sso_error"));
 		return {
-			afterChange: params.has(BACK_PARAM),
 			// Just finished setting up.
 			done: params.has(DONE_PARAM),
 			edit: params.has(EDIT_PARAM),
@@ -55,7 +53,7 @@ function useReturn() {
 /** Security and privacy > Sign-in: Microsoft Entra ID. */
 export const SignInSettings = ({ orgId }: { orgId: string }) => {
 	const query = useSignInQuery(orgId);
-	const { afterChange, done, edit, test: testResult } = useReturn();
+	const { done, edit, test: testResult } = useReturn();
 	const [testError, setTestError] = useState(
 		testResult?.ok === false ? testResult.error : null,
 	);
@@ -160,7 +158,6 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 						domains={state.domains}
 						enforced={connection.enforced}
 					/>
-					<Enforcement orgId={orgId} state={state} reveal={afterChange} />
 				</>
 			)}
 			{connection && !entry && (

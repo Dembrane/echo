@@ -1731,6 +1731,10 @@ msgid "audit.action.person.erase"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.person.two_step_reset"
+msgstr "Zwei-Faktor-Anmeldung einer Person zurückgesetzt"
+
+#. js-lingui-explicit-id
 msgid "audit.action.participant.email_export"
 msgstr ""
 
@@ -1796,27 +1800,27 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr ""
+msgstr "Zwei-Faktor-Anmeldung eingerichtet"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr ""
+msgstr "Zwei-Faktor-Anmeldung aktiviert"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr ""
+msgstr "Zwei-Faktor-Anmeldung deaktiviert"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr ""
+msgstr "Code der Zwei-Faktor-Anmeldung eingegeben"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_code_request"
-msgstr ""
+msgstr "Code der Zwei-Faktor-Anmeldung angefordert"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.backup_codes_create"
-msgstr ""
+msgstr "Wiederherstellungscodes erstellt"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_check"

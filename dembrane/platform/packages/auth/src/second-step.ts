@@ -2,7 +2,7 @@ import type { Db } from "@dembrane/db";
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins/two-factor";
-import { forgetSecondSteps, markSecondStep, requiredOfPerson } from "./two-step";
+import { forgetSecondSteps, markCodesShown, markSecondStep, requiredOfPerson } from "./two-step";
 
 /**
  * Two-step sign-in beyond the password. Better Auth asks for the code after a password; the
@@ -21,12 +21,13 @@ const BY_REDIRECT = new Set(["/callback/:id"]);
 const FRESH = new Set([...ALSO_CHALLENGED, "/sign-in/email", "/sign-up/email"]);
 const CODE_PATHS = new Set(["/two-factor/verify-totp", "/two-factor/verify-backup-code"]);
 const OFF_PATH = "/two-factor/disable";
+const NEW_CODES_PATH = "/two-factor/generate-backup-codes";
 /** Changes to two-step that a password guards, or a recent sign-in where there is none. */
 const GUARDED = new Set([
   "/two-factor/enable",
   OFF_PATH,
   "/two-factor/get-totp-uri",
-  "/two-factor/generate-backup-codes",
+  NEW_CODES_PATH,
 ]);
 const RECENT_MS = 10 * 60_000;
 
@@ -159,6 +160,19 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
             if (ctx.context.returned instanceof APIError || ctx.context.newSession) return;
             const current = ctx.context.session ?? (await getSessionFromCtx(ctx));
             if (current) await markSecondStep(db, current.session.id);
+          }),
+        },
+        {
+          // New codes, or the first code of a setup: either way they are on screen now.
+          matcher: (context) =>
+            context.path === NEW_CODES_PATH || context.path === "/two-factor/verify-totp",
+          handler: createAuthMiddleware(async (ctx) => {
+            if (ctx.context.returned instanceof APIError) return;
+            const { session, newSession } = ctx.context;
+            const setUp = Boolean(session && newSession && !session.user.twoFactorEnabled);
+            if (ctx.path !== NEW_CODES_PATH && !setUp) return;
+            const userId = (newSession ?? session ?? (await getSessionFromCtx(ctx)))?.user.id;
+            if (userId) await markCodesShown(db, userId);
           }),
         },
         {

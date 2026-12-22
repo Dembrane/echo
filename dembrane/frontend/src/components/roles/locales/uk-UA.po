@@ -389,12 +389,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Ця роль має дозволи, яких у Вас немає, тому Ви не можете її змінити."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification off"
-msgstr "Двоетапна перевірка вимкнена"
+msgid "Two-step sign-in off"
+msgstr "Двоетапний вхід вимкнено"
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification on"
-msgstr "Двоетапна перевірка увімкнена"
+msgid "Two-step sign-in on"
+msgstr "Двоетапний вхід увімкнено"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification off"
+#~ msgstr "Двоетапна перевірка вимкнена"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification on"
+#~ msgstr "Двоетапна перевірка увімкнена"
 
 #: src/components/roles/permissions.ts
 msgid "Use chat"

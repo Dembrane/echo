@@ -40,6 +40,8 @@ export const org_sso_connection = pgTable(
     lastError: text("last_error"),
     lastTestedAt: timestamp("last_tested_at", { withTimezone: true }),
     lastTestedBy: uuid("last_tested_by"),
+    /** The token of that test said a second step was used. */
+    testedSecondStep: boolean("tested_second_step").notNull().default(false),
     /**
      * When a token from this app registration first carried auth_time. From then on a
      * sign-in without it never counts as recent.

@@ -42,7 +42,12 @@ export const SignInSummary = ({ orgId }: { orgId: string }) => {
 			{(signIn.data?.connection || policy.data || twoStep.data) && (
 				<KeyValues keyWidth={196}>
 					{twoStep.data && <TwoStepSummaryRow state={twoStep.data} />}
-					{signIn.data && <MicrosoftRows state={signIn.data} />}
+					{signIn.data && (
+						<MicrosoftRows
+							state={signIn.data}
+							twoStepRequired={twoStep.data?.required}
+						/>
+					)}
 					{policy.data && <SessionPolicyRows policy={policy.data} />}
 				</KeyValues>
 			)}

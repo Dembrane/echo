@@ -5271,12 +5271,12 @@ msgid "Different perspectives and trade-offs"
 msgstr "Différentes perspectives et compromis"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Disable 2FA"
-msgstr "Désactiver 2FA"
+#~ msgid "Disable 2FA"
+#~ msgstr "Désactiver 2FA"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Disable two-factor authentication"
-msgstr "Désactiver l'authentification à deux facteurs"
+#~ msgid "Disable two-factor authentication"
+#~ msgstr "Désactiver l'authentification à deux facteurs"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
 msgid "Disabled"
@@ -5381,6 +5381,7 @@ msgid "Does not update on its own. Updated {updatedAgo}."
 msgstr "Ne s'actualise pas automatiquement. Mis à jour {updatedAgo}."
 
 #: src/routes/onboarding/OnboardingRoute.tsx
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/invite/InviteModal.tsx
 #: src/components/conversation/ConversationsMiniList.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -5774,16 +5775,16 @@ msgid "Enable"
 msgstr "Activer"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enable 2FA"
-msgstr "Activer 2FA"
+#~ msgid "Enable 2FA"
+#~ msgstr "Activer 2FA"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Enable participation"
 msgstr "Activer la participation"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enable two-factor authentication"
-msgstr "Activer l'authentification à deux facteurs"
+#~ msgid "Enable two-factor authentication"
+#~ msgstr "Activer l'authentification à deux facteurs"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -5828,8 +5829,12 @@ msgid "Enter a secret key"
 msgstr "Entrez une clé secrète"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enter a valid code to turn off two-factor authentication."
-msgstr "Entrez un code valide pour désactiver l'authentification à deux facteurs."
+#~ msgid "Enter a valid code to turn off two-factor authentication."
+#~ msgstr "Entrez un code valide pour désactiver l'authentification à deux facteurs."
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Enter a valid code to turn off two-step sign-in."
+msgstr "Saisissez un code valide pour désactiver la connexion en deux étapes."
 
 #: src/routes/auth/Register.tsx
 msgid "Enter a valid email address"
@@ -7854,8 +7859,12 @@ msgid "Keep {tier} until a date"
 msgstr "Conserver {tier} jusqu'à une date"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
-msgstr "Sécurisez l'accès avec un code à usage unique de votre application d'authentification. Activez ou désactivez l'authentification à deux facteurs pour ce compte."
+msgid "Keep access secure with a one-time code from your authenticator app."
+msgstr "Sécurisez l'accès avec un code à usage unique de votre application d'authentification."
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+#~ msgid "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
+#~ msgstr "Sécurisez l'accès avec un code à usage unique de votre application d'authentification. Activez ou désactivez l'authentification à deux facteurs pour ce compte."
 
 #: src/components/workspace/gateWalls.ts
 msgid "keep analysing with popcorn"
@@ -9220,6 +9229,11 @@ msgstr "Nouveau mot de passe"
 #: src/components/release/releaseHistory.ts
 msgid "New projects no longer add dembrane as a default transcription term."
 msgstr "Les nouveaux projets n'ajoutent plus dembrane comme terme de transcription par défaut."
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "New recovery codes"
+msgstr "Nouveaux codes de récupération"
 
 #: src/features/support/parts.tsx
 #: src/features/support/SupportRoute.tsx
@@ -13145,6 +13159,10 @@ msgstr "Enregistrer la remise"
 msgid "Save template"
 msgstr "Enregistrer le modèle"
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
+msgstr "Conservez ces codes de récupération. Chacun vous connecte une fois si vous perdez votre téléphone."
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -16918,6 +16936,7 @@ msgstr "Vous souhaitez rejoindre une organisation existante ?"
 msgid "Turn conversations into live slides. Run a live session or an on-demand analysis, present to the room and trace insights to their sources."
 msgstr "Transforme les conversations en diapositives en direct. Lance une session en direct ou une analyse à la demande, présente au groupe et retrouve les sources des observations."
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx
 msgid "Turn off"
 msgstr "Désactiver"
@@ -16926,6 +16945,11 @@ msgstr "Désactiver"
 msgid "Turn off MCP access?"
 msgstr "Désactiver l'accès MCP ?"
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Turn off two-step sign-in"
+msgstr "Désactiver la connexion en deux étapes"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/agent-access/YourOrganisations.tsx
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx
 msgid "Turn on"
@@ -16938,6 +16962,10 @@ msgstr "Activer l'accès MCP ?"
 #: src/components/popcorn/PopcornIntroModal.tsx
 msgid "Turn on popcorn"
 msgstr "Activer Popcorn"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Turn on two-step sign-in"
+msgstr "Activer la connexion en deux étapes"
 
 #: src/components/ai-provider/Overview.tsx
 msgid "Turned on"
@@ -16960,16 +16988,28 @@ msgid "Tutorial"
 msgstr "Tutoriel"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Two-factor authentication"
-msgstr "Authentification à deux facteurs"
+#~ msgid "Two-factor authentication"
+#~ msgstr "Authentification à deux facteurs"
 
 #: src/components/settings/hooks/index.ts
-msgid "Two-factor authentication disabled"
-msgstr "Authentification à deux facteurs désactivée"
+#~ msgid "Two-factor authentication disabled"
+#~ msgstr "Authentification à deux facteurs désactivée"
 
 #: src/components/settings/hooks/index.ts
-msgid "Two-factor authentication enabled"
-msgstr "Authentification à deux facteurs activée"
+#~ msgid "Two-factor authentication enabled"
+#~ msgstr "Authentification à deux facteurs activée"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Two-step sign-in"
+msgstr "Connexion en deux étapes"
+
+#: src/components/settings/hooks/index.ts
+msgid "Two-step sign-in is off"
+msgstr "La connexion en deux étapes est désactivée"
+
+#: src/components/settings/hooks/index.ts
+msgid "Two-step sign-in is on"
+msgstr "La connexion en deux étapes est activée"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx

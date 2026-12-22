@@ -56,7 +56,10 @@ export const useEnableTwoFactorMutation = () => {
 
 	return useMutation({
 		mutationFn: async ({ otp, secret }: { otp: string; secret: string }) => {
-			await postApi("/user-settings/tfa/enable", { otp, secret });
+			return postApi<{ backup_codes?: string[] }>("/user-settings/tfa/enable", {
+				otp,
+				secret,
+			});
 		},
 		onError: (error: Error) => {
 			if (isOtpInvalid(error)) {
@@ -69,7 +72,7 @@ export const useEnableTwoFactorMutation = () => {
 			queryClient.invalidateQueries({
 				queryKey: ["users", "me"],
 			});
-			toast.success(t`Two-factor authentication enabled`);
+			toast.success(t`Two-step sign-in is on`);
 		},
 	});
 };
@@ -92,7 +95,7 @@ export const useDisableTwoFactorMutation = () => {
 			queryClient.invalidateQueries({
 				queryKey: ["users", "me"],
 			});
-			toast.success(t`Two-factor authentication disabled`);
+			toast.success(t`Two-step sign-in is off`);
 		},
 	});
 };

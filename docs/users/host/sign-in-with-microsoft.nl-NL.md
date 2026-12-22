@@ -113,15 +113,21 @@ vraagt dembrane erom voordat die organisatie opengaat.
 Kies "Inloggen testen" en log bij Microsoft in met een account waarvan het e-mailadres op een
 geverifieerd domein staat. De test verandert geen account en je blijft ingelogd zoals je was.
 
-## 4. Verplicht maken (optioneel)
+## 4. Afronden
 
-Kies "Inloggen met Microsoft verplichten", of "Afronden zonder verplichten" om mensen op je
-domein Microsoft naast hun wachtwoord te laten gebruiken. Verplichten kan later ook op de
-pagina "Inloggen", waar je ook meer domeinen toevoegt.
+Kies "Instellen afronden". Mensen op je domein kunnen nu Microsoft gebruiken, naast hun
+wachtwoord.
 
-Verplichten kan zodra een domein geverifieerd is en je eigen test is geslaagd sinds de laatste
-wijziging van de koppeling. dembrane laat eerst zien om hoeveel accounts het gaat, ook accounts
-die niet in je organisatie zitten.
+## Verplicht het
+
+Microsoft verplichten hoort bij [tweestapsverificatie](./require-two-step-sign-in.nl-NL.md): zet
+op de pagina "Inloggen" "Tweestapsverificatie is verplicht" aan en kies onder "Hoe leden eraan
+voldoen" voor "Alleen Microsoft".
+
+Dat kan zodra een domein geverifieerd is, je eigen test is geslaagd sinds de laatste wijziging
+van de koppeling, en "Onze Microsoft vereist tweestapsverificatie, dus elke Microsoft-login
+telt" is aangevinkt of je testlogin een tweede stap meldde. dembrane laat eerst zien om hoeveel
+accounts het gaat, ook accounts die niet in je organisatie zitten.
 
 Vanaf dan, voor elk adres op je geverifieerde domeinen:
 
@@ -164,7 +170,8 @@ niemand vanzelf toe aan je organisatie: nodig mensen uit zoals je gewend bent.
 Is inloggen met Microsoft ingesteld, dan staat onderaan de pagina "Inloggen" het deel
 "Verwijderen of uitzetten":
 
-- "Verplichting stoppen", zolang het verplicht is.
+- "Verplichting stoppen", zolang het verplicht is en tweestapsverificatie niet. Zolang
+  tweestapsverificatie verplicht is, kies je in plaats daarvan "Authenticator-app of Microsoft".
 - "Vangnet verwijderen", zolang het verplicht is en het vangnet voor eigenaren aanstaat.
 - "Verwijderen" bij elk geverifieerd domein, zolang het verplicht is. Is het niet verplicht, dan
   staat alleen het laatste geverifieerde domein hier en hebben de andere "Verwijderen" onder

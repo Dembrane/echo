@@ -63,24 +63,39 @@ const org = (over: Partial<TwoStepOrg> = {}): TwoStepOrg => ({
 	...over,
 });
 
-const answer = (orgs: TwoStepOrg[]) =>
+const answer = (orgs: TwoStepOrg[], codesDue = false) =>
 	new Response(
-		JSON.stringify({ account_set_up: false, has_password: true, orgs }),
+		JSON.stringify({
+			account_set_up: false,
+			codes_due: codesDue,
+			has_password: true,
+			orgs,
+		}),
 		{ headers: { "Content-Type": "application/json" } },
 	);
 
 /** The gate at a path, for someone who stands in Harbour as given. */
-function show(path: string, asked: TwoStepOrg) {
+function show(path: string, asked: TwoStepOrg, codesDue = false) {
 	const calls: string[] = [];
+	const sent: unknown[] = [];
 	let standing = asked;
+	let due = codesDue;
 	vi.stubGlobal(
 		"fetch",
-		vi.fn(async (input: RequestInfo | URL) => {
+		vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
 			const url = String(input);
+			if (url.endsWith("/two-factor/generate-backup-codes")) {
+				sent.push(JSON.parse(String(init?.body)));
+				return new Response(
+					JSON.stringify({ backupCodes: ["abcde-fghij"], status: true }),
+					{ headers: { "Content-Type": "application/json" } },
+				);
+			}
+			if (url.endsWith("/codes-seen")) due = false;
 			calls.push(url.replace(/^.*\/v2\//, ""));
 			if (url.endsWith("/skip"))
 				standing = { ...asked, skips_left: 1, state: "skipped" };
-			return answer([standing]);
+			return answer([standing], due);
 		}),
 	);
 	render(
@@ -96,7 +111,7 @@ function show(path: string, asked: TwoStepOrg) {
 			</I18nProvider>
 		</QueryClientProvider>,
 	);
-	return calls;
+	return Object.assign(calls, { sent });
 }
 
 describe("the two-step gate", () => {
@@ -132,5 +147,34 @@ describe("the two-step gate", () => {
 			expect(screen.queryByTestId("two-step-screen")).toBeNull();
 			cleanup();
 		}
+	});
+
+	it("asks once for recovery codes, and takes Not now as the answer", async () => {
+		const calls = show("/o/o1/overview", org({ state: "met" }), true);
+		fireEvent.click(await screen.findByTestId("recovery-codes-later"));
+		await vi.waitFor(() => expect(calls).toContain("me/two-step/codes-seen"));
+		await vi.waitFor(() =>
+			expect(screen.queryByTestId("recovery-codes-due")).toBeNull(),
+		);
+		expect(screen.getByText("the organisation")).toBeTruthy();
+		expect(calls.sent).toEqual([]);
+	});
+
+	it("makes new codes after the password, and shows them once", async () => {
+		show("/o/o1/overview", org({ state: "met" }), true);
+		const make = (await screen.findByTestId(
+			"recovery-codes-make",
+		)) as HTMLButtonElement;
+		screen.getByText("Any recovery codes you have now stop working.");
+		expect(make.disabled).toBe(true);
+		fireEvent.change(screen.getByTestId("recovery-codes-password"), {
+			target: { value: "a-long-enough-password" },
+		});
+		fireEvent.click(make);
+		await screen.findByText("abcde-fghij");
+		fireEvent.click(screen.getByTestId("recovery-codes-done"));
+		await vi.waitFor(() =>
+			expect(screen.queryByText("abcde-fghij")).toBeNull(),
+		);
 	});
 });

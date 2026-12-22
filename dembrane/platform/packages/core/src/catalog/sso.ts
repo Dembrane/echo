@@ -84,6 +84,12 @@ export const sso = {
     description:
       "Microsoft sign-in was required without the caller's own passing test since the last change.",
   },
+  "sso.enforce_needs_second_step": {
+    action: "fix_input",
+    detail: "Confirm that your Microsoft requires two-step sign-in first",
+    description:
+      "Microsoft sign-in was required in an organisation that requires two-step sign-in, without an admin's confirmation or a test login that reported a second step.",
+  },
   "sso.app_not_in_tenant": {
     action: "fix_input",
     detail: "This app is not in tenant {tenant}",

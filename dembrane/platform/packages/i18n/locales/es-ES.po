@@ -1731,6 +1731,10 @@ msgid "audit.action.person.erase"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.person.two_step_reset"
+msgstr "Restablecer la verificación en dos pasos de una persona"
+
+#. js-lingui-explicit-id
 msgid "audit.action.participant.email_export"
 msgstr ""
 
@@ -1796,27 +1800,27 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr ""
+msgstr "Configurar la verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr ""
+msgstr "Activar la verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr ""
+msgstr "Desactivar la verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr ""
+msgstr "Introducir el código de verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_code_request"
-msgstr ""
+msgstr "Solicitar el código de verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.backup_codes_create"
-msgstr ""
+msgstr "Crear códigos de recuperación"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_check"
@@ -2400,11 +2404,11 @@ msgstr "Dejar de exigir la verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.provider_confirm"
-msgstr "Contar un proveedor de inicio de sesión como dos pasos"
+msgstr "Contar un proveedor de inicio de sesión como verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.provider_unconfirm"
-msgstr "Dejar de contar un proveedor de inicio de sesión como dos pasos"
+msgstr "Dejar de contar un proveedor de inicio de sesión como verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.reset"
@@ -2412,7 +2416,7 @@ msgstr "Restablecer la verificación en dos pasos de un miembro"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.skip"
-msgstr "Omitir por hoy la configuración de dos pasos"
+msgstr "Omitir por hoy la configuración de la verificación en dos pasos"
 
 #. js-lingui-explicit-id
 msgid "audit.object.two_step_policy"

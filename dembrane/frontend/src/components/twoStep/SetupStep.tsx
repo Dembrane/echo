@@ -4,12 +4,10 @@ import {
 	Alert,
 	Button,
 	Code,
-	CopyButton,
 	Group,
 	Loader,
 	PasswordInput,
 	PinInput,
-	SimpleGrid,
 	Stack,
 	Text,
 } from "@mantine/core";
@@ -17,13 +15,13 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { QRCode } from "@/components/common/QRCode";
 import {
 	AuthError,
-	signOut,
 	startTwoStepSetup,
 	type TwoStepEnrolment,
 	verifyTwoStepCode,
 } from "@/lib/auth";
 import { testId } from "@/lib/testUtils";
 import { useTwoStepCatalog } from "./i18n";
+import { loginAgain, RecoveryCodes } from "./RecoveryCodes";
 
 export interface SetupStepProps {
 	/** Accounts with a password confirm it first. */
@@ -35,12 +33,6 @@ export interface SetupStepProps {
 }
 
 const secretOf = (uri: string) => new URL(uri).searchParams.get("secret") ?? "";
-
-/** Log out and in again, for an account with no password whose login is not fresh. */
-const loginAgain = async () => {
-	await signOut().catch(() => {});
-	window.location.assign("/login");
-};
 
 const Form = ({ hasPassword, onDone, onStarted }: SetupStepProps) => {
 	const [password, setPassword] = useState("");
@@ -119,24 +111,7 @@ const Form = ({ hasPassword, onDone, onStarted }: SetupStepProps) => {
 						your phone.
 					</Trans>
 				</Text>
-				<SimpleGrid cols={2} spacing="xs">
-					{enrolment.backupCodes.map((c) => (
-						<Code key={c} fz="sm" p={8} ta="center">
-							{c}
-						</Code>
-					))}
-				</SimpleGrid>
-				<CopyButton value={enrolment.backupCodes.join("\n")}>
-					{({ copied, copy }) => (
-						<Button
-							variant="outline"
-							onClick={copy}
-							{...testId("two-step-copy-codes")}
-						>
-							{copied ? <Trans>Copied</Trans> : <Trans>Copy codes</Trans>}
-						</Button>
-					)}
-				</CopyButton>
+				<RecoveryCodes codes={enrolment.backupCodes} />
 				<Button
 					variant="filled"
 					size="md"

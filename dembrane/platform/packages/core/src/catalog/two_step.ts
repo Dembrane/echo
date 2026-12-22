@@ -41,6 +41,12 @@ export const two_step = {
     detail: "A dembrane support account cannot be reset here",
     description: "An organisation owner resetting the two-step of a dembrane staff account.",
   },
+  "two_step.reset_elsewhere": {
+    action: "contact_support",
+    detail: "Ask dembrane support to reset this person's two-step sign-in",
+    description:
+      "An organisation owner resetting the two-step of someone whose login also opens things outside that organisation.",
+  },
   "two_step.sign_in_again": {
     action: "sign_in",
     detail: "Sign in again to change two-step sign-in",

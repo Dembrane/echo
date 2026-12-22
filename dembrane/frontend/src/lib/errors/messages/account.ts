@@ -35,12 +35,12 @@ export const account = {
 	}),
 	"account.tfa_already_enabled": msg({
 		id: "error.account.tfa_already_enabled",
-		message: "Two-factor authentication is already on for your account.",
+		message: "Two-step sign-in is already on for your account.",
 	}),
 	"account.tfa_not_enabled": msg({
 		id: "error.account.tfa_not_enabled",
 		message:
-			"Two-factor authentication is not on for your account, so there is nothing to switch off.",
+			"Two-step sign-in is not on for your account, so there is nothing to turn off.",
 	}),
 	"account.user_not_found": msg({
 		id: "error.account.user_not_found",

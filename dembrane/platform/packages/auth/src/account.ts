@@ -8,7 +8,7 @@ import { and, eq, isNull, ne, notLike, or } from "drizzle-orm";
 import type { Auth } from "./auth";
 import { STAFF_KEY_PREFIX } from "./overlap";
 import { endLapsedBackup } from "./sso/backup";
-import { forgetSecondSteps, markSecondStep, requiredOfPerson } from "./two-step";
+import { forgetSecondSteps, markCodesShown, markSecondStep, requiredOfPerson } from "./two-step";
 
 const { auth_user, auth_account, auth_session, auth_two_factor, directus_users } = schema;
 
@@ -158,6 +158,16 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
       });
       if (sessionId) await markSecondStep(db, sessionId);
       return "ok";
+    },
+
+    /** The recovery codes of a person with two-step on, to show them; the showing is noted. */
+    async recoveryCodes(userId: string): Promise<string[]> {
+      const row = await twoFactorRow(userId);
+      if (!row?.verified) return [];
+      const c = await ctx();
+      const plain = await symmetricDecrypt({ key: c.secretConfig, data: row.backupCodes });
+      await markCodesShown(db, userId);
+      return JSON.parse(plain) as string[];
     },
 
     /** Turns TOTP off after a valid current code, in both places. */

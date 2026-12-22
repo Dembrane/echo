@@ -17,7 +17,7 @@ import { useSignInCatalog } from "../i18n";
 import { DONE_PARAM, type SignInState, useSignInQuery } from "../useSignIn";
 import { AppStep } from "./AppStep";
 import { DomainStep } from "./DomainStep";
-import { RequireStep } from "./RequireStep";
+import { FinishStep } from "./FinishStep";
 import classes from "./Setup.module.css";
 import { TestStep } from "./TestStep";
 import { useStopSetup } from "./useSetup";
@@ -68,10 +68,10 @@ const Steps = ({ orgId, state }: { orgId: string; state: SignInState }) => {
 				testError={testError}
 				onEditApp={() => editApp(true)}
 			/>
-			<RequireStep
+			<FinishStep
 				orgId={orgId}
 				state={state}
-				onFinished={(how) => navigate(`${signIn}?${DONE_PARAM}=${how}`)}
+				onFinished={() => navigate(`${signIn}?${DONE_PARAM}=optional`)}
 			/>
 			{started && (
 				<div className={classes.foot}>

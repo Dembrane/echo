@@ -1731,6 +1731,10 @@ msgid "audit.action.person.erase"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.person.two_step_reset"
+msgstr "Connexion en deux étapes d'une personne réinitialisée"
+
+#. js-lingui-explicit-id
 msgid "audit.action.participant.email_export"
 msgstr ""
 
@@ -1796,27 +1800,27 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr ""
+msgstr "Connexion en deux étapes configurée"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr ""
+msgstr "Connexion en deux étapes activée"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr ""
+msgstr "Connexion en deux étapes désactivée"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr ""
+msgstr "Code de connexion en deux étapes saisi"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_code_request"
-msgstr ""
+msgstr "Code de connexion en deux étapes demandé"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.backup_codes_create"
-msgstr ""
+msgstr "Codes de récupération créés"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_check"
@@ -2400,11 +2404,11 @@ msgstr "Connexion en deux étapes rendue facultative"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.provider_confirm"
-msgstr "Fournisseur de connexion compté comme deux étapes"
+msgstr "Fournisseur de connexion compté comme connexion en deux étapes"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.provider_unconfirm"
-msgstr "Fournisseur de connexion plus compté comme deux étapes"
+msgstr "Fournisseur de connexion plus compté comme connexion en deux étapes"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.reset"
@@ -2412,7 +2416,7 @@ msgstr "Connexion en deux étapes d'un membre réinitialisée"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.skip"
-msgstr "Configuration des deux étapes ignorée pour aujourd'hui"
+msgstr "Configuration de la connexion en deux étapes ignorée pour aujourd'hui"
 
 #. js-lingui-explicit-id
 msgid "audit.object.two_step_policy"

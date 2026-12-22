@@ -114,7 +114,7 @@ function messageFor(code: string, fallback?: string): string {
 }
 
 /**
- * Signs in with email and password. When the account has two-factor on, the first call
+ * Signs in with email and password. When the account has two-step sign-in on, the first call
  * reports it and the code goes to a second call, matching Directus's INVALID_OTP flow.
  */
 export async function signIn(
@@ -127,7 +127,8 @@ export async function signIn(
 		password,
 	});
 	if (!res.twoFactorRedirect) return clearTimedOut();
-	if (!otp) throw new AuthError("Two-factor code required.", "INVALID_OTP");
+	if (!otp)
+		throw new AuthError("Two-step sign-in code required.", "INVALID_OTP");
 	try {
 		await post("/two-factor/verify-totp", { code: otp });
 	} catch (e) {
@@ -184,6 +185,18 @@ export async function startTwoStepSetup(
 		"/two-factor/enable",
 		password ? { password } : {},
 	);
+}
+
+/**
+ * Fresh recovery codes; the old ones stop working. An account without a password needs a
+ * recent login instead.
+ */
+export async function newRecoveryCodes(password?: string): Promise<string[]> {
+	const res = await post<{ backupCodes: string[] }>(
+		"/two-factor/generate-backup-codes",
+		password ? { password } : {},
+	);
+	return res.backupCodes;
 }
 
 /** What an address's domain says about Microsoft sign-in; never whether the person exists. */

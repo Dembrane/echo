@@ -340,6 +340,11 @@ msgstr "Primero añade tu dominio de correo electrónico."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_second_step"
+msgstr "Primero confirma que tu Microsoft exige la verificación en dos pasos."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
 msgid "error.sso.not_configured"
 msgstr "Primero guarda la conexión con Microsoft."
 
@@ -572,6 +577,11 @@ msgstr "Solo un propietario o administrador puede invitar a alguien que aún no 
 #: src/lib/errors/messages/map.ts
 msgid "error.map.not_a_claim"
 msgstr "Solo se pueden verificar afirmaciones. Elige una afirmación e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_elsewhere"
+msgstr "Solo el soporte de dembrane puede restablecer la verificación en dos pasos de esta persona."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -1596,12 +1606,12 @@ msgstr "Activa primero la verificación en dos pasos para ti."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_already_enabled"
-msgstr "La autenticación en dos pasos ya está activada en tu cuenta."
+msgstr "La verificación en dos pasos ya está activada en tu cuenta."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_not_enabled"
-msgstr "La autenticación en dos pasos no está activada en tu cuenta, así que no hay nada que desactivar."
+msgstr "La verificación en dos pasos no está activada en tu cuenta, así que no hay nada que desactivar."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

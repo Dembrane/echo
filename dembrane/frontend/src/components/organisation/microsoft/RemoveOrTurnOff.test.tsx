@@ -270,7 +270,9 @@ describe("remove or turn off", () => {
 				tenant_id: "t",
 			},
 		});
-		await waitFor(() => expect(calls).toHaveLength(1));
+		await waitFor(() =>
+			expect(calls.filter((c) => c.path === "")).toHaveLength(1),
+		);
 		await new Promise((resolve) => setTimeout(resolve, 20));
 		expect(screen.queryByText("Remove or turn off")).toBeNull();
 	});

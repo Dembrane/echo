@@ -236,6 +236,8 @@ run("organisations that require two-step sign-in", () => {
       clientSecretEnc: await symmetricEncrypt({ key: context.secretConfig, data: SECRET }),
       secretLast4: "0001",
       status: "ok",
+      // As the product writes it: a test matches the row by this moment, to the millisecond.
+      updatedAt: new Date(),
     });
     await database.db.insert(schema.org_sso_domain).values({
       id: newId(),
@@ -712,6 +714,27 @@ run("organisations that require two-step sign-in", () => {
     expect((await call(s.boss, "POST", path(s.owner), { confirm: "owner" })).body.code).toBe(
       "two_step.reset_self",
     );
+    // The member also belongs to another organisation, so this owner may not reset them:
+    // as a member of it, and still as a member of only one of its workspaces.
+    const resettable = async () =>
+      (await call(s.boss, "GET", twoStep(s.a))).body.members.find(
+        (m: Json) => m.user_id === s.member.appUserId,
+      ).resettable;
+    for (const table of ["org_membership", "workspace_membership"] as const) {
+      expect(await resettable()).toBe(false);
+      const refused = await call(s.boss, "POST", path(s.member), { confirm: "member" });
+      expect([refused.status, refused.body.code]).toEqual([403, "two_step.reset_elsewhere"]);
+      expect(JSON.stringify(refused.body)).not.toContain(s.b.name);
+      expect(await signedInAs(browser)).toBe(s.member.email);
+      await sql`update ${sql(table)} set deleted_at = now()
+        where user_id = ${s.member.appUserId}
+          and ${
+            table === "org_membership"
+              ? sql`org_id = ${s.b.id}`
+              : sql`workspace_id = ${s.b.workspace}`
+          }`;
+    }
+    expect(await resettable()).toBe(true);
     expect((await call(s.boss, "POST", path(s.member), { confirm: "nobody" })).status).toBe(400);
     sent.length = 0;
     expect((await call(s.boss, "POST", path(s.member), { confirm: "member" })).status).toBe(200);
@@ -725,6 +748,202 @@ run("organisations that require two-step sign-in", () => {
     await heldOut(back.browser, s.a);
     await setUp(s.member, back.browser);
     await open(back.browser, s.a);
+  });
+
+  test("dembrane support resets someone no organisation's owner may", async () => {
+    const s = await setting("support-reset");
+    const browser = await setUp(s.member);
+    const path = "/api/v2/admin/people/two-step/reset";
+    const body = { email: s.member.email, confirm: s.member.email };
+    // An owner is not staff, and learns nothing about an address.
+    const owner = await call(s.boss, "POST", path, { ...body, email: "nobody@example.org" });
+    expect([owner.status, owner.body.code]).toEqual([403, "access.staff_only"]);
+    const staff = await person("helper@support-reset-staff.example");
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    await sql`update directus_users set role = ${role} where id = ${staff.id}`;
+    const support = (await byPassword(staff)).browser;
+    const unknown = await call(support, "POST", path, { ...body, email: "nobody@example.org" });
+    expect(unknown.status).toBe(404);
+    expect((await call(support, "POST", path, { ...body, confirm: "x" })).status).toBe(400);
+    expect(await signedInAs(browser)).toBe(s.member.email);
+    sent.length = 0;
+    expect((await call(support, "POST", path, body)).status).toBe(200);
+    expect(await signedInAs(browser)).toBeNull();
+    const [account] = await sql`select two_factor_enabled from auth_user where id = ${s.member.id}`;
+    expect(account?.two_factor_enabled).toBe(false);
+    expect(sent.map((j) => j.data.to).sort()).toEqual([s.member.email, s.owner.email].sort());
+    // A sign-in that has aged is asked to log in again first.
+    await sql`update auth_session set created_at = now() - interval '11 minutes'
+      where user_id = ${staff.id}`;
+    const late = await call(support, "POST", path, body);
+    expect([late.status, late.body.code]).toEqual([403, "auth.sign_in_again"]);
+  });
+
+  // ---- recovery codes ----
+
+  const shownAt = async (who: Person) =>
+    (await sql`select codes_shown_at from auth_two_factor where user_id = ${who.id}`)[0]
+      ?.codes_shown_at ?? null;
+
+  test("someone never shown recovery codes is asked once, after a login with a code", async () => {
+    const s = await setting("codes-due");
+    const setup = await setUp(s.member);
+    // Setting up showed them.
+    expect(await shownAt(s.member)).not.toBeNull();
+    expect((await mine(setup)).codes_due).toBe(false);
+    // As for someone who turned two-step on before codes were shown.
+    await sql`update auth_two_factor set codes_shown_at = null where user_id = ${s.member.id}`;
+    const browser = await withCode(s.member);
+    expect((await mine(browser)).codes_due).toBe(true);
+    const seen = await call(browser, "POST", "/api/v2/me/two-step/codes-seen");
+    expect([seen.status, seen.body.codes_due]).toEqual([200, false]);
+    expect((await mine(await withCode(s.member))).codes_due).toBe(false);
+  });
+
+  test("new recovery codes take the old ones out of use", async () => {
+    const s = await setting("codes-new");
+    const browser = await setUp(s.member);
+    const old = s.member.backupCodes as string[];
+    await sql`update auth_two_factor set codes_shown_at = null where user_id = ${s.member.id}`;
+    // With a password, the password is asked.
+    expect((await post(browser, "/two-factor/generate-backup-codes", {})).status).toBe(400);
+    const made = await post(browser, "/two-factor/generate-backup-codes", { password: PASSWORD });
+    expect(made.status).toBe(200);
+    expect(made.body.backupCodes).toHaveLength(10);
+    expect(await shownAt(s.member)).not.toBeNull();
+    const recover = async (backup: string) => {
+      const next = await byPassword(s.member);
+      return (await post(next.browser, "/two-factor/verify-backup-code", { code: backup })).status;
+    };
+    expect(await recover(old[0] as string)).toBe(401);
+    expect(await recover(made.body.backupCodes[0])).toBe(200);
+  });
+
+  test("without a password, new recovery codes need a recent login", async () => {
+    const s = await setting("codes-fresh");
+    await setUp(s.member);
+    const browser = await withCode(s.member);
+    await sql`delete from auth_account where user_id = ${s.member.id} and provider_id = 'credential'`;
+    await sql`update auth_session set created_at = now() - interval '11 minutes'
+      where user_id = ${s.member.id}`;
+    const late = await post(browser, "/two-factor/generate-backup-codes", {});
+    expect([late.status, late.body.code]).toEqual([403, "TWO_STEP_SIGN_IN_AGAIN"]);
+    await sql`update auth_session set created_at = now() where user_id = ${s.member.id}`;
+    expect((await post(browser, "/two-factor/generate-backup-codes", {})).status).toBe(200);
+  });
+
+  test("turning two-step on in account settings answers with the recovery codes", async () => {
+    const s = await setting("codes-settings");
+    const { browser } = await byPassword(s.member);
+    const made = await call(browser, "POST", "/api/user-settings/tfa/generate", {
+      password: PASSWORD,
+    });
+    s.member.secret = made.body.secret;
+    const on = await call(browser, "POST", "/api/user-settings/tfa/enable", {
+      otp: code(s.member),
+      secret: made.body.secret,
+    });
+    expect(on.status).toBe(200);
+    expect(on.body.backup_codes).toHaveLength(10);
+    expect((await mine(browser)).codes_due).toBe(false);
+    const next = await byPassword(s.member);
+    const used = await post(next.browser, "/two-factor/verify-backup-code", {
+      code: on.body.backup_codes[0],
+    });
+    expect(used.status).toBe(200);
+  });
+
+  // ---- Microsoft only ----
+
+  const enforce = (o: Org, by: Browser) =>
+    call(by, "PUT", `/api/v2/orgs/${o.id}/sign-in/enforce`, { enforced: true });
+  /** The admin's own passing test of the connection as it stands, without a second step. */
+  const tested = (o: Org, by: Person) =>
+    sql`update org_sso_connection set last_tested_at = now(), last_tested_by = ${by.appUserId}
+      where org_id = ${o.id}`;
+
+  test.each([
+    [["pwd", "mfa"], true],
+    [["pwd"], false],
+  ])("a test login keeps whether its token said %p", async (amr, said) => {
+    const s = await setting(`tested-${said}`);
+    await connect(s.a, `tested-${said}.example`);
+    const started = await post(s.boss, "/org-sign-in/start", {
+      orgId: s.a.id,
+      test: true,
+      callbackURL: `${DASHBOARD}/home`,
+      errorCallbackURL: LOGIN,
+    });
+    const at = entra.authorize(started.body.url, {
+      claims: { oid: `oid-${s.owner.email}`, email: s.owner.email, amr },
+    });
+    const back = s.boss.take(
+      await app.request(
+        `${API}/api/auth/org-sign-in/callback?${new URLSearchParams(at as Record<string, string>)}`,
+        { headers: s.boss.send() },
+      ),
+    );
+    expect(back.headers.get("location")).toContain("sso_test=ok");
+    const view = (await call(s.boss, "GET", twoStep(s.a))).body;
+    expect(view.providers[0]).toMatchObject({ only: false, token_says: said });
+  });
+
+  test.each(["the admin's confirmation", "the test login's token"])(
+    "Microsoft only takes %s, and reaches only the verified domains",
+    async (grounds) => {
+      const slug = grounds.includes("token") ? "only-token" : "only-word";
+      const s = await setting(slug);
+      await connect(s.a, `${slug}.example`);
+      const guest = await person(`guest@advisers-${slug}.example`);
+      await join(s.a, guest, "member");
+      await require(s.a, s.boss);
+      await tested(s.a, s.owner);
+      // Microsoft alone is not two-step: without grounds it cannot be made the only way.
+      const bare = await enforce(s.a, s.boss);
+      expect([bare.status, bare.body.code]).toEqual([400, "sso.enforce_needs_second_step"]);
+      if (grounds.includes("token"))
+        await sql`update org_sso_connection set tested_second_step = true where org_id = ${s.a.id}`;
+      else
+        await call(s.boss, "PUT", `${twoStep(s.a)}/providers/microsoft`, {
+          confirmed: true,
+          confirm: s.a.name,
+        });
+      expect((await enforce(s.a, s.boss)).status).toBe(200);
+      const view = (await call(s.boss, "GET", twoStep(s.a))).body;
+      expect(view.providers[0].only).toBe(true);
+
+      // On the domain: no password any more.
+      const refused = await post(new Browser(), "/sign-in/email", {
+        email: s.member.email,
+        password: PASSWORD,
+      });
+      expect(refused.status).toBeGreaterThanOrEqual(400);
+      // Outside it: the password stays, and the organisation asks for an authenticator app.
+      const outside = await byPassword(guest);
+      await heldOut(outside.browser, s.a);
+      await setUp(guest, outside.browser);
+      await open(outside.browser, s.a);
+
+      // Lifting the two-step requirement leaves who can log in how as it was.
+      const off = await call(s.boss, "PUT", twoStep(s.a), {
+        required: false,
+        skips_allowed: 0,
+        confirm: s.a.name,
+      });
+      expect(off.body).toMatchObject({ required: false });
+      expect(off.body.providers[0].only).toBe(true);
+    },
+  );
+
+  test("without required two-step, requiring Microsoft asks for no second step", async () => {
+    const s = await setting("only-plain");
+    await connect(s.a, "only-plain.example");
+    await tested(s.a, s.owner);
+    expect((await enforce(s.a, s.boss)).status).toBe(200);
+    const view = (await call(s.boss, "GET", twoStep(s.a))).body;
+    expect(view).toMatchObject({ required: false });
+    expect(view.providers[0]).toMatchObject({ only: true, token_says: false, confirmed: null });
   });
 
   test("an agent follows its person: held once they have no skip left", async () => {

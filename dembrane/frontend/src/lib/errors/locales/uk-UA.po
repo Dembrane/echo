@@ -340,6 +340,11 @@ msgstr "Спочатку додайте свій домен електронно
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_second_step"
+msgstr "Спершу підтвердьте, що ваш Microsoft вимагає двоетапний вхід."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
 msgid "error.sso.not_configured"
 msgstr "Спочатку збережіть підключення до Microsoft."
 
@@ -572,6 +577,11 @@ msgstr "Лише власник чи адміністратор може зап�
 #: src/lib/errors/messages/map.ts
 msgid "error.map.not_a_claim"
 msgstr "Перевіряти на факти можна лише твердження. Виберіть твердження та спробуйте знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_elsewhere"
+msgstr "Скинути двоетапний вхід цієї людини може лише підтримка dembrane."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -1596,12 +1606,12 @@ msgstr "Спочатку увімкніть двоетапний вхід для
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_already_enabled"
-msgstr "Двоетапну перевірку вже ввімкнено для вашого облікового запису."
+msgstr "Двоетапний вхід уже ввімкнено для вашого облікового запису."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_not_enabled"
-msgstr "Двоетапну перевірку не ввімкнено для вашого облікового запису, тому вимикати нічого."
+msgstr "Двоетапний вхід не ввімкнено для вашого облікового запису, тому вимикати нічого."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

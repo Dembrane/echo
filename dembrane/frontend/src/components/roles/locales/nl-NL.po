@@ -389,12 +389,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Deze rol heeft rechten die jij niet hebt, dus je kunt hem niet wijzigen."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification off"
+msgid "Two-step sign-in off"
 msgstr "Tweestapsverificatie uit"
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification on"
+msgid "Two-step sign-in on"
 msgstr "Tweestapsverificatie aan"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification off"
+#~ msgstr "Tweestapsverificatie uit"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification on"
+#~ msgstr "Tweestapsverificatie aan"
 
 #: src/components/roles/permissions.ts
 msgid "Use chat"

@@ -288,6 +288,33 @@ export async function markSecondStep(db: Db, sessionId: string, at = new Date())
     .where(eq(schema.auth_session.id, sessionId));
 }
 
+/** Records that this person has seen their recovery codes, or said they have them. */
+export async function markCodesShown(db: Db, userId: string, at = new Date()): Promise<void> {
+  const { auth_two_factor } = schema;
+  await db
+    .update(auth_two_factor)
+    .set({ codesShownAt: at })
+    .where(and(eq(auth_two_factor.userId, userId), isNull(auth_two_factor.codesShownAt)));
+}
+
+/** Two-step is on and nothing says this person ever had recovery codes to keep. */
+export async function codesNeverShown(db: Db, userId: string): Promise<boolean> {
+  const { auth_two_factor, auth_user } = schema;
+  const [row] = await db
+    .select({ id: auth_two_factor.id })
+    .from(auth_two_factor)
+    .innerJoin(auth_user, eq(auth_user.id, auth_two_factor.userId))
+    .where(
+      and(
+        eq(auth_two_factor.userId, userId),
+        eq(auth_user.twoFactorEnabled, true),
+        isNull(auth_two_factor.codesShownAt),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
 /** Forgets that any session of this person passed two-step: it has just been turned off. */
 export async function forgetSecondSteps(db: Db, userId: string): Promise<void> {
   await db

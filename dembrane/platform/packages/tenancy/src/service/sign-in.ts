@@ -11,6 +11,7 @@ import {
 } from "@dembrane/core";
 import { type RiskGuard, type Signed, typedName } from "@dembrane/http";
 import { isoTimestamp } from "@dembrane/legacy-shape";
+import { sql } from "drizzle-orm";
 import { type Member, requireOnboarded } from "../context";
 import type { Conn } from "../db";
 import { isUuid } from "../db";
@@ -69,6 +70,13 @@ export interface ConnectionInput {
   readonly secret_expires_on: string | null;
 }
 
+/** The token of a test on the connection as it stands now reported a second step. */
+export const testSaysSecondStep = (c: {
+  testedSecondStep: boolean;
+  lastTestedAt: Date | null;
+  updatedAt: Date;
+}) => c.testedSecondStep && c.lastTestedAt !== null && c.lastTestedAt >= c.updatedAt;
+
 const stamp = (d: Date | null) => (d ? isoTimestamp(d.toISOString()) : null);
 
 export function signInService(deps: TenancyDeps) {
@@ -94,6 +102,21 @@ export function signInService(deps: TenancyDeps) {
     c.lastTestedBy === appUserId &&
     c.lastTestedAt !== null &&
     c.lastTestedAt.getTime() >= c.updatedAt.getTime();
+
+  /**
+   * The organisation requires two-step sign-in, and nothing says its Microsoft asks for one:
+   * neither an admin's confirmation nor the token of the current test.
+   */
+  async function lacksSecondStep(conn: Conn, c: ConnectionRow) {
+    const [row] = (await conn.execute(sql`
+      select exists(select 1 from org_two_step_policy p
+          where p.org_id = ${c.orgId}::uuid and p.required)
+        and not exists(select 1 from org_two_step_provider v
+          where v.org_id = ${c.orgId}::uuid and v.provider = 'microsoft') as lacks`)) as unknown as {
+      lacks: boolean;
+    }[];
+    return row?.lacks === true && !testSaysSecondStep(c);
+  }
 
   /** The person named to the owners when they switch something off. */
   async function named(member: Member) {
@@ -353,6 +376,9 @@ export function signInService(deps: TenancyDeps) {
           if (!(await domainsOf(tx, orgId)).some((d) => d.verifiedAt))
             throw new BadRequestError("sso.enforce_needs_domain");
           if (!testedBy(c, member.appUserId)) throw new BadRequestError("sso.enforce_needs_test");
+          // Where two-step is required, "Microsoft only" needs grounds that it is one.
+          if (await lacksSecondStep(tx, c))
+            throw new BadRequestError("sso.enforce_needs_second_step");
         }
         // The body names two settings: the entry says which one this request changed, so
         // removing the backup is not recorded as requiring what was required already.

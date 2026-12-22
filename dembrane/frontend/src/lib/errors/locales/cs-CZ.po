@@ -340,6 +340,11 @@ msgstr "Nejprve přidejte svou e-mailovou doménu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_second_step"
+msgstr "Nejprve potvrďte, že váš Microsoft vyžaduje dvoufázové přihlášení."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
 msgid "error.sso.not_configured"
 msgstr "Nejprve uložte připojení k Microsoftu."
 
@@ -572,6 +577,11 @@ msgstr "Někoho, kdo ještě není členem, může pozvat jen vlastník nebo adm
 #: src/lib/errors/messages/map.ts
 msgid "error.map.not_a_claim"
 msgstr "Ověřovat lze pouze tvrzení. Vyberte tvrzení a zkuste to znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_elsewhere"
+msgstr "Dvoufázové přihlášení této osoby může resetovat jen podpora dembrane."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -1596,12 +1606,12 @@ msgstr "Nejdřív si dvoufázové přihlášení zapněte sami."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_already_enabled"
-msgstr "Dvoufázové ověření je již pro váš účet zapnuté."
+msgstr "Dvoufázové přihlášení je již pro váš účet zapnuté."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_not_enabled"
-msgstr "Dvoufázové ověření není pro váš účet zapnuté, takže není co vypínat."
+msgstr "Dvoufázové přihlášení není pro váš účet zapnuté, takže není co vypínat."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

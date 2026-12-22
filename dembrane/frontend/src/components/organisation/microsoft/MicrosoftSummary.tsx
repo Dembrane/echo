@@ -38,7 +38,14 @@ export const MicrosoftNextStep = ({
 	);
 
 /** Rows of the overview's list: what is set for Microsoft sign-in now. */
-export const MicrosoftRows = ({ state }: { state: SignInState }) => {
+export const MicrosoftRows = ({
+	state,
+	twoStepRequired = false,
+}: {
+	state: SignInState;
+	/** The two-step row then says how it is met, Microsoft only included. */
+	twoStepRequired?: boolean;
+}) => {
 	const { connection, domains } = state;
 	if (!connection) return null;
 	const tester = connection.last_tested_by;
@@ -57,9 +64,9 @@ export const MicrosoftRows = ({ state }: { state: SignInState }) => {
 					</Text>
 				)}
 			</KeyValue>
-			<KeyValue label={t`Require Microsoft sign-in`}>
-				{connection.enforced ? t`On` : t`Off`}
-			</KeyValue>
+			{connection.enforced && !twoStepRequired && (
+				<KeyValue label={t`Require Microsoft sign-in`}>{t`On`}</KeyValue>
+			)}
 			{domains.length > 0 && (
 				<KeyValue label={t`Email domains`}>
 					{domains.map((d) => (

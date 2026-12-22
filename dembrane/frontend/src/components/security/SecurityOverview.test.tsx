@@ -225,7 +225,7 @@ const show = ({
 					lacking: 1,
 					me: { meets: true, set_up: true },
 					members: [],
-					providers: [],
+					providers: [{ only: true, provider: "microsoft" }],
 					required: true,
 					skips_allowed: 2,
 				},
@@ -300,8 +300,11 @@ describe("the Security and privacy overview", () => {
 		expect(value("sign-in", "Microsoft sign-in")).toMatch(
 			/^Test passedTested by Ada Owner on Dec 1, 2026$/,
 		);
-		expect(value("sign-in", "Require Microsoft sign-in")).toBe("On");
-		expect(value("sign-in", "Two-step sign-in")).toBe("Required");
+		// Microsoft only is how two-step is met: one line says both.
+		expect(value("sign-in", "Two-step sign-in")).toBe(
+			"Required, Microsoft only",
+		);
+		expect(screen.queryByText("Require Microsoft sign-in")).toBeNull();
 		expect(value("sign-in", "Email domains")).toBe("harbour.exampleVerified");
 		expect(value("sign-in", "Idle timeout")).toBe("30 minutes");
 		expect(value("sign-in", "Maximum session length")).toBe("12 hours");

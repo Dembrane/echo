@@ -389,12 +389,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Tato role má oprávnění, která nemáte, a proto ji nemůžete změnit."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification off"
-msgstr "Dvoufázové ověření vypnuto"
+msgid "Two-step sign-in off"
+msgstr "Dvoufázové přihlášení vypnuto"
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification on"
-msgstr "Dvoufázové ověření zapnuto"
+msgid "Two-step sign-in on"
+msgstr "Dvoufázové přihlášení zapnuto"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification off"
+#~ msgstr "Dvoufázové ověření vypnuto"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification on"
+#~ msgstr "Dvoufázové ověření zapnuto"
 
 #: src/components/roles/permissions.ts
 msgid "Use chat"

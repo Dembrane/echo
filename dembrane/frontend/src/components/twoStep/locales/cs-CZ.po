@@ -53,9 +53,13 @@ msgstr "{targetName} bude všude odhlášen a při příštím přihlášení si
 msgid "{total, plural, one {# member can open this organisation without it.} other {# members can open this organisation without it.}}"
 msgstr "{total, plural, one {# člen bude moct otevřít tuto organizaci bez něj.} few {# členové budou moct otevřít tuto organizaci bez něj.} many {# člena bude moct otevřít tuto organizaci bez něj.} other {# členů bude moct otevřít tuto organizaci bez něj.}}"
 
+#: src/components/twoStep/HowMet.tsx
+msgid "A Microsoft login counts when it reports a second step."
+msgstr "Přihlášení přes Microsoft se počítá, když hlásí druhý krok."
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "A Microsoft login that reports a second step."
-msgstr "Přihlášení přes Microsoft, které hlásí druhý krok."
+#~ msgid "A Microsoft login that reports a second step."
+#~ msgstr "Přihlášení přes Microsoft, které hlásí druhý krok."
 
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Account settings"
@@ -78,18 +82,30 @@ msgid "Allow more skips?"
 msgstr "Povolit více přeskočení?"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "An authenticator app, with recovery codes."
+#~ msgid "An authenticator app, with recovery codes."
+#~ msgstr "Ověřovací aplikace s obnovovacími kódy."
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "Any recovery codes you have now stop working."
+msgstr "Obnovovací kódy, které teď máte, přestanou platit."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Authenticator app or Microsoft"
+msgstr "Ověřovací aplikace nebo Microsoft"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Authenticator app, with recovery codes."
 msgstr "Ověřovací aplikace s obnovovacími kódy."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Confirmed by {confirmedBy} on {confirmedOn}."
 msgstr "Potvrzeno: {confirmedBy}, {confirmedOn}."
 
-#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copied"
 msgstr "Zkopírováno"
 
-#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copy codes"
 msgstr "Kopírovat kódy"
 
@@ -102,6 +118,7 @@ msgid "Count every Microsoft login?"
 msgstr "Počítat každé přihlášení přes Microsoft?"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Done"
 msgstr "Hotovo"
 
@@ -114,20 +131,58 @@ msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Zadejte 6místný kód z ověřovací aplikace."
 
 #: src/components/twoStep/TwoStepScreen.tsx
-msgid "Enter your two-step code"
-msgstr "Zadejte svůj ověřovací kód"
+#~ msgid "Enter your two-step code"
+#~ msgstr "Zadejte svůj ověřovací kód"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Enter your two-step sign-in code"
+msgstr "Zadejte kód dvoufázového přihlášení"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Every Microsoft login counts."
+msgstr "Počítá se každé přihlášení přes Microsoft."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "For everyone in this organisation and its workspaces."
 msgstr "Pro všechny v této organizaci a jejích pracovních prostorech."
 
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first confirm below that your Microsoft requires two-step sign-in."
+msgstr "Pro volbu Pouze Microsoft nejprve níže potvrďte, že váš Microsoft vyžaduje dvoufázové přihlášení."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first test the sign-in yourself."
+msgstr "Pro volbu Pouze Microsoft si nejprve sami vyzkoušejte přihlášení."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first verify a domain."
+msgstr "Pro volbu Pouze Microsoft nejprve ověřte doménu."
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "Get your recovery codes"
+msgstr "Získejte obnovovací kódy"
+
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Help"
 msgstr "Nápověda"
 
+#: src/components/twoStep/HowMet.tsx
+#: src/components/twoStep/HowMet.tsx
+msgid "How members meet it"
+msgstr "Jak ji členové splní"
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "If you lose your phone, a recovery code gets you in. You haven't been shown any yet."
+msgstr "Když přijdete o telefon, dostanete se dovnitř obnovovacím kódem. Zatím jste žádný neviděli."
+
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Log in again"
 msgstr "Přihlásit se znovu"
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "Log in again to get new recovery codes."
+msgstr "Pro nové obnovovací kódy se přihlaste znovu."
 
 #: src/components/twoStep/SetupStep.tsx
 msgid "Log in again to set up two-step sign-in."
@@ -136,6 +191,14 @@ msgstr "Pro nastavení dvoufázového přihlášení se přihlaste znovu."
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Log out"
 msgstr "Odhlásit se"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Members are asked for an authenticator code too, until you confirm below that your Microsoft requires two-step sign-in."
+msgstr "Po členech se chce i kód z ověřovací aplikace, dokud níže nepotvrdíte, že váš Microsoft vyžaduje dvoufázové přihlášení."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members on {onlyDomains} still sign in with Microsoft."
+msgstr "Členové na {onlyDomains} se nadále přihlašují přes Microsoft."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Members who have used up their skips set it up before they can open this organisation."
@@ -149,9 +212,29 @@ msgstr "Po členech, kteří se přihlašují přes Microsoft, dembrane druhý k
 msgid "Members whose Microsoft login reports no second step set up two-step sign-in in dembrane."
 msgstr "Členové, u nichž přihlášení přes Microsoft nehlásí druhý krok, si nastaví dvoufázové přihlášení v dembrane."
 
+#: src/components/twoStep/HowMet.tsx
+msgid "Members with another email address use an authenticator app."
+msgstr "Členové s jinou e-mailovou adresou používají ověřovací aplikaci."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Microsoft only"
+msgstr "Pouze Microsoft"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Microsoft sign-in is required"
+msgstr "Přihlášení přes Microsoft je povinné"
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "New recovery codes"
+msgstr "Nové obnovovací kódy"
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "None"
 msgstr "Žádné"
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "Not now"
+msgstr "Teď ne"
 
 #: src/components/twoStep/TwoStepSummaryRow.tsx
 msgid "Not required"
@@ -160,6 +243,10 @@ msgstr "Není povinné"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Not set up"
 msgstr "Nenastaveno"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Only dembrane support can reset this"
+msgstr "Resetovat to může jen podpora dembrane"
 
 #. placeholder {0}: o.name
 #: src/components/twoStep/TwoStepScreen.tsx
@@ -178,6 +265,11 @@ msgstr "Nebo zadejte tento klíč:"
 msgid "Our Microsoft requires two-step sign-in, so every Microsoft login counts"
 msgstr "Náš Microsoft vyžaduje dvoufázové přihlášení, takže se počítá každé přihlášení přes Microsoft"
 
+#: src/components/twoStep/HowMet.tsx
+#: src/components/twoStep/HowMet.tsx
+msgid "Owners with two-step sign-in can still use their password"
+msgstr "Vlastníci s dvoufázovým přihlášením mohou dál používat heslo"
+
 #: src/components/twoStep/CodeStep.tsx
 msgid "Recovery code"
 msgstr "Obnovovací kód"
@@ -194,6 +286,14 @@ msgstr "Vyžadovat dvoufázové přihlášení?"
 msgid "Required"
 msgstr "Povinné"
 
+#: src/components/twoStep/HowMet.tsx
+msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
+msgstr "Vyžadováno pro {domains}. Hesla, kódy z e-mailu, registrace a obnovení hesla jsou pro tyto adresy vypnuté."
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Required, Microsoft only"
+msgstr "Povinné, pouze Microsoft"
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Reset"
 msgstr "Resetovat"
@@ -207,6 +307,7 @@ msgid "Reset two-step sign-in?"
 msgstr "Resetovat dvoufázové přihlášení?"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
 msgstr "Uložte si tyto obnovovací kódy. Každý vás jednou přihlásí, když přijdete o telefon."
 
@@ -217,6 +318,10 @@ msgstr "Naskenujte to ověřovací aplikací a zadejte 6místný kód, který zo
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Set up"
 msgstr "Nastaveno"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Set up Microsoft sign-in to require it"
+msgstr "Nastavte přihlášení přes Microsoft, abyste ho mohli vyžadovat"
 
 #: src/components/twoStep/TwoStepScreen.tsx
 #: src/components/twoStep/SetupStep.tsx
@@ -237,6 +342,7 @@ msgstr "Dnes přeskočit"
 
 #: src/components/twoStep/TwoStepGate.tsx
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 #: src/components/twoStep/CodeStep.tsx
 msgid "Something went wrong"
 msgstr "Něco se pokazilo"
@@ -263,6 +369,7 @@ msgid "That code didn't work."
 msgstr "Tento kód nefungoval."
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "That password isn't right."
 msgstr "Heslo není správné."
 
@@ -318,9 +425,10 @@ msgid "Verify code"
 msgstr "Ověřit kód"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "What counts"
-msgstr "Co se počítá"
+#~ msgid "What counts"
+#~ msgstr "Co se počítá"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Your password"
 msgstr "Vaše heslo"

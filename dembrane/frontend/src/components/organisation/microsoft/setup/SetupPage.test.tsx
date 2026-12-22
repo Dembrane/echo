@@ -472,10 +472,8 @@ describe("steps 3 and 4, testing and requiring", () => {
 		);
 		await step(3);
 		expect(await textOf(3)).toContain("Tested by Jan Bakker on Dec 7, 2026");
-		expect(await textOf(3)).toContain(
-			"To make it required, test it yourself too.",
-		);
-		expect(screen.queryByTestId("sso-require")).toBeNull();
+		expect(await textOf(3)).toContain("To finish, test it yourself too.");
+		expect(screen.queryByTestId("sso-finish")).toBeNull();
 	});
 
 	const tested = () =>
@@ -488,85 +486,10 @@ describe("steps 3 and 4, testing and requiring", () => {
 			false,
 		);
 
-	it("requires after naming who it reaches, then lands on Sign-in", async () => {
-		const calls = show(tested(), (call) => {
-			if (call.path.endsWith("/auth/get-session"))
-				return json(200, { session: {}, user: {} });
-			if (call.path === "/impact")
-				return json(200, {
-					accounts: 214,
-					domains: ["example.org"],
-					outside_organisation: 3,
-					you_keep_password: true,
-				});
-			if (call.path === "/enforce")
-				return json(200, {
-					...tested(),
-					connection: connection({ enforced: true }),
-					setup: null,
-				});
-			return undefined;
-		});
-		await step(4);
-		fireEvent.click(screen.getByTestId("sso-require"));
-		const dialog = await screen.findByRole("dialog");
-		expect(dialog.textContent).toContain("214 accounts");
-		fireEvent.click(screen.getByTestId("sso-impact-confirm"));
-		await waitFor(() =>
-			expect(screen.getByTestId("where").textContent).toMatch(
-				/\/settings\/security\/sign-in\?done=required$/,
-			),
-		);
-		expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
-			enforced: true,
-		});
-	});
-
-	it("comes back from Microsoft to Sign-in when requiring ends the session", async () => {
-		const assign = vi.fn();
-		vi.stubGlobal("location", {
-			assign,
-			origin: "http://localhost:3000",
-			pathname: "/nl-NL/o/o1/settings/security/sign-in/setup",
-		});
-		let required = false;
-		const calls = show(tested(), (call) => {
-			if (call.path.endsWith("/auth/get-session"))
-				return json(
-					200,
-					required ? null : { user: { email: "a@example.org" } },
-				);
-			if (call.path.endsWith("/auth/org-sign-in/start"))
-				return json(200, { url: "https://login.microsoftonline.com/x" });
-			if (call.path === "/impact")
-				return json(200, {
-					accounts: 1,
-					domains: ["example.org"],
-					outside_organisation: 0,
-					you_keep_password: false,
-				});
-			if (call.path === "/enforce") {
-				required = true;
-				return json(200, tested());
-			}
-			return undefined;
-		});
-		await step(4);
-		fireEvent.click(screen.getByTestId("sso-require"));
-		fireEvent.click(await screen.findByTestId("sso-impact-confirm"));
-		await waitFor(() => expect(assign).toHaveBeenCalled());
-		const started = calls.find((c) =>
-			c.path.endsWith("/auth/org-sign-in/start"),
-		)?.body as { callbackURL: string };
-		expect(started.callbackURL).toBe(
-			"http://localhost:3000/nl-NL/o/o1/settings/security/sign-in?done=required&sso_back=1",
-		);
-	});
-
-	it("finishes without requiring", async () => {
+	it("finishes without requiring, saying where that is chosen", async () => {
 		const done = { ...tested(), setup: null };
 		let finished = false;
-		show(tested(), (call) => {
+		const calls = show(tested(), (call) => {
 			if (call.path === "/setup/finish") {
 				finished = true;
 				return json(200, done);
@@ -575,12 +498,16 @@ describe("steps 3 and 4, testing and requiring", () => {
 			return undefined;
 		});
 		await step(4);
-		click("Finish without requiring");
+		expect(await textOf(4)).toContain(
+			"To require Microsoft, choose it afterwards under Two-step sign-in.",
+		);
+		fireEvent.click(screen.getByTestId("sso-finish"));
 		await waitFor(() =>
 			expect(screen.getByTestId("where").textContent).toMatch(
 				/\/sign-in\?done=optional$/,
 			),
 		);
+		expect(calls.some((c) => c.path === "/enforce")).toBe(false);
 	});
 
 	it("stops setup only after saying what goes", async () => {

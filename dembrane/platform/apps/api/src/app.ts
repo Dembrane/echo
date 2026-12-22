@@ -65,9 +65,11 @@ import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
 import { limitedAgentTicket, type ReplyEmail, supportRoutes } from "@dembrane/support";
 import {
   confirmOrgName,
+  findTwoStepPerson,
   type OwnerNotice,
   queueSink,
   stopRequiringSignIn,
+  supportResetTwoStep,
   tellOwnersOf,
   tenancyRoutes,
 } from "@dembrane/tenancy";
@@ -347,6 +349,10 @@ export function buildApp(deps: Deps) {
       signIn: {
         stopRequiring: (orgId, now) =>
           stopRequiringSignIn(deps.db, queueSink(deps.queue), orgId, now),
+      },
+      twoStep: {
+        find: (email) => findTwoStepPerson(deps.db, email),
+        reset: (person, now) => supportResetTwoStep(deps.db, queueSink(deps.queue), person, now),
       },
       aiModels,
       ...(deps.ai && { aiPolicy: deps.ai.policy }),

@@ -1,6 +1,6 @@
 ---
 title: Manage your account, sign-in and audit logs
-description: How to update your profile, change your password, enable two-factor authentication, manage two-device sign-in, review audit logs and adjust dashboard appearance.
+description: How to update your profile, change your password, turn on two-step sign-in, manage two-device sign-in, review audit logs and adjust dashboard appearance.
 audience: host
 generated_by: docs generator
 ---
@@ -13,7 +13,7 @@ menu at the bottom left of the sidebar and choose "User settings".
 | You want to… | Go to |
 |---|---|
 | Update your name or avatar | "Account & security" |
-| Change your password or enable 2FA | "Account & security" |
+| Change your password or turn on two-step sign-in | "Account & security" |
 | Inspect or export your sign-in and activity trail | "Account & security" > "Audit logs" |
 | See every organisation and workspace you belong to | "My access" |
 | Switch theme, font size or dashboard language | "Appearance" |
@@ -35,18 +35,22 @@ You can also sign in without a password by choosing "Email me a sign-in code ins
 six-digit code works for 10 minutes). If you mistyped your address on the code screen, press
 "Use a different email" to go back without retyping from scratch.
 
-## Turn on two-factor authentication
+## Turn on two-step sign-in
 
-Two-factor authentication adds a six-digit code from an authenticator app at sign-in:
+Two-step sign-in adds a six-digit code from an authenticator app at login:
 
-1. In "Account & security", switch on "Two-factor authentication".
+1. In "Account & security", switch on "Two-step sign-in".
 2. Enter your "Account password" and press "Generate secret".
 3. Scan the QR code with your authenticator app, or copy the secret into it.
-4. Enter the code from the app and press "Enable 2FA".
+4. Enter the code from the app and press "Turn on".
+5. Keep the recovery codes shown. Each one logs you in once if you lose your phone.
 
-This screen does not show recovery codes, so use an authenticator app that you can restore on a
-new phone. You get recovery codes when you set up two-step sign-in because an organisation
-[requires it](./require-two-step-sign-in.md), and you cannot switch it off while one does.
+"New recovery codes" makes a new set and the old ones stop working. If you turned two-step
+sign-in on before recovery codes were shown, dembrane asks once, after you log in with a code,
+whether you want them now.
+
+You cannot switch two-step sign-in off while an organisation you belong to
+[requires it](./require-two-step-sign-in.md).
 
 ## Two devices at a time
 

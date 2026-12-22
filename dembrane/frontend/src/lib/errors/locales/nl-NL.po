@@ -340,6 +340,11 @@ msgstr "Voeg eerst je e-maildomein toe."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_second_step"
+msgstr "Bevestig eerst dat jullie Microsoft tweestapsverificatie vereist."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
 msgid "error.sso.not_configured"
 msgstr "Sla eerst de Microsoft-koppeling op."
 
@@ -572,6 +577,11 @@ msgstr "Alleen een eigenaar of beheerder kan iemand uitnodigen die nog geen lid 
 #: src/lib/errors/messages/map.ts
 msgid "error.map.not_a_claim"
 msgstr "Alleen beweringen kunnen worden gefactcheckt. Kies een bewering en probeer het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_elsewhere"
+msgstr "Alleen dembrane support kan de tweestapsverificatie van deze persoon resetten."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts

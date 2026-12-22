@@ -12,16 +12,26 @@ workspaces. It is off until an owner or admin turns it on.
 In dembrane, open your organisation's settings, choose "Security and privacy" and open
 "Sign-in" in the menu.
 
-## What counts
+## How members meet it
 
-- **dembrane's two-step sign-in**: a six-digit code from an authenticator app, with recovery
-  codes for when the phone is not there.
-- **A Microsoft login that reports a second step**, when your organisation has connected
-  [Microsoft sign-in](./sign-in-with-microsoft.md). Not every Microsoft login reports it. When
-  one does not, the person uses dembrane's two-step sign-in, unless you choose the next option.
-- **Every Microsoft login**, once an owner or admin has ticked "Our Microsoft requires two-step
-  sign-in, so every Microsoft login counts". Tick it only if your Microsoft asks every one of
-  your people for a second step. dembrane records who confirmed it and when.
+Under "How members meet it" you choose between two options. The second appears once your
+organisation has connected [Microsoft sign-in](./sign-in-with-microsoft.md).
+
+- **Authenticator app or Microsoft**: dembrane's two-step sign-in (a six-digit code from an
+  authenticator app, with recovery codes), or a Microsoft login that reports a second step. Not
+  every Microsoft login reports it. When one does not, the person uses dembrane's two-step
+  sign-in.
+- **Microsoft only**: everyone with an address on your verified domains has to log in with
+  Microsoft, as described under [Require it](./sign-in-with-microsoft.md#require-it). Members
+  with another email address, such as guests and outside advisers, use an authenticator app.
+
+"Our Microsoft requires two-step sign-in, so every Microsoft login counts" makes every Microsoft
+login count. Tick it only if your Microsoft asks every one of your people for a second step.
+dembrane records who confirmed it and when.
+
+To choose "Microsoft only", a domain has to be verified, your own test sign-in has to have
+passed, and dembrane has to know that your Microsoft asks for a second step: either that box is
+ticked or your test sign-in reported one. The page says which of these is missing.
 
 A Google login, an emailed code or a password alone does not count.
 
@@ -61,7 +71,14 @@ can choose "Reset" next to their name. This removes their authenticator and reco
 logs them out everywhere; they set it up again at their next login. The person and every owner
 get an email.
 
+Someone who also belongs to another organisation has no "Reset" button, because their two-step
+sign-in is used there too. Ask dembrane support to reset it.
+
 ## Lowering the protection
 
 Turning the requirement off, allowing more skips and counting every Microsoft login ask you to
 type your organisation's name, need a login from the last 10 minutes, and email every owner.
+Going back from "Microsoft only" asks for the same, with your verified domain to type.
+
+Turning the requirement off while "Microsoft only" is chosen leaves Microsoft sign-in required.
+To stop that too, use "Stop requiring Microsoft" at the end of the page.

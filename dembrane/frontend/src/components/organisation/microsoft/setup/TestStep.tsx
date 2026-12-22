@@ -122,7 +122,7 @@ export const TestStep = ({
 				<div className={classes.stack}>
 					{tested}
 					<Text size="sm">
-						<Trans>To make it required, test it yourself too.</Trans>
+						<Trans>To finish, test it yourself too.</Trans>
 					</Text>
 					<Group gap="sm">{button}</Group>
 				</div>

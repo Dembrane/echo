@@ -37,11 +37,13 @@ export {
 export { revokeAccessOfUsers } from "./sso/revoke-agents";
 export { syncIdentitiesFromDirectus } from "./sync";
 export {
+  codesNeverShown,
   DEFAULT_SKIPS,
   heldOf,
   keepsOut,
   MAX_SKIPS,
   type MemberFacts,
+  markCodesShown,
   memberFacts,
   requiredOfPerson,
   resetTwoStep,

@@ -53,9 +53,13 @@ msgstr "{targetName} буде виведено з усіх сеансів, а п
 msgid "{total, plural, one {# member can open this organisation without it.} other {# members can open this organisation without it.}}"
 msgstr "{total, plural, one {# учасник зможе відкривати цю організацію без нього.} few {# учасники зможуть відкривати цю організацію без нього.} many {# учасників зможуть відкривати цю організацію без нього.} other {# учасника зможуть відкривати цю організацію без нього.}}"
 
+#: src/components/twoStep/HowMet.tsx
+msgid "A Microsoft login counts when it reports a second step."
+msgstr "Вхід через Microsoft зараховується, коли він повідомляє про другий крок."
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "A Microsoft login that reports a second step."
-msgstr "Вхід через Microsoft, який повідомляє про другий крок."
+#~ msgid "A Microsoft login that reports a second step."
+#~ msgstr "Вхід через Microsoft, який повідомляє про другий крок."
 
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Account settings"
@@ -78,18 +82,30 @@ msgid "Allow more skips?"
 msgstr "Дозволити більше пропусків?"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "An authenticator app, with recovery codes."
+#~ msgid "An authenticator app, with recovery codes."
+#~ msgstr "Застосунок-автентифікатор із кодами відновлення."
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "Any recovery codes you have now stop working."
+msgstr "Коди відновлення, які у вас є зараз, перестануть діяти."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Authenticator app or Microsoft"
+msgstr "Застосунок-автентифікатор або Microsoft"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Authenticator app, with recovery codes."
 msgstr "Застосунок-автентифікатор із кодами відновлення."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Confirmed by {confirmedBy} on {confirmedOn}."
 msgstr "Підтверджено: {confirmedBy}, {confirmedOn}."
 
-#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copied"
 msgstr "Скопійовано"
 
-#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copy codes"
 msgstr "Скопіювати коди"
 
@@ -102,6 +118,7 @@ msgid "Count every Microsoft login?"
 msgstr "Зараховувати кожен вхід через Microsoft?"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Done"
 msgstr "Готово"
 
@@ -114,20 +131,58 @@ msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Введіть 6-значний код із застосунку-автентифікатора."
 
 #: src/components/twoStep/TwoStepScreen.tsx
-msgid "Enter your two-step code"
+#~ msgid "Enter your two-step code"
+#~ msgstr "Введіть код двоетапного входу"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Enter your two-step sign-in code"
 msgstr "Введіть код двоетапного входу"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Every Microsoft login counts."
+msgstr "Зараховується кожен вхід через Microsoft."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "For everyone in this organisation and its workspaces."
 msgstr "Для всіх у цій організації та її робочих просторах."
 
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first confirm below that your Microsoft requires two-step sign-in."
+msgstr "Щоб вибрати «Лише Microsoft», спершу підтвердьте нижче, що ваш Microsoft вимагає двоетапний вхід."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first test the sign-in yourself."
+msgstr "Щоб вибрати «Лише Microsoft», спершу самі перевірте вхід."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first verify a domain."
+msgstr "Щоб вибрати «Лише Microsoft», спершу підтвердьте домен."
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "Get your recovery codes"
+msgstr "Отримайте коди відновлення"
+
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Help"
 msgstr "Довідка"
 
+#: src/components/twoStep/HowMet.tsx
+#: src/components/twoStep/HowMet.tsx
+msgid "How members meet it"
+msgstr "Як учасники це виконують"
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "If you lose your phone, a recovery code gets you in. You haven't been shown any yet."
+msgstr "Якщо ви втратите телефон, увійти допоможе код відновлення. Вам ще не показували жодного."
+
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Log in again"
 msgstr "Увійти знову"
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "Log in again to get new recovery codes."
+msgstr "Увійдіть знову, щоб отримати нові коди відновлення."
 
 #: src/components/twoStep/SetupStep.tsx
 msgid "Log in again to set up two-step sign-in."
@@ -136,6 +191,14 @@ msgstr "Увійдіть знову, щоб налаштувати двоета�
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Log out"
 msgstr "Вийти"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Members are asked for an authenticator code too, until you confirm below that your Microsoft requires two-step sign-in."
+msgstr "Учасників також просять ввести код автентифікатора, доки ви не підтвердите нижче, що ваш Microsoft вимагає двоетапний вхід."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members on {onlyDomains} still sign in with Microsoft."
+msgstr "Учасники на {onlyDomains} і далі входять через Microsoft."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Members who have used up their skips set it up before they can open this organisation."
@@ -149,9 +212,29 @@ msgstr "dembrane не просить другого кроку в учасник
 msgid "Members whose Microsoft login reports no second step set up two-step sign-in in dembrane."
 msgstr "Учасники, чий вхід через Microsoft не повідомляє про другий крок, налаштовують двоетапний вхід у dembrane."
 
+#: src/components/twoStep/HowMet.tsx
+msgid "Members with another email address use an authenticator app."
+msgstr "Учасники з іншою електронною адресою користуються застосунком-автентифікатором."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Microsoft only"
+msgstr "Лише Microsoft"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Microsoft sign-in is required"
+msgstr "Вхід через Microsoft обов'язковий"
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "New recovery codes"
+msgstr "Нові коди відновлення"
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "None"
 msgstr "Жодного"
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "Not now"
+msgstr "Не зараз"
 
 #: src/components/twoStep/TwoStepSummaryRow.tsx
 msgid "Not required"
@@ -160,6 +243,10 @@ msgstr "Не обов'язковий"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Not set up"
 msgstr "Не налаштовано"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Only dembrane support can reset this"
+msgstr "Скинути це може лише підтримка dembrane"
 
 #. placeholder {0}: o.name
 #: src/components/twoStep/TwoStepScreen.tsx
@@ -178,6 +265,11 @@ msgstr "Або введіть цей ключ:"
 msgid "Our Microsoft requires two-step sign-in, so every Microsoft login counts"
 msgstr "Наш Microsoft вимагає двоетапний вхід, тож зараховується кожен вхід через Microsoft"
 
+#: src/components/twoStep/HowMet.tsx
+#: src/components/twoStep/HowMet.tsx
+msgid "Owners with two-step sign-in can still use their password"
+msgstr "Власники з двоетапним входом і далі можуть користуватися паролем"
+
 #: src/components/twoStep/CodeStep.tsx
 msgid "Recovery code"
 msgstr "Код відновлення"
@@ -194,6 +286,14 @@ msgstr "Зробити двоетапний вхід обов'язковим?"
 msgid "Required"
 msgstr "Обов'язковий"
 
+#: src/components/twoStep/HowMet.tsx
+msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
+msgstr "Обов’язково для {domains}. Паролі, коди з електронних листів, реєстрація та скидання пароля вимкнені для цих адрес."
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Required, Microsoft only"
+msgstr "Обов'язковий, лише Microsoft"
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Reset"
 msgstr "Скинути"
@@ -207,6 +307,7 @@ msgid "Reset two-step sign-in?"
 msgstr "Скинути двоетапний вхід?"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
 msgstr "Збережіть ці коди відновлення. Кожен дає змогу увійти один раз, якщо ви втратите телефон."
 
@@ -217,6 +318,10 @@ msgstr "Відскануйте це застосунком-автентифік�
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Set up"
 msgstr "Налаштовано"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Set up Microsoft sign-in to require it"
+msgstr "Налаштуйте вхід через Microsoft, щоб зробити його обов'язковим"
 
 #: src/components/twoStep/TwoStepScreen.tsx
 #: src/components/twoStep/SetupStep.tsx
@@ -237,6 +342,7 @@ msgstr "Пропустити сьогодні"
 
 #: src/components/twoStep/TwoStepGate.tsx
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 #: src/components/twoStep/CodeStep.tsx
 msgid "Something went wrong"
 msgstr "Щось пішло не так"
@@ -263,6 +369,7 @@ msgid "That code didn't work."
 msgstr "Цей код не спрацював."
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "That password isn't right."
 msgstr "Неправильний пароль."
 
@@ -318,9 +425,10 @@ msgid "Verify code"
 msgstr "Перевірити код"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "What counts"
-msgstr "Що зараховується"
+#~ msgid "What counts"
+#~ msgstr "Що зараховується"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Your password"
 msgstr "Ваш пароль"

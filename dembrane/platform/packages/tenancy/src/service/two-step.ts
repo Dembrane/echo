@@ -1,9 +1,9 @@
 import {
+  codesNeverShown,
   DEFAULT_SKIPS,
-  endLapsedBackup,
   type MemberFacts,
+  markCodesShown,
   memberFacts,
-  resetTwoStep,
   type SignIn,
   type Standing,
   skipToday,
@@ -15,16 +15,15 @@ import {
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { type RiskGuard, type Signed, typedName } from "@dembrane/http";
-import { localesOfAppUsers, translator } from "@dembrane/i18n";
 import { and, eq, sql } from "drizzle-orm";
 import { requireOnboarded } from "../context";
 import { type Conn, isUuid } from "../db";
 import { clock, type TenancyDeps } from "../deps";
-import { ownerNoticeEmail } from "../emails";
-import { emailJob } from "../jobs";
 import { type TwoStepNotice, tellOwners } from "../owner-notices";
 import { appUser } from "../storage/people";
 import { activeOrgMembership, orgById } from "../storage/tenancy";
+import { removeTwoStep } from "../two-step-reset";
+import { testSaysSecondStep } from "./sign-in";
 
 const { org_two_step_policy, org_two_step_provider, org_sso_connection } = schema;
 const MANAGERS = ["owner", "admin"];
@@ -70,6 +69,34 @@ export function twoStepService(deps: TenancyDeps) {
     return row;
   }
 
+  /**
+   * Members of this organisation who also belong to another one, as a member of it or of one
+   * of its workspaces. Their two-step is not one organisation's to remove.
+   */
+  async function alsoElsewhere(conn: Conn, orgId: string, userId?: string) {
+    const only = userId ? sql`and x.user_id = ${userId}::uuid` : sql``;
+    const rows = (await conn.execute(sql`
+      select distinct x.user_id::text as user_id from (
+        select m.user_id, m.org_id from org_membership m where m.deleted_at is null
+        union all
+        select wm.user_id, w.org_id from workspace_membership wm
+          join workspace w on w.id = wm.workspace_id
+          where wm.deleted_at is null and w.deleted_at is null
+      ) x
+      join org o on o.id = x.org_id
+      where o.deleted_at is null and x.org_id <> ${orgId}::uuid ${only}
+        and x.user_id in (
+          select m.user_id from org_membership m
+            where m.org_id = ${orgId}::uuid and m.deleted_at is null
+          union
+          select wm.user_id from workspace_membership wm
+            join workspace w on w.id = wm.workspace_id
+            where w.org_id = ${orgId}::uuid and wm.deleted_at is null and w.deleted_at is null)`)) as unknown as {
+      user_id: string;
+    }[];
+    return new Set([...rows].map((r) => r.user_id));
+  }
+
   async function by(appUserId: string) {
     const user = await appUser(db, appUserId);
     return { appUserId, name: user?.display_name || user?.email || "" };
@@ -108,7 +135,7 @@ export function twoStepService(deps: TenancyDeps) {
     const row = await policy(db, orgId);
     const required = row?.required === true;
     const [connection] = await db
-      .select({ org_id: org_sso_connection.orgId })
+      .select()
       .from(org_sso_connection)
       .where(eq(org_sso_connection.orgId, orgId));
     const confirmations = (await db.execute(sql`
@@ -120,7 +147,11 @@ export function twoStepService(deps: TenancyDeps) {
       by_name: string | null;
     }[];
     const people = await memberFacts(db, orgId, clock(deps));
-    const members = people.map((m) => statusOf(m, required));
+    const elsewhere = await alsoElsewhere(db, orgId);
+    const members = people.map((m) => ({
+      ...statusOf(m, required),
+      resettable: !elsewhere.has(m.appUserId),
+    }));
     const me = people.find((m) => m.appUserId === member.appUserId);
     return {
       required,
@@ -130,6 +161,9 @@ export function twoStepService(deps: TenancyDeps) {
         return {
           provider,
           connected: Boolean(connection),
+          /** Members on the verified domains can sign in no other way. */
+          only: connection?.enforced === true,
+          token_says: connection ? testSaysSecondStep(connection) : false,
           confirmed: said
             ? { by_name: said.by_name, at: new Date(said.confirmed_at).toISOString() }
             : null,
@@ -171,6 +205,9 @@ export function twoStepService(deps: TenancyDeps) {
     return {
       account_set_up: account?.on === true,
       has_password: password !== undefined,
+      // Asked once, after a sign-in that used a code.
+      codes_due:
+        browser.signIn.secondStepAt !== null && (await codesNeverShown(db, browser.userId)),
       orgs: list.map((s: Standing) => ({
         org_id: s.orgId,
         name: s.orgName,
@@ -185,6 +222,12 @@ export function twoStepService(deps: TenancyDeps) {
   return {
     view,
     mine,
+
+    /** The person says they have their recovery codes: they are not asked again. */
+    async codesSeen(browser: Browser) {
+      await markCodesShown(db, browser.userId, clock(deps));
+      return mine(browser);
+    },
 
     /** Puts setup off for the rest of today, for one organisation or every one that allows it. */
     async skip(browser: Browser, orgId: string | null) {
@@ -313,30 +356,17 @@ export function twoStepService(deps: TenancyDeps) {
       // A dembrane staff account is not a customer's to change.
       if (staff) throw new ForbiddenError("two_step.reset_staff");
       const actor = await by(member.appUserId);
-      const name = user.display_name || user.email || "";
-      const locale = (await localesOfAppUsers(db, [userId])).get(userId);
-      const accountId = user.directus_user_id;
+      const person = {
+        appUserId: userId,
+        accountId: user.directus_user_id,
+        name: user.display_name || user.email || "",
+        email: user.email ?? "",
+      };
       await db.transaction(async (tx) => {
-        guard(name);
-        await resetTwoStep(tx as never, accountId);
-        await endLapsedBackup(tx, accountId, "two_step");
-        await owners(tx, orgId, { what: "two_step_reset", name }, actor);
-        const tr = translator(locale);
-        if (user.email)
-          await deps.jobs.enqueue(
-            emailJob,
-            {
-              to: user.email,
-              ...ownerNoticeEmail(
-                {
-                  title: tr("notice.two_step.yours_reset"),
-                  message: tr("notice.two_step.yours_reset_body", { name: actor.name }),
-                },
-                locale,
-              ),
-            },
-            { tx },
-          );
+        if ((await alsoElsewhere(tx, orgId, userId)).has(userId))
+          throw new ForbiddenError("two_step.reset_elsewhere");
+        guard(person.name);
+        await removeTwoStep(tx, deps.jobs, clock(deps), person, [orgId], actor);
       });
       return { status: "reset" };
     },

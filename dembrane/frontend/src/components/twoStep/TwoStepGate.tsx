@@ -19,6 +19,7 @@ import {
 	twoStepKey,
 	useTwoStepStatus,
 } from "./api";
+import { CodesDue } from "./CodesDue";
 import { useTwoStepCatalog } from "./i18n";
 import { TwoStepScreen } from "./TwoStepScreen";
 
@@ -107,7 +108,15 @@ export const TwoStepGate = ({ children }: PropsWithChildren) => {
 	const asked = here.length ? here : neutral && !elsewhere ? waiting : [];
 	const shown = settingUp ?? (OWN_PAGES.test(path) ? [] : asked);
 
-	if (!status.data || shown.length === 0) return <>{children}</>;
+	if (!status.data || shown.length === 0)
+		return (
+			<>
+				{children}
+				{status.data?.codes_due && (
+					<CodesDue hasPassword={status.data.has_password} />
+				)}
+			</>
+		);
 
 	const done = async () => {
 		setSettingUp(null);

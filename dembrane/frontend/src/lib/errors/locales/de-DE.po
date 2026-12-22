@@ -340,6 +340,11 @@ msgstr "Fügen Sie zuerst Ihre E-Mail-Domain hinzu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_second_step"
+msgstr "Bestätigen Sie zuerst, dass Ihr Microsoft die Zwei-Faktor-Anmeldung verlangt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
 msgid "error.sso.not_configured"
 msgstr "Speichern Sie zuerst die Microsoft-Verbindung."
 
@@ -572,6 +577,11 @@ msgstr "Nur Eigentümer oder Admins können jemanden einladen, der noch kein Mit
 #: src/lib/errors/messages/map.ts
 msgid "error.map.not_a_claim"
 msgstr "Nur Behauptungen können überprüft werden. Wähle eine Behauptung aus und versuche es erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_elsewhere"
+msgstr "Nur der dembrane-Support kann die Zwei-Faktor-Anmeldung dieser Person zurücksetzen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -1596,12 +1606,12 @@ msgstr "Aktivieren Sie zuerst selbst die Zwei-Faktor-Anmeldung."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_already_enabled"
-msgstr "Die Zwei-Faktor-Authentifizierung ist für dein Konto bereits aktiviert."
+msgstr "Die Zwei-Faktor-Anmeldung ist für dein Konto bereits aktiviert."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_not_enabled"
-msgstr "Die Zwei-Faktor-Authentifizierung ist für dein Konto nicht aktiviert, daher kann nichts deaktiviert werden."
+msgstr "Die Zwei-Faktor-Anmeldung ist für dein Konto nicht aktiviert, daher kann nichts deaktiviert werden."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

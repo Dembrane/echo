@@ -932,7 +932,7 @@ it("a password refused for the domain says so, with the Microsoft button", async
 	const toasts = wrap(<LoginRoute />, "/login?next=%2Fo");
 	logIn("someone@example.org");
 	await screen.findByText(
-		"Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again.",
+		"Your organisation logs in with Microsoft. Owner with two-step sign-in? Check your password and try again.",
 	);
 	// An owner's typo is put right where it was made.
 	expect(screen.getByTestId("auth-login-password-input")).toBeTruthy();
@@ -1046,7 +1046,7 @@ it("a reset asked for a domain that must use Microsoft offers Microsoft, and sti
 	const calls = askForReset(true);
 	const notice = await screen.findByTestId("auth-microsoft-required");
 	expect(notice.textContent).toContain(
-		"Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password.",
+		"Your organisation logs in with Microsoft. If you are an owner with two-step sign-in, we sent you an email to reset your password.",
 	);
 	expect(screen.queryByText(/we sent it a link/)).toBeNull();
 	// Whether a link goes out is the server's call: an owner's backup gets one.

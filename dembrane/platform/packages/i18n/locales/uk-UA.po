@@ -1731,6 +1731,10 @@ msgid "audit.action.person.erase"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.person.two_step_reset"
+msgstr "Скидання двоетапного входу користувача"
+
+#. js-lingui-explicit-id
 msgid "audit.action.participant.email_export"
 msgstr ""
 
@@ -1796,27 +1800,27 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr ""
+msgstr "Налаштування двоетапного входу"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr ""
+msgstr "Увімкнення двоетапного входу"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr ""
+msgstr "Вимкнення двоетапного входу"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr ""
+msgstr "Введення коду двоетапного входу"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_code_request"
-msgstr ""
+msgstr "Запит коду двоетапного входу"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.backup_codes_create"
-msgstr ""
+msgstr "Створення кодів відновлення"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_check"

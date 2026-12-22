@@ -2,6 +2,7 @@ import {
   type AccessStore,
   DrizzleAccessStore,
   endSupportApprovals,
+  hasStaffPolicy,
   heldForDemo,
   requireStaff,
   type StaffAudit,
@@ -77,12 +78,24 @@ export interface StaffRouteDeps {
     /** False when the organisation has no sign-in connection. */
     stopRequiring(orgId: string, now: Date): Promise<boolean>;
   };
+  /** Two-step sign-in, which tenancy owns. Without it, the reset answers 503. */
+  readonly twoStep?: {
+    find(email: string): Promise<SupportPerson | null>;
+    reset(person: SupportPerson, now: Date): Promise<void>;
+  };
   /** The AI providers this deployment has and its default; staff can only grant what exists. */
   readonly aiPolicy?: RoutingPolicy;
   /** The model ids each AI provider uses on this deployment, for the cards staff see. */
   readonly aiModels?: ProviderModels;
   /** The AI price book, for the cost lines under the Google models. */
   readonly aiPrices?: Pick<PriceBook, "current">;
+}
+
+export interface SupportPerson {
+  readonly appUserId: string;
+  readonly accountId: string;
+  readonly name: string;
+  readonly email: string;
 }
 
 const MOLLIE_DASHBOARD_LIVE = "https://www.mollie.com/dashboard/payments";
@@ -480,6 +493,24 @@ export function staffRoutes(deps: StaffRouteDeps) {
     if (!(await deps.signIn.stopRequiring(id, clock())))
       throw new NotFoundError("sso.not_configured");
     return c.json({ status: "ok", org_id: id, enforced: false });
+  });
+
+  // For someone who lost their authenticator and recovery codes and belongs to more than
+  // one organisation, so no owner can reset them. The address travels in the body.
+  app.post(`${A}/people/two-step/reset`, async (c) => {
+    requireOrigin(c, deps.config.http.dashboardUrl);
+    // Refused before the lookup, so only staff learn whether an address has an account.
+    if (!hasStaffPolicy(requireUser(c), "staff:privacy"))
+      throw new ForbiddenError("access.staff_only");
+    const { body } = await v.validate(c, { body: { email: v.email() } });
+    if (!deps.twoStep) throw new UnavailableError("internal.unavailable");
+    const person = await deps.twoStep.find(body.email);
+    if (!person) throw new NotFoundError("privacy.person_not_found");
+    await staff(c, "staff:privacy", "person.two_step_reset", ["user", person.appUserId]);
+    const guard = await riskGuard(c, deps.config.http.dashboardUrl);
+    guard(person.email, "domain");
+    await deps.twoStep.reset(person, clock());
+    return c.json({ status: "reset" });
   });
 
   // ── AI providers ─────────────────────────────────────────────────────

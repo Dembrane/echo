@@ -14,7 +14,7 @@ accountmenu linksonder in de zijbalk en kies "Gebruikersinstellingen".
 | Je wilt… | Ga naar |
 |---|---|
 | Je naam of avatar bijwerken | "Account en beveiliging" |
-| Je wachtwoord wijzigen of 2FA aanzetten | "Account en beveiliging" |
+| Je wachtwoord wijzigen of tweestapsverificatie aanzetten | "Account en beveiliging" |
 | Je inlog- en activiteitenspoor bekijken of exporteren | "Account en beveiliging" > "Auditlogboeken" |
 | Elke organisatie en werkruimte zien waar je bij hoort | "Mijn toegang" |
 | Thema, lettergrootte of taal van het dashboard wisselen | "Weergave" |
@@ -45,12 +45,16 @@ toe:
 1. Zet in "Account en beveiliging" "Tweestapsverificatie" aan.
 2. Vul je "Accountwachtwoord" in en druk op "Geheim genereren".
 3. Scan de QR-code met je authenticator-app, of kopieer het geheim erin.
-4. Vul de code uit de app in en druk op "2FA inschakelen".
+4. Vul de code uit de app in en druk op "Aanzetten".
+5. Bewaar de herstelcodes die je ziet. Met elke code log je één keer in als je je telefoon kwijt
+   bent.
 
-Dit scherm toont geen herstelcodes, dus gebruik een authenticator-app die je op een nieuwe
-telefoon kunt terugzetten. Herstelcodes krijg je als je tweestapsverificatie instelt omdat een
-organisatie het [verplicht](./require-two-step-sign-in.nl-NL.md), en zolang dat zo is kun je het
-niet uitzetten.
+"Nieuwe herstelcodes" maakt een nieuwe set; de oude werken dan niet meer. Heb je
+tweestapsverificatie aangezet voordat herstelcodes werden getoond, dan vraagt dembrane één keer,
+nadat je met een code bent ingelogd, of je ze nu wilt.
+
+Zolang een organisatie waar je bij hoort het [verplicht](./require-two-step-sign-in.nl-NL.md),
+kun je tweestapsverificatie niet uitzetten.
 
 ## Twee apparaten tegelijk
 

@@ -1731,6 +1731,10 @@ msgid "audit.action.person.erase"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.person.two_step_reset"
+msgstr "Resetování dvoufázového přihlášení osoby"
+
+#. js-lingui-explicit-id
 msgid "audit.action.participant.email_export"
 msgstr ""
 
@@ -1796,27 +1800,27 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr ""
+msgstr "Nastavení dvoufázového přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr ""
+msgstr "Zapnutí dvoufázového přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr ""
+msgstr "Vypnutí dvoufázového přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr ""
+msgstr "Zadání kódu dvoufázového přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_code_request"
-msgstr ""
+msgstr "Vyžádání kódu dvoufázového přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.backup_codes_create"
-msgstr ""
+msgstr "Vytvoření obnovovacích kódů"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_check"
@@ -2400,11 +2404,11 @@ msgstr "Zrušení povinnosti dvoufázového přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.provider_confirm"
-msgstr "Započítání poskytovatele přihlášení jako dvoufázového"
+msgstr "Započítání poskytovatele přihlášení jako dvoufázového přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.provider_unconfirm"
-msgstr "Poskytovatel přihlášení se už nepočítá jako dvoufázový"
+msgstr "Poskytovatel přihlášení se už nepočítá jako dvoufázové přihlášení"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.reset"

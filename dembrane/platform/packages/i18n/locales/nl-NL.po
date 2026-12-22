@@ -1731,6 +1731,10 @@ msgid "audit.action.person.erase"
 msgstr "Persoonsgegevens wissen"
 
 #. js-lingui-explicit-id
+msgid "audit.action.person.two_step_reset"
+msgstr "Tweestapsverificatie van een persoon opnieuw ingesteld"
+
+#. js-lingui-explicit-id
 msgid "audit.action.participant.email_export"
 msgstr "E-mailadressen van deelnemers exporteren"
 
@@ -1796,27 +1800,27 @@ msgstr "Bevestigingsmail aanvragen"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr "Tweestapsverificatie instellen"
+msgstr "Tweestapsverificatie ingesteld"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr "Tweestapsverificatie inschakelen"
+msgstr "Tweestapsverificatie ingeschakeld"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr "Tweestapsverificatie uitschakelen"
+msgstr "Tweestapsverificatie uitgeschakeld"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr "Code voor tweestapsverificatie invoeren"
+msgstr "Code voor tweestapsverificatie ingevoerd"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_code_request"
-msgstr "Code voor tweestapsverificatie aanvragen"
+msgstr "Code voor tweestapsverificatie aangevraagd"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.backup_codes_create"
-msgstr "Reservecodes aanmaken"
+msgstr "Herstelcodes aangemaakt"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_check"

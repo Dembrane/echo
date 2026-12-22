@@ -80,9 +80,9 @@ const SignInFacts = ({ person }: { person: ReportPerson }) => {
 			{person.twoStep !== null && (
 				<span className="block">
 					{person.twoStep ? (
-						<Trans>Two-step verification on</Trans>
+						<Trans>Two-step sign-in on</Trans>
 					) : (
-						<Trans>Two-step verification off</Trans>
+						<Trans>Two-step sign-in off</Trans>
 					)}
 				</span>
 			)}

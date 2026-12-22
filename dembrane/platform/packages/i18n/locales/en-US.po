@@ -1736,6 +1736,10 @@ msgid "audit.action.person.erase"
 msgstr "Erase personal data"
 
 #. js-lingui-explicit-id
+msgid "audit.action.person.two_step_reset"
+msgstr "Reset a person's two-step sign-in"
+
+#. js-lingui-explicit-id
 msgid "audit.action.participant.email_export"
 msgstr "Export participant email addresses"
 
@@ -1753,7 +1757,7 @@ msgstr "Start sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_in_second_step_needed"
-msgstr "Sign in, waiting for two-step verification code"
+msgstr "Sign in, waiting for two-step sign-in code"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_out"
@@ -1801,27 +1805,27 @@ msgstr "Request confirmation email"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr "Set up two-step verification"
+msgstr "Set up two-step sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr "Turn on two-step verification"
+msgstr "Turn on two-step sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr "Turn off two-step verification"
+msgstr "Turn off two-step sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr "Enter two-step verification code"
+msgstr "Enter two-step sign-in code"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_code_request"
-msgstr "Request two-step verification code"
+msgstr "Request two-step sign-in code"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.backup_codes_create"
-msgstr "Create backup codes"
+msgstr "Create recovery codes"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_check"
@@ -2405,11 +2409,11 @@ msgstr "Stop requiring two-step sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.provider_confirm"
-msgstr "Count a sign-in provider as two-step"
+msgstr "Count a sign-in provider as two-step sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.provider_unconfirm"
-msgstr "Stop counting a sign-in provider as two-step"
+msgstr "Stop counting a sign-in provider as two-step sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.reset"
@@ -2417,7 +2421,7 @@ msgstr "Reset a member's two-step sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.two_step.skip"
-msgstr "Skip two-step setup for today"
+msgstr "Skip two-step sign-in setup for today"
 
 #. js-lingui-explicit-id
 msgid "audit.object.two_step_policy"

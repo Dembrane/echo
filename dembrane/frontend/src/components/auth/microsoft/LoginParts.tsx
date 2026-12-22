@@ -106,13 +106,13 @@ export const FinishingSignIn = () => {
 
 /** For a refused password: the same words for everyone, owner or not. */
 export const refusedPasswordText = () =>
-	t`Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again.`;
+	t`Your organisation logs in with Microsoft. Owner with two-step sign-in? Check your password and try again.`;
 
 /** What a reset request says for an address on a domain that requires Microsoft. */
 export const MicrosoftResetSent = () =>
 	useSignInCatalog() ? (
 		<Trans>
 			Your organisation logs in with Microsoft. If you are an owner with
-			two-step verification, we sent you an email to reset your password.
+			two-step sign-in, we sent you an email to reset your password.
 		</Trans>
 	) : null;

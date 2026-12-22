@@ -472,6 +472,7 @@ export function orgSignIn(
                 lastError: null,
                 lastTestedAt: new Date(),
                 lastTestedBy: testerAppUserId,
+                testedSecondStep: read.claims.secondFactor,
               })
               .where(
                 and(

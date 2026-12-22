@@ -19,6 +19,11 @@ export const two_step = {
 		message:
 			"One of your organisations requires two-step sign-in, so it stays on.",
 	}),
+	"two_step.reset_elsewhere": msg({
+		id: "error.two_step.reset_elsewhere",
+		message:
+			"Only dembrane support can reset this person's two-step sign-in.",
+	}),
 	"two_step.reset_self": msg({
 		id: "error.two_step.reset_self",
 		message: "Change your own two-step sign-in in your account settings.",

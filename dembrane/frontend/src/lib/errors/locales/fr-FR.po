@@ -340,6 +340,11 @@ msgstr "Ajoutez d'abord votre domaine de messagerie."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_second_step"
+msgstr "Confirmez d'abord que votre Microsoft exige la connexion en deux étapes."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
 msgid "error.sso.not_configured"
 msgstr "Enregistrez d'abord la connexion Microsoft."
 
@@ -572,6 +577,11 @@ msgstr "Seul un propriétaire ou un administrateur peut inviter quelqu’un qui 
 #: src/lib/errors/messages/map.ts
 msgid "error.map.not_a_claim"
 msgstr "Seules les affirmations peuvent être vérifiées. Choisissez une affirmation et réessayez."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_elsewhere"
+msgstr "Seul le support dembrane peut réinitialiser la connexion en deux étapes de cette personne."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -1596,12 +1606,12 @@ msgstr "Activez d'abord la connexion en deux étapes pour vous."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_already_enabled"
-msgstr "L'authentification à deux facteurs est déjà activée pour votre compte."
+msgstr "La connexion en deux étapes est déjà activée pour votre compte."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_not_enabled"
-msgstr "L'authentification à deux facteurs n'est pas activée pour votre compte, il n'y a donc rien à désactiver."
+msgstr "La connexion en deux étapes n'est pas activée pour votre compte, il n'y a donc rien à désactiver."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

@@ -33,7 +33,6 @@ msgstr "{accounts, plural, one {# compte sur ce domaine se connectera à nouveau
 msgid "{accounts, plural, one {# account on your domains can use their password or an emailed code again. Microsoft sign-in keeps working.} other {# accounts on your domains can use their password or an emailed code again. Microsoft sign-in keeps working.}}"
 msgstr "{accounts, plural, one {# compte sur vos domaines peut à nouveau utiliser son mot de passe ou un code reçu par e-mail. La connexion avec Microsoft continue de fonctionner.} other {# comptes sur vos domaines peuvent à nouveau utiliser leur mot de passe ou un code reçu par e-mail. La connexion avec Microsoft continue de fonctionner.}}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# compte sur vos domaines vérifiés devra se connecter avec Microsoft.} other {# comptes sur vos domaines vérifiés devront se connecter avec Microsoft.}}"
@@ -62,7 +61,6 @@ msgstr "{accounts, plural, one {La connexion avec Microsoft n'est plus obligatoi
 msgid "{name} asks you to register an app for dembrane, so people at {org} can log in with Microsoft."
 msgstr "{name} vous demande d'enregistrer une application pour dembrane, afin que les membres de {org} puissent se connecter avec Microsoft."
 
-#: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# d'entre eux ne fait pas partie de cette organisation.} other {# d'entre eux ne font pas partie de cette organisation.}}"
@@ -256,9 +254,14 @@ msgstr "Saisi via le lien de configuration le {used}"
 msgid "Expires {date}"
 msgstr "Expire le {date}"
 
+#: src/components/organisation/microsoft/setup/FinishStep.tsx
+#: src/components/organisation/microsoft/setup/FinishStep.tsx
+msgid "Finish setup"
+msgstr "Terminer la configuration"
+
 #: src/components/organisation/microsoft/setup/RequireStep.tsx
-msgid "Finish without requiring"
-msgstr "Terminer sans rendre obligatoire"
+#~ msgid "Finish without requiring"
+#~ msgstr "Terminer sans rendre obligatoire"
 
 #: src/components/organisation/microsoft/setup/AppStep.tsx
 msgid "First add your email domain."
@@ -268,8 +271,7 @@ msgstr "Ajoutez d'abord votre domaine de messagerie."
 msgid "First save the app details."
 msgstr "Enregistrez d'abord les détails de l'application."
 
-#: src/components/organisation/microsoft/Enforcement.tsx
-#: src/components/organisation/microsoft/setup/RequireStep.tsx
+#: src/components/organisation/microsoft/setup/FinishStep.tsx
 msgid "First test the sign-in yourself."
 msgstr "Testez d'abord la connexion vous-même."
 
@@ -277,7 +279,6 @@ msgstr "Testez d'abord la connexion vous-même."
 msgid "First verify a domain and save the app details."
 msgstr "Vérifiez d'abord un domaine et enregistrez les détails de l'application."
 
-#: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/TestStep.tsx
 msgid "First verify a domain."
 msgstr "Vérifiez d'abord un domaine."
@@ -291,7 +292,6 @@ msgid "How to set it up"
 msgstr "Comment la configurer"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx
-#: src/components/organisation/microsoft/setup/RequireStep.tsx
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Si la configuration Microsoft cesse de fonctionner, personne sur vos domaines ne pourra se connecter tant que le support dembrane n'aura pas désactivé l'obligation."
 
@@ -334,8 +334,8 @@ msgid "Make a new link"
 msgstr "Créer un nouveau lien"
 
 #: src/components/organisation/microsoft/setup/RequireStep.tsx
-msgid "Make it required"
-msgstr "Rendre obligatoire"
+#~ msgid "Make it required"
+#~ msgstr "Rendre obligatoire"
 
 #: src/components/organisation/microsoft/setup/AppStep.tsx
 #: src/components/organisation/microsoft/setup/AppStep.tsx
@@ -444,8 +444,8 @@ msgid "Not tested"
 msgstr "Non testé"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx
-msgid "Off"
-msgstr "Désactivé"
+#~ msgid "Off"
+#~ msgstr "Désactivé"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx
 msgid "On"
@@ -472,8 +472,8 @@ msgid "Open “Token configuration”, choose “Add optional claim”, token ty
 msgstr "Ouvrez « Configuration de jeton », choisissez « Ajouter une revendication facultative », type de jeton « ID », et ajoutez email et auth_time."
 
 #: src/components/organisation/microsoft/setup/RequireStep.tsx
-msgid "Optional"
-msgstr "Facultatif"
+#~ msgid "Optional"
+#~ msgstr "Facultatif"
 
 #: src/components/auth/microsoft/LoginParts.tsx
 msgid "Organisation owner? Use your password"
@@ -482,8 +482,8 @@ msgstr "Propriétaire d'organisation ? Utilisez votre mot de passe"
 #: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/RequireStep.tsx
-msgid "Owners with two-step verification can still use their password"
-msgstr "Les propriétaires ayant activé la vérification en deux étapes peuvent toujours utiliser leur mot de passe"
+#~ msgid "Owners with two-step verification can still use their password"
+#~ msgstr "Les propriétaires ayant activé la vérification en deux étapes peuvent toujours utiliser leur mot de passe"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx
 msgid "Owners' backup"
@@ -503,8 +503,8 @@ msgstr "Les membres de ce domaine ne peuvent plus se connecter avec Microsoft."
 
 #: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/RequireStep.tsx
-msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
-msgstr "Les personnes ayant une adresse e-mail sur vos domaines vérifiés pourront uniquement se connecter avec Microsoft."
+#~ msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
+#~ msgstr "Les personnes ayant une adresse e-mail sur vos domaines vérifiés pourront uniquement se connecter avec Microsoft."
 
 #: src/components/organisation/microsoft/setup/DomainStep.tsx
 msgid "Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID."
@@ -558,7 +558,6 @@ msgstr "Supprimer {removingName} ?"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx
-#: src/components/organisation/microsoft/setup/RequireStep.tsx
 msgid "Remove backup"
 msgstr "Supprimer le secours"
 
@@ -579,27 +578,21 @@ msgid "Remove the Microsoft connection?"
 msgstr "Supprimer la connexion Microsoft ?"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx
-#: src/components/organisation/microsoft/setup/RequireStep.tsx
 msgid "Remove the owners' backup?"
 msgstr "Supprimer l'accès de secours des propriétaires ?"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx
-#: src/components/organisation/microsoft/Enforcement.tsx
-#: src/components/organisation/microsoft/Enforcement.tsx
-#: src/components/organisation/microsoft/Enforcement.tsx
-#: src/components/organisation/microsoft/setup/RequireStep.tsx
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx
 msgid "Require Microsoft sign-in"
 msgstr "Exiger la connexion Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx
 msgid "Require Microsoft sign-in?"
 msgstr "Exiger la connexion Microsoft ?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx
-msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
-msgstr "Requis pour {domains}. Les mots de passe, les codes par e-mail, l'inscription et la réinitialisation de mot de passe sont désactivés pour ces adresses."
+#~ msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
+#~ msgstr "Requis pour {domains}. Les mots de passe, les codes par e-mail, l'inscription et la réinitialisation de mot de passe sont désactivés pour ces adresses."
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx
 msgid "Requirement"
@@ -758,7 +751,6 @@ msgstr "Le secret client a expiré : personne ne peut se connecter avec Microsof
 msgid "The client secret has expired. Add a new secret."
 msgstr "Le secret client a expiré. Ajoutez un nouveau secret."
 
-#: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "L'application mobile dembrane utilise un mot de passe pour la connexion, ces personnes ne peuvent donc pas s'y connecter."
@@ -821,8 +813,16 @@ msgid "This setup link no longer works"
 msgstr "Ce lien de configuration ne fonctionne plus"
 
 #: src/components/organisation/microsoft/setup/TestStep.tsx
-msgid "To make it required, test it yourself too."
-msgstr "Pour la rendre obligatoire, testez-la vous-même également."
+msgid "To finish, test it yourself too."
+msgstr "Pour terminer, testez-la aussi vous-même."
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx
+#~ msgid "To make it required, test it yourself too."
+#~ msgstr "Pour la rendre obligatoire, testez-la vous-même également."
+
+#: src/components/organisation/microsoft/setup/FinishStep.tsx
+msgid "To require Microsoft, choose it afterwards under Two-step sign-in."
+msgstr "Pour rendre Microsoft obligatoire, choisissez-le ensuite sous Connexion en deux étapes."
 
 #: src/components/organisation/microsoft/setup/LinkPage.tsx
 msgid "Under “Redirect URI”, choose the platform “Web”, paste this address and choose “Register”."
@@ -871,7 +871,7 @@ msgid "We remind owners and admins 30 days before."
 msgstr "Nous envoyons un rappel aux propriétaires et aux administrateurs 30 jours avant."
 
 #: src/components/organisation/microsoft/setup/TestStep.tsx
-#: src/components/organisation/microsoft/setup/RequireStep.tsx
+#: src/components/organisation/microsoft/setup/FinishStep.tsx
 msgid "You"
 msgstr "Vous"
 
@@ -883,10 +883,14 @@ msgstr "Vous et la personne qui gère vos DNS"
 msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
 msgstr "Vous n'avez pas accès à dembrane dans Microsoft. Contactez votre administrateur informatique."
 
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx
+msgid "You keep your password and two-step sign-in code as a backup."
+msgstr "Vous gardez votre mot de passe et votre code de connexion en deux étapes en secours."
+
 #: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx
-msgid "You keep your password and two-step verification code as a backup."
-msgstr "Vous conservez votre mot de passe et votre code de validation en deux étapes comme secours."
+#~ msgid "You keep your password and two-step verification code as a backup."
+#~ msgstr "Vous conservez votre mot de passe et votre code de validation en deux étapes comme secours."
 
 #: src/components/organisation/microsoft/SetupEntry.tsx
 msgid "You need someone who can register an app in Microsoft Entra, and someone who can add a DNS record for your email domain."
@@ -896,7 +900,6 @@ msgstr "Vous avez besoin d'une personne pouvant inscrire une application dans Mi
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Vous vous êtes connecté avec un compte provenant d'un autre locataire. Utilisez un compte du locataire que vous avez indiqué."
 
-#: src/components/organisation/microsoft/Enforcement.tsx
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx
 msgid "You will have to log in with Microsoft too."
 msgstr "Vous devrez également vous connecter avec Microsoft."
@@ -923,9 +926,17 @@ msgid "Your organisation logs in with Microsoft."
 msgstr "Votre organisation se connecte avec Microsoft."
 
 #: src/components/auth/microsoft/LoginParts.tsx
-msgid "Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password."
-msgstr "Votre organisation se connecte avec Microsoft. Si vous êtes un propriétaire avec validation en deux étapes, nous vous avons envoyé un e-mail pour réinitialiser votre mot de passe."
+msgid "Your organisation logs in with Microsoft. If you are an owner with two-step sign-in, we sent you an email to reset your password."
+msgstr "Votre organisation se connecte avec Microsoft. Si vous êtes propriétaire avec la connexion en deux étapes, nous vous avons envoyé un e-mail pour réinitialiser votre mot de passe."
 
 #: src/components/auth/microsoft/LoginParts.tsx
-msgid "Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again."
-msgstr "Votre organisation se connecte avec Microsoft. Vous êtes propriétaire avec validation en deux étapes ? Vérifiez votre mot de passe et réessayez."
+#~ msgid "Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password."
+#~ msgstr "Votre organisation se connecte avec Microsoft. Si vous êtes un propriétaire avec validation en deux étapes, nous vous avons envoyé un e-mail pour réinitialiser votre mot de passe."
+
+#: src/components/auth/microsoft/LoginParts.tsx
+msgid "Your organisation logs in with Microsoft. Owner with two-step sign-in? Check your password and try again."
+msgstr "Votre organisation se connecte avec Microsoft. Propriétaire avec la connexion en deux étapes ? Vérifiez votre mot de passe et réessayez."
+
+#: src/components/auth/microsoft/LoginParts.tsx
+#~ msgid "Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again."
+#~ msgstr "Votre organisation se connecte avec Microsoft. Vous êtes propriétaire avec validation en deux étapes ? Vérifiez votre mot de passe et réessayez."

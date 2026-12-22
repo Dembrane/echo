@@ -83,15 +83,18 @@ Zet het aan via "Gebruikersinstellingen", "Account en beveiliging", "Tweestapsve
 
 1. Vul "Accountwachtwoord" in en kies "Geheim genereren".
 2. "Scan de QR-code of kopieer het geheim naar je app."
-3. Vul de code in die je app toont en kies "2FA inschakelen".
+3. Vul de code in die je app toont en kies "Aanzetten".
+4. Bewaar de herstelcodes die je ziet. Met elke code log je één keer in als je je telefoon kwijt
+   bent.
 
 Vanaf dan zie je na je wachtwoord "Authenticator-code": "Open je authenticator-app en voer de
 huidige zescijferige code in."
 
 Uitzetten doe je met dezelfde schakelaar. Je hebt een geldige code nodig: "Voer een geldige code in
-om tweestapsverificatie uit te schakelen."
+om tweestapsverificatie uit te zetten."
 
-dembrane toont geen back-upcodes, dus houd je authenticator-app binnen handbereik.
+"Nieuwe herstelcodes" maakt een nieuwe set; de oude werken dan niet meer. Daarvoor vul je je
+wachtwoord in, of, zonder wachtwoord, log je binnen 10 minuten daarvoor in.
 
 ## Wachtwoord
 

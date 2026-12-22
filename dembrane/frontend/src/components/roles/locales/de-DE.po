@@ -389,12 +389,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Diese Rolle hat Berechtigungen, die Sie nicht haben. Sie können sie daher nicht ändern."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification off"
-msgstr "Zweistufige Verifizierung aus"
+msgid "Two-step sign-in off"
+msgstr "Zwei-Faktor-Anmeldung aus"
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification on"
-msgstr "Zweistufige Verifizierung an"
+msgid "Two-step sign-in on"
+msgstr "Zwei-Faktor-Anmeldung an"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification off"
+#~ msgstr "Zweistufige Verifizierung aus"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification on"
+#~ msgstr "Zweistufige Verifizierung an"
 
 #: src/components/roles/permissions.ts
 msgid "Use chat"

@@ -1,6 +1,6 @@
 ---
 title: Account & security
-description: Your own dembrane account. Creating it, signing in with a password or an emailed code, two-factor authentication, the two-device limit, password reset, audit logs and your personal settings.
+description: Your own dembrane account. Creating it, signing in with a password or an emailed code, two-step sign-in, the two-device limit, password reset, audit logs and your personal settings.
 audience: all
 generated_by: docs generator
 ---
@@ -75,24 +75,25 @@ time}".
 This applies to password and code sign-ins alike. If you clear your browser's site data,
 the same browser counts as a new device.
 
-## Two-factor authentication
+## Two-step sign-in
 
-With two-factor authentication on, signing in also asks for a six-digit code from an
-authenticator app.
+With two-step sign-in on, logging in also asks for a six-digit code from an authenticator app.
 
-To turn it on, go to "User settings", "Account & security", "Two-factor authentication":
+To turn it on, go to "User settings", "Account & security", "Two-step sign-in":
 
 1. Enter "Account password" and choose "Generate secret".
 2. "Scan the QR code or copy the secret into your app."
-3. Enter the code your app shows and choose "Enable 2FA".
+3. Enter the code your app shows and choose "Turn on".
+4. Keep the recovery codes shown. Each one logs you in once if you lose your phone.
 
 From then on, after your password, you see "Authenticator code": "Open your authenticator
 app and enter the current six-digit code."
 
 To turn it off, use the same switch. You need a valid code: "Enter a valid code to turn off
-two-factor authentication."
+two-step sign-in."
 
-dembrane shows no backup codes, so keep your authenticator app within reach.
+"New recovery codes" makes a new set and the old ones stop working. It asks for your password,
+or, without one, a login from the last 10 minutes.
 
 ## Password
 
@@ -109,7 +110,7 @@ dembrane shows no backup codes, so keep your authenticator app within reach.
 
 | Section | What is in it |
 |---|---|
-| "Account & security" | Your avatar (PNG, JPEG or WebP, at most 5 MB, cropped to a circle), "Display name", your "Email", "Change password", "Two-factor authentication" and "Audit logs" |
+| "Account & security" | Your avatar (PNG, JPEG or WebP, at most 5 MB, cropped to a circle), "Display name", your "Email", "Change password", "Two-step sign-in" and "Audit logs" |
 | "My access" | "This is a map of every organisation and workspace you are a member of." It shows your role and the plan for each one |
 | "Appearance" | "Theme" ("System", "Light", "Dark"), "Font size" and "Language" |
 | "Assistant" | "Notes the assistant keeps about how you like to work, saved during your chats. Only you see these. Remove anything you don't want it to keep." |

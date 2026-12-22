@@ -16,6 +16,7 @@ import { useState } from "react";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { Section } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useSignInQuery } from "@/components/organisation/microsoft/useSignIn";
 import { RiskyDialog } from "@/components/risky/RiskyDialog";
 import { useRisky } from "@/components/risky/useRisky";
 import { useV2Me } from "@/hooks/useV2Me";
@@ -32,6 +33,7 @@ import {
 	useTwoStepStatus,
 } from "./api";
 import { CodeStep } from "./CodeStep";
+import { HowMet } from "./HowMet";
 import { useTwoStepCatalog } from "./i18n";
 import { SetupStep } from "./SetupStep";
 
@@ -80,6 +82,17 @@ const Card = ({ orgId, data }: { orgId: string; data: OrgTwoStep }) => {
 	const sorted = [...needy, ...data.members.filter(setUp)];
 	const members = all ? sorted : sorted.slice(0, SHOWN);
 	const asked = risky.risk;
+	// An owner resets others who use an app, where no other organisation is concerned.
+	const canReset = (m: TwoStepMember) =>
+		isOwner && m.status === "app" && m.email !== me?.email;
+	const resetBySupport = (m: TwoStepMember) => canReset(m) && !m.resettable;
+	const signIn = useSignInQuery(orgId).data;
+	const onlyDomains = signIn?.connection?.enforced
+		? signIn.domains
+				.filter((d) => d.verified)
+				.map((d) => d.domain)
+				.join(", ")
+		: "";
 	const target = data.members.find((m) => m.user_id === asked?.id);
 
 	const saved = (next: OrgTwoStep) => {
@@ -173,21 +186,15 @@ const Card = ({ orgId, data }: { orgId: string; data: OrgTwoStep }) => {
 				{...testId("two-step-skips")}
 			/>
 
-			<Stack gap="xs">
-				<Text size="sm" fw={500}>
-					<Trans>What counts</Trans>
-				</Text>
-				<Text size="sm">
-					<Trans>An authenticator app, with recovery codes.</Trans>
-				</Text>
-				{microsoft?.connected && (
-					<>
-						<Text size="sm">
-							<Trans>A Microsoft login that reports a second step.</Trans>
-						</Text>
+			<HowMet
+				orgId={orgId}
+				required={data.required}
+				microsoft={microsoft}
+				confirmation={
+					<Stack gap={4}>
 						<Checkbox
 							label={t`Our Microsoft requires two-step sign-in, so every Microsoft login counts`}
-							checked={Boolean(microsoft.confirmed)}
+							checked={Boolean(microsoft?.confirmed)}
 							onChange={(e) => {
 								clear();
 								if (e.currentTarget.checked) risky.ask("confirm-provider");
@@ -195,16 +202,16 @@ const Card = ({ orgId, data }: { orgId: string; data: OrgTwoStep }) => {
 							}}
 							{...testId("two-step-confirm-microsoft")}
 						/>
-						{microsoft.confirmed && (
+						{microsoft?.confirmed && (
 							<Text size="sm" c="dimmed">
 								<Trans>
 									Confirmed by {confirmedBy} on {confirmedOn}.
 								</Trans>
 							</Text>
 						)}
-					</>
-				)}
-			</Stack>
+					</Stack>
+				}
+			/>
 
 			{error && !weighty && !asked && <ErrorNotice error={error} />}
 
@@ -231,12 +238,21 @@ const Card = ({ orgId, data }: { orgId: string; data: OrgTwoStep }) => {
 									{m.email}
 								</Text>
 							)}
+							{resetBySupport(m) && (
+								<Text
+									size="xs"
+									c="dimmed"
+									{...testId("two-step-reset-support")}
+								>
+									<Trans>Only dembrane support can reset this</Trans>
+								</Text>
+							)}
 						</div>
 						<Group gap="sm" wrap="nowrap">
 							<Text size="sm" c={setUp(m) ? undefined : "dimmed"}>
 								<MemberStatus member={m} />
 							</Text>
-							{isOwner && m.status === "app" && m.email !== me?.email && (
+							{canReset(m) && m.resettable && (
 								<Button
 									variant="subtle"
 									size="compact-sm"
@@ -387,6 +403,13 @@ const Card = ({ orgId, data }: { orgId: string; data: OrgTwoStep }) => {
 							other="# members can open this organisation without it."
 						/>
 					</Text>
+					{onlyDomains && (
+						<Text size="sm">
+							<Trans>
+								Members on {onlyDomains} still sign in with Microsoft.
+							</Trans>
+						</Text>
+					)}
 				</RiskyDialog>
 			)}
 			{asked?.action === "more-skips" && (

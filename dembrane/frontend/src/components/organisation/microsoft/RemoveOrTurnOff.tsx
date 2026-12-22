@@ -7,6 +7,7 @@ import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { RiskyDialog } from "@/components/risky/RiskyDialog";
 import { useRisky } from "@/components/risky/useRisky";
+import { useOrgTwoStep } from "@/components/twoStep/api";
 import { ConfirmRemoveConnection, ConfirmRemoveDomain } from "./RemovalDialogs";
 import classes from "./RemoveOrTurnOff.module.css";
 import {
@@ -47,7 +48,7 @@ const Row = ({
 );
 
 /** What the dialog says for each action, once the counts are in. */
-function words(
+export function words(
 	action: Action,
 	domain: string,
 	/** The domain being removed is the only verified one. */
@@ -141,6 +142,8 @@ function words(
  */
 export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 	const state = useSignInQuery(orgId).data;
+	// Under required two-step, "Microsoft only" is lifted where it is chosen.
+	const chosenAbove = useOrgTwoStep(orgId).data?.required === true;
 	const risky = useRisky(`sign-in:${orgId}`);
 	const action = (risky.risk?.action ?? null) as Action | null;
 	// Which domain is asked about, kept across logging in again.
@@ -220,7 +223,7 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 			)}
 			{word && connection && (
 				<div className={sectionClasses.rows}>
-					{connection.enforced && (
+					{connection.enforced && !chosenAbove && (
 						<Row
 							name={<Trans>Requirement</Trans>}
 							label={<Trans>Stop requiring Microsoft</Trans>}

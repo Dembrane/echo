@@ -99,8 +99,8 @@ Under "Enterprise applications", open the same app. In "Properties", switch "Ass
 required?" to "Yes", then add people or groups under "Users and groups". Anyone else is refused
 by Microsoft.
 
-Two-step verification happens in Microsoft, following your own policies. dembrane does not ask
-for its own two-step code at a Microsoft login. When an organisation
+Two-step sign-in happens in Microsoft, following your own policies. dembrane does not ask
+for its own two-step sign-in code at a Microsoft login. When an organisation
 [requires two-step sign-in](./require-two-step-sign-in.md) and the login does not count, dembrane
 asks for it before that organisation opens.
 
@@ -109,15 +109,20 @@ asks for it before that organisation opens.
 Choose "Test sign-in" and log in at Microsoft with an account whose email address is on a
 verified domain. The test changes no account and keeps you logged in as you are.
 
-## 4. Make it required (optional)
+## 4. Finish
 
-Choose "Require Microsoft sign-in", or "Finish without requiring" to let people on your domain
-use Microsoft next to their password. You can require it later on the "Sign-in" page, where you
-can also add more domains.
+Choose "Finish setup". People on your domain can now use Microsoft next to their password.
 
-Requiring is available once a domain is verified and your own test has passed since the last
-change to the connection. dembrane first shows how many accounts it affects, including accounts
-that are not in your organisation.
+## Require it
+
+Requiring Microsoft is part of [two-step sign-in](./require-two-step-sign-in.md): on the
+"Sign-in" page, turn on "Two-step sign-in is required" and under "How members meet it" choose
+"Microsoft only".
+
+It is available once a domain is verified, your own test has passed since the last change to the
+connection, and either "Our Microsoft requires two-step sign-in, so every Microsoft login counts"
+is ticked or your test sign-in reported a second step. dembrane first shows how many accounts it
+affects, including accounts that are not in your organisation.
 
 From then on, for every address on your verified domains:
 
@@ -135,16 +140,16 @@ stay logged in.
 
 ### The backup for owners
 
-While "Owners with two-step verification can still use their password" is on, an owner of your
-organisation who has two-step verification switched on can still log in with password and code,
+While "Owners with two-step sign-in can still use their password" is on, an owner of your
+organisation who has two-step sign-in switched on can still log in with password and code,
 and reset that password. On the login page they enter their address, then choose "Organisation
 owner? Use your password". Emailed codes are never part of this backup.
 
-Make sure at least one owner has two-step verification on before you require Microsoft. If you
+Make sure at least one owner has two-step sign-in on before you require Microsoft. If you
 switch the backup off and the Microsoft setup breaks, only dembrane support can switch the
 requirement off for you.
 
-An owner who turns two-step verification off, or stops being an owner, is logged out of
+An owner who turns two-step sign-in off, or stops being an owner, is logged out of
 password sessions and their agents lose access.
 
 ## Who can log in
@@ -157,7 +162,8 @@ nobody to your organisation by itself: invite people as you normally do.
 
 Once Microsoft sign-in is set up, the end of the "Sign-in" page has "Remove or turn off":
 
-- "Stop requiring Microsoft", while it is required.
+- "Stop requiring Microsoft", while it is required and two-step sign-in is not. While two-step
+  sign-in is required, choose "Authenticator app or Microsoft" instead.
 - "Remove backup", while it is required and the backup for owners is on.
 - "Remove" for each verified domain while it is required. While it is not, only the last
   verified domain is here, and the others have "Remove" under "Email domains".

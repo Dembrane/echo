@@ -53,9 +53,13 @@ msgstr "Se cerrará la sesión de {targetName} en todas partes y volverá a conf
 msgid "{total, plural, one {# member can open this organisation without it.} other {# members can open this organisation without it.}}"
 msgstr "{total, plural, one {# miembro podrá abrir esta organización sin ella.} other {# miembros podrán abrir esta organización sin ella.}}"
 
+#: src/components/twoStep/HowMet.tsx
+msgid "A Microsoft login counts when it reports a second step."
+msgstr "Un inicio de sesión de Microsoft cuenta cuando informa de un segundo paso."
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "A Microsoft login that reports a second step."
-msgstr "Un inicio de sesión de Microsoft que indica un segundo paso."
+#~ msgid "A Microsoft login that reports a second step."
+#~ msgstr "Un inicio de sesión de Microsoft que indica un segundo paso."
 
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Account settings"
@@ -78,18 +82,30 @@ msgid "Allow more skips?"
 msgstr "¿Permitir más omisiones?"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "An authenticator app, with recovery codes."
-msgstr "Una aplicación de autenticación, con códigos de recuperación."
+#~ msgid "An authenticator app, with recovery codes."
+#~ msgstr "Una aplicación de autenticación, con códigos de recuperación."
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "Any recovery codes you have now stop working."
+msgstr "Los códigos de recuperación que tengas ahora dejarán de funcionar."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Authenticator app or Microsoft"
+msgstr "Aplicación de autenticación o Microsoft"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Authenticator app, with recovery codes."
+msgstr "Aplicación de autenticación, con códigos de recuperación."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Confirmed by {confirmedBy} on {confirmedOn}."
 msgstr "Confirmado por {confirmedBy} el {confirmedOn}."
 
-#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copied"
 msgstr "Copiado"
 
-#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/RecoveryCodes.tsx
 msgid "Copy codes"
 msgstr "Copiar códigos"
 
@@ -102,6 +118,7 @@ msgid "Count every Microsoft login?"
 msgstr "¿Contar cada inicio de sesión de Microsoft?"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Done"
 msgstr "Listo"
 
@@ -114,20 +131,58 @@ msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Introduce el código de 6 dígitos de tu aplicación de autenticación."
 
 #: src/components/twoStep/TwoStepScreen.tsx
-msgid "Enter your two-step code"
-msgstr "Introduce tu código"
+#~ msgid "Enter your two-step code"
+#~ msgstr "Introduce tu código"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Enter your two-step sign-in code"
+msgstr "Introduce tu código de verificación en dos pasos"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Every Microsoft login counts."
+msgstr "Cada inicio de sesión de Microsoft cuenta."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "For everyone in this organisation and its workspaces."
 msgstr "Para todas las personas de esta organización y sus espacios de trabajo."
 
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first confirm below that your Microsoft requires two-step sign-in."
+msgstr "Para Solo Microsoft, confirma primero abajo que tu Microsoft exige la verificación en dos pasos."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first test the sign-in yourself."
+msgstr "Para Solo Microsoft, prueba primero el inicio de sesión tú mismo."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first verify a domain."
+msgstr "Para Solo Microsoft, verifica primero un dominio."
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "Get your recovery codes"
+msgstr "Obtén tus códigos de recuperación"
+
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Help"
 msgstr "Ayuda"
 
+#: src/components/twoStep/HowMet.tsx
+#: src/components/twoStep/HowMet.tsx
+msgid "How members meet it"
+msgstr "Cómo la cumplen los miembros"
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "If you lose your phone, a recovery code gets you in. You haven't been shown any yet."
+msgstr "Si pierdes el teléfono, un código de recuperación te permite entrar. Todavía no se te ha mostrado ninguno."
+
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Log in again"
 msgstr "Volver a iniciar sesión"
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "Log in again to get new recovery codes."
+msgstr "Vuelve a iniciar sesión para obtener nuevos códigos de recuperación."
 
 #: src/components/twoStep/SetupStep.tsx
 msgid "Log in again to set up two-step sign-in."
@@ -136,6 +191,14 @@ msgstr "Vuelve a iniciar sesión para configurar la verificación en dos pasos."
 #: src/components/twoStep/TwoStepScreen.tsx
 msgid "Log out"
 msgstr "Cerrar sesión"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Members are asked for an authenticator code too, until you confirm below that your Microsoft requires two-step sign-in."
+msgstr "A los miembros se les pide además un código de autenticación hasta que confirmes abajo que tu Microsoft exige la verificación en dos pasos."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members on {onlyDomains} still sign in with Microsoft."
+msgstr "Los miembros de {onlyDomains} siguen iniciando sesión con Microsoft."
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Members who have used up their skips set it up before they can open this organisation."
@@ -149,9 +212,29 @@ msgstr "dembrane no pide un segundo paso a los miembros que inician sesión con 
 msgid "Members whose Microsoft login reports no second step set up two-step sign-in in dembrane."
 msgstr "Los miembros cuyo inicio de sesión de Microsoft no indique un segundo paso configuran la verificación en dos pasos en dembrane."
 
+#: src/components/twoStep/HowMet.tsx
+msgid "Members with another email address use an authenticator app."
+msgstr "Los miembros con otra dirección de correo usan una aplicación de autenticación."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Microsoft only"
+msgstr "Solo Microsoft"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Microsoft sign-in is required"
+msgstr "El inicio de sesión con Microsoft es obligatorio"
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "New recovery codes"
+msgstr "Nuevos códigos de recuperación"
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "None"
 msgstr "Ninguna"
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "Not now"
+msgstr "Ahora no"
 
 #: src/components/twoStep/TwoStepSummaryRow.tsx
 msgid "Not required"
@@ -160,6 +243,10 @@ msgstr "No obligatoria"
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Not set up"
 msgstr "Sin configurar"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Only dembrane support can reset this"
+msgstr "Solo el soporte de dembrane puede restablecerlo"
 
 #. placeholder {0}: o.name
 #: src/components/twoStep/TwoStepScreen.tsx
@@ -178,6 +265,11 @@ msgstr "O introduce esta clave:"
 msgid "Our Microsoft requires two-step sign-in, so every Microsoft login counts"
 msgstr "Nuestro Microsoft exige la verificación en dos pasos, así que cada inicio de sesión de Microsoft cuenta"
 
+#: src/components/twoStep/HowMet.tsx
+#: src/components/twoStep/HowMet.tsx
+msgid "Owners with two-step sign-in can still use their password"
+msgstr "Los propietarios con verificación en dos pasos pueden seguir usando su contraseña"
+
 #: src/components/twoStep/CodeStep.tsx
 msgid "Recovery code"
 msgstr "Código de recuperación"
@@ -194,6 +286,14 @@ msgstr "¿Exigir la verificación en dos pasos?"
 msgid "Required"
 msgstr "Obligatoria"
 
+#: src/components/twoStep/HowMet.tsx
+msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
+msgstr "Obligatorio para {domains}. Se han desactivado las contraseñas, los códigos por correo, el registro y el restablecimiento de contraseña para estas direcciones."
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Required, Microsoft only"
+msgstr "Obligatorio, solo Microsoft"
+
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Reset"
 msgstr "Restablecer"
@@ -207,6 +307,7 @@ msgid "Reset two-step sign-in?"
 msgstr "¿Restablecer la verificación en dos pasos?"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
 msgstr "Guarda estos códigos de recuperación. Cada uno te permite entrar una vez si pierdes el teléfono."
 
@@ -217,6 +318,10 @@ msgstr "Escanea esto con una aplicación de autenticación y luego introduce el 
 #: src/components/twoStep/OrgTwoStepCard.tsx
 msgid "Set up"
 msgstr "Configurada"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Set up Microsoft sign-in to require it"
+msgstr "Configura el inicio de sesión con Microsoft para exigirlo"
 
 #: src/components/twoStep/TwoStepScreen.tsx
 #: src/components/twoStep/SetupStep.tsx
@@ -237,6 +342,7 @@ msgstr "Omitir por hoy"
 
 #: src/components/twoStep/TwoStepGate.tsx
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 #: src/components/twoStep/CodeStep.tsx
 msgid "Something went wrong"
 msgstr "Algo salió mal"
@@ -263,6 +369,7 @@ msgid "That code didn't work."
 msgstr "Ese código no funcionó."
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "That password isn't right."
 msgstr "Esa contraseña no es correcta."
 
@@ -318,9 +425,10 @@ msgid "Verify code"
 msgstr "Verificar código"
 
 #: src/components/twoStep/OrgTwoStepCard.tsx
-msgid "What counts"
-msgstr "Qué cuenta"
+#~ msgid "What counts"
+#~ msgstr "Qué cuenta"
 
 #: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
 msgid "Your password"
 msgstr "Tu contraseña"

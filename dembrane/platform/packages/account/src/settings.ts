@@ -153,7 +153,8 @@ export function settingsRoutes(deps: AccountDeps) {
         signedIn?.session.id ?? null,
       );
       if (r !== "ok") throw new BadRequestError("account.otp_invalid");
-      return c.json({ status: "ok" });
+      const codes = await deps.identity.recoveryCodes(who.directusUserId);
+      return c.json({ status: "ok", backup_codes: codes });
     })
     .post(`${base}/tfa/disable`, async (c) => {
       const who = requireUser(c);

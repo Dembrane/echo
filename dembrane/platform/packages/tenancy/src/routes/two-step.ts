@@ -57,6 +57,7 @@ export function twoStepRoutes(deps: TenancyDeps) {
       return c.json(await svc.reset(who, id(c), c.req.param("user_id"), guard));
     })
     .get("/api/v2/me/two-step", async (c) => c.json(await svc.mine(browser(c))))
+    .post("/api/v2/me/two-step/codes-seen", async (c) => c.json(await svc.codesSeen(browser(c))))
     .post("/api/v2/me/two-step/skip", async (c) => {
       const mine = browser(c);
       const body = (await c.req.json().catch(() => null)) as { org_id?: unknown } | null;

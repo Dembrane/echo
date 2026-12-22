@@ -149,9 +149,6 @@ const show = (
 	return calls;
 };
 
-const requireButton = () =>
-	screen.getByTestId("sso-require") as HTMLButtonElement;
-
 const text = (id: string) => screen.getByTestId(id).textContent;
 
 describe("the Microsoft sign-in settings", () => {
@@ -163,7 +160,6 @@ describe("the Microsoft sign-in settings", () => {
 			/\/o\/o1\/settings\/security\/sign-in\/setup$/,
 		);
 		expect(screen.queryByText("Email domains")).toBeNull();
-		expect(screen.queryByTestId("sso-require")).toBeNull();
 	});
 
 	it("while setting up, say where it stands and who started it", async () => {
@@ -201,7 +197,7 @@ describe("the Microsoft sign-in settings", () => {
 		expect(text("sso-set-up")).toBe(words);
 	});
 
-	it("show a saved connection as not tested, with the requirement blocked", async () => {
+	it("show a saved connection as not tested, with requiring it left to two-step", async () => {
 		show(signIn({ domains: [domain()] }));
 		await screen.findByTestId("sso-connection");
 		expect(text("sso-status")).toBe("Not tested");
@@ -209,17 +205,8 @@ describe("the Microsoft sign-in settings", () => {
 			screen
 				.getAllByRole("heading")
 				.map((h) => `${h.tagName} ${h.textContent}`),
-		).toEqual([
-			"H2 Microsoft sign-in",
-			"H3 Email domains",
-			"H3 Require Microsoft sign-in",
-		]);
-		expect(text("sso-enforce-blocked")).toBe(
-			"First verify a domain.First test the sign-in yourself.",
-		);
-		expect(requireButton().disabled).toBe(true);
-		// The checkbox says what it does; nothing is written under it.
-		expect(screen.queryByText(/A backup in case/)).toBeNull();
+		).toEqual(["H2 Microsoft sign-in", "H3 Email domains"]);
+		expect(screen.queryByRole("checkbox")).toBeNull();
 	});
 
 	it("open on the details when the overview's Edit details led here", async () => {
@@ -262,7 +249,6 @@ describe("the Microsoft sign-in settings", () => {
 		expect(text("sso-test-result")).toBe("The test sign-in worked.");
 		expect(text("sso-status")).toBe("Test passed");
 		screen.getByText("Tested by Admin Person on Dec 1, 2026");
-		expect(requireButton().disabled).toBe(false);
 	});
 
 	it("say why a test failed, once, in the status line", async () => {
@@ -306,70 +292,6 @@ describe("the Microsoft sign-in settings", () => {
 		);
 		await screen.findByTestId("sso-secret-expired");
 		expect(screen.queryByTestId("sso-test-error")).toBeNull();
-	});
-
-	it("count the accounts before requiring Microsoft, then say it is required", async () => {
-		const state = ready();
-		const calls = show(state, (call) => {
-			if (call.path === "/impact")
-				return json(200, {
-					accounts: 4,
-					domains: ["example.org"],
-					outside_organisation: 1,
-					you_keep_password: false,
-				});
-			if (call.path === "/enforce")
-				return json(200, {
-					...state,
-					connection: { ...state.connection, enforced: true },
-				});
-			return undefined;
-		});
-		await screen.findByTestId("sso-connection");
-		fireEvent.click(requireButton());
-		const dialog = await screen.findByRole("dialog");
-		expect(dialog.textContent).toContain(
-			"4 accounts on your verified domains will have to log in with Microsoft.",
-		);
-		expect(dialog.textContent).toContain(
-			"1 of them is not in this organisation.",
-		);
-		expect(dialog.textContent).toContain(
-			"You will have to log in with Microsoft too.",
-		);
-		expect(calls.some((c) => c.method === "PUT")).toBe(false);
-		fireEvent.click(screen.getByTestId("sso-impact-confirm"));
-		await screen.findByTestId("sso-enforced");
-		expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
-			enforced: true,
-		});
-		// Taking it away again is at the end of the page, not beside it.
-		expect(screen.queryByText("Stop requiring Microsoft")).toBeNull();
-	});
-
-	it("only turn the owners' backup on here while Microsoft is required", async () => {
-		show(ready({ enforced: true }));
-		await screen.findByText(
-			"Owners with two-step verification can still use their password",
-		);
-		expect(screen.queryByRole("checkbox")).toBeNull();
-		// Nor is the connection or its last domain removed up here.
-		expect(screen.queryByText("Remove connection")).toBeNull();
-		expect(screen.queryByText("Remove")).toBeNull();
-	});
-
-	it("change the backup in one step while nothing is required", async () => {
-		const state = ready();
-		const calls = show(state, (call) =>
-			call.path === "/enforce" ? json(200, state) : undefined,
-		);
-		fireEvent.click(await screen.findByRole("checkbox"));
-		await waitFor(() =>
-			expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
-				owners_keep_password: false,
-			}),
-		);
-		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 
 	it("keep one-step removal for each of two verified domains", async () => {
@@ -468,134 +390,5 @@ describe("the Microsoft sign-in settings", () => {
 		fireEvent.click(within(dialog).getByText("Remove connection"));
 		await screen.findByTestId("sso-removed");
 		screen.getByTestId("sso-setup-start");
-	});
-
-	it.each([
-		["a phone", true, 1],
-		["a wider screen", false, 0],
-	])(
-		"back from Microsoft on %s, show the requirement",
-		async (_, phone, times) => {
-			const scrolled = vi.fn();
-			Element.prototype.scrollIntoView = scrolled;
-			const media = window.matchMedia;
-			window.matchMedia = (query: string) => ({
-				...media(query),
-				matches: phone && query === "(max-width: 639px)",
-			});
-			try {
-				show(ready({ enforced: true }), undefined, "?sso_back=1");
-				await screen.findByTestId("sso-enforced");
-				expect(scrolled).toHaveBeenCalledTimes(times);
-			} finally {
-				window.matchMedia = media;
-				// jsdom has none of its own.
-				delete (Element.prototype as Partial<Element>).scrollIntoView;
-			}
-		},
-	);
-
-	describe("after a change that ends the admin's own session", () => {
-		const PAGE = "/nl-NL/o/o1/settings/security";
-		const MICROSOFT = "https://login.microsoftonline.com/authorize";
-		const LOGIN = `http://localhost:3000/nl-NL/login?next=${encodeURIComponent(PAGE)}`;
-
-		const BACK = `http://localhost:3000${PAGE}?sso_back=1`;
-
-		/** Requires Microsoft, then says where the browser was sent. */
-		const confirm = async (
-			session: () => Response,
-			start: () => Response = () => json(200, { url: MICROSOFT }),
-		) => {
-			const assign = vi.fn();
-			vi.stubGlobal("location", {
-				assign,
-				origin: "http://localhost:3000",
-				pathname: PAGE,
-			});
-			const state = ready();
-			let required = false;
-			const calls = show(state, (call) => {
-				if (call.path.endsWith("/auth/get-session"))
-					return required
-						? session()
-						: json(200, { user: { email: "admin@example.org" } });
-				if (call.path.endsWith("/auth/org-sign-in/start")) return start();
-				if (call.path === "/impact")
-					return json(200, {
-						accounts: 1,
-						domains: ["example.org"],
-						outside_organisation: 0,
-						you_keep_password: false,
-					});
-				if (call.path === "/enforce") {
-					required = true;
-					return json(200, {
-						...state,
-						connection: { ...state.connection, enforced: true },
-					});
-				}
-				return undefined;
-			});
-			await screen.findByTestId("sso-connection");
-			fireEvent.click(requireButton());
-			fireEvent.click(await screen.findByTestId("sso-impact-confirm"));
-			const started = () =>
-				calls.filter((c) => c.path.endsWith("/auth/org-sign-in/start"));
-			return { assign, started };
-		};
-
-		it("go to Microsoft and come back to the same page", async () => {
-			const { assign, started } = await confirm(() => json(200, null));
-			await waitFor(() => expect(assign).toHaveBeenCalledWith(MICROSOFT));
-			expect(started().map((c) => c.body)).toEqual([
-				{
-					callbackURL: BACK,
-					email: "admin@example.org",
-					errorCallbackURL: LOGIN,
-					orgId: "o1",
-				},
-			]);
-		});
-
-		it("hold the dialog until the page is gone, with nothing left to call off", async () => {
-			const { assign } = await confirm(() => json(200, null));
-			await waitFor(() => expect(assign).toHaveBeenCalled());
-			const button = screen.getByTestId(
-				"sso-impact-confirm",
-			) as HTMLButtonElement;
-			expect(button.textContent).toBe("Require Microsoft sign-in");
-			expect(button.querySelector(".mantine-Loader-root")).toBeTruthy();
-			expect(button.getAttribute("data-loading")).toBeNull();
-			expect(
-				(screen.getByTestId("sso-impact-cancel") as HTMLButtonElement).disabled,
-			).toBe(true);
-			fireEvent.keyDown(button, { key: "Escape" });
-			expect(screen.getByRole("dialog")).toBeTruthy();
-
-			// The browser's back button shows the page as it was left: it moves on.
-			fireEvent(window, new Event("pageshow"));
-			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-			screen.getByTestId("sso-enforced");
-		});
-
-		it("go to the login page when Microsoft cannot be reached", async () => {
-			const { assign } = await confirm(
-				() => json(200, null),
-				() => json(500, {}),
-			);
-			await waitFor(() => expect(assign).toHaveBeenCalledWith(LOGIN));
-		});
-
-		it.each([
-			["the session lasted", () => json(200, { session: {}, user: {} })],
-			["the session could not be looked up", () => json(500, {})],
-		])("stay where %s", async (_, session) => {
-			const { assign, started } = await confirm(session);
-			await screen.findByTestId("sso-enforced");
-			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-			expect(started()).toHaveLength(0);
-			expect(assign).not.toHaveBeenCalled();
-		});
 	});
 });

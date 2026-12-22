@@ -340,6 +340,11 @@ msgstr "Prima aggiungi il tuo dominio email."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_second_step"
+msgstr "Conferma prima che il tuo Microsoft richiede la verifica in due passaggi."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
 msgid "error.sso.not_configured"
 msgstr "Prima salva la connessione Microsoft."
 
@@ -572,6 +577,11 @@ msgstr "Solo un proprietario o un amministratore può invitare chi non è ancora
 #: src/lib/errors/messages/map.ts
 msgid "error.map.not_a_claim"
 msgstr "È possibile verificare i fatti solo per le affermazioni. Scegli un'affermazione e riprova."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_elsewhere"
+msgstr "Solo il supporto dembrane può reimpostare la verifica in due passaggi di questa persona."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -1596,12 +1606,12 @@ msgstr "Attiva prima la verifica in due passaggi per te."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_already_enabled"
-msgstr "L'autenticazione a due fattori è già attiva per il tuo account."
+msgstr "La verifica in due passaggi è già attiva per il tuo account."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_not_enabled"
-msgstr "L'autenticazione a due fattori non è attiva per il tuo account, quindi non c'è nulla da disattivare."
+msgstr "La verifica in due passaggi non è attiva per il tuo account, quindi non c'è nulla da disattivare."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts

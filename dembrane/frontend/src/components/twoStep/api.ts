@@ -16,6 +16,8 @@ export interface TwoStepOrg {
 export interface TwoStepStatus {
 	account_set_up: boolean;
 	has_password: boolean;
+	/** Two-step is on and they never kept recovery codes: asked once. */
+	codes_due: boolean;
 	orgs: TwoStepOrg[];
 }
 
@@ -26,6 +28,8 @@ export interface TwoStepMember {
 	role: string | null;
 	status: "app" | "provider" | "skipping" | "not_set_up";
 	skips_left: number | null;
+	/** False for someone who also belongs to another organisation: support resets them. */
+	resettable: boolean;
 }
 
 export interface OrgTwoStep {
@@ -34,6 +38,10 @@ export interface OrgTwoStep {
 	providers: {
 		provider: "microsoft";
 		connected: boolean;
+		/** Members on the verified domains can sign in no other way. */
+		only: boolean;
+		/** The token of the current test sign-in reported a second step. */
+		token_says: boolean;
 		confirmed: { by_name: string | null; at: string } | null;
 	}[];
 	/** The admin's own: two-step on their account, and met in this login. */
@@ -60,6 +68,10 @@ export const useTwoStepStatus = () =>
 		retry: false,
 		staleTime: 60_000,
 	});
+
+/** The person keeps the codes they have: they are not asked again. */
+export const recoveryCodesSeen = () =>
+	postJson<TwoStepStatus>("/v2/me/two-step/codes-seen", {});
 
 /** Puts setup off for the rest of today, everywhere that still allows it. */
 export const skipTwoStep = () =>

@@ -5271,12 +5271,12 @@ msgid "Different perspectives and trade-offs"
 msgstr "Різні погляди та компроміси"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Disable 2FA"
-msgstr "Disable 2FA"
+#~ msgid "Disable 2FA"
+#~ msgstr "Disable 2FA"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Disable two-factor authentication"
-msgstr "Disable two-factor authentication"
+#~ msgid "Disable two-factor authentication"
+#~ msgstr "Disable two-factor authentication"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
 msgid "Disabled"
@@ -5381,6 +5381,7 @@ msgid "Does not update on its own. Updated {updatedAgo}."
 msgstr "Не оновлюється автоматично. Оновлено {updatedAgo}."
 
 #: src/routes/onboarding/OnboardingRoute.tsx
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/invite/InviteModal.tsx
 #: src/components/conversation/ConversationsMiniList.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -5774,16 +5775,16 @@ msgid "Enable"
 msgstr "Увімкнути"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enable 2FA"
-msgstr "Enable 2FA"
+#~ msgid "Enable 2FA"
+#~ msgstr "Enable 2FA"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Enable participation"
 msgstr "Enable participation"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enable two-factor authentication"
-msgstr "Enable two-factor authentication"
+#~ msgid "Enable two-factor authentication"
+#~ msgstr "Enable two-factor authentication"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -5828,8 +5829,12 @@ msgid "Enter a secret key"
 msgstr "Enter a secret key"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enter a valid code to turn off two-factor authentication."
-msgstr "Enter a valid code to turn off two-factor authentication."
+#~ msgid "Enter a valid code to turn off two-factor authentication."
+#~ msgstr "Enter a valid code to turn off two-factor authentication."
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Enter a valid code to turn off two-step sign-in."
+msgstr "Введіть дійсний код, щоб вимкнути двоетапний вхід."
 
 #: src/routes/auth/Register.tsx
 msgid "Enter a valid email address"
@@ -7854,8 +7859,12 @@ msgid "Keep {tier} until a date"
 msgstr "Зберегти {tier} до певної дати"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
-msgstr "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
+msgid "Keep access secure with a one-time code from your authenticator app."
+msgstr "Захистіть доступ одноразовим кодом із застосунку-автентифікатора."
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+#~ msgid "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
+#~ msgstr "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
 
 #: src/components/workspace/gateWalls.ts
 msgid "keep analysing with popcorn"
@@ -9220,6 +9229,11 @@ msgstr "New password"
 #: src/components/release/releaseHistory.ts
 msgid "New projects no longer add dembrane as a default transcription term."
 msgstr "У нових проєктах dembrane більше не додається як стандартний термін транскрипції."
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "New recovery codes"
+msgstr "Нові коди відновлення"
 
 #: src/features/support/parts.tsx
 #: src/features/support/SupportRoute.tsx
@@ -13145,6 +13159,10 @@ msgstr "Зберегти знижку"
 msgid "Save template"
 msgstr "Save template"
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
+msgstr "Збережіть ці коди відновлення. Кожен дає змогу увійти один раз, якщо ви втратите телефон."
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -16921,6 +16939,7 @@ msgstr "Хочете приєднатися до наявної організа
 msgid "Turn conversations into live slides. Run a live session or an on-demand analysis, present to the room and trace insights to their sources."
 msgstr "Перетворюй розмови на слайди наживо. Запускай живу сесію або аналіз на запит, презентуй групі та перевіряй джерела висновків."
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx
 msgid "Turn off"
 msgstr "Вимкнути"
@@ -16929,6 +16948,11 @@ msgstr "Вимкнути"
 msgid "Turn off MCP access?"
 msgstr "Вимкнути доступ до MCP?"
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Turn off two-step sign-in"
+msgstr "Вимкнути двоетапний вхід"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/agent-access/YourOrganisations.tsx
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx
 msgid "Turn on"
@@ -16941,6 +16965,10 @@ msgstr "Увімкнути доступ до MCP?"
 #: src/components/popcorn/PopcornIntroModal.tsx
 msgid "Turn on popcorn"
 msgstr "Увімкнути Popcorn"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Turn on two-step sign-in"
+msgstr "Увімкнути двоетапний вхід"
 
 #: src/components/ai-provider/Overview.tsx
 msgid "Turned on"
@@ -16963,16 +16991,28 @@ msgid "Tutorial"
 msgstr "Посібник"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Two-factor authentication"
-msgstr "Two-factor authentication"
+#~ msgid "Two-factor authentication"
+#~ msgstr "Two-factor authentication"
 
 #: src/components/settings/hooks/index.ts
-msgid "Two-factor authentication disabled"
-msgstr "Two-factor authentication disabled"
+#~ msgid "Two-factor authentication disabled"
+#~ msgstr "Two-factor authentication disabled"
 
 #: src/components/settings/hooks/index.ts
-msgid "Two-factor authentication enabled"
-msgstr "Two-factor authentication enabled"
+#~ msgid "Two-factor authentication enabled"
+#~ msgstr "Two-factor authentication enabled"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Two-step sign-in"
+msgstr "Двоетапний вхід"
+
+#: src/components/settings/hooks/index.ts
+msgid "Two-step sign-in is off"
+msgstr "Двоетапний вхід вимкнено"
+
+#: src/components/settings/hooks/index.ts
+msgid "Two-step sign-in is on"
+msgstr "Двоетапний вхід увімкнено"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx

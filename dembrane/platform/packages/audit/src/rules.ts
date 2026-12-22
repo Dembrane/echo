@@ -25,6 +25,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/agentic/runs/:run_id/stream": "event stream of a run already recorded",
   "DELETE /api/mcp": "stateless protocol housekeeping",
   "POST /api/v2/me/activity": "a sign-in's activity ping",
+  "POST /api/v2/me/two-step/codes-seen": "closes a one-time reminder about recovery codes",
   "POST /api/v2/support/places": "names the open pages a new ticket may point at",
   "POST /api/v2/orgs/:org_id/sign-in/lookup": "asks Microsoft which tenant a domain is in",
   "POST /api/v2/orgs/:org_id/sign-in/setup/finish":
@@ -186,6 +187,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "POST /api/v2/admin/workspaces/:workspace_id/change-admin": "member.role_change",
   "POST /api/v2/admin/people/export": "person.data_export",
   "POST /api/v2/admin/people/erase": "person.erase",
+  "POST /api/v2/admin/people/two-step/reset": "person.two_step_reset",
 
   "PATCH /api/user-settings/password": "auth.password_change",
   "POST /api/user-settings/tfa/generate": "auth.two_factor_setup",

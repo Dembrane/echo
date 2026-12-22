@@ -51,8 +51,7 @@ export const ImpactDialog = ({
 					<Text size="sm">
 						{impact?.you_keep_password ? (
 							<Trans>
-								You keep your password and two-step verification code as a
-								backup.
+								You keep your password and two-step sign-in code as a backup.
 							</Trans>
 						) : (
 							<Trans>You will have to log in with Microsoft too.</Trans>

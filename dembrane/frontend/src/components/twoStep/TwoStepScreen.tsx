@@ -70,7 +70,7 @@ export const TwoStepScreen = ({
 					<Stack gap="xs">
 						<Title order={2}>
 							{needsCode ? (
-								<Trans>Enter your two-step code</Trans>
+								<Trans>Enter your two-step sign-in code</Trans>
 							) : (
 								<Trans>Set up two-step sign-in</Trans>
 							)}

@@ -389,12 +389,20 @@ msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Ce rôle a des autorisations que vous n'avez pas, vous ne pouvez donc pas le modifier."
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification off"
-msgstr "Validation en deux étapes désactivée"
+msgid "Two-step sign-in off"
+msgstr "Connexion en deux étapes désactivée"
 
 #: src/components/roles/AccessReportPanel.tsx
-msgid "Two-step verification on"
-msgstr "Validation en deux étapes activée"
+msgid "Two-step sign-in on"
+msgstr "Connexion en deux étapes activée"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification off"
+#~ msgstr "Validation en deux étapes désactivée"
+
+#: src/components/roles/AccessReportPanel.tsx
+#~ msgid "Two-step verification on"
+#~ msgstr "Validation en deux étapes activée"
 
 #: src/components/roles/permissions.ts
 msgid "Use chat"
