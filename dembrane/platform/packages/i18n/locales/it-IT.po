@@ -2363,6 +2363,18 @@ msgid "audit.action.session_policy.update"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.ai_provider.change"
+msgstr "Modifica i modelli di IA"
+
+#. js-lingui-explicit-id
+msgid "audit.action.ai_provider.access_change"
+msgstr "Modifica i fornitori di IA disponibili"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.ai_provider_change"
+msgstr "Modifica il fornitore di IA di un progetto"
+
+#. js-lingui-explicit-id
 msgid "audit.action.auth.session_timeout"
 msgstr ""
 

@@ -2368,6 +2368,18 @@ msgid "audit.action.session_policy.update"
 msgstr "Change session timeout"
 
 #. js-lingui-explicit-id
+msgid "audit.action.ai_provider.change"
+msgstr "Change AI models"
+
+#. js-lingui-explicit-id
+msgid "audit.action.ai_provider.access_change"
+msgstr "Change which AI providers can be used"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.ai_provider_change"
+msgstr "Change AI provider of a project"
+
+#. js-lingui-explicit-id
 msgid "audit.action.auth.session_timeout"
 msgstr "End session after time-out"
 

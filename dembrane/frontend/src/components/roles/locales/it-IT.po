@@ -364,6 +364,10 @@ msgid "See usage"
 msgstr "Vedere l'utilizzo"
 
 #: src/components/roles/permissions.ts
+msgid "See which AI providers are used"
+msgstr "Vedere quali fornitori di IA vengono usati"
+
+#: src/components/roles/permissions.ts
 msgid "Share private projects"
 msgstr "Condividere progetti privati"
 

@@ -75,6 +75,7 @@ const en = {
     "account:tasks": "Handle account tasks",
     "account:support": "Contact account support",
     "org:manage": "Manage organisation settings",
+    "ai:read": "See which AI providers are used",
   },
 };
 
@@ -156,6 +157,7 @@ const nl: Text = {
     "account:tasks": "Accounttaken afhandelen",
     "account:support": "Contact opnemen met accountsupport",
     "org:manage": "Organisatie-instellingen beheren",
+    "ai:read": "Zien welke AI-aanbieders gebruikt worden",
   },
 };
 

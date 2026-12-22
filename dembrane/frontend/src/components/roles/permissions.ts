@@ -78,6 +78,7 @@ export const organisationPermissions = (): PermissionGroup => ({
 		{ key: "account:tasks", label: t`Handle account tasks` },
 		{ key: "account:support", label: t`Contact account support` },
 		{ key: "org:manage", label: t`Manage organisation settings` },
+		{ key: "ai:read", label: t`See which AI providers are used` },
 	],
 	title: t`Organisation account`,
 });

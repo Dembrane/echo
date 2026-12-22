@@ -111,6 +111,10 @@ export const ACTIONS: Readonly<Record<string, string>> = {
 
   "PUT /api/v2/orgs/:org_id/session-policy": "session_policy.update",
 
+  "PUT /api/v2/orgs/:org_id/ai-providers": "ai_provider.change",
+  "PUT /api/v2/admin/orgs/:org_id/ai-providers": "ai_provider.access_change",
+  "PUT /api/v2/projects/:project_id/ai-provider": "project.ai_provider_change",
+
   "PUT /api/v2/orgs/:org_id/sign-in": "sso.connection_change",
   "DELETE /api/v2/orgs/:org_id/sign-in": "sso.connection_remove",
   "POST /api/v2/orgs/:org_id/sign-in/remove": "sso.connection_remove",

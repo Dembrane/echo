@@ -1,5 +1,8 @@
 {
   "cs-CZ": {
+    "audit.action.ai_provider.access_change": "Změnit dostupné poskytovatele AI",
+    "audit.action.ai_provider.change": "Změnit modely AI",
+    "audit.action.project.ai_provider_change": "Změnit poskytovatele AI u projektu",
     "audit.action.sso.setup_link_make": "Vytvořit odkaz pro nastavení",
     "audit.action.sso.setup_link_revoke": "Zrušit odkaz pro nastavení",
     "audit.action.sso.setup_link_use": "Použít odkaz pro nastavení",
@@ -296,6 +299,9 @@
     "ticket.invoice_delivery.subject": "Jak přijímáme faktury"
   },
   "de-DE": {
+    "audit.action.ai_provider.access_change": "Verfügbare KI-Anbieter ändern",
+    "audit.action.ai_provider.change": "KI-Modelle ändern",
+    "audit.action.project.ai_provider_change": "KI-Anbieter eines Projekts ändern",
     "audit.action.sso.setup_link_make": "Einrichtungslink erstellen",
     "audit.action.sso.setup_link_revoke": "Einrichtungslink widerrufen",
     "audit.action.sso.setup_link_use": "Einrichtungslink verwenden",
@@ -591,6 +597,9 @@
     "ticket.invoice_delivery.subject": "Wie wir Rechnungen erhalten"
   },
   "es-ES": {
+    "audit.action.ai_provider.access_change": "Cambiar los proveedores de IA disponibles",
+    "audit.action.ai_provider.change": "Cambiar los modelos de IA",
+    "audit.action.project.ai_provider_change": "Cambiar el proveedor de IA de un proyecto",
     "audit.action.sso.setup_link_make": "Crear enlace de configuración",
     "audit.action.sso.setup_link_revoke": "Revocar enlace de configuración",
     "audit.action.sso.setup_link_use": "Usar enlace de configuración",
@@ -887,6 +896,9 @@
     "ticket.invoice_delivery.subject": "Cómo recibimos las facturas"
   },
   "fr-FR": {
+    "audit.action.ai_provider.access_change": "Modifier les fournisseurs d'IA disponibles",
+    "audit.action.ai_provider.change": "Modifier les modèles d'IA",
+    "audit.action.project.ai_provider_change": "Modifier le fournisseur d'IA d'un projet",
     "audit.action.sso.setup_link_make": "Créer le lien de configuration",
     "audit.action.sso.setup_link_revoke": "Révoquer le lien de configuration",
     "audit.action.sso.setup_link_use": "Utiliser le lien de configuration",
@@ -1183,6 +1195,9 @@
     "ticket.invoice_delivery.subject": "Comment nous recevons les factures"
   },
   "it-IT": {
+    "audit.action.ai_provider.access_change": "Modifica i fornitori di IA disponibili",
+    "audit.action.ai_provider.change": "Modifica i modelli di IA",
+    "audit.action.project.ai_provider_change": "Modifica il fornitore di IA di un progetto",
     "audit.action.sso.setup_link_make": "Crea link di configurazione",
     "audit.action.sso.setup_link_revoke": "Revoca link di configurazione",
     "audit.action.sso.setup_link_use": "Usa link di configurazione",
@@ -1509,6 +1524,8 @@
     "audit.action.agent_access.setting_change": "Instelling voor agenttoegang wijzigen",
     "audit.action.agent_access.token_issue": "Token voor agent uitgeven",
     "audit.action.agent_access.token_revoke": "Token van agent intrekken",
+    "audit.action.ai_provider.access_change": "Wijzigen welke AI-aanbieders gebruikt kunnen worden",
+    "audit.action.ai_provider.change": "AI-modellen wijzigen",
     "audit.action.analysis.feedback_remove": "Beoordeling van analyse verwijderen",
     "audit.action.analysis.feedback_save": "Analyseonderdeel beoordelen",
     "audit.action.analysis.item_membership_change": "Analyseonderdeel opnemen of uitsluiten",
@@ -1723,6 +1740,7 @@
     "audit.action.presentation.translate": "Presentatie vertalen",
     "audit.action.pricing.configuration_save": "Prijsaanvraag opslaan",
     "audit.action.pricing.site_request": "Prijsaanvraag van website ontvangen",
+    "audit.action.project.ai_provider_change": "AI-aanbieder van een project wijzigen",
     "audit.action.project.clone": "Project kopiëren",
     "audit.action.project.create": "Project aanmaken",
     "audit.action.project.delete": "Project verwijderen",
@@ -2112,6 +2130,9 @@
     "ticket.invoice_delivery.subject": "Hoe wij facturen ontvangen"
   },
   "uk-UA": {
+    "audit.action.ai_provider.access_change": "Змінити доступних постачальників ШІ",
+    "audit.action.ai_provider.change": "Змінити моделі ШІ",
+    "audit.action.project.ai_provider_change": "Змінити постачальника ШІ для проєкту",
     "audit.action.sso.setup_link_make": "Створити посилання для налаштування",
     "audit.action.sso.setup_link_revoke": "Відкликати посилання для налаштування",
     "audit.action.sso.setup_link_use": "Використати посилання для налаштування",
