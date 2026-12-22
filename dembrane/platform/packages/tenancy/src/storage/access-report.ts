@@ -1,8 +1,23 @@
 import { membershipColumns, schema } from "@dembrane/db";
-import { and, asc, eq, gt, inArray, isNotNull, isNull, max, notLike, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  max,
+  notLike,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { Conn } from "../db";
 
 const {
+  access_review,
+  agent_grant,
   app_user,
   auth_session,
   auth_user,
@@ -12,6 +27,7 @@ const {
   org_membership,
   project,
   project_membership,
+  project_webhook,
   workspace_invite,
   workspace_membership,
 } = schema;
@@ -88,6 +104,99 @@ export async function acceptedOrgInvites(db: Conn, orgId: string) {
     .from(org_invite)
     .where(and(eq(org_invite.org_id, orgId), isNotNull(org_invite.accepted_at)))
     .orderBy(asc(org_invite.accepted_at), asc(org_invite.id));
+}
+
+/** Invitations nobody has accepted yet and that still can be. */
+export async function openOrgInvites(db: Conn, orgId: string, nowIso: string) {
+  return db
+    .select()
+    .from(org_invite)
+    .where(
+      and(
+        eq(org_invite.org_id, orgId),
+        isNull(org_invite.accepted_at),
+        isNull(org_invite.deleted_at),
+        gt(org_invite.expires_at, nowIso),
+      ),
+    )
+    .orderBy(asc(org_invite.email), asc(org_invite.id));
+}
+
+export async function openWorkspaceInvites(
+  db: Conn,
+  workspaceIds: readonly string[],
+  nowIso: string,
+) {
+  if (!workspaceIds.length) return [];
+  return db
+    .select({ invite: workspace_invite, projectName: project.name })
+    .from(workspace_invite)
+    .leftJoin(project, eq(project.id, workspace_invite.project_id))
+    .where(
+      and(
+        inArray(workspace_invite.workspace_id, [...workspaceIds]),
+        isNull(workspace_invite.accepted_at),
+        isNull(workspace_invite.deleted_at),
+        gt(workspace_invite.expires_at, nowIso),
+      ),
+    )
+    .orderBy(asc(workspace_invite.email), asc(workspace_invite.id));
+}
+
+/** Agents connected to the organisation: each acts as the person who approved it. */
+export async function liveAgentGrants(db: Conn, orgId: string, nowIso: string) {
+  return db
+    .select()
+    .from(agent_grant)
+    .where(
+      and(
+        isNull(agent_grant.revoked_at),
+        gt(agent_grant.expires_at, nowIso),
+        sql`${agent_grant.org_ids}::jsonb ? ${orgId}`,
+      ),
+    )
+    .orderBy(asc(agent_grant.created_at), asc(agent_grant.id));
+}
+
+/** The webhooks of the live projects. The secret is not read. */
+export async function liveWebhooks(db: Conn, workspaceIds: readonly string[]) {
+  if (!workspaceIds.length) return [];
+  return db
+    .select({
+      name: project_webhook.name,
+      url: project_webhook.url,
+      status: project_webhook.status,
+      createdAt: project_webhook.date_created,
+      createdBy: app_user.id,
+      projectId: project.id,
+      projectName: project.name,
+      workspaceId: project.workspace_id,
+    })
+    .from(project_webhook)
+    .innerJoin(project, eq(project.id, project_webhook.project_id))
+    .leftJoin(app_user, eq(app_user.directus_user_id, project_webhook.user_created))
+    .where(
+      and(
+        inArray(project.workspace_id, [...workspaceIds]),
+        isNull(project.deleted_at),
+        isNull(project_webhook.deleted_at),
+      ),
+    )
+    .orderBy(asc(project.name), asc(project_webhook.name), asc(project_webhook.id));
+}
+
+export async function lastReview(db: Conn, orgId: string) {
+  const [row] = await db
+    .select()
+    .from(access_review)
+    .where(eq(access_review.orgId, orgId))
+    .orderBy(desc(access_review.reviewedAt))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function insertReview(db: Conn, row: typeof access_review.$inferInsert) {
+  await db.insert(access_review).values(row);
 }
 
 export interface Person {

@@ -30,3 +30,19 @@ export const org_custom_role = pgTable(
       .where(sql`${t.deletedAt} is null`),
   ],
 );
+
+/** Each time an owner or admin said they had reviewed who has access. Only added to. */
+export const access_review = pgTable(
+  "access_review",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => org.id, { onDelete: "cascade" }),
+    reviewedBy: uuid("reviewed_by").references(() => app_user.id, { onDelete: "set null" }),
+    /** The name at the time, which stays when the account is renamed or gone. */
+    reviewerName: text("reviewer_name").notNull(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("access_review_org_index").on(t.orgId, t.reviewedAt)],
+);

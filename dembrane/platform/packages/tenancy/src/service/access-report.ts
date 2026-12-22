@@ -17,6 +17,7 @@ import {
   WORKSPACE_ROLES,
   workspaceReach,
 } from "@dembrane/access";
+import { newId } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { requireOnboarded } from "../context";
 import { iso } from "../db";
@@ -25,6 +26,12 @@ import {
   acceptedOrgInvites,
   acceptedWorkspaceInvites,
   activeMemberships,
+  insertReview,
+  lastReview,
+  liveAgentGrants,
+  liveWebhooks,
+  openOrgInvites,
+  openWorkspaceInvites,
   orgMembershipRows,
   people,
   privateProjectRows,
@@ -74,6 +81,48 @@ export type AccessReport = Awaited<ReturnType<ReturnType<typeof accessReportServ
 /** An invite accepted this long before a membership began still counts as how it began. */
 const SAME_MOMENT_MS = 60_000;
 
+export interface InvitationRow {
+  email: string;
+  /** Null for an invitation to the organisation itself. */
+  workspace_name: string | null;
+  project_name: string | null;
+  role: string;
+  invited_by: string | null;
+  invited_at: string | null;
+  expires_at: string | null;
+}
+
+export interface AgentRow {
+  user_id: string;
+  name: string;
+  email: string;
+  dembrane_support: boolean;
+  /** What the agent calls itself. */
+  agent: string;
+  connected_at: string | null;
+  last_used_at: string | null;
+  expires_at: string | null;
+}
+
+export interface WebhookRow {
+  name: string;
+  /** The receiving server only: an address can carry a key. */
+  host: string;
+  workspace_name: string;
+  project_name: string;
+  status: string;
+  created_by: string | null;
+  created_at: string | null;
+}
+
+function hostOf(url: string | null): string {
+  try {
+    return new URL(url ?? "").host;
+  } catch {
+    return "";
+  }
+}
+
 const stamp = (v: string | Date | null | undefined) => (v ? new Date(v).toISOString() : null);
 
 /** One person's standing in one workspace, before it is spread over the projects. */
@@ -94,6 +143,23 @@ export function accessReportService(deps: TenancyDeps) {
   const { db } = deps;
 
   return {
+    /** An owner or admin saying they have looked over who has access. */
+    async review(who: Signed, orgId: string) {
+      const member = requireOnboarded(who);
+      await requireOrgManager(db, orgId, member);
+      const by = (await people(db, [member.appUserId])).get(member.appUserId);
+      const reviewerName = by?.name || by?.email || "";
+      const reviewedAt = clock(deps);
+      await insertReview(db, {
+        id: newId(),
+        orgId,
+        reviewedBy: member.appUserId,
+        reviewerName,
+        reviewedAt,
+      });
+      return { by: reviewerName, at: reviewedAt.toISOString() };
+    },
+
     /**
      * Who can reach what in the organisation and why, and what every role allows. Access is
      * worked out with the rules requests are checked with (@dembrane/access), so a row
@@ -115,6 +181,13 @@ export function accessReportService(deps: TenancyDeps) {
         acceptedWorkspaceInvites(db, wsIds),
         acceptedOrgInvites(db, orgId),
       ]);
+      const [orgOpen, wsOpen, grants, webhooks, reviewed] = await Promise.all([
+        openOrgInvites(db, orgId, iso(now)),
+        openWorkspaceInvites(db, wsIds, iso(now)),
+        liveAgentGrants(db, orgId, iso(now)),
+        liveWebhooks(db, wsIds),
+        lastReview(db, orgId),
+      ]);
       // A support visit may change things only while the customer's approval lasts, which
       // the access store decides.
       const approved = new Set<string>();
@@ -130,7 +203,10 @@ export function accessReportService(deps: TenancyDeps) {
       const subjects = [...orgRows, ...memberships].map((m) => m.user_id);
       const granters = [
         ...[...orgRows, ...memberships, ...shares].map((m) => m.granted_by),
-        ...[...wsInvites, ...orgInvites].map((i) => i.invited_by),
+        ...[...wsInvites, ...orgInvites, ...orgOpen].map((i) => i.invited_by),
+        ...wsOpen.map((i) => i.invite.invited_by),
+        ...grants.map((g) => g.app_user_id),
+        ...webhooks.map((w) => w.createdBy),
       ].filter((x): x is string => Boolean(x));
       const known = await people(db, [...new Set([...subjects, ...granters])]);
       // Staff reading the report see everyone whole; anyone else reads staff by name only.
@@ -329,8 +405,67 @@ export function accessReportService(deps: TenancyDeps) {
           by(a.project_id, b.project_id),
       );
 
+      const workspaceName = new Map(workspaces.map((w) => [w.id, w.name ?? ""]));
+      const invited = (
+        i: {
+          email: string;
+          role: string;
+          invited_by: string | null;
+          created_at: string | null;
+          expires_at: string;
+        },
+        workspace: string | null,
+        project: string | null,
+      ): InvitationRow => ({
+        email: i.email,
+        workspace_name: workspace,
+        project_name: project,
+        role: i.role,
+        invited_by: nameOf(i.invited_by),
+        invited_at: stamp(i.created_at),
+        expires_at: stamp(i.expires_at),
+      });
+      const invitations = [
+        ...wsOpen.map((i) =>
+          invited(i.invite, workspaceName.get(i.invite.workspace_id) ?? "", i.projectName),
+        ),
+        ...orgOpen.map((i) => invited(i, null, null)),
+      ].sort((a, b) => a.email.localeCompare(b.email));
+      const agents: AgentRow[] = grants.flatMap((g) => {
+        const p = known.get(g.app_user_id);
+        if (!p) return [];
+        const support = masked(p.id);
+        return [
+          {
+            user_id: p.id,
+            name: support && p.name.includes("@") ? "" : p.name,
+            email: support ? "" : p.email,
+            dembrane_support: support,
+            agent: g.client_name ?? "",
+            connected_at: stamp(g.created_at),
+            last_used_at: stamp(g.last_used_at),
+            expires_at: stamp(g.expires_at),
+          },
+        ];
+      });
+      const hooks: WebhookRow[] = webhooks.map((w) => ({
+        name: w.name ?? "",
+        host: hostOf(w.url),
+        workspace_name: workspaceName.get(w.workspaceId ?? "") ?? "",
+        project_name: w.projectName ?? "",
+        status: w.status,
+        created_by: nameOf(w.createdBy),
+        created_at: stamp(w.createdAt),
+      }));
+
       return {
         organisation: { id: orgId, name: org.name ?? "" },
+        invitations,
+        agents,
+        webhooks: hooks,
+        last_review: reviewed
+          ? { by: reviewed.reviewerName, at: reviewed.reviewedAt.toISOString() }
+          : null,
         generated_at: now.toISOString(),
         people: rows,
         matrix: {
@@ -391,6 +526,54 @@ export function peopleCsv(report: AccessReport, language: string | null): string
       r.expires_at ?? "",
       r.last_sign_in_at ?? "",
       yesNo(r.two_step_sign_in),
+    ]),
+  ]);
+}
+
+/** Invitations nobody has accepted yet. */
+export function invitationsCsv(report: AccessReport, language: string | null): string {
+  const t = reportText(language);
+  return csvText([
+    t.invitationColumns,
+    ...report.invitations.map((i) => [
+      i.email,
+      i.workspace_name ?? "",
+      i.project_name ?? "",
+      t.role(i.role),
+      i.invited_by ?? "",
+      i.invited_at ?? "",
+      i.expires_at ?? "",
+    ]),
+  ]);
+}
+
+export function agentsCsv(report: AccessReport, language: string | null): string {
+  const t = reportText(language);
+  return csvText([
+    t.agentColumns,
+    ...report.agents.map((a) => [
+      a.dembrane_support ? supportName(a.name) : a.name,
+      a.email,
+      a.agent,
+      a.connected_at ?? "",
+      a.last_used_at ?? "",
+      a.expires_at ?? "",
+    ]),
+  ]);
+}
+
+export function webhooksCsv(report: AccessReport, language: string | null): string {
+  const t = reportText(language);
+  return csvText([
+    t.webhookColumns,
+    ...report.webhooks.map((w) => [
+      w.name,
+      w.host,
+      w.workspace_name,
+      w.project_name,
+      w.status,
+      w.created_by ?? "",
+      w.created_at ?? "",
     ]),
   ]);
 }

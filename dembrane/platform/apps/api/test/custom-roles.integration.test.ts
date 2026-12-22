@@ -797,5 +797,73 @@ run("custom roles and the access report", () => {
       expect(dutch.text).toContain("'=1+1 (eigen)");
       expect(dutch.text).not.toContain(",=1+1");
     });
+
+    test("shows open invitations, connected agents and webhooks, in the report and its files", async () => {
+      await h.sql`insert into org_invite (id, org_id, email, role, invited_by, expires_at)
+        values (${n("e6", 1)}, ${ORG_A}, 'new.colleague@example.test', 'member', ${U.alice.app},
+          now() + interval '7 days'),
+        (${n("e6", 2)}, ${ORG_A}, 'too.late@example.test', 'member', ${U.alice.app},
+          now() - interval '1 day')`;
+      await h.sql`insert into workspace_invite (id, workspace_id, email, role, invited_by, expires_at)
+        values (${n("e6", 3)}, ${WS.open}, 'guest@example.test', 'external', ${U.alice.app},
+          now() + interval '7 days')`;
+      await h.sql`insert into agent_grant (id, app_user_id, directus_user_id, client_id, client_name,
+          org_ids, consent_accepted_at, created_at, expires_at)
+        values (${n("e7", 1)}, ${U.rita.app}, ${U.rita.directus}, ${n("e7", 9)}, 'Research helper',
+          ${`["${ORG_A}"]`}::text::json, now(), now(), now() + interval '30 days')`;
+      await h.sql`insert into agent_grant (id, app_user_id, directus_user_id, client_id, client_name,
+          org_ids, consent_accepted_at, created_at, expires_at, revoked_at)
+        values (${n("e7", 2)}, ${U.rita.app}, ${U.rita.directus}, ${n("e7", 9)}, 'Gone helper',
+          ${`["${ORG_A}"]`}::text::json, now(), now(), now() + interval '30 days', now())`;
+      await h.sql`insert into project_webhook (id, project_id, name, url, secret, status, user_created)
+        values (${n("e8", 1)}, ${P.open}, 'Send to archive',
+          'https://hooks.example.test/in/SECRET-PATH?key=SECRET-KEY', 'SECRET', 'published',
+          ${U.alice.directus})`;
+
+      const data = (await call("alice", "GET", base)).data as unknown as {
+        invitations: Body[];
+        agents: Body[];
+        webhooks: Body[];
+      };
+      expect(
+        data.invitations.map((i) => [i.email, i.workspace_name, i.role, i.invited_by]),
+      ).toEqual([
+        ["guest@example.test", "Participation", "external", "Alice Owner"],
+        ["new.colleague@example.test", null, "member", "Alice Owner"],
+      ]);
+      expect(data.agents).toMatchObject([{ agent: "Research helper", email: U.rita.email }]);
+      expect(data.webhooks).toMatchObject([
+        { name: "Send to archive", host: "hooks.example.test", project_name: "Heat in the city" },
+      ]);
+      expect(JSON.stringify(data)).not.toContain("SECRET");
+
+      for (const [file, holds] of [
+        ["invitations.csv", "new.colleague@example.test"],
+        ["agents.csv", "Research helper"],
+        ["webhooks.csv", "hooks.example.test"],
+      ] as const) {
+        const got = await call("alice", "GET", `${base}/${file}`);
+        expect([file, got.status, got.text.includes(holds)]).toEqual([file, 200, true]);
+        expect(got.text).not.toContain("SECRET");
+        expect(await status("rita", "GET", `${base}/${file}`)).toBe(403);
+      }
+    });
+
+    test("keeps who reviewed it last and when", async () => {
+      expect((await call("alice", "GET", base)).data.last_review).toBeNull();
+      expect(await status("rita", "POST", `${base}/reviews`)).toBe(403);
+      const first = await call("alice", "POST", `${base}/reviews`);
+      expect([first.status, first.data.by]).toEqual([200, "Alice Owner"]);
+      expect(await status("erin", "POST", `${base}/reviews`)).toBe(200);
+      const last = (await call("alice", "GET", base)).data.last_review as Body;
+      expect(last.by).toBe("Erin Admin");
+      expect(Date.parse(last.at as string)).toBeGreaterThanOrEqual(
+        Date.parse(first.data.at as string),
+      );
+      // The name stays as it was, whatever the account does later.
+      await h.sql`update app_user set display_name = 'Somebody else' where id = ${U.erin.app}`;
+      expect(((await call("alice", "GET", base)).data.last_review as Body).by).toBe("Erin Admin");
+      await h.sql`update app_user set display_name = 'Erin Admin' where id = ${U.erin.app}`;
+    });
   });
 });

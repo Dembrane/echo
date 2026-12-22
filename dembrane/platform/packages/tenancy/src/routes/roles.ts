@@ -2,7 +2,14 @@ import type { Env } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
 import type { TenancyDeps } from "../deps";
-import { accessReportService, peopleCsv, permissionsCsv } from "../service/access-report";
+import {
+  accessReportService,
+  agentsCsv,
+  invitationsCsv,
+  peopleCsv,
+  permissionsCsv,
+  webhooksCsv,
+} from "../service/access-report";
 import { roleService } from "../service/roles";
 import { helpers } from "./common";
 import { AccessReportQuery, SaveRole } from "./models";
@@ -40,6 +47,25 @@ export function roleRoutes(deps: TenancyDeps) {
       c.json(await svc.remove(h.user(c), id(c), c.req.param("role_id"))),
     )
     .get(reportBase, async (c) => c.json(await report.get(h.user(c), id(c))))
+    .post(`${reportBase}/reviews`, async (c) => c.json(await report.review(h.user(c), id(c))))
+    .get(`${reportBase}/invitations.csv`, async (c) => {
+      const who = h.user(c);
+      const { query } = await p.validate(c.req, { query: AccessReportQuery });
+      const data = await report.get(who, id(c));
+      return csv("access-invitations.csv", invitationsCsv(data, query.language));
+    })
+    .get(`${reportBase}/agents.csv`, async (c) => {
+      const who = h.user(c);
+      const { query } = await p.validate(c.req, { query: AccessReportQuery });
+      const data = await report.get(who, id(c));
+      return csv("access-agents.csv", agentsCsv(data, query.language));
+    })
+    .get(`${reportBase}/webhooks.csv`, async (c) => {
+      const who = h.user(c);
+      const { query } = await p.validate(c.req, { query: AccessReportQuery });
+      const data = await report.get(who, id(c));
+      return csv("access-webhooks.csv", webhooksCsv(data, query.language));
+    })
     .get(`${reportBase}/people.csv`, async (c) => {
       const who = h.user(c);
       const { query } = await p.validate(c.req, { query: AccessReportQuery });

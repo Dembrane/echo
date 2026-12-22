@@ -2383,6 +2383,10 @@ msgid "audit.action.access_report.export"
 msgstr "Toegangsrapport exporteren"
 
 #. js-lingui-explicit-id
+msgid "audit.action.access_report.review"
+msgstr "Toegang als gecontroleerd markeren"
+
+#. js-lingui-explicit-id
 msgid "audit.action.deletion.window_change"
 msgstr "Termijn om terug te zetten wijzigen"
 

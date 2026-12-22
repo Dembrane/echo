@@ -1605,6 +1605,7 @@
   },
   "nl-NL": {
     "audit.action.access_report.export": "Toegangsrapport exporteren",
+    "audit.action.access_report.review": "Toegang als gecontroleerd markeren",
     "audit.action.access_request.approve": "Toegangsverzoek goedkeuren",
     "audit.action.access_request.create": "Toegang tot werkruimte aanvragen",
     "audit.action.account.brand_logo_change": "Eigen logo wijzigen",

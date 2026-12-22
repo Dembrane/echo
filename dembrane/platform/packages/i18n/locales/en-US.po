@@ -2388,6 +2388,10 @@ msgid "audit.action.access_report.export"
 msgstr "Export access report"
 
 #. js-lingui-explicit-id
+msgid "audit.action.access_report.review"
+msgstr "Mark access as reviewed"
+
+#. js-lingui-explicit-id
 msgid "audit.action.deletion.window_change"
 msgstr "Change time to restore"
 

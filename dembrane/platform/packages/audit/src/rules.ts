@@ -110,6 +110,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "PUT /api/v2/orgs/:org_id/audit-retention": "audit.retention_change",
   "PUT /api/v2/admin/orgs/:org_id/audit-hold": "audit.hold_change",
 
+  "POST /api/v2/orgs/:org_id/access-report/reviews": "access_report.review",
   "PUT /api/v2/orgs/:org_id/session-policy": "session_policy.update",
 
   "PUT /api/v2/orgs/:org_id/two-step": "two_step.change",
@@ -738,6 +739,9 @@ export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
   },
   "GET /api/v2/orgs/:org_id/access-report/people.csv": { action: "access_report.export" },
   "GET /api/v2/orgs/:org_id/access-report/permissions.csv": { action: "access_report.export" },
+  "GET /api/v2/orgs/:org_id/access-report/invitations.csv": { action: "access_report.export" },
+  "GET /api/v2/orgs/:org_id/access-report/agents.csv": { action: "access_report.export" },
+  "GET /api/v2/orgs/:org_id/access-report/webhooks.csv": { action: "access_report.export" },
   "GET /api/v2/billing-accounts/:account_id/invoices/:invoice_id/pdf": {
     action: "invoice.download",
   },

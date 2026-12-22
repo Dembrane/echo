@@ -13,15 +13,22 @@ import {
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { DownloadSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 import { Section } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { formatDay } from "@/lib/formatDate";
+import { AccessConnections } from "./AccessConnections";
 import { AccessFacts } from "./AccessFacts";
 import classes from "./AccessReportPanel.module.css";
-import { type AccessRow, downloadReportCsv, useAccessReport } from "./api";
+import {
+	type AccessReport,
+	type AccessRow,
+	downloadReportCsv,
+	markReviewed,
+	useAccessReport,
+} from "./api";
 import { useRolesCatalog } from "./i18n";
 import { accessSummary, type ReportPerson } from "./people";
 import { builtInRoleName } from "./permissions";
@@ -325,6 +332,47 @@ const People = ({
 	);
 };
 
+/** When someone last looked this over and said so. */
+const Review = ({
+	orgId,
+	last,
+}: {
+	orgId: string;
+	last: AccessReport["last_review"];
+}) => {
+	const queryClient = useQueryClient();
+	const mark = useMutation({
+		mutationFn: () => markReviewed(orgId),
+		onError: (e: Error) => void notifyError(e),
+		onSuccess: () =>
+			queryClient.invalidateQueries({
+				queryKey: ["v2", "organisation", orgId, "access-report"],
+			}),
+	});
+	const date = day(last?.at ?? null);
+	const name = last?.by;
+	return (
+		<Group justify="space-between" gap="sm">
+			<Text size="sm" data-testid="access-last-review">
+				{last ? (
+					<Trans>
+						Last reviewed on {date} by {name}
+					</Trans>
+				) : (
+					<Trans>Not reviewed yet</Trans>
+				)}
+			</Text>
+			<Button
+				variant="outline"
+				loading={mark.isPending}
+				onClick={() => mark.mutate()}
+			>
+				<Trans>Mark as reviewed</Trans>
+			</Button>
+		</Group>
+	);
+};
+
 /** Security and privacy > Access report. Owners and admins only; the route gates it. */
 export const AccessReportPanel = ({ orgId }: { orgId: string }) => {
 	const { i18n } = useLingui();
@@ -348,6 +396,7 @@ export const AccessReportPanel = ({ orgId }: { orgId: string }) => {
 	return (
 		<>
 			<Section wide>
+				<Review orgId={orgId} last={data.last_review} />
 				<AccessFacts summary={accessSummary(data.people)} />
 			</Section>
 			<Section wide>
@@ -364,6 +413,7 @@ export const AccessReportPanel = ({ orgId }: { orgId: string }) => {
 					}
 				/>
 			</Section>
+			<AccessConnections orgId={orgId} report={data} />
 		</>
 	);
 };

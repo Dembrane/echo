@@ -53,6 +53,10 @@ export interface AccessRow {
 }
 
 export interface AccessReport {
+	invitations?: InvitationRow[];
+	agents?: AgentRow[];
+	webhooks?: WebhookRow[];
+	last_review?: { by: string; at: string } | null;
 	organisation: { id: string; name: string };
 	generated_at: string;
 	people: AccessRow[];
@@ -68,6 +72,39 @@ export interface AccessReport {
 			permissions: string[];
 		}[];
 	};
+}
+
+export interface InvitationRow {
+	email: string;
+	/** Null for an invitation to the organisation itself. */
+	workspace_name: string | null;
+	project_name: string | null;
+	role: string;
+	invited_by: string | null;
+	invited_at: string | null;
+	expires_at: string | null;
+}
+
+export interface AgentRow {
+	user_id: string;
+	name: string;
+	email: string;
+	dembrane_support: boolean;
+	agent: string;
+	connected_at: string | null;
+	last_used_at: string | null;
+	expires_at: string | null;
+}
+
+export interface WebhookRow {
+	name: string;
+	/** The receiving server. */
+	host: string;
+	workspace_name: string;
+	project_name: string;
+	status: string;
+	created_by: string | null;
+	created_at: string | null;
 }
 
 const request = async (path: string, init: RequestInit = {}) =>
@@ -122,7 +159,7 @@ export const useAccessReport = (orgId: string) =>
 /** Saves one of the report's CSV files, so a refusal shows as a message, not a download. */
 export const downloadReportCsv = async (
 	orgId: string,
-	file: "people" | "permissions",
+	file: "people" | "permissions" | "invitations" | "agents" | "webhooks",
 	language: string,
 ) => {
 	const res = await request(
@@ -134,4 +171,8 @@ export const downloadReportCsv = async (
 	link.download = `access-${file}.csv`;
 	link.click();
 	URL.revokeObjectURL(url);
+};
+
+export const markReviewed = async (orgId: string) => {
+	await request(`${orgId}/access-report/reviews`, { method: "POST" });
 };

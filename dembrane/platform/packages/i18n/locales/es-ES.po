@@ -2383,6 +2383,10 @@ msgid "audit.action.access_report.export"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.access_report.review"
+msgstr ""
+
+#. js-lingui-explicit-id
 msgid "audit.action.deletion.window_change"
 msgstr ""
 
