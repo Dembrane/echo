@@ -581,7 +581,8 @@ run("custom roles and the access report", () => {
       invitation_accepted_at: string | null;
       invited_by: string | null;
       last_sign_in_at: string | null;
-      two_step_sign_in: boolean | null;
+      two_step_sign_in: "app" | "provider" | "skipping" | "not_set_up" | null;
+      two_step_skips_left: number | null;
     };
     const rows = async () => (await call("alice", "GET", base)).data.people as unknown as Row[];
     const of = (all: Row[], who: keyof typeof U, ws: string | null, project: string | null) =>
@@ -622,7 +623,7 @@ run("custom roles and the access report", () => {
           custom_role: "Report reader",
           access: "direct",
           granted_by: "Alice Owner",
-          two_step_sign_in: true,
+          two_step_sign_in: "app",
         },
       ]);
       expect(of(all, "rita", WS.open, null)[0]?.last_sign_in_at).not.toBeNull();
@@ -634,7 +635,7 @@ run("custom roles and the access report", () => {
       ]);
       // erin reaches the open workspace through the organisation, and not the closed one.
       expect(of(all, "erin", WS.open, null)).toMatchObject([
-        { role: "admin", access: "inherited", granted_by: null, two_step_sign_in: false },
+        { role: "admin", access: "inherited", granted_by: null, two_step_sign_in: "not_set_up" },
       ]);
       expect(of(all, "erin", WS.open, P.private)).toMatchObject([{ access: "inherited" }]);
       expect(of(all, "erin", WS.closed, null)).toEqual([]);
@@ -750,10 +751,56 @@ run("custom roles and the access report", () => {
         });
       // Their own membership elsewhere in the organisation reads as anyone's does.
       const [own] = of(all, "bob", WS.closed, null);
-      expect(own?.two_step_sign_in).toBe(true);
+      expect(own?.two_step_sign_in).toBe("app");
       expect(own?.last_sign_in_at).not.toBeNull();
       await h.sql`delete from workspace_membership where id = ${visit}`;
       await h.sql`update auth_user set two_factor_enabled = false where id = ${U.bob.directus}`;
+    });
+
+    test("shows two-step sign-in as the Sign-in page does", async () => {
+      const erin = async () => of(await rows(), "erin", WS.open, null)[0];
+      const csv = async (language = "") =>
+        (await call("alice", "GET", `${base}/people.csv${language}`)).text
+          .split("\r\n")
+          .filter((line) => line.includes("Erin"));
+      // The reader has met the requirement themselves.
+      await h.sql`update auth_user set two_factor_enabled = true where id = ${U.alice.directus}`;
+      await h.sql`update auth_session set second_step_at = now()
+        where user_id = ${U.alice.directus}`;
+      await h.sql`insert into org_two_step_policy (org_id, required, skips_allowed, required_since)
+        values (${ORG_A}, true, 2, now())
+        on conflict (org_id) do update set required = true, skips_allowed = 2, required_since = now()`;
+      try {
+        expect(await erin()).toMatchObject({
+          two_step_sign_in: "skipping",
+          two_step_skips_left: 2,
+        });
+        expect((await csv())[0]).toContain("2 skips left");
+        // Met through the organisation's Microsoft, which an admin vouches for.
+        const tenant = "11111111-1111-4111-8111-111111111111";
+        await h.sql`insert into org_sso_connection
+            (org_id, tenant_id, client_id, client_secret_enc, secret_last4, status)
+          values (${ORG_A}, ${tenant}, ${tenant}, 'x', '0001', 'ok')`;
+        await h.sql`insert into org_two_step_provider (org_id, provider, tenant_id, confirmed_at)
+          values (${ORG_A}, 'microsoft', ${tenant}, now())`;
+        await h.sql`insert into auth_account (id, user_id, account_id, provider_id)
+          values (${n("e6", 1)}, ${U.erin.directus}, ${`${tenant}:erin`}, 'entra')`;
+        expect(await erin()).toMatchObject({
+          two_step_sign_in: "provider",
+          two_step_skips_left: null,
+        });
+        expect((await csv())[0]).toContain("Set up with Microsoft");
+        expect((await csv("?language=nl-NL"))[0]).toContain("Ingesteld via Microsoft");
+      } finally {
+        await h.sql`delete from auth_account where id = ${n("e6", 1)}`;
+        await h.sql`delete from org_two_step_provider where org_id = ${ORG_A}`;
+        await h.sql`delete from org_sso_connection where org_id = ${ORG_A}`;
+        await h.sql`delete from org_two_step_policy where org_id = ${ORG_A}`;
+        await h.sql`update auth_user set two_factor_enabled = false
+          where id = ${U.alice.directus}`;
+        await h.sql`update auth_session set second_step_at = null
+          where user_id = ${U.alice.directus}`;
+      }
     });
 
     test("leaves history blank where none was recorded", async () => {

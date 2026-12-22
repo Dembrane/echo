@@ -130,7 +130,8 @@ const row = (over: Partial<AccessRow>): AccessRow => ({
 	project_name: null,
 	role: "owner",
 	since: null,
-	two_step_sign_in: true,
+	two_step_sign_in: "app",
+	two_step_skips_left: null,
 	user_id: "u1",
 	workspace_id: "w1",
 	workspace_name: "Quay",
@@ -153,6 +154,7 @@ const PEOPLE = [
 		name: "Mees Support",
 		role: "admin",
 		two_step_sign_in: null,
+		two_step_skips_left: null,
 		user_id: "u3",
 	}),
 ];

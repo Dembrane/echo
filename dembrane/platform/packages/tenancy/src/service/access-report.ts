@@ -17,6 +17,7 @@ import {
   WORKSPACE_ROLES,
   workspaceReach,
 } from "@dembrane/access";
+import { memberFacts } from "@dembrane/auth";
 import { newId } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { requireOnboarded } from "../context";
@@ -33,6 +34,7 @@ import {
   openOrgInvites,
   openWorkspaceInvites,
   orgMembershipRows,
+  type Person,
   people,
   privateProjectRows,
   shareRows,
@@ -41,6 +43,7 @@ import { liveRoles } from "../storage/roles";
 import { orgWorkspaces } from "../storage/tenancy";
 import { csvText, reportText } from "./access-report-text";
 import { requireOrgManager } from "./roles";
+import { requiresTwoStep, type TwoStepStatus, twoStepStatus } from "./two-step";
 
 /** How a person got what a row describes. */
 export type AccessKind = "organisation" | "direct" | "inherited" | "project_share" | "support";
@@ -73,7 +76,9 @@ export interface AccessRow {
   invited_by: string | null;
   expires_at: string | null;
   last_sign_in_at: string | null;
-  two_step_sign_in: boolean | null;
+  /** As on the Sign-in page; null where it is not the reader's to know. */
+  two_step_sign_in: TwoStepStatus | null;
+  two_step_skips_left: number | null;
 }
 
 export type AccessReport = Awaited<ReturnType<ReturnType<typeof accessReportService>["get"]>>;
@@ -209,6 +214,18 @@ export function accessReportService(deps: TenancyDeps) {
         ...webhooks.map((w) => w.createdBy),
       ].filter((x): x is string => Boolean(x));
       const known = await people(db, [...new Set([...subjects, ...granters])]);
+      const required = await requiresTwoStep(db, orgId);
+      const twoStep = new Map(
+        (await memberFacts(db, orgId, now)).map((m) => [m.appUserId, twoStepStatus(m, required)]),
+      );
+      // Someone who only holds a project share is asked nothing by the organisation.
+      const twoStepOf = (p: Person) =>
+        p.twoStep === null
+          ? null
+          : (twoStep.get(p.id) ?? {
+              status: p.twoStep ? ("app" as const) : ("not_set_up" as const),
+              skipsLeft: null,
+            });
       // Staff reading the report see everyone whole; anyone else reads staff by name only.
       const forCustomer = staffPoliciesOf(who).size === 0;
       const visitors = new Set(
@@ -280,7 +297,8 @@ export function accessReportService(deps: TenancyDeps) {
           invited_by: nameOf(s.invite?.invitedBy),
           expires_at: stamp(s.expiresAt),
           last_sign_in_at: visit ? null : stamp(p.lastSignInAt),
-          two_step_sign_in: visit ? null : p.twoStep,
+          two_step_sign_in: visit ? null : (twoStepOf(p)?.status ?? null),
+          two_step_skips_left: visit ? null : (twoStepOf(p)?.skipsLeft ?? null),
         });
       };
 
@@ -507,7 +525,6 @@ export function accessReportService(deps: TenancyDeps) {
 /** One line per person and place. */
 export function peopleCsv(report: AccessReport, language: string | null): string {
   const t = reportText(language);
-  const yesNo = (v: boolean | null) => (v === null ? "" : v ? t.yes : t.no);
   return csvText([
     t.peopleColumns,
     ...report.people.map((r) => [
@@ -525,7 +542,7 @@ export function peopleCsv(report: AccessReport, language: string | null): string
       r.invited_by ?? "",
       r.expires_at ?? "",
       r.last_sign_in_at ?? "",
-      yesNo(r.two_step_sign_in),
+      r.two_step_sign_in === null ? "" : t.twoStep(r.two_step_sign_in, r.two_step_skips_left ?? 0),
     ]),
   ]);
 }

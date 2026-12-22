@@ -10,7 +10,8 @@ export interface ReportPerson {
 	/** In a workspace as an external, outside the organisation. */
 	external: boolean;
 	lastSignIn: string | null;
-	twoStep: boolean | null;
+	/** The row that says how two-step stands; a support visit's rows say nothing. */
+	twoStep: AccessRow | null;
 	rows: AccessRow[];
 }
 
@@ -33,8 +34,7 @@ export const groupByPerson = (rows: AccessRow[]): ReportPerson[] => {
 		name: own[0].name,
 		rows: own,
 		support: own.some((r) => r.dembrane_support),
-		twoStep:
-			own.find((r) => r.two_step_sign_in !== null)?.two_step_sign_in ?? null,
+		twoStep: own.find((r) => r.two_step_sign_in !== null) ?? null,
 	}));
 };
 

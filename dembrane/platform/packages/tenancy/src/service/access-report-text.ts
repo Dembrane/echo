@@ -1,7 +1,16 @@
+import type { TwoStepStatus } from "./two-step";
+
 /** The words of the access report's CSV files, in English or Dutch. */
 const en = {
   yes: "yes",
   no: "no",
+  twoStep: (status: TwoStepStatus, skipsLeft: number) =>
+    ({
+      app: "On",
+      provider: "Set up with Microsoft",
+      skipping: `${skipsLeft} ${skipsLeft === 1 ? "skip" : "skips"} left`,
+      not_set_up: "Not set up",
+    })[status],
   openProjects: "All projects that are not private",
   peopleColumns: [
     "Name",
@@ -87,6 +96,13 @@ type Text = typeof en;
 const nl: Text = {
   yes: "ja",
   no: "nee",
+  twoStep: (status, skipsLeft) =>
+    ({
+      app: "Aan",
+      provider: "Ingesteld via Microsoft",
+      skipping: `nog ${skipsLeft} keer overslaan`,
+      not_set_up: "Niet ingesteld",
+    })[status],
   openProjects: "Alle projecten die niet privé zijn",
   peopleColumns: [
     "Naam",

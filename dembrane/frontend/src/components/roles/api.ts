@@ -49,7 +49,8 @@ export interface AccessRow {
 	invited_by: string | null;
 	expires_at: string | null;
 	last_sign_in_at: string | null;
-	two_step_sign_in: boolean | null;
+	two_step_sign_in: "app" | "provider" | "skipping" | "not_set_up" | null;
+	two_step_skips_left: number | null;
 }
 
 export interface AccessReport {

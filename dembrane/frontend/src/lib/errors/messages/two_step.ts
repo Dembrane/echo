@@ -36,6 +36,11 @@ export const two_step = {
 		id: "error.two_step.reset_staff",
 		message: "A dembrane support account can't be reset here.",
 	}),
+	"two_step.set_up_recently": msg({
+		id: "error.two_step.set_up_recently",
+		message:
+			"Your two-step sign-in is less than 7 days old. Ask a colleague to reset this one.",
+	}),
 	"two_step.sign_in_again": msg({
 		id: "error.two_step.sign_in_again",
 		message: "Log in again to change two-step sign-in.",

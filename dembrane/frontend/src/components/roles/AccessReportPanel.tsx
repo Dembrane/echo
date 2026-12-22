@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import {
 	Badge,
 	Button,
@@ -73,10 +73,26 @@ const useGrantDetails = () => {
 	};
 };
 
+/** The same standing the Sign-in page shows, as a line of its own. */
+const TwoStepLine = ({ row }: { row: AccessRow }) => {
+	if (row.two_step_sign_in === "app") return <Trans>Two-step sign-in on</Trans>;
+	if (row.two_step_sign_in === "provider")
+		return <Trans>Two-step sign-in set up with Microsoft</Trans>;
+	if (row.two_step_sign_in === "skipping")
+		return (
+			<Plural
+				value={row.two_step_skips_left ?? 0}
+				one="Two-step sign-in not set up, # skip left"
+				other="Two-step sign-in not set up, # skips left"
+			/>
+		);
+	return <Trans>Two-step sign-in not set up</Trans>;
+};
+
 /** Beside the name, once: when they last signed in and how. */
 const SignInFacts = ({ person }: { person: ReportPerson }) => {
 	const date = day(person.lastSignIn);
-	if (!date && person.twoStep === null) return null;
+	if (!date && !person.twoStep) return null;
 	return (
 		<Text size="xs" mt={8}>
 			{date && (
@@ -84,13 +100,9 @@ const SignInFacts = ({ person }: { person: ReportPerson }) => {
 					<Trans>Last sign-in {date}</Trans>
 				</span>
 			)}
-			{person.twoStep !== null && (
+			{person.twoStep && (
 				<span className="block">
-					{person.twoStep ? (
-						<Trans>Two-step sign-in on</Trans>
-					) : (
-						<Trans>Two-step sign-in off</Trans>
-					)}
+					<TwoStepLine row={person.twoStep} />
 				</span>
 			)}
 		</Text>

@@ -30,6 +30,33 @@ import { testSaysSecondStep } from "./sign-in";
 const { org_two_step_policy, org_two_step_provider, org_sso_connection } = schema;
 const MANAGERS = ["owner", "admin"];
 
+export async function requiresTwoStep(conn: Conn, orgId: string): Promise<boolean> {
+  const [row] = await conn
+    .select({ required: org_two_step_policy.required })
+    .from(org_two_step_policy)
+    .where(eq(org_two_step_policy.org_id, orgId));
+  return row?.required === true;
+}
+
+export type TwoStepStatus = "app" | "provider" | "skipping" | "not_set_up";
+
+/**
+ * How one person stands, as the Sign-in page and the access report both say it. Set up
+ * counts the person, however they sign in; the rest is what they have left.
+ */
+export function twoStepStatus(m: MemberFacts, required: boolean) {
+  const { state, skipsLeft } = standingOf(m.facts, null);
+  const status: TwoStepStatus =
+    state === "met"
+      ? m.facts.twoFactorEnabled
+        ? "app"
+        : "provider"
+      : required && skipsLeft > 0
+        ? "skipping"
+        : "not_set_up";
+  return { status, skipsLeft: status === "skipping" ? skipsLeft : null };
+}
+
 /** The sign-in behind a dashboard request, as two-step judges it. */
 export interface Browser {
   readonly userId: string;
@@ -112,27 +139,6 @@ export function twoStepService(deps: TenancyDeps) {
     who: Awaited<ReturnType<typeof by>>,
   ) => tellOwners(tx, deps.jobs, clock(deps), orgId, [notice], who);
 
-  /** Set up counts the person, however they sign in; the rest is what they have left. */
-  function statusOf(m: MemberFacts, required: boolean) {
-    const { state, skipsLeft } = standingOf(m.facts, null);
-    const status =
-      state === "met"
-        ? m.facts.twoFactorEnabled
-          ? ("app" as const)
-          : ("provider" as const)
-        : required && skipsLeft > 0
-          ? ("skipping" as const)
-          : ("not_set_up" as const);
-    return {
-      user_id: m.appUserId,
-      name: m.name,
-      email: m.email,
-      role: m.role,
-      status,
-      skips_left: status === "skipping" ? skipsLeft : null,
-    };
-  }
-
   async function view(orgId: string, who: Signed, browser: Browser) {
     const { member, org } = await requireRole(orgId, who, "admin");
     const row = await policy(db, orgId);
@@ -152,10 +158,18 @@ export function twoStepService(deps: TenancyDeps) {
     }[];
     const people = await memberFacts(db, orgId, clock(deps));
     const elsewhere = await alsoElsewhere(db, orgId);
-    const members = people.map((m) => ({
-      ...statusOf(m, required),
-      resettable: !elsewhere.has(m.appUserId),
-    }));
+    const members = people.map((m) => {
+      const { status, skipsLeft } = twoStepStatus(m, required);
+      return {
+        user_id: m.appUserId,
+        name: m.name,
+        email: m.email,
+        role: m.role,
+        status,
+        skips_left: skipsLeft,
+        resettable: !elsewhere.has(m.appUserId),
+      };
+    });
     const me = people.find((m) => m.appUserId === member.appUserId);
     return {
       required,
