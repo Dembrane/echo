@@ -1,7 +1,6 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
-import { shortAddress } from "./address";
 
 export type AuditEntry = Omit<typeof schema.audit_event.$inferInsert, "recordedAt">;
 
@@ -42,9 +41,12 @@ interface Job {
 /** The longest a response waits for its entry; the write carries on after that. */
 const WAIT_MS = 5_000;
 
-/** What of an entry may be written at all, to the table and to the log. */
+/**
+ * What of an entry may be written at all, to the table and to the log. Someone without an
+ * account is on record for what was done, not from where or with what.
+ */
 const kept = (entry: AuditEntry): AuditEntry =>
-  entry.actorKind === "participant" ? { ...entry, ip: shortAddress(entry.ip) } : entry;
+  entry.actorKind === "participant" ? { ...entry, ip: null, userAgent: null } : entry;
 
 /**
  * Writes audit entries. A change waits for its first try, so a process that stops after

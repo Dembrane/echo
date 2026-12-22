@@ -518,25 +518,42 @@ run("the organisation audit trail, through the whole API", () => {
     });
   });
 
-  test("a participant's address is stored shortened, a signed-in person's whole", async () => {
-    const path = `/api/participant/projects/${harbour.project}/conversations/initiate`;
+  test("someone without an account leaves no address and no browser in the trail", async () => {
+    const project = harbour.project;
+    const path = `/api/participant/projects/${project}/conversations/initiate`;
     const body = { name: "PRIVATE-PARTICIPANT", pin: "", source: "PORTAL_AUDIO" };
-    for (const [sent, stored] of [
-      ["198.51.100.123", "198.51.100.0"],
-      ["2001:db8:abcd:12:3456:789a:bcde:f012", "2001:db8:abcd::"],
+    const nothing = { actor_kind: "participant", ip: null, user_agent: null };
+    const start = await send("POST", path, { body });
+    expect(start.res.status).toBe(200);
+    expect(only(start.entries)).toMatchObject({ action: "conversation.start", ...nothing });
+    const id = (JSON.parse(start.text) as { id: string }).id;
+    for (const [action, to, sent] of [
+      [
+        "conversation.text_submit",
+        `/api/participant/conversations/${id}/upload-text`,
+        { content: "PRIVATE-TEXT", timestamp: new Date().toISOString() },
+      ],
+      ["conversation.finish", `/api/participant/conversations/${id}/finish`, {}],
+      [
+        "report.subscribe",
+        "/api/participant/report/subscribe",
+        { emails: ["resident@example.org"], project_id: project, conversation_id: id },
+      ],
     ] as const) {
-      const start = await send("POST", path, { body, headers: { "x-forwarded-for": sent } });
-      expect(start.res.status).toBe(200);
-      expect(only(start.entries)).toMatchObject({ actor_kind: "participant", ip: stored });
-      const [whole] = await sql`select count(*)::int as n from audit_event where ip = ${sent}`;
-      expect(whole?.n).toBe(0);
+      const r = await send("POST", to, { body: sent });
+      expect([action, r.res.status, r.text.slice(0, 200)]).toEqual([
+        action,
+        200,
+        expect.anything(),
+      ]);
+      expect(only(r.entries)).toMatchObject({ action, ...nothing });
     }
-    const signedIn = await send("POST", path, {
-      as: people.member,
-      body,
-      headers: { "x-forwarded-for": "198.51.100.123" },
+    const signedIn = await send("POST", path, { as: people.member, body });
+    expect(only(signedIn.entries)).toMatchObject({
+      actor_kind: "user",
+      ip: "198.51.100.23",
+      user_agent: "TestBrowser/1.0",
     });
-    expect(only(signedIn.entries)).toMatchObject({ actor_kind: "user", ip: "198.51.100.123" });
   });
 
   test("transcript reads are recorded once while open; downloads every time", async () => {
@@ -1458,6 +1475,8 @@ run("the organisation audit trail, through the whole API", () => {
     expect(only(r.entries)).toMatchObject({
       action: "popcorn.view",
       actor_kind: "participant",
+      ip: null,
+      user_agent: null,
       org_id: harbour.org,
       project_id: harbour.project,
       object_id: null,

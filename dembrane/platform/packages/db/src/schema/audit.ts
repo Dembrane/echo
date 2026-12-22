@@ -72,7 +72,7 @@ export const audit_event = pgTable(
     details: jsonb("details").$type<{ field: string; from: unknown; to: unknown }[]>(),
     status: smallint("status").notNull(),
     result: text("result").notNull(),
-    /** A participant's is written shortened (shortAddress); everyone else's whole. */
+    /** Left out for someone without an account, as is the browser. */
     ip: text("ip"),
     userAgent: text("user_agent"),
     requestId: text("request_id"),
