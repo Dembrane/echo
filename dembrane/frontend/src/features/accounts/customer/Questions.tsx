@@ -108,7 +108,12 @@ export function AskForm({
 				>
 					<Trans>Send</Trans>
 				</Button>
-				<Button variant="subtle" color="gray" onClick={() => onDone()}>
+				<Button
+					data-testid="ask-form-cancel-button"
+					variant="subtle"
+					color="gray"
+					onClick={() => onDone()}
+				>
 					<Trans>Cancel</Trans>
 				</Button>
 			</Group>

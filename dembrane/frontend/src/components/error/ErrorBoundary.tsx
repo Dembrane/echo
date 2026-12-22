@@ -50,10 +50,15 @@ export class ErrorBoundary extends Component<PropsWithChildren<Props>, State> {
 							</Trans>
 						</Text>
 						<Group gap="sm">
-							<Button variant="filled" onClick={() => window.location.reload()}>
+							<Button
+								data-testid="error-boundary-reload-page-button"
+								variant="filled"
+								onClick={() => window.location.reload()}
+							>
 								<Trans>Reload page</Trans>
 							</Button>
 							<Button
+								data-testid="error-boundary-return-home-button"
 								onClick={() => {
 									this.setState({ hasError: false });
 									window.location.href = "/";

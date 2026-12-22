@@ -97,6 +97,7 @@ function Viewer({
 			<div className={classes.viewer}>
 				{many && (
 					<ActionIcon
+						data-testid="viewer-previous-image-button"
 						variant="default"
 						size="lg"
 						onClick={() => step(-1)}
@@ -108,6 +109,7 @@ function Viewer({
 				<img src={href} alt={image.filename} className={classes.viewerImage} />
 				{many && (
 					<ActionIcon
+						data-testid="viewer-next-image-button"
 						variant="default"
 						size="lg"
 						onClick={() => step(1)}
@@ -119,6 +121,7 @@ function Viewer({
 			</div>
 			<Group justify="flex-end" mt="sm">
 				<Anchor
+					data-testid="viewer-download-link"
 					href={href}
 					download={image.filename}
 					// From the API's own origin the browser may ignore download: a new tab, never this one.

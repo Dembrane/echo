@@ -258,6 +258,7 @@ export function LinesEditor({
 					)}
 					{lines.length > 1 && (
 						<ActionIcon
+							data-testid="lines-editor-remove-line-button"
 							variant="subtle"
 							color="gray"
 							aria-label={t`Remove line`}
@@ -396,6 +397,7 @@ export function LinesEditor({
 								</Text>
 							</Stack>
 							<ActionIcon
+								data-testid="lines-editor-remove-section-button"
 								variant="subtle"
 								color="gray"
 								aria-label={t`Remove section`}
@@ -424,7 +426,12 @@ export function LinesEditor({
 			)}
 			<Group gap="xs">
 				{!sectioned && (
-					<Button variant="subtle" size="xs" onClick={() => addLine(null)}>
+					<Button
+						data-testid="lines-editor-add-a-line-button"
+						variant="subtle"
+						size="xs"
+						onClick={() => addLine(null)}
+					>
 						<Trans>Add a line</Trans>
 					</Button>
 				)}

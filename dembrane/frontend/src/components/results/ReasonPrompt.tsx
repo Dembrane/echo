@@ -158,6 +158,7 @@ export function ReasonPrompt({
 				<div className={classes.promptOptions}>
 					{options.map((option, index) => (
 						<button
+							data-testid="reason-prompt-choose-button"
 							key={option.key}
 							type="button"
 							className={`${classes.control} ${classes.quiet} ${classes.option}`}
@@ -173,6 +174,7 @@ export function ReasonPrompt({
 						</button>
 					))}
 					<button
+						data-testid="reason-prompt-cancel-button"
 						type="button"
 						className={`${classes.control} ${classes.quiet} ${classes.cancel}`}
 						onClick={onCancel}
@@ -221,6 +223,7 @@ export function ReasonPrompt({
 						</p>
 						<div className={classes.promptActions}>
 							<button
+								data-testid="reason-prompt-save-button"
 								type="button"
 								className={`${classes.control} ${classes.confirm}`}
 								disabled={pending}
@@ -229,6 +232,7 @@ export function ReasonPrompt({
 								{confirmLabel ?? <Trans>Save</Trans>}
 							</button>
 							<button
+								data-testid="reason-prompt-cancel-button-2"
 								type="button"
 								className={`${classes.control} ${classes.cancel}`}
 								onClick={onCancel}

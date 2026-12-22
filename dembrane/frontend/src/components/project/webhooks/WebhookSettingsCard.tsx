@@ -269,6 +269,7 @@ const WebhookFormModal = ({
 					) : hasCopyableWebhooks ? (
 						<>
 							<UnstyledButton
+								data-testid="webhook-form-modal-clone-from-another-project-button"
 								p="lg"
 								className="app-do"
 								onClick={() => setStep("copy")}
@@ -287,6 +288,7 @@ const WebhookFormModal = ({
 							</UnstyledButton>
 
 							<UnstyledButton
+								data-testid="webhook-form-modal-start-fresh-button"
 								p="lg"
 								className="app-do"
 								onClick={handleStartFresh}
@@ -313,6 +315,7 @@ const WebhookFormModal = ({
 				<Stack gap="md">
 					<div>
 						<Button
+							data-testid="webhook-form-modal-back-button"
 							variant="subtle"
 							color="gray"
 							leftSection={<ArrowLeftIcon size={20} />}
@@ -351,6 +354,7 @@ const WebhookFormModal = ({
 						{!isEditing && hasCopyableWebhooks && (
 							<div>
 								<Button
+									data-testid="webhook-form-modal-back-step-button"
 									variant="subtle"
 									color="gray"
 									leftSection={<ArrowLeftIcon size={20} />}
@@ -449,6 +453,7 @@ const WebhookFormModal = ({
 										<Stack gap="sm" mt="sm">
 											{getWebhookEvents().map((event) => (
 												<Checkbox
+													data-testid="webhook-form-modal-checkbox"
 													key={event.value}
 													value={event.value}
 													label={event.label}
@@ -462,7 +467,12 @@ const WebhookFormModal = ({
 						</Stack>
 
 						<Group>
-							<Button variant="filled" type="submit" loading={isPending}>
+							<Button
+								data-testid="webhook-form-modal-save-changes-button"
+								variant="filled"
+								type="submit"
+								loading={isPending}
+							>
 								{isEditing ? (
 									<Trans>Save changes</Trans>
 								) : (
@@ -470,6 +480,7 @@ const WebhookFormModal = ({
 								)}
 							</Button>
 							<Button
+								data-testid="webhook-form-modal-cancel-button"
 								variant="subtle"
 								color="gray"
 								onClick={onClose}
@@ -566,6 +577,7 @@ const WebhookRow = ({ webhook, projectId, onEdit }: WebhookRowProps) => {
 				</Table.Td>
 				<Table.Td>
 					<Switch
+						data-testid="webhook-row-toggle-switch"
 						checked={isEnabled}
 						onChange={handleToggle}
 						disabled={updateMutation.isPending}
@@ -576,6 +588,7 @@ const WebhookRow = ({ webhook, projectId, onEdit }: WebhookRowProps) => {
 					<Group gap="xs">
 						<Tooltip label={t`Test webhook`}>
 							<ActionIcon
+								data-testid="webhook-row-test-webhook-button"
 								variant="subtle"
 								onClick={handleTest}
 								loading={testMutation.isPending}
@@ -584,12 +597,17 @@ const WebhookRow = ({ webhook, projectId, onEdit }: WebhookRowProps) => {
 							</ActionIcon>
 						</Tooltip>
 						<Tooltip label={t`Edit`}>
-							<ActionIcon variant="subtle" onClick={() => onEdit(webhook)}>
+							<ActionIcon
+								data-testid="webhook-row-edit-button"
+								variant="subtle"
+								onClick={() => onEdit(webhook)}
+							>
 								<PencilSimpleIcon size={20} />
 							</ActionIcon>
 						</Tooltip>
 						<Tooltip label={t`Delete`}>
 							<ActionIcon
+								data-testid="webhook-row-delete-button"
 								variant="subtle"
 								color="red"
 								onClick={() => setDeleteConfirmOpen(true)}
@@ -617,6 +635,7 @@ const WebhookRow = ({ webhook, projectId, onEdit }: WebhookRowProps) => {
 					</Text>
 					<Group>
 						<Button
+							data-testid="webhook-row-delete-button-2"
 							color="red"
 							variant="filled"
 							onClick={handleDelete}
@@ -625,6 +644,7 @@ const WebhookRow = ({ webhook, projectId, onEdit }: WebhookRowProps) => {
 							<Trans>Delete</Trans>
 						</Button>
 						<Button
+							data-testid="webhook-row-cancel-button"
 							variant="subtle"
 							color="gray"
 							onClick={() => setDeleteConfirmOpen(false)}
@@ -674,7 +694,7 @@ interface WebhookHelpAccordionProps {
 const WebhookHelpAccordion = ({ onViewPayload }: WebhookHelpAccordionProps) => (
 	<Accordion>
 		<Accordion.Item value="what-are-webhooks">
-			<Accordion.Control>
+			<Accordion.Control data-testid="webhook-help-accordion-what-are-webhooks-2-min-accordion">
 				<Group gap="xs">
 					<QuestionIcon size={16} />
 					<Text size="sm">
@@ -774,7 +794,12 @@ const WebhookHelpAccordion = ({ onViewPayload }: WebhookHelpAccordionProps) => (
 							</Trans>
 						</Text>
 					</Stack>
-					<Anchor component="button" size="sm" onClick={onViewPayload}>
+					<Anchor
+						data-testid="webhook-help-accordion-view-example-payload-link"
+						component="button"
+						size="sm"
+						onClick={onViewPayload}
+					>
 						<Group gap="xs">
 							<CopyIcon size={16} />
 							<Trans>View example payload</Trans>
@@ -824,6 +849,7 @@ const WebhookHelpAccordion = ({ onViewPayload }: WebhookHelpAccordionProps) => (
 					</Text>
 
 					<Anchor
+						data-testid="webhook-help-accordion-learn-more-about-webhooks-link"
 						href="https://www.make.com/en/blog/what-are-webhooks"
 						target="_blank"
 						size="sm"
@@ -892,6 +918,7 @@ export const WebhookSection = ({ projectId }: WebhookSectionProps) => {
 			headerRight={
 				hasWebhooks ? (
 					<Button
+						data-testid="webhook-section-add-webhook-button"
 						leftSection={<PlusIcon size={20} />}
 						onClick={handleAddWebhook}
 					>
@@ -959,6 +986,7 @@ export const WebhookSection = ({ projectId }: WebhookSectionProps) => {
 							</Trans>
 						</Text>
 						<Button
+							data-testid="webhook-section-add-webhook-button-2"
 							leftSection={<PlusIcon size={20} />}
 							onClick={handleAddWebhook}
 						>
@@ -987,7 +1015,12 @@ export const WebhookSection = ({ projectId }: WebhookSectionProps) => {
 							</Trans>
 						</Text>
 						<Group gap="md">
-							<Anchor href={BookingLinks.BOOK_A_CALL} target="_blank" size="sm">
+							<Anchor
+								data-testid="webhook-section-book-a-call-link"
+								href={BookingLinks.BOOK_A_CALL}
+								target="_blank"
+								size="sm"
+							>
 								<Group gap="xs">
 									<Trans>Book a call</Trans>
 									<ArrowSquareOutIcon size={16} />
@@ -1015,6 +1048,7 @@ export const WebhookSection = ({ projectId }: WebhookSectionProps) => {
 						</Code>
 						<Group>
 							<Button
+								data-testid="webhook-section-copied-button"
 								variant="filled"
 								leftSection={<CopyIcon size={20} />}
 								onClick={handleCopyPayload}

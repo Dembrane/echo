@@ -75,6 +75,7 @@ export function SendOfferConfirmModal({
 						<Trans>Approve and place the offer</Trans>
 					</Button>
 					<Button
+						data-testid="send-offer-confirm-modal-cancel-button"
 						variant="subtle"
 						color="gray"
 						onClick={onCancel}
@@ -110,6 +111,7 @@ function Field({
 				<CopyButton value={value}>
 					{({ copied, copy }) => (
 						<Button
+							data-testid="field-copied-button"
 							size="compact-sm"
 							variant="subtle"
 							onClick={copy}
@@ -199,7 +201,12 @@ export function CustomerEmailModal({
 					</Trans>
 				</Text>
 				<Group>
-					<Button variant="subtle" color="gray" onClick={onClose}>
+					<Button
+						data-testid="customer-email-modal-done-button"
+						variant="subtle"
+						color="gray"
+						onClick={onClose}
+					>
 						<Trans>Done</Trans>
 					</Button>
 				</Group>

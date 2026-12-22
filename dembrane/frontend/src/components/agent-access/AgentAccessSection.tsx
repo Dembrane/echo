@@ -37,6 +37,7 @@ const McpUrlField = ({ url }: { url: string }) => (
 					{({ copied, copy }) => (
 						<Tooltip label={copied ? t`Copied` : t`Copy URL`} withArrow>
 							<ActionIcon
+								data-testid="mcp-url-field-url-copied-button"
 								variant="subtle"
 								color={copied ? "teal" : "gray"}
 								onClick={copy}

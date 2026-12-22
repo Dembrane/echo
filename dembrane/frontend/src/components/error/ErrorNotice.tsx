@@ -43,12 +43,16 @@ export const ErrorNotice = ({
 			<Group gap="sm" wrap="wrap">
 				<Text size="sm">{presented.message}</Text>
 				{target?.onClick && (
-					<Button size="xs" onClick={target.onClick}>
+					<Button
+						data-testid="error-notice-button"
+						size="xs"
+						onClick={target.onClick}
+					>
 						{target.label}
 					</Button>
 				)}
 				{target?.href && (
-					<Anchor size="sm" href={target.href}>
+					<Anchor data-testid="error-notice-link" size="sm" href={target.href}>
 						{target.label}
 					</Anchor>
 				)}

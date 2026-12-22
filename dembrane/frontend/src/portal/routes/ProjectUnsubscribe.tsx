@@ -66,6 +66,7 @@ export const ProjectUnsubscribe = () => {
 						!success &&
 						(data?.eligible ? (
 							<Button
+								data-testid="project-unsubscribe-unsubscribe-button"
 								variant="filled"
 								onClick={handleUnsubscribe}
 								disabled={isPending}

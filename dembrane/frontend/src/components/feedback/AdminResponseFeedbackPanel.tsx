@@ -150,6 +150,7 @@ export const AdminResponseFeedbackPanel = () => {
 					}}
 				/>
 				<Button
+					data-testid="admin-response-feedback-panel-refresh-button"
 					size="sm"
 					leftSection={<ArrowsClockwise size={20} />}
 					onClick={() => query.refetch()}
@@ -353,6 +354,7 @@ const MetaGrid = ({ row }: { row: AdminResponseFeedbackRow }) => {
 			label: t`Replay`,
 			value: row.context.session_replay_url ? (
 				<Anchor
+					data-testid="meta-grid-open-replay-link"
 					href={row.context.session_replay_url}
 					target="_blank"
 					rel="noreferrer"

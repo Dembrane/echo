@@ -99,6 +99,7 @@ export const LogoDembrane = ({
 				<span className="relative inline-flex h-full items-center">
 					{to ? (
 						<I18nLink
+							data-testid="logo-dembrane-link"
 							to={to}
 							aria-label={linkLabel}
 							className="inline-flex h-full items-center transition-opacity hover:opacity-80"
@@ -135,7 +136,12 @@ const LogoAiCoNL = ({
 		<Group gap="sm" h="30px" {...props}>
 			{!hideLogo &&
 				(to ? (
-					<I18nLink to={to} aria-label={linkLabel} className="h-full">
+					<I18nLink
+						data-testid="logo-ai-co-nl-link"
+						to={to}
+						aria-label={linkLabel}
+						className="h-full"
+					>
 						{image}
 					</I18nLink>
 				) : (

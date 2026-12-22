@@ -172,6 +172,7 @@ const ProjectChatsSection = ({
 					rightSection={
 						rawSearch ? (
 							<ActionIcon
+								data-testid="project-chats-section-clear-search-button"
 								variant="subtle"
 								aria-label={t`Clear search`}
 								onClick={() => setSearch("")}
@@ -214,6 +215,7 @@ const ProjectChatsSection = ({
 						| undefined;
 					return (
 						<NavigationButton
+							data-testid="new-chat-recent-chat-button"
 							key={item.id}
 							to={`/w/${workspaceId}/projects/${projectId}/chats/${item.id}`}
 							rightSection={

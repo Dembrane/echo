@@ -117,6 +117,7 @@ const ViewError = () => (
 			<Trans>This view couldn't load.</Trans>
 		</Text>
 		<Button
+			data-testid="view-error-reload-page-button"
 			variant="subtle"
 			color="gray"
 			size="xs"

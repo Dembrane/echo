@@ -57,10 +57,19 @@ export const AddTagFilterModal = ({
 				</Stack>
 
 				<Group justify="flex-start" gap="sm">
-					<Button variant="filled" onClick={handleConfirm}>
+					<Button
+						data-testid="add-tag-filter-modal-add-to-filters-button"
+						variant="filled"
+						onClick={handleConfirm}
+					>
 						<Trans id="add.tag.filter.modal.add">Add to filters</Trans>
 					</Button>
-					<Button variant="subtle" color="gray" onClick={onClose}>
+					<Button
+						data-testid="add-tag-filter-modal-cancel-button"
+						variant="subtle"
+						color="gray"
+						onClick={onClose}
+					>
 						<Trans id="add.tag.filter.modal.cancel">Cancel</Trans>
 					</Button>
 				</Group>

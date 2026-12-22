@@ -107,6 +107,7 @@ export const OrganisationExternalView = ({ organisationId }: Props) => {
 										</Group>
 									</Stack>
 									<Button
+										data-testid="organisation-external-view-open-button"
 										size="xs"
 										onClick={(e) => {
 											e.stopPropagation();

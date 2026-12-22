@@ -483,6 +483,7 @@ export const KnowledgeGraph = ({
 					return (
 						// biome-ignore lint/a11y/useSemanticElements: an SVG node has no button element
 						<g
+							data-testid="knowledge-graph-pick-button"
 							key={node.id}
 							role="button"
 							tabIndex={0}

@@ -130,6 +130,7 @@ export function ImageDraftList({ drafts }: { drafts: ImageDrafts }) {
 						alt={file.name}
 					/>
 					<CloseButton
+						data-testid="image-draft-list-remove-close-button"
 						size="sm"
 						aria-label={t`Remove ${file.name}`}
 						onClick={() => drafts.remove(index)}
@@ -161,6 +162,7 @@ export function AddImagesButton({
 					events={{ focus: true, hover: true, touch: true }}
 				>
 					<Button
+						data-testid="add-images-button-add-images-button"
 						{...props}
 						variant={variant}
 						leftSection={<Paperclip size={20} />}

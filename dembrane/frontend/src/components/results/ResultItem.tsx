@@ -417,6 +417,7 @@ function ReasonStep({
 				</p>
 				<div className={classes.reasonActions}>
 					<button
+						data-testid="reason-step-send-button"
 						type="button"
 						className={`${classes.control} ${classes.confirm}`}
 						disabled={pending}
@@ -425,6 +426,7 @@ function ReasonStep({
 						{confirmLabel}
 					</button>
 					<button
+						data-testid="reason-step-cancel-button"
 						type="button"
 						className={`${classes.control} ${classes.cancel}`}
 						onClick={onCancel}
@@ -480,6 +482,7 @@ function HistoryTimeline({
 						{after && <p className={classes.wording}>{after}</p>}
 						{offerRestore && (
 							<button
+								data-testid="history-timeline-use-this-wording-button"
 								type="button"
 								className={`${classes.control} ${classes.quiet}`}
 								disabled={pending}
@@ -705,6 +708,7 @@ export function ResultItem({
 							)}
 							{onShowToRoom && (
 								<button
+									data-testid="result-item-show-to-the-room-button"
 									type="button"
 									className={`${classes.control} ${classes.primary}`}
 									onClick={onShowToRoom}
@@ -714,6 +718,7 @@ export function ResultItem({
 							)}
 							{holdBack && (
 								<button
+									data-testid="result-item-restore-button"
 									type="button"
 									className={classes.control}
 									onClick={() => holdBack.onChange(!holdBack.held)}
@@ -727,6 +732,7 @@ export function ResultItem({
 										<Trans>Withdrawn from the analysis.</Trans>
 									</p>
 									<button
+										data-testid="result-item-undo-withdrawal-button"
 										type="button"
 										className={classes.control}
 										disabled={pending}
@@ -761,6 +767,7 @@ export function ResultItem({
 								/>
 							) : (
 								<button
+									data-testid="result-item-withdraw-button"
 									ref={withdrawControl}
 									type="button"
 									className={classes.control}
@@ -792,6 +799,7 @@ export function ResultItem({
 									</Trans>
 									{" · "}
 									<button
+										data-testid="result-item-history-button"
 										ref={historyControl}
 										type="button"
 										aria-controls={historyId}
@@ -842,17 +850,26 @@ export function ResultItem({
 						{(analysisHref || mapHref || onClose) && (
 							<section className={`${classes.section} ${classes.actions}`}>
 								{analysisHref && (
-									<I18nLink className={classes.link} to={analysisHref}>
+									<I18nLink
+										data-testid="result-item-open-in-analysis-link"
+										className={classes.link}
+										to={analysisHref}
+									>
 										<Trans>Open in Analysis</Trans>
 									</I18nLink>
 								)}
 								{mapHref && (
-									<I18nLink className={classes.link} to={mapHref}>
+									<I18nLink
+										data-testid="result-item-show-on-the-map-link"
+										className={classes.link}
+										to={mapHref}
+									>
 										<Trans>Show on the map</Trans>
 									</I18nLink>
 								)}
 								{onClose && (
 									<button
+										data-testid="result-item-close-button"
 										type="button"
 										className={classes.control}
 										onClick={onClose}
@@ -866,7 +883,12 @@ export function ResultItem({
 				)}
 			</div>
 			{!canEdit && onClose && (
-				<button type="button" className={classes.control} onClick={onClose}>
+				<button
+					data-testid="result-item-close-button-2"
+					type="button"
+					className={classes.control}
+					onClick={onClose}
+				>
 					<Trans>Close</Trans>
 				</button>
 			)}

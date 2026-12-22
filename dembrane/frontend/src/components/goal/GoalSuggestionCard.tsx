@@ -130,6 +130,7 @@ export const GoalSuggestionCard = ({
 					) : null}
 					{!dismissed ? (
 						<Button
+							data-testid="goal-suggestion-card-dismiss-button"
 							variant="subtle"
 							color="gray"
 							size="xs"
@@ -139,6 +140,7 @@ export const GoalSuggestionCard = ({
 						</Button>
 					) : (
 						<Button
+							data-testid="goal-suggestion-card-review-again-button"
 							variant="subtle"
 							color="gray"
 							size="xs"

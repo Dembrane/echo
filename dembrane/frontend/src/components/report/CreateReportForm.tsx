@@ -178,7 +178,11 @@ export const CreateReportForm = ({ onSuccess }: { onSuccess: () => void }) => {
 						<Text size="sm">
 							<Trans>This sample project includes one report.</Trans>
 						</Text>
-						<Button size="xs" onClick={sampleWall.open}>
+						<Button
+							data-testid="create-report-form-see-upgrade-options-button"
+							size="xs"
+							onClick={sampleWall.open}
+						>
 							{t`See upgrade options`}
 						</Button>
 					</Stack>
@@ -202,6 +206,7 @@ export const CreateReportForm = ({ onSuccess }: { onSuccess: () => void }) => {
 				<>
 					<Text size="sm" c="dimmed">
 						<Anchor
+							data-testid="create-report-form-conversations-link"
 							component="button"
 							type="button"
 							size="sm"
@@ -270,6 +275,7 @@ export const CreateReportForm = ({ onSuccess }: { onSuccess: () => void }) => {
 							)}
 						</Text>
 						<Anchor
+							data-testid="create-report-form-edit-options-link"
 							size="xs"
 							component="button"
 							onClick={() => setShowSchedule(false)}
@@ -307,6 +313,7 @@ export const CreateReportForm = ({ onSuccess }: { onSuccess: () => void }) => {
 							<Trans>Schedule report</Trans>
 						</Button>
 						<Button
+							data-testid="create-report-form-generate-now-instead-button"
 							variant="subtle"
 							color="gray"
 							fullWidth
@@ -351,6 +358,7 @@ export const CreateReportForm = ({ onSuccess }: { onSuccess: () => void }) => {
 							</Button>
 						</Tooltip>
 						<Button
+							data-testid="create-report-form-schedule-button"
 							onClick={() =>
 								aiUsedUp
 									? aiWall.open(freeAllowance.data?.resets_at ?? null)
@@ -370,6 +378,7 @@ export const CreateReportForm = ({ onSuccess }: { onSuccess: () => void }) => {
 							<Text size="xs" c="dimmed" mt="sm">
 								<Trans>Report templates are on our roadmap.</Trans>{" "}
 								<Anchor
+									data-testid="create-report-form-share-your-ideas-with-our-link"
 									href={getProductFeedbackUrl(appLocale)}
 									target="_blank"
 									size="xs"

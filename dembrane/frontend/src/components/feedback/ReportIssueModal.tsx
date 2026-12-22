@@ -145,6 +145,7 @@ export const ReportIssueModal = ({
 						<Trans>
 							Thanks, we got it. Follow it on{" "}
 							<Anchor
+								data-testid="report-issue-modal-support-link"
 								component={I18nLink}
 								to={`/support/${result.ticket_id}`}
 								inherit
@@ -190,7 +191,12 @@ export const ReportIssueModal = ({
 					>
 						<Group mt="xs">
 							{CATEGORIES.map((k) => (
-								<Radio key={k} value={k} label={categoryLabel(k)} />
+								<Radio
+									data-testid="report-issue-modal-radio"
+									key={k}
+									value={k}
+									label={categoryLabel(k)}
+								/>
 							))}
 						</Group>
 					</Radio.Group>

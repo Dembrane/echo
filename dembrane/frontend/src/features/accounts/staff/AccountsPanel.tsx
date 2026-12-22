@@ -181,6 +181,7 @@ function AccountsTable() {
 								>
 									<Table.Td>
 										<Anchor
+											data-testid="accounts-table-e-stop-propagation-link"
 											component={I18nLink}
 											to={`/admin/accounts/${a.id}`}
 											size="sm"
@@ -254,6 +255,7 @@ function OpenDemos() {
 			</Text>
 			{open.map((d) => (
 				<Anchor
+					data-testid="open-demos-failed-link"
 					key={d.id}
 					component={I18nLink}
 					to={`/admin/accounts/demos/${d.id}`}

@@ -49,6 +49,7 @@ export function AskDialog({
 							<Trans>
 								Follow it on{" "}
 								<Anchor
+									data-testid="ask-dialog-support-link"
 									component={I18nLink}
 									to={`/support/${sent.id}`}
 									state={{ back: pathname, from: pathname }}

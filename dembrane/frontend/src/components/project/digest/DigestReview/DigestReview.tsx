@@ -583,6 +583,7 @@ export const DigestReview = ({
 					<Group gap="md" wrap="wrap" mt={4}>
 						{BUILT_IN_TOPIC_KEYS.map((k) => (
 							<Checkbox
+								data-testid="digest-review-checkbox"
 								key={k}
 								value={k}
 								label={topicLabel(k)}

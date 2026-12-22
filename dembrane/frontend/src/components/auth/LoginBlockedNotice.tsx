@@ -40,7 +40,11 @@ export const LoginBlockedNotice = ({
 			<Text size="sm">
 				<Trans>
 					Still stuck? Email{" "}
-					<Anchor href={`mailto:${SUPPORT_EMAIL}`} inherit>
+					<Anchor
+						data-testid="login-blocked-notice-link"
+						href={`mailto:${SUPPORT_EMAIL}`}
+						inherit
+					>
 						{SUPPORT_EMAIL}
 					</Anchor>{" "}
 					and we will help you log in.

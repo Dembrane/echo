@@ -270,7 +270,12 @@ describe("a button item in the rail", () => {
 	it("is an icon button named by its label", () => {
 		const onClick = vi.fn();
 		renderIn(
-			<NavButton label="Report an issue" icon={BugIcon} onClick={onClick} />,
+			<NavButton
+				testId="nav-support-button"
+				label="Report an issue"
+				icon={BugIcon}
+				onClick={onClick}
+			/>,
 		);
 		const button = screen.getByRole("button", { name: "Report an issue" });
 		expect(screen.getByText("Report an issue").className).toContain("sr-only");

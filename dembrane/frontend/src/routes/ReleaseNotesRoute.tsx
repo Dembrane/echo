@@ -24,6 +24,7 @@ export const ReleaseNotesRoute = () => {
 						<Trans>New features, improvements and fixes in dembrane.</Trans>
 					</Text>
 					<Anchor
+						data-testid="release-notes-all-releases-on-git-hub-link"
 						href={RELEASES_GITHUB_URL}
 						target="_blank"
 						rel="noopener noreferrer"

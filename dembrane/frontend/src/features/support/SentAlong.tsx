@@ -74,6 +74,7 @@ export function SentAlong(props: SentAlongParts) {
 		<Popover position="top-end" width={280} keepMounted withArrow>
 			<Popover.Target>
 				<UnstyledButton
+					data-testid="sent-along-what-we-send-button"
 					fz="xs"
 					c="dimmed"
 					style={{ alignItems: "center", display: "inline-flex", gap: 4 }}

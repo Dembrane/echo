@@ -86,13 +86,19 @@ const UserChunkMessage = ({
 			<div>
 				<Menu shadow="md" width={200}>
 					<Menu.Target>
-						<ActionIcon variant="transparent" c="dimmed" className="h-full">
+						<ActionIcon
+							data-testid="user-chunk-message-dots-three-vertical-button"
+							variant="transparent"
+							c="dimmed"
+							className="h-full"
+						>
 							<DotsThreeVerticalIcon size={20} />
 						</ActionIcon>
 					</Menu.Target>
 
 					<Menu.Dropdown>
 						<Menu.Item
+							data-testid="user-chunk-message-delete-menu-item"
 							onClick={handleDelete}
 							disabled={deleteChunkMutation.isPending}
 							leftSection={<TrashIcon size={16} />}

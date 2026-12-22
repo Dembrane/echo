@@ -46,6 +46,7 @@ export function MembersToolbar({
 				/>
 				{filter && (
 					<SegmentedControl
+						data-testid="members-toolbar-segmented"
 						size="xs"
 						value={filter.value}
 						onChange={filter.onChange}

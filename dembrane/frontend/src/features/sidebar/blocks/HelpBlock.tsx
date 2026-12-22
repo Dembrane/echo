@@ -67,6 +67,7 @@ export const HelpBlock = () => {
 			key: "support",
 			node: (
 				<NavButton
+					testId="nav-support-button"
 					label={<Trans>Support</Trans>}
 					icon={Lifebuoy}
 					badge={unread > 0 ? unread : undefined}
@@ -82,6 +83,7 @@ export const HelpBlock = () => {
 			key: "feedback",
 			node: (
 				<NavButton
+					testId="nav-give-feedback-button"
 					label={<Trans>Give feedback</Trans>}
 					icon={ChatCircle}
 					iconColor={roles.action}
@@ -94,6 +96,7 @@ export const HelpBlock = () => {
 			key: "whats-new",
 			node: (
 				<NavButton
+					testId="nav-whats-new-button"
 					label={<Trans>What's new</Trans>}
 					icon={Sparkle}
 					onClick={release.open}
@@ -104,6 +107,7 @@ export const HelpBlock = () => {
 			key: "docs",
 			node: (
 				<NavButton
+					testId="nav-documentation-button"
 					label={<Trans>Documentation</Trans>}
 					icon={Note}
 					external
@@ -115,6 +119,7 @@ export const HelpBlock = () => {
 			key: "status",
 			node: (
 				<NavButton
+					testId="nav-system-status-button"
 					label={<Trans>System status</Trans>}
 					icon={Pulse}
 					onClick={() => undefined}
@@ -181,6 +186,7 @@ export const HelpBlock = () => {
 					</div>
 					<RailTip label={<Trans>Help</Trans>}>
 						<button
+							data-testid="help-block-help-button"
 							ref={helpButton}
 							type="button"
 							aria-expanded={bubbled}

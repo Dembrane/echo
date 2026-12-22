@@ -162,6 +162,7 @@ function Header({
 				<Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
 					{doc.access !== "signer" && (
 						<I18nLink
+							data-testid="header-back-to-account-link"
 							to={`/o/${orgId}/account`}
 							aria-label={t`Back to account`}
 						>
@@ -353,6 +354,7 @@ function PartlySigned({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 					<Text>{next}</Text>
 					{doc.access !== "signer" && (
 						<Button
+							data-testid="partly-signed-back-to-account-button"
 							component={I18nLink}
 							to={`/o/${orgId}/account`}
 							variant="default"
@@ -1271,7 +1273,12 @@ function FieldPanel({
 						w="auto"
 						fit="contain"
 					/>
-					<Button variant="subtle" size="xs" onClick={() => setRedo(true)}>
+					<Button
+						data-testid="field-panel-draw-initials-instead-button"
+						variant="subtle"
+						size="xs"
+						onClick={() => setRedo(true)}
+					>
 						{field.kind === "initials" && !initials ? (
 							<Trans>Draw initials instead</Trans>
 						) : (
@@ -1307,7 +1314,12 @@ function FieldPanel({
 				>
 					<Stack gap={6} mt={6}>
 						{options.map((o) => (
-							<Radio key={o.id} value={o.id} label={o.label} />
+							<Radio
+								data-testid="field-panel-radio"
+								key={o.id}
+								value={o.id}
+								label={o.label}
+							/>
 						))}
 					</Stack>
 				</Radio.Group>
@@ -1320,6 +1332,7 @@ function FieldPanel({
 		return (
 			<Stack gap="sm">
 				<Checkbox
+					data-testid="field-panel-value-checkbox"
 					ref={input}
 					label={field.label}
 					checked={value === true}
@@ -1583,6 +1596,7 @@ function FieldBox({
 				: "rgba(0,0,0,0.25)";
 	return (
 		<UnstyledButton
+			data-testid="field-box-check-button"
 			onClick={onClick}
 			data-field-id={field.id}
 			data-filled={filled ? "true" : "false"}
@@ -1688,6 +1702,7 @@ function Signed({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 						</Button>
 						{doc.access !== "signer" && (
 							<Button
+								data-testid="signed-back-to-account-button"
 								component={I18nLink}
 								to={`/o/${orgId}/account`}
 								variant="default"
@@ -1752,6 +1767,7 @@ function FileError({
 					</Button>
 					{missing && access !== "signer" && (
 						<Button
+							data-testid="file-error-go-to-the-account-page-button"
 							size="xs"
 							variant="subtle"
 							component={I18nLink}

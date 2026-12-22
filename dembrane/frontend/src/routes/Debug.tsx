@@ -100,6 +100,7 @@ function TableRowRenderer({
 							{cell.getIsGrouped() && (
 								<>
 									<Button
+										data-testid="table-row-renderer-e-stop-propagation-button"
 										size="xs"
 										mr={2}
 										onClick={(e) => {
@@ -273,7 +274,12 @@ export default function DebugPage() {
 					<pre>{JSON.stringify(variables, null, 2)}</pre>
 				</Stack>
 				<div>
-					<Button onClick={handleTestToast}>Test Toast</Button>
+					<Button
+						data-testid="debug-test-toast-button"
+						onClick={handleTestToast}
+					>
+						Test Toast
+					</Button>
 				</div>
 			</Stack>
 			<Divider />

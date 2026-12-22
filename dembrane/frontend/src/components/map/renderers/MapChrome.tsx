@@ -44,11 +44,13 @@ export const MapLoadingOverlay = ({
 
 /** Icon button pinned to a top corner of the map. */
 export const MapChromeButton = ({
+	testId,
 	label,
 	onClick,
 	className,
 	children,
 }: {
+	testId: string;
 	label: string;
 	onClick: () => void;
 	/** Horizontal placement, e.g. "right-4" or "left-4". */
@@ -57,6 +59,7 @@ export const MapChromeButton = ({
 }) => (
 	<div className={cn("absolute top-4 z-10", className)}>
 		<ActionIcon
+			data-testid={testId}
 			variant="subtle"
 			onClick={onClick}
 			title={label}

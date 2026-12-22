@@ -315,6 +315,7 @@ export const theme = createTheme({
     Modal: {
       defaultProps: {
         closeButtonProps: {
+          "data-testid": "modal-close-button",
           get "aria-label"() {
             return t`Close`;
           },

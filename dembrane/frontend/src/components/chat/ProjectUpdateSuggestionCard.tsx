@@ -251,6 +251,7 @@ const ChangeDetail = ({
 					<Box className={VALUE_BOX}>
 						{isBoolean ? (
 							<Switch
+								data-testid="change-detail-on-switch"
 								size="sm"
 								checked={Boolean(value)}
 								onChange={(event) => onEditValue(event.currentTarget.checked)}
@@ -272,6 +273,7 @@ const ChangeDetail = ({
 			{hasElision && !editing ? (
 				<Group gap="xs">
 					<Button
+						data-testid="change-detail-show-only-what-changed-button"
 						variant="subtle"
 						color="gray"
 						size="xs"
@@ -493,6 +495,7 @@ export const ProjectUpdateSuggestionCard = ({
 						<Trans>Dismissed. Nothing was changed.</Trans>
 					</Text>
 					<Button
+						data-testid="project-update-suggestion-card-review-again-button"
 						variant="subtle"
 						color="gray"
 						size="xs"

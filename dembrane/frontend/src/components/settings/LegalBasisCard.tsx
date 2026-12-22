@@ -170,6 +170,7 @@ export const LegalBasisCard = ({
 									storedLegalBasis === null && inherited?.legalBasis === value;
 								return (
 									<Radio
+										data-testid="legal-basis-card-radio"
 										key={value}
 										value={value}
 										label={
@@ -210,6 +211,7 @@ export const LegalBasisCard = ({
 
 				<Group>
 					<Button
+						data-testid="legal-basis-card-save-button"
 						variant="filled"
 						onClick={() => {
 							if (!legalBasis) return;
@@ -227,6 +229,7 @@ export const LegalBasisCard = ({
 					</Button>
 					{onClear && storedLegalBasis !== null && (
 						<Button
+							data-testid="legal-basis-card-use-inherited-default-button"
 							variant="subtle"
 							color="gray"
 							disabled={!canEdit || isSaving}

@@ -32,6 +32,7 @@ export function InviteMemberCard({
 }: Props) {
 	const card = (
 		<UnstyledButton
+			data-testid="invite-member-card-user-plus-button"
 			onClick={onClick}
 			disabled={disabled}
 			w="100%"

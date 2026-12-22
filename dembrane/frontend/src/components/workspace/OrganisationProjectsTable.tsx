@@ -273,6 +273,7 @@ export const OrganisationProjectsTable = ({ orgId }: { orgId: string }) => {
 										<Menu shadow="md" width={160} position="bottom-end">
 											<Menu.Target>
 												<ActionIcon
+													data-testid="organisation-projects-table-project-actions-button"
 													variant="subtle"
 													color="gray"
 													loading={
@@ -286,6 +287,7 @@ export const OrganisationProjectsTable = ({ orgId }: { orgId: string }) => {
 											</Menu.Target>
 											<Menu.Dropdown>
 												<Menu.Item
+													data-testid="organisation-projects-table-delete-menu-item"
 													color="red"
 													leftSection={<TrashIcon size={16} />}
 													onClick={() => handleDelete(p)}

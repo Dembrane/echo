@@ -36,6 +36,7 @@ export const openConfirm = ({
 				)}
 				<Group gap="sm">
 					<Button
+						data-testid="open-confirm-confirm-button"
 						variant="filled"
 						color={danger ? "red" : "primary"}
 						onClick={() => {
@@ -47,6 +48,7 @@ export const openConfirm = ({
 						{labels?.confirm ?? <Trans>Confirm</Trans>}
 					</Button>
 					<Button
+						data-testid="open-confirm-cancel-button"
 						variant="subtle"
 						color="gray"
 						onClick={() => modals.close(id)}

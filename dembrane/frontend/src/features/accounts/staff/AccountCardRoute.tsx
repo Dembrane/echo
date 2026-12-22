@@ -115,6 +115,7 @@ function Card() {
 			<Stack gap="lg">
 				<Stack gap={4}>
 					<Anchor
+						data-testid="card-accounts-link"
 						component={I18nLink}
 						to="/admin/accounts"
 						size="sm"
@@ -216,13 +217,18 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 	const actions = (doc: DocumentSummaryT) => (
 		<Menu position="bottom-end" withinPortal>
 			<Menu.Target>
-				<UnstyledButton aria-label={t`Actions`} p={4}>
+				<UnstyledButton
+					data-testid="documents-actions-button"
+					aria-label={t`Actions`}
+					p={4}
+				>
 					<DotsThreeIcon size={20} />
 				</UnstyledButton>
 			</Menu.Target>
 			<Menu.Dropdown>
 				{doc.status === "draft" && doc.kind === "offer" && (
 					<Menu.Item
+						data-testid="documents-review-and-send-menu-item"
 						onClick={() =>
 							navigate(`/admin/accounts/${orgId}/documents/${doc.id}`)
 						}
@@ -247,6 +253,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 					doc.kind !== "offer" &&
 					doc.requires_signature && (
 						<Menu.Item
+							data-testid="documents-place-fields-menu-item"
 							onClick={() =>
 								navigate(`/admin/accounts/${orgId}/documents/${doc.id}/fields`)
 							}
@@ -256,6 +263,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 					)}
 				{doc.status === "draft" && !doc.requires_signature && (
 					<Menu.Item
+						data-testid="documents-send-menu-item"
 						onClick={() =>
 							send.mutate(
 								{ params: { docId: doc.id } },
@@ -284,12 +292,18 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 						</Menu.Item>
 					)}
 				{doc.file_url && (
-					<Menu.Item onClick={() => void openPdf(doc.file_url as string)}>
+					<Menu.Item
+						data-testid="documents-open-pdf-menu-item"
+						onClick={() => void openPdf(doc.file_url as string)}
+					>
 						<Trans>Open PDF</Trans>
 					</Menu.Item>
 				)}
 				{doc.signed_pdf_url && (
-					<Menu.Item onClick={() => void openPdf(doc.signed_pdf_url as string)}>
+					<Menu.Item
+						data-testid="documents-open-signed-pdf-menu-item"
+						onClick={() => void openPdf(doc.signed_pdf_url as string)}
+					>
 						<Trans>Open signed PDF</Trans>
 					</Menu.Item>
 				)}
@@ -297,6 +311,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 					doc.status !== "void" &&
 					doc.kind !== "invoice" && (
 						<Menu.Item
+							data-testid="documents-withdraw-menu-item"
 							color="red"
 							onClick={() =>
 								voidDoc.mutate(
@@ -319,6 +334,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 				)}
 				{doc.status === "void" && doc.sent_at && (
 					<Menu.Item
+						data-testid="documents-email-the-customer-menu-item"
 						onClick={() =>
 							setEmailing({
 								document_id: doc.id,
@@ -587,6 +603,7 @@ function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
 										{task.status === "submitted" && (
 											<>
 												<Button
+													data-testid="tasks-send-back-button"
 													size="compact-xs"
 													variant="default"
 													onClick={() => setSendingBack(task)}
@@ -605,6 +622,7 @@ function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
 										{(task.status === "open" ||
 											task.status === "changes_requested") && (
 											<Button
+												data-testid="tasks-remind-button"
 												size="compact-xs"
 												variant="default"
 												onClick={() =>
@@ -622,6 +640,7 @@ function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
 											task.status === "locked" ||
 											task.status === "changes_requested") && (
 											<Button
+												data-testid="tasks-withdraw-button"
 												size="compact-xs"
 												variant="subtle"
 												color="gray"
@@ -726,6 +745,7 @@ function UpgradeAccount({ card }: { card: AccountCardT }) {
 							<Trans>Plan</Trans>
 						</Text>
 						<SegmentedControl
+							data-testid="upgrade-account-plan-segmented"
 							size="xs"
 							value={plan}
 							onChange={setPlan}
@@ -855,6 +875,7 @@ function NeedsForm({ card }: { card: AccountCardT }) {
 								[
 									t`Demo`,
 									<Anchor
+										data-testid="needs-form-link"
 										key={href}
 										href={href}
 										target="_blank"
@@ -1041,6 +1062,7 @@ function Timeline({ card }: { card: AccountCardT }) {
 					))}
 					{card.timeline.length > 8 && (
 						<Anchor
+							data-testid="timeline-show-less-link"
 							component="button"
 							size="xs"
 							ta="left"

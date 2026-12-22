@@ -128,6 +128,7 @@ export const KeyTermsInput = ({
 							}}
 							rightSection={
 								<ActionIcon
+									data-testid="key-terms-input-remove-button"
 									onClick={() => removeTerm(term)}
 									size="xs"
 									variant="transparent"

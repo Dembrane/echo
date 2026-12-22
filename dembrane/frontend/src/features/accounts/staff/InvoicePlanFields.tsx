@@ -210,6 +210,7 @@ export function InvoicePlanFields({
 							</Text>
 							{value.rows.length > 2 && (
 								<ActionIcon
+									data-testid="invoice-plan-fields-remove-part-button"
 									variant="subtle"
 									color="gray"
 									aria-label={t`Remove part`}

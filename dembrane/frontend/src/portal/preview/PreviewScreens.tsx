@@ -95,6 +95,7 @@ export const RecordingScreen = () => {
 			>
 				<Group className="w-full" wrap="nowrap">
 					<Button
+						data-testid="recording-screen-record-button"
 						size="lg"
 						variant="filled"
 						leftSection={<MicrophoneIcon size={20} />}
@@ -102,7 +103,12 @@ export const RecordingScreen = () => {
 					>
 						<Trans id="participant.button.record">Record</Trans>
 					</Button>
-					<Button size="lg" px="lg" aria-label={t`Switch to text`}>
+					<Button
+						data-testid="recording-screen-switch-to-text-button"
+						size="lg"
+						px="lg"
+						aria-label={t`Switch to text`}
+					>
 						<ArticleNyTimesIcon size={20} />
 					</Button>
 					{mode && (

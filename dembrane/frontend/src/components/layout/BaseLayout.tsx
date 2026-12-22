@@ -37,6 +37,7 @@ const SidebarFailure = () => (
 			<Trans>Sidebar couldn't load.</Trans>
 		</Text>
 		<Button
+			data-testid="sidebar-failure-reload-page-button"
 			variant="subtle"
 			color="gray"
 			size="xs"

@@ -1247,6 +1247,7 @@ export const LocalMapGraph = ({
 
 			{pausedProp === undefined && (
 				<MapChromeButton
+					testId="local-map-pause-button"
 					label={pauseLabel}
 					onClick={() => setPaused((p) => !p)}
 					className="left-4"
@@ -1257,6 +1258,7 @@ export const LocalMapGraph = ({
 
 			{showForceSettings === undefined && (
 				<MapChromeButton
+					testId="local-map-settings-button"
 					label={t`Local map settings`}
 					onClick={() => setShowSettings(!showSettings)}
 					className="right-4"

@@ -130,6 +130,7 @@ export function TicketView({
 	const step = (to: string | null, label: string, icon: ReactNode) =>
 		to ? (
 			<ActionIcon
+				data-testid="ticket-view-button"
 				component={I18nLink}
 				to={to}
 				variant="subtle"
@@ -139,7 +140,13 @@ export function TicketView({
 				{icon}
 			</ActionIcon>
 		) : (
-			<ActionIcon variant="subtle" color="gray" aria-label={label} disabled>
+			<ActionIcon
+				data-testid="ticket-view-button-2"
+				variant="subtle"
+				color="gray"
+				aria-label={label}
+				disabled
+			>
 				{icon}
 			</ActionIcon>
 		);
@@ -204,6 +211,7 @@ export function TicketView({
 				<div role="tablist" aria-label={t`Ticket`} className={classes.tabs}>
 					{tabs.map((x) => (
 						<button
+							data-testid="ticket-view-the-customer-saw-an-error-button"
 							key={x.value}
 							type="button"
 							role="tab"
@@ -278,6 +286,7 @@ function CopyContext({ ticket }: { ticket: StaffTicket }) {
 	};
 	return (
 		<Button
+			data-testid="copy-context-copy-context-button"
 			variant="default"
 			size="xs"
 			mr="xs"
@@ -312,6 +321,7 @@ function Subject({ text }: { text: string }) {
 		<Title order={4} fz="var(--app-font-size-lg)" miw={0} mt={0}>
 			{cut || full ? (
 				<UnstyledButton
+					data-testid="subject-full-button"
 					className={classes.subject}
 					aria-expanded={full}
 					title={full ? undefined : text}
@@ -546,10 +556,10 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 					}}
 				>
 					<Tabs.List>
-						<Tabs.Tab value="reply">
+						<Tabs.Tab data-testid="composer-reply-tab" value="reply">
 							<Trans>Reply</Trans>
 						</Tabs.Tab>
-						<Tabs.Tab value="note">
+						<Tabs.Tab data-testid="composer-internal-note-tab" value="note">
 							<Trans>Internal note</Trans>
 						</Tabs.Tab>
 					</Tabs.List>
@@ -598,6 +608,7 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 				<div className={classes.sendButtons}>
 					{note ? (
 						<Button
+							data-testid="composer-add-internal-note-button"
 							variant="filled"
 							disabled={disabled}
 							loading={busy(false)}
@@ -608,6 +619,7 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 					) : (
 						<>
 							<Button
+								data-testid="composer-reply-and-resolve-button"
 								variant="default"
 								// A resolved ticket is already resolved; a reply alone reopens it.
 								disabled={disabled || ticket.status === "resolved"}
@@ -617,6 +629,7 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 								<Trans>Reply and resolve</Trans>
 							</Button>
 							<Button
+								data-testid="composer-reply-button"
 								variant="filled"
 								disabled={disabled}
 								loading={busy(false)}
@@ -675,6 +688,7 @@ function AddImages({ drafts }: { drafts: ImageDrafts }) {
 			{(props) => (
 				<Tooltip label={`${t`Add images`} (${t`Up to ${MAX_FILES} images`})`}>
 					<ActionIcon
+						data-testid="add-images-add-images-button"
 						{...props}
 						variant="subtle"
 						size="lg"
@@ -876,6 +890,7 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 				onChange={setPicked}
 			/>
 			<Button
+				data-testid="place-place-button"
 				size="xs"
 				variant="default"
 				disabled={!picked}
@@ -926,6 +941,7 @@ function Customer({ ticket }: { ticket: StaffTicket }) {
 			)}
 			{ticket.org_id && (
 				<Anchor
+					data-testid="customer-open-staff-account-card-link"
 					component={I18nLink}
 					to={`/admin/accounts/${ticket.org_id}`}
 					size="sm"
@@ -1000,6 +1016,7 @@ function AlsoFrom({
 				</I18nLink>
 			))}
 			<UnstyledButton
+				data-testid="also-from-all-button"
 				onClick={() => onOrg(orgId)}
 				c="var(--app-action)"
 				fz="sm"
@@ -1133,6 +1150,7 @@ function PlaceLink({ link, quiet = false }: { link: Link; quiet?: boolean }) {
 	if (link.open)
 		return (
 			<Anchor
+				data-testid="place-link"
 				component={I18nLink}
 				to={link.to}
 				target="_blank"

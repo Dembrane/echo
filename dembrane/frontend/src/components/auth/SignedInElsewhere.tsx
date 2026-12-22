@@ -112,6 +112,7 @@ export const SignedInElsewhere = ({
 									});
 									return (
 										<Radio
+											data-testid="signed-in-elsewhere-last-active-radio"
 											key={device.id}
 											value={device.id}
 											disabled={loading}

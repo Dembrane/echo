@@ -196,6 +196,7 @@ export const ConversationsMiniList = ({
 								comboboxProps={{ withinPortal: false }}
 							/>
 							<Switch
+								data-testid="conversations-mini-list-verified-switch"
 								label={t`Verified`}
 								checked={list.showOnlyVerified}
 								onChange={(event) =>
@@ -205,6 +206,7 @@ export const ConversationsMiniList = ({
 							{filtersChanged && (
 								<Box>
 									<Button
+										data-testid="conversations-mini-list-reset-filters-button"
 										variant="subtle"
 										color="gray"
 										onClick={list.resetFilters}
@@ -244,6 +246,7 @@ export const ConversationsMiniList = ({
 							/>
 						</Button>
 						<Button
+							data-testid="conversations-mini-list-clear-button"
 							variant="subtle"
 							color="gray"
 							onClick={() => setSelection([])}
@@ -270,7 +273,11 @@ export const ConversationsMiniList = ({
 						)}
 					</Text>
 					{list.hasActiveFilters && (
-						<Button size="xs" onClick={list.resetFilters}>
+						<Button
+							data-testid="conversations-mini-list-clear-filters-button"
+							size="xs"
+							onClick={list.resetFilters}
+						>
 							<Trans>Clear filters</Trans>
 						</Button>
 					)}
@@ -415,6 +422,7 @@ const MiniRow = ({
 			)}
 			{isLocked ? (
 				<UnstyledButton
+					data-testid="mini-row-locked-conversation-upgrade-to-view-button"
 					onClick={onLocked}
 					aria-label={t`Locked conversation, upgrade to view`}
 					className={stretch}

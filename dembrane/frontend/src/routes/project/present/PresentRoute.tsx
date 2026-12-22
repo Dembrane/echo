@@ -175,7 +175,7 @@ function Editor({
 					aria-hidden={collapsed || undefined}
 				>
 					{sections.map(({ label, value }) => (
-						<Tabs.Tab key={value} value={value}>
+						<Tabs.Tab data-testid="editor-tab" key={value} value={value}>
 							{label}
 						</Tabs.Tab>
 					))}
@@ -212,6 +212,7 @@ function Editor({
 							const locked = block === ALWAYS_ON_BLOCK;
 							return (
 								<Switch
+									data-testid="editor-switch"
 									key={block}
 									label={blockLabel(block)}
 									description={
@@ -253,6 +254,7 @@ function Editor({
 				<Tabs.Panel value="language" pt="md">
 					<Stack gap="sm">
 						<Checkbox
+							data-testid="editor-follow-project-language-checkbox"
 							label={t`Follow project language`}
 							checked={
 								presentation.settings.presentation?.language_policy ===
@@ -687,6 +689,7 @@ function Session({
 										·
 									</Text>
 									<Button
+										data-testid="session-show-them-button"
 										variant="subtle"
 										size="compact-sm"
 										onClick={() => void publishChanges()}
@@ -725,6 +728,7 @@ function Session({
 							/>
 						) : (
 							<Button
+								data-testid="session-present-button"
 								variant="filled"
 								onClick={open}
 								loading={opening}
@@ -910,6 +914,7 @@ function Session({
 					<Group gap="xs">
 						{canEdit && updates.data?.available && (
 							<Button
+								data-testid="session-use-latest-results-button"
 								size="compact-sm"
 								loading={adopt.isPending}
 								onClick={() => adopt.mutate()}
@@ -918,6 +923,7 @@ function Session({
 							</Button>
 						)}
 						<Button
+							data-testid="session-open-in-analysis-button"
 							size="compact-sm"
 							variant="subtle"
 							onClick={() =>
@@ -999,7 +1005,10 @@ export function PresentRoute() {
 							</Text>
 						) : ensure.isError ? (
 							<Group justify="flex-start">
-								<Button onClick={() => ensure.mutate(false)}>
+								<Button
+									data-testid="present-try-again-button"
+									onClick={() => ensure.mutate(false)}
+								>
 									<Trans>Try again</Trans>
 								</Button>
 							</Group>

@@ -309,13 +309,19 @@ export function ProjectSharingModal({
 					</Alert>
 					<Group gap="sm">
 						<Button
+							data-testid="project-sharing-modal-make-private-button"
 							variant="filled"
 							loading={setVisibility.isPending}
 							onClick={handleMakePrivate}
 						>
 							<Trans>Make private</Trans>
 						</Button>
-						<Button variant="subtle" color="gray" onClick={onClose}>
+						<Button
+							data-testid="project-sharing-modal-cancel-button"
+							variant="subtle"
+							color="gray"
+							onClick={onClose}
+						>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>
@@ -374,6 +380,7 @@ export function ProjectSharingModal({
 								</Badge>
 							)}
 							<ActionIcon
+								data-testid="project-sharing-modal-remove-access-button"
 								variant="subtle"
 								color="gray"
 								aria-label={t`Remove access`}
@@ -407,6 +414,7 @@ export function ProjectSharingModal({
 								{displayRole(inv.role)}
 							</Badge>
 							<ActionIcon
+								data-testid="project-sharing-modal-revoke-invite-button"
 								variant="subtle"
 								color="gray"
 								aria-label={t`Revoke invite`}
@@ -507,6 +515,7 @@ export function ProjectSharingModal({
 						</Button>
 					)}
 					<Button
+						data-testid="project-sharing-modal-share-with-whole-workspace-button"
 						size="sm"
 						onClick={handleMakeOpen}
 						loading={setVisibility.isPending}

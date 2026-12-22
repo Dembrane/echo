@@ -317,6 +317,7 @@ export function MetricsView() {
 						</Group>
 					</Stack>
 					<Button
+						data-testid="metrics-view-show-chart-button"
 						variant="subtle"
 						size="compact-xs"
 						onClick={() => setAsTable((v) => !v)}

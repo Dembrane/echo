@@ -307,6 +307,7 @@ export const ProcessNotices = () => {
 					<>
 						{message ? <span className="block">{message}</span> : null}
 						<Anchor
+							data-testid="process-notices-link"
 							component="button"
 							type="button"
 							size="sm"

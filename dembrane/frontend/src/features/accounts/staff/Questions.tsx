@@ -106,7 +106,7 @@ function TicketItem({ ticket, orgId }: { ticket: TicketT; orgId: string }) {
 		pending && (mutation.variables?.body?.close ?? false) === close;
 	return (
 		<Accordion.Item value={ticket.id} data-testid="ticket">
-			<Accordion.Control>
+			<Accordion.Control data-testid="ticket-item-accordion">
 				<Group justify="space-between" wrap="nowrap" gap="xs">
 					<Text size="sm" lineClamp={2}>
 						{ticket.subject}
@@ -185,6 +185,7 @@ function TicketItem({ ticket, orgId }: { ticket: TicketT; orgId: string }) {
 									<Trans>Reply</Trans>
 								</Button>
 								<Button
+									data-testid="ticket-item-reply-and-resolve-button"
 									variant="default"
 									size="xs"
 									disabled={!reply.trim() || pending}

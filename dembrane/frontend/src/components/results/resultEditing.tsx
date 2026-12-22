@@ -514,6 +514,7 @@ export function EditAftermath({ edit }: { edit: EditView }): ReactNode {
 			// compared: each line is the control that keeps it.
 			<div className={classes.conflict} data-testid="result-conflict-choice">
 				<button
+					data-testid="edit-aftermath-button"
 					type="button"
 					className={classes.wording}
 					onClick={edit.keepTheirs}
@@ -522,6 +523,7 @@ export function EditAftermath({ edit }: { edit: EditView }): ReactNode {
 					<span className={classes.wordingWords}>{edit.conflict.theirs}</span>
 				</button>
 				<button
+					data-testid="edit-aftermath-yours-button"
 					type="button"
 					className={classes.wording}
 					onClick={edit.keepMine}
@@ -548,6 +550,7 @@ export function EditAftermath({ edit }: { edit: EditView }): ReactNode {
 				<Trans>That did not save. Your words are still here.</Trans>{" "}
 				{/* Letting go of the words asks again; so does this. */}
 				<button
+					data-testid="edit-aftermath-try-again-button"
 					type="button"
 					className={`${classes.control} ${classes.quiet} ${classes.confirm}`}
 					onClick={edit.commit}
@@ -567,6 +570,7 @@ export function EditAftermath({ edit }: { edit: EditView }): ReactNode {
 					<Trans>Saved as a change of meaning.</Trans>
 				)}{" "}
 				<button
+					data-testid="edit-aftermath-undo-button"
 					type="button"
 					className={`${classes.control} ${classes.quiet} ${classes.confirm}`}
 					onClick={() => void edit.undo()}

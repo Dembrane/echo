@@ -47,6 +47,7 @@ export function SupportRequestNoteModal({
 				</Stack>
 				<Group justify="flex-start" gap="sm">
 					<Button
+						data-testid="support-request-note-modal-send-request-button"
 						variant="filled"
 						loading={visit.sendRequest.isPending}
 						onClick={() =>
@@ -60,7 +61,12 @@ export function SupportRequestNoteModal({
 					>
 						<Trans>Send request</Trans>
 					</Button>
-					<Button variant="subtle" color="gray" onClick={onClose}>
+					<Button
+						data-testid="support-request-note-modal-cancel-button"
+						variant="subtle"
+						color="gray"
+						onClick={onClose}
+					>
 						<Trans>Cancel</Trans>
 					</Button>
 				</Group>

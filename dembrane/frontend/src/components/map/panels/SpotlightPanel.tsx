@@ -81,6 +81,7 @@ const Affordances = ({
 	<div className="flex flex-wrap gap-2" data-testid="spotlight-affordances">
 		{actions.map((action) => (
 			<Button
+				data-testid="affordances-open-button"
 				key={action.from}
 				size="compact-sm"
 				onClick={() => onOpen(action.from)}
@@ -266,6 +267,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 							/>
 							{valenceApplies && (
 								<UnstyledButton
+									data-testid="spotlight-panel-stop-coloring-graph-by-valence-button"
 									onClick={() =>
 										onColorByChange(valenceActive ? "none" : "valence")
 									}
@@ -287,6 +289,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 							)}
 							{factCheckTag && (
 								<UnstyledButton
+									data-testid="spotlight-panel-stop-coloring-graph-by-factual-button"
 									onClick={() =>
 										onColorByChange(verdictActive ? "none" : "factCheck")
 									}
@@ -333,6 +336,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 
 								{eligible && status === "idle" && canFactCheck && (
 									<Button
+										data-testid="spotlight-panel-fact-check-this-claim-button"
 										size="compact-sm"
 										fullWidth
 										onClick={() => onFactCheck(node.id)}
@@ -355,6 +359,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 										</div>
 										{canFactCheck && (
 											<Button
+												data-testid="spotlight-panel-cancel-button"
 												size="compact-xs"
 												variant="subtle"
 												color="gray"
@@ -374,6 +379,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 												{factCheck.sources.map((source, index) => (
 													<span key={source.url}>
 														<Anchor
+															data-testid="spotlight-panel-link"
 															href={source.url}
 															target="_blank"
 															rel="noopener noreferrer"
@@ -388,6 +394,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 										)}
 										{canFactCheck && (
 											<Button
+												data-testid="spotlight-panel-re-check-button"
 												size="compact-xs"
 												variant="subtle"
 												onClick={() => onFactCheck(node.id, { force: true })}
@@ -408,6 +415,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 										</p>
 										{canFactCheck && (
 											<Button
+												data-testid="spotlight-panel-try-again-button"
 												size="compact-xs"
 												onClick={() => onFactCheck(node.id)}
 											>

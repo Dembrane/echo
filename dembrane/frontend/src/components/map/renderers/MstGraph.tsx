@@ -1212,6 +1212,7 @@ export const MstGraph = ({
 
 			{showForceSettings === undefined && (
 				<MapChromeButton
+					testId="map-graph-settings-button"
 					label={t`Force graph settings`}
 					onClick={() => setShowSettings(!showSettings)}
 					className="right-4"

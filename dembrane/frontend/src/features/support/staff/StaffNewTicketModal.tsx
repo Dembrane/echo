@@ -99,6 +99,7 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 	return (
 		<Stack>
 			<Switch
+				data-testid="new-ticket-form-internal-switch"
 				label={t`Internal`}
 				description={t`For the team only. No customer sees it.`}
 				checked={internal}
@@ -144,7 +145,12 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 			<ErrorNotice error={open.error} onRetry={send} inSupport />
 			<OfflineNote waiting={open.isPaused} />
 			<Group>
-				<Button onClick={send} disabled={!ready} loading={open.isPending}>
+				<Button
+					data-testid="new-ticket-form-open-ticket-button"
+					onClick={send}
+					disabled={!ready}
+					loading={open.isPending}
+				>
 					<Trans>Open ticket</Trans>
 				</Button>
 			</Group>

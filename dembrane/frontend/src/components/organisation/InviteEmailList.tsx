@@ -52,6 +52,7 @@ export const InviteEmailList = ({
 					/>
 					{emails.length > 1 && (
 						<ActionIcon
+							data-testid="invite-email-list-remove-button"
 							color="gray"
 							variant="subtle"
 							aria-label={t`Remove`}
@@ -64,6 +65,7 @@ export const InviteEmailList = ({
 			))}
 			<Box>
 				<Button
+					data-testid="invite-email-list-add-another-button"
 					leftSection={<PlusIcon size={20} />}
 					size="sm"
 					onClick={addEmailField}

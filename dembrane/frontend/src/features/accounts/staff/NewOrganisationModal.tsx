@@ -101,6 +101,7 @@ function NewOrganisationForm({
 					<Trans>Language</Trans>
 				</Text>
 				<SegmentedControl
+					data-testid="new-organisation-form-language-segmented"
 					value={language}
 					onChange={(v) => setLanguage(v as typeof language)}
 					data={[

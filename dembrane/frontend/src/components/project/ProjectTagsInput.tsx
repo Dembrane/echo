@@ -99,6 +99,7 @@ export const ProjectTagPill = ({
 				size="lg"
 				rightSection={
 					<ActionIcon
+						data-testid="project-tag-pill-delete-button"
 						onClick={(e) => handleDelete(e)}
 						size="xs"
 						variant="transparent"

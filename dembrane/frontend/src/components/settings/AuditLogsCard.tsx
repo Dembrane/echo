@@ -223,6 +223,7 @@ export const AuditLogsCard = () => {
 								</div>
 								{hasRevisions ? (
 									<Button
+										data-testid="audit-logs-card-hide-data-button"
 										size="xs"
 										onClick={() => toggleRowExpansion(row.original.id)}
 										leftSection={<DatabaseIcon size={20} />}
@@ -372,6 +373,7 @@ export const AuditLogsCard = () => {
 					</Stack>
 					<Group gap="xs">
 						<ActionIcon
+							data-testid="audit-logs-card-refresh-audit-logs-button"
 							variant="subtle"
 							aria-label={t`Refresh audit logs`}
 							onClick={() => refetch()}
@@ -384,6 +386,7 @@ export const AuditLogsCard = () => {
 						<Menu withinPortal position="bottom-end">
 							<Menu.Target>
 								<Button
+									data-testid="audit-logs-card-export-button"
 									leftSection={<DownloadSimpleIcon size={20} />}
 									loading={exportMutation.isPending}
 								>
@@ -395,12 +398,14 @@ export const AuditLogsCard = () => {
 									<Trans>Download as</Trans>
 								</Menu.Label>
 								<Menu.Item
+									data-testid="audit-logs-card-csv-menu-item"
 									leftSection={<FileCsvIcon size={16} />}
 									onClick={() => handleExport("csv")}
 								>
 									CSV
 								</Menu.Item>
 								<Menu.Item
+									data-testid="audit-logs-card-json-menu-item"
 									leftSection={<FileJsIcon size={16} />}
 									onClick={() => handleExport("json")}
 								>
@@ -448,6 +453,7 @@ export const AuditLogsCard = () => {
 						/>
 
 						<Switch
+							data-testid="audit-logs-card-show-ip-addresses-switch"
 							label={t`Show IP addresses`}
 							checked={showIps}
 							onChange={(event) => setShowIps(event.currentTarget.checked)}
@@ -612,6 +618,7 @@ export const AuditLogsCard = () => {
 
 					<Group gap="xs">
 						<Button
+							data-testid="audit-logs-card-previous-button"
 							variant="default"
 							size="xs"
 							disabled={pageIndex === 0}
@@ -620,6 +627,7 @@ export const AuditLogsCard = () => {
 							<Trans>Previous</Trans>
 						</Button>
 						<Button
+							data-testid="audit-logs-card-next-button"
 							variant="default"
 							size="xs"
 							disabled={!hasMore || nextCursor === null || isFetching}

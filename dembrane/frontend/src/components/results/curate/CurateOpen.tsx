@@ -73,6 +73,7 @@ export function Quote({ quote }: { quote: CurateQuote }) {
 					<>
 						{quote.where ? " · " : ""}
 						<button
+							data-testid="quote-more-button"
 							type="button"
 							className={`${classes.control} ${classes.quiet} ${classes.confirm}`}
 							onClick={() => setAll(true)}
