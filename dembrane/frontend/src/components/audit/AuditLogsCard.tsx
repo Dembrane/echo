@@ -51,6 +51,7 @@ import {
 	useAuditRetentionPreview,
 	useSetAuditRetention,
 } from "@/components/settings/hooks";
+import { useTimeoutsCatalog } from "@/components/timeouts/i18n";
 import { formatDay, formatTimestamp } from "@/lib/formatDate";
 import { Changes } from "./Changes";
 import { DEFAULT_PAGE_SIZE, NO_FILTERS } from "./defaults";
@@ -847,7 +848,9 @@ export const AuditLogsCard = ({ orgId }: { orgId?: string }) => {
 	// The permission names a change lists are the roles screens' own strings.
 	const roles = useRolesCatalog();
 	const audit = useAuditCatalog();
-	return roles && audit ? (
+	// The lengths of a session time-out are the time-out screens' own strings.
+	const timeouts = useTimeoutsCatalog();
+	return roles && audit && timeouts ? (
 		<AuditLog key={orgId ?? "own"} orgId={orgId ?? null} />
 	) : (
 		<Skeleton height={120} />

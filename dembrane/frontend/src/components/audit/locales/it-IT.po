@@ -35,8 +35,8 @@ msgid "{value, plural, one {# day} other {# days}}"
 msgstr "{value, plural, one {# giorno} other {# giorni}}"
 
 #: src/components/audit/Changes.tsx
-msgid "{value, plural, one {# minute} other {# minutes}}"
-msgstr "{value, plural, one {# minuto} other {# minuti}}"
+#~ msgid "{value, plural, one {# minute} other {# minutes}}"
+#~ msgstr "{value, plural, one {# minuto} other {# minuti}}"
 
 #: src/components/audit/Changes.tsx
 msgid "{value, plural, one {# month} other {# months}}"

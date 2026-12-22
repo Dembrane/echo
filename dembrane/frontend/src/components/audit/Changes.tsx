@@ -5,6 +5,7 @@ import type {
 	AuditLogChange,
 	AuditLogEntry,
 } from "@/components/settings/hooks/useAuditLogsQuery";
+import { sessionDuration } from "@/components/timeouts/sessionDuration";
 
 type Value = AuditLogChange["from"];
 
@@ -55,7 +56,7 @@ const text = (field: string, value: Value): string => {
 	if (typeof value === "boolean") return value ? t`Yes` : t`No`;
 	if (typeof value === "number") {
 		if (field === "idle_minutes" || field === "absolute_minutes")
-			return plural(value, { one: "# minute", other: "# minutes" });
+			return sessionDuration(value);
 		if (field === "grace_days")
 			return plural(value, { one: "# day", other: "# days" });
 		if (field === "audit_months")
