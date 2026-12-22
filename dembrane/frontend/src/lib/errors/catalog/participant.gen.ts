@@ -33,8 +33,7 @@ export const participant = {
   },
   "participant.unsubscribe_link_unknown": {
     action: "none",
-    detail: "Internal Server Error",
-    description:
-      "No subscription matches the unsubscribe token. The old API answered a 500 with this text, and the portal reads it.",
+    detail: "This unsubscribe link is not known.",
+    description: "No subscription matches the unsubscribe token; sent as a 404.",
   },
 } as const satisfies Codes<"participant">;

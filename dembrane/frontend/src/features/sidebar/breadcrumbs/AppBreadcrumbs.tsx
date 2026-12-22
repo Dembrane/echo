@@ -119,6 +119,14 @@ const SECURITY_SECTION_LABELS: Record<string, MessageDescriptor> = {
 	"sign-in": msg`Sign-in`,
 };
 
+const AI_MODELS_LABELS: Record<string, string> = {
+	analysis: "Analysis",
+	changes: "Change log",
+	fast: "Analysis",
+	smart: "Analysis",
+	transcription: "Transcription",
+};
+
 const isLanguage = (v: string | undefined) =>
 	v === undefined || (SUPPORTED_LANGUAGES as readonly string[]).includes(v);
 
@@ -281,6 +289,23 @@ export const AppBreadcrumbs = () => {
 				} else {
 					out.push({ label: t`Security and privacy` });
 				}
+				return out;
+			}
+			case "org-ai-models": {
+				const name = orgNameForId ?? "Organisation";
+				out.push({ href: `/o/${params.orgId}/overview`, label: name });
+				out.push({
+					href: `/o/${params.orgId}/settings/general`,
+					label: "Settings",
+				});
+				out.push({
+					href: `/o/${params.orgId}/settings/ai-models`,
+					label: "AI models",
+				});
+				const section = params.section;
+				out.push({
+					label: (section && AI_MODELS_LABELS[section]) || "Overview",
+				});
 				return out;
 			}
 			case "workspace-home": {

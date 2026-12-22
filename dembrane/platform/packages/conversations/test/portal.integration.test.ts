@@ -290,6 +290,43 @@ run("portal uploads and audio routes", () => {
     ).toBe(200);
   });
 
+  test("a repeated confirm of one upload returns the same chunk and stores it once", async () => {
+    const cid = newId();
+    await seed(sql, cid);
+    const issued = (await (
+      await post(`/api/participant/conversations/${cid}/get-upload-url`, {
+        filename: "rec.webm",
+        content_type: "audio/webm",
+        conversation_id: cid,
+      })
+    ).json()) as {
+      chunk_id: string;
+      upload_url: string;
+      fields: Record<string, string>;
+      file_url: string;
+    };
+    const form = new FormData();
+    for (const [k, v] of Object.entries(issued.fields)) form.append(k, v);
+    form.append("file", new Blob([new Uint8Array(5000)], { type: "audio/webm" }), "rec.webm");
+    await fetch(issued.upload_url, { method: "POST", body: form });
+    const confirm = () =>
+      post(`/api/participant/conversations/${cid}/confirm-upload`, {
+        chunk_id: issued.chunk_id,
+        file_url: issued.file_url,
+        timestamp: new Date().toISOString(),
+      });
+    const first = await confirm();
+    const again = await confirm();
+    expect([first.status, again.status]).toEqual([200, 200]);
+    const ids = [
+      ((await first.json()) as { id: string }).id,
+      ((await again.json()) as { id: string }).id,
+    ];
+    expect(ids).toEqual([issued.chunk_id, issued.chunk_id]);
+    const rows = await sql`select id from conversation_chunk where conversation_id = ${cid}`;
+    expect(rows.map((r) => r.id)).toEqual([issued.chunk_id]);
+  });
+
   test("no file name or browser breaks an upload: long names, dots, over-long name and user agent", async () => {
     // A dashboard upload: the conversation is named after the file, then the file is posted.
     const long =
@@ -382,6 +419,52 @@ run("portal uploads and audio routes", () => {
     const links =
       await sql`select link_type from conversation_link where target_conversation_id = ${body.new_conversation_id}`;
     expect(links.map((l) => l.link_type)).toEqual(["CLONE"]);
+  });
+
+  describe("refusals answer with what happened, not a server error", () => {
+    const askUrl = (cid: string) =>
+      post(`/api/participant/conversations/${cid}/get-upload-url`, {
+        filename: "rec.webm",
+        content_type: "audio/webm",
+        conversation_id: cid,
+      });
+
+    test("a closed portal answers 403 conversation.not_open", async () => {
+      const closed = newId();
+      const cid = newId();
+      await sql`insert into project (id, name, language, is_conversation_allowed)
+        values (${closed}, 'Closed', 'en', false)`;
+      await sql`insert into conversation (id, project_id, participant_name, source, created_at, updated_at)
+        values (${cid}, ${closed}, 'Tester', 'PORTAL_AUDIO', now(), now())`;
+
+      const res = await askUrl(cid);
+
+      expect(res.status).toBe(403);
+    });
+
+    test("the upload URL rate limit answers 429 with the wait", async () => {
+      const cid = newId();
+      await seed(sql, cid);
+      for (let i = 0; i < 40; i++) expect((await askUrl(cid)).status).toBe(200);
+
+      const res = await askUrl(cid);
+
+      expect(res.status).toBe(429);
+      expect(await res.json()).toEqual({ detail: "Too many requests. Try again later." });
+    });
+
+    test("a confirm with a file URL this API never issued answers 400", async () => {
+      const cid = newId();
+      await seed(sql, cid);
+
+      const res = await post(`/api/participant/conversations/${cid}/confirm-upload`, {
+        chunk_id: newId(),
+        file_url: "not a url",
+        timestamp: new Date().toISOString(),
+      });
+
+      expect(res.status).toBe(400);
+    });
   });
 
   test("a chunk the free limit refused serves no audio", async () => {

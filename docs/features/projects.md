@@ -2,6 +2,7 @@
 title: Projects
 description: A project holds a set of conversations and everything made from them. How to create one, where its settings live, and how to share, clone, move and delete it.
 audience: host
+generated_by: docs generator
 ---
 
 # Projects
@@ -26,23 +27,26 @@ The full table is on [roles and permissions](./roles-and-permissions.md).
 
 ## Create a project
 
-Choose "Create" above the search box on the workspace home, then "Quick project" or
-"Project from a template". On a phone the button is a plus. Home, the page that asks "What
-would you like to do?", has the same "Create" button; if you can create projects in more
-than one workspace, it first asks "Which workspace?". A workspace you have just created has
-no projects yet, so it opens on this page; "Cancel" takes you to its empty overview.
+Choose "+ Create project" in the workspace sidebar, or "Create" above the search box on the
+workspace home, then "Quick project" or "Project from a template". On a phone the button is
+a plus. Home, the page that asks "What would you like to do?", has the same "Create" button;
+if you can create projects in more than one workspace, it first asks "Which workspace?". A
+workspace you have just created has no projects yet, so it opens on this page; "Cancel"
+takes you to its empty overview.
 
 1. Choose how to start. Under "Start from a template", the first card, "Quick start", makes
    a plain project: nothing is set up for you, and you can change every setting later. The
    cards after it are templates, such as "Table conversations" or "Focus group", that set the
    project up for that kind of session. "See all templates" shows every template with filters.
-   Under the cards you can drop an agenda, invitation or run sheet instead. "Quick project"
-   skips this step and starts from "Quick start".
+   Under the cards you can drop an agenda, invitation or run sheet instead, so dembrane
+   proposes the setup for you. "Quick project" skips this step and starts from "Quick start".
 2. Fill in "Project name" and, if you like, "Project context". The context says what the
    project is about and what you want to learn. dembrane uses it when it writes summaries,
-   answers in chat and replies to participants. The "i" beside a label says more about
-   that field when you point at it or tap it.
-3. Choose "Create project". "More options" holds the key terms, who can see the project
+   answers in chat and replies to participants. You can also choose "Suggest key terms" from
+   your context, or add background material with "Add from a file" (PDF, Word, PowerPoint or
+   text, up to 5 files of 10 MB), "Paste text" or "Add a link". The "i" beside a label says
+   more about that field when you point at it or tap it.
+3. Choose "Create project". "More options" holds "Key terms", who can see the project
    ("Open to the workspace" or "Private", which needs Innovator or higher), "Set up with the
    assistant after creating" where it is offered, and a summary to check. You can skip all
    of it.
@@ -71,9 +75,9 @@ The project sidebar is the map of a project:
 | Entry | What it is |
 |---|---|
 | "Overview" | The project's home: the "Take part" card with the QR code and the link, the list of conversations, a summary of the portal settings, and shortcuts such as "Upload audio" and "Host guide" |
+| "Project brief" | [What the project is about](./project-brief.md): name, context, goal, key terms, methodology and the assistant's memory |
 | "Ask" | [Chat](./chat-and-ask.md) with the project's conversations. Hidden for observers |
 | "Conversations" | The [recordings and uploads](./conversations-and-transcripts.md) |
-| "Brief" | What the project is about: name, context, goal, key terms, methodology and the assistant's memory |
 | "Portal editor" | [What participants see](./portal-editor.md) in the portal, one page per part of the portal, with a live preview |
 | "Monitor" (Beta) | A [live view](./live-monitor.md) of recording sessions |
 | "Present" (Beta) | The page you prepare and open the [room's screen](./present.md) from |
@@ -85,11 +89,12 @@ The project sidebar is the map of a project:
 
 | Setting | Where | What it does |
 |---|---|---|
-| "Name" | "Brief", or "Rename project" in the project's menu on the workspace home | The name in the dashboard. Participants do not see it in the portal. It is printed on the host guide. |
-| "Project context" | "Brief" | What the project is about. Used for summaries, chat answers and replies to participants. |
-| "Project goal" | "Brief" | Free text with a revision history. It guides reports and the assistant's suggestions. |
-| "Methodology" | "Brief" | The way the project is set up and guided, chosen from the methodologies your workspace can see. |
-| "Key terms" | "Brief" | The names and words transcription should spell right. The Verify drafts spell by them too. |
+| "Name" | "[Project brief](./project-brief.md)", or "Rename project" in the project's menu on the workspace home | The name in the dashboard. Participants do not see it in the portal. It is printed on the host guide. |
+| "Project context" | "[Project brief](./project-brief.md)" | What the project is about. Used for summaries, chat answers and replies to participants. |
+| "Project goal" | "[Project brief](./project-brief.md)" | Free text with a revision history. It guides reports and the assistant's suggestions. |
+| "Key terms" | "[Project brief](./project-brief.md)" | The names and words transcription should spell right. Includes "Suggest key terms". The Verify drafts spell by them too. |
+| "Methodology" | "[Project brief](./project-brief.md)" | The way the project is set up and guided, chosen from the methodologies your workspace can see. |
+| "Assistant memory" | "[Project brief](./project-brief.md)" | Notes the assistant keeps for this project. |
 | "Experimental" | "Manage", "Advanced" | One switch, "Living canvas and popcorn" (Beta), which turns on [canvases](./canvas.md) for the project. |
 | "Language", "Tags" and every portal option | [Portal editor](./portal-editor.md) | What participants see and how transcription is guided. |
 | Visibility | "Access" | Who on the workspace can see the project. |
@@ -136,6 +141,7 @@ All three are under "Manage", "Advanced".
 
 ## Related
 
+- [Project brief](./project-brief.md): name, context, goal, key terms, methodology and assistant memory.
 - [Organisations and workspaces](./organisations-and-workspaces.md): where a project lives.
 - [The portal editor](./portal-editor.md): what participants see when they record.
 - [Recording](./recording.md): the QR code, the link, the host guide and audio upload.

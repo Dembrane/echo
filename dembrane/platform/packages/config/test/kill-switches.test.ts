@@ -33,6 +33,13 @@ const switches = [
     staging: true,
   },
   {
+    path: "conversations.releaseStuck",
+    env: "RELEASE_STUCK_CONVERSATIONS",
+    default: false,
+    prod: false,
+    staging: false,
+  },
+  {
     path: "analysis.enablePresent",
     env: "ENABLE_PRESENT",
     default: true,
@@ -40,6 +47,13 @@ const switches = [
     staging: true,
   },
   { path: "canvas.enabled", env: "ENABLE_CANVAS", default: true, prod: true, staging: true },
+  {
+    path: "agentic.releaseStuck",
+    env: "RELEASE_STUCK_AGENT_RUNS",
+    default: false,
+    prod: false,
+    staging: false,
+  },
   {
     path: "billing.forceReconcileFailure",
     env: "MOLLIE_FORCE_RECONCILE_FAILURE",

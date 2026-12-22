@@ -19,7 +19,7 @@ import {
 } from "@dembrane/accounts";
 import { billingStorage, createBilling, FakeMollie, workspaceAdmins } from "@dembrane/billing";
 import { newId, PlatformError } from "@dembrane/core";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { FakeCompleter } from "@dembrane/llm";
 import { MemoryMailer } from "@dembrane/mail";
@@ -154,12 +154,7 @@ run("a staff demo where the deployment is production", () => {
   };
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${DB} with (force)`);
-    await a.unsafe(`create database ${DB}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${DB}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, DB);
     database = createDb({ url, poolMax: 4 });
     db = database.db;
     access = new Access(new DrizzleAccessStore(db));

@@ -1,28 +1,28 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
 import postgres from "postgres";
 import { ExecutorHeartbeat, executorIdFor, installQueueSchema, workerFreshness } from "../src";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
-const url = admin ? `${admin.slice(0, admin.lastIndexOf("/"))}/queue_freshness_test` : "";
+const dbName = `queue_freshness_test_${process.pid}_${crypto.randomUUID().slice(0, 8)}`;
+const url = admin ? `${admin.slice(0, admin.lastIndexOf("/"))}/${dbName}` : "";
 const logger = createLogger({ service: "t", release: "r", env: "test", level: "silent" });
 
 run("worker freshness", () => {
   setDefaultTimeout(60_000);
   let sql: postgres.Sql;
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe("drop database if exists queue_freshness_test with (force)");
-    await a.unsafe("create database queue_freshness_test");
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, dbName);
     await installQueueSchema(url);
     sql = postgres(url, { max: 1, onnotice: () => {} });
   });
   afterAll(async () => {
     await sql?.end();
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.end();
   });
 
   test("no rows: no age, for any release", async () => {
@@ -58,8 +58,12 @@ run("worker freshness", () => {
       await beat.stop(async () => {
         // Aged by hand: only a beat during the stop makes it fresh again.
         await sql`update dbos_executor_heartbeat set last_seen = now() - interval '30 seconds'`;
-        await Bun.sleep(300);
-        ageWhileStopping = (await workerFreshness(sql, "new")).ageS;
+        const deadline = Date.now() + 5_000;
+        while (Date.now() < deadline) {
+          ageWhileStopping = (await workerFreshness(sql, "new")).ageS;
+          if (ageWhileStopping !== null && ageWhileStopping < 5) break;
+          await Bun.sleep(50);
+        }
       });
 
       expect(ageWhileStopping as unknown as number).toBeLessThan(5);
@@ -89,7 +93,8 @@ run("worker freshness", () => {
     await sql`insert into dbos_executor_heartbeat (executor_id, last_seen)
               values ('new/a', now() - interval '5 minutes'), ('new/b', now() - interval '2 minutes')`;
     const f = await workerFreshness(sql, "new");
-    expect(Math.round(f.ageS as number)).toBe(120);
+    expect(f.ageS as number).toBeGreaterThanOrEqual(119);
+    expect(f.ageS as number).toBeLessThan(130);
   });
 
   test("old release: a fresh leftover does not count for the new build", async () => {

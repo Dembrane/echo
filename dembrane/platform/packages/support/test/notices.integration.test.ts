@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import postgres from "postgres";
 import {
   assignStaff,
@@ -37,12 +37,7 @@ run("ticket notices: bell rows and emails", () => {
   let sql: postgres.Sql;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     db = database.db;
     sql = database.client;
@@ -191,6 +186,7 @@ run("ticket notices: bell rows and emails", () => {
     await staffSays(d, kim, t.id, { resolve: true, h: 2 });
     const reopened = await customerSays(d, ada, t.id, 3);
     expect(await bell(kim)).toEqual([
+      ["SUPPORT_TICKET_ASSIGNED", `New ticket #${t.number} is assigned to you`],
       ["SUPPORT_TICKET_CUSTOMER_REPLIED", `Ada replied on ticket #${t.number}`],
       ["SUPPORT_TICKET_REOPENED", `Ada reopened ticket #${t.number}`],
     ]);
@@ -209,7 +205,7 @@ run("ticket notices: bell rows and emails", () => {
     ]);
   });
 
-  test("assigning someone else tells them ASSIGNED and support_assigned; self-assign and the default assignee tell nobody", async () => {
+  test("assigning someone else tells them ASSIGNED and support_assigned; self-assign tells nobody; the default assignee gets a bell only", async () => {
     const [ada, kim, anne] = [
       await person("Ada"),
       await person("Kim", true),
@@ -220,7 +216,10 @@ run("ticket notices: bell rows and emails", () => {
     expect(t.assigneeUserId).toBe(anne.directusUserId);
     await assignTo(d, anne, t.id, "me");
     await assignTo(d, kim, t.id, anne.directusUserId);
-    expect(await bell(anne)).toEqual([]);
+    // The new ticket's bell, once; no email for it.
+    expect(await bell(anne)).toEqual([
+      ["SUPPORT_TICKET_ASSIGNED", `New ticket #${t.number} is assigned to you`],
+    ]);
     const moved = await assignTo(d, anne, t.id, kim.directusUserId);
     await assignTo(d, kim, t.id, "me");
     expect(await bell(kim)).toEqual([
@@ -296,6 +295,16 @@ run("ticket notices: bell rows and emails", () => {
         severity: "action_required",
         action: "NAVIGATE_SUPPORT_TICKET",
         params: { ticket_id: t.id, staff: false },
+        scope: "Anna Co",
+        message: "Invoice",
+      },
+      {
+        audience_user_id: kim.appUserId,
+        actor_user_id: ada.appUserId,
+        event_code: "SUPPORT_TICKET_ASSIGNED",
+        severity: "action_required",
+        action: "NAVIGATE_SUPPORT_TICKET",
+        params: { ticket_id: t.id, staff: true },
         scope: "Anna Co",
         message: "Invoice",
       },

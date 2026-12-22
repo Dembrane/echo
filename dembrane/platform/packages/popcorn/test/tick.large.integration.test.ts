@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { type CompletionRequest, FakeCompleter } from "@dembrane/llm";
 import postgres from "postgres";
 import type { TickDeps } from "../src/tick/run";
@@ -125,7 +125,6 @@ run("tensions of a large session", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "popcorn_large_test");
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 6 });
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await raw`insert into directus_users (id, email) values (${ids.user}, 'large@example.com')`;

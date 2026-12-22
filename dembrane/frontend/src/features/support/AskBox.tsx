@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	ActionIcon,
+	type ActionIconProps,
 	Alert,
 	Anchor,
 	Button,
@@ -17,9 +18,16 @@ import {
 	Tooltip,
 	useCombobox,
 } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
+import { useDebouncedValue, useMediaQuery } from "@mantine/hooks";
 import { InfoIcon, WarningCircleIcon } from "@phosphor-icons/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+	type ButtonHTMLAttributes,
+	forwardRef,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { useLocation } from "react-router";
 import { ImageDraftList, ImageDropArea } from "@/components/common/ImageDrafts";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -48,7 +56,13 @@ import {
 	workspaceOption,
 } from "./labels";
 import { type Compose, pageUrl } from "./origin";
-import { DraftFields, LostImages, SentBefore, StatusMark } from "./parts";
+import {
+	DraftFields,
+	LostImages,
+	OfflineNote,
+	SentBefore,
+	StatusMark,
+} from "./parts";
 import { SentAlongList, sentAlongItems } from "./SentAlong";
 import { similarTickets } from "./similar";
 import classes from "./support.module.css";
@@ -183,6 +197,11 @@ export function AskBox({
 		);
 	};
 
+	// A phone has no room under Send for a tooltip: a tap lists it inline instead.
+	const phone = useMediaQuery("(max-width: 48em)", undefined, {
+		getInitialValueInEffect: false,
+	});
+	const [alongOpen, setAlongOpen] = useState(false);
 	// The browser goes along too, but is not worth naming here.
 	const along = {
 		about: about && thingLabel(about),
@@ -381,27 +400,29 @@ export function AskBox({
 				) : (
 					<ErrorNotice error={raise.error} onRetry={send} inSupport />
 				))}
+			<OfflineNote waiting={raise.isPaused} />
 			<div className={classes.askSend}>
-				{sentAlongItems(along).length > 0 && (
-					<Tooltip
-						label={<SentAlongList {...along} />}
-						multiline
-						w={280}
-						radius={0}
-						position="top-start"
-						events={{ focus: true, hover: true, touch: true }}
-					>
-						<ActionIcon
-							variant="subtle"
-							color="gray"
-							aria-label={t`What we send`}
-							data-testid="support-what-we-send"
-							mr="auto"
+				{sentAlongItems(along).length > 0 &&
+					(phone ? (
+						<WhatWeSend
+							aria-expanded={alongOpen}
+							aria-controls="support-ask-along"
+							onClick={() => setAlongOpen((o) => !o)}
+						/>
+					) : (
+						<Tooltip
+							label={<SentAlongList {...along} />}
+							multiline
+							w={280}
+							radius={0}
+							// Below, never flipped up: above it would cover the access switch's description.
+							position="bottom-start"
+							middlewares={{ flip: false, shift: true }}
+							events={{ focus: true, hover: true, touch: true }}
 						>
-							<InfoIcon size={16} />
-						</ActionIcon>
-					</Tooltip>
-				)}
+							<WhatWeSend />
+						</Tooltip>
+					))}
 				{cancelTo && (
 					<Anchor
 						component={I18nLink}
@@ -421,6 +442,29 @@ export function AskBox({
 					<Trans>Send</Trans>
 				</Button>
 			</div>
+			{phone && alongOpen && sentAlongItems(along).length > 0 && (
+				<div id="support-ask-along" className={classes.askAlong}>
+					<SentAlongList {...along} />
+				</div>
+			)}
 		</section>
 	);
 }
+
+/** The ⓘ by Send: a tooltip's target on a desk, a toggle on a phone. */
+const WhatWeSend = forwardRef<
+	HTMLButtonElement,
+	ActionIconProps & ButtonHTMLAttributes<HTMLButtonElement>
+>((props, ref) => (
+	<ActionIcon
+		ref={ref}
+		variant="subtle"
+		color="gray"
+		aria-label={t`What we send`}
+		data-testid="support-what-we-send"
+		mr="auto"
+		{...props}
+	>
+		<InfoIcon size={16} />
+	</ActionIcon>
+));

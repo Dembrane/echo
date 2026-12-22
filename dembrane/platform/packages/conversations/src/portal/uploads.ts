@@ -5,6 +5,7 @@ import {
   NotFoundError,
   newId,
   PaymentRequiredError,
+  RateLimitedError,
   StatusError,
 } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
@@ -64,9 +65,9 @@ export async function probeUrl(d: ConversationsDeps, conversationId: string): Pr
 }
 
 /**
- * get-upload-url: a presigned form upload for one new chunk. The Python wrapped the
- * whole handler in one except, so a closed project and the rate limit both reached the
- * portal as this 500; the portal treats every failure the same way, so that is kept.
+ * get-upload-url: a presigned form upload for one new chunk. The rate limit answers 429
+ * and a closed portal 403, so neither counts as a server error. The portal's outbox
+ * backs off on a 429 and keeps audio a closed portal refused, in case it reopens.
  */
 export async function uploadUrl(
   d: ConversationsDeps,
@@ -75,12 +76,9 @@ export async function uploadUrl(
   contentType: string,
 ) {
   try {
-    if (!(await d.limiter.allow(UPLOAD_URL_LIMIT, conversationId))) {
-      d.logger.warn({ conversationId }, "upload URL rate limit exceeded");
-      throw new StatusError(500, "upload.url_failed");
-    }
+    await d.limiter.check(UPLOAD_URL_LIMIT, conversationId);
     const { conv, open } = await openConversation(d, conversationId);
-    if (!open) throw new StatusError(500, "upload.url_failed");
+    if (!open) throw new ForbiddenError("conversation.not_open");
     // Initiate gated a live recording, so its chunks get the grace; other first audio is a start.
     if (conv.source === LIVE_SOURCE)
       await liveChunkCheck(d, conv, { home: !(await hasAudioChunk(d.db, conversationId)) });
@@ -101,7 +99,13 @@ export async function uploadUrl(
       file_url: d.audioUrls.fileUrl(key),
     };
   } catch (err) {
-    if (err instanceof NotFoundError || err instanceof PaymentRequiredError) throw err;
+    if (
+      err instanceof NotFoundError ||
+      err instanceof PaymentRequiredError ||
+      err instanceof RateLimitedError ||
+      err instanceof ForbiddenError
+    )
+      throw err;
     if (!(err instanceof StatusError)) d.logger.error({ err }, "generating an upload URL failed");
     throw new StatusError(500, "upload.url_failed");
   }
@@ -112,7 +116,7 @@ export async function uploadUrl(
  * create the chunk. H-7: the Python accepted any key, so another conversation's audio
  * could be transcribed into this one and read back; the key must be the one issued for
  * this conversation and chunk. A live chunk also carries the free limit's stop signal.
- * A free account's chunk is stored under the issued id, so a repeated confirm returns it.
+ * Every chunk is stored under the issued id, so a repeated confirm returns it.
  */
 export async function confirmUpload(
   d: ConversationsDeps,
@@ -123,18 +127,19 @@ export async function confirmUpload(
   try {
     key = d.audioUrls.keyOf(input.fileUrl);
   } catch (err) {
-    d.logger.error({ err }, "confirm-upload got an unusable file_url");
-    throw new StatusError(500, "upload.confirm_failed");
+    // Not a URL this API issued: the caller's mistake, so a 400 and no error log.
+    d.logger.warn({ err }, "confirm-upload got an unusable file_url");
+    throw new BadRequestError("upload.wrong_conversation");
   }
   if (!key.startsWith(`conversation/${conversationId}/chunks/${input.chunkId}-`))
     throw new BadRequestError("upload.wrong_conversation");
 
   const store = conversationStore(d.db);
-  const prior = await store.chunk(input.chunkId);
-  if (prior?.conversation_id === conversationId) {
+  const prior = await store.uploadedChunk(conversationId, input.chunkId);
+  if (prior) {
     const conv = prior.source === LIVE_SOURCE ? await store.conversation(conversationId) : null;
     return {
-      chunk: { ...prior, pending_text: null },
+      chunk: prior,
       recordingStop: conv ? await liveStopNow(d, conv) : null,
     };
   }
@@ -195,11 +200,19 @@ export async function confirmUpload(
         throw err;
       }
     }
-    const chunk = await addChunk(d, {
-      ...chunkInput,
-      // Marked in the same commit as the row, so the pipeline never spends a run on it.
-      ...(tooSmall && { error: "Audio not playable" }),
-    });
+    // Looked up again: the first confirm and its split may have landed while this one checked.
+    const stored = await store.uploadedChunk(conversationId, input.chunkId);
+    if (stored) return { chunk: stored, recordingStop: null };
+    // Under the issued id, so a repeated confirm finds it above instead of adding a copy.
+    const chunk = await addChunk(
+      d,
+      {
+        ...chunkInput,
+        // Marked in the same commit as the row, so the pipeline never spends a run on it.
+        ...(tooSmall && { error: "Audio not playable" }),
+      },
+      { chunkId: input.chunkId },
+    );
     if (tooSmall)
       d.logger.warn(
         { conversationId, size, signal: "chunk.upload_rejected" },

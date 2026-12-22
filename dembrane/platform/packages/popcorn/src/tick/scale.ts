@@ -19,6 +19,8 @@ export interface CachedPair {
   named_by: string[];
   /** The verification's answer, kept until either position changes. */
   verdict?: Json;
+  /** A whole-read session's verdict is also tied to the text it read: see `pairContext`. */
+  ctx?: string;
 }
 export interface TensionsCache {
   version: string;
@@ -28,6 +30,12 @@ export interface TensionsCache {
 }
 
 export const isLarge = (conversations: number) => conversations > LARGE_SESSION_CONVERSATIONS;
+
+/**
+ * What a verdict on a pair read, for a session read whole: a table that said more since is a
+ * new reading. A large session reads a fixed slice of each table, so its verdicts need none.
+ */
+export const pairContext = (texts: readonly string[]) => sha1Hex(texts.join("\x1f"));
 
 /** The cache's version: a new collisions or verify prompt starts it over. */
 export const cacheVersion = (...prompts: string[]) =>

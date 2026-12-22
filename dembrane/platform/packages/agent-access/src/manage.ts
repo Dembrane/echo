@@ -267,7 +267,8 @@ export function manageRoutes(d: AgentDeps, capture: Capture) {
     const appUserId = appUserOf(who(c));
     const orgId = c.req.param("org");
     await requireOrgRole(d, orgId, appUserId);
-    const grants = await d.store.grantsOfOrg(orgId);
+    // A grant can cover several organisations; this admin is told only about their own.
+    const grants = (await d.store.grantsOfOrg(orgId)).map((g): Row => ({ ...g, org_ids: [orgId] }));
     const users = await d.store.appUsers(
       [...new Set(grants.map((g) => s(g.app_user_id)).filter((x): x is string => !!x))].sort(),
     );

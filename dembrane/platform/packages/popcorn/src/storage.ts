@@ -1,4 +1,4 @@
-import { newId } from "@dembrane/core";
+import { jsonText, newId } from "@dembrane/core";
 import { type Db, inRoomSql, usesAcceptedText } from "@dembrane/db";
 import { scheduledTasks } from "@dembrane/queue";
 import type postgres from "postgres";
@@ -19,9 +19,9 @@ export function client(db: Db): postgres.Sql {
   return (db as unknown as { $client: postgres.Sql }).$client;
 }
 
-/** JSON goes in as text: the column keeps exactly what Directus's JSON.stringify wrote. */
+/** JSON goes in as text, as Directus's JSON.stringify wrote it, without U+0000 (see jsonText). */
 export function j(v: unknown): string | null {
-  return v === null || v === undefined ? null : JSON.stringify(v);
+  return jsonText(v);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -249,6 +249,14 @@ export function popcornStore(sql: Sql) {
         match: { loop_id: loopId },
         keep: { key: "tick_kind", values: kept },
       });
+    },
+
+    /** Whether the live chain has its next read booked and not yet claimed. */
+    async hasScheduledRead(loopId: string): Promise<boolean> {
+      const rows = await sql`select 1 from scheduled_task
+        where task_type = ${TASK_POPCORN_TICK} and status = 'scheduled'
+          and payload->>'loop_id' = ${loopId} and payload->>'tick_kind' = 'scheduled' limit 1`;
+      return rows.length > 0;
     },
 
     /** A read booked by a finished conversation that has not started yet, locked against the worker's claim until the caller's transaction ends. */

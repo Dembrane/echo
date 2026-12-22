@@ -46,6 +46,24 @@ export function agentStorage(db: Db) {
   const sql = sqlOf(db);
   const usage = new PostgresRateCounter(db);
 
+  const insertTokenPair = async (
+    q: postgres.Sql | postgres.TransactionSql,
+    grantId: string,
+    now: Date,
+  ) => {
+    const pair = newId();
+    const access = mintToken(TOKEN_PREFIX_ACCESS);
+    const refresh = mintToken(TOKEN_PREFIX_REFRESH);
+    const at = now.toISOString();
+    const accessExpires = new Date(now.getTime() + ACCESS_TOKEN_TTL_SECONDS * 1000).toISOString();
+    const refreshExpires = new Date(now.getTime() + REFRESH_TOKEN_TTL_SECONDS * 1000).toISOString();
+    await q`insert into agent_token
+      (id, grant_id, kind, token_hash, pair_id, expires_at, revoked_at, created_at) values
+      (${newId()}, ${grantId}, 'access', ${hashToken(access)}, ${pair}, ${accessExpires}, null, ${at}),
+      (${newId()}, ${grantId}, 'refresh', ${hashToken(refresh)}, ${pair}, ${refreshExpires}, null, ${at})`;
+    return { access, refresh };
+  };
+
   return {
     sql,
 
@@ -143,19 +161,24 @@ export function agentStorage(db: Db) {
 
     /** One access and one refresh token for a grant; the raw strings are shown to the client once. */
     async mintTokenPair(grantId: string, now: Date): Promise<{ access: string; refresh: string }> {
-      const pair = newId();
-      const access = mintToken(TOKEN_PREFIX_ACCESS);
-      const refresh = mintToken(TOKEN_PREFIX_REFRESH);
-      const at = now.toISOString();
-      const accessExpires = new Date(now.getTime() + ACCESS_TOKEN_TTL_SECONDS * 1000).toISOString();
-      const refreshExpires = new Date(
-        now.getTime() + REFRESH_TOKEN_TTL_SECONDS * 1000,
-      ).toISOString();
-      await sql`insert into agent_token
-        (id, grant_id, kind, token_hash, pair_id, expires_at, revoked_at, created_at) values
-        (${newId()}, ${grantId}, 'access', ${hashToken(access)}, ${pair}, ${accessExpires}, null, ${at}),
-        (${newId()}, ${grantId}, 'refresh', ${hashToken(refresh)}, ${pair}, ${refreshExpires}, null, ${at})`;
-      return { access, refresh };
+      return insertTokenPair(sql, grantId, now);
+    },
+
+    /**
+     * Swaps a live pair for a new one, or null when its refresh token is no longer live.
+     * The update names the state it expects, so of two callers one waits on the row, finds
+     * it revoked and gets null, by which time the winner's new pair is committed.
+     */
+    async rotateTokenPair(
+      grantId: string,
+      pairId: string,
+      now: Date,
+    ): Promise<{ access: string; refresh: string } | null> {
+      return sql.begin(async (tx) => {
+        const old = await tx`update agent_token set revoked_at = ${now.toISOString()}
+          where pair_id = ${pairId} and revoked_at is null returning kind`;
+        return old.some((r) => r.kind === "refresh") ? insertTokenPair(tx, grantId, now) : null;
+      });
     },
 
     /** The live token row for a raw token: right kind, not revoked, not expired. */

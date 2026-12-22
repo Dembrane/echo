@@ -14,10 +14,14 @@ import {
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
-const { retranscribe, toastError } = vi.hoisted(() => ({
-	retranscribe: vi.fn(),
-	toastError: vi.fn(),
-}));
+const { retranscribe, toastError, toastSuccess, workspaceRole } = vi.hoisted(
+	() => ({
+		retranscribe: vi.fn(),
+		toastError: vi.fn(),
+		toastSuccess: vi.fn(),
+		workspaceRole: { current: "member" },
+	}),
+);
 
 vi.mock("@/lib/api", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/api")>()),
@@ -25,9 +29,14 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 	retranscribeConversation: retranscribe,
 }));
 vi.mock("@/components/common/Toaster", () => ({
-	toast: { error: toastError, success: vi.fn() },
+	toast: { error: toastError, success: toastSuccess },
 }));
-vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }));
+vi.mock("sonner", () => ({
+	toast: { error: toastError, success: toastSuccess },
+}));
+vi.mock("@/hooks/useWorkspace", () => ({
+	useWorkspace: () => ({ workspace: { role: workspaceRole.current } }),
+}));
 vi.mock("posthog-js", () => ({ default: { capture: vi.fn() } }));
 vi.mock("@/hooks/useI18nNavigate", () => ({ useI18nNavigate: () => vi.fn() }));
 vi.mock("../project/hooks", () => ({
@@ -77,9 +86,14 @@ beforeAll(() => {
 afterEach(() => {
 	cleanup();
 	vi.clearAllMocks();
+	workspaceRole.current = "member";
 });
 
-const renderIcon = () =>
+const renderIcon = (
+	props: Partial<
+		Parameters<typeof RetranscribeConversationModalActionIcon>[0]
+	> = {},
+) =>
 	render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider>
@@ -101,6 +115,7 @@ const renderIcon = () =>
 									<RetranscribeConversationModalActionIcon
 										conversationId="c-1"
 										conversationName="Interview"
+										{...props}
 									/>
 								}
 							/>
@@ -161,4 +176,70 @@ it("still toasts any other failure, and opens no wall", async () => {
 	await retranscribeNow();
 	await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
 	expect(screen.queryByTestId("upgrade-modal")).toBeNull();
+});
+
+it("retranscribes a conversation with audio and points to the new one", async () => {
+	retranscribe.mockResolvedValueOnce({
+		message: "Retranscription in progress",
+		new_conversation_id: "c-2",
+		status: "success",
+	});
+	renderIcon({ blocked: null });
+	await retranscribeNow();
+	await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1));
+	expect(retranscribe).toHaveBeenCalledWith("c-1", "Interview", false, false);
+	expect(toastError).not.toHaveBeenCalled();
+});
+
+it("shows an error when the server answers with an error body", async () => {
+	retranscribe.mockResolvedValueOnce({
+		error_detail: "internal error",
+		message: "Failed to retranscribe conversation",
+		status: "error",
+	});
+	renderIcon();
+	await retranscribeNow();
+	await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+	expect(toastSuccess).not.toHaveBeenCalled();
+});
+
+it.each([
+	[
+		{ blocked: "typed" as const },
+		"This conversation is text only, so there is no audio to transcribe",
+	],
+	[
+		{ blocked: "no_audio" as const },
+		"This conversation has no audio to transcribe",
+	],
+	[
+		{ blocked: "over_free_limit" as const },
+		"This conversation's audio went over the free plan's recording limit",
+	],
+	[
+		{ isAnonymized: true },
+		"Retranscription not available for anonymized conversations",
+	],
+])("is unavailable with its reason for %o", async (props, reason) => {
+	renderIcon(props);
+	const button = screen.getByTestId("transcript-retranscribe-button");
+	expect(button.getAttribute("aria-disabled")).toBe("true");
+	fireEvent.click(button);
+	expect(
+		screen.queryByTestId("transcript-retranscribe-confirm-button"),
+	).toBeNull();
+	fireEvent.mouseEnter(button);
+	expect(await screen.findByText(reason)).toBeTruthy();
+	expect(retranscribe).not.toHaveBeenCalled();
+});
+
+it("is unavailable to observers, with its reason", async () => {
+	workspaceRole.current = "observer";
+	renderIcon({ blocked: null });
+	const button = screen.getByTestId("transcript-retranscribe-button");
+	expect(button.getAttribute("aria-disabled")).toBe("true");
+	fireEvent.mouseEnter(button);
+	expect(
+		await screen.findByText("Observers can't retranscribe conversations"),
+	).toBeTruthy();
 });

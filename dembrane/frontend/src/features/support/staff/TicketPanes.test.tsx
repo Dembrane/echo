@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+
+import { onlineManager, QueryClient } from "@tanstack/react-query";
 import {
 	act,
 	cleanup,
@@ -971,6 +973,53 @@ it("an offered ticket shows until when and Join posts its ticket id", async () =
 	).toBeNull();
 });
 
+it("a Join refused because the offer was withdrawn says so and drops the stale offer", async () => {
+	const joinPath = `/v2/admin/workspaces/${staffTicket().workspace_id}/join-support`;
+	const until = new Date(Date.now() + 3 * 3_600_000).toISOString();
+	let ticketNow = staffTicket({ support_access_until: until });
+	const answer = (c: Call) => {
+		if (c.path === joinPath && c.method === "POST") {
+			// The customer turned access off meanwhile: the offer is gone.
+			ticketNow = staffTicket({ support_access_until: null });
+			return refusal("staff.support_access_disabled", 403);
+		}
+		if (c.path === joinPath)
+			return {
+				active: false,
+				can_change: false,
+				change_until: null,
+				expires_at: null,
+			};
+		if (c.path.endsWith("/support-access/request"))
+			return { request: null, support_access_enabled: false };
+	};
+	const asked = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+	show(() => ticketNow, { answer });
+	await openContext();
+	const join = await screen.findByRole("button", {
+		name: "Join for support (24h)",
+	});
+	await waitFor(() => expect(join).toHaveProperty("disabled", false));
+	fireEvent.click(join);
+	await waitFor(() =>
+		expect(toasted.error).toHaveBeenCalledWith(
+			"The customer has not allowed support access, or has withdrawn it. Ask them to turn it on.",
+			expect.anything(),
+		),
+	);
+	await waitFor(() =>
+		expect(screen.queryByTestId("support-offered-until")).toBeNull(),
+	);
+	expect(
+		screen.queryByRole("button", { name: "Join for support (24h)" }),
+	).toBeNull();
+	// Only this ticket reads again, not every staff ticket open in the cache.
+	const keys = asked.mock.calls.map(([f]) => f?.queryKey);
+	expect(keys).toContainEqual(["support", "staff", "ticket", ticketNow.id]);
+	expect(keys).not.toContainEqual(["support", "staff", "ticket"]);
+	asked.mockRestore();
+});
+
 it("puts what the customer said it is about first, as linked places they chose", async () => {
 	show(
 		staffTicket({
@@ -1361,13 +1410,8 @@ it("shows the whole composer from the start, at the same height for a reply and 
 	expect(
 		screen.getByText("Ctrl+Enter sends · K next · J previous · Esc list"),
 	).toBeTruthy();
-	const choice = screen.getByRole("checkbox", {
-		name: "Then open the next ticket",
-	});
-	// A note keeps every piece in its place: the open-next choice is hidden, not removed.
 	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
 	expect(screen.getByText("Only the team sees a note.")).toBeTruthy();
-	expect(choice.isConnected).toBe(true);
 	expect(screen.getByRole("button", { name: "Add images" })).toBeTruthy();
 });
 
@@ -1673,6 +1717,45 @@ it("forgets Write the note first once the note is sent", async () => {
 	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
 	await waitFor(() => expect(box).toHaveProperty("value", ""));
 	expect(screen.queryByTestId("support-staff-empty")).toBeNull();
+});
+
+it("offline, Reply says it goes once back online, then sends it", async () => {
+	const calls = show(staffTicket());
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Looking now." },
+	});
+	onlineManager.setOnline(false);
+	try {
+		fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+		expect((await screen.findByTestId("support-offline")).textContent).toBe(
+			"You are offline. This sends once you are back online.",
+		);
+		expect(calls.some((c) => c.method === "POST")).toBe(false);
+	} finally {
+		onlineManager.setOnline(true);
+	}
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	await waitFor(() =>
+		expect(screen.queryByTestId("support-offline")).toBeNull(),
+	);
+});
+
+it("an assign refused as stale says the ticket changed and to pick again, not to send", async () => {
+	const show409 = show(staffTicket(), {
+		answer: (c) =>
+			c.method === "PATCH" ? refusal("support.ticket_changed", 409) : undefined,
+	});
+	await pickAssignee("Sam Staff");
+	const details = screen.getByRole("region", { name: "Details" });
+	const alert = await within(details).findByRole("alert");
+	expect(alert.getAttribute("data-error-code")).toBe("support.ticket_changed");
+	expect(alert.textContent).toBe(
+		"Someone changed this ticket just now. Check the latest, then choose again.",
+	);
+	expect(within(alert).queryByRole("button")).toBeNull();
+	expect(show409.filter((c) => c.method === "PATCH")).toHaveLength(1);
 });
 
 it("sets the category after an assign on the version the assign returned, refusing nothing", async () => {

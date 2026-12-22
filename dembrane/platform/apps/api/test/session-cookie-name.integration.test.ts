@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createAuth } from "@dembrane/auth";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -31,12 +31,7 @@ run("sign-in cookies of two environments in one browser", () => {
   let app: Hono<Env>;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 2 });
     const shared = {
       db: database.db,

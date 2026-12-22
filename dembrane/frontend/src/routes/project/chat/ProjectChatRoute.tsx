@@ -52,6 +52,7 @@ import {
 	useChat as useProjectChat,
 	useProjectChatContext,
 } from "@/components/chat/hooks";
+import { isTooLong, MessageLengthHint } from "@/components/chat/messageLimit";
 import { consumeChatPrefill } from "@/components/chat/prefill";
 import { CopyRichTextIconButton } from "@/components/common/CopyRichTextIconButton";
 import { Logo } from "@/components/common/Logo";
@@ -517,6 +518,8 @@ export const ProjectChatRoute = () => {
 		void invalidateFreeAllowance(queryClient);
 	}, [error]);
 	const guardedSubmit = () => {
+		// The hint under the input says why; the API refuses it too.
+		if (isTooLong(normalizedInput)) return;
 		if (atTurnLimit) {
 			// The sample cap has its own wall: nothing about the AI budget is used up.
 			sampleWall.open();
@@ -993,6 +996,7 @@ export const ProjectChatRoute = () => {
 									rightSection={<PaperPlaneRightIcon size={20} />}
 									disabled={
 										normalizedInput.trim() === "" ||
+										isTooLong(normalizedInput) ||
 										isLoading ||
 										isSubmitting ||
 										atTurnLimit
@@ -1030,6 +1034,7 @@ export const ProjectChatRoute = () => {
 								{...testId("chat-input-textarea")}
 							/>
 						</ChatComposerShell>
+						<MessageLengthHint input={normalizedInput} />
 						<Group
 							justify="space-between"
 							gap="sm"

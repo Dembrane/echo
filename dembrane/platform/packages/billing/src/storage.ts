@@ -24,11 +24,24 @@ export function billingStorage(db: Db): BillingStore {
       return row ?? null;
     },
 
-    async updateAccount(id, patch: AccountPatch, now) {
-      await db
+    async updateAccount(id, patch: AccountPatch, now, expected) {
+      const sub = expected?.mollie_subscription_id;
+      const rows = await db
         .update(billing_account)
         .set({ ...patch, updated_at: now.toISOString() })
-        .where(eq(billing_account.id, id));
+        .where(
+          and(
+            eq(billing_account.id, id),
+            expected?.status && inArray(billing_account.status, [...expected.status]),
+            sub === undefined
+              ? undefined
+              : sub === null
+                ? isNull(billing_account.mollie_subscription_id)
+                : eq(billing_account.mollie_subscription_id, sub),
+          ),
+        )
+        .returning({ id: billing_account.id });
+      return rows.length > 0;
     },
 
     async accountWorkspaceIds(accountId) {

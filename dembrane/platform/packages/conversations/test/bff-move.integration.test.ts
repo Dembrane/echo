@@ -176,6 +176,35 @@ run("BFF conversation move", () => {
     expect(await detail(recorded)).toBe(false);
   });
 
+  test("the detail says why a conversation cannot be retranscribed", async () => {
+    const [typed, recorded, overLimit, empty, failedUpload] = [
+      await conversationIn(alpha),
+      await conversationIn(alpha),
+      await conversationIn(alpha),
+      await conversationIn(alpha),
+      await conversationIn(alpha),
+    ];
+    const skipped = "Over the free plan's recording limit";
+    await sql`insert into conversation_chunk (id, conversation_id, timestamp, source, path, error, transcript, created_at, updated_at) values
+      (${newId()}, ${typed}, now(), 'PORTAL_TEXT', null, null, 'hello', now(), now()),
+      (${newId()}, ${recorded}, now(), 'PORTAL_TEXT', null, null, 'hello', now(), now()),
+      (${newId()}, ${recorded}, now(), 'PORTAL_AUDIO', 'https://s3/a.webm', null, 'hi', now(), now()),
+      (${newId()}, ${overLimit}, now(), 'PORTAL_AUDIO', 'https://s3/b.webm', ${skipped}, null, now(), now()),
+      (${newId()}, ${failedUpload}, now(), 'PORTAL_AUDIO', null, 'upload failed', null, now(), now())`;
+    const blocked = async (id: string) =>
+      (
+        (await (await app.request(`/api/v2/bff/conversations/${id}`)).json()) as Record<
+          string,
+          unknown
+        >
+      ).retranscribe_blocked;
+    expect(await blocked(recorded)).toBeNull();
+    expect(await blocked(typed)).toBe("typed");
+    expect(await blocked(overLimit)).toBe("over_free_limit");
+    expect(await blocked(empty)).toBe("no_audio");
+    expect(await blocked(failedUpload)).toBe("no_audio");
+  });
+
   test("the list says which conversations still have chunks waiting for a transcript", async () => {
     const project = newId();
     await sql`insert into project (id, name, workspace_id, is_conversation_allowed) values (${project}, 'Pending', ${wsA}, true)`;

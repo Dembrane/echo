@@ -1,5 +1,5 @@
 import type { ModelCall } from "@dembrane/llm";
-import type { PriceSnapshot, UnitPrices } from "./book";
+import type { PriceRow, PriceSnapshot, UnitPrices } from "./book";
 
 export interface CallCost {
   readonly costMicroEur: number;
@@ -38,7 +38,8 @@ function rates(p: UnitPrices, inputTokens: number, usdToEur: number): Rates {
 
 /** The highest rate per unit across every row, normal and long-context tiers alike. */
 function highest(snap: PriceSnapshot): Rates {
-  const all = [...snap.prices.values()].flatMap((p) => [
+  const rows = snap.history ? [...snap.history.values()].flat() : [...snap.prices.values()];
+  const all = rows.flatMap((p) => [
     rates(p, 0, snap.usdToEur),
     rates(p, Number.POSITIVE_INFINITY, snap.usdToEur),
   ]);
@@ -53,7 +54,18 @@ function highest(snap: PriceSnapshot): Rates {
   };
 }
 
-/** What one model call cost in micro-euros, rounded up. */
+/**
+ * The row in force at a time: the newest whose effectiveFrom is not after it. A time before the
+ * oldest row takes the oldest, as every call took the one row held before dated rows. A model with
+ * no row in force yet is unpriced.
+ */
+export function rowAt(snap: PriceSnapshot, key: string, at: Date): PriceRow | undefined {
+  const rows = snap.history?.get(key);
+  if (!rows?.length || !snap.prices.has(key)) return snap.prices.get(key);
+  return rows.find((r) => r.effectiveFrom.getTime() <= at.getTime()) ?? rows[rows.length - 1];
+}
+
+/** What one model call cost in micro-euros, rounded up, at the price in force when the call started. */
 export function priceCall(call: ModelCall, snap: PriceSnapshot): CallCost {
   const usage = [
     call.inputTokens,
@@ -66,7 +78,7 @@ export function priceCall(call: ModelCall, snap: PriceSnapshot): CallCost {
   if (usage.every((v) => v === null))
     return { costMicroEur: 0, priceId: null, priceMissing: false };
 
-  const row = snap.prices.get(`${call.provider}/${call.model}`);
+  const row = rowAt(snap, `${call.provider}/${call.model}`, call.startedAt);
   const input = Math.max(0, n(call.inputTokens));
   const r = row ? rates(row, input, snap.usdToEur) : highest(snap);
   // Each input token is priced once: cached first, then audio up to what is left, then text.

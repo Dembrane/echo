@@ -24,6 +24,10 @@ const IMAGE_TYPES: Record<string, string> = {
 };
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
+// One count per person across every place settings checks a password or a six-digit code:
+// without it, whoever holds an open session can try them one after another.
+const CREDENTIAL_LIMIT = { name: "account_credential_check", capacity: 10, windowSeconds: 900 };
+
 /**
  * /api/user-settings: the caller's own profile, password, two-factor, avatar, whitelabel
  * logo and account deletion. Every write targets the caller's own ids from the session;
@@ -107,6 +111,7 @@ export function settingsRoutes(deps: AccountDeps) {
     })
     .patch(`${base}/password`, async (c) => {
       const who = requireUser(c);
+      const signedIn = await deps.auth.api.getSession({ headers: c.req.raw.headers });
       const { body } = await v.validate(c, {
         body: { current_password: v.str(), new_password: v.str() },
       });
@@ -115,10 +120,12 @@ export function settingsRoutes(deps: AccountDeps) {
         throw new BadRequestError("account.password_weak", {
           params: { problems: problems.join("; ") },
         });
+      await deps.limiter.check(CREDENTIAL_LIMIT, who.directusUserId);
       const r = await deps.identity.changePassword(
         who.directusUserId,
         body.current_password,
         body.new_password,
+        signedIn?.session.id ?? null,
       );
       if (r === "wrong_current") throw new BadRequestError("account.password_incorrect");
       return c.json({ status: "ok" });
@@ -126,6 +133,7 @@ export function settingsRoutes(deps: AccountDeps) {
     .post(`${base}/tfa/generate`, async (c) => {
       const who = requireUser(c);
       const { body } = await v.validate(c, { body: { password: v.str() } });
+      await deps.limiter.check(CREDENTIAL_LIMIT, who.directusUserId);
       const r = await deps.identity.generateTotp(who.directusUserId, body.password, "dembrane");
       if (r === "wrong_password") throw new UnauthenticatedError("account.credentials_invalid");
       if (r === "already_enabled") throw new BadRequestError("account.tfa_already_enabled");
@@ -136,6 +144,7 @@ export function settingsRoutes(deps: AccountDeps) {
       const { body } = await v.validate(c, { body: { otp: v.str(), secret: v.str() } });
       if (await deps.identity.totpEnabled(who.directusUserId))
         throw new BadRequestError("account.tfa_already_enabled");
+      await deps.limiter.check(CREDENTIAL_LIMIT, who.directusUserId);
       const r = await deps.identity.enableTotp(who.directusUserId, body.otp);
       if (r !== "ok") throw new BadRequestError("account.otp_invalid");
       return c.json({ status: "ok" });
@@ -143,6 +152,7 @@ export function settingsRoutes(deps: AccountDeps) {
     .post(`${base}/tfa/disable`, async (c) => {
       const who = requireUser(c);
       const { body } = await v.validate(c, { body: { otp: v.str() } });
+      await deps.limiter.check(CREDENTIAL_LIMIT, who.directusUserId);
       const r = await deps.identity.disableTotp(who.directusUserId, body.otp);
       if (r === "not_enabled")
         throw new BadRequestError("account.tfa_not_enabled", {

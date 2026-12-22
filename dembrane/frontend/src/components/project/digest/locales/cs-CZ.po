@@ -62,28 +62,12 @@ msgid "Change any part, then create the project. Nothing is saved before."
 msgstr "Změň, co chceš, a pak vytvoř projekt. Do té doby se nic neukládá."
 
 #: src/components/project/digest/DigestReview/ReviewSummary.tsx
-#~ msgid "Change: {0}"
-#~ msgstr ""
-
-#: src/components/project/digest/DigestReview/ReviewSummary.tsx
 msgid "Change: {part}"
 msgstr "Změnit: {part}"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Check each part, change what's off and switch off what you don't want. Nothing is saved until you create the project."
-#~ msgstr "Projdi každou část, uprav, co nesedí, a vypni, co nechceš. Nic se neuloží, dokud projekt nevytvoříš."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Choose a format below to continue."
-#~ msgstr "Pokračuj výběrem formátu níže."
 
 #: src/components/project/digest/DigestConnected.tsx
 msgid "Choose a template above to continue."
 msgstr "Pokračuj výběrem šablony výše."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Choose a template below to continue."
-#~ msgstr "Vyber níže šablonu a pokračuj."
 
 #: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Choose the template that fits the session."
@@ -149,10 +133,6 @@ msgstr "Dej projektu název, abys ho mohl vytvořit."
 #: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Goal"
 msgstr "Cíl"
-
-#: src/components/project/digest/DigestEntry/DigestEntry.tsx
-#~ msgid "Have an agenda or invitation? Drop it here and dembrane sets the project up."
-#~ msgstr "Máš program nebo pozvánku? Přetáhni je sem a dembrane projekt nastaví."
 
 #: src/components/project/digest/DigestEntry/DigestEntry.tsx
 msgid "Have an agenda, invitation or run sheet? Drop it here and dembrane sets the project up."
@@ -348,38 +328,6 @@ msgid "This takes up to half a minute for long documents."
 msgstr "U dlouhých dokumentů to trvá až půl minuty."
 
 #: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these host script steps"
-#~ msgstr "Použít tyto kroky scénáře hostitele"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these key terms"
-#~ msgstr "Použít tyto klíčové výrazy"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these tags"
-#~ msgstr "Použít tyto štítky"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these Verify options"
-#~ msgstr "Použít tyto možnosti Verify"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this context"
-#~ msgstr "Použít tento kontext"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this Explore question"
-#~ msgstr "Použít tuto otázku pro Explore"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this goal"
-#~ msgstr "Použít tento cíl"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this name box label"
-#~ msgstr "Použít tento popisek pole pro název"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Verify"
 msgstr "Verify"
 
@@ -433,16 +381,8 @@ msgid "Your material was long, so dembrane read its start and a condensed versio
 msgstr "Tvůj materiál byl dlouhý, takže dembrane přečetl začátek a zhuštěnou verzi. Zkontroluj, že nic důležitého nechybí."
 
 #: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Your text is in the project context: choose a format below to continue."
-#~ msgstr "Tvůj text je v kontextu projektu: pokračuj výběrem formátu níže."
-
-#: src/components/project/digest/DigestConnected.tsx
 msgid "Your text is in the project context: choose a template above to continue."
 msgstr "Tvůj text je v kontextu projektu: pokračuj výběrem šablony výše."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Your text is in the project context: choose a template below to continue."
-#~ msgstr "Tvůj text je v kontextu projektu: vyber níže šablonu a pokračuj."
 
 #: src/components/project/digest/DigestConnected.tsx
 msgid "Your workspace's AI budget for this month is used up, so dembrane can't read this now."

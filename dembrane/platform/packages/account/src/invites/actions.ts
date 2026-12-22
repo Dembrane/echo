@@ -8,6 +8,7 @@ import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { sendEmail } from "../jobs";
 import { type InviteCtx, onboardedUser } from "./accept";
+import { hasPolicy } from "./context";
 import { inviteHash, resendAcceptUrl } from "./hash";
 import { recipientLocale } from "./locale";
 import type { InviteStorage, OrgInvite, WorkspaceInvite } from "./storage";
@@ -78,7 +79,8 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
     // A custom role resends only invites it could send today.
     const invited = normaliseRole(l.invite.role || "member");
     stillMayInvite = Boolean(
-      access?.policies.has("member:invite") &&
+      access &&
+        hasPolicy(access, "member:invite") &&
         (!access.customRole || (invited && mayGrantRole(access, invited))),
     );
   }
@@ -155,6 +157,9 @@ export async function revokeInvite(ctx: InviteCtx, who: Signed, inviteId: string
       { appUserId: me.id, directusUserId: who.directusUserId },
       now,
     );
+    // A support visit holds the admin role to read; invites stay the customer's to manage.
+    if (access?.limitedTo)
+      throw new ForbiddenError("access.support_session_limited", { message: "Access denied" });
     wsAdmin = access?.role === "admin" || access?.role === "owner";
   }
   if (!(inviter || orgAdmin || wsAdmin)) throw new ForbiddenError("invite.revoke_forbidden");

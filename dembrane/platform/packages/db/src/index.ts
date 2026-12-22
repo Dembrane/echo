@@ -41,6 +41,11 @@ export {
   migrate,
   recordContractArchive,
 } from "./migrate";
+export {
+  createTestDatabase,
+  migrationSchemaHash,
+  type TestDatabaseOptions,
+} from "./test-database";
 export { schema };
 export type Db = ReturnType<typeof createDb>["db"];
 

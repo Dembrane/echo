@@ -3,6 +3,7 @@ export * from "./catalog";
 export { type Actor, type OperationContext, userId } from "./context";
 export * from "./errors";
 export { isUuid, newId } from "./ids";
+export { jsonText, withoutNul } from "./json-text";
 export {
   contextForPrompt,
   cutAtBoundary,

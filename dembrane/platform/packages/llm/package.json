@@ -18,6 +18,7 @@
     "@ai-sdk/provider": "*",
     "@dembrane/observability": "workspace:*",
     "ai": "^7.0.118",
+    "franc": "6.2.0",
     "js-tiktoken": "^1.0.21"
   }
 }

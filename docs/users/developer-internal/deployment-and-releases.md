@@ -1,31 +1,22 @@
 ---
 title: Deployment and releases
-description: How a change to dembrane ships. The checks on a pull request, PR previews from a label, staging from main, production from a release tag after approval, and how migrations fit in.
+description: How a change to dembrane ships. The checks on a pull request, staging from main, production from a release tag after approval, and how migrations fit in.
 audience: developer-internal
+generated_by: docs generator
 ---
 
 # Deployment and releases
 
-A change reaches people in three steps: a PR preview when you ask for one, staging when it is merged to `main`, and production with the next release tag. One workflow does all of it: `.github/workflows/platform.yml`. Its header comment is the source of truth, together with `dembrane/infra/README.md`.
+A change reaches people in two steps: staging when it is merged to `main`, and production with the next release tag. One workflow does all of it: `.github/workflows/platform.yml`. Its header comment is the source of truth, together with `dembrane/infra/README.md`.
 
-## The three environments
+## The two environments
 
 | Environment | How a change gets there |
 |---|---|
-| PR preview | Add the label `preview` to a pull request. |
 | Staging | Deploys `main`: by hand, and on every push to `main` once the repository variable `STAGING_DEPLOY_ON_MAIN` is `true`. |
 | Production | A release tag `vX.Y.Z` on `main`, after approval in the `prod` GitHub environment. |
 
 So merging to `main` makes a change available on staging. Production gets it with the next release.
-
-### PR previews
-
-- Adding the `preview` label deploys a preview. Each push to a labelled pull request redeploys it.
-- Removing the label, closing or merging the pull request removes it.
-- At most three previews exist. A fourth removes the oldest, so take the label off when you are done.
-- Each preview has its own database and is seeded with fictional sample data.
-- The workflow posts one comment on the pull request with the links.
-- There is no manual path. Previews come only from the label.
 
 ### Production
 
@@ -43,6 +34,7 @@ The workflow runs on pull requests that touch `dembrane/platform`, `dembrane/fro
 | `10-check-server` | Biome lint and format, the type check, `bun run config check`, `bun run packages check`, that the schema matches the migrations, that the frontend's generated API types are in sync, and `bun test --parallel`. |
 | `20-check-frontend` | Path case, `pnpm lint`, `tsc`, the translations, and the generated API types. |
 | `21-test-frontend` | `vitest run`. |
+| `22-e2e-support` | Runs the end-to-end support ticketing round-trip spec against a throwaway stack (Postgres, migrations, seeded logins, API and built dashboard). |
 | `40-build-images` | Builds the five images once, smoke tests them, and checks the portal's first-load bundle size. |
 
 A separate workflow, `.github/workflows/check-cla.yml`, checks that the author is listed in `contributors.yml`.
@@ -68,7 +60,7 @@ Three checks catch people out:
 - In every environment the `migrate` app runs before the new version takes traffic. A failed migration stops the deploy.
 - The running build reports its release at `/health`.
 
-PR previews and staging run on Google Cloud Run in `europe-west4`. Each environment is its own cloud project with its own identities, so a preview cannot reach staging or production. Production runs on Kubernetes through a GitOps repository: the production job pushes the images and sets the image tag there, and Argo CD migrates, rolls out and smoke tests.
+Staging and production run on Kubernetes through a GitOps repository. The staging job pushes the images and sets staging's image tag there. A release copies those same images to production's registry and sets production's tag. Argo CD migrates, rolls out and smoke tests.
 
 `.github/scripts/build-images.sh --load` builds the images into your local Docker daemon when you need to test one.
 

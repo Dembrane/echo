@@ -1,7 +1,7 @@
 import { t as translate } from "@lingui/core/macro";
 import { Text } from "@mantine/core";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * A twenty second loop of what happens to a transcript, one plain line per scene: a phone
@@ -511,20 +511,58 @@ export function ImproveTranscriptFrame({
 	);
 }
 
-/** The loop, from the start each time it is shown; still on the clean result for reduced motion. */
+/** Longest step one frame may take: a tab in the background or a slow frame does not skip a scene. */
+const MAX_STEP_SECONDS = 0.1;
+/** A card shown again within this time goes on where it was: that was a remount, not a new look. */
+const RESUME_WITHIN_MS = 3000;
+
+/**
+ * Where the loop stands, kept outside the component: the page's refetches can remount the
+ * card, and a fresh mount from zero meant the loop never got past its first scenes.
+ */
+const playhead = { at: Number.NEGATIVE_INFINITY, t: 0 };
+
+/** For tests: forget where the loop stood. */
+export function resetPlayhead() {
+	playhead.at = Number.NEGATIVE_INFINITY;
+	playhead.t = 0;
+}
+
+/**
+ * The loop, played through to its end and then again; still on the clean result for reduced
+ * motion. A remount within a few seconds goes on from the same frame, so a refetch or a
+ * flicker of the card never starts it over midway.
+ */
 export function ImproveTranscriptAnimation() {
 	const reduced = useReducedMotion();
-	const [t, setT] = useState(reduced ? 14 : 0);
+	const [t, setT] = useState(() =>
+		reduced
+			? 14
+			: performance.now() - playhead.at < RESUME_WITHIN_MS
+				? playhead.t
+				: 0,
+	);
+	const at = useRef(t);
 	useEffect(() => {
 		if (reduced) return;
 		let frame = 0;
-		const start = performance.now();
+		let last: number | null = null;
 		const tick = (now: number) => {
-			setT(((now - start) / 1000) % LOOP_SECONDS);
+			const step =
+				last === null ? 0 : clamp((now - last) / 1000, 0, MAX_STEP_SECONDS);
+			last = now;
+			const next = (at.current + step) % LOOP_SECONDS;
+			at.current = next;
+			playhead.t = next;
+			playhead.at = performance.now();
+			setT(next);
 			frame = requestAnimationFrame(tick);
 		};
 		frame = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(frame);
+		return () => {
+			cancelAnimationFrame(frame);
+			playhead.at = performance.now();
+		};
 	}, [reduced]);
 	const lines = [
 		translate`While people talk, the text appears piece by piece.`,

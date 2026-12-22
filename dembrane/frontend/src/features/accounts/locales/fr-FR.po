@@ -195,6 +195,10 @@ msgstr "{oldName} ne signe plus, et le lien que nous avons envoyé à {oldFirst}
 msgid "{org} invited you to sign"
 msgstr "{org} vous invite à signer"
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
+msgstr "{organisation} utilise {current} pour {what}. Enregistrer le bascule vers {to}."
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "{reach, plural, one {{first} will also be a member of # workspace that is open to everyone in your organisation.} other {{first} will also be a member of # workspaces that are open to everyone in your organisation.}}"
 msgstr "{reach, plural, one {{first} sera aussi membre de # espace de travail ouvert à toute ton organisation.} other {{first} sera aussi membre de # espaces de travail ouverts à toute ton organisation.}}"
@@ -254,6 +258,22 @@ msgstr "Une invitation plus récente l'a peut-être remplacée. Demandez à la p
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "A photo or scan of your signature, PNG or JPEG."
 msgstr "Une photo ou un scan de votre signature, en PNG ou JPEG."
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "A project back on the account default"
+msgstr "Un projet rétabli sur l'option par défaut du compte"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "A project back on the account default for {job}"
+msgstr "Un projet rétabli sur l'option par défaut du compte pour {job}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "A project moved to {provider}"
+msgstr "Un projet transféré vers {provider}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "A project moved to {provider} for {job}"
+msgstr "Un projet transféré vers {provider} pour {job}"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "A step failed. Retry it once the cause is fixed."
@@ -399,6 +419,15 @@ msgstr "Adresse"
 msgid "Address line 2"
 msgstr "Complément d'adresse"
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "AI budget this month: {percent}% used"
+msgstr "Budget d'IA ce mois-ci : {percent} % utilisé"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "AI models"
+msgstr "Modèles d'IA"
+
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "All stages"
 msgstr "Toutes les étapes"
@@ -471,7 +500,7 @@ msgid "Approve and place the offer"
 msgstr "Approuver et déposer l'offre"
 
 #: src/features/accounts/customer/TalkToUs.tsx
-#: src/features/accounts/customer/TalkToUs.tsx
+#: src/features/accounts/customer/AskDialog.tsx
 msgid "Ask a question"
 msgstr "Poser une question"
 
@@ -525,6 +554,10 @@ msgstr "Retour au compte"
 #: src/features/accounts/staff/DemoDraftRoute.tsx
 msgid "Back to the demo"
 msgstr "Retour à la démo"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Basis"
+msgstr "Base"
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Before {due}"
@@ -785,11 +818,6 @@ msgstr "Effacer"
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Close"
 msgstr "Fermer"
-
-#: src/features/accounts/format.ts
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "Closed"
-#~ msgstr "Fermé"
 
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Co-development"
@@ -1143,6 +1171,10 @@ msgstr "À payer avant le {due}"
 msgid "Dutch VAT"
 msgstr "TVA néerlandaise"
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "e.g. DPA annex signed 13 Dec"
+msgstr "ex. : annexe DPA signée le 13 déc."
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
 msgstr "Modifier"
@@ -1315,7 +1347,7 @@ msgstr "Chercher quelqu’un"
 msgid "First name"
 msgstr "Prénom"
 
-#: src/features/accounts/customer/TalkToUs.tsx
+#: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
 msgstr "Suivez-la dans <0>Support</0>."
 
@@ -1434,6 +1466,10 @@ msgstr "En plusieurs échéances"
 #: src/features/accounts/format.ts
 msgid "In progress (call booked)"
 msgstr "En cours (appel réservé)"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "In use now"
+msgstr "Actuellement utilisé"
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "In your own words"
@@ -1685,6 +1721,14 @@ msgstr "Message"
 #: src/features/accounts/staff/InvoicePlanFields.tsx
 msgid "Monthly"
 msgstr "Mensuellement"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Move {jobs} to {to}?"
+msgstr "Basculer {jobs} vers {to} ?"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Move to {to}"
+msgstr "Basculer vers {to}"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
@@ -2166,10 +2210,6 @@ msgstr "Autre"
 msgid "Other members"
 msgstr "Autres membres"
 
-#: src/features/accounts/customer/TalkToUs.tsx
-#~ msgid "Our answer appears here, on this page."
-#~ msgstr "Notre réponse apparaît ici, sur cette page."
-
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Outside the EU"
 msgstr "Hors de l'UE"
@@ -2277,6 +2317,26 @@ msgstr "Prix"
 msgid "Progress"
 msgstr "Progression"
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Project {name} back on the account default"
+msgstr "Projet {name} rétabli sur l'option par défaut du compte"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Project {name} back on the account default for {job}"
+msgstr "Projet {name} rétabli sur l'option par défaut du compte pour {job}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Project {name} moved to {provider}"
+msgstr "Projet {name} transféré vers {provider}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Project {name} moved to {provider} for {job}"
+msgstr "Projet {name} transféré vers {provider} pour {job}"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Project AI provider changed"
+msgstr "Fournisseur d'IA du projet modifié"
+
 #. placeholder {0}: p.language.toUpperCase()
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Project in the dashboard ({0})"
@@ -2285,6 +2345,10 @@ msgstr "Projet dans le tableau de bord ({0})"
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Project plan"
 msgstr "Plan de projet"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Providers this account may use"
+msgstr "Fournisseurs que ce compte peut utiliser"
 
 #. placeholder {0}: l.language.toUpperCase()
 #: src/features/accounts/staff/DemoRoute.tsx
@@ -2366,13 +2430,9 @@ msgstr "Question close"
 msgid "Question opened"
 msgstr "Question ouverte"
 
-#: src/features/accounts/customer/TalkToUs.tsx
+#: src/features/accounts/customer/AskDialog.tsx
 msgid "Question sent."
 msgstr "Question envoyée."
-
-#: src/features/accounts/customer/TalkToUs.tsx
-#~ msgid "Question sent. Follow it on <0>Support</0>."
-#~ msgstr "Question envoyée. Suivez-la dans <0>Support</0>."
 
 #: src/features/accounts/staff/Questions.tsx
 msgid "Questions"
@@ -2492,10 +2552,6 @@ msgstr "Les réponses arrivent par e-mail et dans Support."
 msgid "Reply"
 msgstr "Répondre"
 
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "Reply and close"
-#~ msgstr "Répondre et fermer"
-
 #: src/features/accounts/staff/Questions.tsx
 msgid "Reply and resolve"
 msgstr "Répondre et résoudre"
@@ -2584,6 +2640,7 @@ msgid "run the rollout"
 msgstr "piloter le déploiement"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
+#: src/features/accounts/staff/AiProviderSection.tsx
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
@@ -2597,6 +2654,10 @@ msgstr "Enregistrer les informations de facturation"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Save draft"
 msgstr "Enregistrer le brouillon"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Saved"
+msgstr "Enregistré"
 
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Scenario A"
@@ -3058,10 +3119,6 @@ msgstr "Tâches | dembrane"
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Tell us how your organisation receives invoices"
 msgstr "Dites-nous comment votre organisation reçoit les factures"
-
-#: src/features/accounts/customer/TalkToUs.tsx
-#~ msgid "Tell us what works and what does not."
-#~ msgstr "Dites-nous ce qui fonctionne et ce qui ne fonctionne pas."
 
 #: src/features/accounts/format.ts
 msgid "Tell us who signs event offer {number}"
@@ -3582,11 +3639,6 @@ msgstr "échéance le {due}"
 msgid "Watch the tutorial"
 msgstr "Regardez le tutoriel"
 
-#: src/features/accounts/customer/Questions.tsx
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "We are on it"
-#~ msgstr "Nous nous en occupons"
-
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "We are on it."
 msgstr "Nous nous en occupons."
@@ -3648,10 +3700,6 @@ msgstr "Nous avons bien reçu votre version précédente de cette question. Envo
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We have no VAT number"
 msgstr "Nous n’avons pas de numéro de VAT"
-
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "We replied"
-#~ msgstr "Nous avons répondu"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "We sent a new code to {email}."
@@ -3755,6 +3803,10 @@ msgstr "Qui signe l’offre ?"
 msgid "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 msgstr "À qui nous facturons : nom légal, adresse, numéro de VAT ou de KvK, e-mail de facturation et, le cas échéant, numéro de bon de commande."
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Why (the customer sees this)"
+msgstr "Motif (visible par le client)"
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "Will run the rollout"
 msgstr "Pilote le déploiement"
@@ -3794,10 +3846,6 @@ msgstr "Oui, c’est bien ça"
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "you"
 msgstr "toi"
-
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "You"
-#~ msgstr "Vous"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You accepted this invitation"
@@ -3910,10 +3958,6 @@ msgstr "Votre nom"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your name is empty."
 msgstr "Votre nom est vide."
-
-#: src/features/accounts/customer/InvoiceDelivery.tsx
-#~ msgid "Your numbers are not in the Peppol directory. Invoices come by email, unless you give a Peppol ID below."
-#~ msgstr "Vos numéros ne figurent pas dans l’annuaire Peppol. Les factures arrivent par e-mail, sauf si vous indiquez un identifiant Peppol ci-dessous."
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your organisation is empty."

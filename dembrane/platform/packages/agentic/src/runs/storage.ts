@@ -13,6 +13,9 @@ export const TERMINAL_RUN_STATUSES: ReadonlySet<string> = new Set([
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (v: string) => UUID.test(v);
 
+/** The pool, or a transaction on it. */
+type Q = postgres.Sql | postgres.TransactionSql;
+
 /** One page of history reads; matches the Python service's default page. */
 export const EVENT_PAGE = 500;
 
@@ -51,12 +54,23 @@ export function runsStorage(db: Db) {
       return (await self.get(v.id)) as Row;
     },
 
+    /** Writes that must be seen together: the run's status, its events, the job that follows. */
+    async transaction<T>(fn: (tx: postgres.TransactionSql) => Promise<T>): Promise<T> {
+      return (await sql.begin(fn)) as T;
+    },
+
+    /** The run's row, held until the transaction ends: events and status wait for it. */
+    async lock(id: string, tx: postgres.TransactionSql): Promise<Row | null> {
+      const [row] = await tx`select * from project_agentic_run where id = ${id} for update`;
+      return (row as Row | undefined) ?? null;
+    },
+
     /** The run as Directus returned it, including the `events` id list. */
-    async get(id: string): Promise<Row | null> {
+    async get(id: string, q: Q = sql): Promise<Row | null> {
       if (!isUuid(id)) return null;
-      const [row] = await sql`select * from project_agentic_run where id = ${id}`;
+      const [row] = await q`select * from project_agentic_run where id = ${id}`;
       if (!row) return null;
-      const ids = await sql`
+      const ids = await q`
         select id from project_agentic_run_event where project_agentic_run_id = ${id} order by id`;
       return { ...directusRow(row as Row), events: ids.map((r) => String(r.id)) };
     },
@@ -71,25 +85,26 @@ export function runsStorage(db: Db) {
 
     /**
      * The status transitions of the Python service: started_at on the first run, a cleared
-     * completed_at when a turn is queued again, completed_at on a terminal status. `ifStatus`
-     * makes the write conditional, so a turn that finishes after Stop never overwrites the
-     * stop; the return is null when the condition did not hold.
+     * completed_at when a turn is queued again, completed_at on a terminal status. Every
+     * write names the statuses it may replace, so a turn that finishes after Stop never
+     * overwrites the stop; the return is null when the condition did not hold.
      */
     async setStatus(
       id: string,
       status: RunStatus,
       now: Date,
       extra: {
+        ifStatus: readonly RunStatus[];
         latestOutput?: string | null;
         latestError?: string | null;
         latestErrorCode?: string | null;
-        ifStatus?: readonly RunStatus[];
-      } = {},
+        tx?: postgres.TransactionSql;
+      },
     ): Promise<Row | null> {
       const at = now.toISOString();
       const terminal = TERMINAL_RUN_STATUSES.has(status);
-      const cond = extra.ifStatus ? [...extra.ifStatus] : null;
-      const rows = await sql`
+      const q: Q = extra.tx ?? sql;
+      const rows = await q`
         update project_agentic_run set
           status = ${status},
           started_at = case when ${status} = 'running' and started_at is null then ${at}::timestamptz else started_at end,
@@ -100,10 +115,10 @@ export function runsStorage(db: Db) {
           latest_error = coalesce(${extra.latestError ?? null}, latest_error),
           latest_error_code = coalesce(${extra.latestErrorCode ?? null}, latest_error_code),
           updated_at = ${at}
-        where id = ${id} ${cond ? sql`and status = any(${cond})` : sql``}
+        where id = ${id} and status = any(${[...extra.ifStatus]})
         returning id`;
       if (!rows.length) return null;
-      return self.get(id);
+      return self.get(id, q);
     },
 
     /**
@@ -111,8 +126,14 @@ export function runsStorage(db: Db) {
      * allocation, so concurrent writers (the turn, a new host message, Stop) never share
      * a seq; the Python service read max(seq)+1 unlocked and could.
      */
-    async appendEvent(runId: string, eventType: string, payload: unknown, now: Date): Promise<Row> {
-      return (await sql.begin(async (tx) => {
+    async appendEvent(
+      runId: string,
+      eventType: string,
+      payload: unknown,
+      now: Date,
+      within?: postgres.TransactionSql,
+    ): Promise<Row> {
+      const write = async (tx: postgres.TransactionSql) => {
         const [run] = await tx`
           select coalesce(last_event_seq, 0) as last from project_agentic_run
           where id = ${runId} for update`;
@@ -129,7 +150,8 @@ export function runsStorage(db: Db) {
           update project_agentic_run set last_event_seq = ${seq}, updated_at = ${now.toISOString()}
           where id = ${runId}`;
         return eventRow(row as Row);
-      })) as Row;
+      };
+      return within ? write(within) : ((await sql.begin(write)) as Row);
     },
 
     async listEvents(runId: string, afterSeq = 0, limit = EVENT_PAGE): Promise<Row[]> {
@@ -141,13 +163,13 @@ export function runsStorage(db: Db) {
       return rows.map((r) => eventRow(r as Row));
     },
 
-    async latestEvent(runId: string, eventType?: string): Promise<Row | null> {
+    async latestEvent(runId: string, eventType?: string, q: Q = sql): Promise<Row | null> {
       const [row] = eventType
-        ? await sql`
+        ? await q`
             select * from project_agentic_run_event
             where project_agentic_run_id = ${runId} and event_type = ${eventType}
             order by seq desc limit 1`
-        : await sql`
+        : await q`
             select * from project_agentic_run_event
             where project_agentic_run_id = ${runId} order by seq desc limit 1`;
       return row ? eventRow(row as Row) : null;

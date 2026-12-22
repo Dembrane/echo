@@ -891,6 +891,8 @@ export const TicketOpenRequest = z.object({
   subject: text(255),
   body: text(8000),
   id: Uuid.optional(),
+  /** Set when asked from the AI models page, which then says when the account asked. */
+  ai_provider: z.enum(["scaleway", "google"]).optional(),
 });
 /** `id` as on TicketOpenRequest, for this one message. */
 export const TicketReplyRequest = z.object({ body: text(8000), id: Uuid.optional() });

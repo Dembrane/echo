@@ -458,6 +458,7 @@ export const ProjectConversationRoute = () => {
 							isFinished={isFinished}
 							isLocked={isLocked}
 							participantName={conversation?.participant_name ?? ""}
+							retranscribeBlocked={conversation?.retranscribe_blocked}
 						/>
 					)}
 				</div>

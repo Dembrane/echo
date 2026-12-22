@@ -1,0 +1,174 @@
+name: e2e-support
+
+# One support ticket end to end, through the real UI and the real API: a customer raises it,
+# staff reply, the customer sees the reply and the badge, and opening the ticket clears it.
+#
+# It takes several minutes, so it stays off pull requests and the merge queue and never gates
+# a merge or a deploy: it runs on each push to main that touches the server or the frontend,
+# every night, and by hand. A failure posts one message to #alerts-ci, the same way platform.yml
+# reports a failed run on main (.github/scripts/ci-notify.sh failure).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dembrane/platform/**"
+      - "dembrane/frontend/**"
+      - "dembrane/infra/**"
+      - ".github/workflows/e2e-support.yml"
+      - ".github/scripts/**"
+  schedule:
+    # 02:17 UTC, outside working hours in Europe.
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Pushes queue behind a running round trip instead of cancelling it, so every failure is seen.
+concurrency:
+  group: e2e-support-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: dembrane/platform
+
+env:
+  REF: ${{ github.sha }}
+
+jobs:
+  # The job owns a whole stack (.github/scripts/e2e-support.sh brings it up and tears it down):
+  # its own Postgres, the migrations, two seeded logins, the bun API, and the built dashboard
+  # served by the web server, which forwards /api so the sign-in cookie stays first-party.
+  e2e-support:
+    name: 22-e2e-support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16
+        env: { POSTGRES_USER: echo, POSTGRES_PASSWORD: echo, POSTGRES_DB: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U echo -d postgres" --health-interval 1s --health-retries 60
+    env:
+      E2E_DB_ADMIN_URL: postgres://echo:echo@localhost:5432/postgres
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { ref: "${{ env.REF }}", persist-credentials: false }
+      # Exact Git tree SHA of dembrane/frontend plus Node version and E2E script hash: skips vite
+      # build on server-only runs with a bundle that is functionally equivalent for the support E2E
+      # round trip (not byte-for-byte identical because vite.config.ts embeds GITHUB_SHA into
+      # __APP_BUILD_ID__ and version.json).
+      - name: Frontend tree hash
+        id: frontend-tree
+        working-directory: .
+        run: echo "sha=$(git rev-parse HEAD:dembrane/frontend)" >> "$GITHUB_OUTPUT"
+      - name: Restore frontend dist cache
+        id: frontend-dist
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/frontend/dist
+          key: frontend-dist-${{ steps.frontend-tree.outputs.sha }}-${{ hashFiles('.tool-versions', '.github/scripts/e2e-support.sh') }}
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: dembrane/platform/.bun-version
+          no-cache: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+      - name: Restore Bun cache
+        id: bun-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ hashFiles('dembrane/platform/bun.lock') }}
+          restore-keys: bun-
+      - name: Set up pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with: { version: 10 }
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .tool-versions
+      - name: Find pnpm store
+        id: pnpm
+        working-directory: dembrane/frontend
+        run: echo "store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Restore pnpm cache
+        id: pnpm-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ steps.pnpm.outputs.store }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+      # The browser the spec drives. Only Chromium: the spec checks behaviour, not rendering.
+      - name: Restore Playwright cache
+        id: playwright-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ runner.os }}-
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Install frontend dependencies
+        working-directory: dembrane/frontend
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        working-directory: dembrane/frontend
+        run: pnpm exec playwright install --with-deps chromium
+      # Brings the stack up, runs the spec, and stops everything it started.
+      - name: Support round trip
+        working-directory: .
+        env:
+          E2E_SKIP_BUILD: ${{ steps.frontend-dist.outputs.cache-hit == 'true' && '1' || '' }}
+        run: .github/scripts/e2e-support.sh
+      - name: Save frontend dist cache
+        if: env.SAVE_CACHE == 'true' && steps.frontend-dist.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/frontend/dist
+          key: frontend-dist-${{ steps.frontend-tree.outputs.sha }}-${{ hashFiles('.tool-versions', '.github/scripts/e2e-support.sh') }}
+      - name: Save pnpm cache
+        if: env.SAVE_CACHE == 'true' && steps.pnpm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ steps.pnpm.outputs.store }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
+      - name: Save Bun cache
+        if: env.SAVE_CACHE == 'true' && steps.bun-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ hashFiles('dembrane/platform/bun.lock') }}
+      - name: Save Playwright cache
+        if: env.SAVE_CACHE == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
+
+  # One message in #alerts-ci per failed run, with the failed step and the run's link.
+  notify-failure:
+    name: 90-notify-failure
+    if: failure()
+    needs: [e2e-support]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Post to #alerts-ci
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_TOKEN: ${{ secrets.SLACK_ALERTS_BOT_TOKEN }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: $GITHUB_WORKSPACE/.github/scripts/ci-notify.sh failure

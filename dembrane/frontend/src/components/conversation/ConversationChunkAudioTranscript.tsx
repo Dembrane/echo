@@ -18,7 +18,7 @@ export const ConversationChunkAudioTranscript = ({
 		id: string;
 		path: string;
 		timestamp: string;
-		transcript: string;
+		transcript: string | null;
 		error: string;
 	};
 	showAudioPlayer?: boolean;
@@ -30,6 +30,9 @@ export const ConversationChunkAudioTranscript = ({
 		chunk.id,
 		showAudioPlayer && !!chunk.path,
 	);
+
+	// Its words are on the part before it; without a player there is nothing to show.
+	if (chunk.transcript === "" && !chunk.error && !showAudioPlayer) return null;
 
 	return (
 		<BaseMessage
@@ -81,7 +84,7 @@ export const ConversationChunkAudioTranscript = ({
 						<Text span c="dimmed" className="italic">
 							{t`Unable to process this chunk`}
 						</Text>
-					) : !chunk.transcript ? (
+					) : chunk.transcript == null ? (
 						<Text span c="dimmed" className="italic">
 							{t`Transcribing...`}
 						</Text>

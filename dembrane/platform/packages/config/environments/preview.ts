@@ -1,7 +1,8 @@
 import type { Environment } from "../src";
 
-// PR previews. Each deploy sets its own hosts (.github/scripts/deploy-env.sh); these are the defaults
-// a process without them falls back to.
+// PR previews. Nothing deploys this environment any more; it stays until the preview-only code
+// (the preview seed and the PREVIEW_* keys) goes too. A process without its own hosts falls back
+// to these.
 export default {
   http: {
     // The preview load balancer's address (dembrane/infra/preview/lb.tf).
@@ -14,8 +15,7 @@ export default {
     docsUrl: "https://docs.staging.dembrane.com",
   },
   database: { poolMax: 3, queuePoolMax: 2 },
-  observability: { gcpProject: "dembrane-web-previews", traceSampleRatio: 0 },
-  llm: { vertexProject: "dembrane-web-previews" },
+  observability: { traceSampleRatio: 0 },
   auth: { cookiePrefix: "dembrane-preview" },
   web: { apiOrigin: "https://echo-preview-api-218237812097.europe-west4.run.app" },
   // Preview has never delivered project webhooks. The default turned on to match prod;

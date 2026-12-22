@@ -324,7 +324,14 @@ export async function suggestions(
   await d.requireAiBudget(projectId, d.now(), access.tier);
   await d.limiter.check(SUGGESTIONS_LIMIT, projectId);
   return {
-    suggestions: await generateSuggestions(d, projectId, chatId, chat.chat_mode, language),
+    suggestions: await generateSuggestions(
+      d,
+      projectId,
+      chatId,
+      chat.chat_mode,
+      language,
+      who.directusUserId,
+    ),
   };
 }
 

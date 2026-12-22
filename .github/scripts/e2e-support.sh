@@ -39,11 +39,13 @@ mkdir -p "$E2E_LOG_DIR"
 
 api_pid=
 web_pid=
+build_pid=
 cleanup() {
   local code=$?
+  [ -n "$build_pid" ] && kill "$build_pid" 2>/dev/null || true
   [ -n "$api_pid" ] && kill "$api_pid" 2>/dev/null || true
   [ -n "$web_pid" ] && kill "$web_pid" 2>/dev/null || true
-  wait "$api_pid" "$web_pid" 2>/dev/null || true
+  wait "$build_pid" "$api_pid" "$web_pid" 2>/dev/null || true
   (cd "$platform" && bun apps/migrate/src/e2e-support-seed.ts down) || true
   if [ "$code" -ne 0 ]; then
     for log in "$E2E_LOG_DIR"/*.log; do
@@ -68,6 +70,15 @@ wait_for() {
   return 1
 }
 
+# Build the dashboard in parallel with DB seeding and API startup: vite build needs neither.
+# A built bundle, not the dev server: the first page of a cold dev server compiles for as long
+# as the test is allowed to run.
+if [ "${E2E_SKIP_BUILD:-}" != "1" ]; then
+  echo "--- build the dashboard (background)"
+  (cd "$frontend" && pnpm exec vite build) >"$E2E_LOG_DIR/build.log" 2>&1 &
+  build_pid=$!
+fi
+
 echo "--- database $E2E_DB_NAME"
 (cd "$platform" && bun apps/migrate/src/e2e-support-seed.ts up)
 
@@ -91,11 +102,10 @@ echo "--- api on :$E2E_API_PORT"
 api_pid=$!
 wait_for "$api_url/health" api
 
-# The dashboard, built once and served by the web server. A built bundle, not the dev server:
-# the first page of a cold dev server compiles for as long as the test is allowed to run.
-if [ "${E2E_SKIP_BUILD:-}" != "1" ]; then
-  echo "--- build the dashboard"
-  (cd "$frontend" && pnpm exec vite build) >"$E2E_LOG_DIR/build.log" 2>&1
+if [ -n "$build_pid" ]; then
+  echo "--- wait for dashboard build"
+  wait "$build_pid"
+  build_pid=
 fi
 
 echo "--- dashboard on :$E2E_WEB_PORT"

@@ -12,7 +12,11 @@ export const combineUserChunks = (
 	return {
 		data: {
 			...chunks[0].data,
-			transcript: chunks.map((c) => c.data.transcript).join("..."),
+			// A part read together with the one before it has no words of its own.
+			transcript: chunks
+				.map((c) => c.data.transcript)
+				.filter((text) => text !== "")
+				.join("..."),
 		},
 		timestamp: chunks[0].timestamp,
 		type: "user_chunk" as const,

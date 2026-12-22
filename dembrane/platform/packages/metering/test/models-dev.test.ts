@@ -77,6 +77,15 @@ const configuredModels = (): Set<string> => {
     for (const k of ["compatTextFast", "compatMultiModalFast", "compatMultiModalPro"] as const)
       for (const m of value(k) as string[]) out.add(`openai-compatible/${m}`);
     out.add(`openai-compatible/${value("compatEmbeddingModel")}`);
+    // Every model an account can choose.
+    for (const k of ["googleTranscriptionModels", "googleFastModels", "googleSmartModels"] as const)
+      for (const m of value(k) as string[]) out.add(`vertex/${m}`);
+    for (const k of [
+      "scalewayTranscriptionModels",
+      "scalewayFastModels",
+      "scalewaySmartModels",
+    ] as const)
+      for (const m of value(k) as string[]) out.add(`openai-compatible/${m}`);
   }
   const speech = (p: { provider: string; model: string }) =>
     `${p.provider === "gemini" ? "vertex" : "openai-compatible"}/${p.model}`;

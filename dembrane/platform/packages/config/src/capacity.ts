@@ -23,6 +23,8 @@ export const FIXED_CONNECTIONS = {
   workerQueueClient: 2,
   /** Worker: executor heartbeat and dead-worker sweep (packages/queue/src/recovery.ts). */
   workerHeartbeat: 2,
+  /** Worker: the session scheduled runs lock on (packages/queue/src/schedule-lock.ts). */
+  workerScheduleLocks: 1,
   /** Migration job, one per rollout: its largest pool is DBOS's schema install. */
   migrate: 3,
   /** Cloud SQL keeps these for its own superuser (superuser_reserved_connections). */
@@ -52,7 +54,8 @@ export const perWorker = (p: Pools) =>
   p.poolMax +
   p.queuePoolMax +
   FIXED_CONNECTIONS.workerQueueClient +
-  FIXED_CONNECTIONS.workerHeartbeat;
+  FIXED_CONNECTIONS.workerHeartbeat +
+  FIXED_CONNECTIONS.workerScheduleLocks;
 
 /** Room kept for rollouts (old revisions draining), a psql session and one-off scripts. */
 export const headroom = (maxConnections: number) => Math.max(5, Math.ceil(maxConnections * 0.1));

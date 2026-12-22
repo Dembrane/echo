@@ -125,7 +125,7 @@ export const UserHomeView = () => {
 								style={{ color: roles.action }}
 								data-testid="sidebar-create-org"
 							>
-								<Plus size={16} />
+								<Plus size={16} className="shrink-0" />
 								<span className="truncate">
 									<Trans>Set up your organisation</Trans>
 								</span>

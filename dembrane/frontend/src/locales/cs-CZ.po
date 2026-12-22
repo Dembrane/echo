@@ -29,6 +29,16 @@ msgstr "Preparing your dashboard"
 msgid "Welcome back"
 msgstr "Vítejte zpět"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+#~ msgid "participant.modal.uploading"
+#~ msgstr "Uploading audio..."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RecordingInterruptedModal.tsx
+#~ msgid "participant.modal.interruption.uploading"
+#~ msgstr "Uploading audio..."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} pozastaveno"
@@ -120,6 +130,11 @@ msgstr "{0, plural, one {# zastavené audio} few {# zastavená audia} other {# z
 #: src/components/project/hooks/index.ts
 msgid "{0, plural, one {# conversation could not be added to this chat.} other {# conversations could not be added to this chat.}}"
 msgstr "{0, plural, one {# rozhovor se do tohoto chatu nepodařilo přidat.} few {# rozhovory se do tohoto chatu nepodařilo přidat.} other {# rozhovorů se do tohoto chatu nepodařilo přidat.}}"
+
+#. placeholder {0}: note.omitted
+#: src/components/chat/ChatHistoryMessage.tsx
+msgid "{0, plural, one {# conversation did not fit and was left out.} other {# conversations did not fit and were left out.}}"
+msgstr "{0, plural, one {# rozhovor se nevešel a byl vynechán.} few {# rozhovory se nevešly a byly vynechány.} other {# rozhovorů se nevešlo a bylo vynecháno.}}"
 
 #. placeholder {0}: hiddenConversations.size
 #: src/components/map/MapPage.tsx
@@ -320,6 +335,11 @@ msgstr "{0, plural, one {Zobrazit změny (# pole)} few {Zobrazit změny (# pole)
 #: src/components/conversation/SelectAllConfirmationModal.tsx
 msgid "select.all.modal.tags"
 msgstr "{0, plural, one {Tag:} other {Tags:}}"
+
+#. placeholder {0}: note.summarized
+#: src/components/chat/ChatHistoryMessage.tsx
+msgid "{0, plural, one {To fit this chat, # conversation was read as a summary, without its exact words.} other {To fit this chat, # conversations were read as summaries, without their exact words.}}"
+msgstr "{0, plural, one {Aby se tento chat vešel, byl # rozhovor přečten jako shrnutí, bez přesných slov.} few {Aby se tento chat vešel, byly # rozhovory přečteny jako shrnutí, bez přesných slov.} other {Aby se tento chat vešel, bylo # rozhovorů přečteno jako shrnutí, bez přesných slov.}}"
 
 #. placeholder {0}: contextToBeAdded.conversations.length
 #: src/routes/project/chat/ProjectChatRoute.tsx
@@ -902,6 +922,22 @@ msgstr "{place}, v {time}"
 #~ msgid "{previewName} is responsible for how your data is used in this project. dembrane processes your conversation on their behalf."
 #~ msgstr "{previewName} odpovídá za to, jak jsou vaše údaje v tomto projektu použity. dembrane zpracovává váš rozhovor jejich jménem."
 
+#: src/components/ai-provider/hooks.ts
+msgid "{price} / hr"
+msgstr "{price} / hod."
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "{price} per hour"
+#~ msgstr "{price} za hodinu"
+
+#: src/components/ai-provider/changes.ts
+msgid "{provider} allowed"
+msgstr "{provider} povoleno"
+
+#: src/components/ai-provider/changes.ts
+msgid "{provider} no longer allowed"
+msgstr "{provider} již není povoleno"
+
 #: src/components/results/resultContent.ts
 msgid "{quotes, plural, one {# quote from {name}} other {# quotes from {name}}}"
 msgstr "{quotes, plural, one {# citace z {name}} few {# citace z {name}} many {# citace z {name}} other {# citací z {name}}}"
@@ -961,6 +997,10 @@ msgstr "{settings, plural, one {Navrženo # nastavení.} few {Navržena # nastav
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "{share} of the total"
 msgstr "{share} z celku"
+
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "{stayingName} will stay signed in. Your other devices will be signed out."
+msgstr "{stayingName} zůstane přihlášené. Ostatní vaše zařízení budou odhlášena."
 
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "{stored} min"
@@ -1037,6 +1077,10 @@ msgstr "+{0} more"
 #: src/features/support/staff/labels.ts
 msgid "< 1 min"
 msgstr "< 1 min"
+
+#: src/components/ai-provider/hooks.ts
+msgid "~{price} at last month's usage"
+msgstr "~{price} podle využití za minulý měsíc"
 
 #. placeholder {0}: product.extra_price_eur
 #. placeholder {1}: product.included_participants
@@ -1200,6 +1244,10 @@ msgstr "Nový bezplatný tarif"
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
+#: src/components/release/releases.ts
+#~ msgid "A new workspace opens on Create project, ready for your first project."
+#~ msgstr "Nový pracovní prostor se otevře na Vytvořit projekt, připravený pro váš první projekt."
+
 #: src/components/workspace/gateWalls.ts
 msgid "A paid plan gives you more AI every month."
 msgstr "Placený tarif vám zajistí více AI každý měsíc."
@@ -1303,6 +1351,14 @@ msgstr "a workspace"
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "About"
 msgstr "Údaje"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "About {price} at last month's use"
+#~ msgstr "Asi {price} podle využití za minulý měsíc"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "About a third fewer errors in our tests"
+#~ msgstr "V našich testech asi o třetinu méně chyb"
 
 #: src/routes/project/CreateProjectRoute.tsx
 msgid "About key terms"
@@ -1932,6 +1988,13 @@ msgstr "Funkce AI a nové nahrávky jsou pozastaveny do {resetDay}."
 msgid "AI features and new recordings are paused until next month."
 msgstr "Funkce AI a nové nahrávky jsou pozastaveny do příštího měsíce."
 
+#: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/components/ai-provider/hooks.ts
+#: src/components/ai-provider/Overview.tsx
+msgid "AI models"
+msgstr "Modely AI"
+
 #: src/components/workspace/FreeAllowanceCard.tsx
 msgid "AI this month"
 msgstr "AI tento měsíc"
@@ -2122,6 +2185,14 @@ msgstr "Stále aktivní, běží na našem webu"
 msgid "Always on. The screen opens here, so the room has something to read while the rest gets ready."
 msgstr "Stále aktivní. Obrazovka se otevře zde, aby si účastníci v místnosti měli co číst, než se zbytek připraví."
 
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "American"
+#~ msgstr "Americký"
+
+#: src/components/ai-provider/hooks.ts
+msgid "American company, data centres in the EU"
+msgstr "Americká společnost, datová centra v EU"
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/billing/BillingManager.tsx
 msgid "Amount"
@@ -2197,6 +2268,8 @@ msgid "Analyse now"
 msgstr "Analyzovat hned"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/components/ai-provider/hooks.ts
 msgid "Analysis"
 msgstr "Analýza"
 
@@ -2388,6 +2461,7 @@ msgid "Approaching a limit this month"
 msgstr "Approaching a limit this month"
 
 #. placeholder {0}: input.length.toLocaleString()
+#: src/components/chat/messageLimit.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Approaching limit: {0} / 32,000 characters"
 msgstr "Blížíte se k limitu: {0} / 32 000 znaků"
@@ -2512,6 +2586,7 @@ msgstr "Sjednáno s dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/components/ai-provider/hooks.ts
 msgid "Ask"
 msgstr "Ask"
 
@@ -2539,6 +2614,10 @@ msgstr "Požádejte správce pracovního prostoru o pozvání tohoto spolupracov
 #~ msgid "Ask a workspace admin to turn this on."
 #~ msgstr "Požádejte správce pracovního prostoru o zapnutí této možnosti."
 
+#: src/components/ai-provider/parts.tsx
+msgid "Ask about {name}"
+msgstr "Zeptat se na {name}"
+
 #: src/components/chat/AgenticIntroModal.tsx
 msgid "Ask about the app."
 msgstr "Zeptejte se na aplikaci."
@@ -2555,6 +2634,10 @@ msgstr "Zeptejte se na své rozhovory..."
 #: src/features/processes/copy.ts
 msgid "Ask could not answer"
 msgstr "Ask nedokázal odpovědět"
+
+#: src/components/release/releases.ts
+#~ msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
+#~ msgstr "Zeptejte se podpory dembrane na cokoliv přes Help na postranním panelu. Odpovídáme v aplikaci i e-mailem."
 
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Ask for email?"
@@ -2584,6 +2667,10 @@ msgstr "Požádat účastníky o jméno"
 msgid "ask the assistant"
 msgstr "zeptat se asistenta"
 
+#: src/components/release/releases.ts
+#~ msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
+#~ msgstr "Zeptejte se nás na cokoli přes Podporu v nabídce Help na postranním panelu. Odpovídáme v aplikaci i e-mailem."
+
 #: src/features/support/SupportRoute.tsx
 msgid "Ask us anything. We answer here and email you when we do."
 msgstr "Zeptejte se na cokoliv. Odpovíme vám zde a dáme vědět e-mailem."
@@ -2591,6 +2678,10 @@ msgstr "Zeptejte se na cokoliv. Odpovíme vám zde a dáme vědět e-mailem."
 #: src/components/agent-access/YourOrganisations.tsx
 msgid "Ask your admin"
 msgstr "Požádejte svého správce"
+
+#: src/components/ai-provider/parts.tsx
+msgid "Asked on {date}"
+msgstr "Požádáno dne {date}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Assign"
@@ -2790,6 +2881,11 @@ msgstr "Avatar updated"
 msgid "Avg low-dim distance (default: 10)"
 msgstr "Prům. nízko-dim. vzdálenost (výchozí: 10)"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+msgid "participant.modal.upload_awaiting_connection"
+msgstr "Čeká se na připojení: odesláno {sent} z {total, plural, one {# části} few {# částí} many {# části} other {# částí}}"
+
 #: src/components/conversation/StatePill.tsx
 #: src/components/conversation/LiveMonitorSection.tsx
 msgid "Away"
@@ -2911,7 +3007,6 @@ msgstr "Než odkaz nasdílíte účastníkům"
 #: src/components/report/CreateReportForm.tsx
 #: src/components/project/ProjectExperimentalSection.tsx
 #: src/components/map/MapPage.tsx
-#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/chat/ChatModeSelector.tsx
 #: src/components/chat/AgenticIntroModal.tsx
 #: src/components/agent-access/AgentAccessSection.tsx
@@ -3051,9 +3146,18 @@ msgstr "Opravy chyb"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Build custom dashboards with real-time conversation data"
 
+#: src/components/ai-provider/changes.ts
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "By"
+msgstr "Kdo"
+
 #: src/components/common/MoveHistory.tsx
 msgid "by {by}"
 msgstr "od {by}"
+
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "By {who}"
+msgstr "Od: {who}"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "By account"
@@ -3248,6 +3352,10 @@ msgstr "Canvas"
 msgid "Canvas {name}"
 msgstr "Plátno {name}"
 
+#: src/components/ai-provider/hooks.ts
+msgid "Canvas and host guide"
+msgstr "Plátno a průvodce hostitele"
+
 #: src/components/canvas/hooks/index.ts
 msgid "Canvas freshness updated"
 msgstr "Aktuálnost plátna byla aktualizována"
@@ -3292,6 +3400,9 @@ msgid "Certified training for teams using dembrane in high-risk settings. A sepa
 msgstr "Certifikované školení pro týmy používající dembrane ve vysoce rizikových prostředích. Samostatný produkt, účtovaný za sezení."
 
 #: src/components/billing/BillingManager.tsx
+#: src/components/ai-provider/changes.ts
+#: src/components/ai-provider/Overview.tsx
+#: src/components/ai-provider/ChangesTable.tsx
 msgid "Change"
 msgstr "Změnit"
 
@@ -3320,6 +3431,12 @@ msgstr "Change in workspace settings"
 #: src/components/language/LanguagePicker.tsx
 msgid "Change language"
 msgstr "Change language"
+
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/components/ai-provider/hooks.ts
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Change log"
+msgstr "Historie změn"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Change organisation role?"
@@ -3374,6 +3491,10 @@ msgstr "Změnil(a)"
 msgid "Changemaker plan takes it off"
 msgstr "Tarif Changemaker to odstraní"
 
+#: src/components/ai-provider/ChangesTable.tsx
+#~ msgid "Changes"
+#~ msgstr "Změny"
+
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "Changes applied. You can fine-tune them anytime in project settings."
 msgstr "Změny byly použity. Kdykoli je můžete upravit v nastavení projektu."
@@ -3422,6 +3543,10 @@ msgstr "Chat {name}"
 msgid "Chat | dembrane"
 msgstr "Chat | dembrane"
 
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Chat and reports."
+#~ msgstr "Chat a zprávy."
+
 #: src/components/release/releaseHistory.ts
 msgid "Chat context includes conversation dates and durations."
 msgstr "Kontext chatu zahrnuje data a délku rozhovorů."
@@ -3459,6 +3584,10 @@ msgstr "Návrhy v chatu se už nezasekávají při načítání."
 msgid "Chat templates stay visible while you work."
 msgstr "Šablony chatu zůstávají při práci viditelné."
 
+#: src/components/ai-provider/hooks.ts
+msgid "chat titles and suggestions"
+msgstr "názvy chatů a návrhy"
+
 #: src/components/release/releaseHistory.ts
 msgid "Chat warns before sending a message over the character limit."
 msgstr "Chat před odesláním upozorní na překročení limitu znaků."
@@ -3466,6 +3595,14 @@ msgstr "Chat před odesláním upozorní na překročení limitu znaků."
 #: src/components/release/PilotHistory.tsx
 msgid "Chat with individual conversations."
 msgstr "Chat s jednotlivými konverzacemi."
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Chat, reports and summaries."
+#~ msgstr "Chat, zprávy a shrnutí."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Chat, summaries, reports and the map"
+#~ msgstr "Chat, shrnutí, zprávy a mapa"
 
 #: src/features/support/staff/labels.ts
 msgid "Chat: {name}"
@@ -3860,6 +3997,10 @@ msgstr "Common use cases:"
 msgid "Compact footnotes keep conversation sources within reach."
 msgstr "Kompaktní poznámky pod čarou drží zdroje z rozhovorů po ruce."
 
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Company"
+#~ msgstr "Společnost"
+
 #: src/components/chat/templates.ts
 msgid "Compare & Contrast"
 msgstr "Compare & Contrast"
@@ -3933,6 +4074,10 @@ msgstr "Před sdílením odkazu pro účastníky potvrďte, kdo tento projekt po
 msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Potvrďte v Přehledu, kdo tento projekt pořádá, abyste odemkli QR kód."
 
+#: src/components/release/releases.ts
+#~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
+#~ msgstr "Před sdílením nového projektu potvrďte název své organizace, aby účastníci na obrazovce souhlasu viděli, kdo projekt pořádá."
+
 #: src/routes/auth/Register.tsx
 msgid "Confirm your password"
 msgstr "Potvrďte své heslo"
@@ -3972,13 +4117,17 @@ msgstr "Connection issue"
 msgid "Connection lost. Reload for the answer."
 msgstr "Spojení ztraceno. Načtěte znovu pro odpověď."
 
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+msgid "Connection lost. Your audio will continue to be saved on device."
+msgstr "Spojení ztraceno. Váš zvuk se bude dál ukládat do zařízení."
+
 #: src/components/agent-access/hooks/index.ts
 msgid "Connection revoked"
 msgstr "Připojení bylo zrušeno"
 
 #: src/components/common/ConnectionHealthStatus.tsx
-msgid "Connection unhealthy"
-msgstr "Connection unhealthy"
+#~ msgid "Connection unhealthy"
+#~ msgstr "Connection unhealthy"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 #: src/components/map/panels/SpotlightPanel.tsx
@@ -4154,6 +4303,10 @@ msgstr "Podrobnosti o stavu rozhovoru"
 msgid "Conversation status includes upload progress."
 msgstr "Stav rozhovoru nyní zobrazuje průběh nahrávání."
 
+#: src/components/ai-provider/hooks.ts
+msgid "conversation summaries"
+msgstr "souhrny rozhovorů"
+
 #: src/components/release/releaseHistory.ts
 msgid "Conversation summaries no longer hang in the affected processing cases."
 msgstr "Shrnutí rozhovorů se už v dotčených případech zpracování nezasekávají."
@@ -4169,6 +4322,10 @@ msgstr "Conversation tags"
 #: src/components/release/releaseHistory.ts
 msgid "Conversation tags are easier to read."
 msgstr "Štítky rozhovorů jsou lépe čitelné."
+
+#: src/components/ai-provider/hooks.ts
+msgid "conversation titles and tags"
+msgstr "názvy rozhovorů a štítky"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Conversation transcribed"
@@ -4726,6 +4883,10 @@ msgstr "Tmavý režim"
 msgid "Dashboard URL (direct link to conversation overview)"
 msgstr "Dashboard URL (direct link to conversation overview)"
 
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Data centres"
+#~ msgstr "Datová centra"
+
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx
 msgid "Data owner email"
@@ -5267,6 +5428,10 @@ msgstr "Stahuj audio a organizuj rozhovory"
 msgid "Download audio from conversations."
 msgstr "Stáhněte si zvuk z rozhovorů."
 
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "Download CSV"
+msgstr "Stáhnout CSV"
+
 #: src/routes/project/HostGuidePage.tsx
 #: src/components/sharing/Share.tsx
 msgid "Download event printouts"
@@ -5754,9 +5919,21 @@ msgstr "Odhadované náklady"
 msgid "Estimated total: €{estimated}"
 msgstr "Odhadem celkem: {estimated} €"
 
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "EU"
+#~ msgstr "EU"
+
 #: src/lib/tiers.ts
 msgid "EU hosted LLMs included"
 msgstr "Včetně LLM hostovaných v EU"
+
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "European"
+#~ msgstr "Evropský"
+
+#: src/components/ai-provider/hooks.ts
+msgid "European company, data centres in Paris"
+msgstr "Evropská společnost, datová centra v Paříži"
 
 #: src/components/pricing/questions.ts
 msgid "Event help from the dembrane team"
@@ -5902,6 +6079,10 @@ msgstr "Explore"
 #: src/components/release/releases.ts
 msgid "Explore can draw on other groups in the project. Turn it off under Cross-pollination."
 msgstr "Explore může čerpat z dalších skupin v projektu. Vypni to pod Vzájemné opylení."
+
+#: src/components/ai-provider/hooks.ts
+msgid "Explore in the portal"
+msgstr "Explore na portálu"
 
 #: src/components/release/releaseHistory.ts
 msgid "Explore recurring themes in the Library"
@@ -6072,8 +6253,8 @@ msgid "Failed to mark announcement as unread"
 msgstr "Failed to mark announcement as unread"
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
-msgid "Failed to reconnect. Please try reloading the page."
-msgstr "Failed to reconnect. Please try reloading the page."
+#~ msgid "Failed to reconnect. Please try reloading the page."
+#~ msgstr "Failed to reconnect. Please try reloading the page."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Failed to regenerate the summary. Please try again later."
@@ -6136,6 +6317,10 @@ msgstr "Ucházející heslo"
 #: src/components/map/renderers/LocalMapGraph.tsx
 msgid "Far pair repulsion: {0}"
 msgstr "Odpuzování vzdálených párů: {0}"
+
+#: src/components/ai-provider/hooks.ts
+msgid "Fast model"
+msgstr "Rychlý model"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx
@@ -7083,6 +7268,10 @@ msgstr "Nápady zmíněné jen krátce, na kterých může záležet."
 msgid "Idle"
 msgstr "Neaktivní"
 
+#: src/components/release/releases.ts
+#~ msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
+#~ msgstr "Když účastníkovi vypadne připojení nebo se mu restartuje telefon, nahrávka zůstane v zařízení a nahraje se, jakmile bude znovu online."
+
 #. placeholder {0}: requestPasswordResetMutation.variables
 #: src/routes/auth/RequestPasswordReset.tsx
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
@@ -7172,6 +7361,11 @@ msgstr "Probíhá"
 msgid "In the analysis"
 msgstr "V analýze"
 
+#: src/components/ai-provider/Overview.tsx
+#: src/components/ai-provider/Overview.tsx
+msgid "In use"
+msgstr "Používá se"
+
 #: src/routes/settings/AgentConsentRoute.tsx
 msgid "In which organisations"
 msgstr "Ve kterých organizacích"
@@ -7204,6 +7398,10 @@ msgstr "vč. {deleted} ze smazaných účtů"
 msgid "Include portal link"
 msgstr "Include portal link"
 
+#: src/components/ai-provider/ProviderModelPicker.tsx
+msgid "Included"
+msgstr "V ceně"
+
 #: src/components/workspace/UsageCard.tsx
 msgid "Included hours used up"
 msgstr "Included hours used up"
@@ -7211,6 +7409,11 @@ msgstr "Included hours used up"
 #: src/components/workspace/OrganisationUsageRollup.tsx
 msgid "Included hours used up this month"
 msgstr "Included hours used up this month"
+
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/Overview.tsx
+msgid "Included in your plan"
+msgstr "Zahrnuto ve vašem tarifu"
 
 #: src/components/map/attributes.ts
 msgid "Inconclusive"
@@ -8353,6 +8556,10 @@ msgstr "Mapa"
 msgid "Map | dembrane"
 msgstr "Mapa | dembrane"
 
+#: src/components/ai-provider/hooks.ts
+msgid "Map and fact-checks"
+msgstr "Mapa a ověřování faktů"
+
 #: src/components/results/ResultsList.tsx
 msgid "Map arguments"
 msgstr "Argumenty z Map"
@@ -8573,6 +8780,7 @@ msgstr "Paměť odstraněna"
 msgid "Message"
 msgstr "Zpráva"
 
+#: src/components/chat/messageLimit.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Zpráva je příliš dlouhá (maximum je 32 000 znaků). Připojte prosím rozhovory jako přílohu nebo zprávu zkraťte."
@@ -8650,6 +8858,20 @@ msgstr "měs."
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Mode"
 msgstr "Mode"
+
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/Overview.tsx
+msgid "Model"
+msgstr "Model"
+
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Models"
+#~ msgstr "Modely"
+
+#: src/components/ai-provider/Overview.tsx
+msgid "Models: {models}"
+msgstr "Modely: {models}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Mollie is not configured in this environment, so no live transactions are shown. The dashboard link still points to the right Mollie environment."
@@ -9145,6 +9367,10 @@ msgstr "Pro aktuální jazyk a sekci není k dispozici žádná karta."
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "No change"
 msgstr "Beze změny"
+
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "No changes yet."
+msgstr "Zatím žádné změny."
 
 #. js-lingui-explicit-id
 #: src/components/chat/ChatAccordion.tsx
@@ -9758,6 +9984,14 @@ msgstr "Zatím nevím."
 msgid "Not trained"
 msgstr "Neproškoleno"
 
+#: src/components/ai-provider/Overview.tsx
+msgid "Not turned on"
+msgstr "Vypnuto"
+
+#: src/components/ai-provider/ProviderModelPicker.tsx
+msgid "Not turned on for your organisation."
+msgstr "Pro vaši organizaci není zapnuto."
+
 #: src/components/billing/BillingManager.tsx
 msgid "Not using it enough"
 msgstr "Nepoužívám ho dost často"
@@ -9879,6 +10113,10 @@ msgstr "Pozorovatelé jsou bezplatní hosté s přístupem pouze pro čtení. Ch
 #: src/components/invite/InviteModal.tsx
 msgid "Observers are only available in workspaces for an external client. Pick only external-client workspaces, or choose a different role."
 msgstr "Pozorovatelé jsou k dispozici pouze v pracovních prostorech pro externí klienty. Vyberte pouze pracovní prostory pro externí klienty nebo zvolte jinou roli."
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Observers can't retranscribe conversations"
+msgstr "Pozorovatelé nemohou rozhovory znovu přepsat"
 
 #: src/components/results/curate/CurateTabs.tsx
 #: src/components/common/settingChange.tsx
@@ -10045,6 +10283,10 @@ msgstr "Přikládat lze jen obrázky"
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
 msgstr "Pracovní prostory mohou vytvářet pouze správci a vlastníci organizace. Požádejte správce své organizace o vytvoření, nebo o přidělení vyšších práv."
 
+#: src/components/chat/ChatHistoryMessage.tsx
+msgid "Only the latest messages of this chat were read."
+msgstr "Přečteny byly jen nejnovější zprávy tohoto chatu."
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Only the people you add can see it. The organisation owner can also find and join."
 msgstr "Uvidí jej pouze lidé, které přidáte. Vlastník organizace ho může také najít a připojit se."
@@ -10089,6 +10331,10 @@ msgstr "Only workspace admins can change these settings. Ask an admin if somethi
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Only you can see this workspace."
 msgstr "Tento pracovní prostor vidíte pouze vy."
+
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "Only your most recently active other device will stay signed in."
+msgstr "Přihlášené zůstane jen vaše jiné zařízení, které bylo naposledy aktivní."
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx
@@ -10172,6 +10418,10 @@ msgstr "Otevřít mapu"
 #: src/features/sidebar/shell/SidebarHeader.tsx
 msgid "Open menu"
 msgstr "Otevřít nabídku"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Open model"
+#~ msgstr "Otevřený model"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Open Mollie dashboard"
@@ -10545,6 +10795,7 @@ msgstr "Přepsat pro tento projekt"
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/views/org/OrgSecurityView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
@@ -10586,6 +10837,15 @@ msgstr "Zaplaceno"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Paid plan"
 msgstr "Placený tarif"
+
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/Overview.tsx
+msgid "Paid separately"
+msgstr "Placeno zvlášť"
+
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Paris"
+#~ msgstr "Paříž"
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "Part of an email, name, organisation or workspace"
@@ -10664,6 +10924,10 @@ msgstr "Účastníkům se před ukončením rozhovoru zobrazí připomínka k ov
 #: src/components/project/ShareGateModal.tsx
 msgid "Participants see this exact name before recording starts."
 msgstr "Účastníci uvidí přesně tento název před zahájením nahrávání."
+
+#: src/components/release/releases.ts
+#~ msgid "Participants using the portal in Italian no longer see parts of it in English."
+#~ msgstr "Kdo používá portál v italštině, už v něm nevidí části v angličtině."
 
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Participants will be able to select tags when creating conversations"
@@ -11055,6 +11319,7 @@ msgstr "Špatná odpověď"
 #: src/components/popcorn/PopcornIntroModal.tsx
 #: src/components/map/attributes.ts
 #: src/components/map/attributes.ts
+#: src/components/ai-provider/hooks.ts
 msgid "Popcorn"
 msgstr "Popcorn"
 
@@ -11081,6 +11346,14 @@ msgstr "Popcorn připraven v {ready}"
 #: src/components/popcorn/PopcornIntroModal.tsx
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn ukazuje publiku jeho vlastní slova, zatímco ještě mluví: živé snímky z rozhovorů v tomto projektu pro velkou obrazovku. Funkce je v rané fázi a můžete ji v nastavení projektu kdykoli vypnout."
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Popcorn, summaries and other quick tasks."
+#~ msgstr "Popcorn, shrnutí a další rychlé úkoly."
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Popcorn, titles, tags and suggestions."
+#~ msgstr "Popcorn, názvy, štítky a návrhy."
 
 #: src/components/workspace/TierStatusBadge.tsx
 msgid "Popular"
@@ -11259,6 +11532,10 @@ msgstr "Předchozí stránka"
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Previous ticket"
 msgstr "Předchozí požadavek"
+
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Price"
+#~ msgstr "Cena"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
@@ -11469,6 +11746,10 @@ msgstr "Project Overview | dembrane"
 msgid "project settings"
 msgstr "nastavení projektu"
 
+#: src/components/ai-provider/hooks.ts
+msgid "project setup suggestions"
+msgstr "návrhy nastavení projektu"
+
 #: src/components/billing/BillingManager.tsx
 msgid "Projected monthly total"
 msgstr "Předpokládaný měsíční součet"
@@ -11531,9 +11812,19 @@ msgstr "Zabezpečte přihlášení pomocí dvoufaktorového ověření."
 msgid "Proudly hosted in the EU"
 msgstr "S hrdostí hostováno v EU"
 
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Provider"
+msgstr "Poskytovatel"
+
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Provider: {provider}"
 msgstr "Poskytovatel: {provider}"
+
+#: src/components/ai-provider/Overview.tsx
+msgid "Providers"
+msgstr "Poskytovatelé"
 
 #: src/components/sharing/StatusLine.tsx
 #: src/components/sharing/Share.tsx
@@ -11914,6 +12205,10 @@ msgstr "Nahrávání před dokončením čeká na nahrání zvuku, což zabraňu
 #: src/components/project/RecordingPausedNotice.tsx
 msgid "Recordings are paused for this project on the free plan. New recordings go to {name}."
 msgstr "V tarifu Free je nahrávání pro tento projekt pozastaveno. Nové nahrávky se ukládají do projektu {name}."
+
+#: src/components/release/releases.ts
+#~ msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
+#~ msgstr "Nahrávky zůstávají v zařízení účastníka, dokud se nenahrají, takže se při výpadku připojení ani restartu telefonu nic neztratí."
 
 #: src/components/pricing/bookingPrefill.ts
 #: src/components/pricing/PricingBookingStep.tsx
@@ -12320,6 +12615,10 @@ msgstr "Zpráva aktualizována"
 msgid "Report updated · {0}"
 msgstr "Zpráva aktualizována · {0}"
 
+#: src/components/ai-provider/hooks.ts
+msgid "reports"
+msgstr "zprávy"
+
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Reports"
 msgstr "Reports"
@@ -12590,6 +12889,7 @@ msgstr "znovu přepsat rozhovor"
 
 #: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
+#: src/components/conversation/RetranscribeConversation.tsx
 msgid "Retranscribe conversation"
 msgstr "Retranscribe conversation"
 
@@ -12833,6 +13133,7 @@ msgid "Save billing details"
 msgstr "Uložit fakturační údaje"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
 msgid "Save changes"
 msgstr "Uložit změny"
 
@@ -12852,6 +13153,7 @@ msgstr "Save template"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx
 #: src/components/conversation/ConversationDrilldownModal.tsx
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
 msgid "Saved"
 msgstr "Saved"
 
@@ -13986,6 +14288,10 @@ msgstr "Skipped because the selection was too large."
 msgid "Slack community"
 msgstr "Slack community"
 
+#: src/components/ai-provider/hooks.ts
+msgid "Smart model"
+msgstr "Chytrý model"
+
 #: src/components/release/releaseHistory.ts
 msgid "Smoother recording and quicker questions"
 msgstr "Plynulejší nahrávání a rychlejší otázky"
@@ -14019,6 +14325,10 @@ msgstr "Část nedávného zvuku se nepodařilo přepsat. Nahrávka je uložená
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Someone"
 msgstr "Someone"
+
+#: src/features/support/staff/TicketPanes.tsx
+msgid "Someone changed this ticket just now. Check the latest, then choose again."
+msgstr "Někdo právě změnil tento tiket. Zkontrolujte nejnovější verzi a pak vyberte znovu."
 
 #: src/components/results/ResultItem.tsx
 msgid "Someone changed this while you had it open. Open it again to see their version."
@@ -14071,6 +14381,7 @@ msgstr "Něco se pokazilo"
 #: src/components/error/ErrorPageContent.tsx
 #: src/components/error/ErrorBoundary.tsx
 #: src/components/conversation/ConversationEdit.tsx
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
@@ -14107,8 +14418,8 @@ msgid "Something went wrong while transcribing. Try again."
 msgstr "Při přepisu došlo k chybě. Zkuste to znovu."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
-msgid "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
-msgstr "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
+#~ msgid "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
+#~ msgstr "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
 
 #: src/routes/auth/VerifyEmail.tsx
 msgid "Something went wrong. Please open the link from your email again, or <0>start over</0>."
@@ -14480,6 +14791,10 @@ msgstr "Zastavení během výzvy k mikrofonu uvolní mikrofon, takže to můžet
 msgid "Strategic Planning"
 msgstr "Strategic Planning"
 
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Strong in English and Dutch"
+#~ msgstr "Vynikající v angličtině a nizozemštině"
+
 #: src/components/auth/PasswordRequirements.tsx
 msgid "Strong password"
 msgstr "Silné heslo"
@@ -14665,6 +14980,14 @@ msgstr "Přístup podpory byl vypnut po skončení relace"
 #: src/components/workspace/SupportAccessSection.tsx
 msgid "Support access turned on"
 msgstr "Přístup podpory byl zapnut"
+
+#: src/components/release/releases.ts
+#~ msgid "Support in the app and safer recordings"
+#~ msgstr "Podpora v aplikaci a bezpečnější nahrávky"
+
+#: src/components/release/releases.ts
+#~ msgid "Support in the app, and recordings that survive dropouts"
+#~ msgstr "Podpora v aplikaci a nahrávky, které vydrží výpadky připojení"
 
 #: src/features/support/labels.ts
 msgid "Support page"
@@ -15095,6 +15418,10 @@ msgstr "Ověření faktů se nepodařilo spustit."
 msgid "the fact-check disagrees"
 msgstr "faktická kontrola říká něco jiného"
 
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "The fast and smart models run on the same provider."
+msgstr "Rychlý i chytrý model běží na stejném poskytovateli."
+
 #: src/components/release/releaseHistory.ts
 msgid "The feedback form can prefill your email address."
 msgstr "Ve formuláři zpětné vazby lze předvyplnit vaši e-mailovou adresu."
@@ -15236,6 +15563,10 @@ msgstr "Mikrofon je v prohlížeči blokován, nahrávání je proto vypnuté. P
 msgid "The microphone is still blocked. Change it in your browser settings, then check again."
 msgstr "Mikrofon je stále blokován. Povolte jej v nastavení prohlížeče a zkuste to znovu."
 
+#: src/components/ai-provider/hooks.ts
+#~ msgid "The model echo used until December"
+#~ msgstr "Model, který ECHO používalo do prosince"
+
 #: src/components/results/ResultItem.tsx
 #: src/components/results/curate/StakeholdersTab.tsx
 msgid "The name of this stakeholder"
@@ -15301,6 +15632,10 @@ msgstr "stránky, které jste navštívili za posledních 30 minut"
 msgid "The participant flow has clearer microphone checks."
 msgstr "Průchod účastníka má přehlednější kontrolu mikrofonu."
 
+#: src/components/release/releases.ts
+#~ msgid "The participant portal is now fully translated into Italian."
+#~ msgstr "Portál účastníků je nyní celý přeložený do italštiny."
+
 #: src/features/support/labels.ts
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
 #~ msgstr "Tento požadavek může vidět osoba, která jej otevřela, správci {place} a dembrane."
@@ -15324,6 +15659,14 @@ msgstr "Projekt přechází na licenci Business Source License 1.1."
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "The project context is read by transcription, chat answers and canvas generation, so a change here reaches more than one screen."
 msgstr "Kontext projektu využívá přepis, odpovědi v chatu i generování pláten, takže změna zde ovlivní více než jednu obrazovku."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "The provider decides where your data goes."
+#~ msgstr "Poskytovatel rozhoduje o tom, kam vaše data putují."
+
+#: src/components/ai-provider/Overview.tsx
+msgid "The provider decides where your data goes. The model does the work."
+msgstr "Poskytovatel určuje, kam vaše data směřují. Model odvádí samotnou práci."
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "The public page is on, so changes wait until you show them."
@@ -15462,8 +15805,8 @@ msgid "Theme"
 msgstr "Motiv"
 
 #: src/features/support/staff/TicketPanes.tsx
-msgid "Then open the next ticket"
-msgstr "Pak otevřít další požadavek"
+#~ msgid "Then open the next ticket"
+#~ msgstr "Pak otevřít další požadavek"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "there"
@@ -15576,6 +15919,10 @@ msgstr "Tímto se mění způsob ukládání přepisů od nynějška dál. Již 
 msgid "This claim has not been fact-checked."
 msgstr "Toto tvrzení nebylo ověřeno."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation has no audio to transcribe"
+msgstr "Tento rozhovor nemá žádný zvuk k přepisu"
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/WrapUpModal.tsx
 msgid "participant.modal.wrap_up.conversation"
@@ -15598,6 +15945,14 @@ msgstr "Tento rozhovor už není k dispozici"
 #: src/components/conversation/ConversationDangerZone.tsx
 msgid "This conversation is text only, so there is no audio to download"
 msgstr "Tento rozhovor je pouze textový, takže k němu není žádný zvuk ke stažení"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation is text only, so there is no audio to transcribe"
+msgstr "Tento rozhovor je pouze textový, takže k němu není žádný zvuk k přepisu"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation's audio went over the free plan's recording limit"
+msgstr "Zvuk tohoto rozhovoru překročil limit nahrávání tarifu Free"
 
 #: src/components/project/ProjectDangerZone.tsx
 msgid "This deletes the project and all the data in it."
@@ -15699,6 +16054,10 @@ msgstr "Toto není k dispozici."
 #: src/components/chat/CanvasSuggestionCard.tsx
 msgid "This is not saved yet."
 msgstr "Toto zatím není uloženo."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "This is paid separately."
+msgstr "Toto se platí zvlášť."
 
 #: src/components/settings/LegalBasisCard.tsx
 msgid "This is set to consent-based processing without a privacy policy link. Add one to keep this setting valid: participants must be able to read the privacy policy."
@@ -16383,6 +16742,12 @@ msgstr "výňatek z přepisu"
 msgid "Transcript retrieval and conversation summaries finish before dependent work continues."
 msgstr "Načítání přepisů a shrnutí rozhovorů se dokončí dříve, než pokračují navazující úkoly."
 
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/components/ai-provider/hooks.ts
+#: src/components/ai-provider/hooks.ts
+msgid "Transcription"
+msgstr "Přepis"
+
 #: src/features/processes/copy.ts
 msgid "Transcription done"
 msgstr "Přepis dokončen"
@@ -16577,9 +16942,21 @@ msgstr "Zapnout přístup přes MCP?"
 msgid "Turn on popcorn"
 msgstr "Zapnout Popcorn"
 
+#: src/components/ai-provider/Overview.tsx
+msgid "Turned on"
+msgstr "Zapnuto"
+
 #: src/components/voice/VoiceRecordingBar.tsx
 msgid "Turning your voice note into text"
 msgstr "Převádíme hlasovou zprávu na text"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Turns recordings into text"
+#~ msgstr "Převádí nahrávky na text"
+
+#: src/components/ai-provider/hooks.ts
+msgid "Turns recordings into text."
+msgstr "Převádí nahrávky na text."
 
 #: src/components/common/settingChange.tsx
 msgid "Tutorial"
@@ -16645,6 +17022,14 @@ msgstr "Nepřiřazeno"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Unattributed"
 msgstr "Nepřiřazeno"
+
+#: src/components/ai-provider/hooks.ts
+msgid "Under {price} at last month's usage"
+msgstr "Méně než {price} podle využití za minulý měsíc"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Under {price} at last month's use"
+#~ msgstr "Méně než {price} podle využití za minulý měsíc"
 
 #: src/components/pricing/questions.ts
 msgid "Under 50."
@@ -16954,6 +17339,11 @@ msgstr "Upload avatar"
 msgid "Upload complete"
 msgstr "Nahrávání dokončeno"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+msgid "participant.modal.upload_complete"
+msgstr "Nahrávání dokončeno: odesláno {sent} z {total, plural, one {# části} few {# částí} many {# části} other {# částí}}"
+
 #: src/components/dropzone/UploadConversationDropzone.tsx
 msgid "Upload conversations"
 msgstr "Upload conversations"
@@ -16987,13 +17377,8 @@ msgstr "Nahrávání zvukových souborů"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-msgid "participant.modal.uploading"
-msgstr "Uploading audio..."
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RecordingInterruptedModal.tsx
-msgid "participant.modal.interruption.uploading"
-msgstr "Uploading audio..."
+msgid "participant.modal.upload_in_progress"
+msgstr "Nahrávání zvuku: odesláno {sent} z {total, plural, one {# části} few {# částí} many {# části} other {# částí}}"
 
 #: src/components/workspace/gateWalls.ts
 msgid "Uploading recordings comes with a paid plan"
@@ -17062,6 +17447,30 @@ msgstr "Využití se sleduje pro vaši organizaci. Zobrazit jej můžete v nasta
 msgid "Usage this cycle"
 msgstr "Usage this cycle"
 
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Use {provider}"
+msgstr "Použít {provider}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Use {provider} for {what}?"
+#~ msgstr "Použít {provider} pro {what}?"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Use {provider} for analysis?"
+msgstr "Použít {provider} pro analýzu?"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Use {provider} for the fast and smart models?"
+#~ msgstr "Používat {provider} pro rychlý a chytrý model?"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Use {provider} for transcription?"
+msgstr "Používat {provider} pro přepis?"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Use {provider}?"
+#~ msgstr "Použít {provider}?"
+
 #: src/routes/auth/Login.tsx
 msgid "Use a different email"
 msgstr "Použít jiný e-mail"
@@ -17127,6 +17536,10 @@ msgstr "Využito"
 #: src/components/workspace/FreeAllowanceCard.tsx
 msgid "Used by this workspace only"
 msgstr "Využito pouze tímto pracovním prostorem"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Used for {features}"
+msgstr "Používá se pro: {features}"
 
 #: src/components/billing/BillingManager.tsx
 msgid "Used on your invoices. Prices exclude VAT."
@@ -17259,6 +17672,7 @@ msgstr "Verify"
 
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/PortalSettingsOverview.tsx
+#: src/components/ai-provider/hooks.ts
 msgid "Verify"
 msgstr "Verify"
 
@@ -17569,6 +17983,10 @@ msgstr "Platbu se stále nepodařilo strhnout. Aktualizujte platební metodu a z
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 
+#: src/components/ai-provider/parts.tsx
+msgid "We would like to use {name} for our organisation."
+msgstr "Rádi bychom pro naši organizaci používali {name}."
+
 #: src/components/common/FeedbackPortalModal.tsx
 msgid "We'd love to hear from you. Whether you have an idea for something new, spotted a translation that feels off, or just want to share how things have been going. Hit a bug? Use <0>Report an issue</0> to send it with screenshots."
 msgstr "Rádi si od vás poslechneme. Ať už máte nápad na něco nového, všimli jste si nepovedeného překladu, nebo se chcete jen podělit o to, jak se vám daří. Našli jste chybu? Použijte <0>Nahlásit problém</0> a pošlete ji se snímky obrazovky."
@@ -17581,6 +17999,10 @@ msgstr "Rádi bychom se dozvěděli, jak dembrane používáte, abychom vám moh
 #: src/portal/components/settings/MicrophoneCheck.tsx
 msgid "participant.test.microphone.description"
 msgstr "We'll test your microphone to ensure the best experience for everyone in the session."
+
+#: src/portal/components/conversation/ConversationMessages.tsx
+msgid "We're having trouble reaching our server, but keep going: your audio is saved on this device and will send once we reconnect."
+msgstr "Nedaří se nám spojit s naším serverem, ale klidně pokračujte: váš zvuk se ukládá do tohoto zařízení a odešle se, jakmile se spojení obnoví."
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 msgid "We've added organisations so you can organise projects and share them with colleagues. Everything you had before is still here. We just need a name for your organisation."
@@ -17818,6 +18240,8 @@ msgstr "Jaký je hlavní důvod?"
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
+#: src/components/ai-provider/changes.ts
+#: src/components/ai-provider/ChangesTable.tsx
 #: src/components/agent-access/OrgAgentAccessPanel.tsx
 msgid "When"
 msgstr "Kdy"
@@ -17958,9 +18382,22 @@ msgstr "Kdo tento projekt pořádá?"
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Kdo z vašeho týmu má platnou licenci ke školení. Školení si můžete zarezervovat v zobrazení Školení vaší organizace."
 
+#: src/components/ai-provider/changes.ts
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "Why"
+msgstr "Důvod"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Why (optional)"
+msgstr "Důvod (volitelné)"
+
 #: src/components/results/ResultRow.tsx
 msgid "Why not in this presentation?"
 msgstr "Proč ne v této prezentaci?"
+
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "Why: {why}"
+msgstr "Důvod: {why}"
 
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultItem.tsx
@@ -18241,6 +18678,10 @@ msgstr "Nejste členem žádné organizace, takže zatím není co připojit."
 msgid "You are not in an organisation yet."
 msgstr "Zatím nejste v žádné organizaci."
 
+#: src/features/support/parts.tsx
+msgid "You are offline. This sends once you are back online."
+msgstr "Jste offline. Odešle se, jakmile budete znovu online."
+
 #: src/components/billing/BillingManager.tsx
 msgid "You are on the free plan. There is no payment to manage yet."
 msgstr "Využíváte tarif Free. Zatím není třeba spravovat žádné platby."
@@ -18419,6 +18860,10 @@ msgstr "You need an invitation from a colleague"
 #: src/features/support/staff/TicketPanes.tsx
 msgid "You need support access to this workspace to open it."
 msgstr "K otevření tohoto pracovního prostoru potřebujete přístup pro podporu."
+
+#: src/portal/components/conversation/ConversationMessages.tsx
+msgid "You seem to be offline, but keep going: your audio is saved on this device and will send once you're back online."
+msgstr "Zdá se, že jste offline, ale klidně pokračujte: váš zvuk se ukládá do tohoto zařízení a odešle se, jakmile budete zase online."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
 msgid "You seem to be offline, please check your internet connection"
@@ -18825,6 +19270,14 @@ msgstr "Zde se objeví vaše projekty. Projekt obsahuje vše k jednomu tématu: 
 msgid "Your recording, {0}"
 msgstr "Vaše nahrávka, {0}"
 
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Your recordings will be processed by {provider} in the EU."
+msgstr "Vaše nahrávky bude zpracovávat {provider} v EU."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Your recordings will be processed by {provider} in the EU. This is paid separately."
+#~ msgstr "Vaše nahrávky bude zpracovávat {provider} v EU. Hradí se zvlášť."
+
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Vaše odpověď byla zaznamenána. Tuto kartu můžete zavřít. Můžete také sdílet QR kód, aby mohli přispět i ostatní, nebo nahrát další rozhovor."
@@ -18842,6 +19295,14 @@ msgstr "Vaše role"
 #: src/lib/errors/present.ts
 msgid "error.fallback.sign_in"
 msgstr "Vaše relace vypršela. Chcete-li pokračovat, znovu se přihlaste."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Your transcripts will be processed by {provider} in the EU."
+msgstr "Vaše přepisy bude zpracovávat {provider} v EU."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Your transcripts will be processed by {provider} in the EU. This is paid separately."
+#~ msgstr "Vaše přepisy bude zpracovávat {provider} v EU. Hradí se zvlášť."
 
 #~ msgid "Your view has been created. Please wait as we process and analyse the data."
 #~ msgstr "Your view has been created. Please wait as we process and analyse the data."

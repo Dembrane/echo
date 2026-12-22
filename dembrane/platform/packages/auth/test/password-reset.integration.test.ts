@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import { eq } from "drizzle-orm";
 import postgres from "postgres";
 import { createAuth } from "../src";
@@ -17,12 +17,7 @@ run("password reset", () => {
   const resets: { email: string; url: string; token: string }[] = [];
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 2 });
     auth = createAuth({
       db: database.db,

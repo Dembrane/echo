@@ -1,14 +1,19 @@
-import { dict, type Json, list, orStr, truthy } from "../py";
+import { dict, isRecord, type Json, list, orStr, truthy } from "../py";
 import { norm, pySplit, pyStrip } from "../text";
 import { nameHits, scrubNames } from "./flags";
 import { MAX_PHRASE_CHARS, MAX_PHRASE_WORDS } from "./shapes";
 import { errText, pyRepr, settle, WB_END, WB_START } from "./util";
 
 /**
- * The second pass over a conversation's phrases (popcorn enrichment.py): two calls per
- * phrase at once, evidence (the verbatim passage, checked by code) and kind (what the
- * speaker was doing, qualifiers, question form). A question written as a statement is
- * rewritten and validated again. Reasons and targets stay under `review`, names scrubbed.
+ * The second pass over a conversation's phrases (popcorn enrichment.py): two judgements
+ * per phrase, evidence (the verbatim passage, checked by code) and kind (what the speaker
+ * was doing, qualifiers, question form). A question written as a statement is rewritten and
+ * validated again. Reasons and targets stay under `review`, names scrubbed.
+ *
+ * The judgements are asked for a conversation's phrases together, ENRICH_BATCH to a call,
+ * so the transcript goes to the model once per batch and not once per phrase. Every phrase
+ * is still judged on its own, and a phrase the answer leaves out is retried on the next read
+ * like a phrase whose call failed.
  */
 
 export const KINDS = [
@@ -23,34 +28,60 @@ export const KINDS = [
 ];
 export const QUALIFIERS = ["tentative", "personal_experience", "not_implemented"];
 
-export const VALIDATE_SCHEMA: Json = {
+/**
+ * One answer row per phrase: `id` is the number the request printed before the phrase, and the
+ * row copies the phrase back (`echo`), so an answer that lands on the wrong number is caught.
+ */
+const rows = (properties: Json, required: string[]): Json => ({
   type: "object",
   additionalProperties: false,
-  required: ["grounded", "quote", "reason"],
+  required: ["results"],
   properties: {
+    results: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", ...required],
+        properties: { id: { type: "integer" }, ...properties },
+      },
+    },
+  },
+});
+
+const PHRASE_ECHO: Json = { type: "string", maxLength: MAX_PHRASE_CHARS * 2 };
+
+export const VALIDATE_BATCH_SCHEMA: Json = rows(
+  {
+    phrase: PHRASE_ECHO,
     grounded: { type: "boolean" },
     quote: { type: "string", maxLength: 400 },
     reason: { type: "string", maxLength: 300 },
   },
-};
-export const KIND_SCHEMA: Json = {
-  type: "object",
-  additionalProperties: false,
-  required: ["kind", "qualifiers", "question_form", "target", "reason"],
-  properties: {
+  ["phrase", "grounded", "quote", "reason"],
+);
+export const KIND_BATCH_SCHEMA: Json = rows(
+  {
+    phrase: PHRASE_ECHO,
     kind: { type: "string", enum: KINDS },
     qualifiers: { type: "array", items: { type: "string", enum: QUALIFIERS } },
     question_form: { type: "boolean" },
     target: { type: "string", maxLength: 80 },
     reason: { type: "string", maxLength: 300 },
   },
-};
-export const QUESTION_SCHEMA: Json = {
-  type: "object",
-  additionalProperties: false,
-  required: ["phrase"],
-  properties: { phrase: { type: "string", maxLength: MAX_PHRASE_CHARS } },
-};
+  ["phrase", "kind", "qualifiers", "question_form", "target", "reason"],
+);
+export const QUESTION_BATCH_SCHEMA: Json = rows(
+  { statement: PHRASE_ECHO, question: { type: "string", maxLength: MAX_PHRASE_CHARS } },
+  ["statement", "question"],
+);
+
+/** Phrases a call judges at once: its answer stays short enough to read whole and to lose little when it fails. */
+export const ENRICH_BATCH = 12;
+/** The most calls one batch of phrases can take: evidence, kind, a rewrite, and the evidence again. */
+export const CALLS_PER_BATCH = 4;
+/** Calls the second pass of a conversation with this many phrases can take. */
+export const enrichCalls = (phrases: number) => Math.ceil(phrases / ENRICH_BATCH) * CALLS_PER_BATCH;
 
 const MIN_QUOTE_CHARS = 12;
 
@@ -110,84 +141,154 @@ export function questionOk(phrase: string): boolean {
   );
 }
 
-export type PhraseCall = (o: {
+/** A call over a conversation's phrases: the raw `{results: [{id, ...}]}`, ids counted from 1 in the order given. */
+export type BatchCall = (o: {
   transcriptId: string;
   transcript: string;
-  phrase: string;
+  phrases: readonly string[];
 }) => Promise<Json>;
 
 /** errText cut the way the Python cut it: str(exc)[:200]. */
 const cut = (exc: unknown) => [...errText(exc)].slice(0, 200).join("");
 
+/** A row's copy of the phrase says it answers that phrase: the same words, give or take where the copy stops. */
+const names = (copy: unknown, phrase: string) => {
+  const a = norm(orStr(copy));
+  const b = norm(phrase);
+  return a !== "" && b !== "" && (a === b || a.includes(b) || b.includes(a));
+};
+
 /**
- * Both calls for one phrase at once, each failure kept on its own so the other still
- * lands. Returns a result record; nothing is applied here.
+ * The answer row of each phrase, by its place in the request. A repeated or foreign id is
+ * ignored, and so is a row whose copy of the phrase is another phrase: a quote on the wrong
+ * phrase is worse than none, and the phrase is asked again on the next read.
  */
-export async function enrichItem(
-  item: Json,
+function answers(raw: Json, texts: readonly string[], echo: string): (Json | undefined)[] {
+  const out: (Json | undefined)[] = texts.map(() => undefined);
+  for (const row of list(raw.results)) {
+    if (!isRecord(row)) continue;
+    const at = Number(row.id) - 1;
+    if (Number.isInteger(at) && at >= 0 && at < texts.length && out[at] === undefined)
+      if (names(row[echo], texts[at] as string)) out[at] = row;
+  }
+  return out;
+}
+
+const NO_ANSWER = "the answer left this phrase out, or named another";
+
+/**
+ * Evidence and kind for up to ENRICH_BATCH phrases of one conversation, both asked at once.
+ * A failed call is kept on every phrase it covered, under the same labels a failed call of
+ * one phrase had, so the other judgement still lands and the phrase is retried on the next
+ * read. Returns one result record per item, in order; nothing is applied here.
+ */
+export async function enrichBatch(
+  items: readonly Json[],
   o: {
     transcriptId: string;
     transcript: string;
     names: ReadonlySet<string>;
-    validate: PhraseCall;
-    classify: PhraseCall;
-    rewrite: PhraseCall;
+    validate: BatchCall;
+    classify: BatchCall;
+    rewrite: BatchCall;
   },
-): Promise<Json> {
-  const phrase = orStr(item.phrase);
-  const errors: string[] = [];
-  const result: Json = { id: item.id ?? null, phrase, errors };
-  const evidenceFor = async (text: string) =>
-    evidenceFrom(
-      await o.validate({ transcriptId: o.transcriptId, transcript: o.transcript, phrase: text }),
-      text,
-      o.transcript,
-    );
-  const kindFor = async (): Promise<[Json, string | null]> => {
-    const raw = await o.classify({
-      transcriptId: o.transcriptId,
-      transcript: o.transcript,
-      phrase,
-    });
-    const kind = kindFrom(raw, o.names);
-    let rewritten: string | null = null;
-    if (kind.kind === "question" && !kind.question) {
-      try {
-        const out = await o.rewrite({
-          transcriptId: o.transcriptId,
-          transcript: o.transcript,
-          phrase,
-        });
-        const candidate = pyStrip(orStr(out.phrase));
-        if (questionOk(candidate) && !nameHits(candidate, o.names).length) {
-          rewritten = candidate.slice(0, -1).trimEnd();
-          kind.question = true;
-        }
-      } catch (exc) {
-        errors.push(`question: ${cut(exc)}`);
-      }
-    }
-    return [kind, rewritten];
+): Promise<Json[]> {
+  const phrases = items.map((item) => orStr(item.phrase));
+  const results: Json[] = items.map((item, i) => ({
+    id: item.id ?? null,
+    phrase: phrases[i],
+    errors: [] as string[],
+  }));
+  const fail = (at: readonly number[], label: string, why: string) => {
+    for (const i of at) ((results[i] as Json).errors as string[]).push(`${label}: ${why}`);
   };
-  let [evidence, kindOut] = await settle<unknown>([evidenceFor(phrase), kindFor()]);
-  if (kindOut instanceof Error) errors.push(`kind: ${cut(kindOut)}`);
-  else {
-    const [kind, rewritten] = kindOut as [Json, string | null];
-    result.kind = kind;
-    if (rewritten) {
-      result.rewritten = rewritten;
-      // The words changed under the evidence: check the words the room reads.
-      try {
-        evidence = await evidenceFor(rewritten);
-      } catch (exc) {
-        evidence = exc instanceof Error ? exc : new Error(String(exc));
-      }
+  const call = (fn: BatchCall, texts: readonly string[]) =>
+    fn({ transcriptId: o.transcriptId, transcript: o.transcript, phrases: texts });
+  /** The evidence of the phrases at `at`, written as `texts[k]`; a phrase with no usable answer gets an error. */
+  const evidence = async (at: readonly number[], texts: readonly string[]) => {
+    let raw: Json;
+    try {
+      raw = await call(o.validate, texts);
+    } catch (exc) {
+      fail(at, "evidence", cut(exc));
+      return;
     }
+    answers(raw, texts, "phrase").forEach((row, k) => {
+      const i = at[k] as number;
+      if (!row) fail([i], "evidence", NO_ANSWER);
+      else
+        results[i] = {
+          ...results[i],
+          evidence: evidenceFrom(row, texts[k] as string, o.transcript),
+        };
+    });
+  };
+  const everyone = phrases.map((_, i) => i);
+  const kinds = async (): Promise<number[]> => {
+    let raw: Json;
+    try {
+      raw = await call(o.classify, phrases);
+    } catch (exc) {
+      fail(everyone, "kind", cut(exc));
+      return [];
+    }
+    const toRewrite: number[] = [];
+    answers(raw, phrases, "phrase").forEach((row, i) => {
+      if (!row) {
+        fail([i], "kind", NO_ANSWER);
+        return;
+      }
+      try {
+        const kind = kindFrom(row, o.names);
+        results[i] = { ...results[i], kind };
+        if (kind.kind === "question" && !kind.question) toRewrite.push(i);
+      } catch (exc) {
+        fail([i], "kind", cut(exc));
+      }
+    });
+    return toRewrite;
+  };
+  const [, asked] = await settle<unknown>([evidence(everyone, phrases), kinds()]);
+  const toRewrite = asked instanceof Error ? [] : (asked as number[]);
+  if (!toRewrite.length) return results;
+  // A question written as a statement is rewritten, and the words the room reads are checked.
+  const rewritten: number[] = [];
+  try {
+    const raw = await call(
+      o.rewrite,
+      toRewrite.map((i) => phrases[i] as string),
+    );
+    const statements = toRewrite.map((i) => phrases[i] as string);
+    answers(raw, statements, "statement").forEach((row, k) => {
+      const i = toRewrite[k] as number;
+      if (!row) {
+        fail([i], "question", NO_ANSWER);
+        return;
+      }
+      const candidate = pyStrip(orStr(row.question));
+      if (!questionOk(candidate) || nameHits(candidate, o.names).length) return;
+      const kind = results[i]?.kind as Json;
+      kind.question = true;
+      results[i] = { ...results[i], rewritten: candidate.slice(0, -1).trimEnd() };
+      rewritten.push(i);
+    });
+  } catch (exc) {
+    fail(toRewrite, "question", cut(exc));
   }
-  // One dead call must not cost the phrase its kind.
-  if (evidence instanceof Error) errors.push(`evidence: ${cut(evidence)}`);
-  else result.evidence = evidence;
-  return result;
+  if (rewritten.length) {
+    for (const i of rewritten) {
+      const r = results[i] as Json;
+      delete r.evidence;
+      // The answer on the old words no longer stands, nor the failure to get one.
+      r.errors = (r.errors as string[]).filter((e) => !e.startsWith("evidence:"));
+    }
+    // The words changed under the evidence: a phrase whose new words get no answer has none.
+    await evidence(
+      rewritten,
+      rewritten.map((i) => results[i]?.rewritten as string),
+    );
+  }
+  return results;
 }
 
 /**

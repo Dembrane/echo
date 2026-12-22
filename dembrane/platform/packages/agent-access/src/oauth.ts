@@ -635,6 +635,11 @@ interface RefreshToken extends AccessToken {
   readonly expiresAt: number | null;
 }
 
+async function revokeReused(d: AgentDeps, grantId: string, now: Date): Promise<void> {
+  d.logger.warn({ grant: grantId }, "rotated refresh token replayed; grant revoked");
+  await d.store.revokeGrant(grantId, now);
+}
+
 /**
  * A live refresh token of this client, or null. With `detectReuse`, a refresh token that
  * was already rotated and is presented again revokes its whole grant (spec L-19: the
@@ -653,13 +658,8 @@ async function loadRefreshToken(
       const stale = await d.store.anyToken(raw, "refresh");
       if (stale?.revoked_at) {
         const grant = await d.store.grant(String(stale.grant_id));
-        if (grant && !grant.revoked_at && String(grant.client_id) === client.client_id) {
-          d.logger.warn(
-            { grant: String(grant.id) },
-            "rotated refresh token replayed; grant revoked",
-          );
-          await d.store.revokeGrant(String(grant.id), now);
-        }
+        if (grant && !grant.revoked_at && String(grant.client_id) === client.client_id)
+          await revokeReused(d, String(grant.id), now);
       }
     }
     return null;
@@ -809,8 +809,12 @@ export async function token(
           `cannot request scope \`${s}\` not provided by refresh token`,
         );
     const wanted = [...new Set(scopes.length ? scopes : refresh.scopes)].sort();
-    await d.store.revokePair(refresh.pairId, now);
-    const pair = await d.store.mintTokenPair(refresh.grantId, now);
+    const pair = await d.store.rotateTokenPair(refresh.grantId, refresh.pairId, now);
+    if (!pair) {
+      // Another request exchanged this token first: the same reuse, only closer together.
+      await revokeReused(d, refresh.grantId, now);
+      return tokenError("invalid_grant", "refresh token does not exist");
+    }
     await d.store.touchClient(client.client_id, now);
     return {
       status: 200,

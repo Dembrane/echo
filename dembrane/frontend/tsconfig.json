@@ -4,6 +4,7 @@
 
 		// from shadcn
 		"baseUrl": ".",
+		"incremental": true,
 		"isolatedModules": true,
 		"jsx": "react-jsx",
 		"lib": ["ES2020", "DOM", "DOM.Iterable"],
@@ -24,6 +25,7 @@
 		/* Linting */
 		"strict": true,
 		"target": "ES2020",
+		"tsBuildInfoFile": ".cache/tsc.tsbuildinfo",
 		"useDefineForClassFields": true
 	},
 	"include": ["src"],

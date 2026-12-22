@@ -1,0 +1,159 @@
+er à la page d'import
+Objectif
+Objectif enregistré
+Bonne observation
+Bonne réponse
+Compris
+Avez-vous obtenu votre réponse ?
+Attribuer des licences
+Groupe 1, Table 3, etc.
+Grouper par
+Guidez la rédaction du rapport avec vos propres consignes.
+Guider le rapport
+Guide
+A des artefacts vérifiés
+Avez-vous suivi une formation ?
+Aide
+De l'aide pour configurer votre projet.
+Bonjour
+Bonjour {firstName}
+Masqué
+Masqué par le filtre Objets
+Masqué pour les membres de l'organisation. Les administrateurs de l'organisation peuvent toujours le trouver et le rejoindre.
+masqué de cette présentation
+Pépite cachée
+Masquer
+Masquer les données
+Masquer le détail
+Masquer de cette présentation
+Masquer les arguments manquants
+Masquer les projets
+Masquer les données de révision
+Masquer les étapes
+Masquer les modifications
+Masquer l'invitation événement dembrane est inclus dans les forfaits payants
+Masquer l'invitation événement dembrane fait partie d'un forfait payant.
+Des messages de forte affluence expliquent l'attente prolongée des réponses.
+À la une
+Concept spécifique mis en évidence
+historique
+Historique / détails
+Note d'historique
+Garde sa position
+Accueil
+Hôte
+guide de l'hôte
+Guide de l'hôte
+Les guides de l'hôte sont enregistrés avec le projet et s'impriment sur fond blanc.
+Retour de l'hôte
+Les hôtes peuvent activer les réponses et personnaliser leur consigne dans les paramètres du portail.
+Heures
+Heures à partir de maintenant
+Comment fonctionne Ask et ce qu'il peut faire.
+Comment dembrane améliore votre transcription
+Comment ça marche :
+Combien d'enregistrements prévoyez-vous la première année ?
+Quel ton doivent avoir les phrases ?
+Comme vous le diriez. Une date, une saison, ou que vous ne savez pas encore.
+https://www.youtube.com/watch?v=XSFAF3uSvMg
+J'ai appliqué le canvas.
+J'ai appliqué l'objectif.
+J'ai beaucoup de grands événements à venir
+J'ai lu et j'accepte les <0>conditions</0>
+J'ai besoin qu'une langue spécifique soit prise en charge
+J'ai besoin de garanties strictes de confidentialité
+Je comprends
+Je comprends
+Je comprends que {0} et son fournisseur recevront ces données
+Je le saurai d'ici une ou deux semaines
+IBAN
+ID
+Idée
+Les idées et leurs liens
+Des idées évoquées brièvement qui pourraient compter.
+Inactif
+Si un compte existe pour <0>{0}</0>, nous lui avons envoyé un lien pour réinitialiser votre mot de passe. Vérifiez votre boîte de réception et vos spams.
+Si ce que vous avez repéré concerne des données visibles par les mauvaises personnes, un accès dont quelqu'un ne devrait pas disposer, ou une possible faille de sécurité, utilisez plutôt notre <0>formulaire de signalement de sécurité</0>. Il parvient à une autre équipe par une voie plus rapide. Pour toute urgence, envoyez un e-mail à <1>privacy@dembrane.com</1>
+Si vous êtes satisfait de {objectLabel}, cliquez sur "Approuver" pour montrer que vous vous sentez entendu.
+Si vous avez d'autres besoins, nous vous préparerons une offre sur mesure.
+Si vous attendiez un accès, veuillez demander à la personne qui vous a invité de vous le renvoyer.
+Si vous n'êtes pas sûr, vous n'avez probablement pas besoin de cela encore. Les webhooks sont une fonctionnalité avancée généralement utilisée par les développeurs ou les équipes avec des intégrations personnalisées. Vous pouvez toujours les configurer plus tard.
+Si vous configurez des intégrations webhook, nous aimerions en savoir plus sur votre cas d'utilisation. Nous construisons également des fonctionnalités d'observabilité incluant les journaux d'audit et le suivi de la livraison.
+Si vous essayez de rejoindre une organisation existante, ne créez pas de nouvelle organisation. Voici quelques raisons pour lesquelles vous pourriez être arrivé ici par erreur :
+Style d'image
+Les images doivent faire moins de {MAX_FILE_MB} Mo
+Important
+Importé
+Importé depuis une analyse antérieure
+Importé depuis une analyse antérieure, {day}
+Améliorer ma configuration
+Améliorée
+Améliorations
+Améliorations et corrections de bugs
+En cours
+Dans l'analyse
+Utilisé
+Dans quelles organisations
+Avec vos propres mots
+Inactif
+Boîte de réception
+dont {deleted} de comptes supprimés
+Inclure le lien du portail
+Inclus
+Heures incluses épuisées
+Heures incluses épuisées ce mois-ci
+Inclus dans votre forfait
+Non concluant
+Incorrect ou inventé
+Déduit
+hérité de l'organisation
+Initial
+Innovator ou supérieur
+Sources et instructions
+Sources : {inputRevisions}
+insight {0}
+Voir les arguments manquants
+Instructions pour générer le résultat de la vérification
+Interne
+Note interne
+Ticket interne, aucun client ne peut le voir.
+entretien
+Intro
+Voici Popcorn
+Sous-titre de l’introduction
+Titre de l’introduction
+Code invalide. Veuillez en demander un nouveau.
+Identifiants invalides.
+E-mail invalide
+Lien d'invitation invalide
+Code PIN ou e-mail invalide. Veuillez réessayer.
+Des invitations vous attendent. Acceptez-les pour commencer.
+Inviter
+Invitation refusée
+Invitez des collaborateurs et observateurs externes avec leurs propres rôles d'accès.
+Invitez des membres à collaborer sur les projets et conversations de cet espace de travail.
+Sur invitation uniquement
+Inviter des personnes
+Inviter des personnes dans {orgName}
+Invitation renvoyée
+Invitation révoquée
+Invitation envoyée
+Invitation envoyée.
+Invitation envoyée. Le projet sera partagé dès qu'elle rejoint l'espace de travail.
+Inviter dans un espace de travail, ou seulement dans l'organisation.
+Inviter dans cet espace de travail, ou seulement dans l'organisation.
+Invitez votre équipe
+Espace de travail sur invitation
+invité(e) par {0}
+Les invitations expirent au bout de 7 jours. Demandez à {inviterName} d'en renvoyer une.
+Montant de la facture, EUR
+Facture marquée comme payée.
+Facturé hors ligne, aucun mandat Mollie.
+Factures
+Facturation
+Adresse IP
+Est-ce pour l'usage interne de votre organisation ou pour une organisation externe ?
+Cet espace de travail est-il pour l'usage interne de votre organisation ou pour une organisation externe propriétaire de ses données ?
+Émettre la facture
+Générer un lien de paiement
+Il po

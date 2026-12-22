@@ -4,6 +4,7 @@ import type {
   AccountRow,
   AppUserRow,
   BillingStore,
+  Expected,
   NotificationRow,
   WorkspaceRow,
 } from "./store";
@@ -92,9 +93,14 @@ export class MemoryBillingStore implements BillingStore {
     const a = this.accounts.get(id);
     return a ? { ...a } : null;
   }
-  async updateAccount(id: string, patch: AccountPatch, now: Date) {
+  async updateAccount(id: string, patch: AccountPatch, now: Date, expected?: Expected) {
     const a = this.accounts.get(id);
-    if (a) this.accounts.set(id, { ...a, ...patch, updated_at: now.toISOString() });
+    if (!a) return false;
+    if (expected?.status && !expected.status.includes(a.status ?? "")) return false;
+    const sub = expected?.mollie_subscription_id;
+    if (sub !== undefined && a.mollie_subscription_id !== sub) return false;
+    this.accounts.set(id, { ...a, ...patch, updated_at: now.toISOString() });
+    return true;
   }
   async accountWorkspaceIds(accountId: string) {
     return [...this.workspaces.values()]

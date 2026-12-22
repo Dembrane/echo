@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { money2 } from "./money";
 
 /**
@@ -23,6 +24,18 @@ export class MollieError extends Error {
   }
 }
 
+/**
+ * Names one charge: Mollie answers a repeat of the key with its first answer for an hour,
+ * so build it from everything that makes the charge this one and not the next.
+ */
+export const idempotencyKey = (...parts: unknown[]): string =>
+  createHash("sha256").update(JSON.stringify(parts)).digest("hex");
+
+/** Every call that can create a charge or an invoice names itself. */
+interface Once {
+  idempotencyKey: string;
+}
+
 export interface Mollie {
   readonly enabled: boolean;
   readonly testMode: boolean;
@@ -31,22 +44,26 @@ export interface Mollie {
     email: string;
     metadata?: Record<string, unknown>;
   }): Promise<MollieObject>;
-  createFirstPayment(p: {
-    customerId: string;
-    amountEur: number;
-    description: string;
-    redirectUrl: string;
-    webhookUrl?: string | null;
-    metadata?: Record<string, unknown>;
-  }): Promise<MollieObject>;
-  createRecurringPayment(p: {
-    customerId: string;
-    amountEur: number;
-    description: string;
-    mandateId?: string | null;
-    webhookUrl?: string | null;
-    metadata?: Record<string, unknown>;
-  }): Promise<MollieObject>;
+  createFirstPayment(
+    p: Once & {
+      customerId: string;
+      amountEur: number;
+      description: string;
+      redirectUrl: string;
+      webhookUrl?: string | null;
+      metadata?: Record<string, unknown>;
+    },
+  ): Promise<MollieObject>;
+  createRecurringPayment(
+    p: Once & {
+      customerId: string;
+      amountEur: number;
+      description: string;
+      mandateId?: string | null;
+      webhookUrl?: string | null;
+      metadata?: Record<string, unknown>;
+    },
+  ): Promise<MollieObject>;
   getPayment(paymentId: string): Promise<MollieObject>;
   /** Newest first. `fromId` is Mollie's inclusive cursor. */
   listCustomerPayments(
@@ -55,15 +72,17 @@ export interface Mollie {
   ): Promise<MollieObject[]>;
   listMandates(customerId: string): Promise<MollieObject[]>;
   revokeMandate(customerId: string, mandateId: string): Promise<void>;
-  createSubscription(p: {
-    customerId: string;
-    amountEur: number;
-    interval: string;
-    description: string;
-    startDate?: string | null;
-    webhookUrl?: string | null;
-    metadata?: Record<string, unknown>;
-  }): Promise<MollieObject>;
+  createSubscription(
+    p: Once & {
+      customerId: string;
+      amountEur: number;
+      interval: string;
+      description: string;
+      startDate?: string | null;
+      webhookUrl?: string | null;
+      metadata?: Record<string, unknown>;
+    },
+  ): Promise<MollieObject>;
   updateSubscriptionAmount(p: {
     customerId: string;
     subscriptionId: string;
@@ -71,21 +90,25 @@ export interface Mollie {
   }): Promise<MollieObject>;
   getSubscription(p: { customerId: string; subscriptionId: string }): Promise<MollieObject>;
   cancelSubscription(p: { customerId: string; subscriptionId: string }): Promise<MollieObject>;
-  createPaymentLink(p: {
-    amountEur: number;
-    description: string;
-    webhookUrl?: string | null;
-    redirectUrl?: string | null;
-    metadata?: Record<string, unknown>;
-  }): Promise<MollieObject>;
-  createSalesInvoice(p: {
-    status: string;
-    recipient?: Record<string, unknown>;
-    lines?: Record<string, unknown>[];
-    paymentDetails?: Record<string, unknown> | null;
-    isEInvoice?: boolean;
-    metadata?: Record<string, unknown>;
-  }): Promise<MollieObject>;
+  createPaymentLink(
+    p: Once & {
+      amountEur: number;
+      description: string;
+      webhookUrl?: string | null;
+      redirectUrl?: string | null;
+      metadata?: Record<string, unknown>;
+    },
+  ): Promise<MollieObject>;
+  createSalesInvoice(
+    p: Once & {
+      status: string;
+      recipient?: Record<string, unknown>;
+      lines?: Record<string, unknown>[];
+      paymentDetails?: Record<string, unknown> | null;
+      isEInvoice?: boolean;
+      metadata?: Record<string, unknown>;
+    },
+  ): Promise<MollieObject>;
   getSalesInvoice(invoiceId: string): Promise<MollieObject>;
 }
 
@@ -146,10 +169,19 @@ export class HttpMollie implements Mollie {
     this.testMode = apiKey.startsWith("test_");
   }
 
-  private async request(method: string, path: string, body?: unknown): Promise<MollieObject> {
+  private async request(
+    method: string,
+    path: string,
+    body?: unknown,
+    key?: string,
+  ): Promise<MollieObject> {
     const res = await this.fetchImpl(BASE_URL + path, {
       method,
-      headers: { authorization: `Bearer ${this.apiKey}`, "content-type": "application/json" },
+      headers: {
+        authorization: `Bearer ${this.apiKey}`,
+        "content-type": "application/json",
+        ...(key && { "idempotency-key": key }),
+      },
       ...(body !== undefined && { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(20_000),
     });
@@ -176,26 +208,36 @@ export class HttpMollie implements Mollie {
     });
   }
   createFirstPayment(p: Parameters<Mollie["createFirstPayment"]>[0]) {
-    return this.request("POST", "/payments", {
-      amount: amount(p.amountEur),
-      customerId: p.customerId,
-      sequenceType: "first",
-      description: p.description,
-      redirectUrl: p.redirectUrl,
-      ...(p.webhookUrl && { webhookUrl: p.webhookUrl }),
-      ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
-    });
+    return this.request(
+      "POST",
+      "/payments",
+      {
+        amount: amount(p.amountEur),
+        customerId: p.customerId,
+        sequenceType: "first",
+        description: p.description,
+        redirectUrl: p.redirectUrl,
+        ...(p.webhookUrl && { webhookUrl: p.webhookUrl }),
+        ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
+      },
+      p.idempotencyKey,
+    );
   }
   createRecurringPayment(p: Parameters<Mollie["createRecurringPayment"]>[0]) {
-    return this.request("POST", "/payments", {
-      amount: amount(p.amountEur),
-      customerId: p.customerId,
-      sequenceType: "recurring",
-      description: p.description,
-      ...(p.mandateId && { mandateId: p.mandateId }),
-      ...(p.webhookUrl && { webhookUrl: p.webhookUrl }),
-      ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
-    });
+    return this.request(
+      "POST",
+      "/payments",
+      {
+        amount: amount(p.amountEur),
+        customerId: p.customerId,
+        sequenceType: "recurring",
+        description: p.description,
+        ...(p.mandateId && { mandateId: p.mandateId }),
+        ...(p.webhookUrl && { webhookUrl: p.webhookUrl }),
+        ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
+      },
+      p.idempotencyKey,
+    );
   }
   getPayment(paymentId: string) {
     return this.request("GET", `/payments/${paymentId}`);
@@ -218,14 +260,19 @@ export class HttpMollie implements Mollie {
     await this.request("DELETE", `/customers/${customerId}/mandates/${mandateId}`);
   }
   createSubscription(p: Parameters<Mollie["createSubscription"]>[0]) {
-    return this.request("POST", `/customers/${p.customerId}/subscriptions`, {
-      amount: amount(p.amountEur),
-      interval: p.interval,
-      description: p.description,
-      ...(p.startDate && { startDate: p.startDate }),
-      ...(p.webhookUrl && { webhookUrl: p.webhookUrl }),
-      ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
-    });
+    return this.request(
+      "POST",
+      `/customers/${p.customerId}/subscriptions`,
+      {
+        amount: amount(p.amountEur),
+        interval: p.interval,
+        description: p.description,
+        ...(p.startDate && { startDate: p.startDate }),
+        ...(p.webhookUrl && { webhookUrl: p.webhookUrl }),
+        ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
+      },
+      p.idempotencyKey,
+    );
   }
   updateSubscriptionAmount(p: Parameters<Mollie["updateSubscriptionAmount"]>[0]) {
     return this.request("PATCH", `/customers/${p.customerId}/subscriptions/${p.subscriptionId}`, {
@@ -239,25 +286,35 @@ export class HttpMollie implements Mollie {
     return this.request("DELETE", `/customers/${p.customerId}/subscriptions/${p.subscriptionId}`);
   }
   createPaymentLink(p: Parameters<Mollie["createPaymentLink"]>[0]) {
-    return this.request("POST", "/payment-links", {
-      amount: amount(p.amountEur),
-      description: p.description,
-      ...(p.webhookUrl && { webhookUrl: p.webhookUrl }),
-      ...(p.redirectUrl && { redirectUrl: p.redirectUrl }),
-      ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
-    });
+    return this.request(
+      "POST",
+      "/payment-links",
+      {
+        amount: amount(p.amountEur),
+        description: p.description,
+        ...(p.webhookUrl && { webhookUrl: p.webhookUrl }),
+        ...(p.redirectUrl && { redirectUrl: p.redirectUrl }),
+        ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
+      },
+      p.idempotencyKey,
+    );
   }
   createSalesInvoice(p: Parameters<Mollie["createSalesInvoice"]>[0]) {
-    return this.request("POST", "/sales-invoices", {
-      status: p.status,
-      currency: "EUR",
-      ...(p.recipient && Object.keys(p.recipient).length && { recipient: p.recipient }),
-      ...(p.lines !== undefined && { lines: p.lines }),
-      ...(p.paymentDetails &&
-        Object.keys(p.paymentDetails).length && { paymentDetails: p.paymentDetails }),
-      ...(p.isEInvoice && { isEInvoice: true }),
-      ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
-    });
+    return this.request(
+      "POST",
+      "/sales-invoices",
+      {
+        status: p.status,
+        currency: "EUR",
+        ...(p.recipient && Object.keys(p.recipient).length && { recipient: p.recipient }),
+        ...(p.lines !== undefined && { lines: p.lines }),
+        ...(p.paymentDetails &&
+          Object.keys(p.paymentDetails).length && { paymentDetails: p.paymentDetails }),
+        ...(p.isEInvoice && { isEInvoice: true }),
+        ...(p.metadata && Object.keys(p.metadata).length && { metadata: p.metadata }),
+      },
+      p.idempotencyKey,
+    );
   }
   getSalesInvoice(invoiceId: string) {
     return this.request("GET", `/sales-invoices/${invoiceId}`);

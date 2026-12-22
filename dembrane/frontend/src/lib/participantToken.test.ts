@@ -256,6 +256,46 @@ describe("apiNoAuth participant token plumbing", () => {
 		).toBe("p1.c1.sig");
 	});
 
+	it("sends a token saved with the audio when this tab has none", async () => {
+		const seen: Record<string, string | undefined> = {};
+		apiNoAuth.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
+			seen[config.url ?? ""] = config.headers
+				.get(PARTICIPANT_TOKEN_HEADER)
+				?.toString();
+			return {
+				config,
+				data: {
+					chunk_id: "chunk-1",
+					fields: {},
+					file_url: "https://storage.example/chunk-1.webm",
+					upload_url: "https://storage.example/upload",
+				},
+				headers: {},
+				status: 200,
+				statusText: "OK",
+			};
+		});
+		vi.spyOn(axios, "post").mockResolvedValue({});
+		vi.spyOn(console, "log").mockImplementation(() => {});
+
+		const upload = await uploadConversationChunkWithPresignedUrl({
+			chunk: new File(["audio"], "part1.webm", { type: "audio/webm" }),
+			conversationId: "c-1",
+			participantToken: "p1.saved.sig",
+			source: "PORTAL_AUDIO",
+			timestamp: new Date("2026-11-30T10:00:00Z"),
+		});
+		await confirmConversationChunkUpload({
+			...upload,
+			participantToken: "p1.saved.sig",
+		});
+
+		expect(seen).toEqual({
+			"/participant/conversations/c-1/confirm-upload": "p1.saved.sig",
+			"/participant/conversations/c-1/get-upload-url": "p1.saved.sig",
+		});
+	});
+
 	it("on participant.token_invalid clears the token and sends the call once more without it", async () => {
 		setParticipantToken("c-stale", "p1.stale.sig");
 		setParticipantToken("c-fresh", "p1.fresh.sig");

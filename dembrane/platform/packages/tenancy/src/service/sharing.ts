@@ -106,6 +106,9 @@ export function sharingService(deps: TenancyDeps) {
       const p = await loadProject(projectId);
       const access = await workspaceAccess(member, p.workspace_id);
       if (!access.policies.has("project:read")) throw new ForbiddenError("project.no_access");
+      // The list is for people who can see the project itself.
+      if (!(await resolveProject(deps.accessStore, p.id, member, clock(deps))))
+        throw new NotFoundError("project.not_found");
       const readerIsAdmin = access.role === "admin" || access.role === "owner";
       const isPrivate = p.visibility === "private";
       const rows = await sharesOfProject(db, p.id);

@@ -195,6 +195,10 @@ msgstr "{oldName} už nepodepisuje a odkaz, který jsme poslali {oldFirst}, pře
 msgid "{org} invited you to sign"
 msgstr "{org} vás zve k podpisu"
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
+msgstr "Organizace {organisation} používá {current} na {what}. Uložením ji přesunete pod {to}."
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "{reach, plural, one {{first} will also be a member of # workspace that is open to everyone in your organisation.} other {{first} will also be a member of # workspaces that are open to everyone in your organisation.}}"
 msgstr "{reach, plural, one {{first} bude také členem # pracovního prostoru, který je otevřený všem v tvé organizaci.} few {{first} bude také členem # pracovních prostorů, které jsou otevřené všem v tvé organizaci.} other {{first} bude také členem # pracovních prostorů, které jsou otevřené všem v tvé organizaci.}}"
@@ -254,6 +258,22 @@ msgstr "Mohla ji nahradit novější pozvánka. Požádejte toho, kdo vás pozva
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "A photo or scan of your signature, PNG or JPEG."
 msgstr "Fotka nebo sken vašeho podpisu, PNG nebo JPEG."
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "A project back on the account default"
+msgstr "Projekt je zpět na výchozím nastavení účtu"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "A project back on the account default for {job}"
+msgstr "Projekt je zpět na výchozím nastavení účtu pro {job}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "A project moved to {provider}"
+msgstr "Projekt byl přesunut k poskytovateli {provider}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "A project moved to {provider} for {job}"
+msgstr "Projekt byl přesunut k poskytovateli {provider} pro {job}"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "A step failed. Retry it once the cause is fixed."
@@ -399,6 +419,15 @@ msgstr "Adresa"
 msgid "Address line 2"
 msgstr "2. řádek adresy"
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "AI budget this month: {percent}% used"
+msgstr "Rozpočet na AI tento měsíc: využito {percent} %"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "AI models"
+msgstr "Modely AI"
+
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "All stages"
 msgstr "Všechny fáze"
@@ -471,7 +500,7 @@ msgid "Approve and place the offer"
 msgstr "Schválit a umístit nabídku"
 
 #: src/features/accounts/customer/TalkToUs.tsx
-#: src/features/accounts/customer/TalkToUs.tsx
+#: src/features/accounts/customer/AskDialog.tsx
 msgid "Ask a question"
 msgstr "Položit otázku"
 
@@ -525,6 +554,10 @@ msgstr "Zpět na účet"
 #: src/features/accounts/staff/DemoDraftRoute.tsx
 msgid "Back to the demo"
 msgstr "Zpět na demo"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Basis"
+msgstr "Základ"
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Before {due}"
@@ -785,11 +818,6 @@ msgstr "Vymazat"
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Close"
 msgstr "Zavřít"
-
-#: src/features/accounts/format.ts
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "Closed"
-#~ msgstr "Uzavřeno"
 
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Co-development"
@@ -1143,6 +1171,10 @@ msgstr "Splatné {due}"
 msgid "Dutch VAT"
 msgstr "Nizozemské DPH"
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "e.g. DPA annex signed 13 Dec"
+msgstr "např. dodatek DPA podepsán 13. prosince"
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
 msgstr "Upravit"
@@ -1315,7 +1347,7 @@ msgstr "Najít někoho"
 msgid "First name"
 msgstr "Jméno"
 
-#: src/features/accounts/customer/TalkToUs.tsx
+#: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
 msgstr "Sledujte jej v sekci <0>Podpora</0>."
 
@@ -1434,6 +1466,10 @@ msgstr "Ve splátkách"
 #: src/features/accounts/format.ts
 msgid "In progress (call booked)"
 msgstr "Probíhá (hovor domluven)"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "In use now"
+msgstr "Nyní používáno"
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "In your own words"
@@ -1685,6 +1721,14 @@ msgstr "Zpráva"
 #: src/features/accounts/staff/InvoicePlanFields.tsx
 msgid "Monthly"
 msgstr "Měsíčně"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Move {jobs} to {to}?"
+msgstr "Přesunout {jobs} pod {to}?"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Move to {to}"
+msgstr "Přesunout pod {to}"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
@@ -2166,10 +2210,6 @@ msgstr "Jiné"
 msgid "Other members"
 msgstr "Ostatní členové"
 
-#: src/features/accounts/customer/TalkToUs.tsx
-#~ msgid "Our answer appears here, on this page."
-#~ msgstr "Naše odpověď se zobrazí zde, na této stránce."
-
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Outside the EU"
 msgstr "Mimo EU"
@@ -2277,6 +2317,26 @@ msgstr "Cena"
 msgid "Progress"
 msgstr "Průběh"
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Project {name} back on the account default"
+msgstr "Projekt {name} je zpět na výchozím nastavení účtu"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Project {name} back on the account default for {job}"
+msgstr "Projekt {name} je zpět na výchozím nastavení účtu pro {job}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Project {name} moved to {provider}"
+msgstr "Projekt {name} byl přesunut k poskytovateli {provider}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Project {name} moved to {provider} for {job}"
+msgstr "Projekt {name} byl přesunut k poskytovateli {provider} pro {job}"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Project AI provider changed"
+msgstr "Poskytovatel AI pro projekt byl změněn"
+
 #. placeholder {0}: p.language.toUpperCase()
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Project in the dashboard ({0})"
@@ -2285,6 +2345,10 @@ msgstr "Projekt na přehledu ({0})"
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Project plan"
 msgstr "Plán projektu"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Providers this account may use"
+msgstr "Poskytovatelé, které tento účet může využívat"
 
 #. placeholder {0}: l.language.toUpperCase()
 #: src/features/accounts/staff/DemoRoute.tsx
@@ -2366,13 +2430,9 @@ msgstr "Dotaz uzavřen"
 msgid "Question opened"
 msgstr "Dotaz otevřen"
 
-#: src/features/accounts/customer/TalkToUs.tsx
+#: src/features/accounts/customer/AskDialog.tsx
 msgid "Question sent."
 msgstr "Dotaz odeslán."
-
-#: src/features/accounts/customer/TalkToUs.tsx
-#~ msgid "Question sent. Follow it on <0>Support</0>."
-#~ msgstr "Dotaz odeslán. Sledujte jej v sekci <0>Podpora</0>."
 
 #: src/features/accounts/staff/Questions.tsx
 msgid "Questions"
@@ -2492,10 +2552,6 @@ msgstr "Odpovědi vám přijdou e-mailem a v Podpoře."
 msgid "Reply"
 msgstr "Odpovědět"
 
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "Reply and close"
-#~ msgstr "Odpovědět a uzavřít"
-
 #: src/features/accounts/staff/Questions.tsx
 msgid "Reply and resolve"
 msgstr "Odpovědět a vyřešit"
@@ -2584,6 +2640,7 @@ msgid "run the rollout"
 msgstr "vedl zavedení"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
+#: src/features/accounts/staff/AiProviderSection.tsx
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
@@ -2597,6 +2654,10 @@ msgstr "Uložit fakturační údaje"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Save draft"
 msgstr "Uložit koncept"
+
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Saved"
+msgstr "Uloženo"
 
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Scenario A"
@@ -3058,10 +3119,6 @@ msgstr "Úkoly | dembrane"
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Tell us how your organisation receives invoices"
 msgstr "Napište nám, jak vaše organizace přijímá faktury"
-
-#: src/features/accounts/customer/TalkToUs.tsx
-#~ msgid "Tell us what works and what does not."
-#~ msgstr "Řekněte nám, co funguje a co ne."
 
 #: src/features/accounts/format.ts
 msgid "Tell us who signs event offer {number}"
@@ -3582,11 +3639,6 @@ msgstr "splatnost {due}"
 msgid "Watch the tutorial"
 msgstr "Podívejte se na návod"
 
-#: src/features/accounts/customer/Questions.tsx
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "We are on it"
-#~ msgstr "Pracujeme na tom"
-
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "We are on it."
 msgstr "Pracujeme na tom."
@@ -3648,10 +3700,6 @@ msgstr "Dřívější verzi této otázky jsme přijali. Chcete-li tuto verzi od
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We have no VAT number"
 msgstr "Nemáme DIČ"
-
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "We replied"
-#~ msgstr "Odpověděli jsme"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "We sent a new code to {email}."
@@ -3755,6 +3803,10 @@ msgstr "Kdo podepisuje nabídku?"
 msgid "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 msgstr "Fakturační údaje: obchodní název, adresa, DIČ (VAT) nebo číslo KvK, fakturační e-mail a případně číslo objednávky (PO)."
 
+#: src/features/accounts/staff/AiProviderSection.tsx
+msgid "Why (the customer sees this)"
+msgstr "Důvod (zákazník toto uvidí)"
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "Will run the rollout"
 msgstr "Vede zavedení"
@@ -3794,10 +3846,6 @@ msgstr "Ano, je to tak"
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "you"
 msgstr "ty"
-
-#: src/features/accounts/customer/Questions.tsx
-#~ msgid "You"
-#~ msgstr "Vy"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You accepted this invitation"
@@ -3910,10 +3958,6 @@ msgstr "Vaše jméno"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your name is empty."
 msgstr "Jméno je prázdné."
-
-#: src/features/accounts/customer/InvoiceDelivery.tsx
-#~ msgid "Your numbers are not in the Peppol directory. Invoices come by email, unless you give a Peppol ID below."
-#~ msgstr "Vaše čísla nejsou v adresáři Peppol. Faktury chodí e-mailem, pokud níže nevyplníte Peppol ID."
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your organisation is empty."

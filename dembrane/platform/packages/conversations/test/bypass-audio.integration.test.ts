@@ -276,7 +276,7 @@ run("bypass: free audio limits", () => {
     expect(await used(p)).toBe(0);
   });
 
-  test("a paid confirm keeps the uploaded key and makes a chunk per confirm", async () => {
+  test("a paid confirm keeps the uploaded key and stores the chunk under the issued id", async () => {
     const { acc, cid } = await account();
     await sql`update billing_account set tier = 'changemaker' where id = ${acc}`;
     const { chunkId: cId, key } = await issued(cid, "webm");
@@ -285,7 +285,7 @@ run("bypass: free audio limits", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { id: string; path: string };
     expect(body.path).toBe(bucket.urls.fileUrl(key));
-    expect(body.id).not.toBe(cId);
+    expect(body.id).toBe(cId);
     expect(await bucket.storage.size(key)).not.toBeNull();
   });
 

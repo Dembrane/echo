@@ -2,16 +2,15 @@ import type { Environment } from "../src";
 
 export default {
   http: {
-    // The staging load balancer's address (dembrane/infra/staging, output lb_ip).
-    trustedProxies: ["136.81.232.104"],
+    // No trusted proxies, as in production: on Scaleway the ingress takes each visitor's address
+    // from the load balancer's PROXY protocol header and sends it as the only X-Forwarded-For hop.
     publicUrl: "https://api.staging.dembrane.com",
     dashboardUrl: "https://dashboard.staging.dembrane.com",
     portalUrl: "https://portal.staging.dembrane.com",
     docsUrl: "https://docs.staging.dembrane.com",
   },
   database: { poolMax: 5, queuePoolMax: 3 },
-  observability: { gcpProject: "dembrane-web-staging", traceSampleRatio: 0 },
-  llm: { vertexProject: "dembrane-web-staging" },
+  observability: { traceSampleRatio: 0 },
   auth: { cookieDomain: "staging.dembrane.com", cookiePrefix: "dembrane-staging" },
   // The dashboard and portal forward /api here, server to server, so the browser stays on
   // one origin and the deploy's check works before the certificate is active.

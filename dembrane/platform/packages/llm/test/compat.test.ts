@@ -11,6 +11,7 @@ import {
   type ModelsConfig,
   modelsConfigOf,
   searchGroundingOn,
+  THINKING_OFF,
   takeObserverFaults,
   transcribeAudio,
   vertexCompleter,
@@ -34,6 +35,11 @@ test("a thinking budget of zero turns reasoning off and Vertex-only options are 
   );
   expect(out.providerOptions).toEqual({ openaiCompatible: { reasoningEffort: "none" } });
   expect(out.tools).toBeUndefined();
+});
+
+test("the thinking-off options the light calls send reach an OpenAI-compatible model as no reasoning", () => {
+  const out = compatCallOptions({ prompt: [], providerOptions: THINKING_OFF }, "high");
+  expect(out.providerOptions).toEqual({ openaiCompatible: { reasoningEffort: "none" } });
 });
 
 test("a positive budget keeps the configured effort and no budget uses it too", () => {

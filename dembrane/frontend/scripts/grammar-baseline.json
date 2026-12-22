@@ -135,9 +135,6 @@
 		"src/features/accounts/customer/PageSection.tsx": {
 			"space.off-scale": 1
 		},
-		"src/features/accounts/customer/Questions.tsx": {
-			"action.right-aligned": 1
-		},
 		"src/features/accounts/pdf/PdfPages.tsx": {
 			"color.button-light": 1,
 			"shape.rounded": 1

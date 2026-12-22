@@ -20,7 +20,13 @@ vi.mock("@/hooks/useWorkspace", async (importOriginal) => ({
 	useWorkspace: () => ({ setWorkspace: () => {} }),
 }));
 
+// The app speaks Dutch while the browser says English.
+vi.mock("@/hooks/useLanguage", () => ({
+	useLanguage: () => ({ i18n: { locale: "nl-NL" }, language: "nl-NL" }),
+}));
+
 const { JoinSupportControl } = await import("./JoinSupportControl");
+const { fullDate } = await import("@/features/support/dates");
 
 // What dembrane answers about the caller's visit and request to workspace w1.
 let answer: {
@@ -111,6 +117,19 @@ describe("joining for support in Usage and billing", () => {
 		await waitFor(() => expect(button("Request access")).toBeTruthy());
 		expect(button("Extend 24h")).toBeTruthy();
 		expect(button("Leave now")).toBeTruthy();
+	});
+
+	it("says when the visit ends in the app's language, not the browser's", async () => {
+		answer = {
+			request: { request: null, support_access_enabled: true },
+			visit: { active: true, can_change: true, expires_at: inADay },
+		};
+		renderControl();
+		const dutch = fullDate(inADay, "nl-NL");
+		await waitFor(() =>
+			expect(document.body.textContent).toContain(`on ${dutch}.`),
+		);
+		expect(fullDate(inADay, "en-US")).not.toBe(dutch);
 	});
 
 	it("on a visit that can make changes, has nothing left to ask", async () => {

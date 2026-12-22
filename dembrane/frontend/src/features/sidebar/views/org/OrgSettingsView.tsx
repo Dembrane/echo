@@ -5,6 +5,7 @@ import {
 	GearIcon,
 	PlugsConnectedIcon,
 	ShieldCheckIcon,
+	SparkleIcon,
 } from "@phosphor-icons/react";
 import { useParams } from "react-router";
 import { securityPath } from "@/components/security/paths";
@@ -64,6 +65,14 @@ export const OrgSettingsView = () => {
 					to={`/o/${orgId}/settings/agents`}
 					label={<Trans>MCP access</Trans>}
 					icon={PlugsConnectedIcon}
+				/>
+			)}
+			{/* Everyone in the organisation may see where its data goes. */}
+			{role && (
+				<NavItem
+					to={`/o/${orgId}/settings/ai-models`}
+					label={<Trans>AI models</Trans>}
+					icon={SparkleIcon}
 				/>
 			)}
 		</nav>

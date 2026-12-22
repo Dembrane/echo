@@ -89,6 +89,7 @@ def reasons:
     "check-frontend/Check API types are in sync": "the API types are out of date",
     "test-frontend/Install dependencies": "the frontend dependencies did not install",
     "test-frontend/Run tests": "a frontend test failed",
+    "e2e-support/Support round trip": "the support round trip end to end test failed",
     "build-images/Build images": "an image failed to build",
     "build-images/Smoke test containers": "a built image did not start correctly",
     "build-images/Check portal bundle size": "the portal bundle is over its size budget",
@@ -106,6 +107,7 @@ def reasons:
     "docs/cancelled": "the publish was cancelled"};
   def jobs: {"plan": "planning the run failed", "check-server": "server checks failed",
     "check-frontend": "frontend checks failed", "test-frontend": "frontend tests failed",
+    "e2e-support": "the support round trip end to end test failed",
     "build-images": "the build failed", "deploy": "the deploy failed", "teardown-pr": "the removal failed",
     "docs": "the documentation publish failed"};
   if length == 0 then "The run failed"

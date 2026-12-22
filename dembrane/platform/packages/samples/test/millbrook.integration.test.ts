@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import { count, eq, inArray } from "drizzle-orm";
 import postgres from "postgres";
 import chat from "../fixtures/millbrook/chat.json";
@@ -19,12 +19,7 @@ run("the Millbrook sample", () => {
   const owner = { userId: crypto.randomUUID(), appUserId: crypto.randomUUID() };
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${name} with (force)`);
-    await a.unsafe(`create database ${name}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${name}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, name);
     database = createDb({ url, poolMax: 2 });
     await database.db
       .insert(schema.directus_users)

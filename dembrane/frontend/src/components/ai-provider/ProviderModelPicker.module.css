@@ -1,0 +1,125 @@
+/* A choice as a row with its radio in front; the chosen one is blue, the rest are plain. */
+.card {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--mantine-spacing-sm);
+	width: 100%;
+	padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+	border: var(--app-stroke) solid var(--app-quiet);
+	border-radius: 0;
+	background: transparent;
+	text-align: left;
+	color: var(--app-text);
+}
+
+.card[data-checked] {
+	border-color: var(--app-action);
+	background: var(--app-action-tint);
+}
+
+/* Read-only: the pick stays at full strength, what was not picked steps back. */
+.card:disabled:not([data-checked]) {
+	opacity: 0.7;
+}
+
+.card:disabled {
+	cursor: default;
+}
+
+.card[data-off] {
+	color: var(--app-muted);
+	border-style: dashed;
+}
+
+.card[data-off] img {
+	opacity: 0.5;
+}
+
+.card > :first-child {
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+.body {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+	min-width: 0;
+}
+
+.text {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.title {
+	color: var(--app-text);
+	line-height: 1.5;
+}
+
+.card[data-off] .title {
+	color: var(--app-muted);
+}
+
+.line {
+	color: var(--app-muted);
+}
+
+.text button {
+	align-self: flex-start;
+}
+
+.price {
+	margin-left: auto;
+	color: var(--app-muted);
+	text-align: left;
+	white-space: nowrap;
+}
+
+/* A model's cost lines: the rate as the provider's price reads, the estimate dimmer under it. */
+.cost {
+	display: flex;
+	flex-direction: column;
+	margin-left: auto;
+	text-align: right;
+}
+
+.cost .price {
+	margin-left: 0;
+	text-align: right;
+}
+
+.priceDim {
+	color: var(--app-muted);
+	opacity: 0.75;
+	white-space: nowrap;
+}
+
+/* On a phone the price goes under the provider's line, in line with its text. */
+@media (max-width: 48em) {
+	.cost {
+		flex-basis: 100%;
+		margin-left: 0;
+		padding-left: calc(32px + var(--mantine-spacing-sm));
+		text-align: left;
+	}
+
+	.cost .price,
+	.priceDim {
+		flex-basis: auto;
+		padding-left: 0;
+		text-align: left;
+		white-space: normal;
+	}
+
+	.price {
+		flex-basis: 100%;
+		margin-left: 0;
+		padding-left: calc(32px + var(--mantine-spacing-sm));
+	}
+}

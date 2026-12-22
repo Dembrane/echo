@@ -21,6 +21,7 @@ import {
   oneBrowser,
   recordHeld,
   recordSignIn,
+  STAFF_KEY_PREFIX,
 } from "./overlap";
 
 export interface AuthOptions {
@@ -83,12 +84,15 @@ export const AUTH_CLIENT_IP_HEADER = "x-client-ip";
  * Passwords keep the argon2id hashes Directus wrote, so nobody resets at cutover.
  */
 export function createAuth(opts: AuthOptions) {
-  return betterAuth({
+  const auth = betterAuth({
     appName: "dembrane",
     secret: opts.secret,
     baseURL: opts.baseURL,
     basePath: "/api/auth",
     trustedOrigins: [...opts.trustedOrigins],
+    // Passwords change through account settings, which also keeps Directus's copy and
+    // signs out the other sessions. Better Auth's own route does neither unasked.
+    disabledPaths: ["/change-password"],
     database: uuidVerificationIds(
       drizzleAdapter(opts.db, {
         provider: "pg",
@@ -263,7 +267,10 @@ export function createAuth(opts: AuthOptions) {
           // the email is verified and verifies it on a code sign-in.
           // A sign-in from the dashboard while the account is signed in on two other browsers
           // is created held: it signs nobody in until the person signs out a selected device.
+          // The staff key label is minted only by the database CLI, never by a sign-in.
           before: async (session, ctx) => {
+            if (isStaffKeyAgent(session.userAgent))
+              throw new APIError("FORBIDDEN", { message: "Sign-in is not available" });
             await refuseOtherProviders(opts.db, ctx?.path, async () => {
               const [user] = await opts.db
                 .select({ email: schema.auth_user.email })
@@ -339,6 +346,22 @@ export function createAuth(opts: AuthOptions) {
       },
     },
   });
+  return {
+    ...auth,
+    // /api/auth is for a person's own sign-in; API keys are not accepted there.
+    handler: async (request: Request): Promise<Response> => {
+      const found = await auth.api.getSession({
+        headers: request.headers,
+        query: { disableRefresh: true },
+      });
+      if (isStaffKeyAgent(found?.session.userAgent))
+        return Response.json(
+          { code: "FORBIDDEN", message: "API keys cannot use sign-in routes" },
+          { status: 403 },
+        );
+      return auth.handler(request);
+    },
+  };
 }
 
 type AdapterInstance = ReturnType<typeof drizzleAdapter>;
@@ -418,3 +441,8 @@ async function publicRegistrationRole(db: Db): Promise<string | null> {
 }
 
 export type Auth = ReturnType<typeof createAuth>;
+
+/** Trimmed and case-insensitive, so no spelling of the staff key label passes sign-in. */
+export function isStaffKeyAgent(userAgent: string | null | undefined): boolean {
+  return (userAgent ?? "").trim().toLowerCase().startsWith(STAFF_KEY_PREFIX);
+}

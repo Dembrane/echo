@@ -15,8 +15,9 @@ describe("org account policies", () => {
     for (const p of ORG_POLICIES) {
       expect(orgRoleHas("owner", p)).toBe(true);
       expect(orgRoleHas("admin", p)).toBe(true);
-      expect(orgRoleHas("billing", p)).toBe(p.startsWith("account:"));
-      expect(orgRoleHas("member", p)).toBe(false);
+      // Everyone in an organisation may see which AI providers process its data.
+      expect(orgRoleHas("billing", p)).toBe(p.startsWith("account:") || p === "ai:read");
+      expect(orgRoleHas("member", p)).toBe(p === "ai:read");
       expect(orgRoleHas(null, p)).toBe(false);
       expect(orgRoleHas("superuser", p)).toBe(false);
     }

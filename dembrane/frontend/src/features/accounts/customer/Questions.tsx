@@ -20,6 +20,8 @@ export function AskForm({
 	side,
 	onDone,
 	bare = false,
+	prefill,
+	aiProvider,
 }: {
 	orgId: string;
 	side: "customer" | "staff";
@@ -27,12 +29,16 @@ export function AskForm({
 	onDone: (sent?: TicketT) => void;
 	/** Without its own frame, inside a dialog. */
 	bare?: boolean;
+	/** Words the form starts with, for a question asked from somewhere in particular. */
+	prefill?: { subject: string; body: string } | undefined;
+	/** Asked from the AI models page about this provider; its draft is kept apart. */
+	aiProvider?: "scaleway" | "google";
 }) {
 	// Kept for this tab until sent; the id goes with a customer's send so a retry lands once.
-	const draft = useDraft(`question:${side}:${orgId}`, {
-		body: "",
-		subject: "",
-	});
+	const draft = useDraft(
+		[`question:${side}:${orgId}`, aiProvider].filter(Boolean).join(":"),
+		{ body: prefill?.body ?? "", subject: prefill?.subject ?? "" },
+	);
 	const { body, subject } = draft.fields;
 	const refresh = useRefreshMyTickets();
 	const mutation = useAccountsMutation(
@@ -48,6 +54,7 @@ export function AskForm({
 					body,
 					subject,
 					...(side === "customer" ? { id: draft.id } : {}),
+					...(aiProvider && { ai_provider: aiProvider }),
 				},
 			},
 			{
@@ -91,17 +98,18 @@ export function AskForm({
 				) : (
 					<ErrorNotice error={mutation.error} onRetry={send} inSupport />
 				))}
-			<Group justify="flex-end" gap="xs">
-				<Button variant="default" onClick={() => onDone()}>
-					<Trans>Cancel</Trans>
-				</Button>
+			<Group gap="xs" mt="xs">
 				<Button
+					variant="filled"
 					disabled={!subject.trim() || !body.trim()}
 					loading={mutation.isPending}
 					onClick={send}
 					data-testid="question-send"
 				>
 					<Trans>Send</Trans>
+				</Button>
+				<Button variant="subtle" color="gray" onClick={() => onDone()}>
+					<Trans>Cancel</Trans>
 				</Button>
 			</Group>
 		</Stack>

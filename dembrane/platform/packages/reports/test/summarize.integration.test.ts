@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
 import { newId } from "@dembrane/core";
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import { FakeCompleter } from "@dembrane/llm";
 import { createLogger, withPayer } from "@dembrane/observability";
 import postgres from "postgres";
@@ -21,11 +21,7 @@ run("report summaries and the retired hour lock", () => {
   let sql: postgres.Sql;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${NAME} with (force)`);
-    await a.unsafe(`create database ${NAME}`);
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, NAME);
     sql = postgres(url, { max: 2, onnotice: () => {} });
   });
   afterAll(async () => {

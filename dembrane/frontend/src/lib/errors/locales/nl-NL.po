@@ -874,6 +874,11 @@ msgid "error.document.confirmation_mismatch"
 msgstr "De bevestigingstekst komt niet overeen. Typ het precies zoals weergegeven: {expected}"
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.support_access_disabled"
+msgstr "De klant heeft geen toegang voor support gegeven, of heeft die ingetrokken. Vraag ze om het aan te zetten."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.methodology_read_only"
 msgstr "De dembrane-methodologie kan niet worden gewijzigd. Maak een kopie om deze te bewerken."
@@ -1037,6 +1042,11 @@ msgstr "Deze chat heeft al een modus. Start een nieuwe chat om een andere te geb
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.context_full"
 msgstr "Deze chat is vol. Verwijder enkele gesprekken om ruimte te maken voor deze."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.too_long_to_answer"
+msgstr "Deze chat is te lang om te beantwoorden. Begin een nieuwe chat."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/pricing.ts
@@ -1222,6 +1232,11 @@ msgstr "Deze link is nog niet open. De organisator is hem nog aan het instellen.
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Deze logolink is te lang. Gebruik een kortere link."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.message_too_long"
+msgstr "Dit bericht is te lang. Maak het korter dan {max} tekens."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/auth.ts

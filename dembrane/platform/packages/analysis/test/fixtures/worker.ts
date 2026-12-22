@@ -29,7 +29,8 @@ for (const [needle, answer] of Object.entries(P1_ANSWERS))
 const database = createDb({ url, poolMax: 4 });
 const queue = new Queue(url, logger, tracer, {
   executorId: who,
-  recovery: { beatMs: 500, deadAfterS: 2 },
+  recovery: { beatMs: 200, deadAfterS: 1 },
+  pollingIntervalMs: 50,
 });
 const worker = analysisWorker({
   db: database.db,

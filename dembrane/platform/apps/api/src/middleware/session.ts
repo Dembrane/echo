@@ -35,6 +35,7 @@ export async function readSession(
  * It never rejects: routes that need a user call requireUser from @dembrane/http.
  * A staff API key is held to its hard expiry and acts with its scope only: it is never
  * the blanket staff flag, so it reaches no customer data through staff bypasses.
+ * It works only while its holder is staff.
  */
 export function session(deps: Deps): MiddlewareHandler<Env> {
   return async (c, next) => {
@@ -53,7 +54,7 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
     const key = found ? staffKeyClaims(found.userAgent, found.createdAt) : null;
     if (principal && key)
       principal =
-        key.until.getTime() > Date.now()
+        principal.isStaff && key.until.getTime() > Date.now()
           ? { ...principal, isStaff: false, staffPolicies: key.scope }
           : null;
     c.set("principal", principal);

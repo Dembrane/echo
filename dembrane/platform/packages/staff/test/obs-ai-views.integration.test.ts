@@ -7,7 +7,7 @@ import {
   invalidateFreeLimits,
   monthStart,
 } from "@dembrane/allowance";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import { syncFeatureRules } from "@dembrane/metering";
 import type postgres from "postgres";
 import { aiCosts } from "../src/ai-costs";
@@ -65,12 +65,7 @@ run("obs.ai_spend and obs.ai_call_quality", () => {
   }
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 3 });
     sql = connect(url, { max: 2, onnotice: () => {} });
 
@@ -466,12 +461,7 @@ run("obs.ai_accounts", () => {
   const ids: Record<string, string> = {};
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${name} with (force)`);
-    await a.unsafe(`create database ${name}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${name}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, name);
     database = createDb({ url, poolMax: 3 });
     sql = connect(url, { max: 2, onnotice: () => {} });
     await sql`update tier_limit set value = ${DEFAULT} where tier = 'free' and key = 'ai_budget_micro_eur'`;

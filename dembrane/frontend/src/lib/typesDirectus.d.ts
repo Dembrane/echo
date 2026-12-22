@@ -105,6 +105,8 @@ interface Conversation {
 	has_transcript?: boolean;
 	last_chunk_at?: string | null;
 	has_only_text_chunks?: boolean;
+	// Derived by the conversations BFF: why retranscribe cannot run, or null when it can.
+	retranscribe_blocked?: "no_audio" | "typed" | "over_free_limit" | null;
 	// Derived by the conversations BFF: at least one chunk failed to
 	// transcribe (error set, no transcript). Surfaced as a list-row badge.
 	has_transcription_error?: boolean;

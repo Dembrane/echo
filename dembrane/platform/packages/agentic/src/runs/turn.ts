@@ -1,14 +1,16 @@
 import { APICallError } from "@ai-sdk/provider";
 import type { Capture } from "@dembrane/analytics";
 import type { Signed } from "@dembrane/http";
-import type { Models } from "@dembrane/llm";
+import { ContextTooLongError, type Models } from "@dembrane/llm";
 import type { Emit } from "@dembrane/notifications";
 import type { Logger } from "@dembrane/observability";
 import type { ModelMessage } from "ai";
 import type { AgentData, TurnContext } from "../agent/data";
 import { chatModelEnd, toolEnd, toolError, toolStart } from "../agent/events";
+import { lookupModelId } from "../agent/lookup";
 import type { Agent, StepEvent } from "../agent/types";
 import { canvasEnabled, distinctIdFor, principalFor } from "./context";
+import { type EndDeps, endTurn } from "./end";
 import { buildMessageHistory, type TextTurn, turnMessages } from "./history";
 import { stableUuid } from "./ids";
 import { publishDraft, publishEvent, watchers } from "./live";
@@ -71,6 +73,8 @@ export interface TurnDeps {
     readonly agentic: {
       readonly modelGroup: "text_fast" | "multi_modal_fast" | "multi_modal_pro";
       readonly runTimeoutSeconds: number;
+      /** The model of the steps that only call tools, on Scaleway; "off" runs every step on the account's. */
+      readonly lookupModel?: string | undefined;
     };
     readonly canvas: { readonly enabled: boolean };
     readonly http: {
@@ -88,6 +92,8 @@ export interface TurnDeps {
   readonly budgetLeft: (projectId: string) => Promise<boolean>;
   /** How often a running step re-reads the run to notice Stop. */
   readonly cancelPollMs?: number;
+  /** See EndDeps. */
+  readonly startNext: EndDeps["startNext"];
 }
 
 /** Runs fn as one checkpointed step: a DBOS step in the worker, a plain call in tests. */
@@ -285,6 +291,12 @@ async function agentStep(
   };
   const data = d.bindData(who, ctx);
   const model = d.models.model(d.config.agentic.modelGroup);
+  const lookup = lookupModelId(d.config.agentic.lookupModel);
+  // Null for an account that is not on Scaleway, or whose own model is the lookup model already.
+  const lookupModel =
+    lookup && d.models.leading
+      ? ((await d.models.leading(d.config.agentic.modelGroup, { scaleway: lookup })) ?? undefined)
+      : undefined;
   let transientLeft = 1;
 
   for (;;) {
@@ -314,7 +326,7 @@ async function agentStep(
     const turn = new StepEmitter(d, a, begin, s, stepIndex, () => cancelled);
     try {
       const res = await d.agent.step(
-        { ctx, data, model, messages, stepIndex, signal: controller.signal },
+        { ctx, data, model, lookupModel, messages, stepIndex, signal: controller.signal },
         (e) => turn.on(e),
       );
       return { state: s, responseMessages: res.responseMessages, done: res.done };
@@ -648,19 +660,14 @@ async function finishTurn(
     httpStatus?: number,
   ) => {
     await chatError(code);
-    const ev = await d.store.appendEvent(
-      a.runId,
-      type,
-      runFailurePayload(code, httpStatus),
-      d.now(),
-    );
-    await publishEvent(d.store.sql, a.runId, ev, d.logger);
-    await d.store.setStatus(a.runId, status, d.now(), {
+    const ended = await endTurn(d, a, {
+      from: ["running"],
+      status,
+      event: { type, payload: runFailurePayload(code, httpStatus) },
       latestError: message,
       latestErrorCode: code,
-      ifStatus: ["running"],
     });
-    await notifyIfUnwatched(d, a, begin, false);
+    if (ended === status) await notifyIfUnwatched(d, a, begin, false);
   };
   if (end?.kind === "timeout") {
     d.logger.warn({ runId: a.runId }, "turn timed out");
@@ -670,20 +677,12 @@ async function finishTurn(
     d.logger.warn({ runId: a.runId, code: end.code }, "turn failed");
     return failWith("run.failed", "failed", end.code, end.message, end.status);
   }
-  const latestUser = await d.store.latestEvent(a.runId, "user.message");
-  const latestSeq = Number(latestUser?.seq ?? 0);
-  if (latestSeq > a.turnSeq) {
-    await d.store.setStatus(a.runId, "queued", d.now(), {
-      latestOutput: s.latestOutput,
-      ifStatus: ["running"],
-    });
-  } else {
-    await d.store.setStatus(a.runId, "completed", d.now(), {
-      latestOutput: s.latestOutput,
-      ifStatus: ["running"],
-    });
-    await notifyIfUnwatched(d, a, begin, true);
-  }
+  const ended = await endTurn(d, a, {
+    from: ["running"],
+    status: "completed",
+    latestOutput: s.latestOutput,
+  });
+  if (ended === "completed") await notifyIfUnwatched(d, a, begin, true);
   await d.capture(begin.distinctId, "server_chat_response_received", {
     run_id: a.runId,
     project_id: a.projectId,
@@ -738,6 +737,10 @@ export function upstreamError(err: unknown): Upstream | null {
   // AI SDK RetryError wraps the last attempt's error.
   for (let i = 0; i < 3 && e && typeof e === "object" && "lastError" in e; i++)
     e = (e as { lastError: unknown }).lastError;
+  // The model guard refused a prompt too long for the model, before sending it: an overflow
+  // like the provider's own, so the turn is retried with the latest turns only.
+  if (e instanceof ContextTooLongError)
+    return { code: "AGENT_UPSTREAM_413", status: 413, message: e.message };
   if (APICallError.isInstance(e)) {
     const status = e.statusCode;
     if (status === undefined)

@@ -4,7 +4,7 @@ import type { Signed } from "@dembrane/http";
 import { projectAllows, projectFor } from "@dembrane/http";
 import { directusRow, pythonIso } from "@dembrane/legacy-shape";
 import type { EnqueueOptions, JobSink } from "@dembrane/queue";
-import { assertPublicTarget, type Deliver, DeliveryError } from "./deliver";
+import { assertPublicTarget, type Deliver, DeliveryError, WebhooksOff } from "./deliver";
 import { dispatchWebhook } from "./jobs";
 import {
   conversationPayload,
@@ -22,7 +22,10 @@ export interface WebhookDeps {
   readonly jobs: JobSink;
   readonly deliver: Deliver;
   readonly now: () => Date;
-  /** Global switch; off means events enqueue nothing. */
+  /**
+   * ENABLE_WEBHOOKS, read here only to skip building payloads nobody will get. What stops a
+   * request going out is the deliver function (httpDeliver's `enabled`).
+   */
   readonly enabled: boolean;
   /** Local and test only: lets webhooks target loopback and private addresses. */
   readonly allowPrivateTargets: boolean;
@@ -297,6 +300,8 @@ export async function testWebhook(
       message: `Webhook returned error status ${res.status}`,
     };
   } catch (err) {
+    if (err instanceof WebhooksOff)
+      return { success: false, status_code: null, message: "Webhooks are turned off" };
     return {
       success: false,
       status_code: null,

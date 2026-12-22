@@ -35,6 +35,16 @@ export { requirePortalAi } from "./portal-ai";
 export { conversationRoutes } from "./routes";
 export { searchStorage } from "./search/storage";
 export {
+  type AnalysisClip,
+  audioForAnalysis,
+  improvesOf,
+  type SpeechKit,
+  type SpeechRouter,
+  speechKit,
+  withTranscriber,
+} from "./speech";
+export { buildSpeechKit, speechKits } from "./speech-kit";
+export {
   type ChunkRow,
   type ConversationRow,
   type ConversationStore,

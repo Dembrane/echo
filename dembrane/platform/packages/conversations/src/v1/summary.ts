@@ -89,14 +89,7 @@ export async function summarizeAndStore(
     return { status: "success", message: "Transcript is empty, so no summary was generated" };
   }
 
-  const summary = await generateSummary(
-    d.models,
-    transcript,
-    language || "en",
-    context,
-    artifacts,
-    title,
-  );
+  const summary = await generateSummary(d.models, transcript, language, context, artifacts, title);
   const update: { summary: string; title?: string } = { summary };
   let newTitle: string | null = null;
   let assigned: string[] = [];
@@ -107,7 +100,7 @@ export async function summarizeAndStore(
       newTitle = await generateConversationTitle(
         d.models,
         summary,
-        language || "en",
+        language,
         existing,
         project.conversation_title_prompt ?? null,
       );
@@ -121,7 +114,7 @@ export async function summarizeAndStore(
         .filter((t) => typeof t.text === "string" && t.text.trim())
         .map((t) => ({ id: t.id, text: (t.text as string).trim() }));
       if (tags.length) {
-        const ids = await generateConversationTagIds(d.models, summary, language || "en", tags);
+        const ids = await generateConversationTagIds(d.models, summary, language, tags);
         if (ids.length) assigned = await addTags(d, store, conversationId, ids);
       }
     } catch (err) {
@@ -171,12 +164,11 @@ export async function generateTitleAndStore(
   if (!conv) throw new NotFoundError("conversation.not_found");
   if (!conv.summary) throw new BadRequestError("conversation.no_summary");
   const project = await store.projectAny(conv.project_id);
-  const language = project?.language ?? "en";
   const existing = await store.recentTitles(conv.project_id, 10);
   const title = await generateConversationTitle(
     d.models,
     conv.summary,
-    language || "en",
+    project?.language ?? null,
     existing,
     project?.conversation_title_prompt ?? null,
   );

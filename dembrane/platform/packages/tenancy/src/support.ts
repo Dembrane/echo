@@ -373,12 +373,12 @@ export async function maybeAutoDisable(
 }
 
 /**
- * Ends every live staff support grant on a workspace: the customer took consent back, so
- * access stops now instead of lasting up to 24 more hours (spec H-13). Offers made on
- * support tickets end with it, or staff could walk back in on one.
+/**
+ * Ends every live staff support grant and ticket offer on a workspace: the customer took
+ * consent back, so access stops now instead of lasting up to 24 more hours (spec H-13).
  */
 export async function revokeAllSupport(d: SupportDeps, tx: Conn, now: Date, workspaceId: string) {
-  await withdrawTicketOffers(tx, workspaceId, now);
+  await withdrawTicketOffers(tx, workspaceId);
   for (const row of await supportMemberships(tx, workspaceId)) {
     await updateMembership(tx, row.id, { deleted_at: iso(now), updated_at: iso(now) });
     await endSupportApprovals(tx, row.id);

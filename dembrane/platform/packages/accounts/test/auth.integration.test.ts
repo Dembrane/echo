@@ -140,4 +140,16 @@ run("accounts sign-in", () => {
     ]);
     expect(await revokeStaffKeys(w.db, "sam-open")).toBe(1);
   });
+
+  test("a key never grants staff or joins a customer workspace, minted or written into its label", async () => {
+    for (const p of ["staff:grant", "staff:support_join"] as const)
+      await expect(
+        mintStaffKey(w.db, "staff@example.test", "sam-x", { scope: ["staff:accounts", p] }),
+      ).rejects.toThrow(/never carries/);
+    const claims = staffKeyClaims(
+      "staff-api-key:x|until=4102444800|scope=staff:grant,staff:support_join,staff:accounts",
+      new Date(),
+    );
+    expect(claims?.scope).toEqual(["staff:accounts"]);
+  });
 });

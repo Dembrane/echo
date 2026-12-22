@@ -97,17 +97,20 @@ export const clearAllParticipantTokens = (): void => {
 	}
 };
 
+/** `saved` is a token kept with queued audio; it wins over this tab's. */
 export const participantTokenHeaders = (
 	conversationId: string | null | undefined,
+	saved?: string,
 ): Record<string, string> => {
-	const token = getParticipantToken(conversationId);
+	const token = saved || getParticipantToken(conversationId);
 	return token ? { [PARTICIPANT_TOKEN_HEADER]: token } : {};
 };
 
 export const participantTokenConfig = (
 	conversationId: string | null | undefined,
+	saved?: string,
 ): { headers: Record<string, string> } | undefined => {
-	const headers = participantTokenHeaders(conversationId);
+	const headers = participantTokenHeaders(conversationId, saved);
 	return Object.keys(headers).length > 0 ? { headers } : undefined;
 };
 

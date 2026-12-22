@@ -20,6 +20,11 @@ export const UPLOAD_SOURCE = "DASHBOARD_UPLOAD";
 
 export const isUuid = (id: unknown): id is string => typeof id === "string" && UUID.test(id);
 
+// Namespace for the ids of split pieces: a retried split names its pieces the same way.
+const PIECE_NAMESPACE = "5d0f3f0e-8f0a-4c43-9d8c-7c9a1a0b6e21";
+export const pieceId = (chunkId: string, i: number) =>
+  Bun.randomUUIDv5(`${chunkId}:${i}`, PIECE_NAMESPACE);
+
 /** A database handle plus the raw transaction, so jobs are enqueued in the same commit. */
 export interface Tx {
   readonly db: Db;
@@ -75,6 +80,26 @@ export function conversationStore(db: Db) {
       // A sample copy never takes a conversation, whatever its portal toggle says: what
       // is recorded there would count toward no limit (packages/samples).
       return row.is_sample ? { ...row, is_conversation_allowed: false } : row;
+    },
+
+    /**
+     * The row an uploaded chunk is stored as: the issued id, or a piece it was cut into since.
+     * A split makes at least two pieces, so a removed first one still leaves the second.
+     */
+    async uploadedChunk(conversationId: string, chunkId: string): Promise<ChunkRow | null> {
+      if (!isUuid(chunkId)) return null;
+      const ids = [chunkId, pieceId(chunkId, 0), pieceId(chunkId, 1)];
+      const rows = await db
+        .select()
+        .from(conversation_chunk)
+        .where(
+          and(
+            eq(conversation_chunk.conversation_id, conversationId),
+            inArray(conversation_chunk.id, ids),
+          ),
+        );
+      const found = ids.map((id) => rows.find((r) => r.id === id)).find(Boolean);
+      return found ? { ...found, pending_text: null } : null;
     },
 
     async chunk(id: string): Promise<ChunkRow | null> {

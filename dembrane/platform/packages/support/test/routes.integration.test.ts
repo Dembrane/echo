@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage, type ObjectStorage } from "@dembrane/storage";
@@ -80,12 +80,7 @@ run("support routes", () => {
   };
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     db = database.db;
     sql = database.client;
@@ -437,6 +432,19 @@ run("support routes", () => {
       "access.forbidden",
     ]);
     expect((await thread(requester, t.id)).status).toBe("waiting_on_dembrane");
+  });
+
+  test("a note that asks to resolve is refused and writes nothing: resolving tells the customer, a note does not", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const r = await call(staff, "POST", `${S}/tickets/${t.id}/messages`, {
+      body: "Quietly done",
+      note: true,
+      resolve: true,
+    });
+    expect(r.status).toBe(422);
+    const full = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
+    expect([full.status, full.messages.length]).toEqual(["waiting_on_dembrane", 1]);
   });
 
   test("a staff note never reaches the customer, on the thread, the list or by email", async () => {
@@ -1714,7 +1722,7 @@ run("support routes", () => {
       }),
       await call(sam, "POST", `${S}/tickets/${t.id}/messages`, {
         body: "Hi",
-        note: true,
+        note: false,
         resolve: true,
       }),
     ];

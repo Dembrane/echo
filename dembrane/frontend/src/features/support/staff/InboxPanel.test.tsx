@@ -449,6 +449,41 @@ it("opens a ticket beside the list, keeping the queue and search", async () => {
 	).toBe(true);
 });
 
+it("a link without a queue, as bells and emails send, opens in the ticket's own queue", async () => {
+	const cases = [
+		[{ assignee_user_id: STAFF_ID }, "Mine", "mine"],
+		[{ assignee_user_id: "someone-else" }, "All open", "all"],
+		[{}, "Unassigned", "unassigned"],
+		[
+			{ assignee_user_id: STAFF_ID, status: "resolved" },
+			"Resolved",
+			"resolved",
+		],
+	] as const;
+	for (const [over, name, queue] of cases) {
+		const calls = show(
+			[row({ id: "t1" })],
+			"/en-US/admin/support/t1",
+			null,
+			(c) =>
+				c.path === "/v2/admin/support/tickets/t1"
+					? staffTicket({ id: "t1", ...over })
+					: undefined,
+		);
+		await waitFor(() =>
+			expect(screen.getByTestId("support-queue-name").textContent).toBe(name),
+		);
+		// Unassigned is also the default, so wait on the address, not the list's ask.
+		await waitFor(() =>
+			expect(
+				screen.getByTestId("support-staff-close").getAttribute("href"),
+			).toBe(`/en-US/admin/support?queue=${queue}`),
+		);
+		await waitFor(() => expect(inboxQueries(calls).at(-1)?.queue).toBe(queue));
+		cleanup();
+	}
+});
+
 it("shows metrics in place of the ticket, and a picked ticket leaves them", async () => {
 	show([row({ id: "t1" })], "/en-US/admin/support/t1");
 	await screen.findByRole("list", { name: "Messages" });
@@ -464,7 +499,10 @@ it("shows metrics in place of the ticket, and a picked ticket leaves them", asyn
 			.getAttribute("aria-pressed"),
 	).toBe("true");
 	const [first] = screen.getAllByTestId("support-inbox-row");
-	expect(first.getAttribute("href")).toBe("/en-US/admin/support/t1");
+	// The link named no queue, so the ticket's own (Unassigned) is in the address now.
+	expect(first.getAttribute("href")).toBe(
+		"/en-US/admin/support/t1?queue=unassigned",
+	);
 	fireEvent.click(first);
 	expect(
 		await screen.findByRole("region", { name: "Conversation" }),
@@ -698,91 +736,23 @@ const current = async () =>
 		.filter((r) => r.getAttribute("aria-current") === "page")
 		.map((r) => r.getAttribute("href"));
 
-it("opens the next ticket in the list after a reply, keeping the queue", async () => {
+it("stays on the ticket after a reply or a resolve, with no choice to move on", async () => {
 	const calls = show(three(), "/en-US/admin/support/t2?queue=all");
-	expect(
-		(
-			(await screen.findByRole("checkbox", {
-				name: "Then open the next ticket",
-			})) as HTMLInputElement
-		).checked,
-	).toBe(true);
-	await reply();
-	await waitFor(() => expect(opened(calls)).toContain("t3"));
-	await waitFor(async () =>
-		expect(await current()).toEqual(["/en-US/admin/support/t3?queue=all"]),
-	);
-});
-
-it("moves to the one before after Reply and resolve on the last ticket", async () => {
-	const calls = show(three(), "/en-US/admin/support/t3?queue=all");
-	await reply("Reply and resolve");
-	await waitFor(() => expect(opened(calls)).toContain("t2"));
-});
-
-it("goes back to the list when no other ticket is left", async () => {
-	show([row({ id: "t1" })], "/en-US/admin/support/t1?queue=all");
-	await reply();
-	await waitFor(() =>
-		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
-	);
-	expect(pressedChips()).toEqual(["All open6"]);
-});
-
-it("stays on the ticket after an internal note", async () => {
-	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
-	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	await screen.findByLabelText("Message");
 	expect(
 		screen.queryByRole("checkbox", { name: "Then open the next ticket" }),
 	).toBeNull();
-	await reply("Add internal note");
+	for (const button of ["Reply", "Reply and resolve"]) {
+		await reply(button);
+		await waitFor(() =>
+			expect(calls.filter((c) => c.method === "POST")).not.toHaveLength(0),
+		);
+	}
 	await waitFor(() =>
-		expect(calls.some((c) => c.method === "POST")).toBe(true),
+		expect(calls.filter((c) => c.method === "POST")).toHaveLength(2),
 	);
-	await waitFor(() =>
-		expect(screen.getByLabelText("Message")).toHaveProperty("value", ""),
-	);
-	expect(opened(calls)).toEqual(["t1"]);
-});
-
-it("stays when staff turn it off, and remembers that in this browser", async () => {
-	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
-	fireEvent.click(
-		await screen.findByRole("checkbox", { name: "Then open the next ticket" }),
-	);
-	await reply();
-	await waitFor(() =>
-		expect(screen.getByLabelText("Message")).toHaveProperty("value", ""),
-	);
-	expect(opened(calls)).toEqual(["t1"]);
-	cleanup();
-	show(three(), "/en-US/admin/support/t1?queue=all");
-	expect(
-		(
-			(await screen.findByRole("checkbox", {
-				name: "Then open the next ticket",
-			})) as HTMLInputElement
-		).checked,
-	).toBe(false);
-});
-
-it("still moves on when the browser refuses storage", async () => {
-	vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-		throw new Error("blocked");
-	});
-	vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-		throw new Error("blocked");
-	});
-	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
-	const box = (await screen.findByRole("checkbox", {
-		name: "Then open the next ticket",
-	})) as HTMLInputElement;
-	expect(box.checked).toBe(true);
-	fireEvent.click(box);
-	expect(box.checked).toBe(false);
-	fireEvent.click(box);
-	await reply();
-	await waitFor(() => expect(opened(calls)).toContain("t2"));
+	expect(opened(calls).every((id) => id === "t2")).toBe(true);
+	expect(await current()).toEqual(["/en-US/admin/support/t2?queue=all"]);
 });
 
 it("steps to the tickets before and after in the list from the header", async () => {
@@ -1022,35 +992,6 @@ it("says quietly when the counts did not load, and asks again", async () => {
 	expect(pressedChips()).toEqual(["Unassigned4"]);
 });
 
-it("opens the ticket that followed it once the open ticket has left the list", async () => {
-	const list = three();
-	const calls = show(list, "/en-US/admin/support/t2?queue=unassigned");
-	await waitFor(async () =>
-		expect(await current()).toEqual([
-			"/en-US/admin/support/t2?queue=unassigned",
-		]),
-	);
-	// Taken by a colleague meanwhile: it leaves Unassigned.
-	list.splice(1, 1);
-	act(() => {
-		window.dispatchEvent(new Event("focus"));
-	});
-	await waitFor(() => expect(rowTo("t2")).toBeUndefined());
-	await reply();
-	await waitFor(() => expect(opened(calls)).toContain("t3"));
-	expect(opened(calls)).not.toContain("t1");
-});
-
-it("goes back to the list after a reply on a ticket the list never showed", async () => {
-	const calls = show(three(), "/en-US/admin/support/t9?queue=all");
-	await screen.findAllByTestId("support-inbox-row");
-	await reply();
-	await waitFor(() =>
-		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
-	);
-	expect(opened(calls)).toEqual(["t9"]);
-});
-
 it("steps from where the open ticket was once it has left the list, in the header and with J and K", async () => {
 	const list = three();
 	show(list, "/en-US/admin/support/t2?queue=unassigned");
@@ -1181,7 +1122,7 @@ it("a ticket that moved up while paging shows once, where it is now", async () =
 	expect(screen.getAllByTestId("support-inbox-row")).toHaveLength(3);
 });
 
-it("keeps what staff typed while a reply was sending, once they come back after moving on", async () => {
+it("keeps what staff typed while a reply was sending, and sends it as a new message", async () => {
 	let release: (t: object) => void = () => {};
 	const answer = new Promise<object>((r) => {
 		release = r;
@@ -1200,11 +1141,15 @@ it("keeps what staff typed while a reply was sending, once they come back after 
 	fireEvent.change(box(), { target: { value: "Fixed now. One more thing." } });
 	held = false;
 	release(staffTicket({ id: "t1", version: 2 }));
-	await waitFor(async () =>
-		expect(await current()).toEqual(["/en-US/admin/support/t2?queue=all"]),
+	// The send lands; staff stay on the ticket with what they typed meanwhile.
+	await waitFor(() =>
+		expect(screen.getByRole("button", { name: "Reply" })).toHaveProperty(
+			"disabled",
+			false,
+		),
 	);
-	await openRow("t1");
-	await waitFor(() => expect(box().value).toBe("Fixed now. One more thing."));
+	expect(await current()).toEqual(["/en-US/admin/support/t1?queue=all"]);
+	expect(box().value).toBe("Fixed now. One more thing.");
 	fireEvent.click(screen.getByRole("button", { name: "Reply" }));
 	await waitFor(() =>
 		expect(calls.filter((c) => c.method === "POST")).toHaveLength(2),

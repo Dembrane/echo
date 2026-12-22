@@ -12,6 +12,7 @@ export {
   type OrganiserCascade,
   organiserName,
   refreshShareGates,
+  SHARE_GATE_ON,
   shareGateHeld,
 } from "./legal";
 export { REPORT_PROGRESS_CHANNEL } from "./progress";

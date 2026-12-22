@@ -72,3 +72,42 @@ describe("prices/overrides.json", () => {
     expect(() => checkOverrides(f)).toThrow(/model/);
   });
 });
+
+describe("a scheduled price", () => {
+  const item = (over: Record<string, unknown> = {}) => ({
+    effectiveFrom: "2027-01-01T00:00:00+01:00",
+    prices: {
+      currency: "USD",
+      inputPerM: 1.5,
+      cachedInputPerM: null,
+      audioInputPerM: null,
+      outputPerM: 7.5,
+      longContext: null,
+      perAudioSecond: null,
+      perSearchQuery: null,
+    },
+    ...over,
+  });
+  const withSchedule = (schedule: unknown) => {
+    const f = priced({});
+    (f.models["openai-compatible/whisper-large-v3"] as Record<string, unknown>).schedule = schedule;
+    return f;
+  };
+
+  test("a dated price with an offset passes", () => {
+    expect(() => checkOverrides(withSchedule([item()]))).not.toThrow();
+  });
+
+  test("a time with no offset is refused, as it would follow the server's zone", () => {
+    expect(() =>
+      checkOverrides(withSchedule([item({ effectiveFrom: "2027-01-01T00:00:00" })])),
+    ).toThrow(/offset/);
+  });
+
+  test("times must increase and prices must be valid", () => {
+    expect(() => checkOverrides(withSchedule([item(), item()]))).toThrow(/increasing/);
+    expect(() => checkOverrides(withSchedule([item({ prices: { currency: "USD" } })]))).toThrow(
+      /schedule/,
+    );
+  });
+});

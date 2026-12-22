@@ -2,8 +2,15 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
-import { cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter, Outlet, Route, Routes } from "react-router";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+	MemoryRouter,
+	type NavigateFunction,
+	Outlet,
+	Route,
+	Routes,
+	useNavigate,
+} from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
 	clearAllParticipantTokens,
@@ -21,6 +28,8 @@ const state = vi.hoisted(() => ({
 		  }
 		| undefined,
 	echoError: undefined as Error | undefined,
+	handleSubmit: vi.fn(),
+	navigate: undefined as NavigateFunction | undefined,
 	project: {} as Record<string, unknown>,
 }));
 
@@ -33,7 +42,7 @@ vi.mock("@ai-sdk/react", () => ({
 		return {
 			data: undefined,
 			error: state.echoError,
-			handleSubmit: vi.fn(),
+			handleSubmit: state.handleSubmit,
 			isLoading: false,
 			messages: [],
 			status: state.echoError ? "error" : "ready",
@@ -70,6 +79,7 @@ vi.mock("@/hooks/useLanguage", () => ({
 beforeAll(() => {
 	i18n.load("en", {});
 	i18n.activate("en");
+	Element.prototype.scrollIntoView = () => {};
 	window.matchMedia =
 		window.matchMedia ||
 		((query: string) => ({
@@ -90,8 +100,15 @@ afterEach(() => {
 	clearAllParticipantTokens();
 	state.chatOptions = undefined;
 	state.echoError = undefined;
+	state.handleSubmit.mockClear();
+	state.navigate = undefined;
 	state.project = {};
 });
+
+const CaptureNavigate = () => {
+	state.navigate = useNavigate();
+	return <Outlet context={{ isRecording: true, recordingTime: 120 }} />;
+};
 
 const renderPage = () =>
 	render(
@@ -101,9 +118,7 @@ const renderPage = () =>
 					<Routes>
 						<Route
 							path="/:projectId/conversation/:conversationId"
-							element={
-								<Outlet context={{ isRecording: true, recordingTime: 120 }} />
-							}
+							element={<CaptureNavigate />}
 						>
 							<Route index element={<ParticipantConversationAudioContent />} />
 						</Route>
@@ -168,4 +183,31 @@ it("clears the stored token when Explore fails with participant.token_invalid", 
 		new Error(JSON.stringify({ code: "participant.token_invalid" })),
 	);
 	expect(getParticipantToken("c-1")).toBeNull();
+});
+
+it("asks for an Explore reply when ?echo=1 is added while the page is already open", async () => {
+	// Explore on and Verify off: the recorder's button navigates to this same page.
+	vi.useFakeTimers();
+	try {
+		renderPage();
+		expect(state.handleSubmit).not.toHaveBeenCalled();
+		await act(async () => {
+			state.navigate?.("/p-1/conversation/c-1?echo=1");
+		});
+		await act(async () => {
+			vi.advanceTimersByTime(150);
+		});
+		expect(state.handleSubmit).toHaveBeenCalledTimes(1);
+
+		// A second tap later in the same recording works too.
+		await act(async () => {
+			state.navigate?.("/p-1/conversation/c-1?echo=1");
+		});
+		await act(async () => {
+			vi.advanceTimersByTime(150);
+		});
+		expect(state.handleSubmit).toHaveBeenCalledTimes(2);
+	} finally {
+		vi.useRealTimers();
+	}
 });

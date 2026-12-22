@@ -38,7 +38,7 @@ import {
 import type { Db } from "@dembrane/db";
 import { type Env, projectFor, requireUser, type Signed } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
-import type { Completer, Embedder } from "@dembrane/llm";
+import { type Completer, completerIdentity, type Embedder } from "@dembrane/llm";
 import type { Logger } from "@dembrane/observability";
 import type { RateLimiter } from "@dembrane/ratelimit";
 import { sharedHub, sseResponse } from "@dembrane/realtime";
@@ -60,7 +60,8 @@ export interface MapRoutesDeps {
   readonly embeddingModel: string;
   readonly embeddingLocation: string;
   /** False refuses fact-checks: they need Google Search grounding. Defaults to true. */
-  readonly factCheck?: boolean;
+  /** Whether the fact check is offered: a flag, or asked per request for the project in scope. */
+  readonly factCheck?: boolean | (() => Promise<boolean>);
   readonly nodeLimitCeiling: number | null;
   readonly edgeLimitCeiling: number | null;
   /** Wakes the screens outside the Map page that show a project's groups. */
@@ -146,6 +147,7 @@ export function mapRoutes(deps: MapRoutesDeps) {
     db: deps.db,
     cache: new service.TitleCache(),
     modelIdentity: deps.completer.modelIdentity("multi_modal_fast"),
+    identityOf: () => completerIdentity(deps.completer, "multi_modal_fast"),
     generate: (lines, projectName, projectContext) =>
       titleSelection(deps.completer, { lines, projectName, projectContext }),
     dispatch: (job) =>
@@ -418,7 +420,9 @@ export function mapRoutes(deps: MapRoutesDeps) {
     }
     const t = await target(who, c.req.param("result_id"));
     await projectFor(deps.access, who, service.targetProject(t), "project:update");
-    if (deps.factCheck === false) throw new NotFoundError("analysis.feature_disabled");
+    const offered =
+      typeof deps.factCheck === "function" ? await deps.factCheck() : deps.factCheck !== false;
+    if (!offered) throw new NotFoundError("analysis.feature_disabled");
     await deps.limiter.check(FACT_CHECK_LIMIT, who.directusUserId);
     try {
       return c.json(

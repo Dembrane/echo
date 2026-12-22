@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { migrate } from "@dembrane/db";
+
 import postgres from "postgres";
 import { popcornStore } from "../src/storage";
 import { freshDatabase, ids } from "./fixtures/tick/seed";
@@ -16,7 +16,6 @@ run("the conversations the room waits on", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "popcorn_waiting_test");
-    await migrate(url, { appEnv: "test" });
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await raw`insert into directus_users (id, email) values (${ids.user}, 'popcorn@example.com')`;
     await raw`insert into project (id, name, language, directus_user_id, is_conversation_allowed,

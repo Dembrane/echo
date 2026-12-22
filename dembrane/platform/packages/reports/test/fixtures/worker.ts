@@ -44,7 +44,8 @@ const completer = new FakeCompleter()
 
 const queue = new Queue(url, logger, tracer, {
   executorId: who,
-  recovery: { beatMs: 500, deadAfterS: 2 },
+  recovery: { beatMs: 200, deadAfterS: 1 },
+  pollingIntervalMs: 50,
 });
 await queue.start([generateReport]);
 await queue.workflow(

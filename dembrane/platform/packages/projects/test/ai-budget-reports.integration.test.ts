@@ -10,7 +10,7 @@ import {
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { AI_SPEND_KEY, invalidateFreeLimits } from "@dembrane/allowance";
 import { newId } from "@dembrane/core";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import type postgres from "postgres";
 import type { ProjectDeps } from "../src/projects";
@@ -50,12 +50,7 @@ run("reports and the AI budget", () => {
   });
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 8 });
     sql = connect(url, { max: 2, onnotice: () => {} });
     access = new Access(new DrizzleAccessStore(database.db));

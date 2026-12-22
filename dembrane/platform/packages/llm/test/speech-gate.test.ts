@@ -3,8 +3,8 @@ import { retryAfterMs, SpeechGate } from "../src/speech-gate";
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
-test("live goes before upload, and uploads leave the live reserve alone", async () => {
-  const gate = new SpeechGate({ secondsPerMinute: 100, concurrency: 1, liveReserve: 0.3 });
+test("live goes before upload", async () => {
+  const gate = new SpeechGate({ secondsPerMinute: 100, concurrency: 1 });
   const order: string[] = [];
   let release!: () => void;
   const hold = new Promise<void>((r) => (release = r));
@@ -21,17 +21,81 @@ test("live goes before upload, and uploads leave the live reserve alone", async 
   expect(order).toEqual(["first", "live", "upload"]);
 });
 
-test("background work stops at its share of the minute while live still fits", async () => {
+test("with no live demand, background work uses the minute but one live piece", async () => {
   const gate = new SpeechGate({ secondsPerMinute: 100, concurrency: 8, windowMs: 80 });
   const done: string[] = [];
-  const bg = [1, 2, 3].map((i) => gate.run(30, "upload", async () => void done.push(`u${i}`)));
+  const bg = [1, 2, 3].map((i) =>
+    gate.run(30, i === 3 ? "final" : "upload", async () => void done.push(`b${i}`)),
+  );
   await tick();
-  // 70 seconds are for background (100 x 0.7): two pieces of 30 fit, the third waits for the window.
-  expect(done).toEqual(["u1", "u2"]);
-  await gate.run(30, "live", async () => void done.push("live"));
-  expect(done).toEqual(["u1", "u2", "live"]);
+  // Two pieces of 30 and one live piece of 30 fit the 100; the third waits for the window.
+  expect(done).toEqual(["b1", "b2"]);
   await Promise.all(bg);
-  expect(done.at(-1)).toBe("u3");
+  expect(done.at(-1)).toBe("b3");
+});
+
+test("the first live piece after a quiet minute goes at once while background fills the minute", async () => {
+  let clock = 0;
+  const windowMs = 60_000;
+  const gate = new SpeechGate({
+    secondsPerMinute: 100,
+    concurrency: 8,
+    windowMs,
+    now: () => clock,
+  });
+  const done: string[] = [];
+  await gate.run(30, "live", async () => void done.push("live1"));
+  // A quiet minute: the live audio leaves the window and background asks for more than the limit.
+  clock = windowMs + 1;
+  const bg = [1, 2, 3, 4].map((i) => gate.run(30, "upload", async () => void done.push(`b${i}`)));
+  await tick();
+  expect(done).toEqual(["live1", "b1", "b2"]);
+  clock += 1;
+  let started = false;
+  const live = gate.run(30, "live", async () => {
+    started = true;
+    done.push("live2");
+  });
+  await tick();
+  expect(started).toBe(true);
+  // A minute later everything still waiting goes; nudge the gate the way its timer would.
+  clock += 2 * windowMs;
+  gate.pause(0);
+  await Promise.all([live, ...bg]);
+  expect(done.slice(0, 4)).toEqual(["live1", "b1", "b2", "live2"]);
+  expect(done).toHaveLength(6);
+});
+
+test("background work waits while live was sent in the window or is waiting", async () => {
+  const gate = new SpeechGate({ secondsPerMinute: 100, concurrency: 8, windowMs: 120 });
+  const done: string[] = [];
+  await gate.run(40, "live", async () => void done.push("live1"));
+  // 40 live seconds in the window: live may send 40 again, so 20 are left, and 30 waits.
+  const upload = gate.run(30, "upload", async () => void done.push("upload"));
+  const final = gate.run(30, "final", async () => void done.push("final"));
+  await tick();
+  expect(done).toEqual(["live1"]);
+  // Live asking now goes at once, and its next minute is kept too.
+  await gate.run(40, "live", async () => void done.push("live2"));
+  expect(done).toEqual(["live1", "live2"]);
+  await tick();
+  expect(done).toEqual(["live1", "live2"]);
+  // Once the live audio leaves the window, background takes the minute again.
+  await Promise.all([upload, final]);
+  expect(done).toEqual(["live1", "live2", "final", "upload"]);
+});
+
+test("a live piece waiting for the budget keeps background behind it", async () => {
+  const gate = new SpeechGate({ secondsPerMinute: 100, concurrency: 8, windowMs: 120 });
+  const done: string[] = [];
+  await gate.run(90, "upload", async () => void done.push("upload1"));
+  const live = gate.run(30, "live", async () => void done.push("live"));
+  const upload = gate.run(5, "upload", async () => void done.push("upload2"));
+  await tick();
+  // The small upload would fit the minute, but live is waiting for it.
+  expect(done).toEqual(["upload1"]);
+  await Promise.all([live, upload]);
+  expect(done).toEqual(["upload1", "live", "upload2"]);
 });
 
 test("a 429 pause holds every caller and Retry-After is read as seconds or a date", async () => {
@@ -81,7 +145,8 @@ test("five long uploads and final passes never starve a live session, and the wi
   }
   stop = true;
   await Promise.all(background);
-  // Live always had room: nobody else may take the last 30 percent of the window.
+  // Background always leaves one live piece free, so live never waits a whole window, the
+  // first piece included.
   expect(Math.max(...waits)).toBeLessThan(windowMs);
   expect(maxUsed).toBeLessThanOrEqual(100);
   expect(uploaded).toBeGreaterThan(0);

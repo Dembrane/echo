@@ -25,6 +25,7 @@ import {
   embeddingLocationOf,
   embeddingModelOf,
   type Models,
+  providerOfKind,
 } from "@dembrane/llm";
 import type { Mailer } from "@dembrane/mail";
 import { mapWorker } from "@dembrane/map";
@@ -237,7 +238,10 @@ export function registrations(deps: {
       jobs: [dispatchWebhook],
       async register(queue) {
         const store = webhooksStorage(db);
-        const deliver = httpDeliver({ allowPrivate: config.webhooks.allowPrivateTargets });
+        const deliver = httpDeliver({
+          enabled: config.webhooks.enabled,
+          allowPrivate: config.webhooks.allowPrivateTargets,
+        });
         // Deliveries wait on other people's servers, so many run at once.
         const inbox = inboxAll ? queue : null;
         await queue.work(dispatchWebhook, { concurrency: 20 }, (p) =>
@@ -305,7 +309,14 @@ export function registrations(deps: {
       alerts: inboxAll ? (m) => enqueueSamMessage(deps.accountsJobs, m) : null,
       modelsDevUrl: config.metering.modelsDevUrl,
       ecbUrl: config.metering.ecbRatesUrl,
+      vertexLocation: config.llm.vertexLocation,
       book: deps.prices,
+      spendAlert: {
+        monthlyPriceEur: (id) => deps.billing.service.monthlyPriceEur(id),
+        pricePercent: config.metering.spendAlertPricePercent,
+        fallbackMonthlyEur: config.metering.spendAlertFallbackMonthlyEur,
+      },
+      defaultProvider: providerOfKind(config.llm.provider),
     }),
     ticketForwardRegistration({
       outbox: ticketOutbox(db),
@@ -357,7 +368,9 @@ export function registrations(deps: {
       db,
       logger,
       jobs: deps.accountsJobs,
-      deliver: httpDeliver({ allowPrivate: config.webhooks.allowPrivateTargets }),
+      // Account events go to dembrane's own events endpoint, not to a customer's webhook,
+      // so ENABLE_WEBHOOKS does not stop them.
+      deliver: httpDeliver({ enabled: true, allowPrivate: config.webhooks.allowPrivateTargets }),
       dashboardUrl: deps.dashboardUrl,
       eventsUrl: config.accounts.eventsUrl ?? null,
       eventsSecret: config.accounts.eventsSecret ?? null,

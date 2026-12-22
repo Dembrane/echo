@@ -88,6 +88,13 @@ function withoutTrailingSlashes(url: string): string {
   return url.slice(0, end);
 }
 
+/** The bucket has no such object. Retried like any failed download, except inside a merge. */
+class InputGone extends AudioError {
+  constructor() {
+    super("transient", "download failed: 404");
+  }
+}
+
 async function download(url: string, path: string, signal?: AbortSignal): Promise<void> {
   let res: Response;
   try {
@@ -95,8 +102,7 @@ async function download(url: string, path: string, signal?: AbortSignal): Promis
   } catch (err) {
     throw new AudioError("transient", `download failed: ${(err as Error).message}`);
   }
-  if (res.status === 404 || res.status === 403)
-    throw new AudioError("transient", `download failed: ${res.status}`);
+  if (res.status === 404) throw new InputGone();
   if (!res.ok) throw new AudioError("transient", `download failed: ${res.status}`);
   try {
     await Bun.write(path, res);
@@ -220,6 +226,7 @@ export class LocalMedia implements Media {
       const ready: string[] = [];
       const skipped: { name: string; error: string }[] = [];
       let transient = false;
+      let gone = false;
       for (const [i, s] of req.sources.entries()) {
         const name = s.name ?? s.url;
         try {
@@ -235,17 +242,19 @@ export class LocalMedia implements Media {
           }
         } catch (err) {
           skipped.push({ name, error: (err as Error).message });
-          // Bad bytes surface as probe or convert errors; anything else is transport
-          // (storage, network) and a retry can still succeed.
-          if (!(err instanceof AudioError && err.terminal)) transient = true;
+          // Bad bytes surface as probe or convert errors, and a file that is not there stays
+          // that way; anything else is transport (storage, network) and a retry can succeed.
+          if (err instanceof InputGone) gone = true;
+          else if (!(err instanceof AudioError && err.terminal)) transient = true;
         }
       }
+      // Without a chunk a retry could read, the merged file would stand as the recording.
+      if (transient || (gone && !ready.length))
+        throw new AudioError(
+          "transient",
+          `Could not read every chunk: ${skipped.map((s) => s.error).join("; ")}`,
+        );
       if (!ready.length) {
-        if (transient)
-          throw new AudioError(
-            "transient",
-            `No processed data streams: ${skipped.map((s) => s.error).join("; ")}`,
-          );
         throw noMergeableChunks(
           skipped.map((s) => s.name),
           skipped.map((s) => s.error),

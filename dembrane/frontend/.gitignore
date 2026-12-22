@@ -32,3 +32,4 @@ dist-ssr
 /e2e/test-results/
 
 *.tsbuildinfo
+.cache/

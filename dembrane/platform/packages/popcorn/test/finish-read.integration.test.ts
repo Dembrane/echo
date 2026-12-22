@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { type CompletionRequest, FakeCompleter } from "@dembrane/llm";
 import postgres from "postgres";
 import type { Json } from "../src/py";
+import { promptText } from "../src/tick/model";
 import type { TickDeps } from "../src/tick/run";
 import { tickDeps } from "../src/worker";
 import { NO_ANALYSIS } from "./fixtures/tick/analysis";
+import { answerPhrases, oldUser, phrasesRequest } from "./fixtures/tick/batch";
 import { runPopcornTick } from "./fixtures/tick/scoped";
 import { fixture, freshDatabase, ids, insertChunk, seed } from "./fixtures/tick/seed";
 
@@ -34,9 +36,29 @@ function recorded() {
       answers.set(`${c.system}\u0000${c.user}`, c.answer);
       names.set(c.system, c.name);
     }
+  // The second pass asks for a conversation's phrases together; each phrase gets the answer
+  // recorded for it alone, and counts under the name of the prompt it was recorded with.
+  const OLD = {
+    validate: "popcorn-validate",
+    classify: "popcorn-kind",
+    rewrite: "popcorn-question",
+  } as const;
+  const nameOf = (r: CompletionRequest) => {
+    const batch = phrasesRequest(r);
+    return batch ? OLD[batch.judgement] : (names.get(r.system ?? "") ?? "unknown");
+  };
   const fake = new FakeCompleter().on(
     () => true,
     (r: CompletionRequest) => {
+      const batch = phrasesRequest(r);
+      if (batch) {
+        const system = promptText(OLD[batch.judgement]);
+        return answerPhrases(batch, (phrase) => {
+          const one = answers.get(`${system}\u0000${oldUser(batch, phrase)}`);
+          if (!one) throw new Error("no recorded answer");
+          return batch.judgement === "rewrite" ? { question: (one as Json).phrase } : one;
+        });
+      }
       if (names.get(r.system ?? "") === "popcorn-translate") {
         const p = JSON.parse(r.user as string) as { texts: { i: number; text: string }[] };
         return JSON.stringify({
@@ -48,8 +70,7 @@ function recorded() {
       return JSON.stringify(answer);
     },
   );
-  const asked = (from: number) =>
-    [...new Set(fake.calls.slice(from).map((r) => names.get(r.system ?? "") ?? "unknown"))].sort();
+  const asked = (from: number) => [...new Set(fake.calls.slice(from).map(nameOf))].sort();
   return { fake, asked };
 }
 
@@ -64,7 +85,6 @@ run("a finish read outside a live session", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "popcorn_finish_read_test");
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 6 });
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await seed(raw);
@@ -106,6 +126,8 @@ run("a finish read outside a live session", () => {
         return true;
       },
       heartbeatMs: 50,
+      // The recordings are the Python tick's, which asked a small session one call at a time.
+      smallSessionCache: false,
     };
   }
   const loop = async () => (await raw`select * from agent_loop where id = ${ids.loop}`)[0] as Json;
@@ -149,7 +171,7 @@ run("a finish read outside a live session", () => {
     expect(maps).toEqual([ids.project]);
   });
 
-  test("a live session reads the finished conversation and the whole session, as before", async () => {
+  test("a live session reads the finished conversation and leaves the session-wide reading to its schedule", async () => {
     await raw`update agent_loop set status = 'active', expires_at = now() + interval '1 hour',
       popcorn_state = ${raw.json(afterFirstRead as never)} where id = ${ids.loop}`;
     maps.length = 0;
@@ -158,7 +180,11 @@ run("a finish read outside a live session", () => {
     expect(got.status).toBe("ok");
     const names = asked(from);
     expect(names).toContain("popcorn-v1.10");
-    expect(names).toContain("positions");
+    for (const n of [...SESSION_WIDE, "stakeholders-v0.9"]) expect(names).not.toContain(n);
+    expect(maps).toEqual([]);
+    const after = fake.calls.length;
+    expect((await runPopcornTick(deps(), ids.loop, "scheduled", newId())).status).toBe("ok");
+    expect(asked(after)).toContain("positions");
     expect(maps).toEqual([ids.project]);
   });
 

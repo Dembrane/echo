@@ -8,6 +8,7 @@
  * that made it, so a profile is never changed in place once deployed.
  */
 import { withoutTrailingSlashes } from "./compat";
+import { type ProviderId, providerOfKind } from "./providers";
 
 export type SpeechProvider = "whisper" | "gemini";
 
@@ -21,6 +22,8 @@ export interface TranscriptionProfile {
     readonly language: "auto" | "project";
     /** A doubtful stretch of Whisper's answer is read again alone and the better reading kept. Whisper only. */
     readonly secondListen: boolean;
+    /** Two consecutive 30 second pieces of a recording are read in one call. */
+    readonly pairPieces: boolean;
   };
   /**
    * After a conversation recorded in the portal ends. redo: the whole recording is heard again
@@ -48,7 +51,13 @@ export const PROFILES = {
   // listen, 14.0 after the redo and the clean-up.
   "dembrane-26-10-whisper-eu": {
     name: "dembrane-26-10-whisper-eu",
-    live: { provider: "whisper", model: "whisper-large-v3", language: "auto", secondListen: true },
+    live: {
+      provider: "whisper",
+      model: "whisper-large-v3",
+      language: "auto",
+      secondListen: true,
+      pairPieces: false,
+    },
     recordings: "redo",
     uploads: "first-pass",
     redo: { provider: "whisper", model: "whisper-large-v3" },
@@ -64,6 +73,25 @@ export const PROFILES = {
       model: "gemini-3.8-flash",
       language: "project",
       secondListen: false,
+      pairPieces: false,
+    },
+    recordings: "none",
+    uploads: "none",
+    redo: null,
+    cleanUp: null,
+    timedPieceSeconds: 60,
+  },
+  // The same on Vertex with two live pieces per call: about a third cheaper per hour of audio,
+  // and on the meeting test set 23.6 words wrong per 100 against 23.1. Thinking stays at the
+  // model's default: "low" cost another 1.4 words per 100.
+  "dembrane-26-12-gemini": {
+    name: "dembrane-26-12-gemini",
+    live: {
+      provider: "gemini",
+      model: "gemini-3.8-flash",
+      language: "project",
+      secondListen: false,
+      pairPieces: true,
     },
     recordings: "none",
     uploads: "none",
@@ -84,7 +112,7 @@ export function profileOf(s: {
   const name = s.transcriptionProfile?.trim();
   if (!name)
     return s.provider === "vertex"
-      ? PROFILES["dembrane-26-10-gemini"]
+      ? PROFILES["dembrane-26-12-gemini"]
       : PROFILES["dembrane-26-10-whisper-eu"];
   const p = (PROFILES as Record<string, TranscriptionProfile>)[name];
   if (!p)
@@ -94,14 +122,57 @@ export function profileOf(s: {
   return p;
 }
 
+/**
+ * The profile a conversation on this provider is transcribed with. The deployment's default
+ * provider uses the profile the deployment names (TRANSCRIPTION_PROFILE) or its own; any other
+ * provider uses its natural one: Whisper on Scaleway, Gemini with two live pieces per call
+ * on Google.
+ */
+export function profileForProvider(
+  s: {
+    readonly provider: "vertex" | "openai-compatible";
+    readonly transcriptionProfile?: string | undefined;
+  },
+  id: ProviderId,
+): TranscriptionProfile {
+  if (providerOfKind(s.provider) === id) return profileOf(s);
+  return id === "google"
+    ? PROFILES["dembrane-26-12-gemini"]
+    : PROFILES["dembrane-26-10-whisper-eu"];
+}
+
+/**
+ * The same pipeline with the speech model an account chose: the live model, and the redo model
+ * where a model of that kind hears the recording again. A new object; the profile itself is
+ * never changed, and a transcript still names the profile that made it (its own `model` column
+ * names the model).
+ */
+export function withSpeechModel(p: TranscriptionProfile, model: string): TranscriptionProfile {
+  return {
+    ...p,
+    live: { ...p.live, model },
+    redo: p.redo ? { ...p.redo, model } : null,
+  };
+}
+
 /** Whether anything runs after a conversation of this kind ends. */
 export const improves = (p: TranscriptionProfile, upload: boolean) =>
   (upload ? p.uploads : p.recordings) !== "none";
 
-/** Providers the profile calls, for the boot check. */
-function needs(p: TranscriptionProfile) {
+/** Every speech provider the profile calls, wherever in the pipeline. */
+export function speechProvidersOf(p: TranscriptionProfile): SpeechProvider[] {
   const speech = new Set<SpeechProvider>([p.live.provider]);
   if (p.redo && (p.recordings === "redo" || p.uploads === "redo")) speech.add(p.redo.provider);
+  return [...speech];
+}
+
+/** The speech provider that belongs to an AI provider: Whisper is Scaleway's, Gemini is Google's. */
+export const ownSpeech = (id: ProviderId): SpeechProvider =>
+  id === "google" ? "gemini" : "whisper";
+
+/** Providers the profile calls, for the boot check. */
+function needs(p: TranscriptionProfile) {
+  const speech = new Set(speechProvidersOf(p));
   return { compatible: speech.has("whisper") || p.cleanUp !== null, vertex: speech.has("gemini") };
 }
 

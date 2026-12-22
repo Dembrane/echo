@@ -13,6 +13,7 @@ import type { Payload } from "@dembrane/queue";
 import { unassignedReplyMessage } from "./forward";
 import { raiserOf, type Ticket, type TicketContent, type TicketMessage } from "./model";
 import {
+  activeStaffIds,
   appUserIdsOf,
   type Conn,
   type Contact,
@@ -170,6 +171,12 @@ async function send(
   );
 }
 
+/** The assignee while they are active staff; one suspended, archived or no longer staff counts as none. */
+const activeAssignee = async (tx: Conn, t: Ticket) =>
+  t.assigneeUserId && (await activeStaffIds(tx, [t.assigneeUserId])).has(t.assigneeUserId)
+    ? t.assigneeUserId
+    : null;
+
 /** A bell row and an email per public message to the other side; none for notes, internal tickets or the recipient's own. */
 export async function queueTicketNotices(
   tx: Conn,
@@ -179,9 +186,9 @@ export async function queueTicketNotices(
   event: TicketEmailEvent,
 ): Promise<void> {
   const h = HEARS[event];
-  const recipient = h.to === "requester" ? raiserOf(t) : t.assigneeUserId;
   if (m.fromStaff !== h.staff || m.visibility !== "public") return;
   if (t.kind === "internal" || t.scope === "internal") return;
+  const recipient = h.to === "requester" ? raiserOf(t) : await activeAssignee(tx, t);
   if (!recipient) {
     if (h.to === "assignee" && t.scope !== "account" && d.toSam)
       await d.toSam(tx, unassignedReplyMessage(t, m.id, m.createdAt, d));
@@ -265,6 +272,24 @@ export async function queueResolvedNotices(
       workflowId: `support.resolved:${t.id}:${t.version}`,
     },
   );
+}
+
+/** A new ticket went to the default assignee: a bell only, since every new ticket also reaches Slack. */
+export async function queueDefaultAssignedBell(
+  tx: Conn,
+  t: Ticket,
+  to: string,
+  by: string | null,
+  at: string,
+): Promise<void> {
+  await notice(tx, t, {
+    to,
+    by,
+    code: "SUPPORT_TICKET_ASSIGNED",
+    title: `New ticket #${t.number} is assigned to you`,
+    staff: true,
+    at,
+  });
 }
 
 /** A colleague made `to` the assignee: their bell and an email; the caller skips self and default assignment. */

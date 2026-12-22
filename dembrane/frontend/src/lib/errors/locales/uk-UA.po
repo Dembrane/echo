@@ -874,6 +874,11 @@ msgid "error.document.confirmation_mismatch"
 msgstr "Текст підтвердження не збігається. Введіть його точно так, як показано: {expected}"
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.support_access_disabled"
+msgstr "Клієнт не дозволив доступ підтримки або скасував його. Попросіть увімкнути його."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.methodology_read_only"
 msgstr "Методологію dembrane не можна змінювати. Зробіть копію, щоб відредагувати її."
@@ -1037,6 +1042,11 @@ msgstr "У цього чату вже є режим. Почніть новий �
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.context_full"
 msgstr "Цей чат заповнений. Вилучіть кілька розмов, щоб звільнити місце для цієї."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.too_long_to_answer"
+msgstr "Цей чат задовгий для відповіді. Почніть новий чат."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/pricing.ts
@@ -1222,6 +1232,11 @@ msgstr "Це посилання ще не відкрите. Організато
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Це посилання на логотип задовге. Скористайтеся коротшим посиланням."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.message_too_long"
+msgstr "Це повідомлення задовге. Скоротіть його до {max} символів."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/auth.ts

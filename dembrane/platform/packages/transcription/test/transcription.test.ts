@@ -27,6 +27,7 @@ import {
   toSeconds,
   transcribeChecked,
   transcriptionFailureReason,
+  WhisperFinal,
 } from "../src";
 
 // The transcriber runs in the conversation's chunk and finalize workflows, which bill the conversation.
@@ -387,6 +388,45 @@ test("a chunk every deployment refuses ends with a refusal, not a parse error", 
   expect(seen).toHaveLength(2);
 });
 
+// gemini-3.5-flash, last in the chain, rejects settings the newer models take (thinkingBudget 0):
+// a 60 s pair that falls back to it must carry none.
+test("the fallback group gets no thinking setting", async () => {
+  const seen: LanguageModelV4CallOptions[] = [];
+  const pro = new FallbackModel(
+    "multi_modal_pro",
+    [
+      {
+        label: "p",
+        model: fakeLanguageModel({
+          fail: Object.assign(new Error("503"), { statusCode: 503, isRetryable: true }),
+        }),
+      },
+    ],
+    { ...noWait, attemptsPerDeployment: 1 },
+  );
+  const fast = new FallbackModel(
+    "multi_modal_fast",
+    [
+      {
+        label: "f",
+        model: refusing(
+          "gemini-3.5-flash",
+          ['{"corrected_transcript": "hallo", "note": ""}'],
+          seen,
+        ),
+      },
+    ],
+    noWait,
+  );
+  const t = new Transcriber(
+    { model: (g) => (g === "multi_modal_pro" ? pro : fast), embedding: () => ({}) as never },
+    logger,
+  );
+  const out = await t.transcribe({ audio: new Uint8Array([1]) });
+  expect(out.models).toEqual(["gemini-3.5-flash"]);
+  expect(seen.map((o) => o.providerOptions?.vertex)).toEqual([{ threshold: "OFF" }]);
+});
+
 test("a refusal on the multi_modal_fast detour is a refusal too", async () => {
   const seen: LanguageModelV4CallOptions[] = [];
   const overloaded = fakeLanguageModel({
@@ -510,7 +550,7 @@ test("the text pass keeps ids and times and takes a small edit, refusing a rewri
     model: () =>
       editModel(
         () => ({
-          sentences: [
+          edits: [
             { id: 0, text: "Ik werk bij Dembrane en praat met Jorim." },
             {
               id: 1,
@@ -744,6 +784,102 @@ test("a piece in another language than the project's is read again in the projec
   expect(isoOf("English")).toBe("en");
 });
 
+/** A recording speech model: every request is kept, the first reading is clean and says it heard `heard`. */
+function recordingStt(heard: string, first: ReturnType<typeof seg>[]) {
+  const calls: { temperature?: number | undefined; forceLanguage?: string | undefined }[] = [];
+  const stt = {
+    model: "w",
+    transcribe: async () => "",
+    transcribeSegments: async (
+      _a: Uint8Array,
+      o: { temperature?: number; forceLanguage?: string } = {},
+    ) => {
+      calls.push({ temperature: o.temperature, forceLanguage: o.forceLanguage });
+      return {
+        text: "",
+        seconds: 10,
+        language: heard,
+        segments:
+          o.temperature === undefined ? first : [seg(0, 10, "a different reading of it", -0.3)],
+      };
+    },
+  } as never;
+  return { stt, calls };
+}
+const CLEAN = [seg(0, 10, "ten words in the language of the project, said clearly")];
+
+test("a language code is two letters or a known name, anything else is not a language", () => {
+  expect(isoOf("English")).toBe("en");
+  expect(isoOf(" nl ")).toBe("nl");
+  expect(isoOf("en-US")).toBe("en");
+  expect(isoOf("pt_BR")).toBe("pt");
+  expect(isoOf("multi")).toBeNull();
+  expect(isoOf("multilingual")).toBeNull();
+  expect(isoOf("welsh")).toBeNull();
+  expect(isoOf("")).toBeNull();
+  expect(isoOf("e")).toBeNull();
+});
+
+test("a piece of a multilingual project is read once and never forced into a language", async () => {
+  const cut = async () => new Uint8Array([1]);
+  for (const heard of ["dutch", "english", "welsh"]) {
+    const { stt, calls } = recordingStt(heard, CLEAN);
+    const out = await transcribeChecked(
+      stt,
+      new Uint8Array([0]),
+      { language: "multi" },
+      10,
+      cut,
+      DEFAULT_RETRY,
+    );
+    expect(calls).toHaveLength(1);
+    expect(out.stats.attempts).toBe(0);
+    expect(out.result.segments[0]?.text).toContain("project");
+  }
+});
+
+test("a doubtful stretch of a multilingual project is read again without a forced language", async () => {
+  const { stt, calls } = recordingStt("dutch", [
+    seg(0, 4, "fine and clear enough words here"),
+    seg(4, 10, "garbled", -1.6, 3.1),
+  ]);
+  const cut = async () => new Uint8Array([1]);
+  const out = await transcribeChecked(
+    stt,
+    new Uint8Array([0]),
+    { language: "multi" },
+    10,
+    cut,
+    DEFAULT_RETRY,
+  );
+  expect(out.stats.attempts).toBeGreaterThan(0);
+  expect(calls.slice(1).every((c) => c.forceLanguage === undefined)).toBe(true);
+});
+
+test("a piece in the project's language is read once, a piece in another one is read again in the project's", async () => {
+  const cut = async () => new Uint8Array([1]);
+  const same = recordingStt("english", CLEAN);
+  await transcribeChecked(
+    same.stt,
+    new Uint8Array([0]),
+    { language: "en-US" },
+    10,
+    cut,
+    DEFAULT_RETRY,
+  );
+  expect(same.calls).toHaveLength(1);
+  const other = recordingStt("welsh", [seg(0, 10, "gibberish", -1.5)]);
+  await transcribeChecked(
+    other.stt,
+    new Uint8Array([0]),
+    { language: "en-US" },
+    10,
+    cut,
+    DEFAULT_RETRY,
+  );
+  expect(other.calls.map((c) => c.forceLanguage)).toEqual([undefined, "en"]);
+});
+
 test("a window of loud audio with few words is read again", () => {
   const spans = lowWordSpans(
     [seg(0, 4, "one two three four five six seven eight"), seg(12, 16, "one")],
@@ -796,4 +932,33 @@ test("the speech endpoint refusing the file ends the chunk, a rate limit or a se
     false,
   );
   expect(isRecoverableTranscriptionError(new Error("transcription 503: busy"))).toBe(false);
+});
+
+test("the final pass keeps none of the sentences Whisper times after its audio ends", async () => {
+  // Scaleway's whisper-large-v3 on a 46.08 second piece that ends inside "the address": the
+  // last segment starts after the audio and invents the rest of the sentence.
+  const piece = new WhisperFinal({
+    model: () => model([], []),
+    embedding: () => ({}) as never,
+    speechToText: {
+      model: "whisper-fake",
+      transcribe: async () => "unused",
+      transcribeSegments: async () => ({
+        text: "",
+        seconds: null,
+        segments: [
+          { start: 0, end: 4.44, text: "through the park, which is quiet and green," },
+          { start: 41.02, end: 46.3, text: "or send" },
+          { start: 46.3, end: 46.58, text: "them to the email address on the screen." },
+        ],
+      }),
+    },
+  });
+  const out = await piece.transcribe({ audio: new Uint8Array([1]), seconds: 46.08 });
+  expect(out.sentences.map((s) => s.text)).toEqual([
+    "through the park, which is quiet and green,",
+    "or send",
+  ]);
+  // A sentence that starts inside the audio and runs past it keeps its words, ending with the piece.
+  expect(out.sentences[1]?.end).toBe(46.08);
 });

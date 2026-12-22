@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import { Writable } from "node:stream";
 import type { Access } from "@dembrane/access";
 import { AI_SPEND_KEY, invalidateFreeLimits, monthStart } from "@dembrane/allowance";
-import { connect, createDb, type Db, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, type Db } from "@dembrane/db";
 import type { Env } from "@dembrane/http";
 import { FakeCompleter, FakeEmbedder } from "@dembrane/llm";
 import { createLogger } from "@dembrane/observability";
@@ -36,12 +36,7 @@ run("analysis runs and the AI budget", () => {
   let completer: FakeCompleter;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 2, onnotice: () => {} });
     const made = createDb({ url, poolMax: 10 });
     db = made.db;

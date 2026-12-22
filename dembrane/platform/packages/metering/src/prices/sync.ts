@@ -3,7 +3,15 @@ import type { Logger } from "@dembrane/observability";
 import { type CostAlertSink, type FetchText, postCostAlert } from "../alerts";
 import { loadOverrides, type OverrideFile, type PriceRow, type UnitPrices } from "./book";
 import { pricesFromModelsDev } from "./models-dev";
-import { FALLBACK_USD_TO_EUR, latestPrices, latestRate, type PriceBook, toColumns } from "./store";
+import { regionalPrices } from "./regional";
+import {
+  FALLBACK_USD_TO_EUR,
+  inForce,
+  latestRate,
+  type PriceBook,
+  priceHistory,
+  toColumns,
+} from "./store";
 
 export interface SyncResult {
   /** "provider/model" keys that got a new ai_price row. */
@@ -23,6 +31,8 @@ export interface SyncDeps {
   readonly alerts: CostAlertSink | null;
   readonly modelsDevUrl: string;
   readonly ecbUrl: string;
+  /** LLM_VERTEX_LOCATION: Vertex prices are stored as billed at this endpoint (regional costs 10% more than global). */
+  readonly vertexLocation: string;
   readonly now: () => Date;
   /** Defaults to prices/overrides.json. */
   readonly overrides?: OverrideFile;
@@ -184,7 +194,8 @@ export async function syncPrices(d: SyncDeps): Promise<SyncResult> {
   const fxChanged = await syncRate(d);
   const api = await readModelsDev(d);
   const fromSource = api ? pricesFromModelsDev(api, overrides.models) : null;
-  const [stored, rate] = await Promise.all([latestPrices(d.db), latestRate(d.db)]);
+  const [history, rate] = await Promise.all([priceHistory(d.db), latestRate(d.db)]);
+  const stored = inForce(history, d.now());
   const usdToEur = rate ?? FALLBACK_USD_TO_EUR;
   const sq = overrides.searchQuery;
 
@@ -196,10 +207,43 @@ export async function syncPrices(d: SyncDeps): Promise<SyncResult> {
 
   for (const [key, entry] of Object.entries(overrides.models)) {
     const prev: PriceRow | undefined = stored.get(key);
+    const slash = key.indexOf("/");
+    const model = key.slice(slash + 1);
+    // Prices as billed: list prices, plus the regional uplift where Google charges it.
+    const billed = (p: UnitPrices): Flat => {
+      const f = flat(regionalPrices(entry.provider, model, p, d.vertexLocation));
+      if (entry.provider === sq.provider) f.query = searchPrice(sq, p.currency, usdToEur);
+      return f;
+    };
+
+    // Dated price changes are stored ahead of time, so the price turns over with no sync or deploy at that moment.
+    const schedule = entry.schedule ?? [];
+    for (const item of schedule) {
+      const at = new Date(item.effectiveFrom);
+      if (at <= effectiveFrom || history.get(key)?.some((r) => +r.effectiveFrom === +at)) continue;
+      const planned = billed(item.prices);
+      inserts.push({
+        provider: entry.provider,
+        model,
+        source: "override",
+        effective_from: at,
+        ...toColumns(unflat(item.prices.currency, planned)),
+      });
+      changed.push(key);
+      // Planned, not a surprise: logged, not posted.
+      d.logger.info(
+        { model: key, from: item.effectiveFrom, input: planned.input, output: planned.output },
+        "AI price scheduled",
+      );
+    }
+    const due = [...schedule].reverse().find((i) => new Date(i.effectiveFrom) <= effectiveFrom);
+
     const byHand = "prices" in entry;
+    // A scheduled price in force wins over models.dev, which lags a provider's dated change.
+    const fromList = !due && !byHand;
     // An unreadable models.dev leaves its models as they are.
-    if (!byHand && !fromSource) continue;
-    const found = byHand ? entry.prices : fromSource?.get(key);
+    if (fromList && !fromSource) continue;
+    const found = due ? due.prices : byHand ? entry.prices : fromSource?.get(key);
     if (!found) {
       if (prev) {
         rejected.push(key);
@@ -207,13 +251,12 @@ export async function syncPrices(d: SyncDeps): Promise<SyncResult> {
       } else d.logger.warn({ model: key }, "models.dev has no price for a configured model");
       continue;
     }
-    const next = flat(found);
-    if (entry.provider === sq.provider) next.query = searchPrice(sq, found.currency, usdToEur);
+    const next = billed(found);
 
     // A models.dev unit that disappears or drops to zero keeps its last good price.
     const old = prev ? flat(prev) : null;
     const kept: string[] = [];
-    if (old && !byHand && prev?.currency === found.currency) {
+    if (old && fromList && prev?.currency === found.currency) {
       for (const [unit, label] of UNITS) {
         const was = old[unit];
         const now = next[unit];
@@ -246,12 +289,13 @@ export async function syncPrices(d: SyncDeps): Promise<SyncResult> {
       diffs.push(`${key} price currency changed from ${prev.currency} to ${found.currency}`);
     if (prev && !diffs.length) continue;
 
-    const slash = key.indexOf("/");
+    // A price that came due is stored at its own time, so what it priced since is not left on the old one.
+    const dueAt = due ? new Date(due.effectiveFrom) : null;
     inserts.push({
       provider: entry.provider,
-      model: key.slice(slash + 1),
-      source: byHand ? "override" : "models.dev",
-      effective_from: effectiveFrom,
+      model,
+      source: fromList ? "models.dev" : "override",
+      effective_from: dueAt && (!prev || dueAt > prev.effectiveFrom) ? dueAt : effectiveFrom,
       ...toColumns(unflat(found.currency, next)),
     });
     changed.push(key);
@@ -259,10 +303,11 @@ export async function syncPrices(d: SyncDeps): Promise<SyncResult> {
   }
 
   if (inserts.length) await d.db.insert(schema.ai_price).values(inserts).onConflictDoNothing();
-  if (changed.length) d.logger.info({ changed, rejected }, "AI prices changed");
+  if (changed.length)
+    d.logger.info({ changed: [...new Set(changed)], rejected }, "AI prices changed");
   else if (rejected.length) d.logger.warn({ rejected }, "AI prices rejected; last good kept");
   for (const text of texts) await postCostAlert(d.alerts, text, d.logger, d.now());
-  return { changed, rejected, fxChanged, sourceRead: api !== null };
+  return { changed: [...new Set(changed)], rejected, fxChanged, sourceRead: api !== null };
 }
 
 /** What boot awaits: the book is loaded; the first sync and the missing-price check finish in `settled`. */

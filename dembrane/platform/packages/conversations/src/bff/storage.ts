@@ -16,6 +16,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import { FREE_LIMIT_SKIPPED } from "../free-audio";
 import { FINAL_GAVE_UP, isUuid, type Row } from "../storage";
 
 const {
@@ -445,6 +446,25 @@ export function bffStore(db: Db) {
         .where(eq(conversation_record_transcript.conversation_id, conversationId))
         .limit(1);
       return row ?? null;
+    },
+
+    /**
+     * What retranscribe would find: the merge takes chunks stored at an http path that the
+     * free limit did not refuse, and fails without one.
+     */
+    async audioFacts(conversationId: string) {
+      const stored = sql`${conversation_chunk.path} like 'http%'`;
+      const skipped = sql`${conversation_chunk.error} = ${FREE_LIMIT_SKIPPED}`;
+      const [row] = await db
+        .select({
+          total: sql<number>`count(*)::int`,
+          typed: sql<number>`count(*) filter (where ${conversation_chunk.source} = 'PORTAL_TEXT')::int`,
+          audible: sql<number>`count(*) filter (where ${stored} and ${conversation_chunk.error} is distinct from ${FREE_LIMIT_SKIPPED})::int`,
+          overLimit: sql<number>`count(*) filter (where ${stored} and ${skipped})::int`,
+        })
+        .from(conversation_chunk)
+        .where(eq(conversation_chunk.conversation_id, conversationId));
+      return row ?? { total: 0, typed: 0, audible: 0, overLimit: 0 };
     },
 
     /** Whether the conversation has any recorded audio: only those get a final transcript. */

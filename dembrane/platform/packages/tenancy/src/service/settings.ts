@@ -32,10 +32,15 @@ import { clock, type TenancyDeps } from "../deps";
 import { PaymentRequiredError } from "../errors";
 import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
 import { emit } from "../notify";
-import { pendingWorkspaceInvites } from "../storage/invites";
+import { pendingWorkspaceInvites, revokeOpenInvites } from "../storage/invites";
 import { appUser, appUsersByIds, avatars } from "../storage/people";
 import { liveRole, liveRoles } from "../storage/roles";
-import { cancelPendingTasks, pendingSupportRequests, scheduleTask } from "../storage/support";
+import {
+  cancelPendingTasks,
+  pendingSupportRequests,
+  scheduleTask,
+  withdrawTicketOffers,
+} from "../storage/support";
 import {
   activeOrgMembership,
   billingAccountById,
@@ -579,15 +584,19 @@ export function settingsService(deps: TenancyDeps) {
         // A join in flight finishes first, or finds the offers already withdrawn.
         if (m.source === "staff_support") await lockWorkspace(tx, ctx.workspaceId);
         await updateMembership(tx, m.id, { deleted_at: iso(now), updated_at: iso(now) });
+        // A support row is not a membership, so leaving it says nothing about their invites.
         if (m.source === "staff_support") {
           await endSupportApprovals(tx, m.id);
           // Removing a visitor takes support access back as a whole: every other visit, the
-          // open offers and the switch. Leaving by oneself does not.
-          if (!selfLeave) {
+          // open offers and the switch. Leaving by oneself withdraws the offers only.
+          if (selfLeave) await withdrawTicketOffers(tx, ctx.workspaceId);
+          else {
             const support = { jobs: deps.jobs, dashboardUrl: deps.dashboardUrl };
             await revokeAllSupport(support, tx, now, ctx.workspaceId);
             await maybeAutoDisable(support, tx, now, ctx.workspaceId);
           }
+        } else {
+          await revokeOpenInvites(tx, m.user_id, { workspaceId: ctx.workspaceId }, iso(now));
         }
         await reconcileSeats(deps.jobs, tx, ws?.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)

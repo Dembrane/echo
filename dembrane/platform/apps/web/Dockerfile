@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29.0
 # Build context: echo/ (the frontend and the platform). The image holds the built static
 # files and one compiled server binary, nothing else.
 FROM node:24-slim AS frontend
@@ -21,9 +21,12 @@ COPY --from=frontend /f/dist /dist
 RUN bun /precompress.ts /dist
 
 FROM oven/bun:1.4 AS server
-WORKDIR /src
+WORKDIR /
+COPY --parents platform/package.json platform/bun.lock platform/apps/*/package.json platform/packages/*/package.json platform/legacy/*/package.json ./
+WORKDIR /platform
+RUN --mount=type=cache,id=bun-cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile --production --ignore-scripts
 COPY platform/ ./
-RUN bun install --frozen-lockfile --production --ignore-scripts
 RUN bun build apps/web/src/main.ts --compile --minify --sourcemap --target=bun-linux-x64 --outfile /out/web
 
 FROM gcr.io/distroless/cc-debian12:nonroot

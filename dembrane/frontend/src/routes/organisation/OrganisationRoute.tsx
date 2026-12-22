@@ -35,6 +35,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { OrgAgentAccessPanel } from "@/components/agent-access/OrgAgentAccessPanel";
+import { aiPartOf, aiPartTitle } from "@/components/ai-provider/hooks";
+import { OrgAiProviderPanel } from "@/components/ai-provider/OrgAiProviderPanel";
 import { OrgBillingTab } from "@/components/billing/BillingManager";
 import { AvatarBubbles, pressable } from "@/components/common/AvatarBubbles";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
@@ -397,6 +399,7 @@ export const OrganisationRoute = () => {
 		"billing",
 		"agents",
 		"security",
+		"ai-models",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
 	const segments = (splat ?? "").split("/").filter(Boolean);
@@ -417,6 +420,7 @@ export const OrganisationRoute = () => {
 					if (section === "training" && ENABLE_TRAINING) return "training";
 					if (section === "billing") return "billing";
 					if (section === "agents") return "agents";
+					if (section === "ai-models") return "ai-models";
 					// general / anything else → overview (general settings).
 					return "overview";
 				})()
@@ -434,6 +438,24 @@ export const OrganisationRoute = () => {
 				`${securityPath(organisationId, securityRedirect)}${urlSearch}${hash}`,
 				{ replace: true },
 			);
+			return;
+		}
+		// The page was called AI provider before it was split into parts.
+		if (isSettingsPath && segments[1] === "ai-provider") {
+			navigate(`/o/${organisationId}/settings/ai-models${urlSearch}`, {
+				replace: true,
+			});
+			return;
+		}
+		// Fast model and Smart model are one page now, Analysis.
+		if (
+			isSettingsPath &&
+			segments[1] === "ai-models" &&
+			(segments[2] === "fast" || segments[2] === "smart")
+		) {
+			navigate(`/o/${organisationId}/settings/ai-models/analysis${urlSearch}`, {
+				replace: true,
+			});
 			return;
 		}
 		if (isSettingsPath) return;
@@ -455,6 +477,7 @@ export const OrganisationRoute = () => {
 		organisationId,
 		viewRaw,
 		segment,
+		segments,
 		isSettingsPath,
 		navigate,
 		urlSearch,
@@ -537,13 +560,16 @@ export const OrganisationRoute = () => {
 		(!isAdmin && (viewRaw === "agents" || viewRaw === "security"))
 			? "members"
 			: viewRaw;
+	// Each part of AI models has its own browser title.
+	const aiTitle =
+		view === "ai-models" ? `${aiPartTitle(aiPartOf(segments[2]))} | ` : "";
 	useDocumentTitle(
 		// Security and privacy names the tab itself, from its own words. Keyed on the
 		// view after the role check, so a redirected non-admin gets the organisation title.
 		view === "security"
 			? ""
 			: organisation
-				? `${organisation.name} | dembrane`
+				? `${aiTitle}${organisation.name} | dembrane`
 				: t`Organisation | dembrane`,
 	);
 
@@ -991,6 +1017,15 @@ export const OrganisationRoute = () => {
 							)}
 						</Tabs.Panel>
 					)}
+
+					<Tabs.Panel value="ai-models" pt="md">
+						{organisationId && (
+							<OrgAiProviderPanel
+								orgId={organisationId}
+								part={aiPartOf(segments[2])}
+							/>
+						)}
+					</Tabs.Panel>
 
 					<Tabs.Panel value="members" pt="md">
 						<Stack gap="md">

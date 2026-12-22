@@ -6,7 +6,7 @@ import type { PriceRow, PriceSnapshot, UnitPrices } from "./book";
 export interface PriceBook {
   /** The prices every call is charged at; never reads the database. */
   current(): PriceSnapshot;
-  /** Reads the newest row per model and the latest rate; a failure keeps the last snapshot. */
+  /** Reads every row per model and the latest rate; a failure keeps the last snapshot. */
   reload(): Promise<void>;
   /** The given "provider/model" keys the book holds no price for. */
   missing(models: readonly string[]): string[];
@@ -69,14 +69,37 @@ export function fromStored(r: Stored): PriceRow {
   };
 }
 
-/** The newest ai_price row per provider and model, keyed "provider/model". */
-export async function latestPrices(db: Db): Promise<Map<string, PriceRow>> {
+/** Every ai_price row per "provider/model", newest effective_from first; future-dated rows included. */
+export async function priceHistory(db: Db): Promise<Map<string, PriceRow[]>> {
   const t = schema.ai_price;
   const rows = await db
-    .selectDistinctOn([t.provider, t.model])
+    .select()
     .from(t)
     .orderBy(t.provider, t.model, desc(t.effective_from), desc(t.id));
-  return new Map(rows.map((r) => [`${r.provider}/${r.model}`, fromStored(r)]));
+  const out = new Map<string, PriceRow[]>();
+  for (const r of rows) {
+    const key = `${r.provider}/${r.model}`;
+    out.set(key, [...(out.get(key) ?? []), fromStored(r)]);
+  }
+  return out;
+}
+
+/** The row in force at `at` per key; a key whose rows all start later has none yet. */
+export function inForce(
+  history: ReadonlyMap<string, readonly PriceRow[]>,
+  at: Date,
+): Map<string, PriceRow> {
+  const out = new Map<string, PriceRow>();
+  for (const [key, rows] of history) {
+    const row = rows.find((r) => r.effectiveFrom.getTime() <= at.getTime());
+    if (row) out.set(key, row);
+  }
+  return out;
+}
+
+/** The ai_price row in force now per provider and model, keyed "provider/model". */
+export async function latestPrices(db: Db, now: Date = new Date()): Promise<Map<string, PriceRow>> {
+  return inForce(await priceHistory(db), now);
 }
 
 /** The most recent stored USD to EUR rate, or null when none is stored. */
@@ -96,12 +119,13 @@ export function priceBook(db: Db, logger: Logger, opts: { reloadMs?: number } = 
 
   const reload = async () => {
     try {
-      const [prices, rate] = await Promise.all([latestPrices(db), latestRate(db)]);
+      const [history, rate] = await Promise.all([priceHistory(db), latestRate(db)]);
+      const prices = inForce(history, new Date());
       if (rate === null && prices.size && !warnedRate) {
         warnedRate = true;
         logger.warn({ fallback: FALLBACK_USD_TO_EUR }, "no USD to EUR rate stored; using fallback");
       }
-      snap = { prices, usdToEur: rate ?? FALLBACK_USD_TO_EUR };
+      snap = { prices, history, usdToEur: rate ?? FALLBACK_USD_TO_EUR };
     } catch (err) {
       logger.warn({ err }, "AI prices could not be reloaded; keeping the last ones");
     }

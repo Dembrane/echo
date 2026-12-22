@@ -14,16 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
-#. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/verify.tsx
-#~ msgid "dashboard.dembrane.verify.beta"
-#~ msgstr "Beta"
-
-#. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/explore.tsx
-#~ msgid "dashboard.dembrane.concrete.beta"
-#~ msgstr "Beta"
-
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "A question from dembrane, when a group asks for one, to go deeper."
 msgstr "Una domanda di dembrane per andare più a fondo, quando un gruppo la chiede."
@@ -119,14 +109,6 @@ msgstr "Beta"
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "Brainstorm ideas"
 msgstr "Genera idee"
-
-#: src/components/project/brief/ProjectBriefRoute.tsx
-#~ msgid "Brief"
-#~ msgstr "Brief"
-
-#: src/components/project/portal-editor/sections/verify.tsx
-#~ msgid "Change the key terms in Brief"
-#~ msgstr "Modifica i termini chiave nel Briefing"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Change the key terms in the project brief"
@@ -542,9 +524,6 @@ msgstr "Disattivarlo fa parte di un piano a pagamento."
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Tags"
 msgstr "Tags"
-
-#~ msgid "Thank you for participating!"
-#~ msgstr "Thank you for participating!"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Thank you page"

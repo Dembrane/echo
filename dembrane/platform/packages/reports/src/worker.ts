@@ -19,7 +19,10 @@ export interface ReportsWorkerDeps {
   readonly dashboardUrl: string;
   /** The participant portal, which a published report's emails link to. */
   readonly portalUrl: string;
-  readonly config: { readonly reports: { readonly maxContextTokens: number } };
+  readonly config: {
+    readonly reports: { readonly maxContextTokens: number };
+    readonly webhooks: { readonly enabled: boolean };
+  };
   /** The conversations namespace's summarizer once it exists; the port below until then. */
   readonly summarizer?: Summarizer;
 }
@@ -38,7 +41,7 @@ export function reportsWorker(deps: ReportsWorkerDeps) {
         store: webhooksStorage(deps.db),
         jobs: { enqueue: queue.enqueue.bind(queue) },
         now,
-        enabled: true,
+        enabled: deps.config.webhooks.enabled,
         dashboardUrl: deps.dashboardUrl,
       };
       const summarizer =

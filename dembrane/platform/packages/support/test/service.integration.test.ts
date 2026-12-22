@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import postgres from "postgres";
@@ -49,12 +49,7 @@ run("support service", () => {
   let sql: postgres.Sql;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     db = database.db;
     sql = database.client;
@@ -139,6 +134,43 @@ run("support service", () => {
     const opened = await customerOpens(await newOrg(), "Twice", at(0));
     const resolved = await resolveTicket(db, { ticketId: opened.id, now: at(1) });
     expect(await resolveTicket(db, { ticketId: opened.id, now: at(2) })).toEqual(resolved);
+  });
+
+  test("resolving ends the ticket's offer of workspace access, however it is resolved", async () => {
+    const orgId = await newOrg();
+    const ws = newId();
+    const billing = newId();
+    await sql`insert into billing_account (id) values (${billing})`;
+    await sql`insert into workspace (id, org_id, billing_account_id, name)
+      values (${ws}, ${orgId}, ${billing}, 'W')`;
+    const offering = (subject: string) =>
+      openTicket(db, {
+        orgId,
+        workspaceId: ws,
+        scope: "workspace",
+        kind: "request",
+        source: "app",
+        subject,
+        body: `${subject}?`,
+        openedBy: CUSTOMER,
+        by: "requester",
+        requesterUserId: CUSTOMER,
+        offerAccess: true,
+        now: at(0),
+      });
+    const a = await offering("Resolved");
+    const b = await offering("Replied and resolved");
+    expect(a.supportAccessUntil).not.toBeNull();
+    expect((await resolveTicket(db, { ticketId: a.id, now: at(1) })).supportAccessUntil).toBeNull();
+    const replied = await postMessage(db, {
+      ticketId: b.id,
+      authorUserId: STAFF,
+      fromStaff: true,
+      body: "Fixed",
+      resolve: true,
+      now: at(1),
+    });
+    expect(replied.supportAccessUntil).toBeNull();
   });
 
   test("only staff write internal notes", async () => {

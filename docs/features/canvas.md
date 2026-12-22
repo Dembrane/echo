@@ -2,6 +2,7 @@
 title: Canvases
 description: A canvas (Beta) is a live page built from the recent conversations in a project and redrawn on a rhythm. You ask the assistant for one in chat.
 audience: host
+generated_by: docs generator
 ---
 
 # Canvases
@@ -43,9 +44,11 @@ A canvas has no entry in the sidebar and no link from "Present". You reach it fr
 assistant's cards: "Open in library" or "Go to library".
 
 "Library" is the page that lists a project's canvases: "The live popcorn deck and the
-canvases built for this project live here." Its "Popcorn" row leads to "Present". While it
-is empty it says "No canvases yet. Ask in chat when you want a live view of the
-conversations. The first canvas will stay here."
+canvases built for this project live here." Its "Popcorn" row leads to "Present". If
+"Living canvas and popcorn" is switched off in "Manage", "Advanced", opening Library shows
+an alert: "Could not load the library. Canvases are not switched on for this project." When
+canvases are on and none exist yet, it says "No canvases yet. Ask in chat when you want a
+live view of the conversations. The first canvas will stay here."
 
 On the canvas page you find:
 
@@ -92,5 +95,5 @@ See [roles & permissions](./roles-and-permissions.md).
 
 - [Chat & Ask](./chat-and-ask.md): the assistant chat where you ask for a canvas.
 - [Present](./present.md): popcorn and the other outcomes on a room screen.
-- [Library & analysis](./library-and-analysis.md): what happened to the old library.
+- [Analysis](./analysis.md): how dembrane analyses conversations in v3.
 - [Projects](./projects.md): where the "Experimental" section sits.

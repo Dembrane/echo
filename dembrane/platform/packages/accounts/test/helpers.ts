@@ -5,7 +5,7 @@ import { Writable } from "node:stream";
 import { deflateSync } from "node:zlib";
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { createLogger } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
@@ -20,13 +20,7 @@ import { MemoryJobs } from "../src/sink";
 export const admin = process.env.TEST_DATABASE_ADMIN_URL;
 
 export async function freshDatabase(name: string): Promise<string> {
-  const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-  await a.unsafe(`drop database if exists ${name} with (force)`);
-  await a.unsafe(`create database ${name}`);
-  await a.end();
-  const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${name}`;
-  await migrate(url, { appEnv: "test" });
-  return url;
+  return createTestDatabase(admin as string, name);
 }
 
 export async function dropDatabase(name: string) {

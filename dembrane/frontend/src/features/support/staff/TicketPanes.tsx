@@ -2,9 +2,9 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	ActionIcon,
+	Alert,
 	Anchor,
 	Button,
-	Checkbox,
 	FileButton,
 	Group,
 	Input,
@@ -28,6 +28,7 @@ import {
 	InfoIcon,
 	LockSimpleIcon,
 	PaperclipIcon,
+	WarningCircleIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -56,6 +57,7 @@ import {
 	IdeaBadge,
 	LostImages,
 	MessageImages,
+	OfflineNote,
 	ResolvedCheck,
 	SpeakerAvatar,
 } from "../parts";
@@ -97,28 +99,6 @@ import {
 	trailRuns,
 } from "./trail";
 
-const OPEN_NEXT_KEY = "dembrane.support.staff.open-next";
-
-/** "Then open the next ticket": on unless this browser turned it off. */
-function useOpenNext(): [boolean, (on: boolean) => void] {
-	const [on, setOn] = useState(() => {
-		try {
-			return localStorage.getItem(OPEN_NEXT_KEY) !== "off";
-		} catch {
-			return true;
-		}
-	});
-	const remember = (v: boolean) => {
-		setOn(v);
-		try {
-			localStorage.setItem(OPEN_NEXT_KEY, v ? "on" : "off");
-		} catch {
-			// Kept for this visit only.
-		}
-	};
-	return [on, remember];
-}
-
 type Tab = "conversation" | "customer" | "context";
 
 /** The open ticket in the drawer: its head and triage, then one of its three tabs. */
@@ -127,7 +107,6 @@ export function TicketView({
 	closeTo,
 	prevTo,
 	nextTo,
-	onNext,
 	listName,
 	onOrg,
 	ticketPath,
@@ -138,8 +117,6 @@ export function TicketView({
 	/** The tickets around this one in the list as shown; null at either end. */
 	prevTo: string | null;
 	nextTo: string | null;
-	/** Opens the next ticket in the list, or the list when none is left. */
-	onNext: () => void;
 	/** What the list behind the drawer is showing, for the crumb. */
 	listName: string;
 	/** Lists all tickets of the ticket's organisation. */
@@ -149,11 +126,7 @@ export function TicketView({
 }) {
 	const dates = useSupportDates();
 	const now = useNow();
-	const [openNext, setOpenNext] = useOpenNext();
 	const [tab, setTab] = useState<Tab>("conversation");
-	const done = () => {
-		if (openNext) onNext();
-	};
 	const step = (to: string | null, label: string, icon: ReactNode) =>
 		to ? (
 			<ActionIcon
@@ -258,13 +231,7 @@ export function TicketView({
 				hidden={tab !== "conversation"}
 			>
 				<Thread ticket={ticket} />
-				<Composer
-					key={ticket.id}
-					ticket={ticket}
-					openNext={openNext}
-					onOpenNext={setOpenNext}
-					onSent={done}
-				/>
+				<Composer key={ticket.id} ticket={ticket} />
 			</section>
 			{tab === "customer" && (
 				<section className={classes.panel} aria-label={t`Customer`}>
@@ -512,18 +479,7 @@ function Reopens({ resolvedAt }: { resolvedAt: string | null }) {
 	);
 }
 
-function Composer({
-	ticket,
-	openNext,
-	onOpenNext,
-	onSent,
-}: {
-	ticket: StaffTicket;
-	openNext: boolean;
-	onOpenNext: (on: boolean) => void;
-	/** After a reply; a note stays on the ticket. */
-	onSent: () => void;
-}) {
+function Composer({ ticket }: { ticket: StaffTicket }) {
 	// The draft outlives the composer: metrics, another ticket or a reload keep it, for its writer only.
 	const { data: me } = useV2Me();
 	const key = draftKey(me?.directus_user_id ?? "", ticket.id);
@@ -570,7 +526,6 @@ function Composer({
 					// The images settleDraft left: those added meanwhile.
 					images.clear();
 					images.add([...imagesOf(key)]);
-					if (!note) onSent();
 				},
 			},
 		);
@@ -639,15 +594,6 @@ function Composer({
 			<div className={classes.composerBar}>
 				<div className={classes.composerFoot}>
 					<AddImages drafts={images} />
-					{/* A note stays on the ticket; the choice keeps its place so nothing shifts. */}
-					<Checkbox
-						size="xs"
-						label={t`Then open the next ticket`}
-						checked={openNext}
-						onChange={(e) => onOpenNext(e.currentTarget.checked)}
-						style={note ? { visibility: "hidden" } : undefined}
-						aria-hidden={note || undefined}
-					/>
 				</div>
 				<div className={classes.sendButtons}>
 					{note ? (
@@ -710,6 +656,7 @@ function Composer({
 					inSupport
 				/>
 			)}
+			<OfflineNote waiting={send.isPaused} />
 		</Stack>
 	);
 }
@@ -863,15 +810,32 @@ function Triage({ ticket }: { ticket: StaffTicket }) {
 					<Trans>The staff list did not load.</Trans>
 				</QuietError>
 			)}
-			<ErrorNotice
-				error={assign.error ?? categorise.error}
-				onRetry={() =>
-					assign.error && assign.variables
-						? assign.mutate(assign.variables)
-						: categorise.variables && categorise.mutate(categorise.variables)
-				}
-				inSupport
-			/>
+			{/* Stale: the latest has loaded, so staff choose again rather than resend. */}
+			{errorCode(assign.error ?? categorise.error) ===
+			"support.ticket_changed" ? (
+				<Alert
+					color="red"
+					icon={<WarningCircleIcon size={20} />}
+					data-error-code="support.ticket_changed"
+				>
+					<Text size="sm">
+						<Trans>
+							Someone changed this ticket just now. Check the latest, then
+							choose again.
+						</Trans>
+					</Text>
+				</Alert>
+			) : (
+				<ErrorNotice
+					error={assign.error ?? categorise.error}
+					onRetry={() =>
+						assign.error && assign.variables
+							? assign.mutate(assign.variables)
+							: categorise.variables && categorise.mutate(categorise.variables)
+					}
+					inSupport
+				/>
+			)}
 		</Stack>
 	);
 }

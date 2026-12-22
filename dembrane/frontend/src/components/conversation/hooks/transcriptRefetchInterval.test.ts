@@ -38,3 +38,10 @@ it("stops for a finished conversation with nothing loaded", () => {
 it("never polls when polling is off", () => {
 	expect(transcriptRefetchInterval(false, undefined, false)).toBe(false);
 });
+
+it("counts a part read together with the one before it as done", () => {
+	const joined = { error: null, transcript: "" };
+	expect(
+		transcriptRefetchInterval(true, [{ chunks: [done, joined] }], 30000),
+	).toBe(false);
+});

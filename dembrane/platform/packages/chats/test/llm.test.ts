@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
-import { fakeLanguageModel } from "@dembrane/llm";
+import { fakeLanguageModel, THINKING_OFF } from "@dembrane/llm";
 import { SUGGESTIONS_TIMEOUT_MS } from "../src/suggestions";
 import { cleanGeneratedTitle } from "../src/summaries";
 import { countMessageTokens } from "../src/tokens";
@@ -20,12 +20,13 @@ describe("tokens", () => {
 });
 
 describe("titles", () => {
-  test("a chat title comes from the fast group; a one-letter message gets none", async () => {
+  test("a chat title comes from the fast text group with thinking off; a one-letter message gets none", async () => {
     const calls: LanguageModelV4CallOptions[] = [];
     const d = fakeDeps({
-      models: { multi_modal_fast: fakeLanguageModel({ text: "Bus gaps", calls }) },
+      models: { text_fast: fakeLanguageModel({ text: "Bus gaps", calls }) },
     });
     expect(await generateTitle(d.models, "Why are buses late?", "nl")).toBe("Bus gaps");
+    expect(calls[0]?.providerOptions).toEqual(THINKING_OFF);
     expect(JSON.stringify(calls[0]?.prompt)).toContain('in \\"nl\\" (2 letter language code)');
     expect(await generateTitle(d.models, " a ", "en")).toBeNull();
   });
@@ -48,7 +49,7 @@ describe("suggestions", () => {
     ],
   });
 
-  test("three at most, labels cut to 50 characters, from the fast group", async () => {
+  test("three at most, labels cut to 50 characters, from the fast text group with thinking off", async () => {
     const calls: LanguageModelV4CallOptions[] = [];
     const answer = JSON.stringify({
       suggestions: [
@@ -60,10 +61,11 @@ describe("suggestions", () => {
     });
     const d = fakeDeps({
       store: store(true),
-      models: { multi_modal_fast: fakeLanguageModel({ text: answer, calls }) },
+      models: { text_fast: fakeLanguageModel({ text: answer, calls }) },
     });
-    const out = await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
+    const out = await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(out).toHaveLength(3);
+    expect(calls[0]?.providerOptions).toEqual(THINKING_OFF);
     expect(out[0]?.label).toBe("x".repeat(50));
     const user = JSON.stringify(calls[0]?.prompt);
     expect(user).toContain("- Resident 1: Wants later buses.");
@@ -72,16 +74,16 @@ describe("suggestions", () => {
 
   test("no mode, bad output or a failing model answer an empty list", async () => {
     const d = fakeDeps({ store: store(true), model: fakeLanguageModel({ text: "not json" }) });
-    expect(await generateSuggestions(d, "p1", "chat", null, "en")).toEqual([]);
-    expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en")).toEqual([]);
+    expect(await generateSuggestions(d, "p1", "chat", null, "en", "u1")).toEqual([]);
+    expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1")).toEqual([]);
   });
 
   test("a fresh chat's suggestions are cached", async () => {
     const calls: LanguageModelV4CallOptions[] = [];
     const answer = JSON.stringify({ suggestions: [{ icon: "sparkles", label: "a", prompt: "p" }] });
     const d = fakeDeps({ store: store(false), model: fakeLanguageModel({ text: answer, calls }) });
-    await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
-    await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
+    await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
+    await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(calls).toHaveLength(1);
   });
 });
@@ -100,7 +102,7 @@ describe("suggestions limits", () => {
     const stalled = fakeLanguageModel({ delayMs: Number.POSITIVE_INFINITY });
     const d = { ...fakeDeps({ store, model: stalled }), suggestionTimeoutMs: 50 };
     const started = Date.now();
-    expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en")).toEqual([]);
+    expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1")).toEqual([]);
     expect(Date.now() - started).toBeLessThan(2_000);
     expect(SUGGESTIONS_TIMEOUT_MS).toBe(15_000);
   });
@@ -112,12 +114,12 @@ describe("suggestions limits", () => {
       store: { ...store, lastAssistantMessage: async () => reply },
       model: fakeLanguageModel({ text: answer, calls }),
     });
-    const first = await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
-    const again = await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
+    const first = await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
+    const again = await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(again).toEqual(first);
     expect(calls).toHaveLength(1);
     reply = "Trams run until midnight.";
-    await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
+    await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(calls).toHaveLength(2);
   });
 });
@@ -154,17 +156,22 @@ describe("overview summaries", () => {
         updates.push([id, v]);
       },
     };
+    const light: LanguageModelV4CallOptions[] = [];
     const d = fakeDeps({
       reads,
       models: {
         multi_modal_pro: fakeLanguageModel({ text: "Wants buses." }),
-        multi_modal_fast: fakeLanguageModel({
+        text_fast: fakeLanguageModel({
+          calls: light,
           text: (prompt) =>
             JSON.stringify(prompt).includes("tag_ids") ? '{"tag_ids":["t1","nope"]}' : "Buses",
         }),
       },
     });
     const res = await ensureConversationSummaries(d, ["c1", "c2", "c3"]);
+    // The summary reads the transcript on the smart group; the title and the tags are light calls.
+    expect(light).toHaveLength(2);
+    expect(light.map((c) => c.providerOptions)).toEqual([THINKING_OFF, THINKING_OFF]);
     expect(res.succeeded.sort()).toEqual(["c1", "c2", "c3"]);
     expect(updates).toEqual([["c2", { summary: "Wants buses.", title: "Buses" }]]);
     expect(tagged).toEqual(["t1"]);

@@ -1,3 +1,4 @@
+import { withoutNul } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import {
   AnalysisStoreError,
@@ -190,15 +191,15 @@ function runWork(run: Run): string {
   });
 }
 
-function nodeContext(
+async function nodeContext(
   recipe: Recipe,
   request: RunRequest,
   services: RecipeServices,
   selected: readonly string[] = [],
-): Json {
+): Promise<Json> {
   const context: Json = {
     ...(request.context ?? {}),
-    model: { ...(recipe.modelConfig?.(services) ?? {}) },
+    model: { ...((await recipe.modelConfig?.(services)) ?? {}) },
   };
   if (selected.length) context.selectedRevisionIds = [...selected];
   return context;
@@ -308,7 +309,9 @@ async function resolveInputs(
   delete resolved.revisionIds;
   for (const id of o.selected) revisionIds.add(id);
   for (const p of o.dependencies.values()) for (const id of p.revisionIds) revisionIds.add(id);
-  return {
+  // The store drops U+0000 on write; dropping it here too keeps the fingerprint the hash
+  // of the manifest the row holds.
+  return withoutNul({
     ...resolved,
     selectedRevisionIds: [...o.selected],
     revisionIds: sortedStrings(revisionIds),
@@ -318,7 +321,7 @@ async function resolveInputs(
         (o.dependencies.get(name) as PinnedOutput).json(),
       ]),
     ),
-  };
+  });
 }
 
 /**
@@ -382,7 +385,7 @@ export async function requestRun(request: RunRequest, deps: ExecutorDeps): Promi
           current,
           nodeRecipe,
           node.parameters,
-          nodeContext(nodeRecipe, request, deps.services),
+          await nodeContext(nodeRecipe, request, deps.services),
         )
       ) {
         pins.set(node.key, await pin(store, node.key, node.recipeId, node.scopeKey, current));
@@ -431,7 +434,7 @@ async function requestNode(
   },
 ): Promise<RequestOutcome> {
   const { store } = deps;
-  const context = nodeContext(recipe, o.request, deps.services, o.selected);
+  const context = await nodeContext(recipe, o.request, deps.services, o.selected);
   const parameters = { ...node.parameters };
   const current = await currentReady(store, o.scopeId);
   const epoch = o.mode === "regenerate" ? null : current ? current.epoch : 0;

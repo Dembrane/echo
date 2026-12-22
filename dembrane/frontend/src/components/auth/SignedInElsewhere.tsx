@@ -5,9 +5,15 @@ import { useEffect, useState } from "react";
 import type { OtherDevice } from "@/lib/auth";
 import { testId } from "@/lib/testUtils";
 
+const nameOf = ({ browser, platform }: OtherDevice) =>
+	browser && platform
+		? t`${browser} on ${platform}`
+		: browser || platform || t`Unknown device`;
+
 /**
  * The page a sign-in lands on when the account has reached its two-device limit: one
- * decision, to sign out one selected device or to go back. It covers the login page it is rendered
+ * decision, to sign out one selected device or to go back. An account over the limit loses
+ * its older devices too, and the line under the button names the one that stays. It covers the login page it is rendered
  * from, in the look of onboarding, and sits under the transition curtain so the curtain
  * opens onto it.
  */
@@ -27,6 +33,12 @@ export const SignedInElsewhere = ({
 	const [ready, setReady] = useState(false);
 	const [choice, setChoice] = useState("");
 	const selected = devices.some((device) => device.id === choice) ? choice : "";
+	// Over the limit, the server signs out all but the most recently active of the devices
+	// not chosen. The list comes most recently active first, so that is the first one left.
+	const staying = selected
+		? devices.find((device) => device.id !== selected)
+		: undefined;
+	const stayingName = staying ? nameOf(staying) : "";
 	useEffect(() => {
 		const frame = requestAnimationFrame(() => setReady(true));
 		return () => cancelAnimationFrame(frame);
@@ -91,11 +103,7 @@ export const SignedInElsewhere = ({
 						>
 							<Stack gap="md">
 								{devices.map((device) => {
-									const { browser, platform } = device;
-									const label =
-										browser && platform
-											? t`${browser} on ${platform}`
-											: browser || platform || t`Unknown device`;
+									const label = nameOf(device);
 									const lastActiveAt = new Date(
 										device.lastActiveAt,
 									).toLocaleString(undefined, {
@@ -140,7 +148,19 @@ export const SignedInElsewhere = ({
 								<Trans>Sign out selected device and continue</Trans>
 							</Button>
 							<Text size="xs" c="dimmed">
-								<Trans>The other device will stay signed in.</Trans>
+								{devices.length <= 2 ? (
+									<Trans>The other device will stay signed in.</Trans>
+								) : stayingName ? (
+									<Trans>
+										{stayingName} will stay signed in. Your other devices will
+										be signed out.
+									</Trans>
+								) : (
+									<Trans>
+										Only your most recently active other device will stay signed
+										in.
+									</Trans>
+								)}
 							</Text>
 							<Button
 								fullWidth

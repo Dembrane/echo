@@ -1,4 +1,5 @@
-{% if is_overview_mode %}GESPREKSAMENVATTINGEN:{% else %}GESPREKSVERSLAGEN:{% endif %}
+{% if is_overview_mode %}GESPREKSAMENVATTINGEN:{% else %}GESPREKSVERSLAGEN:{% endif %}{% if has_summaries %}
+Sommige gesprekken pasten niet volledig, dus ze staan hier als samenvatting in <summary>-tags. Je hebt hun precieze woorden niet, dus citeer ze niet.{% endif %}
 {% if conversations|length == 0 %}
 Nog geen gesprekken door de gebruiker toegevoegd. Moedig hen voorzichtig aan om enkele gesprekken uit de zijbalk te selecteren.
 {% else %}

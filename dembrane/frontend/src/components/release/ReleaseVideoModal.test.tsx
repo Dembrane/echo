@@ -181,6 +181,24 @@ describe("the release video gate", () => {
 		renderModal();
 		expect(modalIsOpen()).toBe(false);
 	});
+
+	it("stays down for a new user who has not finished onboarding", () => {
+		meState.data = { onboarding_completed: false, settings: {} };
+		renderModal();
+		expect(modalIsOpen()).toBe(false);
+	});
+
+	it("stays down on the onboarding page", () => {
+		meState.data = { onboarding_completed: true, settings: {} };
+		renderModal("/en-US/onboarding");
+		expect(modalIsOpen()).toBe(false);
+	});
+
+	it("still opens on demand before onboarding is finished", () => {
+		meState.data = { onboarding_completed: false, settings: {} };
+		renderModal("/", true);
+		expect(modalIsOpen()).toBe(true);
+	});
 });
 
 describe("dismissing", () => {

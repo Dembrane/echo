@@ -63,7 +63,7 @@ import {
   translatableTexts,
   translatedBundle,
 } from "../translate";
-import { applyResults, enrichItem } from "./enrichment";
+import { applyResults, ENRICH_BATCH, enrichBatch, enrichCalls } from "./enrichment";
 import { gateItems, introducedNames, type ShownText, shownIndex } from "./flags";
 import { islandFlags, nameFlags } from "./gates";
 import { groundItems } from "./grounding";
@@ -113,6 +113,13 @@ export const STAKEHOLDERS_TIMEOUT_MS = 300_000;
 export const MAX_CHARS_PER_CONVERSATION = 150_000;
 export const ANALYSIS_VIEWS = ["tensions", "stakeholders"] as const;
 /**
+ * The most model calls a finish read of a live session makes, translation aside: finishes
+ * can come every minute. What it leaves is read by the next scheduled read.
+ */
+export const FINISH_TICK_CALLS = 80;
+// A scheduled read that found a finish read still running comes back this soon.
+const BUSY_RETRY_MS = 30_000;
+/**
  * Reads outside the live chain, in any mode: the ones a host asked for, and the read a
  * finished conversation booked. They never change the mode or the live window.
  */
@@ -152,6 +159,8 @@ export interface TickDeps {
   readonly adoptResults?:
     | ((report: Row, projectId: string, newest: boolean) => Promise<void>)
     | null;
+  /** False reads a session at or under the cap the one-call-each way, keeping nothing; on unless a test turns it off. */
+  readonly smallSessionCache?: boolean;
   /** The most collisions calls a large session's read makes; tests lower it. */
   readonly collisionCalls?: number;
   /** Vectors for texts, kept per project; null leaves large sessions on the full listing. */
@@ -176,6 +185,10 @@ export interface TickDeps {
   readonly heartbeatMs?: number;
   readonly manualLockWaitSeconds?: number;
   readonly callTimeoutMs?: number;
+  /** Overrides FINISH_TICK_CALLS. */
+  readonly finishCallCap?: number;
+  /** Skip intermediate state flushes during a tick, persisting once at the end (tests). */
+  readonly deferFlushes?: boolean;
 }
 
 export interface TickOutcome {
@@ -375,9 +388,17 @@ async function nudgeLoop(d: TickDeps, loop: Row) {
  * One chain per loop, in any mode: pending ticks are cancelled and, while live, the
  * next is booked one cadence out (or just before the expiry).
  */
-export async function enqueueNextIfDue(d: TickDeps, loop: Row, when?: Date): Promise<void> {
+export async function enqueueNextIfDue(
+  d: TickDeps,
+  loop: Row,
+  when?: Date,
+  { keepBooked = false }: { keepBooked?: boolean } = {},
+): Promise<void> {
   const loopId = String(loop.id);
   const now = d.now();
+  // A live finish read leaves a booked read where it is: moving it with every finish would
+  // keep the session-wide views waiting for as long as conversations keep finishing.
+  if (keepBooked && (await d.store.hasScheduledRead(loopId))) return;
   // A read a finished conversation booked stays: this read may have gathered before it ended.
   await d.store.cancelPendingTicks(loopId, utcNowIso(now), { keepFinish: true });
   const fresh = await d.store.loop(loopId);
@@ -478,7 +499,8 @@ class TickWriter {
     public state: Json,
   ) {}
 
-  async flush(): Promise<void> {
+  async flush(force = false): Promise<void> {
+    if (this.d.deferFlushes && !force) return;
     await this.lock.run(async () => {
       await this.d.store.updateLoop(
         this.loopId,
@@ -675,20 +697,26 @@ async function enrichOne(
   const started = performance.now();
   let results: Json[];
   try {
-    results = await Promise.all(
-      items.map((item) =>
-        slots.run(() =>
-          enrichItem(item, {
-            transcriptId: cid,
-            transcript: window,
-            names,
-            validate: (o) => d.model.validate(o),
-            classify: (o) => d.model.classify(o),
-            rewrite: (o) => d.model.rewrite(o),
-          }),
+    // The conversation's phrases go to the model together, a batch to a call.
+    const batches: Json[][] = [];
+    for (let at = 0; at < items.length; at += ENRICH_BATCH)
+      batches.push(items.slice(at, at + ENRICH_BATCH));
+    results = (
+      await Promise.all(
+        batches.map((batch) =>
+          slots.run(() =>
+            enrichBatch(batch, {
+              transcriptId: cid,
+              transcript: window,
+              names,
+              validate: (o) => d.model.validate(o),
+              classify: (o) => d.model.classify(o),
+              rewrite: (o) => d.model.rewrite(o),
+            }),
+          ),
         ),
-      ),
-    );
+      )
+    ).flat();
   } catch (exc) {
     outcomes.push(`enrich ${cid.slice(0, 8)}: FAILED ${errText(exc)}`);
     return;
@@ -1020,22 +1048,28 @@ class KeptTensions {
   }
 }
 
-/** A large session's tensions context; a session at or under the cap keeps no cache. */
+/**
+ * A session's tensions context: what it keeps between reads, so a read asks only about what
+ * changed. A session over the cap reads a fixed slice of each conversation and lists the
+ * nearest positions; one at or under it is read whole and lists every position.
+ */
 async function largeSession(
   d: TickDeps,
   kept: KeptTensions,
   projectId: string,
   transcripts: readonly Json[],
 ): Promise<LargeSession | null> {
-  if (!isLarge(transcripts.length)) {
+  const whole = !isLarge(transcripts.length);
+  if (!transcripts.length || (whole && d.smallSessionCache === false)) {
     kept.forget();
     return null;
   }
-  const similar = d.similar ?? null;
+  const similar = whole ? null : (d.similar ?? null);
   return {
     cache: await kept.get(),
     texts: new Map(transcripts.map((t) => [String(t.id), String(t.text)])),
     similar: similar ? (texts) => similar(projectId, texts) : null,
+    ...(whole && { whole }),
     ...(d.collisionCalls !== undefined && { maxCalls: d.collisionCalls }),
   };
 }
@@ -1348,6 +1382,11 @@ export async function runPopcornTick(
       }
     }
     if (!claimed) {
+      // The holder may be a finish read, which books nothing over a read already claimed.
+      if (tickKind === "scheduled")
+        await enqueueNextIfDue(d, loop, new Date(d.now().getTime() + BUSY_RETRY_MS), {
+          keepBooked: true,
+        });
       const run = await createRun(d, {
         loopId,
         status: "no_op",
@@ -1383,6 +1422,8 @@ export async function runPopcornTick(
     }
   })();
   const currentLoop = loop;
+  const liveFinish = tickKind === FINISH_TICK && liveAt(currentLoop, startedAt);
+  const bookNext = () => enqueueNextIfDue(d, currentLoop, undefined, { keepBooked: liveFinish });
   // What a large session's tensions kept from earlier reads; a rerun starts them over.
   const kept = new KeptTensions(
     d,
@@ -1407,7 +1448,7 @@ export async function runPopcornTick(
 
     // The next read is booked before this one starts, so a worker that dies mid-read costs
     // the room one cadence and never the chain.
-    await enqueueNextIfDue(d, currentLoop);
+    await bookNext();
 
     let state = normalizeState(currentLoop.popcorn_state);
     if (tickKind === "rerun") {
@@ -1433,7 +1474,7 @@ export async function runPopcornTick(
 
     const finish = async (status: string) => {
       await updateLoopAfterTick(d, currentLoop, status);
-      await enqueueNextIfDue(d, currentLoop);
+      await bookNext();
       await nudgeLoop(d, currentLoop);
     };
 
@@ -1481,12 +1522,27 @@ export async function runPopcornTick(
       t.window = modelWindow(String(t.text));
     }
 
-    // Outside a live session a finish read reads the conversations that finished and nothing
-    // session-wide; the host's Analyse catches the views and the map up.
-    const cut = tickKind === FINISH_TICK && !liveAt(currentLoop, startedAt);
+    // A finish read reads the conversations that finished and nothing session-wide. In a
+    // live session the scheduled reads bring the views and the map up; outside one the
+    // host's Analyse does.
+    const cut = tickKind === FINISH_TICK;
     const named = cut && finished?.length ? new Set(finished) : null;
-    const inScope = (t: Json) => !named || named.has(String(t.id));
+    const callCap = liveFinish ? (d.finishCallCap ?? FINISH_TICK_CALLS) : null;
     const conversations = state.conversations as Json;
+    // Half the cap is for first reads and positions, the rest for the second pass.
+    const overCap = new Set<string>();
+    if (callCap !== null)
+      for (const t of transcripts
+        .filter((t) => {
+          const held = conversations[String(t.id)] as Json | undefined;
+          return (
+            (!named || named.has(String(t.id))) &&
+            (held?.fingerprint !== t.fingerprint || !truthy(held?.done))
+          );
+        })
+        .slice(Math.max(1, Math.floor(callCap / 4))))
+        overCap.add(String(t.id));
+    const inScope = (t: Json) => (!named || named.has(String(t.id))) && !overCap.has(String(t.id));
     const order = state.order as string[];
     const isFree = async () => {
       try {
@@ -1569,6 +1625,9 @@ export async function runPopcornTick(
       );
       if (held) state.map_fingerprint = held;
     }
+    // The next scheduled read asks for the map of what this one adds, asked before or not.
+    if (d.requestMap && liveFinish && state.map_fingerprint === undefined)
+      state.map_fingerprint = "";
     const mapOwed =
       Boolean(d.requestMap) &&
       !cut &&
@@ -1627,7 +1686,7 @@ export async function runPopcornTick(
           startedAt,
           requestId,
         });
-        await enqueueNextIfDue(d, currentLoop);
+        await bookNext();
         await nudgeLoop(d, currentLoop);
         return { status: "ok", run, state };
       }
@@ -1638,7 +1697,7 @@ export async function runPopcornTick(
         startedAt,
         requestId,
       });
-      await enqueueNextIfDue(d, currentLoop);
+      await bookNext();
       await nudgeLoop(d, currentLoop);
       return { status: "no_op", run };
     }
@@ -1712,7 +1771,18 @@ export async function runPopcornTick(
 
     // Now that every first phrase is on the stage: the second pass and the analysis at once.
     const secondPass = async () => {
-      const pending = preparesPopcorn ? pendingEnrichment(state, transcripts).filter(readable) : [];
+      let pending = preparesPopcorn ? pendingEnrichment(state, transcripts).filter(readable) : [];
+      if (callCap !== null) {
+        // The first reads and their positions are spoken for; a batch of phrases takes up to four calls.
+        let left = callCap - extractionWork.length * 2;
+        pending = pending.filter((t) => {
+          const items = list((conversations[String(t.id)] as Json).items).filter(needsPass);
+          const calls = enrichCalls(items.length);
+          if (calls > left) return false;
+          left -= calls;
+          return true;
+        });
+      }
       if (pending.length) {
         const slots = new Semaphore(MAX_PARALLEL_ENRICHMENT);
         await Promise.all(
@@ -1747,12 +1817,13 @@ export async function runPopcornTick(
       const fingerprints = dict(dict(state.analysis).fingerprints);
       if (large?.left && fingerprints.tensions) delete fingerprints.tensions;
     };
-    // A finish read outside a live session: the finished conversations' positions are made
-    // now, so the host's Analyse of a large session does not wait for them.
+    // A finish read: the finished conversations' positions are made now, so the next
+    // session-wide read of a large session does not wait for them.
     const preparePass = async () => {
       if (!cut || !analysisViews.includes("tensions")) return;
       const large = await largeSession(d, kept, projectId, transcripts);
-      if (!large) return;
+      // A session read whole asks for what changed at its own read: a finish read does not.
+      if (!large || large.whole) return;
       try {
         const asked = await preparePositions(
           (o) => d.model.analysis(o),
@@ -1796,7 +1867,7 @@ export async function runPopcornTick(
     if (publishOnly && publisher) state.publish_idle = unattemptable(state, transcripts);
     if (transcripts.length) {
       state.quotes = referencedQuotes(state, book.quotes);
-      await writer.flush();
+      await writer.flush(true);
     }
     let translated: string | null = null;
     // A publishing read asks no language model, translation included: the next full read translates.
@@ -1855,7 +1926,7 @@ export async function runPopcornTick(
     const detail = exc instanceof Error ? exc.message : String(exc);
     const run = await createRun(d, { loopId, status: "error", detail, startedAt });
     await updateLoopAfterTick(d, currentLoop, "error");
-    await enqueueNextIfDue(d, currentLoop);
+    await bookNext();
     await nudgeLoop(d, currentLoop);
     d.logger.warn({ loop_id: loopId, detail }, "popcorn tick failed");
     return { status: "error", run };

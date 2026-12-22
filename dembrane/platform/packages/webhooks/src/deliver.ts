@@ -20,6 +20,16 @@ export type Deliver = (target: Target, payload: Record<string, unknown>) => Prom
 
 export class DeliveryError extends Error {}
 
+/**
+ * Thrown in place of a send while ENABLE_WEBHOOKS is off. Nothing left the server, so the
+ * dispatcher drops the delivery instead of retrying it.
+ */
+export class WebhooksOff extends DeliveryError {
+  constructor(id: string) {
+    super(`Webhooks are turned off on this server; webhook ${id} was not sent`);
+  }
+}
+
 const TIMEOUT_MS = 40_000; // 10s to connect plus 30s to answer, as before
 
 function v4Private(ip: string): boolean {
@@ -198,9 +208,19 @@ export async function fetchChecked(
  * The real sender: JSON body as Python's requests wrote it, the event header, and the
  * signature header when a secret is set. Redirects are not followed, so a public URL
  * cannot bounce the request inward.
+ *
+ * `enabled` is ENABLE_WEBHOOKS, and this is where it is decided: every project webhook
+ * request (queued deliveries, retries, the test button) goes out through here, so a job
+ * queued before the switch went off, or a new caller that skips the enqueue check, still
+ * sends nothing.
  */
-export function httpDeliver(opts: { allowPrivate: boolean; resolve?: Resolve }): Deliver {
+export function httpDeliver(opts: {
+  enabled: boolean;
+  allowPrivate: boolean;
+  resolve?: Resolve;
+}): Deliver {
   return async (target, payload) => {
+    if (!opts.enabled) throw new WebhooksOff(target.id);
     if (!target.url) throw new DeliveryError(`Webhook ${target.id} has no URL`);
     const headers: Record<string, string> = {
       "Content-Type": "application/json",

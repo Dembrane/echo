@@ -27,12 +27,13 @@ One-time setup, from `dembrane/platform`:
    createdb --owner=echo echo
    ```
 
-2. Create `.env.local` from the example, on port 5432 instead of compose's 5433, with its own secrets:
+2. Create `.env.local` from the example, on port 5432 instead of compose's 5433, with its own secrets and the Google Cloud project your model calls bill:
 
    ```sh
    sed 's/:5433/:5432/' .env.example > .env.local
    echo "AUTH_SECRET=$(head -c 32 /dev/urandom | base64)" >> .env.local
    echo "INVITE_HASH_SECRET=$(head -c 32 /dev/urandom | base64)" >> .env.local
+   echo "LLM_VERTEX_PROJECT=<your Google Cloud project>" >> .env.local
    ```
 
 3. Install dependencies, migrate and seed:
