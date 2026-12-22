@@ -112,3 +112,72 @@ test("what waits is bounded: past the bound an entry raises the signal at once",
   await writer.flush();
   expect(signals("audit.write_failed")).toHaveLength(3);
 });
+
+/** A database that answers each insert as `answer` says, by the action written. */
+function answering(answer: (action: string) => Promise<void>) {
+  const state = { tries: [] as string[], written: [] as string[] };
+  const db = {
+    insert: () => ({
+      values: (rows: AuditEntry[]) => ({
+        onConflictDoNothing: async () => {
+          const action = rows[0]?.action as string;
+          state.tries.push(action);
+          await answer(action);
+          state.written.push(action);
+        },
+      }),
+    }),
+  } as unknown as Db;
+  return { db, state };
+}
+
+const refusal = (code: string) =>
+  Object.assign(new Error("query failed"), {
+    cause: Object.assign(new Error("refused"), { code }),
+  });
+
+const waitingWriter = async (db: Db, logger: ReturnType<typeof logged>["logger"]) => {
+  const writer = auditWriter(db, logger, { attempts: 1, retryMs: [60_000] });
+  for (const action of ["one", "two", "three"]) await writer.write(async () => [entry(action)], {});
+  return writer;
+};
+
+test("an entry the database always refuses costs only itself at shutdown", async () => {
+  let up = false;
+  const { db, state } = answering(async (action) => {
+    if (!up) throw refusal("ECONNREFUSED");
+    // A check constraint: trying again will not help this one.
+    if (action === "one") throw refusal("23514");
+  });
+  const { logger, signals } = logged();
+  const writer = await waitingWriter(db, logger);
+  up = true;
+  await writer.flush();
+  expect(state.written).toEqual(["two", "three"]);
+  expect(signals("audit.write_failed")).toHaveLength(1);
+  expect(JSON.stringify(signals("audit.write_failed"))).toContain('"one"');
+});
+
+test("a database that cannot be reached is not tried for each entry", async () => {
+  const { db, state } = answering(async () => {
+    throw refusal("CONNECTION_CLOSED");
+  });
+  const { logger, signals } = logged();
+  const writer = await waitingWriter(db, logger);
+  await writer.flush();
+  expect(state.tries).toEqual(["one", "two", "three", "one"]);
+  expect(signals("audit.write_failed")).toHaveLength(3);
+});
+
+test("shutting down does not wait for a database that never answers", async () => {
+  const { db } = answering(() => new Promise<void>(() => {}));
+  const { logger, signals } = logged();
+  const writer = auditWriter(db, logger, { flushMs: 30 });
+  // A read, still on its first try.
+  writer.record(async () => [entry("transcript.view")], { requestId: "r9" });
+  const started = performance.now();
+  await writer.flush();
+  expect(performance.now() - started).toBeLessThan(1_000);
+  expect(signals("audit.write_failed")).toHaveLength(1);
+  expect(JSON.stringify(signals("audit.write_failed"))).toContain("transcript.view");
+});

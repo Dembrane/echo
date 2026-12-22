@@ -11,6 +11,18 @@ const BACKOFF_MS = 500;
 const RETRY_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000, 60_000, 300_000, 300_000];
 /** The most entries held for a later try, so a long outage cannot fill the memory. */
 const MAX_WAITING = 5_000;
+/** How long shutting down spends on what is not written; the platform allows ten seconds. */
+const FLUSH_MS = 4_000;
+/** Codes of a database that could not be reached, as opposed to one that refused a row. */
+const UNREACHABLE =
+  /^(CONNECTION_|CONNECT_TIMEOUT|ECONN|ETIMEDOUT|EPIPE|EHOST|ENET|ENOTFOUND|EAI_|08|57P0|53300)/;
+
+function unreachable(err: unknown): boolean {
+  type Coded = { code?: unknown; cause?: unknown } | undefined;
+  for (let e = err as Coded; e; e = e.cause as Coded)
+    if (typeof e.code === "string" && UNREACHABLE.test(e.code)) return true;
+  return false;
+}
 
 type Build = () => Promise<AuditEntry[]>;
 type Context = Record<string, unknown>;
@@ -23,6 +35,8 @@ interface Job {
   entries: AuditEntry[] | null;
   retry: number;
   timer?: Timer;
+  /** Reported as not written, which is said once. */
+  given?: boolean;
 }
 
 /** The longest a response waits for its entry; the write carries on after that. */
@@ -51,6 +65,7 @@ export function auditWriter(
     waitMs?: number;
     retryMs?: readonly number[];
     maxWaiting?: number;
+    flushMs?: number;
   } = {},
 ) {
   const attempts = opts.attempts ?? ATTEMPTS;
@@ -58,7 +73,9 @@ export function auditWriter(
   const waitMs = opts.waitMs ?? WAIT_MS;
   const retryMs = opts.retryMs ?? RETRY_MS;
   const maxWaiting = opts.maxWaiting ?? MAX_WAITING;
+  const flushMs = opts.flushMs ?? FLUSH_MS;
   const pending = new Set<Promise<unknown>>();
+  const trying = new Set<Job>();
   const waiting = new Set<Job>();
   let held = 0;
 
@@ -82,12 +99,20 @@ export function auditWriter(
     entries: job.entries ?? [job.context],
   });
 
-  const lost = (err: unknown, job: Job) =>
+  const lost = (err: unknown, job: Job) => {
+    if (job.given) return;
+    job.given = true;
     logger.error({ signal: "audit.write_failed", ...said(err, job) }, "audit entry not written");
+  };
 
   async function once(job: Job, tries: number): Promise<void> {
-    job.entries ??= (await job.build()).map(kept);
-    if (job.entries.length) await insert(job.entries, tries);
+    trying.add(job);
+    try {
+      job.entries ??= (await job.build()).map(kept);
+      if (job.entries.length) await insert(job.entries, tries);
+    } finally {
+      trying.delete(job);
+    }
   }
 
   function later(job: Job, err: unknown) {
@@ -157,21 +182,38 @@ export function auditWriter(
     },
 
     /**
-     * Waits for every write in flight and tries what still waits once more; for shutdown
-     * and tests. What that last try cannot write is reported as not written.
+     * Waits for every write in flight and tries what still waits once more, for a few
+     * seconds at most; for shutdown and tests. Whatever is not in the trail by then,
+     * reads on their first try included, is reported as not written.
      */
     async flush(): Promise<void> {
-      while (pending.size) await Promise.allSettled([...pending]);
+      let timer: Timer | undefined;
+      const over = new Promise<false>((resolve) => {
+        timer = setTimeout(() => resolve(false), flushMs);
+      });
+      const within = (task: Promise<unknown>) => Promise.race([task.then(() => true), over]);
+      let inTime = true;
+      while (inTime && pending.size) inTime = await within(Promise.allSettled([...pending]));
       let down: unknown;
       for (const job of [...waiting]) {
+        if (!inTime || down) break;
         take(job);
-        // One refusal is enough to know: the rest are not tried against a database that is gone.
-        if (!down)
-          await once(job, 1).catch((err) => {
-            down = err;
-          });
-        if (down) lost(down, job);
+        // A row the database refuses costs that entry only. Once it cannot be reached,
+        // the rest are not tried one by one.
+        inTime = await within(
+          once(job, 1).catch((err) => {
+            lost(err, job);
+            if (unreachable(err)) down = err;
+          }),
+        );
       }
+      clearTimeout(timer);
+      const late = new Error("not written before shutdown");
+      for (const job of [...waiting]) {
+        take(job);
+        lost(down ?? late, job);
+      }
+      for (const job of trying) lost(late, job);
     },
   };
 }
