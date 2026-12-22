@@ -2,6 +2,7 @@ import { withHeldOrgs } from "@dembrane/access";
 import { staffKeyClaims } from "@dembrane/accounts";
 import { FIELD_KINDS, fieldRefs, paramKind, type Ref, scopeResolver } from "@dembrane/audit";
 import { heldOf, type SignIn, standings } from "@dembrane/auth";
+import { PARTICIPANT_TOKEN_HEADER } from "@dembrane/conversations";
 import { ForbiddenError } from "@dembrane/core";
 import type { RequestSession } from "@dembrane/http";
 import type { Context, MiddlewareHandler } from "hono";
@@ -13,6 +14,9 @@ import { handlerOf, smallJson } from "./audit";
  * organisations, help, and everything about two-step itself. Sign-in's own routes answer
  * before this, and participant routes carry no dashboard account.
  */
+/** The portal's route that answers with what was said. */
+const PORTAL_CHUNKS = /^\/api\/participant\/projects\/[^/]+\/conversations\/[^/]+\/chunks$/;
+
 const OPEN: readonly RegExp[] = [
   /^\/api\/participant\//,
   /^\/api\/v2\/me\/?$/,
@@ -98,7 +102,14 @@ export function twoStepGate(deps: Deps): MiddlewareHandler<Env> {
     const session = c.get("session");
     // Help stays open to a held member and still has to know what they are held out of.
     const help = c.req.path.startsWith("/api/v2/support/");
-    if (!who || !session || (!help && OPEN.some((open) => open.test(c.req.path)))) return next();
+    // The portal holds a participant token for a recording of its own, which the route
+    // checks. Without one a signed-in reader is a member like on any other route.
+    const asMember =
+      c.req.method === "GET" &&
+      PORTAL_CHUNKS.test(c.req.path) &&
+      !c.req.header(PARTICIPANT_TOKEN_HEADER);
+    const open = !help && !asMember && OPEN.some((path) => path.test(c.req.path));
+    if (!who || !session || open) return next();
     // Nothing is left to ask once this sign-in has given the code.
     if (signInOf(session)?.secondStepAt) return next();
 

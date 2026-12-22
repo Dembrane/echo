@@ -1991,6 +1991,10 @@ msgid "audit.action.conversation.summary_view"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.conversation.list_view"
+msgstr "Consulter la liste des conversations"
+
+#. js-lingui-explicit-id
 msgid "audit.action.chat.view"
 msgstr ""
 

@@ -1,4 +1,5 @@
 import {
+  AGENT_DETAILED_ACTIONS,
   AGENT_PROTOCOL_ROUTE,
   AGENT_READ_ACTIONS,
   AGENT_TOOL_ACTIONS,
@@ -287,6 +288,11 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
 
   const auth = authAudit(deps, trail, { entries, guard });
 
+  /** A tool's action, which for some depends on the form of the answer asked for. */
+  const toolAction = (call: AgentCall): string | undefined =>
+    (call.detailed ? AGENT_DETAILED_ACTIONS[call.tool] : undefined) ??
+    AGENT_TOOL_ACTIONS[call.tool];
+
   const nameOf = (c: Context<Env>, object: Draft["object"]) =>
     object
       ? guard(c, "object name", () => trail.names.toKeep(object), null)
@@ -321,7 +327,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       who?.isStaff ? "staff" : "agent",
       targets,
       {
-        action: AGENT_TOOL_ACTIONS[call.tool] ?? `agent.${call.tool.replace(/^dembrane_/, "")}`,
+        action: toolAction(call) ?? `agent.${call.tool.replace(/^dembrane_/, "")}`,
         object,
         name: await nameOf(c, object),
         status,
@@ -400,7 +406,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     if (calls.length) {
       // A read-only agent request is recorded only when it reads what a person's read would.
       const kept = calls.filter(
-        (call) => mutating || AGENT_READ_ACTIONS.has(AGENT_TOOL_ACTIONS[call.tool] ?? ""),
+        (call) => mutating || AGENT_READ_ACTIONS.has(toolAction(call) ?? ""),
       );
       if (kept.length)
         await save(
@@ -410,6 +416,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       return;
     }
     if (!mutating && !read) return;
+    if (read?.signedInOnly && !principal) return;
     // An agent's protocol messages that ran no tool say nothing, unless they were refused.
     if (key === AGENT_PROTOCOL_ROUTE && status < 400) return;
 

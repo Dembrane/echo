@@ -549,6 +549,8 @@ export interface ReadRule {
    * from the same address within READ_REPEAT_MS are one entry.
    */
   readonly repeats?: boolean;
+  /** Recorded only when someone is signed in: without an account it is a participant's own. */
+  readonly signedInOnly?: boolean;
   /** Whether this request returns the content, judged by its query. */
   readonly when?: (query: Query) => boolean;
   /**
@@ -615,6 +617,19 @@ export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
       asked: (q) => asks(q.include_chunks) || names(q.fields).some((f) => CONVERSATION_TEXT.has(f)),
     },
   },
+  // Participants' names or conversations' titles, without what was said in them.
+  "GET /api/v2/bff/conversations/live": { action: "conversation.list_view", repeats: true },
+  "GET /api/v2/projects/:project_id/conversation-usage": {
+    action: "conversation.list_view",
+    repeats: true,
+  },
+  // The portal's own view of a conversation, which answers with what was said.
+  "GET /api/participant/projects/:project_id/conversations/:conversation_id/chunks": {
+    action: "transcript.view",
+    repeats: true,
+    signedInOnly: true,
+  },
+  "GET /api/chats/:chat_id/context": { action: "chat.view", repeats: true },
   "GET /api/v2/bff/chat-messages": { action: "chat.view", repeats: true },
   "GET /api/agentic/chats/:chat_id/messages": { action: "chat.view", repeats: true },
   "GET /api/agentic/runs/:run_id/events": { action: "chat.view", repeats: true },
@@ -697,6 +712,7 @@ export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
   },
   "GET /api/verify/artifacts/:conversation_id": { action: "verify.view", repeats: true },
   "GET /api/verify/artifact/:artifact_id": { action: "verify.view", repeats: true },
+  "GET /api/v2/support/tickets": { action: "support.ticket_view", repeats: true },
   "GET /api/v2/admin/support/tickets": { action: "support.ticket_view", repeats: true },
   "GET /api/v2/support/tickets/:id": { action: "support.ticket_view", repeats: true },
   "GET /api/v2/support/tickets/:id/messages/:messageId/attachments/:index": {
@@ -779,7 +795,6 @@ export const UNRECORDED_READS: Readonly<Record<string, readonly string[]>> = {
     "GET /api/agentic/projects/:project_id/methodologies",
     "GET /api/agentic/projects/:project_id/reports",
     "GET /api/agentic/projects/:project_id/settings",
-    "GET /api/chats/:chat_id/context",
     "GET /api/projects/:project_id/reports",
     "GET /api/projects/:project_id/reports/latest",
     "GET /api/projects/:project_id/webhooks",
@@ -789,7 +804,6 @@ export const UNRECORDED_READS: Readonly<Record<string, readonly string[]>> = {
     "GET /api/v2/bff/chats",
     "GET /api/v2/bff/chats/:chat_id",
     "GET /api/v2/bff/conversation-project-tags",
-    "GET /api/v2/bff/conversations/live",
     "GET /api/v2/bff/methodologies",
     "GET /api/v2/bff/methodologies/:methodology_id",
     "GET /api/v2/bff/popcorn",
@@ -850,7 +864,6 @@ export const UNRECORDED_READS: Readonly<Record<string, readonly string[]>> = {
     "GET /api/v2/bff/reports/:report_id/timeline",
     "GET /api/v2/me/notifications/unread-count",
     "GET /api/v2/orgs/:org_id/usage",
-    "GET /api/v2/projects/:project_id/conversation-usage",
     "GET /api/v2/workspaces/:workspaceId/seat-estimate",
     "GET /api/v2/workspaces/:workspace_id/free-allowance",
     "GET /api/v2/workspaces/:workspace_id/usage",
@@ -859,7 +872,6 @@ export const UNRECORDED_READS: Readonly<Record<string, readonly string[]>> = {
     "GET /api/participant/:project_id/report/latest",
     "GET /api/participant/projects/:project_id",
     "GET /api/participant/projects/:project_id/conversations/:conversation_id",
-    "GET /api/participant/projects/:project_id/conversations/:conversation_id/chunks",
     "GET /api/participant/projects/:project_id/conversations/:conversation_id/replies",
     "GET /api/participant/report/unsubscribe/eligibility",
     "GET /api/verify/topics/:project_id",
@@ -901,9 +913,11 @@ export const UNRECORDED_READS: Readonly<Record<string, readonly string[]>> = {
     "GET /api/v2/workspaces/:workspace_id/deletion/recently-deleted",
     "GET /api/v2/workspaces/:workspace_id/deletion/settings",
   ],
-  "the person's own account, inbox and notes": [
-    "GET /api/user-settings/me",
+  "what the assistant remembers about the reader, which nobody else can read": [
     "GET /api/v2/bff/memory/user",
+  ],
+  "the person's own account and inbox": [
+    "GET /api/user-settings/me",
     "GET /api/v2/me",
     "GET /api/v2/me/announcements",
     "GET /api/v2/me/invites",
@@ -991,7 +1005,6 @@ export const UNRECORDED_READS: Readonly<Record<string, readonly string[]>> = {
     "GET /api/v2/feedback/responses/admin",
     "GET /api/v2/support/subjects",
     "GET /api/v2/support/summary",
-    "GET /api/v2/support/tickets",
   ],
 };
 
@@ -1002,6 +1015,11 @@ export const AGENT_TOOL_ACTIONS: Readonly<Record<string, string>> = {
   dembrane_search_transcripts: "transcript.search",
   dembrane_get_conversation: "conversation.summary_view",
   dembrane_update_project: "project.update",
+};
+
+/** Tools that carry what was said only when asked for the detailed form. */
+export const AGENT_DETAILED_ACTIONS: Readonly<Record<string, string>> = {
+  dembrane_list_conversations: "conversation.summary_view",
 };
 
 /** Agent tool actions recorded even when the request itself only reads. */

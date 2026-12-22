@@ -12,6 +12,8 @@ export interface AgentCall {
   readonly projectId?: string | undefined;
   readonly conversationId?: string | undefined;
   readonly orgId?: string | undefined;
+  /** Asked for the detailed form of the answer. */
+  readonly detailed?: boolean | undefined;
   /** The tool log's status: ok, denied, limited or error. */
   readonly status: string;
 }

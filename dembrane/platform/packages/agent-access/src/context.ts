@@ -152,6 +152,7 @@ export class AgentContext {
       projectId: id(params.project_id),
       conversationId: id(params.conversation_id),
       orgId: orgId ?? this.touchedOrgId ?? undefined,
+      detailed: params.format === "detailed",
       status,
     });
     try {

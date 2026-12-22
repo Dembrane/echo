@@ -1535,6 +1535,59 @@ run("the organisation audit trail, through the whole API", () => {
     });
   });
 
+  test("lists of conversations, a chat's context and one's tickets are on record", async () => {
+    const chat = newId();
+    await database.db.insert(schema.project_chat).values({
+      id: chat,
+      project_id: harbour.project,
+      user_created: people.admin.userId,
+      date_created: new Date().toISOString(),
+    });
+    let n = 0;
+    const read = async (path: string, opts: { headers?: Record<string, string> } = {}) => {
+      const r = await send(
+        "GET",
+        path,
+        from(`192.0.2.${++n}`, opts.headers ? opts : { as: people.admin }),
+      );
+      expect([path, r.res.status]).toEqual([path, 200]);
+      return r.entries.map((e) => e.action);
+    };
+    const project = harbour.project;
+    for (const [path, action] of [
+      [`/api/v2/projects/${project}/conversation-usage`, "conversation.list_view"],
+      [`/api/v2/bff/conversations/live?project_id=${project}`, "conversation.list_view"],
+      [`/api/chats/${chat}/context`, "chat.view"],
+      ["/api/v2/support/tickets", "support.ticket_view"],
+    ] as const)
+      expect([path, await read(path)]).toEqual([path, [action]]);
+    // What the assistant remembers about a person is theirs alone to read.
+    expect(await read("/api/v2/bff/memory/user")).toEqual([]);
+    // An agent asking a list for more than names gets the summaries with it.
+    const headers = { authorization: "Bearer agent-test-token" };
+    const list = `/api/v2/agent/projects/${project}/conversations`;
+    expect(await read(list, { headers })).toEqual([]);
+    expect(await read(`${list}?format=detailed`, { headers })).toEqual([
+      "conversation.summary_view",
+    ]);
+  });
+
+  test("the portal's chunks are on record when someone with an account reads them", async () => {
+    const path = `/api/participant/projects/${harbour.project}/conversations/${conversation}/chunks`;
+    const anonymous = await send("GET", path, from("192.0.2.60"));
+    expect([anonymous.res.status, anonymous.entries]).toEqual([200, []]);
+    const signedIn = await send("GET", path, from("192.0.2.61", { as: people.admin }));
+    expect(signedIn.res.status).toBe(200);
+    expect(only(signedIn.entries)).toMatchObject({
+      action: "transcript.view",
+      actor_kind: "user",
+      actor_email: people.admin.email,
+      object_id: conversation,
+      org_id: harbour.org,
+      application: "portal",
+    });
+  });
+
   test("looking at the trail itself writes nothing", async () => {
     for (const path of [
       `/api/user-settings/audit-logs?org_id=${harbour.org}`,

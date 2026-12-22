@@ -1496,6 +1496,40 @@ const suite = (way: Way) => () => {
     expect(res.status).toBe(200);
   });
 
+  test("a held member reads no conversation through the portal, only their own recording", async () => {
+    const s = await setting("portal-chunks");
+    const { browser } = await byPassword(s.member);
+    await require(s.a, s.boss);
+    const chunksOf = (conversation: string) =>
+      `/api/participant/projects/${s.a.project}/conversations/${conversation}/chunks`;
+    const refused = await call(browser, "GET", chunksOf(s.a.conversation));
+    expect([refused.status, refused.body?.code]).toEqual([403, "two_step.required"]);
+    // A participant has no account.
+    expect((await call(new Browser(way), "GET", chunksOf(s.a.conversation))).status).toBe(200);
+    // Their own recording, with the token the portal was given for it.
+    const started = await app.request(
+      `${API}/api/participant/projects/${s.a.project}/conversations/initiate`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", ...browser.send() },
+        body: JSON.stringify({ name: "Member in the room", pin: "", source: "PORTAL_AUDIO" }),
+      },
+    );
+    expect(started.status).toBe(200);
+    const own = ((await started.json()) as { id: string }).id;
+    const token = started.headers.get("x-participant-token") as string;
+    const read = (conversation: string) =>
+      app.request(`${API}${chunksOf(conversation)}`, {
+        headers: { ...browser.send(), "x-participant-token": token },
+      });
+    expect((await read(own)).status).toBe(200);
+    const other = await read(s.a.conversation);
+    expect([other.status, ((await other.json()) as Json).code]).toEqual([
+      403,
+      "participant.token_invalid",
+    ]);
+  });
+
   /** The live monitoring of a project, with a way to ask whether it has ended. */
   const watch = async (browser: Browser, o: Org) => {
     const res = await app.request(
