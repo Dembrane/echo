@@ -85,6 +85,7 @@ export function RoleSelect({
 				<Stack gap="xs">
 					{options.map((opt) => (
 						<Radio
+							data-testid="role-select-radio"
 							key={opt.value}
 							value={opt.value}
 							disabled={disabled}

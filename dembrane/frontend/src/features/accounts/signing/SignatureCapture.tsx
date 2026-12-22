@@ -242,6 +242,7 @@ export function SignatureCapture({
 	return (
 		<Stack gap="xs">
 			<SegmentedControl
+				data-testid="signature-capture-mode-segmented"
 				value={mode}
 				onChange={(v) => setMode(v as typeof mode)}
 				fullWidth
@@ -275,6 +276,7 @@ export function SignatureCapture({
 						/>
 						{drawn && (
 							<Button
+								data-testid="signature-capture-clear-button"
 								variant="subtle"
 								size="xs"
 								pos="absolute"
@@ -369,7 +371,12 @@ export function SignatureCapture({
 					{row(
 						<FileButton onChange={applyUpload} accept="image/png,image/jpeg">
 							{(props) => (
-								<Button variant="filled" size="md" {...props}>
+								<Button
+									data-testid="signature-capture-choose-an-image-button"
+									variant="filled"
+									size="md"
+									{...props}
+								>
 									<Trans>Choose an image</Trans>
 								</Button>
 							)}

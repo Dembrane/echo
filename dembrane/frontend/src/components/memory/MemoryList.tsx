@@ -98,6 +98,7 @@ export const MemoryList = ({
 						)}
 					</Stack>
 					<Button
+						data-testid="memory-list-remove-button"
 						variant="subtle"
 						size="compact-sm"
 						color="red"

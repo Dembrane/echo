@@ -161,6 +161,7 @@ export const PinnedProjectCard = ({
 							{onUnpin ? (
 								<Tooltip label={t`Unpin project`}>
 									<ActionIcon
+										data-testid="pinned-project-card-unpin-project-button"
 										variant="subtle"
 										color="primary"
 										loading={isUnpinning}

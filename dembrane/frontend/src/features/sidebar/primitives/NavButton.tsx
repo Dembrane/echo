@@ -10,6 +10,8 @@ import { RAIL_ITEM_CLASS, RailDot, RailTip, useInRail } from "../shell/rail";
 import { BADGE_TONES } from "./NavItem";
 
 interface NavButtonProps {
+	/** Fixed name for tests and click tracking; never the user's own words. */
+	testId: string;
 	label: ReactNode;
 	icon?: Icon;
 	/** Override the icon color (e.g. a brand accent). Defaults to the text color. */
@@ -26,6 +28,7 @@ interface NavButtonProps {
 }
 
 export const NavButton = ({
+	testId,
 	label,
 	icon: Icon,
 	iconColor,
@@ -51,6 +54,7 @@ export const NavButton = ({
 		return (
 			<RailTip label={name}>
 				<button
+					data-testid={testId}
 					type="button"
 					onClick={onClick}
 					disabled={disabled}
@@ -70,6 +74,7 @@ export const NavButton = ({
 
 	return (
 		<button
+			data-testid={testId}
 			type="button"
 			onClick={onClick}
 			disabled={disabled}

@@ -992,6 +992,7 @@ export const AudienceScreen = ({
 					<span>{frameDetails.notice}</span>
 					{openingAvailability.intro && (
 						<button
+							data-testid="audience-screen-opening-open-button"
 							type="button"
 							onClick={() => {
 								setOpeningOpen(true);
@@ -1023,6 +1024,7 @@ export const AudienceScreen = ({
 								const current = openingOpen && openingScreen === screen;
 								return (
 									<button
+										data-testid="audience-screen-opening-open-button-2"
 										key={screen}
 										type="button"
 										className={classes.openingTab}
@@ -1053,6 +1055,7 @@ export const AudienceScreen = ({
 						>
 							{audience.manifest.blocks.map((block) => (
 								<Tabs.Tab
+									data-testid="audience-screen-tab"
 									className={classes.tab}
 									key={block}
 									value={block}
@@ -1139,6 +1142,7 @@ export const AudienceScreen = ({
 				</Tabs.Panel>
 				{slideIndex > 1 && (
 					<button
+						data-testid="audience-screen-go-button"
 						type="button"
 						className={classes.sideZone}
 						data-side="previous"
@@ -1150,6 +1154,7 @@ export const AudienceScreen = ({
 				)}
 				{slideIndex > 0 && slideIndex < slideCount && (
 					<button
+						data-testid="audience-screen-go-button-2"
 						type="button"
 						className={classes.sideZone}
 						data-side="next"
@@ -1222,6 +1227,7 @@ export const AudienceScreen = ({
 								data-theme={darkTheme}
 							>
 								<ActionIcon
+									data-testid="audience-screen-playback-paused-button"
 									className={classes.control}
 									variant="subtle"
 									size="lg"
@@ -1286,6 +1292,7 @@ export const AudienceScreen = ({
 							data-theme={darkTheme}
 						>
 							<ActionIcon
+								data-testid="audience-screen-toggle-fullscreen-button"
 								className={classes.control}
 								variant="subtle"
 								size="lg"

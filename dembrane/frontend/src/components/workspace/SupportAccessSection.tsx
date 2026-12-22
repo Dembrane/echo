@@ -154,6 +154,7 @@ export function SupportAccessSection({
 								</Stack>
 								<Group gap="sm" wrap="nowrap">
 									<Button
+										data-testid="support-access-section-approve-button"
 										size="xs"
 										disabled={resolveMutation.isPending}
 										onClick={() => {
@@ -164,6 +165,7 @@ export function SupportAccessSection({
 										<Trans>Approve</Trans>
 									</Button>
 									<Button
+										data-testid="support-access-section-decline-button"
 										size="xs"
 										disabled={resolveMutation.isPending}
 										onClick={() =>
@@ -199,6 +201,7 @@ export function SupportAccessSection({
 					))}
 					{eventsData?.has_more && (
 						<Button
+							data-testid="support-access-section-show-more-button"
 							size="xs"
 							variant="subtle"
 							loading={eventsFetching}

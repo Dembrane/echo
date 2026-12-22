@@ -90,6 +90,7 @@ export function ProjectSharingStrip({
 							)}
 							{isAdminRole(workspace?.role) && (
 								<Button
+									data-testid="project-sharing-strip-manage-button"
 									variant="subtle"
 									size="compact-sm"
 									ml="auto"
@@ -114,6 +115,7 @@ export function ProjectSharingStrip({
 							</Text>
 							{isAdminRole(workspace?.role) && (
 								<Button
+									data-testid="project-sharing-strip-make-private-button"
 									variant="subtle"
 									size="compact-sm"
 									ml="auto"

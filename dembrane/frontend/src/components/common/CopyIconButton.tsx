@@ -16,6 +16,7 @@ export const CopyIconButton = ({
 	return (
 		<Tooltip label={copied ? t`Copied` : copyTooltip} position="bottom">
 			<ActionIcon
+				data-testid="copy-icon-button-copied-button"
 				p="xs"
 				color={copied ? "teal" : "gray"}
 				variant="subtle"

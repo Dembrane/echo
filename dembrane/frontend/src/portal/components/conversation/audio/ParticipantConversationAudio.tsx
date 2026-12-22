@@ -775,7 +775,10 @@ export const ParticipantConversationAudio = () => {
 									<Trans id="participant.button.record">Record</Trans>
 								</Button>
 
-								<I18nLink to={textModeUrl}>
+								<I18nLink
+									data-testid="participant-conversation-audio-switch-to-text-link"
+									to={textModeUrl}
+								>
 									<Button
 										size="lg"
 										px="lg"

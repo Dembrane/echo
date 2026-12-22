@@ -29,6 +29,7 @@ export const VerifyArtefactError = ({
 			{/* Back in the left corner, the pill in the right corner (rules.css). */}
 			<Group data-steps justify="space-between" gap="sm">
 				<Button
+					data-testid="verify-artefact-error-back-button"
 					variant="subtle"
 					color="gray"
 					size="md"
@@ -41,6 +42,7 @@ export const VerifyArtefactError = ({
 					</Trans>
 				</Button>
 				<Button
+					data-testid="verify-artefact-error-reload-page-button"
 					variant="filled"
 					size="md"
 					onClick={onReload}

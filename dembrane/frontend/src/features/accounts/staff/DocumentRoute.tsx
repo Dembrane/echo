@@ -179,6 +179,7 @@ function DocumentPage() {
 				>
 					<Stack gap="xs" style={{ flex: "1 1 260px", minWidth: 0 }}>
 						<Anchor
+							data-testid="document-back-to-the-account-link"
 							component={I18nLink}
 							to={`/admin/accounts/${orgId}`}
 							size="sm"
@@ -235,6 +236,7 @@ function DocumentPage() {
 						)}
 						{draft && !draftOffer && d.requires_signature && (
 							<Button
+								data-testid="document-place-fields-button"
 								variant="default"
 								component={I18nLink}
 								to={`/admin/accounts/${orgId}/documents/${docId}/fields`}
@@ -275,6 +277,7 @@ function DocumentPage() {
 						)}
 						{d.signed_pdf_url && (
 							<Button
+								data-testid="document-open-the-record-button"
 								variant="default"
 								onClick={() => void openPdf(d.signed_pdf_url as string)}
 							>
@@ -346,6 +349,7 @@ function DocumentPage() {
 									<CopyButton value={value}>
 										{({ copied, copy }) => (
 											<Button
+												data-testid="document-copied-button"
 												size="compact-sm"
 												variant="subtle"
 												onClick={copy}

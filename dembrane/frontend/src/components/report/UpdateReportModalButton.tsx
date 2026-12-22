@@ -214,6 +214,7 @@ export const UpdateReportModalButton = ({
 								<Trans>This sample project includes one report.</Trans>
 							</Text>
 							<Button
+								data-testid="update-report-modal-button-see-upgrade-options-button"
 								size="xs"
 								onClick={() => {
 									close();
@@ -275,6 +276,7 @@ export const UpdateReportModalButton = ({
 								)}
 							</Text>
 							<Anchor
+								data-testid="update-report-modal-button-edit-options-link"
 								size="xs"
 								component="button"
 								onClick={() => setShowSchedule(false)}
@@ -300,6 +302,7 @@ export const UpdateReportModalButton = ({
 
 						<Stack mt="xs" gap="xs">
 							<Button
+								data-testid="update-report-modal-button-schedule-report-button"
 								onClick={() => handleSubmit(true)}
 								loading={isPending}
 								disabled={isPending || !isDateFarEnough(scheduledDate)}
@@ -309,6 +312,7 @@ export const UpdateReportModalButton = ({
 								<Trans>Schedule report</Trans>
 							</Button>
 							<Button
+								data-testid="update-report-modal-button-generate-now-instead-button"
 								variant="subtle"
 								color="gray"
 								fullWidth
@@ -349,6 +353,7 @@ export const UpdateReportModalButton = ({
 								<Trans>Generate now</Trans>
 							</Button>
 							<Button
+								data-testid="update-report-modal-button-schedule-button"
 								onClick={() => setShowSchedule(true)}
 								leftSection={<ClockIcon size={20} />}
 								style={{ flex: 3 }}
@@ -364,6 +369,7 @@ export const UpdateReportModalButton = ({
 								<Text size="xs" c="dimmed" mt="sm">
 									<Trans>Report templates are on our roadmap.</Trans>{" "}
 									<Anchor
+										data-testid="update-report-modal-button-share-your-ideas-with-our-link"
 										component="button"
 										type="button"
 										onClick={() => setFeedbackOpen(true)}

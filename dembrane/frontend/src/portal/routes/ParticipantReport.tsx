@@ -82,7 +82,10 @@ export const ParticipantReport = () => {
 				className="container mx-auto max-w-2xl p-8"
 				{...testId("public-report-not-available")}
 			>
-				<a href="https://dembrane.com">
+				<a
+					data-testid="participant-report-logo-link"
+					href="https://dembrane.com"
+				>
 					<Logo />
 				</a>
 

@@ -105,11 +105,17 @@ export const TrainingCatalog = ({
 								</Group>
 								<Box mt="sm">
 									{p.coming_soon ? (
-										<Button variant="subtle" disabled fullWidth>
+										<Button
+											data-testid="training-catalog-coming-soon-button"
+											variant="subtle"
+											disabled
+											fullWidth
+										>
 											<Trans>Coming soon</Trans>
 										</Button>
 									) : canManage ? (
 										<Button
+											data-testid="training-catalog-request-a-training-button"
 											fullWidth
 											onClick={() => {
 												// Funnel pair: training_request_started -> _submitted.

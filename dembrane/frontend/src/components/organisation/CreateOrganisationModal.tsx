@@ -233,6 +233,7 @@ export const CreateOrganisationModal = ({
 								{/* A row of steps: the quiet button on the left, the pill on the right. */}
 								<Group data-steps justify="space-between">
 									<Button
+										data-testid="create-organisation-modal-cancel-button"
 										variant="subtle"
 										color="gray"
 										onClick={handleClose}
@@ -241,6 +242,7 @@ export const CreateOrganisationModal = ({
 										<Trans>Cancel</Trans>
 									</Button>
 									<Button
+										data-testid="create-organisation-modal-continue-button"
 										variant="filled"
 										type="submit"
 										loading={busy}
@@ -267,6 +269,7 @@ export const CreateOrganisationModal = ({
 							{/* A row of steps: the quiet button on the left, the pill on the right. */}
 							<Group data-steps justify="space-between">
 								<Button
+									data-testid="create-organisation-modal-skip-button"
 									variant="subtle"
 									color="gray"
 									onClick={finish}
@@ -275,6 +278,7 @@ export const CreateOrganisationModal = ({
 									<Trans>Skip</Trans>
 								</Button>
 								<Button
+									data-testid="create-organisation-modal-send-invites-button"
 									variant="filled"
 									loading={busy}
 									disabled={!canInvite}

@@ -688,6 +688,7 @@ export function InviteModal({
 										</Trans>
 									</Text>
 									<Button
+										data-testid="invite-modal-reactivate-button"
 										size="xs"
 										onClick={() => navigate(`/o/${orgId}/settings/billing`)}
 									>
@@ -792,6 +793,7 @@ export function InviteModal({
 								)}
 							</Button>
 							<Button
+								data-testid="invite-modal-cancel-button"
 								variant="subtle"
 								color="gray"
 								onClick={onCloseClick}
@@ -802,6 +804,7 @@ export function InviteModal({
 						</>
 					) : (
 						<Button
+							data-testid="invite-modal-done-button"
 							variant="filled"
 							onClick={onCloseClick}
 							disabled={submit.isPending}

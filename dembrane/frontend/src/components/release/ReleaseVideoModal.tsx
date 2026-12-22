@@ -346,6 +346,7 @@ export const ReleaseVideoModal = ({
 						    right corner (rules.css). */}
 						<Group data-steps justify="space-between" gap="sm">
 							<Button
+								data-testid="release-video-modal-earlier-release-notes-button"
 								component={I18nLink}
 								to="/release-notes"
 								variant="subtle"
@@ -354,7 +355,11 @@ export const ReleaseVideoModal = ({
 							>
 								<Trans>Earlier release notes</Trans>
 							</Button>
-							<Button variant="filled" onClick={() => close()}>
+							<Button
+								data-testid="release-video-modal-got-it-button"
+								variant="filled"
+								onClick={() => close()}
+							>
 								<Trans>Got it</Trans>
 							</Button>
 						</Group>

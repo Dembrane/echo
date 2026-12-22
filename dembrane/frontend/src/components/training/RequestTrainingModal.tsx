@@ -94,13 +94,19 @@ export const RequestTrainingModal = ({
 
 					<Group justify="flex-start" gap="sm">
 						<Button
+							data-testid="request-training-modal-send-request-button"
 							variant="filled"
 							loading={submitting}
 							onClick={() => onSubmit(extra, notes)}
 						>
 							<Trans>Send request</Trans>
 						</Button>
-						<Button variant="subtle" color="gray" onClick={handleClose}>
+						<Button
+							data-testid="request-training-modal-cancel-button"
+							variant="subtle"
+							color="gray"
+							onClick={handleClose}
+						>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>

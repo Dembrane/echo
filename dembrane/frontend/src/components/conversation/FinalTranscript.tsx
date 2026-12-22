@@ -79,6 +79,7 @@ export const FinalTranscript = ({
 							<span key={`${s.start}-${i}`}>
 								{/* biome-ignore lint/a11y/useSemanticElements: a button is a box and breaks the line at every segment; a span lets the text flow */}
 								<span
+									data-testid="final-transcript-seek-button"
 									role="button"
 									tabIndex={0}
 									ref={i === active ? activeRef : undefined}
@@ -119,12 +120,14 @@ export const FinalTranscript = ({
 						onSeeked={(e) => setTime(e.currentTarget.currentTime)}
 					/>
 					<SkipButton
+						testId="final-transcript-back-button"
 						label={t`Back 15 seconds`}
 						onClick={() => skip(-SKIP_SECONDS)}
 					>
 						<ClockCounterClockwise size={20} />
 					</SkipButton>
 					<SkipButton
+						testId="final-transcript-forward-button"
 						label={t`Forward 15 seconds`}
 						onClick={() => skip(SKIP_SECONDS)}
 					>
@@ -140,10 +143,12 @@ const SKIP_SECONDS = 15;
 
 /** A clock arrow, unlike the plain arrow of Retranscribe; its name and tooltip say how many seconds it skips. */
 function SkipButton({
+	testId,
 	label,
 	onClick,
 	children,
 }: {
+	testId: string;
 	label: string;
 	onClick: () => void;
 	children: React.ReactNode;
@@ -151,6 +156,7 @@ function SkipButton({
 	return (
 		<Tooltip label={label}>
 			<ActionIcon
+				data-testid={testId}
 				variant="subtle"
 				color="gray"
 				size="lg"

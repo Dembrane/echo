@@ -384,6 +384,7 @@ function EmailChipPill({
 				{chip.value}
 			</Text>
 			<ActionIcon
+				data-testid="email-chip-pill-remove-button"
 				size="xs"
 				variant="subtle"
 				color={chip.state === "valid" ? "gray" : "red"}

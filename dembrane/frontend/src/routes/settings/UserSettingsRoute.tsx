@@ -47,6 +47,7 @@ export const UserSettingsRoute = () => {
 				<div className="flex items-center">
 					<div className="hidden md:flex w-14 shrink-0 items-center">
 						<ActionIcon
+							data-testid="user-settings-go-back-button"
 							variant="subtle"
 							color="gray"
 							onClick={() => navigate("..")}

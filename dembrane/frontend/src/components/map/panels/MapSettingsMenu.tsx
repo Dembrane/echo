@@ -188,6 +188,7 @@ const BudgetControls = ({
 			)}
 			{hasCustomBudgets && (
 				<Button
+					data-testid="budget-controls-use-the-default-budget-button"
 					size="compact-xs"
 					variant="subtle"
 					onClick={() => onChange({ edgeLimit: null, nodeLimit: null })}
@@ -247,6 +248,7 @@ export const MapFilterMenu = ({
 		>
 			<Popover.Target>
 				<Button
+					data-testid="map-filter-menu-filter-button"
 					variant="subtle"
 					color="gray"
 					leftSection={<FunnelSimpleIcon size={20} />}
@@ -276,6 +278,7 @@ export const MapFilterMenu = ({
 									<Stack gap="xs">
 										{tags.map((tag) => (
 											<Checkbox
+												data-testid="map-filter-menu-toggle-tag-checkbox"
 												key={tag.id}
 												size="sm"
 												label={
@@ -311,6 +314,7 @@ export const MapFilterMenu = ({
 									<Stack gap="xs">
 										{conversations.map((conversation) => (
 											<Checkbox
+												data-testid="map-filter-menu-toggle-conversation-checkbox"
 												key={conversation.id}
 												size="sm"
 												label={
@@ -378,6 +382,7 @@ export const MapSettingsMenu = ({
 				    main controls; how the map looks and behaves waits here. */}
 				{trigger ?? (
 					<Button
+						data-testid="map-settings-menu-settings-button"
 						variant="subtle"
 						color="gray"
 						leftSection={<GearSixIcon size={20} />}
@@ -405,6 +410,7 @@ export const MapSettingsMenu = ({
 								<Trans>Map</Trans>
 							</Text>
 							<SegmentedControl
+								data-testid="map-settings-menu-segmented"
 								size="xs"
 								fullWidth
 								value={layoutOf(settings)}
@@ -423,6 +429,7 @@ export const MapSettingsMenu = ({
 							({ key }) => !hide.includes(key as MapSettingsControl),
 						).map(({ key, label }) => (
 							<Checkbox
+								data-testid="map-settings-menu-checkbox"
 								key={key}
 								size="sm"
 								label={label()}
@@ -434,6 +441,7 @@ export const MapSettingsMenu = ({
 						))}
 						{!hide.includes("showRelationships") && (
 							<Checkbox
+								data-testid="map-settings-menu-relationships-checkbox"
 								size="sm"
 								label={t`Relationships`}
 								checked={settings.showRelationships}
@@ -458,6 +466,7 @@ export const MapSettingsMenu = ({
 						<Stack gap="xs" mt="xs">
 							{colorOptions.map((option) => (
 								<Radio
+									data-testid="map-settings-menu-radio"
 									key={option}
 									size="sm"
 									value={option}
@@ -471,6 +480,7 @@ export const MapSettingsMenu = ({
 						<>
 							<Divider />
 							<Checkbox
+								data-testid="map-settings-menu-auto-fact-check-new-claims-checkbox"
 								size="sm"
 								label={t`Auto fact-check new claims`}
 								checked={settings.autoFactCheckClaims}
@@ -479,6 +489,7 @@ export const MapSettingsMenu = ({
 								}
 							/>
 							<Button
+								data-testid="map-settings-menu-fact-check-all-button"
 								size="sm"
 								fullWidth
 								disabled={pendingClaimCount === 0}
@@ -509,6 +520,7 @@ export const MapSettingsMenu = ({
 						<>
 							<Divider />
 							<Checkbox
+								data-testid="map-settings-menu-force-settings-checkbox"
 								size="sm"
 								label={t`Force settings`}
 								checked={settings.showForceSettings}
@@ -524,6 +536,7 @@ export const MapSettingsMenu = ({
 							<Divider />
 
 							<Checkbox
+								data-testid="map-settings-menu-dark-mode-checkbox"
 								size="sm"
 								label={t`Dark mode`}
 								checked={settings.darkMode}

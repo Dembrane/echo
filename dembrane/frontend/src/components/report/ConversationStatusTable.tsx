@@ -89,6 +89,7 @@ export const ConversationStatusTable = ({
 						</Table.Td>
 						<Table.Td>
 							<Anchor
+								data-testid="conversation-status-table-view-link"
 								component={Link}
 								to={`/w/${workspaceId}/projects/${projectId}/conversations/${conv.id}`}
 							>

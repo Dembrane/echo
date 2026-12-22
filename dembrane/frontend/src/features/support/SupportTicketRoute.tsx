@@ -387,6 +387,7 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 					ticket.mine && (
 						<SideCard title={<Trans>Got your answer?</Trans>}>
 							<Button
+								data-testid="body-mark-as-resolved-button"
 								variant="default"
 								leftSection={<CheckIcon size={16} />}
 								loading={resolve.isPending}

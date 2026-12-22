@@ -131,6 +131,7 @@ export function UploadPdfModal({
 							<Trans>Kind</Trans>
 						</Text>
 						<SegmentedControl
+							data-testid="upload-pdf-modal-kind-segmented"
 							size="xs"
 							value={kind}
 							onChange={(v) => setKind(v as typeof kind)}
@@ -145,6 +146,7 @@ export function UploadPdfModal({
 							<Trans>Language</Trans>
 						</Text>
 						<SegmentedControl
+							data-testid="upload-pdf-modal-language-segmented"
 							size="xs"
 							value={language}
 							onChange={(v) => setLanguage(v as typeof language)}
@@ -156,6 +158,7 @@ export function UploadPdfModal({
 					</Stack>
 				</Group>
 				<Switch
+					data-testid="upload-pdf-modal-needs-a-signature-switch"
 					label={t`Needs a signature`}
 					description={
 						sign

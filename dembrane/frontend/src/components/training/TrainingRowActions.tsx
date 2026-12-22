@@ -135,17 +135,28 @@ export const TrainingRowActions = ({
 		<>
 			<Menu position="bottom-end" withinPortal>
 				<Menu.Target>
-					<ActionIcon variant="subtle" aria-label={t`Manage training`}>
+					<ActionIcon
+						data-testid="training-row-actions-manage-training-button"
+						variant="subtle"
+						aria-label={t`Manage training`}
+					>
 						<DotsThreeVertical size={20} />
 					</ActionIcon>
 				</Menu.Target>
 				<Menu.Dropdown>
 					{isCancelled && (
-						<Menu.Item onClick={handleReopen}>
+						<Menu.Item
+							data-testid="training-row-actions-reopen-menu-item"
+							onClick={handleReopen}
+						>
 							<Trans>Reopen</Trans>
 						</Menu.Item>
 					)}
-					<Menu.Item onClick={scheduleHandlers.open} disabled={isTerminal}>
+					<Menu.Item
+						data-testid="training-row-actions-reschedule-menu-item"
+						onClick={scheduleHandlers.open}
+						disabled={isTerminal}
+					>
 						{training.scheduled_at ? (
 							<Trans>Reschedule</Trans>
 						) : (
@@ -153,6 +164,7 @@ export const TrainingRowActions = ({
 						)}
 					</Menu.Item>
 					<Menu.Item
+						data-testid="training-row-actions-manage-attendees-menu-item"
 						onClick={completeHandlers.open}
 						disabled={isCancelled || !training.grants_license}
 					>
@@ -163,6 +175,7 @@ export const TrainingRowActions = ({
 						)}
 					</Menu.Item>
 					<Menu.Item
+						data-testid="training-row-actions-cancel-training-menu-item"
 						color="red"
 						onClick={cancelHandlers.open}
 						disabled={isTerminal}
@@ -188,6 +201,7 @@ export const TrainingRowActions = ({
 					/>
 					<Group justify="flex-start" gap="sm">
 						<Button
+							data-testid="training-row-actions-save-button"
 							variant="filled"
 							onClick={handleSchedule}
 							loading={updateMutation.isPending}
@@ -195,7 +209,12 @@ export const TrainingRowActions = ({
 						>
 							<Trans>Save</Trans>
 						</Button>
-						<Button variant="subtle" color="gray" onClick={closeSchedule}>
+						<Button
+							data-testid="training-row-actions-cancel-button"
+							variant="subtle"
+							color="gray"
+							onClick={closeSchedule}
+						>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>
@@ -253,6 +272,7 @@ export const TrainingRowActions = ({
 												) : null}
 											</Text>
 											<Button
+												data-testid="training-row-actions-revoke-button"
 												variant="subtle"
 												color="red"
 												size="xs"
@@ -274,6 +294,7 @@ export const TrainingRowActions = ({
 									<Stack gap="xs" pt="xs">
 										{untrainedMembers.map((m) => (
 											<Checkbox
+												data-testid="training-row-actions-checkbox"
 												key={m.app_user_id}
 												value={m.app_user_id}
 												label={m.display_name}
@@ -301,6 +322,7 @@ export const TrainingRowActions = ({
 
 					<Group justify="flex-start" gap="sm">
 						<Button
+							data-testid="training-row-actions-grant-licenses-button"
 							variant="filled"
 							onClick={handleComplete}
 							loading={completeMutation.isPending}
@@ -308,7 +330,12 @@ export const TrainingRowActions = ({
 						>
 							<Trans>Grant licenses</Trans>
 						</Button>
-						<Button variant="subtle" color="gray" onClick={closeComplete}>
+						<Button
+							data-testid="training-row-actions-cancel-close-complete-button"
+							variant="subtle"
+							color="gray"
+							onClick={closeComplete}
+						>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>

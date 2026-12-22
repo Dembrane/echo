@@ -89,6 +89,7 @@ export function AnnexesPanel({
 						)}
 					</Text>
 					<ActionIcon
+						data-testid="annexes-panel-remove-annex-button"
 						variant="subtle"
 						color="gray"
 						aria-label={t`Remove annex`}

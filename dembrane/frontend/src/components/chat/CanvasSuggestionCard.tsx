@@ -232,7 +232,10 @@ export const CanvasSuggestionCard = ({
 							Applied. The canvas now shows this design and keeps it fresh.
 						</Trans>{" "}
 						{openPath ? (
-							<I18nLink to={openPath}>
+							<I18nLink
+								data-testid="canvas-suggestion-card-open-in-library-link"
+								to={openPath}
+							>
 								<Trans>Open in library</Trans>
 							</I18nLink>
 						) : null}
@@ -289,6 +292,7 @@ export const CanvasSuggestionCard = ({
 				) : null}
 				{suggestion.brief.trim().length > 220 ? (
 					<Button
+						data-testid="canvas-suggestion-card-show-less-button"
 						variant="subtle"
 						color="gray"
 						size="xs"
@@ -349,6 +353,7 @@ export const CanvasSuggestionCard = ({
 								<Trans>Try it</Trans>
 							</Button>
 							<Button
+								data-testid="canvas-suggestion-card-dismiss-button"
 								variant="subtle"
 								color="gray"
 								size="xs"
@@ -359,6 +364,7 @@ export const CanvasSuggestionCard = ({
 						</>
 					) : (
 						<Button
+							data-testid="canvas-suggestion-card-review-again-button"
 							variant="subtle"
 							color="gray"
 							size="xs"

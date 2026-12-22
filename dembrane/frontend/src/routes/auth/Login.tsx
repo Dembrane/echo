@@ -574,6 +574,7 @@ export const LoginRoute = () => {
 									</Stack>
 									<div style={{ marginTop: 8 }}>
 										<Button
+											data-testid="login-log-in-button"
 											variant="filled"
 											size="md"
 											fullWidth
@@ -740,6 +741,7 @@ export const LoginRoute = () => {
 								</>
 							)}
 							<Button
+								data-testid="login-use-my-password-instead-button"
 								variant="subtle"
 								color="gray"
 								onClick={() => {

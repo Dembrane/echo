@@ -31,6 +31,7 @@ export const ReleaseMetadata = ({
 	return (
 		<Group gap="md" wrap="wrap">
 			<Anchor
+				data-testid="release-metadata-arrow-up-right-link"
 				href={releaseGithubUrl(release)}
 				target="_blank"
 				rel="noopener noreferrer"

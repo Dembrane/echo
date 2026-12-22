@@ -48,6 +48,7 @@ export const PilotBlockModal = () => {
 				</Text>
 				<Group gap="sm" justify="flex-start">
 					<Button
+						data-testid="pilot-block-modal-go-to-billing-button"
 						size="sm"
 						variant="filled"
 						onClick={() => {

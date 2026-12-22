@@ -171,12 +171,14 @@ export const InboxView = () => {
 					>
 						<Tabs.List>
 							<Tabs.Tab
+								data-testid="inbox-view-for-you-tab"
 								value="for-you"
 								rightSection={<TabCount count={unreadNotifs} />}
 							>
 								<Trans>For you</Trans>
 							</Tabs.Tab>
 							<Tabs.Tab
+								data-testid="inbox-view-updates-tab"
 								value="announcements"
 								rightSection={<TabCount count={unreadAnnouncements} />}
 							>
@@ -185,6 +187,7 @@ export const InboxView = () => {
 						</Tabs.List>
 					</Tabs>
 					<Button
+						data-testid="inbox-view-all-read-button"
 						variant="subtle"
 						color="gray"
 						size="xs"
@@ -415,6 +418,7 @@ const NotificationRowItem = ({
 	return (
 		<div className="group relative">
 			<button
+				data-testid="notification-row-item-important-button"
 				type="button"
 				onClick={onClick}
 				className="app-do w-full px-2 py-2"
@@ -513,6 +517,7 @@ const NotificationRowItem = ({
 			</button>
 			{!row.read && (
 				<button
+					data-testid="notification-row-item-mark-as-read-button"
 					type="button"
 					aria-label={t`Mark as read`}
 					onClick={(e) => {
@@ -571,6 +576,7 @@ const AnnouncementRowItem = ({
 				/>
 			)}
 			<button
+				data-testid="announcement-row-item-show-less-button"
 				type="button"
 				onClick={() => setExpanded((v) => !v)}
 				className="block w-full text-left"
@@ -604,6 +610,7 @@ const AnnouncementRowItem = ({
 				</div>
 			</button>
 			<button
+				data-testid="announcement-row-item-mark-as-unread-button"
 				type="button"
 				aria-label={isRead ? t`Mark as unread` : t`Mark as read`}
 				onClick={(e) => {

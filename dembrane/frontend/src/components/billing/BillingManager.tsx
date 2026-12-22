@@ -293,6 +293,7 @@ export function OrgManagedBillingNotice({
 				</Text>
 				<Group>
 					<Button
+						data-testid="org-managed-billing-notice-manage-organisation-billing-button"
 						size="xs"
 						onClick={() => navigate(`/o/${orgId}/settings/billing`)}
 					>
@@ -349,7 +350,11 @@ function ManagedBillingPanel({
 						<Divider />
 						<SectionRow label={t`Account manager`}>
 							<Text size="sm">{manager.name ?? manager.email}</Text>
-							<Anchor size="xs" href={`mailto:${manager.email}`}>
+							<Anchor
+								data-testid="managed-billing-panel-link"
+								size="xs"
+								href={`mailto:${manager.email}`}
+							>
 								{manager.email}
 							</Anchor>
 						</SectionRow>
@@ -497,7 +502,13 @@ function BillingDetailsForm({
 				/>
 			</SimpleGrid>
 			<Group justify="flex-start">
-				<Button size="xs" variant="filled" loading={saving} onClick={save}>
+				<Button
+					data-testid="billing-details-form-save-billing-details-button"
+					size="xs"
+					variant="filled"
+					loading={saving}
+					onClick={save}
+				>
 					<Trans>Save billing details</Trans>
 				</Button>
 			</Group>
@@ -602,6 +613,7 @@ function CancelSubscriptionModal({
 				/>
 				<Group justify="flex-start" gap="sm">
 					<Button
+						data-testid="cancel-subscription-modal-cancel-plan-button"
 						color="red"
 						variant="filled"
 						loading={submitting}
@@ -610,6 +622,7 @@ function CancelSubscriptionModal({
 						<Trans>Cancel plan</Trans>
 					</Button>
 					<Button
+						data-testid="cancel-subscription-modal-keep-my-plan-button"
 						variant="subtle"
 						color="gray"
 						onClick={onClose}
@@ -692,7 +705,11 @@ function NothingToBillPanel({ tier }: { tier: string }) {
 				<Text size="xs">
 					<Trans>
 						To talk about what you need, email{" "}
-						<Anchor href="mailto:support@dembrane.com" inherit>
+						<Anchor
+							data-testid="nothing-to-bill-panel-support-dembrane-com-link"
+							href="mailto:support@dembrane.com"
+							inherit
+						>
 							support@dembrane.com
 						</Anchor>
 						.
@@ -802,6 +819,7 @@ function InvoiceList({
 										<Group gap="sm" justify="flex-end" wrap="nowrap">
 											{inv.pay_url && (
 												<Anchor
+													data-testid="invoice-list-pay-now-link"
 													size="xs"
 													href={inv.pay_url}
 													onClick={() =>
@@ -822,6 +840,7 @@ function InvoiceList({
 										<Table.Td ta="right">
 											{inv.sales_invoice_id && (
 												<Button
+													data-testid="invoice-list-download-pdf-button"
 													size="xs"
 													variant="subtle"
 													onClick={() =>
@@ -845,6 +864,7 @@ function InvoiceList({
 			{hasMore && (
 				<Group justify="center">
 					<Button
+						data-testid="invoice-list-load-more-button"
 						size="xs"
 						variant="subtle"
 						loading={loadingInvoices}
@@ -1093,7 +1113,10 @@ export function BillingManager({
 			<Text size="sm" c="dimmed">
 				<Trans>
 					No billing account yet. Email{" "}
-					<Anchor href="mailto:support@dembrane.com">
+					<Anchor
+						data-testid="billing-manager-support-dembrane-com-link"
+						href="mailto:support@dembrane.com"
+					>
 						support@dembrane.com
 					</Anchor>{" "}
 					and we'll set one up.
@@ -1212,10 +1235,16 @@ export function BillingManager({
 								</Trans>
 							</Text>
 							<Group gap="sm">
-								<Button size="xs" loading={retrying} onClick={retryCharge}>
+								<Button
+									data-testid="billing-manager-try-again-button"
+									size="xs"
+									loading={retrying}
+									onClick={retryCharge}
+								>
 									<Trans>Try again</Trans>
 								</Button>
 								<Button
+									data-testid="billing-manager-change-payment-method-button"
 									size="xs"
 									loading={updatingMethod}
 									onClick={openMethodConfirm}
@@ -1381,6 +1410,7 @@ export function BillingManager({
 					label={t`Payment method`}
 					action={
 						<Button
+							data-testid="billing-manager-change-button"
 							size="xs"
 							variant="subtle"
 							loading={updatingMethod}
@@ -1434,6 +1464,7 @@ export function BillingManager({
 					</Text>
 					{isWindingDown ? (
 						<Button
+							data-testid="billing-manager-resume-plan-button"
 							size="xs"
 							loading={submitting}
 							onClick={() => resumePlan(tier)}
@@ -1441,7 +1472,13 @@ export function BillingManager({
 							<Trans>Resume plan</Trans>
 						</Button>
 					) : (
-						<Button size="xs" variant="subtle" color="red" onClick={openCancel}>
+						<Button
+							data-testid="billing-manager-cancel-plan-button"
+							size="xs"
+							variant="subtle"
+							color="red"
+							onClick={openCancel}
+						>
 							<Trans>Cancel plan</Trans>
 						</Button>
 					)}
@@ -1545,6 +1582,7 @@ export function OrgBillingTab({ orgId }: { orgId: string }) {
 									<TierBadge tier={w.tier} size="xs" />
 								</Group>
 								<Button
+									data-testid="org-billing-tab-manage-button"
 									size="xs"
 									variant="subtle"
 									onClick={() =>

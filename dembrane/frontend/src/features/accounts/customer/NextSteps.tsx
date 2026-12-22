@@ -338,7 +338,11 @@ function OpenTask({
 			);
 		}
 		return (
-			<Button {...action} onClick={onRespond}>
+			<Button
+				data-testid="open-task-upload-button"
+				{...action}
+				onClick={onRespond}
+			>
 				{task.kind === "upload" ? <Trans>Upload</Trans> : <Trans>Reply</Trans>}
 			</Button>
 		);
@@ -651,7 +655,11 @@ function TaskResponseModal({
 							}}
 						>
 							{(props) => (
-								<Button variant="default" {...props}>
+								<Button
+									data-testid="task-response-modal-choose-a-file-button"
+									variant="default"
+									{...props}
+								>
 									<Trans>Choose a file</Trans>
 								</Button>
 							)}
@@ -672,6 +680,7 @@ function TaskResponseModal({
 				{error ? <ErrorNotice error={error} /> : null}
 				<Group justify="flex-end">
 					<Button
+						data-testid="task-response-modal-send-button"
 						loading={pending}
 						disabled={needsFile ? !file : !text.trim()}
 						onClick={submit}

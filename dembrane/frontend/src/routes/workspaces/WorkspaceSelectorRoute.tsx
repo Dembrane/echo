@@ -331,7 +331,11 @@ export const WorkspaceSelectorRoute = () => {
 					rightSectionPointerEvents="auto"
 					rightSection={
 						q ? (
-							<CloseButton aria-label={t`Clear search`} onClick={onClear} />
+							<CloseButton
+								data-testid="workspace-selector-clear-search-close-button"
+								aria-label={t`Clear search`}
+								onClick={onClear}
+							/>
 						) : undefined
 					}
 					role="combobox"
@@ -364,6 +368,7 @@ export const WorkspaceSelectorRoute = () => {
 							const active = i === activeIndex;
 							return (
 								<button
+									data-testid="workspace-selector-select-button"
 									type="button"
 									key={hit.id}
 									id={`search-option-${i}`}
@@ -408,6 +413,7 @@ export const WorkspaceSelectorRoute = () => {
 						)}
 					</Text>
 					<Button
+						data-testid="workspace-selector-view-invite-button"
 						variant="filled"
 						size="sm"
 						onClick={() => navigate("/invites")}

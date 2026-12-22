@@ -154,6 +154,7 @@ export const PortalSettingsOverview = ({
 
 				<Box>
 					<Button
+						data-testid="portal-settings-overview-portal-editor-button"
 						component={I18nLink}
 						to={`${base}/portal/welcome`}
 						leftSection={<PaintBrushIcon size={20} />}

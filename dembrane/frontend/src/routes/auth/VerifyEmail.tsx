@@ -88,7 +88,11 @@ export const VerifyEmailRoute = () => {
 							<Trans>
 								Something went wrong. Please open the link from your email
 								again, or{" "}
-								<Anchor component={I18nLink} to="/register">
+								<Anchor
+									data-testid="verify-email-start-over-link"
+									component={I18nLink}
+									to="/register"
+								>
 									start over
 								</Anchor>
 								.
@@ -114,6 +118,7 @@ export const VerifyEmailRoute = () => {
 								</Trans>
 							</Text>
 							<Button
+								data-testid="verify-email-go-to-dashboard-button"
 								variant="filled"
 								size="md"
 								onClick={() => navigate("/o")}
@@ -169,6 +174,7 @@ export const VerifyEmailRoute = () => {
 							</Alert>
 							{signedIn ? (
 								<Button
+									data-testid="verify-email-go-to-dashboard-button-2"
 									variant="filled"
 									size="md"
 									onClick={() => navigate("/o")}
@@ -179,6 +185,7 @@ export const VerifyEmailRoute = () => {
 							) : (
 								<Stack gap="lg">
 									<Button
+										data-testid="verify-email-log-in-button"
 										variant="filled"
 										size="md"
 										onClick={() => navigate("/login")}

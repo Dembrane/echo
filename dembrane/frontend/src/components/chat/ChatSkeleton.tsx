@@ -6,7 +6,7 @@ import { LoadingSpinner } from "../common/LoadingSpinner";
 export const ChatSkeleton = () => {
 	return (
 		<Accordion.Item value="chat">
-			<Accordion.Control>
+			<Accordion.Control data-testid="chat-skeleton-chats-accordion">
 				<Group gap="sm" align="baseline">
 					<LoadingSpinner size="xs" />
 

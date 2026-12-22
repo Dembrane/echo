@@ -33,6 +33,7 @@ export const PilotHistory = () => (
 				</li>
 			</ul>
 			<Anchor
+				data-testid="pilot-history-explore-the-dembrane-pilot-archive-link"
 				href="https://github.com/Dembrane/pilot/releases"
 				target="_blank"
 				rel="noopener noreferrer"

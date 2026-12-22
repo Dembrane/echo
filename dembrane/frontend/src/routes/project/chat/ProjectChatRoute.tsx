@@ -764,7 +764,10 @@ export const ProjectChatRoute = () => {
 									message={messages[messages.length - 1]}
 									section={
 										!isLoading && (
-											<Button onClick={handleSubmit}>
+											<Button
+												data-testid="project-chat-regenerate-button"
+												onClick={handleSubmit}
+											>
 												<Trans>Regenerate</Trans>
 											</Button>
 										)

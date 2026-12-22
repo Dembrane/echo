@@ -205,6 +205,7 @@ function Conversation({
 	const resolved = ticket.status === "resolved";
 	return (
 		<I18nLink
+			data-testid="conversation-dembrane-avatar-link"
 			to={`/support/${ticket.id}`}
 			state={{ back: pathname, from: pathname }}
 			className={classes.conversation}

@@ -130,7 +130,11 @@ export function EmailCustomerModal({
 					>
 						<Trans>Send</Trans>
 					</Button>
-					<Button variant="default" onClick={close}>
+					<Button
+						data-testid="email-customer-modal-cancel-button"
+						variant="default"
+						onClick={close}
+					>
 						<Trans>Cancel</Trans>
 					</Button>
 				</Group>

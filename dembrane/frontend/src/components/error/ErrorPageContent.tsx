@@ -59,12 +59,17 @@ export const ErrorPageContent = ({ homeHref = "/" }: { homeHref?: string }) => {
 				)}
 				<Group gap="sm">
 					{!isNotFound && (
-						<Button variant="filled" onClick={() => window.location.reload()}>
+						<Button
+							data-testid="error-page-content-reload-page-button"
+							variant="filled"
+							onClick={() => window.location.reload()}
+						>
 							<Trans>Reload page</Trans>
 						</Button>
 					)}
 					{!isNotFound && contactSupport && (
 						<Button
+							data-testid="error-page-content-contact-support-button"
 							onClick={() =>
 								contactSupport(
 									supportDraft(
@@ -81,6 +86,7 @@ export const ErrorPageContent = ({ homeHref = "/" }: { homeHref?: string }) => {
 						</Button>
 					)}
 					<Button
+						data-testid="error-page-content-return-home-button"
 						component="a"
 						href={homeHref}
 						variant={isNotFound ? "filled" : undefined}

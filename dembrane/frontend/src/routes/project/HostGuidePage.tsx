@@ -684,6 +684,7 @@ const StepRow = ({
 				</span>
 				{showDelete && onDelete && (
 					<ActionIcon
+						data-testid="step-row-delete-button"
 						variant="subtle"
 						color="gray"
 						size="sm"
@@ -856,6 +857,7 @@ const TipRow = ({
 				</span>
 				{showDelete && onDelete && (
 					<ActionIcon
+						data-testid="tip-row-delete-button"
 						variant="subtle"
 						color="gray"
 						size="sm"
@@ -891,6 +893,7 @@ const AddButton = ({
 			style={{ height: "24px", marginLeft: "40px" }}
 		>
 			<Button
+				data-testid="add-button-plus-button"
 				variant="subtle"
 				size="xs"
 				color="gray"
@@ -1559,6 +1562,7 @@ export const HostGuidePage = () => {
 					}}
 				>
 					<Button
+						data-testid="host-guide-download-event-printouts-button"
 						variant="filled"
 						size="xs"
 						leftSection={<PrinterIcon size={20} />}
@@ -1567,6 +1571,7 @@ export const HostGuidePage = () => {
 						<Trans>Download event printouts</Trans>
 					</Button>
 					<Button
+						data-testid="host-guide-go-fullscreen-button"
 						size="xs"
 						leftSection={<ArrowsOutIcon size={20} />}
 						onClick={() => setIsFullscreen(true)}
@@ -1574,6 +1579,7 @@ export const HostGuidePage = () => {
 						<Trans>Go fullscreen</Trans>
 					</Button>
 					<Button
+						data-testid="host-guide-reset-button"
 						variant="subtle"
 						color="gray"
 						size="xs"
@@ -1590,6 +1596,7 @@ export const HostGuidePage = () => {
 						<Trans>Reset</Trans>
 					</Button>
 					<Switch
+						data-testid="host-guide-live-recordings-switch"
 						checked={showLiveRecordings}
 						onChange={(event) =>
 							setShowLiveRecordings(event.currentTarget.checked)
@@ -1813,7 +1820,10 @@ export const HostGuidePage = () => {
 					</Menu.Target>
 					<Menu.Dropdown className="no-print">
 						{contextMenuWord ? (
-							<Menu.Item onClick={handleToggleHighlight}>
+							<Menu.Item
+								data-testid="host-guide-toggle-highlight-menu-item"
+								onClick={handleToggleHighlight}
+							>
 								<Trans>Toggle highlight "{contextMenuWord}"</Trans>
 							</Menu.Item>
 						) : (

@@ -31,7 +31,12 @@ export function FetchErrorPanel({
 				    the corners (rules.css). */}
 				{onBack ? (
 					<Group data-steps justify="space-between" gap="sm">
-						<Button variant="subtle" color="gray" onClick={onBack}>
+						<Button
+							data-testid="fetch-error-panel-back-button"
+							variant="subtle"
+							color="gray"
+							onClick={onBack}
+						>
 							<Trans>Back</Trans>
 						</Button>
 						<Button

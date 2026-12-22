@@ -159,6 +159,7 @@ export function AiBudgetEditor({
 					/>
 				</Group>
 				<Switch
+					data-testid="ai-budget-editor-no-limit-switch"
 					size="xs"
 					label={t`No limit`}
 					checked={unlimited}
@@ -168,6 +169,7 @@ export function AiBudgetEditor({
 				{clear.isError && <ErrorNotice error={clear.error} />}
 				<Group gap="xs">
 					<Button
+						data-testid="ai-budget-editor-save-ai-budget-button"
 						size="xs"
 						disabled={!canSave}
 						loading={save.isPending}
@@ -176,6 +178,7 @@ export function AiBudgetEditor({
 						<Trans>Save AI budget</Trans>
 					</Button>
 					<Button
+						data-testid="ai-budget-editor-clear-button"
 						size="xs"
 						variant="default"
 						disabled={!hasOverride}

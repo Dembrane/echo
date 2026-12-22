@@ -88,6 +88,7 @@ export const DowngradeBanner = () => {
 					are limited.
 				</Trans>{" "}
 				<Anchor
+					data-testid="downgrade-banner-learn-more-link"
 					component="button"
 					type="button"
 					size="sm"

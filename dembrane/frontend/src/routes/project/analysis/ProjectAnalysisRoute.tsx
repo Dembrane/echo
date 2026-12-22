@@ -154,7 +154,11 @@ function ResultsView({
 	return (
 		<Stack gap="lg">
 			<Group justify="flex-start">
-				<Button component={I18nLink} to={mapPath}>
+				<Button
+					data-testid="results-view-open-map-button"
+					component={I18nLink}
+					to={mapPath}
+				>
 					<Trans>Open map</Trans>
 				</Button>
 			</Group>
@@ -167,7 +171,11 @@ function ResultsView({
 					title={t`Results could not be loaded.`}
 					{...testId("analysis-results-error")}
 				>
-					<Button size="xs" onClick={() => objects.refetch()}>
+					<Button
+						data-testid="results-view-try-again-button"
+						size="xs"
+						onClick={() => objects.refetch()}
+					>
 						<Trans>Try again</Trans>
 					</Button>
 				</Alert>
@@ -181,6 +189,7 @@ function ResultsView({
 						</Trans>
 					</Text>
 					<Button
+						data-testid="results-view-view-recipes-button"
 						onClick={() => {
 							const next = new URLSearchParams(params);
 							next.set("tab", "recipes");
@@ -331,6 +340,7 @@ function RecipeParameters({
 				if (schema.type === "boolean")
 					return (
 						<Switch
+							data-testid="recipe-parameters-switch"
 							key={name}
 							label={label}
 							description={description}
@@ -401,6 +411,7 @@ function PopcornVoiceRecipeSettings({
 					</Trans>
 				</Text>
 				<Button
+					data-testid="popcorn-voice-recipe-settings-create-voice-settings-button"
 					w="fit-content"
 					loading={create.isPending}
 					onClick={() => create.mutate({ title: t`Popcorn` })}
@@ -514,7 +525,7 @@ function RecipeCard({
 				</Group>
 				<Accordion>
 					<Accordion.Item value="inputs">
-						<Accordion.Control>
+						<Accordion.Control data-testid="recipe-card-inputs-and-instructions-accordion">
 							<Trans>Inputs and instructions</Trans>
 						</Accordion.Control>
 						<Accordion.Panel>
@@ -550,7 +561,7 @@ function RecipeCard({
 						</Accordion.Panel>
 					</Accordion.Item>
 					<Accordion.Item value="advanced">
-						<Accordion.Control>
+						<Accordion.Control data-testid="recipe-card-advanced-details-accordion">
 							<Trans>Advanced details</Trans>
 						</Accordion.Control>
 						<Accordion.Panel>
@@ -599,6 +610,7 @@ function RecipeCard({
 				<Group>
 					{canRun && (
 						<Button
+							data-testid="recipe-card-preparing-button"
 							onClick={run}
 							loading={request.isPending}
 							disabled={isActive || (isConversationScoped && !conversationId)}
@@ -606,14 +618,17 @@ function RecipeCard({
 							{isActive ? t`Preparing` : actionLabel}
 						</Button>
 					)}
-					<Button onClick={onShowResults}>
+					<Button
+						data-testid="recipe-card-view-results-button"
+						onClick={onShowResults}
+					>
 						<Trans>View results</Trans>
 					</Button>
 				</Group>
 				{canRun && (
 					<Accordion>
 						<Accordion.Item value="run-again">
-							<Accordion.Control>
+							<Accordion.Control data-testid="recipe-card-run-again-from-scratch-accordion">
 								<Trans>Run again from scratch</Trans>
 							</Accordion.Control>
 							<Accordion.Panel>
@@ -625,6 +640,7 @@ function RecipeCard({
 										</Trans>
 									</Text>
 									<Button
+										data-testid="recipe-card-regenerate-button"
 										w="fit-content"
 										onClick={runFresh}
 										loading={request.isPending}
@@ -778,7 +794,7 @@ function RunDetail({
 				</Text>
 				<Accordion>
 					<Accordion.Item value="steps">
-						<Accordion.Control>
+						<Accordion.Control data-testid="run-detail-steps-and-logs-accordion">
 							<Trans>Steps and logs</Trans>
 						</Accordion.Control>
 						<Accordion.Panel>
@@ -788,7 +804,7 @@ function RunDetail({
 						</Accordion.Panel>
 					</Accordion.Item>
 					<Accordion.Item value="checks">
-						<Accordion.Control>
+						<Accordion.Control data-testid="run-detail-checks-accordion">
 							<Trans>Checks</Trans>
 						</Accordion.Control>
 						<Accordion.Panel>
@@ -800,11 +816,20 @@ function RunDetail({
 				</Accordion>
 				<Group gap="sm" justify="flex-start">
 					{canCancel && activeStatuses.has(run.status) && (
-						<Button onClick={confirmStop} loading={cancel.isPending}>
+						<Button
+							data-testid="run-detail-stop-run-button"
+							onClick={confirmStop}
+							loading={cancel.isPending}
+						>
 							<Trans>Stop run</Trans>
 						</Button>
 					)}
-					<Button variant="subtle" color="gray" onClick={onClose}>
+					<Button
+						data-testid="run-detail-close-button"
+						variant="subtle"
+						color="gray"
+						onClick={onClose}
+					>
 						<Trans>Close</Trans>
 					</Button>
 				</Group>
@@ -906,7 +931,11 @@ export function ProjectAnalysisRoute() {
 						</Text>
 					</Stack>
 					{params.get("returnTo") === "present" && (
-						<Button component={I18nLink} to={returnPath}>
+						<Button
+							data-testid="project-analysis-return-to-presentation-button"
+							component={I18nLink}
+							to={returnPath}
+						>
 							<Trans>Return to presentation</Trans>
 						</Button>
 					)}
@@ -920,13 +949,19 @@ export function ProjectAnalysisRoute() {
 					}}
 				>
 					<Tabs.List>
-						<Tabs.Tab value="results">
+						<Tabs.Tab
+							data-testid="project-analysis-results-tab"
+							value="results"
+						>
 							<Trans>Results</Trans>
 						</Tabs.Tab>
-						<Tabs.Tab value="recipes">
+						<Tabs.Tab
+							data-testid="project-analysis-recipes-tab"
+							value="recipes"
+						>
 							<Trans>Recipes</Trans>
 						</Tabs.Tab>
-						<Tabs.Tab value="runs">
+						<Tabs.Tab data-testid="project-analysis-runs-tab" value="runs">
 							<Trans>Runs</Trans>
 						</Tabs.Tab>
 					</Tabs.List>

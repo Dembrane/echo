@@ -163,6 +163,7 @@ export const Inbox = () => {
 				withBorder
 			>
 				<ActionIcon
+					data-testid="inbox-inbox-button"
 					variant="transparent"
 					color="gray"
 					onClick={open}
@@ -184,6 +185,7 @@ export const Inbox = () => {
 							<Trans>Inbox</Trans>
 						</Text>
 						<Button
+							data-testid="inbox-mark-all-read-button"
 							variant="subtle"
 							size="compact-xs"
 							leftSection={<CheckIcon size={20} />}
@@ -205,6 +207,7 @@ export const Inbox = () => {
 				>
 					<Tabs.List mb="sm">
 						<Tabs.Tab
+							data-testid="inbox-for-you-tab"
 							value="for-you"
 							rightSection={
 								unreadNotifs > 0 ? (
@@ -217,6 +220,7 @@ export const Inbox = () => {
 							<Trans>For you</Trans>
 						</Tabs.Tab>
 						<Tabs.Tab
+							data-testid="inbox-announcements-tab"
 							value="announcements"
 							rightSection={
 								unreadAnnouncements > 0 ? (
@@ -390,6 +394,7 @@ function NotificationRowItem({
 	// and falls back to a plain mark-read when there's no action.
 	return (
 		<UnstyledButton
+			data-testid="notification-row-item-mark-as-read-button"
 			onClick={onClick}
 			style={{
 				// An unread support notice: the whole row takes the peach tint until it is read.
@@ -413,6 +418,7 @@ function NotificationRowItem({
 				    has a navigation target the user doesn't want to follow. */}
 				{!row.read && (
 					<ActionIcon
+						data-testid="notification-row-item-mark-as-read-e-stop-propagation-button"
 						variant="subtle"
 						color="gray"
 						aria-label={t`Mark as read`}

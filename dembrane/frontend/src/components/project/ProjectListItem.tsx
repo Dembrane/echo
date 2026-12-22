@@ -298,6 +298,7 @@ export const ProjectListItem = ({
 							}
 						>
 							<ActionIcon
+								data-testid="project-list-item-unpin-project-button"
 								variant="subtle"
 								color={isPinned ? "primary" : "gray"}
 								onClick={(e) => {

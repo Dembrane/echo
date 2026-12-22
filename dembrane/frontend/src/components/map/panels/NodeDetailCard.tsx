@@ -96,7 +96,12 @@ export const QuoteGroups = ({
 								/>
 							)}
 							{href ? (
-								<Anchor component={I18nLink} to={href} size="xs">
+								<Anchor
+									data-testid="quote-groups-link"
+									component={I18nLink}
+									to={href}
+									size="xs"
+								>
 									{group.label}
 								</Anchor>
 							) : (
@@ -213,6 +218,7 @@ const RelatedItem = ({
 				<div className="min-w-0 flex-1 space-y-0.5">
 					{item.visible && inspection.onSelect ? (
 						<UnstyledButton
+							data-testid="related-item-button"
 							onClick={() => inspection.onSelect?.(item.otherId)}
 							className="text-left text-sm leading-snug transition-opacity hover:opacity-80"
 						>
@@ -238,6 +244,7 @@ const RelatedItem = ({
 								inspection.canRevealRelatedTypes &&
 								inspection.onReveal && (
 									<Button
+										data-testid="related-item-show-button"
 										size="compact-xs"
 										variant="subtle"
 										radius={0}
@@ -505,6 +512,7 @@ export const NodeDetailCard = memo(function NodeDetailCard({
 			{quoteCount > 0 && collapsibleQuotes && (
 				<div>
 					<UnstyledButton
+						data-testid="node-detail-card-quotes-button"
 						onClick={() => setQuotesOpen((open) => !open)}
 						aria-expanded={quotesOpen}
 						className="flex items-center gap-1 text-xs transition-opacity hover:opacity-80"

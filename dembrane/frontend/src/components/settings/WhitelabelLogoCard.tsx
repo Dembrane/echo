@@ -136,6 +136,7 @@ export const WhitelabelLogoCard = () => {
 							/>
 							<Group>
 								<Button
+									data-testid="whitelabel-logo-card-remove-button"
 									variant="subtle"
 									color="red"
 									size="compact-sm"
@@ -160,6 +161,7 @@ export const WhitelabelLogoCard = () => {
 					>
 						{(props) => (
 							<Button
+								data-testid="whitelabel-logo-card-choose-a-logo-file-button"
 								leftSection={<UploadSimpleIcon size={20} />}
 								loading={uploadMutation.isPending}
 								{...props}

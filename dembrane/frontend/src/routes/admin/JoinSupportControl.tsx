@@ -89,6 +89,7 @@ export function JoinSupportControl({
 				<Group justify="flex-start" gap="sm">
 					{(supportEnabled || offered) && (
 						<Button
+							data-testid="join-support-control-extend-24h-button"
 							size="xs"
 							loading={joinMutation.isPending}
 							disabled={busy || visit.visitLoading}
@@ -106,6 +107,7 @@ export function JoinSupportControl({
 					{active && (
 						<>
 							<Button
+								data-testid="join-support-control-leave-now-button"
 								size="xs"
 								loading={leaveMutation.isPending}
 								disabled={busy}
@@ -114,6 +116,7 @@ export function JoinSupportControl({
 								<Trans>Leave now</Trans>
 							</Button>
 							<Anchor
+								data-testid="join-support-control-open-workspace-link"
 								component={I18nLink}
 								to={`/w/${workspaceId}/home`}
 								size="xs"
@@ -131,6 +134,7 @@ export function JoinSupportControl({
 								<Trans>Request sent. Waiting for the workspace admins.</Trans>
 							</Text>
 							<Button
+								data-testid="join-support-control-cancel-request-button"
 								size="xs"
 								variant="subtle"
 								color="gray"
@@ -143,7 +147,12 @@ export function JoinSupportControl({
 						</>
 					)}
 					{!loading && !canChange && !pendingRequest && !offered && (
-						<Button size="xs" disabled={busy} onClick={openRequestModal}>
+						<Button
+							data-testid="join-support-control-request-access-button"
+							size="xs"
+							disabled={busy}
+							onClick={openRequestModal}
+						>
 							<Trans>Request access</Trans>
 						</Button>
 					)}

@@ -22,6 +22,7 @@ export const SidebarHeader = () => {
 				<div className="flex h-[57px] items-center">
 					<RailTip label={t`dembrane home`}>
 						<I18nLink
+							data-testid="sidebar-header-dembrane-home-link"
 							to="/o"
 							className={cn(
 								RAIL_ITEM_CLASS,
@@ -35,6 +36,7 @@ export const SidebarHeader = () => {
 				</div>
 				<RailTip label={t`Open menu`}>
 					<button
+						data-testid="sidebar-header-open-menu-button"
 						type="button"
 						onClick={() => setCollapsed(false)}
 						aria-label={t`Open menu`}
@@ -59,6 +61,7 @@ export const SidebarHeader = () => {
 			<Logo hideTitle={false} to="/o" linkLabel={t`dembrane home`} />
 
 			<ActionIcon
+				data-testid="sidebar-header-collapse-sidebar-button"
 				variant="subtle"
 				color="gray"
 				onClick={() => setCollapsed(true)}

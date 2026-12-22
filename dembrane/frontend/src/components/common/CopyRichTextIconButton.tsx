@@ -37,6 +37,7 @@ export const CopyRichTextIconButton = ({
 			label={isLoading ? t`Copying…` : copied ? t`Copied` : t`Copy`}
 		>
 			<ActionIcon
+				data-testid="copy-rich-text-icon-button-copying-button"
 				size={size}
 				color={copied ? "teal" : "gray"}
 				variant="subtle"

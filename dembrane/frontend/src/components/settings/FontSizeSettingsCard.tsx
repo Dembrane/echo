@@ -62,6 +62,7 @@ export const FontSizeSettingsCard = () => {
 				</Text>
 
 				<SegmentedControl
+					data-testid="font-size-settings-card-font-size-scale-segmented"
 					value={preferences.fontSizeScale}
 					onChange={(value) => setFontSizeScale(value as FontSizeScale)}
 					data={FONT_SIZE_OPTIONS.map((opt) => ({

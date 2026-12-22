@@ -57,11 +57,13 @@ export const dialToDensity = (dial: number) => {
 };
 
 const ToolButton = ({
+	testId,
 	label,
 	onClick,
 	active = false,
 	children,
 }: {
+	testId: string;
 	label: string;
 	onClick: () => void;
 	active?: boolean;
@@ -69,6 +71,7 @@ const ToolButton = ({
 }) => (
 	<Tooltip label={label} withArrow openDelay={300}>
 		<ActionIcon
+			data-testid={testId}
 			variant="subtle"
 			size={30}
 			radius={0}
@@ -243,6 +246,7 @@ export const MapToolbar = ({
 			style={{ color: mapVars.text }}
 		>
 			<ToolButton
+				testId="map-toolbar-pause-button"
 				label={paused ? t`Resume physics` : t`Pause physics`}
 				onClick={onTogglePaused}
 				active={paused}
@@ -253,6 +257,7 @@ export const MapToolbar = ({
 			<DensityDial density={density} onChange={onDensityChange} />
 
 			<ToolButton
+				testId="map-toolbar-settings-button"
 				label={t`Force settings`}
 				onClick={onToggleSettings}
 				active={settingsOpen}
@@ -263,6 +268,7 @@ export const MapToolbar = ({
 			<Rule />
 
 			<ToolButton
+				testId="map-toolbar-split-button"
 				label={split ? t`One at a time` : t`Side by side`}
 				onClick={() => onViewChange(split ? "clusters" : "split")}
 				active={split}
@@ -277,6 +283,7 @@ export const MapToolbar = ({
 			{!split && (
 				<>
 					<ToolButton
+						testId="map-toolbar-clusters-button"
 						label={t`Cluster map`}
 						onClick={() => onViewChange("clusters")}
 						active={view === "clusters"}
@@ -284,6 +291,7 @@ export const MapToolbar = ({
 						<CirclesThreeIcon size={16} />
 					</ToolButton>
 					<ToolButton
+						testId="map-toolbar-tree-button"
 						label={t`Argument tree`}
 						onClick={() => onViewChange("tree")}
 						active={view === "tree"}

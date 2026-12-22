@@ -206,7 +206,10 @@ const ProjectReportAnalytics = ({
 				<Title order={4}>
 					<Trans>Analytics</Trans>
 				</Title>
-				<ActionIcon onClick={toggle}>
+				<ActionIcon
+					data-testid="project-report-analytics-toggle-button"
+					onClick={toggle}
+				>
 					<GearSixIcon size={20} />
 				</ActionIcon>
 			</Group>
@@ -342,6 +345,7 @@ function VersionItem({
 
 	return (
 		<UnstyledButton
+			data-testid="version-item-button"
 			className="app-do"
 			data-selected={isActive || undefined}
 			onClick={onClick}
@@ -485,6 +489,7 @@ function ScheduledReportView({
 						title={t`Failed to reschedule. Please choose a time further in the future and try again.`}
 					/>
 					<Button
+						data-testid="scheduled-report-view-confirm-reschedule-button"
 						variant="filled"
 						onClick={handleReschedule}
 						loading={isRescheduling}
@@ -494,6 +499,7 @@ function ScheduledReportView({
 						<Trans>Confirm reschedule</Trans>
 					</Button>
 					<Button
+						data-testid="scheduled-report-view-back-button"
 						variant="subtle"
 						color="gray"
 						fullWidth
@@ -505,6 +511,7 @@ function ScheduledReportView({
 			) : (
 				<>
 					<Button
+						data-testid="scheduled-report-view-generate-now-button"
 						leftSection={<PlayIcon size={20} />}
 						onClick={handleGenerateNow}
 						loading={isCancelling || isCreating}
@@ -518,6 +525,7 @@ function ScheduledReportView({
 						>
 							<Box>
 								<Button
+									data-testid="scheduled-report-view-reschedule-button"
 									variant="subtle"
 									color="gray"
 									size="xs"
@@ -529,6 +537,7 @@ function ScheduledReportView({
 							</Box>
 						</Tooltip>
 						<Button
+							data-testid="scheduled-report-view-cancel-schedule-button"
 							variant="subtle"
 							color="gray"
 							size="xs"
@@ -1093,6 +1102,7 @@ export const ProjectReportRoute = () => {
 												·
 											</Text>
 											<Anchor
+												data-testid="project-report-analytics-link"
 												size="xs"
 												c="dimmed"
 												td="underline"

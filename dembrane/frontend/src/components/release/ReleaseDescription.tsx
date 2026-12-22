@@ -13,7 +13,12 @@ export const ReleaseDescription = ({
 		<ReactMarkdown
 			components={{
 				a: ({ children, href }) => (
-					<a href={href} rel="noopener noreferrer" target="_blank">
+					<a
+						data-testid="release-description-link"
+						href={href}
+						rel="noopener noreferrer"
+						target="_blank"
+					>
 						{children}
 					</a>
 				),

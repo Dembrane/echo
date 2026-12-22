@@ -466,6 +466,7 @@ export const OnboardingRoute = () => {
 						{/* A row of steps: Skip on the left, the pill on the right (rules.css). */}
 						<Group data-steps gap="sm">
 							<Button
+								data-testid="onboarding-skip-button"
 								size="md"
 								variant="subtle"
 								color="gray"
@@ -474,6 +475,7 @@ export const OnboardingRoute = () => {
 								<Trans>Skip</Trans>
 							</Button>
 							<Button
+								data-testid="onboarding-send-invites-button"
 								variant="filled"
 								flex={1}
 								loading={sendingInvites}
@@ -551,6 +553,7 @@ export const OnboardingRoute = () => {
 				>
 					<Stack gap="lg">
 						<Button
+							data-testid="onboarding-back-button"
 							variant="subtle"
 							color="gray"
 							size="sm"
@@ -591,8 +594,18 @@ export const OnboardingRoute = () => {
 									}}
 								>
 									<Group gap="md">
-										<Radio size="md" value="yes" label={t`Yes`} />
-										<Radio size="md" value="no" label={t`No`} />
+										<Radio
+											data-testid="onboarding-yes-radio"
+											size="md"
+											value="yes"
+											label={t`Yes`}
+										/>
+										<Radio
+											data-testid="onboarding-no-radio"
+											size="md"
+											value="no"
+											label={t`No`}
+										/>
 									</Group>
 								</Radio.Group>
 							</Stack>
@@ -605,8 +618,18 @@ export const OnboardingRoute = () => {
 								</Text>
 								<Radio.Group value={q3} onChange={setQ3}>
 									<Group gap="md">
-										<Radio size="md" value="yes" label={t`Yes`} />
-										<Radio size="md" value="no" label={t`No`} />
+										<Radio
+											data-testid="onboarding-yes-radio-2"
+											size="md"
+											value="yes"
+											label={t`Yes`}
+										/>
+										<Radio
+											data-testid="onboarding-no-radio-2"
+											size="md"
+											value="no"
+											label={t`No`}
+										/>
 									</Group>
 								</Radio.Group>
 							</Stack>
@@ -620,11 +643,13 @@ export const OnboardingRoute = () => {
 								<Checkbox.Group value={q1} onChange={setQ1}>
 									<Stack gap="sm">
 										<Checkbox
+											data-testid="onboarding-within-my-organisation-checkbox"
 											size="md"
 											value="within my organisation"
 											label={t`Within my organisation`}
 										/>
 										<Checkbox
+											data-testid="onboarding-with-external-clients-checkbox"
 											size="md"
 											value="with external clients"
 											label={t`With external clients`}
@@ -664,6 +689,7 @@ export const OnboardingRoute = () => {
 						{/* A row of steps: Skip on the left, the pill on the right (rules.css). */}
 						<Group data-steps gap="sm">
 							<Button
+								data-testid="onboarding-skip-submit-answers-button"
 								size="md"
 								variant="subtle"
 								color="gray"
@@ -675,6 +701,7 @@ export const OnboardingRoute = () => {
 								<Trans>Skip</Trans>
 							</Button>
 							<Button
+								data-testid="onboarding-done-button"
 								variant="filled"
 								flex={1}
 								size="md"
@@ -808,6 +835,7 @@ export const OnboardingRoute = () => {
 						{hasInvites ? (
 							<Stack gap="sm">
 								<Button
+									data-testid="onboarding-continue-button"
 									variant="filled"
 									fullWidth
 									loading={onboardingMutation.isPending}
@@ -838,6 +866,7 @@ export const OnboardingRoute = () => {
 									/>
 
 									<Button
+										data-testid="onboarding-get-started-button"
 										variant="filled"
 										fullWidth
 										loading={onboardingMutation.isPending}

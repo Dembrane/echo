@@ -20,6 +20,7 @@ export const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
 				if (item.link) {
 					return (
 						<I18nLink
+							data-testid="breadcrumbs-link"
 							to={item.link}
 							key={key}
 							className="no-underline hover:underline"

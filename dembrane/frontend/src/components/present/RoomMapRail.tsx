@@ -114,6 +114,7 @@ export const RoomMapRail = ({
 			/>
 			{ROOM_VIEWS.map(({ view: option, icon }) => (
 				<RailButton
+					data-testid={`room-map-${option}-button`}
 					key={option}
 					label={viewLabel(option)}
 					tooltipPosition={tooltipPosition}
@@ -134,7 +135,11 @@ export const RoomMapRail = ({
 				position={narrow ? "top-end" : "left-start"}
 				description={count}
 				trigger={
-					<RailButton label={t`Settings`} tooltipPosition={tooltipPosition}>
+					<RailButton
+						data-testid="room-map-settings-button"
+						label={t`Settings`}
+						tooltipPosition={tooltipPosition}
+					>
 						<GearSixIcon size={20} />
 					</RailButton>
 				}

@@ -221,6 +221,7 @@ const ConversationDrilldown = ({
 			<Group align="center">
 				{base && (
 					<Button
+						data-testid="conversation-drilldown-open-conversation-button"
 						component={I18nLink}
 						to={`${base}/conversations/${conversation.id}`}
 						size="xs"
@@ -239,6 +240,7 @@ const ConversationDrilldown = ({
 					</Button>
 				)}
 				<Button
+					data-testid="conversation-drilldown-delete-button"
 					variant="subtle"
 					color="red"
 					size="xs"

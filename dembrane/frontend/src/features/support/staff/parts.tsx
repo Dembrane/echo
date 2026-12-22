@@ -66,6 +66,7 @@ export function Drawer({
 		<>
 			{/* The list behind it stays put; Esc and the close button are the keyboard's way out. */}
 			<button
+				data-testid="drawer-close-button"
 				type="button"
 				aria-hidden="true"
 				tabIndex={-1}
@@ -123,7 +124,13 @@ export function QuietError({
 	return (
 		<Text size="xs" c="dimmed" data-testid="support-load-failed">
 			<span>{children}</span>{" "}
-			<Anchor component="button" type="button" fz="xs" onClick={onRetry}>
+			<Anchor
+				data-testid="quiet-error-try-again-link"
+				component="button"
+				type="button"
+				fz="xs"
+				onClick={onRetry}
+			>
 				<Trans>Try again</Trans>
 			</Anchor>
 		</Text>

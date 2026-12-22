@@ -61,6 +61,7 @@ export const BetaFeaturesCard = () => {
 
 				{BETA_FLAGS.map((flag) => (
 					<Checkbox
+						data-testid="beta-features-card-update-settings-checkbox"
 						key={flag.key}
 						checked={!!settings[flag.key]}
 						onChange={(event) =>

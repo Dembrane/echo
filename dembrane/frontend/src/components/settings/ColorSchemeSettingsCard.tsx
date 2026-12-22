@@ -34,6 +34,7 @@ export const ColorSchemeControl = ({ size }: { size?: MantineSize }) => {
 
 	return (
 		<SegmentedControl
+			data-testid="color-scheme-control-theme-segmented"
 			fullWidth
 			size={size}
 			aria-label={t`Theme`}

@@ -100,6 +100,7 @@ export const SearchBlock = () => {
 					}
 				>
 					<UnstyledButton
+						data-testid="search-block-search-button"
 						onClick={open}
 						className={cn(RAIL_ITEM_CLASS, "hover:bg-[var(--app-quiet)]")}
 						style={{ color: roles.text }}
@@ -110,6 +111,7 @@ export const SearchBlock = () => {
 				</RailTip>
 			) : (
 				<UnstyledButton
+					data-testid="search-block-search-open-button"
 					onClick={open}
 					className="flex h-[30px] items-center gap-2 px-2 text-sm transition-colors hover:bg-[var(--app-quiet)]"
 					style={{ color: roles.text, width: "100%" }}
@@ -164,6 +166,7 @@ export const SearchBlock = () => {
 							rightSection={
 								q ? (
 									<CloseButton
+										data-testid="search-block-clear-search-close-button"
 										size="sm"
 										aria-label={t`Clear search`}
 										onClick={onClear}
@@ -191,6 +194,7 @@ export const SearchBlock = () => {
 								const active = i === activeIndex;
 								return (
 									<button
+										data-testid="search-block-select-button"
 										type="button"
 										key={hit.id}
 										role="option"

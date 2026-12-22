@@ -92,6 +92,7 @@ export const ChangePasswordCard = () => {
 
 				<Group>
 					<Button
+						data-testid="change-password-card-save-button"
 						variant="filled"
 						onClick={() => mutation.mutate()}
 						loading={mutation.isPending}

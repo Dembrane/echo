@@ -156,7 +156,12 @@ export const SupportRoute = () => {
 			{asking && (
 				<PageContainer width="lg" className={classes.page}>
 					<nav aria-label={t`Support pages`} className={classes.crumbs}>
-						<Anchor component={I18nLink} to="/support" size="sm">
+						<Anchor
+							data-testid="support-support-link"
+							component={I18nLink}
+							to="/support"
+							size="sm"
+						>
 							<Trans>Support</Trans>
 						</Anchor>
 						<span aria-hidden="true">›</span>
@@ -360,6 +365,7 @@ function Desk({
 			)}
 			{more && (
 				<Button
+					data-testid="desk-show-more-button"
 					variant="subtle"
 					size="xs"
 					mt="sm"
@@ -383,15 +389,24 @@ function Desk({
 		>
 			<div className={classes.deskBar}>
 				<Tabs.List className={classes.tabs}>
-					<Tabs.Tab value="open" rightSection={count("open")}>
+					<Tabs.Tab
+						data-testid="desk-open-tab"
+						value="open"
+						rightSection={count("open")}
+					>
 						{mark("open")}
 						<Trans>Open</Trans>
 					</Tabs.Tab>
-					<Tabs.Tab value="answered" rightSection={count("answered", true)}>
+					<Tabs.Tab
+						data-testid="desk-answered-tab"
+						value="answered"
+						rightSection={count("answered", true)}
+					>
 						{mark("answered")}
 						<Trans>Answered</Trans>
 					</Tabs.Tab>
 					<Tabs.Tab
+						data-testid="desk-resolved-tab"
 						value="resolved"
 						leftSection={
 							<CheckIcon
@@ -406,7 +421,11 @@ function Desk({
 						<Trans>Resolved</Trans>
 					</Tabs.Tab>
 					{lists.team.length > 0 && (
-						<Tabs.Tab value="team" rightSection={count("team")}>
+						<Tabs.Tab
+							data-testid="desk-from-my-team-tab"
+							value="team"
+							rightSection={count("team")}
+						>
 							<Trans>From my team</Trans>
 						</Tabs.Tab>
 					)}
@@ -419,6 +438,7 @@ function Desk({
 					rightSection={
 						query ? (
 							<CloseButton
+								data-testid="desk-clear-search-close-button"
 								size="sm"
 								aria-label={t`Clear search`}
 								onClick={() => onQuery("")}

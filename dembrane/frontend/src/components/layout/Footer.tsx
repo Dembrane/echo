@@ -25,13 +25,28 @@ const PreviewLine = ({ number, url }: { number: number; url: string }) => (
 export const Footer = () => (
 	<Stack gap="xs" justify="center" align="center">
 		<Group gap="lg">
-			<Anchor size="sm" target="_blank" href={LEGAL_TERMS_URL}>
+			<Anchor
+				data-testid="footer-terms-link"
+				size="sm"
+				target="_blank"
+				href={LEGAL_TERMS_URL}
+			>
 				<Trans>Terms</Trans>
 			</Anchor>
-			<Anchor size="sm" target="_blank" href={LEGAL_PRIVACY_URL}>
+			<Anchor
+				data-testid="footer-privacy-link"
+				size="sm"
+				target="_blank"
+				href={LEGAL_PRIVACY_URL}
+			>
 				<Trans>Privacy</Trans>
 			</Anchor>
-			<Anchor size="sm" target="_blank" href={LEGAL_DPA_URL}>
+			<Anchor
+				data-testid="footer-dpa-link"
+				size="sm"
+				target="_blank"
+				href={LEGAL_DPA_URL}
+			>
 				<Trans>DPA</Trans>
 			</Anchor>
 		</Group>

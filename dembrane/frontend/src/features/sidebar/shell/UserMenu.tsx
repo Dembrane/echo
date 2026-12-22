@@ -79,6 +79,7 @@ export const UserMenu = () => {
 					<RailTip label={user.first_name ?? user.email ?? ""}>
 						<Menu.Target>
 							<UnstyledButton
+								data-testid="user-menu-account-button"
 								className={cn(RAIL_ITEM_CLASS, "hover:bg-[var(--app-quiet)]")}
 								style={{ color: roles.text }}
 							>
@@ -92,6 +93,7 @@ export const UserMenu = () => {
 				) : (
 					<Menu.Target>
 						<UnstyledButton
+							data-testid="user-menu-there-button"
 							className="flex h-[36px] w-full items-center gap-2 px-2 transition-colors hover:bg-[var(--app-quiet)]"
 							style={{ color: roles.text }}
 						>
@@ -126,6 +128,7 @@ export const UserMenu = () => {
 				<Menu.Dropdown className="py-2 [&_.mantine-Menu-item]:my-0.5">
 					{needsOnboarding && (
 						<Menu.Item
+							data-testid="user-menu-set-up-workspace-menu-item"
 							leftSection={<Sparkle size={16} />}
 							onClick={() => navigate("/onboarding")}
 							color="primary"
@@ -135,6 +138,7 @@ export const UserMenu = () => {
 					)}
 					{hasPendingInvites && (
 						<Menu.Item
+							data-testid="user-menu-you-have-a-pending-invite-menu-item"
 							leftSection={<Envelope size={16} />}
 							onClick={() => navigate("/invites")}
 							color="primary"
@@ -166,6 +170,7 @@ export const UserMenu = () => {
 
 					{isStaff && (
 						<Menu.Item
+							data-testid="user-menu-staff-menu-item"
 							leftSection={<ShieldStar size={16} />}
 							onClick={() => navigate("/admin")}
 						>
@@ -173,12 +178,14 @@ export const UserMenu = () => {
 						</Menu.Item>
 					)}
 					<Menu.Item
+						data-testid="user-menu-user-settings-menu-item"
 						leftSection={<Gear size={16} />}
 						onClick={() => navigate("/settings")}
 					>
 						<Trans>User settings</Trans>
 					</Menu.Item>
 					<Menu.Item
+						data-testid="user-menu-create-organisation-menu-item"
 						leftSection={<Buildings size={16} />}
 						rightSection={
 							orgCapped ? (
@@ -194,6 +201,7 @@ export const UserMenu = () => {
 					<Menu.Divider my="xs" />
 
 					<Menu.Item
+						data-testid="user-menu-log-out-menu-item"
 						leftSection={<SignOut size={16} />}
 						onClick={handleLogout}
 						color="red"

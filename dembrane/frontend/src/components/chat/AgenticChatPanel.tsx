@@ -558,7 +558,12 @@ type ToolActivityItem = Extract<TimelineItem, { kind: "tool" }>;
 
 const StepHeadline = ({ item }: { item: ToolActivityItem }) =>
 	item.link ? (
-		<Anchor component={I18nLink} to={item.link} inherit>
+		<Anchor
+			data-testid="step-headline-link"
+			component={I18nLink}
+			to={item.link}
+			inherit
+		>
 			{item.headline}
 		</Anchor>
 	) : (
@@ -654,6 +659,7 @@ const ToolActivityGroup = ({
 				    chevron is decoration. Time shows once here, not per row. A
 				    lone step is no toggle: a div, so its link takes clicks. */}
 				<UnstyledButton
+					data-testid="tool-activity-group-hide-steps-button"
 					component={isSingle ? "div" : "button"}
 					className="w-full"
 					aria-expanded={isSingle ? undefined : expanded}
@@ -1963,6 +1969,7 @@ export const AgenticChatPanel = ({
 										},
 									].map((starter) => (
 										<Button
+											data-testid="agentic-chat-panel-submit-button"
 											key={starter.key}
 											size="xs"
 											onClick={() => void handleSubmit(starter.prompt)}

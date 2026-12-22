@@ -121,6 +121,7 @@ function Demo() {
 			<Stack gap="lg" data-testid="demo-screen" data-status={demo.status}>
 				<Stack gap={4}>
 					<Anchor
+						data-testid="demo-accounts-link"
 						component={I18nLink}
 						to="/admin/accounts"
 						size="sm"
@@ -321,6 +322,7 @@ function Draft({
 				))}
 				{demo.org_id && (
 					<Anchor
+						data-testid="draft-the-account-link"
 						component={I18nLink}
 						to={`/admin/accounts/${demo.org_id}`}
 						size="sm"

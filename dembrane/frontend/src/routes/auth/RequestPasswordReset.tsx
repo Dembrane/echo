@@ -39,7 +39,12 @@ export const RequestPasswordResetRoute = () => {
 									link to reset your password. Check your inbox and spam folder.
 								</Trans>
 							</Alert>
-							<Anchor component={I18nLink} to="/login" size="sm">
+							<Anchor
+								data-testid="request-password-reset-back-to-log-in-link"
+								component={I18nLink}
+								to="/login"
+								size="sm"
+							>
 								<Trans>Back to log in</Trans>
 							</Anchor>
 						</Stack>

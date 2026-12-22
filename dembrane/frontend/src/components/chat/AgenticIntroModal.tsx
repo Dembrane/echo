@@ -81,7 +81,12 @@ export const AgenticIntroModal = ({
 				>
 					<Trans>Start a new chat</Trans>
 				</Button>
-				<Button variant="subtle" color="gray" onClick={onClose}>
+				<Button
+					data-testid="agentic-intro-modal-not-now-button"
+					variant="subtle"
+					color="gray"
+					onClick={onClose}
+				>
 					<Trans>Not now</Trans>
 				</Button>
 			</Group>

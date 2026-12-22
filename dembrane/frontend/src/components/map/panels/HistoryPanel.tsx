@@ -158,6 +158,7 @@ export const HistoryRows = memo(function HistoryRows({
 							item.distillation.status === "failed" && (
 								<div className="px-2 pb-2">
 									<Button
+										data-testid="history-rows-try-again-button"
 										size="compact-xs"
 										variant="subtle"
 										onClick={() => onRetry(item.distillation.id)}

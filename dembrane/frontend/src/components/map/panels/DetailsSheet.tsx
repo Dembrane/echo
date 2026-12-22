@@ -105,6 +105,7 @@ const VoiceCard = ({
 				<blockquote className="text-sm leading-relaxed">{text}</blockquote>
 				{href ? (
 					<Anchor
+						data-testid="voice-card-link"
 						component={I18nLink}
 						to={href}
 						size="xs"
@@ -177,7 +178,12 @@ const QuoteList = ({
 				})}
 			</ul>
 			{!expanded && voices.length > FIRST_QUOTES && (
-				<Button variant="subtle" size="compact-sm" onClick={onExpand}>
+				<Button
+					data-testid="quote-list-show-all-button"
+					variant="subtle"
+					size="compact-sm"
+					onClick={onExpand}
+				>
 					<Trans>Show all {voices.length}</Trans>
 				</Button>
 			)}
@@ -514,6 +520,7 @@ const SheetBody = ({
 						/>
 					</div>
 					<Button
+						data-testid="sheet-body-all-quotes-button"
 						size="compact-sm"
 						aria-pressed={allQuotes}
 						onClick={() => setAllQuotes((open) => !open)}
@@ -544,6 +551,7 @@ const SheetBody = ({
 							>
 								<h3 className="text-sm leading-snug">
 									<button
+										data-testid="sheet-body-travel-to-argument-button"
 										type="button"
 										className={classes.travel}
 										style={{ color: mapVars.accentText }}
@@ -643,6 +651,7 @@ const SheetBody = ({
 											</span>
 										) : (
 											<button
+												data-testid="sheet-body-travel-button"
 												type="button"
 												className={cn(classes.travel, classes.step)}
 												style={{ color: MUTED }}
@@ -794,6 +803,7 @@ export const DetailsSheet = ({
 					{title}
 				</h2>
 				<ActionIcon
+					data-testid="details-sheet-close-button"
 					variant="default"
 					radius={0}
 					onClick={onClose}

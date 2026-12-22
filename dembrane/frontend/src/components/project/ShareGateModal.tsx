@@ -267,12 +267,18 @@ const ShareGateForm = ({
 						>
 							<Stack gap="xs">
 								<Radio
+									data-testid="share-gate-form-client-managed-radio"
 									value="client-managed"
 									label={LEGAL_BASIS_LABELS["client-managed"]()}
 								/>
-								<Radio value="consent" label={LEGAL_BASIS_LABELS.consent()} />
+								<Radio
+									data-testid="share-gate-form-consent-radio"
+									value="consent"
+									label={LEGAL_BASIS_LABELS.consent()}
+								/>
 								{(isDembraneEmail || legalBasis === "dembrane-events") && (
 									<Radio
+										data-testid="share-gate-form-dembrane-events-radio"
 										value="dembrane-events"
 										label={LEGAL_BASIS_LABELS["dembrane-events"]()}
 									/>
@@ -330,6 +336,7 @@ const ShareGateForm = ({
 					<Trans>Save and unlock participant link</Trans>
 				</Button>
 				<Button
+					data-testid="share-gate-form-cancel-button"
 					variant="default"
 					onClick={onClose}
 					disabled={mutation.isPending}
