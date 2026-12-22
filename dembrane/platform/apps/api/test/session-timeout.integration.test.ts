@@ -59,6 +59,7 @@ run("session time-outs", () => {
   setDefaultTimeout(60_000);
   let database: ReturnType<typeof createDb>;
   let app: ReturnType<typeof buildApp>;
+  let auth: ReturnType<typeof createAuth>;
   let url: string;
   const modelCalls: NonNullable<FakeModelOptions["calls"]> = [];
 
@@ -70,7 +71,7 @@ run("session time-outs", () => {
     url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
     await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 4 });
-    const auth = createAuth({
+    auth = createAuth({
       db: database.db,
       secret: "s".repeat(48),
       baseURL: API,
@@ -130,12 +131,7 @@ run("session time-outs", () => {
     role = "member",
   ) => {
     const email = `${newId()}@example.com`;
-    const created = await request("/api/auth/sign-up/email", {
-      method: "POST",
-      headers: { "content-type": "application/json", origin: DASHBOARD },
-      body: JSON.stringify({ email, password: PASSWORD, name: "A B" }),
-    });
-    expect(created.status).toBe(200);
+    await auth.api.signUpEmail({ body: { email, password: PASSWORD, name: "A B" } });
     const [user] = await database.db
       .update(schema.auth_user)
       .set({ emailVerified: true })

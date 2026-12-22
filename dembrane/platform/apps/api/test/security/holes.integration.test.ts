@@ -49,24 +49,23 @@ run("security holes (critical and high) against the whole API", () => {
     const staffRole = await one<{ id: string }>(
       "select id from directus_roles where name = 'Administrator'",
     );
-    // Better Auth's own profile endpoint: only name and image are writable, and only one's own.
-    await h.req("bob", "POST", "/api/auth/update-user", {
-      name: "Bob",
-      email: U.alice.email,
-      role: staffRole.id,
-      emailVerified: true,
-      id: U.alice.directus,
-      userId: U.alice.directus,
-    });
-    // Email change is not enabled; the endpoint refuses.
-    const change = await h.req("bob", "POST", "/api/auth/change-email", {
-      newEmail: "x@evil.test",
-    });
-    expect(change.status).toBeGreaterThanOrEqual(400);
-    // No admin plugin: user management endpoints do not exist.
-    for (const path of ["/api/auth/admin/set-role", "/api/auth/admin/update-user"])
+    // The profile, email change and user management endpoints of sign-in answer nothing.
+    for (const path of [
+      "/api/auth/update-user",
+      "/api/auth/change-email",
+      "/api/auth/admin/set-role",
+      "/api/auth/admin/update-user",
+    ])
       expect(
-        (await h.req("bob", "POST", path, { userId: U.alice.directus, role: "admin" })).status,
+        (
+          await h.req("bob", "POST", path, {
+            name: "Bob",
+            email: U.alice.email,
+            newEmail: "x@evil.test",
+            role: staffRole.id,
+            userId: U.alice.directus,
+          })
+        ).status,
       ).toBe(404);
     // The platform's own self-service routes take no user id; extra fields are ignored.
     await h.req("bob", "PATCH", "/api/v2/me", {

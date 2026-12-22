@@ -479,10 +479,17 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       .sort((a, b) => `${a.event}${a.to}`.localeCompare(`${b.event}${b.to}`));
 
   /** Two-step set up through sign-in itself, with the backup codes that finish a sign-in. */
+  const secretOf = (totpURI: string) => new URL(totpURI).searchParams.get("secret") as string;
+  const secrets = new Map<string, string>();
+  /** What account settings does when the person turns two-step off with a code. */
+  const turnTwoStepOff = (who: Person, code = totp(secrets.get(who.id) as string)) =>
+    identityAccount(auth, database.db).disableTotp(who.id, code);
+
   const twoStepWithCodes = async (who: Person) => {
     const { browser } = await passwordSignIn(who.email);
     const enabled = await authPost(browser, "/two-factor/enable", { password: PASSWORD });
     expect(enabled.status).toBe(200);
+    secrets.set(who.id, secretOf(enabled.body.totpURI as string));
     await database.db
       .update(schema.auth_user)
       .set({ twoFactorEnabled: true })
@@ -1935,7 +1942,9 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       ]) {
         const b = new Browser();
         refused(await authPost(b, "/sign-in/email", { email, password: PASSWORD }));
-        refused(await authPost(b, "/sign-up/email", { email, password: PASSWORD, name: "N" }));
+        await expect(
+          auth.api.signUpEmail({ body: { email, password: PASSWORD, name: "N" } }),
+        ).rejects.toThrow("Your organisation signs in with Microsoft");
         refused(await authPost(b, "/email-otp/send-verification-otp", { email, type: "sign-in" }));
         refused(
           await authPost(b, "/email-otp/send-verification-otp", {
@@ -1944,15 +1953,6 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
           }),
         );
         refused(await authPost(b, "/sign-in/email-otp", { email, otp: "123456" }));
-        refused(await authPost(b, "/email-otp/request-password-reset", { email }));
-        refused(await authPost(b, "/forget-password/email-otp", { email }));
-        refused(
-          await authPost(b, "/email-otp/reset-password", {
-            email,
-            otp: "123456",
-            password: PASSWORD,
-          }),
-        );
       }
       expect([...codes.keys()].filter((e) => e.endsWith(o.domain))).toEqual([]);
       expect(resets.filter((e) => e.endsWith(o.domain))).toEqual([]);
@@ -2228,14 +2228,13 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       expect((await sessionsOf(o.member)).map((s) => s.ssoTenantId)).toEqual([TENANT]);
 
       // A session that replaces a Microsoft one still counts as one.
-      await database.db
-        .update(schema.auth_user)
-        .set({ twoFactorEnabled: true })
-        .where(eq(schema.auth_user.id, o.member.id));
-      await gaveCode(o.member.id);
       const [before] = await sessionsOf(o.member);
-      const changed = await authPost(browsers.microsoft, "/two-factor/disable", {
+      const enabled = await authPost(browsers.microsoft, "/two-factor/enable", {
         password: PASSWORD,
+      });
+      expect(enabled.status).toBe(200);
+      const changed = await authPost(browsers.microsoft, "/two-factor/verify-totp", {
+        code: totp(secretOf(enabled.body.totpURI as string)),
       });
       expect(changed.status).toBe(200);
       expect((await sessionsOf(o.member)).map((s) => s.id)).not.toContain(before?.id);
@@ -2367,13 +2366,13 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const grant = await grantAgent(o.owner);
       const others = await grantAgent(second.who);
 
-      const wrong = await authPost(password, "/two-factor/disable", { password: "not-it" });
-      expect(wrong.status).toBe(400);
+      const right = totp(secrets.get(o.owner.id) as string);
+      const wrong = right === "000000" ? "000001" : "000000";
+      expect(await turnTwoStepOff(o.owner, wrong)).toBe("invalid");
       expect(await signedInAs(password)).toBe(o.owner.email);
       expect(await agentLive(grant)).toBe(true);
 
-      const off = await authPost(password, "/two-factor/disable", { password: PASSWORD });
-      expect(off.status).toBe(200);
+      expect(await turnTwoStepOff(o.owner)).toBe("ok");
       expect(await signedInAs(password)).toBeNull();
       expect(await signedInAs(elsewhere)).toBe(o.owner.email);
       expect(await signedInAs(other)).toBe(second.who.email);
@@ -2457,7 +2456,6 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const elsewhere = await configured("never-owner-other");
       await join(elsewhere.orgId, o.member, "owner");
       await enforce(o);
-      const browser = (await microsoft(o.member.email)).browser;
       const grant = await grantAgent(o.member);
 
       // The owner role of an organisation that does not hold the account.
@@ -2465,9 +2463,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const demoted = await call(other, "PATCH", member(elsewhere, o.member), { role: "member" });
       expect(demoted.status).toBe(200);
       expect(await agentLive(grant)).toBe(true);
-      await gaveCode(o.member.id);
-      const off = await authPost(browser, "/two-factor/disable", { password: PASSWORD });
-      expect(off.status).toBe(200);
+      expect(await turnTwoStepOff(o.member)).toBe("ok");
       expect(await agentLive(grant)).toBe(true);
     });
 
@@ -2491,8 +2487,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await mark(true);
       await gaveCode(outside.id);
 
-      const off = await authPost(browser, "/two-factor/disable", { password: PASSWORD });
-      expect(off.status).toBe(200);
+      expect(await turnTwoStepOff(outside)).toBe("ok");
       expect(await signedInAs(browser)).toBe(outside.email);
       const changed = await call(owner, "PATCH", member(o, outside), { role: "member" });
       expect(changed.status).toBe(200);
