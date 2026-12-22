@@ -45,7 +45,8 @@ const setUp = (m: TwoStepMember) =>
 	m.status === "app" || m.status === "provider";
 
 const MemberStatus = ({ member }: { member: TwoStepMember }) => {
-	if (member.status === "app") return <Trans>Set up</Trans>;
+	if (member.status === "app")
+		return <Trans context="two-step status">On</Trans>;
 	if (member.status === "provider") return <Trans>Set up with Microsoft</Trans>;
 	if (member.status === "skipping")
 		return (

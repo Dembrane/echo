@@ -49,6 +49,8 @@ export const TwoStepScreen = ({
 	const names = listed(waiting);
 	const closed = waiting.filter((o) => o.skips_left === 0);
 	const closedNames = listed(closed);
+	const byMicrosoft = waiting.filter((o) => o.provider === "microsoft");
+	const microsoftNames = listed(byMicrosoft);
 
 	return (
 		<div
@@ -88,6 +90,17 @@ export const TwoStepScreen = ({
 								<Trans>This organisation requires two-step sign-in.</Trans>
 							)}
 						</Text>
+						{byMicrosoft.length > 0 && (
+							<Text {...testId("two-step-provider")}>
+								{byMicrosoft.length === waiting.length ? (
+									<Trans>Logging in with Microsoft also counts.</Trans>
+								) : (
+									<Trans>
+										For {microsoftNames}, logging in with Microsoft also counts.
+									</Trans>
+								)}
+							</Text>
+						)}
 						{canSkip && (
 							<Text size="sm" c="dimmed" {...testId("two-step-skips-left")}>
 								<Plural

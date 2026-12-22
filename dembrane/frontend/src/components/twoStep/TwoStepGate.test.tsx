@@ -163,6 +163,17 @@ describe("the two-step gate", () => {
 		expect(calls).toContain("me/two-step/skip");
 	});
 
+	it("says that Microsoft counts, where it does", async () => {
+		show("/o/o1/overview", org({ provider: "microsoft" }));
+		expect((await screen.findByTestId("two-step-provider")).textContent).toBe(
+			"Logging in with Microsoft also counts.",
+		);
+		cleanup();
+		show("/o/o1/overview", org());
+		await screen.findByTestId("two-step-screen");
+		expect(screen.queryByTestId("two-step-provider")).toBeNull();
+	});
+
 	it("leaves another organisation and the person's own pages open", async () => {
 		for (const path of ["/o/o2/overview", "/settings", "/support"]) {
 			const calls = show(path, org({ skips_left: 0 }));
