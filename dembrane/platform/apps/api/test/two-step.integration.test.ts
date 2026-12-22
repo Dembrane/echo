@@ -41,6 +41,8 @@ const SECRET = "fake-secret-value-for-tests-0001";
 /** A response body as it arrives: the assertions are its type check. */
 type Json = ReturnType<typeof JSON.parse>;
 
+const RECHECK_MS = 50;
+
 // The sign-in library is the auth package's dependency, not the API's.
 const { symmetricEncrypt } = (await import(
   Bun.resolveSync("better-auth/crypto", `${import.meta.dir}/../../../packages/auth`)
@@ -168,6 +170,7 @@ run("organisations that require two-step sign-in", () => {
       transcriber: {} as Deps["transcriber"],
       hub: null,
       audit: auditTrail(database.db, logger),
+      streamRecheckMs: RECHECK_MS,
     });
   });
 
@@ -1173,6 +1176,58 @@ run("organisations that require two-step sign-in", () => {
     await heldOut(browser, s.a);
     const res = await call(browser, "GET", `/api/participant/projects/${s.a.project}`);
     expect(res.status).toBe(200);
+  });
+
+  /** The live monitoring of a project, with a way to ask whether it has ended. */
+  const watch = async (browser: Browser, o: Org) => {
+    const res = await app.request(
+      `${API}/api/v2/bff/conversations/monitor/stream?project_id=${o.project}`,
+      { headers: browser.send() },
+    );
+    expect(res.status).toBe(200);
+    const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+    const done = (async () => {
+      while (!(await reader.read()).done);
+      return true;
+    })();
+    return {
+      endsWithin: (ms: number) => Promise.race([done, Bun.sleep(ms).then(() => false)]),
+      close: () => reader.cancel(),
+    };
+  };
+
+  test("a live stream ends once the person is held out of an organisation", async () => {
+    const s = await setting("stream-on");
+    const { browser } = await byPassword(s.member);
+    const stream = await watch(browser, s.a);
+    expect(await stream.endsWithin(RECHECK_MS * 6)).toBe(false);
+    await require(s.a, s.boss);
+    expect(await stream.endsWithin(RECHECK_MS * 20)).toBe(true);
+    // One opened afterwards, on an organisation that asks nothing, stays.
+    const other = await watch(browser, s.b);
+    expect(await other.endsWithin(RECHECK_MS * 6)).toBe(false);
+    await other.close();
+  });
+
+  test("a live stream ends when a skip runs out", async () => {
+    const s = await setting("stream-skip");
+    await require(s.a, s.boss, 1);
+    const { browser } = await byPassword(s.member);
+    await skip(browser, s.a);
+    const stream = await watch(browser, s.a);
+    expect(await stream.endsWithin(RECHECK_MS * 6)).toBe(false);
+    await nextDay(s.member);
+    expect(await stream.endsWithin(RECHECK_MS * 20)).toBe(true);
+  });
+
+  test("a live stream of a sign-in that gave the code stays", async () => {
+    const s = await setting("stream-code");
+    await setUp(s.member);
+    const browser = await withCode(s.member);
+    const stream = await watch(browser, s.a);
+    await require(s.a, s.boss);
+    expect(await stream.endsWithin(RECHECK_MS * 6)).toBe(false);
+    await stream.close();
   });
 
   // ---- what a sign-in that was never asked for the code may do ----

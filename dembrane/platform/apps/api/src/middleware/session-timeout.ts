@@ -2,13 +2,14 @@ import { staffKeyClaims } from "@dembrane/accounts";
 import { markActive, policyFor, type TimeoutReason, verdict } from "@dembrane/auth";
 import { UnauthenticatedError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
-import type { RequestSession } from "@dembrane/http";
+import type { RequestSession, TwoStepAsked } from "@dembrane/http";
 import { RECHECK_MS, recheckedResponse } from "@dembrane/realtime";
 import { eq } from "drizzle-orm";
 import type { Context, MiddlewareHandler } from "hono";
 import type { Deps, Env } from "../deps";
 import { recordSessionEnd } from "./audit";
 import { readSession } from "./session";
+import { heldFrom } from "./two-step";
 
 const AUTH_PREFIX = "/api/auth/";
 /** Sign-in routes that answer for the session, so they say why it ended. */
@@ -62,7 +63,8 @@ export function sessionTimeout(deps: Deps): MiddlewareHandler<Env> {
 
 /**
  * An event stream outlives the request that was checked, so one that needed a sign-in asks
- * again while it runs and ends once that sign-in is over or past a time-out.
+ * again while it runs. It ends once that sign-in is over or past a time-out, or is held out
+ * of an organisation it was not held out of when the stream opened.
  */
 export function signedInStreams(deps: Deps): MiddlewareHandler<Env> {
   return async (c, next) => {
@@ -70,7 +72,8 @@ export function signedInStreams(deps: Deps): MiddlewareHandler<Env> {
     const session = c.get("session");
     if (!session || !c.get("signedIn")) return;
     if (!c.res.headers.get("content-type")?.startsWith("text/event-stream")) return;
-    c.res = recheckedResponse(c.res, () => stillSignedIn(deps, session.id), {
+    const asked = c.get("twoStepAsked");
+    c.res = recheckedResponse(c.res, () => stillSignedIn(deps, session.id, asked), {
       everyMs: deps.streamRecheckMs ?? STREAM_RECHECK_MS,
       signal: c.req.raw.signal,
     });
@@ -78,7 +81,11 @@ export function signedInStreams(deps: Deps): MiddlewareHandler<Env> {
 }
 
 /** Reads the session row and the limits as they are now, never from the cache. */
-async function stillSignedIn(deps: Deps, sessionId: string): Promise<boolean> {
+async function stillSignedIn(
+  deps: Deps,
+  sessionId: string,
+  asked: TwoStepAsked | undefined,
+): Promise<boolean> {
   const s = schema.auth_session;
   const [row] = await deps.db
     .select({
@@ -87,12 +94,19 @@ async function stillSignedIn(deps: Deps, sessionId: string): Promise<boolean> {
       createdAt: s.createdAt,
       lastActiveAt: s.lastActiveAt,
       expiresAt: s.expiresAt,
+      secondStepAt: s.secondStepAt,
+      providerSecondStep: s.providerSecondStep,
+      ssoTenantId: s.ssoTenantId,
     })
     .from(s)
     .where(eq(s.id, sessionId))
     .limit(1);
   const now = new Date();
   if (!row || row.expiresAt <= now) return false;
+  if (asked) {
+    const held = await heldFrom(deps.db, row, asked.alsoFor);
+    if ([...held].some((orgId) => !asked.held.has(orgId))) return false;
+  }
   if (await isStaffKey(deps, row)) return true;
   return !verdict(row, await policyFor(deps.db, row.userId, { fresh: true }), now);
 }

@@ -52,6 +52,13 @@ export interface RequestSession {
 }
 
 /** Per-request values every route can read; set by the API's middleware. */
+export interface TwoStepAsked {
+  /** Organisations held back from the person when the request was let through. */
+  readonly held: ReadonlySet<string>;
+  /** Organisations the request names that are asked about beside the person's own. */
+  readonly alsoFor: readonly string[];
+}
+
 export type Env = {
   Variables: {
     requestId: string;
@@ -64,6 +71,8 @@ export type Env = {
     session?: RequestSession | null;
     /** A route asked for a signed-in caller, so what it answers depends on the sign-in. */
     signedIn?: boolean;
+    /** What the two-step gate found on a request it let through, for a stream to ask again. */
+    twoStepAsked?: TwoStepAsked;
   };
 };
 

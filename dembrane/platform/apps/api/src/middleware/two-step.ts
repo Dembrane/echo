@@ -3,6 +3,7 @@ import { staffKeyClaims } from "@dembrane/accounts";
 import { FIELD_KINDS, fieldRefs, paramKind, type Ref, scopeResolver } from "@dembrane/audit";
 import { heldOf, type SignIn, standings } from "@dembrane/auth";
 import { ForbiddenError } from "@dembrane/core";
+import type { RequestSession } from "@dembrane/http";
 import type { Context, MiddlewareHandler } from "hono";
 import type { Deps, Env } from "../deps";
 import { handlerOf, smallJson } from "./audit";
@@ -19,6 +20,38 @@ const OPEN: readonly RegExp[] = [
   /^\/api\/v2\/support\//,
   /^\/api\/user-settings\/(me|tfa\/[a-z]+)$/,
 ];
+
+type SignInRow = Pick<
+  RequestSession,
+  "userId" | "userAgent" | "createdAt" | "secondStepAt" | "providerSecondStep" | "ssoTenantId"
+>;
+
+/** An API key is judged by what its owner has set up, not by a sign-in of its own. */
+const signInOf = (s: SignInRow): SignIn | null =>
+  staffKeyClaims(s.userAgent, s.createdAt)
+    ? null
+    : {
+        secondStepAt: s.secondStepAt,
+        providerSecondStep: s.providerSecondStep,
+        ssoTenantId: s.ssoTenantId,
+      };
+
+/** The organisations this sign-in is held out of now. */
+export async function heldFrom(
+  db: Deps["db"],
+  session: SignInRow,
+  alsoFor: readonly string[],
+): Promise<ReadonlySet<string>> {
+  const signIn = signInOf(session);
+  // A code accepted for this sign-in meets every organisation's requirement.
+  if (signIn?.secondStepAt) return new Set();
+  const list = await standings(db, {
+    userId: session.userId,
+    signIn,
+    ...(alsoFor.length > 0 && { alsoFor: [...alsoFor] }),
+  });
+  return heldOf(list, signIn);
+}
 
 /** As much of a body as the gate reads for what it names; only held sign-ins pay for it. */
 const GATE_CAP = 1024 * 1024;
@@ -65,26 +98,15 @@ export function twoStepGate(deps: Deps): MiddlewareHandler<Env> {
     const who = c.get("principal");
     const session = c.get("session");
     if (!who || !session || OPEN.some((open) => open.test(c.req.path))) return next();
-    // An API key is judged by what its owner has set up, not by a sign-in of its own.
-    const signIn: SignIn | null = staffKeyClaims(session.userAgent, session.createdAt)
-      ? null
-      : {
-          secondStepAt: session.secondStepAt,
-          providerSecondStep: session.providerSecondStep,
-          ssoTenantId: session.ssoTenantId,
-        };
-    // A code accepted for this sign-in meets every organisation's requirement.
-    if (signIn?.secondStepAt) return next();
+    // Nothing is left to ask once this sign-in has given the code.
+    if (signInOf(session)?.secondStepAt) return next();
 
     // Staff reach organisations they do not belong to, under those organisations' rules.
     const staff = who.isStaff || (who.staffPolicies?.length ?? 0) > 0;
     const asked = staff ? await named(c) : null;
-    const list = await standings(deps.db, {
-      userId: session.userId,
-      signIn,
-      ...(asked && { alsoFor: [...asked] }),
-    });
-    const held = heldOf(list, signIn);
+    const alsoFor = [...(asked ?? [])];
+    const held = await heldFrom(deps.db, session, alsoFor);
+    c.set("twoStepAsked", { held, alsoFor });
     if (held.size === 0) return next();
     for (const orgId of asked ?? (await named(c)))
       if (held.has(orgId))
