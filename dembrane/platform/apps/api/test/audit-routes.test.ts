@@ -10,6 +10,7 @@ import {
   CREATES,
   EXCLUDED_ROUTES,
   FAILED_ANSWERS,
+  isAgentRoute,
   KINDS,
   MUTATING_METHODS,
   NAMED_ACTIONS,
@@ -19,6 +20,7 @@ import {
   paramKind,
   ROUTE_REFS,
   SETTING_OBJECTS,
+  UNRECORDED_READS,
 } from "@dembrane/audit";
 import { createAuth } from "@dembrane/auth";
 import { loadConfig, publicValues } from "@dembrane/config";
@@ -75,11 +77,13 @@ const OTHER_PARAMS = new Set([
   "filename",
   "grant",
   "id",
+  "index",
   "invoice_id",
   "key",
   "label",
   "language",
   "membership_id",
+  "messageId",
   "node_id",
   "number",
   "object_id",
@@ -88,6 +92,7 @@ const OTHER_PARAMS = new Set([
   "report_id",
   "req_id",
   "request_id",
+  "revision_id",
   "role_id",
   "target_id",
   "target_type",
@@ -115,6 +120,22 @@ test("every audit rule names a route the API has", () => {
   ])
     expect(Object.keys(rules).filter((key) => !routes.has(key))).toEqual([]);
   expect([...PERSONAL_ROUTES].filter((key) => !routes.has(key))).toEqual([]);
+});
+
+test("every read is recorded, or named as holding no content", () => {
+  const unrecorded = new Set(Object.values(UNRECORDED_READS).flat());
+  const reads = [...routes].filter((route) => route.startsWith("GET "));
+  // Agent routes are recorded from the tools they run, and sign-in routes by their own check.
+  const own = (route: string) => {
+    const pattern = route.slice("GET ".length);
+    return isAgentRoute(pattern) || pattern.startsWith("/api/auth/");
+  };
+  const silent = reads.filter(
+    (route) => !own(route) && !(route in AUDITED_READS) && !unrecorded.has(route),
+  );
+  expect(silent).toEqual([]);
+  expect([...unrecorded].filter((route) => !routes.has(route))).toEqual([]);
+  expect([...unrecorded].filter((route) => route in AUDITED_READS)).toEqual([]);
 });
 
 test("every param of a recorded route says where it acts, or is known not to", () => {
@@ -181,6 +202,7 @@ test("every object an entry can name has words", () => {
     "action",
     "block",
     "filename",
+    "index",
     "key",
     "label",
     "language",
@@ -188,6 +210,7 @@ test("every object an entry can name has words", () => {
     "provider",
     "target_type",
     "template",
+    "token",
     "topic_key",
   ]);
   const named = recordedRoutes().flatMap((route) => {
@@ -205,7 +228,8 @@ test("every object an entry can name has words", () => {
     ...sent,
     ...Object.values(CREATES),
     ...Object.values(SETTING_OBJECTS),
-    ...KINDS,
+    // These two only say where a request acts: no entry names an object of their kind.
+    ...KINDS.filter((kind) => kind !== "analysis_snapshot" && kind !== "public_report"),
   ]);
   expect([...types].filter((type) => !NAMED_OBJECTS.has(type))).toEqual([]);
 });

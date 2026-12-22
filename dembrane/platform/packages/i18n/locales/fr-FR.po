@@ -1943,6 +1943,38 @@ msgid "audit.action.transcript.view"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.assistant.view"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.view"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.view"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.view"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.view"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.view"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.view"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_view"
+msgstr ""
+
+#. js-lingui-explicit-id
 msgid "audit.action.transcript.search"
 msgstr ""
 

@@ -1948,6 +1948,38 @@ msgid "audit.action.transcript.view"
 msgstr "View transcript"
 
 #. js-lingui-explicit-id
+msgid "audit.action.assistant.view"
+msgstr "View assistant notes"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.view"
+msgstr "View canvas"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.view"
+msgstr "View Popcorn results"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.view"
+msgstr "View presentation results"
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.view"
+msgstr "View map"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.view"
+msgstr "View analysis results"
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.view"
+msgstr "View verified outcome"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_view"
+msgstr "View support messages"
+
+#. js-lingui-explicit-id
 msgid "audit.action.transcript.search"
 msgstr "Search transcripts"
 

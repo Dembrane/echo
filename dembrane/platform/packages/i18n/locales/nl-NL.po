@@ -1943,6 +1943,38 @@ msgid "audit.action.transcript.view"
 msgstr "Transcript bekijken"
 
 #. js-lingui-explicit-id
+msgid "audit.action.assistant.view"
+msgstr "Notities van de assistent bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.view"
+msgstr "Canvas bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.view"
+msgstr "Popcorn-resultaten bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.view"
+msgstr "Presentatieresultaten bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.view"
+msgstr "Kaart bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.view"
+msgstr "Analyseresultaten bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.view"
+msgstr "Geverifieerd resultaat bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_view"
+msgstr "Supportberichten bekijken"
+
+#. js-lingui-explicit-id
 msgid "audit.action.transcript.search"
 msgstr "Transcripten doorzoeken"
 

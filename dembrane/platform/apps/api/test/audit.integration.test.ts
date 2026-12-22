@@ -1267,8 +1267,69 @@ run("the organisation audit trail, through the whole API", () => {
       `${all}&fields=id,*`,
     ])
       expect([path, await read(path)]).toEqual([path, ["transcript.view"]]);
-    for (const path of [all, `${all}&fields=id,title&include_chunks=n`, `${one}/chunks?fields=id`])
+    // A list that names no fields carries summaries.
+    expect(await read(all)).toEqual(["conversation.summary_view"]);
+    for (const path of [`${all}&fields=id,title&include_chunks=n`, `${one}/chunks?fields=id`])
       expect([path, await read(path)]).toEqual([path, []]);
+  });
+
+  test("a screen that shows anything made from conversations is on record", async () => {
+    let n = 0;
+    const read = async (path: string) => {
+      const r = await send("GET", path, from(`198.51.100.${++n}`, { as: people.admin }));
+      if (r.res.status !== 200) throw new Error(`error: ${path} ${r.res.status} ${r.text}`);
+      return r.entries.map((e) => [e.action, e.org_id]);
+    };
+    const project = harbour.project;
+    for (const [path, action] of [
+      ["/api/home/search?query=harbour", "transcript.search"],
+      [
+        `/api/v2/bff/conversations?project_id=${project}&fields=id,summary`,
+        "conversation.summary_view",
+      ],
+      [`/api/v2/bff/conversations/monitor?project_id=${project}`, "transcript.view"],
+      [`/api/agentic/projects/${project}/monitor`, "transcript.view"],
+      [`/api/agentic/projects/${project}/conversations`, "conversation.summary_view"],
+      [`/api/agentic/projects/${project}/conversations?transcript_query=ferry`, "transcript.view"],
+      [`/api/agentic/projects/${project}/memory`, "assistant.view"],
+      [`/api/v2/bff/memory/project/${project}`, "assistant.view"],
+      [`/api/v2/bff/analysis/projects/${project}/objects`, "analysis.view"],
+      [`/api/v2/bff/map/projects/${project}`, "map.view"],
+      [`/api/verify/artifacts/${conversation}`, "verify.view"],
+    ] as const)
+      expect([path, await read(path)]).toEqual([path, [[action, harbour.org]]]);
+    // Names and counts say nothing that was said.
+    for (const path of [
+      `/api/v2/bff/conversations?project_id=${project}&fields=id,title,participant_name`,
+      `/api/v2/bff/conversations/count?project_id=${project}`,
+      `/api/v2/bff/chats?project_id=${project}`,
+    ])
+      expect([path, await read(path)]).toEqual([path, []]);
+  });
+
+  test("a published result opened without signing in is in its organisation's trail", async () => {
+    const token = "published-link-token-000000000000000000000";
+    const [report] = await sql`
+      insert into project_report (project_id, kind, status, content, public_token, date_created)
+      values (${harbour.project}, 'popcorn', 'published', '', ${token}, now()) returning id`;
+    await sql`
+      insert into canvas_config_revision (id, report_id, popcorn_settings, created_at)
+      values (${newId()}, ${report?.id}, '{"public":true}'::json, now())`;
+    const r = await send(
+      "GET",
+      `/api/v2/popcorn/public/${token}/data/bundle.json`,
+      from("198.51.100.200"),
+    );
+    expect([r.res.status, r.text.slice(0, 200)]).toEqual([200, expect.any(String)]);
+    expect(only(r.entries)).toMatchObject({
+      action: "popcorn.view",
+      actor_kind: "participant",
+      org_id: harbour.org,
+      project_id: harbour.project,
+      object_id: null,
+    });
+    expect(JSON.stringify(r.entries)).not.toContain(token);
+    await sql`delete from project_report where id = ${report?.id}`;
   });
 
   test("opening a conversation is a summary view, or a transcript view if it carries one", async () => {

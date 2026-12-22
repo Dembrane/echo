@@ -23,6 +23,8 @@ export const KINDS = [
   "artifact",
   "agentic_run",
   "analysis_run",
+  "analysis_snapshot",
+  "public_report",
   "billing_account",
   "license",
   "demo",
@@ -55,6 +57,7 @@ const PARAM_KINDS: Readonly<Record<string, Kind>> = {
   canvas_id: "report",
   popcorn_id: "report",
   presentation_id: "report",
+  snapshot_id: "analysis_snapshot",
   tag_id: "tag",
   insight_id: "insight",
   memory_id: "memory",
@@ -71,6 +74,9 @@ const PARAM_KINDS: Readonly<Record<string, Kind>> = {
 export function paramKind(pattern: string, param: string): Kind | null {
   if (param === "run_id")
     return pattern.startsWith("/api/v2/bff/analysis/") ? "analysis_run" : "agentic_run";
+  // The token of a published link names the report behind it.
+  if (param === "token")
+    return pattern.startsWith("/api/v2/popcorn/public/") ? "public_report" : null;
   // A feedback report is not a project report.
   if (param === "report_id" && pattern.startsWith("/api/v2/feedback/")) return null;
   if (param === "id") {
@@ -93,14 +99,21 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
   exact: "invoice",
   req: "access_request",
   request: "access_request",
+  revision: "item",
+  message: "item",
 };
 
-/** Params that look like ids but count something inside the object before them. */
-const COUNTERS: ReadonlySet<string> = new Set(["number"]);
+/**
+ * Params that are no object's id: they count something inside the object before them, or
+ * are a secret that must never be kept.
+ */
+const NOT_OBJECTS: ReadonlySet<string> = new Set(["number", "index", "token"]);
 
 /** The type an entry gives the object a route param names; null when it names none. */
 export function objectType(pattern: string, name: string): string | null {
-  if (COUNTERS.has(name)) return null;
+  if (NOT_OBJECTS.has(name)) return null;
+  if (name === "snapshot_id") return "item";
+  if (name === "messageId") return "item";
   const kind = paramKind(pattern, name);
   if (name === "id") {
     const segment = pattern.split("/:id")[0]?.split("/").at(-1) ?? "item";
@@ -218,6 +231,8 @@ const viaEither = (table: SQL, id: string) => sql`
   where t.id = ${id}::uuid limit 1`;
 
 function query(kind: Kind, id: string): SQL | null {
+  if (kind === "public_report")
+    return viaProject(sql`project_report t`, sql`t.project_id`, sql`t.public_token = ${id}`);
   if (kind === "report") {
     if (!SERIAL.test(id)) return null;
     return viaProject(sql`project_report t`, sql`t.project_id`, sql`t.id = ${id}::bigint`);
@@ -247,6 +262,8 @@ function query(kind: Kind, id: string): SQL | null {
       return viaProject(sql`project_agentic_run t`, sql`t.project_id`, sql`t.id = ${id}::uuid`);
     case "analysis_run":
       return viaProject(sql`analysis_run t`, sql`t.project_id`, sql`t.id = ${id}::uuid`);
+    case "analysis_snapshot":
+      return viaProject(sql`analysis_snapshot t`, sql`t.project_id`, sql`t.id = ${id}::uuid`);
     case "artifact":
       return viaProject(
         sql`conversation_artifact a join conversation t on t.id = a.conversation_id`,

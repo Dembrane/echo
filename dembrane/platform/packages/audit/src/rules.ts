@@ -554,7 +554,7 @@ export interface ReadRule {
    * A read that can also carry what was said. It is a transcript view when the query asks
    * for that text, or when this field of the answer holds some.
    */
-  readonly transcript?: { readonly asked: (query: Query) => boolean; readonly field: string };
+  readonly transcript?: { readonly asked: (query: Query) => boolean; readonly field?: string };
 }
 
 export const READ_REPEAT_MS = 10 * 60_000;
@@ -582,8 +582,13 @@ const names = (v: string | undefined) => (v ?? "").split(",").map((f) => f.trim(
 /** Chunk fields that hold what was said. A chunk read naming no fields returns it too. */
 const CHUNK_TEXT = new Set(["*", "transcript", "raw_transcript", "segments", "diarization"]);
 const CONVERSATION_TEXT = new Set(["*", "merged_transcript"]);
+/** What makes a conversation list a read of what was said. */
+const LISTED = new Set([...CONVERSATION_TEXT, "summary"]);
 
-/** Transcripts, summaries, chats, audio, reports and exports: reading these is recorded. */
+/**
+ * Reads that answer with what participants said or anything made from it, and exports.
+ * A new read belongs here or in UNRECORDED_READS.
+ */
 export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
   "GET /api/v2/bff/conversations/:conversation_id/chunks": {
     action: "transcript.view",
@@ -600,14 +605,108 @@ export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
     repeats: true,
     transcript: { asked: (q) => asks(q.include_chunks), field: "merged_transcript" },
   },
+  // Names no fields, or their summary: the answer carries summaries.
   "GET /api/v2/bff/conversations": {
-    action: "transcript.view",
+    action: "conversation.summary_view",
     repeats: true,
-    when: (q) => asks(q.include_chunks) || names(q.fields).some((f) => CONVERSATION_TEXT.has(f)),
+    when: (q) => !q.fields || asks(q.include_chunks) || names(q.fields).some((f) => LISTED.has(f)),
+    transcript: {
+      asked: (q) => asks(q.include_chunks) || names(q.fields).some((f) => CONVERSATION_TEXT.has(f)),
+    },
   },
   "GET /api/v2/bff/chat-messages": { action: "chat.view", repeats: true },
   "GET /api/agentic/chats/:chat_id/messages": { action: "chat.view", repeats: true },
   "GET /api/agentic/runs/:run_id/events": { action: "chat.view", repeats: true },
+  "GET /api/home/search": { action: "transcript.search", repeats: true },
+  "GET /api/agentic/projects/:project_id/conversations": {
+    action: "conversation.summary_view",
+    repeats: true,
+    transcript: { asked: (q) => Boolean(q.transcript_query) },
+  },
+  "GET /api/agentic/projects/:project_id/focused-conversations": {
+    action: "conversation.summary_view",
+    repeats: true,
+  },
+  // The live monitor carries the latest words of each recording.
+  "GET /api/agentic/projects/:project_id/monitor": { action: "transcript.view", repeats: true },
+  "GET /api/v2/bff/conversations/monitor": { action: "transcript.view", repeats: true },
+  "GET /api/v2/bff/conversations/monitor/stream": { action: "transcript.view", repeats: true },
+  "GET /api/agentic/runs/:run_id": { action: "chat.view", repeats: true },
+  "GET /api/agentic/chats/:project_chat_id/latest-run": { action: "chat.view", repeats: true },
+  "GET /api/chats/:chat_id/suggestions": { action: "chat.view", repeats: true },
+  "GET /api/agentic/projects/:project_id/insights": { action: "assistant.view", repeats: true },
+  "GET /api/agentic/projects/:project_id/memory": { action: "assistant.view", repeats: true },
+  "GET /api/v2/bff/memory/project/:project_id": { action: "assistant.view", repeats: true },
+  "GET /api/v2/bff/memory/workspace/:workspace_id": { action: "assistant.view", repeats: true },
+  "GET /api/v2/bff/canvases/:canvas_id": { action: "canvas.view", repeats: true },
+  "GET /api/v2/bff/canvases/:canvas_id/generations": { action: "canvas.view", repeats: true },
+  "GET /api/agentic/projects/:project_id/canvases/:canvas_id": {
+    action: "canvas.view",
+    repeats: true,
+  },
+  "GET /api/agentic/projects/:project_id/canvases/:canvas_id/history": {
+    action: "canvas.view",
+    repeats: true,
+  },
+  "GET /api/v2/bff/popcorn/:popcorn_id/view/data/bundle.json": {
+    action: "popcorn.view",
+    repeats: true,
+  },
+  "GET /api/v2/popcorn/public/:token/data/bundle.json": { action: "popcorn.view", repeats: true },
+  "GET /api/v2/popcorn/public/:token/audience": { action: "popcorn.view", repeats: true },
+  "GET /api/v2/popcorn/public/:token/map": { action: "popcorn.view", repeats: true },
+  "GET /api/v2/bff/present/:presentation_id/audience": {
+    action: "presentation.view",
+    repeats: true,
+  },
+  "GET /api/v2/bff/present/:presentation_id/map": { action: "presentation.view", repeats: true },
+  "GET /api/v2/bff/present/:presentation_id/draft/audience": {
+    action: "presentation.view",
+    repeats: true,
+  },
+  "GET /api/v2/bff/present/:presentation_id/draft/map": {
+    action: "presentation.view",
+    repeats: true,
+  },
+  "GET /api/v2/bff/present/:presentation_id/deck/data/bundle.json": {
+    action: "presentation.view",
+    repeats: true,
+  },
+  "GET /api/v2/bff/present/:presentation_id/draft/deck/data/bundle.json": {
+    action: "presentation.view",
+    repeats: true,
+  },
+  "GET /api/v2/bff/map/projects/:project_id": { action: "map.view", repeats: true },
+  "GET /api/v2/bff/map/projects/:project_id/graph": { action: "map.view", repeats: true },
+  "GET /api/v2/bff/map/results/:result_id/groups": { action: "map.view", repeats: true },
+  "GET /api/v2/bff/map/results/:result_id/fact-checks": { action: "map.view", repeats: true },
+  "GET /api/v2/bff/analysis/runs/:run_id": { action: "analysis.view", repeats: true },
+  "GET /api/v2/bff/analysis/projects/:project_id/runs": { action: "analysis.view", repeats: true },
+  "GET /api/v2/bff/analysis/projects/:project_id/objects": {
+    action: "analysis.view",
+    repeats: true,
+  },
+  "GET /api/v2/bff/analysis/projects/:project_id/objects/:object_id/revisions": {
+    action: "analysis.view",
+    repeats: true,
+  },
+  "GET /api/v2/bff/analysis/snapshots/:snapshot_id/revisions/:revision_id/lineage": {
+    action: "analysis.view",
+    repeats: true,
+  },
+  "GET /api/verify/artifacts/:conversation_id": { action: "verify.view", repeats: true },
+  "GET /api/verify/artifact/:artifact_id": { action: "verify.view", repeats: true },
+  "GET /api/v2/admin/support/tickets": { action: "support.ticket_view", repeats: true },
+  "GET /api/v2/support/tickets/:id": { action: "support.ticket_view", repeats: true },
+  "GET /api/v2/support/tickets/:id/messages/:messageId/attachments/:index": {
+    action: "support.ticket_view",
+    repeats: true,
+  },
+  "GET /api/v2/admin/support/tickets/:id": { action: "support.ticket_view", repeats: true },
+  "GET /api/v2/admin/support/tickets/:id/messages/:messageId/attachments/:index": {
+    action: "support.ticket_view",
+    repeats: true,
+  },
   "GET /api/conversations/:conversation_id/transcript": { action: "transcript.download" },
   "GET /api/projects/:project_id/transcripts": { action: "transcript.export" },
   "GET /api/conversations/:conversation_id/content": { action: "audio.download", repeats: true },
@@ -650,6 +749,246 @@ export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
   "GET /api/v2/feedback/attachments/:report_id/:filename": {
     action: "feedback.attachment_download",
   },
+};
+
+/**
+ * Reads that answer with nothing anyone said: names, settings, counts and the like, by why.
+ * Agent and sign-in routes are recorded from what they do, not listed.
+ */
+export const UNRECORDED_READS: Readonly<Record<string, readonly string[]>> = {
+  "service health, public configuration and agent sign-in discovery": [
+    "GET /.well-known/oauth-authorization-server/api/mcp",
+    "GET /.well-known/oauth-protected-resource/api/mcp",
+    "GET /api/conversations/health/stream",
+    "GET /api/health",
+    "GET /config.json",
+    "GET /health",
+    "GET /ready",
+    "GET /ready/worker",
+  ],
+  "names and settings of workspaces, projects and their tools": [
+    "GET /api/agentic/projects/:project_id/canvases",
+    "GET /api/agentic/projects/:project_id/chats",
+    "GET /api/agentic/projects/:project_id/chats/:chat_id/canvas-activity",
+    "GET /api/agentic/projects/:project_id/dismissed-insights",
+    "GET /api/agentic/projects/:project_id/goal",
+    "GET /api/agentic/projects/:project_id/methodologies",
+    "GET /api/agentic/projects/:project_id/reports",
+    "GET /api/agentic/projects/:project_id/settings",
+    "GET /api/chats/:chat_id/context",
+    "GET /api/projects/:project_id/reports",
+    "GET /api/projects/:project_id/reports/latest",
+    "GET /api/projects/:project_id/webhooks",
+    "GET /api/projects/:project_id/webhooks/copyable",
+    "GET /api/templates/prompt-templates",
+    "GET /api/v2/bff/canvases",
+    "GET /api/v2/bff/chats",
+    "GET /api/v2/bff/chats/:chat_id",
+    "GET /api/v2/bff/conversation-project-tags",
+    "GET /api/v2/bff/conversations/live",
+    "GET /api/v2/bff/methodologies",
+    "GET /api/v2/bff/methodologies/:methodology_id",
+    "GET /api/v2/bff/popcorn",
+    "GET /api/v2/bff/popcorn/:popcorn_id",
+    "GET /api/v2/bff/popcorn/:popcorn_id/versions",
+    "GET /api/v2/bff/present/:presentation_id/draft",
+    "GET /api/v2/bff/present/projects/:project_id",
+    "GET /api/v2/bff/projects",
+    "GET /api/v2/bff/projects/:project_id/goal",
+    "GET /api/v2/bff/tags",
+    "GET /api/v2/orgs",
+    "GET /api/v2/orgs/:org_id",
+    "GET /api/v2/orgs/:org_id/ai-providers",
+    "GET /api/v2/orgs/:org_id/discoverable-workspaces",
+    "GET /api/v2/orgs/:org_id/projects",
+    "GET /api/v2/orgs/:org_id/workspaces",
+    "GET /api/v2/project-templates",
+    "GET /api/v2/projects/:project_id",
+    "GET /api/v2/projects/:project_id/ai-provider",
+    "GET /api/v2/projects/:project_id/bff",
+    "GET /api/v2/projects/:project_id/recording",
+    "GET /api/v2/workspaces",
+    "GET /api/v2/workspaces/:workspace_id/projects",
+    "GET /api/v2/workspaces/:workspace_id/settings",
+  ],
+  "pictures, and page shells that fetch their data from another route": [
+    "GET /api/assets/:file_id",
+    "GET /api/v2/bff/popcorn/:popcorn_id/view/",
+    "GET /api/v2/bff/popcorn/:popcorn_id/view/flow/",
+    "GET /api/v2/bff/popcorn/:popcorn_id/view/illustrations/:file",
+    "GET /api/v2/bff/popcorn/:popcorn_id/view/logo.png",
+    "GET /api/v2/bff/present/:presentation_id/deck/",
+    "GET /api/v2/bff/present/:presentation_id/deck/illustrations/:file",
+    "GET /api/v2/bff/present/:presentation_id/deck/logo.png",
+    "GET /api/v2/bff/present/:presentation_id/draft/deck/",
+    "GET /api/v2/bff/present/:presentation_id/draft/deck/illustrations/:file",
+    "GET /api/v2/bff/present/:presentation_id/draft/deck/logo.png",
+    "GET /api/v2/popcorn/public/:token",
+    "GET /api/v2/popcorn/public/:token/",
+    "GET /api/v2/popcorn/public/:token/illustrations/:file",
+    "GET /api/v2/popcorn/public/:token/logo.png",
+  ],
+  "counts and progress": [
+    "GET /api/conversations/:conversation_id/counts",
+    "GET /api/conversations/:conversation_id/token-count",
+    "GET /api/participant/:project_id/report/views",
+    "GET /api/projects/:project_id/participants/count",
+    "GET /api/projects/:project_id/reports/:report_id/needs-update",
+    "GET /api/projects/:project_id/reports/:report_id/progress",
+    "GET /api/projects/:project_id/reports/:report_id/views",
+    "GET /api/stats/",
+    "GET /api/v2/bff/analysis/projects/:project_id/results/last-opened",
+    "GET /api/v2/bff/analysis/recipes",
+    "GET /api/v2/bff/conversations/:conversation_id/chunk-count",
+    "GET /api/v2/bff/conversations/count",
+    "GET /api/v2/bff/conversations/remaining-count",
+    "GET /api/v2/bff/present/:presentation_id/updates",
+    "GET /api/v2/bff/reports/:report_id/timeline",
+    "GET /api/v2/me/notifications/unread-count",
+    "GET /api/v2/orgs/:org_id/usage",
+    "GET /api/v2/projects/:project_id/conversation-usage",
+    "GET /api/v2/workspaces/:workspaceId/seat-estimate",
+    "GET /api/v2/workspaces/:workspace_id/free-allowance",
+    "GET /api/v2/workspaces/:workspace_id/usage",
+  ],
+  "a participant's own conversation and published report links, in the portal": [
+    "GET /api/participant/:project_id/report/latest",
+    "GET /api/participant/projects/:project_id",
+    "GET /api/participant/projects/:project_id/conversations/:conversation_id",
+    "GET /api/participant/projects/:project_id/conversations/:conversation_id/chunks",
+    "GET /api/participant/projects/:project_id/conversations/:conversation_id/replies",
+    "GET /api/participant/report/unsubscribe/eligibility",
+    "GET /api/verify/topics/:project_id",
+  ],
+  "people, roles, invitations, sign-in rules and agent connections": [
+    "GET /api/templates/quick-access",
+    "GET /api/v2/agent-access/authorize-requests/:id",
+    "GET /api/v2/agent-access/grants",
+    "GET /api/v2/agent-access/organisations",
+    "GET /api/v2/agent-access/organisations/:org/grants",
+    "GET /api/v2/agent-access/servers",
+    "GET /api/v2/auth/invite-status",
+    "GET /api/v2/orgs/:org_id/access-report",
+    "GET /api/v2/orgs/:org_id/members",
+    "GET /api/v2/orgs/:org_id/pending-invites",
+    "GET /api/v2/orgs/:org_id/roles",
+    "GET /api/v2/orgs/:org_id/session-policy",
+    "GET /api/v2/orgs/:org_id/sign-in",
+    "GET /api/v2/orgs/:org_id/sign-in/impact",
+    "GET /api/v2/orgs/:org_id/two-step",
+    "GET /api/v2/projects/:project_id/invites",
+    "GET /api/v2/projects/:project_id/members",
+    "GET /api/v2/workspaces/:workspace_id/access-requests",
+    "GET /api/v2/workspaces/:workspace_id/support-access/requests",
+  ],
+  "the audit trail and the records of deletion": [
+    "GET /api/user-settings/audit-logs",
+    "GET /api/user-settings/audit-logs/options",
+    "GET /api/v2/agent-access/audit",
+    "GET /api/v2/orgs/:org_id/audit-retention",
+    "GET /api/v2/orgs/:org_id/audit-retention/preview",
+    "GET /api/v2/orgs/:org_id/deletion/log",
+    "GET /api/v2/orgs/:org_id/deletion/settings",
+    "GET /api/v2/orgs/:org_id/deletion/settings/preview",
+    "GET /api/v2/orgs/:org_id/deletion/workspaces",
+    "GET /api/v2/projects/:project_id/deletion-notices",
+    "GET /api/v2/workspaces/:workspace_id/deletion/bulk/options",
+    "GET /api/v2/workspaces/:workspace_id/deletion/log",
+    "GET /api/v2/workspaces/:workspace_id/deletion/recently-deleted",
+    "GET /api/v2/workspaces/:workspace_id/deletion/settings",
+  ],
+  "the person's own account, inbox and notes": [
+    "GET /api/user-settings/me",
+    "GET /api/v2/bff/memory/user",
+    "GET /api/v2/me",
+    "GET /api/v2/me/announcements",
+    "GET /api/v2/me/invites",
+    "GET /api/v2/me/invites/by-hash",
+    "GET /api/v2/me/notifications",
+    "GET /api/v2/me/session",
+    "GET /api/v2/me/two-step",
+  ],
+  "billing, offers, signing and training": [
+    "GET /api/v2/account/signing-requests",
+    "GET /api/v2/account/tasks-summary",
+    "GET /api/v2/billing-accounts/:account_id/billing-details",
+    "GET /api/v2/billing-accounts/:account_id/estimate",
+    "GET /api/v2/billing-accounts/:account_id/invoices",
+    "GET /api/v2/billing-accounts/:account_id/overview",
+    "GET /api/v2/orgs/:orgId/account",
+    "GET /api/v2/orgs/:orgId/account/billing",
+    "GET /api/v2/orgs/:orgId/account/documents/:docId",
+    "GET /api/v2/orgs/:orgId/account/documents/:docId/invite",
+    "GET /api/v2/orgs/:orgId/account/documents/:docId/legal/:kind",
+    "GET /api/v2/orgs/:orgId/account/room",
+    "GET /api/v2/orgs/:orgId/account/room/invite",
+    "GET /api/v2/orgs/:org_id/billing",
+    "GET /api/v2/orgs/:org_id/referral-ledger",
+    "GET /api/v2/training/catalog",
+    "GET /api/v2/training/licenses/me",
+    "GET /api/v2/training/orgs/:org_id/roster",
+    "GET /api/v2/workspaces/:workspace_id/tier/preview-downgrade",
+    "GET /api/v2/workspaces/tier-capacities",
+  ],
+  "dembrane staff screens about accounts and operations": [
+    "GET /api/v2/admin/accounts",
+    "GET /api/v2/admin/accounts/:orgId",
+    "GET /api/v2/admin/accounts/:orgId/documents/:docId",
+    "GET /api/v2/admin/accounts/:orgId/documents/:docId/fields",
+    "GET /api/v2/admin/accounts/:orgId/room",
+    "GET /api/v2/admin/accounts/offer-templates",
+    "GET /api/v2/admin/ai-costs",
+    "GET /api/v2/admin/at-risk",
+    "GET /api/v2/admin/billing-rollup",
+    "GET /api/v2/admin/external-led-orgs",
+    "GET /api/v2/admin/free-limits",
+    "GET /api/v2/admin/orgs/:org_id/ai-providers",
+    "GET /api/v2/admin/orgs/:org_id/workspaces",
+    "GET /api/v2/admin/payments",
+    "GET /api/v2/admin/pricing-configurations",
+    "GET /api/v2/admin/referral-ledger",
+    "GET /api/v2/admin/support/metrics",
+    "GET /api/v2/admin/support/people",
+    "GET /api/v2/admin/support/people/:userId/workspaces",
+    "GET /api/v2/admin/support/staff",
+    "GET /api/v2/admin/trainings",
+    "GET /api/v2/admin/trainings/:training_id/licenses",
+    "GET /api/v2/admin/trainings/orgs/:org_id/roster",
+    "GET /api/v2/admin/workspaces/:workspace_id/join-support",
+    "GET /api/v2/admin/workspaces/:workspace_id/members",
+    "GET /api/v2/admin/workspaces/:workspace_id/support-access/request",
+  ],
+  "invented sample and demo content": [
+    "GET /api/v2/admin/accounts/demos",
+    "GET /api/v2/admin/accounts/demos/:demoId",
+    "GET /api/v2/admin/accounts/demos/:demoId/deck/:language",
+    "GET /api/v2/admin/accounts/demos/:demoId/deck/:language/",
+    "GET /api/v2/admin/accounts/demos/:demoId/deck/:language/data/bundle.json",
+    "GET /api/v2/admin/accounts/demos/:demoId/deck/:language/events",
+    "GET /api/v2/admin/accounts/demos/:demoId/deck/:language/illustrations/:file",
+    "GET /api/v2/admin/accounts/demos/:demoId/deck/:language/logo.png",
+    "GET /api/v2/bff/popcorn/sample/view/",
+    "GET /api/v2/bff/popcorn/sample/view/data/bundle.json",
+    "GET /api/v2/bff/popcorn/sample/view/illustrations/:file",
+    "GET /api/v2/bff/popcorn/sample/view/logo.png",
+  ],
+  "live-update signals that carry ids only": [
+    "GET /api/v2/bff/canvases/:canvas_id/events",
+    "GET /api/v2/bff/map/projects/:project_id/events",
+    "GET /api/v2/bff/popcorn/:popcorn_id/events",
+    "GET /api/v2/bff/popcorn/:popcorn_id/view/events",
+    "GET /api/v2/bff/present/:presentation_id/deck/events",
+    "GET /api/v2/bff/present/:presentation_id/draft/deck/events",
+    "GET /api/v2/popcorn/public/:token/events",
+    "GET /api/v2/workspaces/:workspace_id/support-access/events",
+  ],
+  "ticket subjects and dembrane's own feedback": [
+    "GET /api/v2/feedback/responses",
+    "GET /api/v2/feedback/responses/admin",
+    "GET /api/v2/support/subjects",
+    "GET /api/v2/support/summary",
+    "GET /api/v2/support/tickets",
+  ],
 };
 
 /** Agent tools, by the name the tool log uses. Others are `agent.<tool>`. */
@@ -746,14 +1085,17 @@ export const ROUTE_REFS: Readonly<Record<string, readonly string[]>> = {
   "POST /api/v2/projects/bulk-move": ["project_ids", "target_workspace_id"],
   "POST /api/v2/bff/conversations/:conversation_id/move": ["target_project_id"],
   "GET /api/v2/bff/conversations": ["project_id"],
+  "GET /api/v2/bff/conversations/monitor": ["project_id"],
+  "GET /api/v2/bff/conversations/monitor/stream": ["project_id"],
   "GET /api/v2/bff/chat-messages": ["chat_id"],
   "GET /api/user-settings/audit-logs/export": ["org_id"],
 };
 
-/** Requests from the participant portal, recorded as a participant when nobody is signed in. */
+/** Requests from the room and the portal, recorded as a participant when nobody is signed in. */
 export const isParticipantRoute = (pattern: string) =>
   pattern.startsWith("/api/participant/") ||
   pattern.startsWith("/api/verify/") ||
+  pattern.startsWith("/api/v2/popcorn/public/") ||
   pattern === "/api/conversations/:conversation_id/get-reply";
 
 export const isAgentRoute = (pattern: string) =>
