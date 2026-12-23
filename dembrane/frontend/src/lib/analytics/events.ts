@@ -87,6 +87,7 @@ export interface AnalyticsEvents {
 	};
 	login_rate_limit_shown: { retry_after_s: number };
 	login_blocked_shown: NoProps;
+	login_microsoft_started: NoProps;
 
 	// Onboarding.
 	onboarding_step_viewed: { step: OnboardingStep };

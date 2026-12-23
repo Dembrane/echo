@@ -53,7 +53,7 @@ Druk op "Gesprekken selecteren" op de pagina "Gesprekken", vink de gesprekken aa
 Onderaan een gesprekspagina vind je:
 
 - "Verplaatsen naar een ander project": verplaatst één gesprek (met zijn tags, chats en resultaten) naar een ander project dat je kunt bewerken. Gesprekken kunnen niet in of uit een werkruimte voor een externe klant.
-- "Gesprek verwijderen": verwijdert het gesprek voorgoed (alleen beheerders en leden). Een gesprek verwijderen geeft geen uren terug van de 5 uur per maand op het gratis abonnement. Verwijderde audio blijft meetellen onder "Verwijderd" in het projectgebruik.
+- "Gesprek verwijderen": haalt het gesprek uit elke lijst (alleen beheerders en leden). Een werkruimtebeheerder kan het terugzetten via [verwijderde gegevens](./deleted-data.nl-NL.md), zolang de hersteltermijn van je organisatie loopt. Een gesprek verwijderen geeft geen uren terug van de 5 uur per maand op het gratis abonnement.
 
 Transcripten of audio exporteren:
 

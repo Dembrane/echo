@@ -25,6 +25,7 @@ Nieuw in de console? Begin bij [de staffconsole](./admin-panel-overview.nl-NL.md
 | Een demo bouwen, een offerte sturen, ondertekenen, taken en vragen volgen | [Klantaccounts](./customer-accounts.nl-NL.md) |
 | Supporttickets van klanten sorteren, beantwoorden en oplossen | [Supporttickets](./support-tickets.nl-NL.md) |
 | In de werkruimte van een klant kijken om te helpen | [Supporttoegang](./support-access.nl-NL.md) |
+| De tweestapsverificatie resetten van iemand die die kwijt is | [Tweestapsverificatie resetten](./two-step-reset.nl-NL.md) |
 | Een training plannen en licenties toekennen | [Trainingen en licenties](./trainings-and-licences.nl-NL.md) |
 
 ## Gerelateerd

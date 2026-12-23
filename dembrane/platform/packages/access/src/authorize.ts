@@ -1,6 +1,7 @@
 import { ForbiddenError, NotFoundError } from "@dembrane/core";
+import { isOrgHeld } from "./held";
 import { type OrgPolicy, orgRoleHas } from "./org";
-import { meetsTier, type Policy, roleHas, TIER_REQUIRED } from "./policies";
+import { meetsTier, type Policy, TIER_REQUIRED } from "./policies";
 import {
   type Principal,
   type ProjectAccess,
@@ -29,7 +30,7 @@ export class Access {
   ): Promise<ProjectAccess> {
     const access = await resolveProject(this.store, projectId, who, now);
     if (!access) throw new NotFoundError("project.not_found");
-    check(access.role, policy, access.extra, access.tier, access.limitedTo);
+    check(access.policies, policy, access.tier, access.limitedTo);
     return access;
   }
 
@@ -38,6 +39,8 @@ export class Access {
    * for workspaces. A member whose role lacks the policy: 403.
    */
   async org(who: Principal, orgId: string, policy: OrgPolicy): Promise<{ role: string }> {
+    if (isOrgHeld(orgId))
+      throw new ForbiddenError("two_step.required", { params: { org_id: orgId } });
     const role = who.appUserId ? await this.store.orgRole(orgId, who.appUserId) : null;
     if (!role) throw new NotFoundError("organisation.not_found");
     if (!orgRoleHas(role, policy))
@@ -53,21 +56,20 @@ export class Access {
   ): Promise<WorkspaceAccess> {
     const access = await resolveWorkspace(this.store, workspaceId, who, now);
     if (!access) throw new NotFoundError("workspace.not_found");
-    check(access.role, policy, access.extra, access.workspace.tier, access.limitedTo);
+    check(access.policies, policy, access.workspace.tier, access.limitedTo);
     return access;
   }
 }
 
 function check(
-  role: ProjectAccess["role"],
+  policies: ReadonlySet<Policy>,
   policy: Policy,
-  extra: readonly Policy[],
   tier: string | null,
   limitedTo?: ReadonlySet<Policy>,
 ) {
   if (limitedTo && !limitedTo.has(policy))
     throw new ForbiddenError("access.support_session_limited");
-  if (!roleHas(role, policy, extra))
+  if (!policies.has(policy))
     throw new ForbiddenError("access.forbidden", { message: NO_PERMISSION });
   const required = TIER_REQUIRED[policy];
   if (required && !meetsTier(tier, required)) {

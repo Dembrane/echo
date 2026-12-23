@@ -3,16 +3,28 @@ import { schema } from "@dembrane/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { bearer, emailOTP, twoFactor } from "better-auth/plugins";
+import { bearer, emailOTP } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
+import {
+  deliverReset,
+  type OrgSignInOptions,
+  orgSignIn,
+  refuseOtherProviders,
+  refuseSecondStep,
+  sessionAuthenticatedAt,
+  sessionTenant,
+} from "./org-sign-in";
 import {
   DEVICE_ID_HEADER,
   holdFor,
   type OnOverlap,
   oneBrowser,
   recordHeld,
+  recordSignIn,
   STAFF_KEY_PREFIX,
 } from "./overlap";
+import { answers } from "./routes";
+import { sessionSecondStep, twoStepRules, twoStepSignIn } from "./second-step";
 
 export interface AuthOptions {
   readonly db: Db;
@@ -47,6 +59,8 @@ export interface AuthOptions {
    * the token and redirects to the dashboard page the request named with `?token=`.
    */
   readonly sendResetPassword?: (email: string, url: string, token: string) => Promise<void>;
+  /** Told when a reset link sent without waiting for it did not go out. */
+  readonly onResetNotSent?: (err: unknown) => void;
   /**
    * Directus role every new signup gets while Directus tables still back foreign keys.
    * Null reads Directus's public registration role, so each environment keeps its own.
@@ -57,6 +71,8 @@ export interface AuthOptions {
    * again when they choose another device to sign out. For analytics; never awaited.
    */
   readonly onOverlap?: OnOverlap;
+  /** Sign-in with an organisation's own Microsoft Entra ID tenant (org-sign-in.ts). */
+  readonly orgSignIn?: OrgSignInOptions;
 }
 
 /**
@@ -70,6 +86,7 @@ export const AUTH_CLIENT_IP_HEADER = "x-client-ip";
  * Passwords keep the argon2id hashes Directus wrote, so nobody resets at cutover.
  */
 export function createAuth(opts: AuthOptions) {
+  const loginURL = opts.orgSignIn?.loginURL ?? `${opts.trustedOrigins[0] ?? opts.baseURL}/login`;
   const auth = betterAuth({
     appName: "dembrane",
     secret: opts.secret,
@@ -102,7 +119,12 @@ export function createAuth(opts: AuthOptions) {
         verify: ({ hash, password }) => Bun.password.verify(password, hash),
       },
       sendResetPassword: async ({ user, url, token }) => {
-        await opts.sendResetPassword?.(user.email, url, token);
+        await deliverReset(
+          opts.db,
+          user.email,
+          async () => opts.sendResetPassword?.(user.email, url, token),
+          (err) => opts.onResetNotSent?.(err),
+        );
       },
       revokeSessionsOnPasswordReset: true,
       // The link came to the inbox, so it verifies the email as a code sign-in does, and
@@ -170,11 +192,19 @@ export function createAuth(opts: AuthOptions) {
       expiresIn: 7 * 24 * 3600,
       updateAge: 24 * 3600,
       // Set by the server only (overlap.ts): the browser, whether the session is still
-      // waiting for the person to sign out another device, and when it was last used.
+      // Set by the server only (overlap.ts): the browser, whether the session is still
+      // waiting for the person to sign out another device, when it was last used, when the
+      // person last did something (session-policy.ts), the Microsoft tenant it came through
+      // and when a provider says they last signed in there (org-sign-in.ts).
       additionalFields: {
+        ssoTenantId: { type: "string", required: false, input: false },
+        authenticatedAt: { type: "date", required: false, input: false },
         deviceId: { type: "string", required: false, input: false },
         held: { type: "boolean", required: false, defaultValue: false, input: false },
         lastSeenAt: { type: "date", required: false, input: false },
+        lastActiveAt: { type: "date", required: false, input: false },
+        secondStepAt: { type: "date", required: false, input: false },
+        providerSecondStep: { type: "boolean", required: false, defaultValue: false, input: false },
       },
     },
     advanced: {
@@ -200,13 +230,18 @@ export function createAuth(opts: AuthOptions) {
           await opts.sendCode(email, otp, type);
         },
       }),
-      twoFactor({ issuer: "dembrane" }),
+      twoStepSignIn({ loginURL }),
+      twoStepRules(opts.db),
       bearer(),
       oneBrowser({ db: opts.db, onOverlap: opts.onOverlap }),
+      orgSignIn(opts.db, { ...opts.orgSignIn, loginURL }),
     ],
     databaseHooks: {
       user: {
         create: {
+          before: async (user, ctx) => {
+            await refuseOtherProviders(opts.db, ctx?.path, async () => user.email);
+          },
           // Until the contract phase, every user also has the directus_users row the rest
           // of the schema points at. The app_user row is not made here: creating it is what
           // completes onboarding (POST /api/v2/onboarding/complete), which /me reports.
@@ -239,6 +274,16 @@ export function createAuth(opts: AuthOptions) {
           before: async (session, ctx) => {
             if (isStaffKeyAgent(session.userAgent))
               throw new APIError("FORBIDDEN", { message: "Sign-in is not available" });
+            await refuseOtherProviders(opts.db, ctx?.path, async () => {
+              const [user] = await opts.db
+                .select({ email: schema.auth_user.email })
+                .from(schema.auth_user)
+                .where(eq(schema.auth_user.id, session.userId))
+                .limit(1);
+              return user?.email;
+            });
+            const ssoTenantId = sessionTenant(ctx, session);
+            await refuseSecondStep(opts.db, ctx?.path, session.userId, ssoTenantId);
             const [row] = await opts.db
               .select({ status: schema.directus_users.status })
               .from(schema.directus_users)
@@ -251,10 +296,24 @@ export function createAuth(opts: AuthOptions) {
               session.userId,
               ctx?.headers ?? ctx?.request?.headers,
             );
-            return { data: { ...session, ...hold, lastSeenAt: new Date() } };
+            const now = new Date();
+            return {
+              data: {
+                ...session,
+                ...hold,
+                ssoTenantId,
+                authenticatedAt: sessionAuthenticatedAt(ctx, session),
+                ...sessionSecondStep(ctx, session),
+                lastSeenAt: now,
+                lastActiveAt: now,
+              },
+            };
           },
           after: async (session) => {
-            if (typeof session.deviceId !== "string") return;
+            if (typeof session.deviceId !== "string") {
+              await recordSignIn(opts.db, session.userId);
+              return;
+            }
             // Sign-ins can create sessions concurrently. Serialize the final capacity
             // check per account before returning a usable sign-in to the browser.
             const deviceId = session.deviceId;
@@ -277,7 +336,10 @@ export function createAuth(opts: AuthOptions) {
                   .where(eq(schema.auth_session.id, session.id));
               return hold.held;
             });
-            if (!held) return;
+            if (!held) {
+              await recordSignIn(opts.db, session.userId);
+              return;
+            }
             await recordHeld(
               opts.db,
               { id: session.id, userId: session.userId, deviceId: session.deviceId },
@@ -290,8 +352,11 @@ export function createAuth(opts: AuthOptions) {
   });
   return {
     ...auth,
-    // /api/auth is for a person's own sign-in; API keys are not accepted there.
+    // /api/auth is for a person's own sign-in, by the routes listed in routes.ts; API keys
+    // are not accepted there.
     handler: async (request: Request): Promise<Response> => {
+      if (!answers(request.method, new URL(request.url).pathname, Boolean(opts.google)))
+        return Response.json({ code: "NOT_FOUND", message: "Not found" }, { status: 404 });
       const found = await auth.api.getSession({
         headers: request.headers,
         query: { disableRefresh: true },

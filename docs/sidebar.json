@@ -73,6 +73,10 @@
         "title": "Review & export transcripts"
       },
       {
+        "path": "users/host/deleted-data.md",
+        "title": "Restore deleted data"
+      },
+      {
         "path": "users/host/troubleshooting-transcripts-and-summaries.md",
         "title": "Fix transcript & summary issues"
       },
@@ -103,6 +107,30 @@
       {
         "path": "users/host/tiers-billing-and-usage.md",
         "title": "Check usage, plans & invoices"
+      },
+      {
+        "path": "users/host/sign-in-with-microsoft.md",
+        "title": "Log in with Microsoft"
+      },
+      {
+        "path": "users/host/require-two-step-sign-in.md",
+        "title": "Require two-step sign-in"
+      },
+      {
+        "path": "users/host/session-timeouts.md",
+        "title": "Set session time-outs"
+      },
+      {
+        "path": "users/host/custom-roles.md",
+        "title": "Make your own roles"
+      },
+      {
+        "path": "users/host/access-report.md",
+        "title": "Review who has access"
+      },
+      {
+        "path": "users/host/audit-log-retention.md",
+        "title": "Read & keep the audit log"
       },
       {
         "path": "users/host/account-and-settings.md",

@@ -145,7 +145,7 @@ export function popcornRoutes(deps: PopcornRoutesDeps) {
     gate();
     const who = requireUser(c);
     const { query } = await p.validate(c.req, { query: { project_id: p.required(p.str()) } });
-    await popcornProject(ad, who, query.project_id, "project:read");
+    await popcornProject(ad, who, query.project_id, "report:view");
     const report = await d.store.popcornReport(query.project_id);
     if (report) return c.json({ popcorn: await payload(report) });
     return c.json({ popcorn: null, readiness: await readiness(d.store, query.project_id) });

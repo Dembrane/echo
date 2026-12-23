@@ -112,6 +112,31 @@ async function embedFonts(doc: PDFDocument) {
 /** A date's and a PDF's metadata must not change the bytes of the same render. */
 const EPOCH = new Date("2026-01-01T00:00:00Z");
 
+/** How one table of a text document is set: its type size and each column's share. */
+export interface TableShape {
+  readonly size?: number;
+  readonly columns?: readonly number[];
+}
+
+/**
+ * A line that ends in an address glued to the text before it ("Hosting:https://x.eu"): the
+ * text and the address, split where the last such address starts. Scanned by hand, because
+ * a regular expression for it backtracks badly on long lines.
+ */
+function gluedLink(l: string): [string, string] | null {
+  let lastSpace = -1;
+  for (let j = l.length - 1; j >= 0; j--)
+    if (/\s/.test(l[j] as string)) {
+      lastSpace = j;
+      break;
+    }
+  for (let i = l.lastIndexOf("http"); i >= lastSpace + 2; i = l.lastIndexOf("http", i - 1)) {
+    const scheme = l.startsWith("https://", i) ? 8 : l.startsWith("http://", i) ? 7 : 0;
+    if (scheme && l.length > i + scheme) return [l.slice(0, i), l.slice(i)];
+  }
+  return null;
+}
+
 class Writer {
   page: PDFPage;
   y: number;
@@ -164,11 +189,14 @@ class Writer {
     for (const para of this.clean(text, font).split("\n")) {
       let line = "";
       for (const whole of para.split(/ +/)) {
-        // A word wider than the line (a hash, a long address) breaks between characters.
+        // A word wider than the line (an id, a hash, a long address) breaks after the last
+        // hyphen that fits, and between characters when it has none.
         let word = whole;
         while (this.width(word, size, font) > maxWidth && word.length > 1) {
           let n = word.length - 1;
           while (n > 1 && this.width(word.slice(0, n), size, font) > maxWidth) n--;
+          const hyphen = word.lastIndexOf("-", n - 1);
+          if (hyphen > 0) n = hyphen + 1;
           if (line) lines.push(line);
           lines.push(word.slice(0, n));
           line = "";
@@ -234,15 +262,23 @@ class Writer {
     this.y -= 10;
   }
 
-  /** Columns of wrapped cells; the header row is muted and repeats on a new page. */
-  table(header: string[], rows: string[][], size = 8.5) {
-    const n = header.length;
+  /**
+   * Columns of wrapped cells; the header row is muted and repeats on a new page. Columns
+   * are equal unless `shape` gives each its share of the width.
+   */
+  table(header: string[], rows: string[][], shape: TableShape = {}) {
+    const size = shape.size ?? 8.5;
     const total = A4[0] - 2 * MARGIN;
     const pad = 6;
-    const colW = total / n;
+    const shares = shape.columns?.length === header.length ? shape.columns : header.map(() => 1);
+    const sum = shares.reduce((a, b) => a + b, 0);
+    const widths = shares.map((s) => (total * s) / sum);
+    const left = widths.map((_, i) => MARGIN + widths.slice(0, i).reduce((a, b) => a + b, 0));
     const lead = size * 1.35;
     const drawRow = (cells: string[], color: typeof INK) => {
-      const wrapped = cells.map((c) => this.wrap(c, size, this.regular, colW - pad));
+      const wrapped = cells.map((c, i) =>
+        this.wrap(c, size, this.regular, (widths[i] ?? total) - pad),
+      );
       const h = Math.max(...wrapped.map((w) => w.length)) * lead + pad;
       if (this.y - h < MARGIN) {
         this.newPage();
@@ -251,7 +287,7 @@ class Writer {
       wrapped.forEach((lines, i) => {
         lines.forEach((line, j) => {
           this.page.drawText(line, {
-            x: MARGIN + i * colW,
+            x: left[i] ?? MARGIN,
             y: this.y - size - j * lead,
             size,
             font: this.regular,
@@ -441,9 +477,10 @@ export function legalBlocks(body: string): LegalBlock[] {
   let listOpen = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] as string;
-    const md = /^(#{1,3})\s+(.*)$/.exec(line);
+    const md = /^(#{1,3})\s(.*)$/.exec(line);
     if (md) {
-      out.push({ kind: "heading", level: md[1] === "#" ? 1 : 2, text: md[2] as string });
+      const text = (md[2] as string).trimStart();
+      out.push({ kind: "heading", level: md[1] === "#" ? 1 : 2, text });
       listOpen = false;
       continue;
     }
@@ -470,8 +507,8 @@ export function legalBlocks(body: string): LegalBlock[] {
       for (; j < lines.length; j++) {
         const l = lines[j] as string;
         if (j >= i + labels && /^(Article \d+|Annex [IVX]+)\.\s|^#/.test(l)) break;
-        const link = /^(.*\S)(https?:\/\/\S+)$/.exec(l);
-        if (link) run.push(link[1] as string, link[2] as string);
+        const link = gluedLink(l);
+        if (link) run.push(link[0], link[1]);
         else run.push(l);
       }
       // The header is as many labels as make the cells after it fill whole rows; a short
@@ -486,7 +523,8 @@ export function legalBlocks(body: string): LegalBlock[] {
       listOpen = false;
       continue;
     }
-    const clause = /^(\d+\.\d+\.?)\s+(.*)$/.exec(line);
+    const numbered = /^(\d+\.\d+\.?)\s(.*)$/.exec(line);
+    const clause = numbered && [numbered[0], numbered[1], (numbered[2] as string).trimStart()];
     if (listOpen && !clause && !isLabel(line)) {
       out.push({ kind: "item", text: line });
       listOpen = /;$/.test(line) || isDefinition(line);
@@ -537,14 +575,21 @@ export interface SignedBy {
 /**
  * A text document (a DPA, a plan) as a PDF. With `signing`, a signing block follows the
  * text and its blanks are the document's fields. With `signed`, dembrane's signature,
- * applied when the document is sent, follows the customer's blanks, filled in.
+ * applied when the document is sent, follows the customer's blanks, filled in. `tables`
+ * sets the text's tables, in the order they appear.
  */
 export async function textPdf(
   title: string,
   body: string,
-  opts: { signing: boolean; language: Language; signed?: SignedBy | null },
+  opts: {
+    signing: boolean;
+    language: Language;
+    signed?: SignedBy | null;
+    tables?: readonly TableShape[];
+  },
 ): Promise<RenderedPdf> {
   const w = await start();
+  let table = 0;
   w.text(title, { bold: true, size: brand.type.print.display, gap: 14 });
   for (const block of legalBlocks(body)) {
     switch (block.kind) {
@@ -579,7 +624,7 @@ export async function textPdf(
         break;
       case "table":
         w.space(2);
-        w.table(block.header, block.rows);
+        w.table(block.header, block.rows, opts.tables?.[table++]);
         break;
       default:
         w.text(block.text, { size: 9.5, gap: 5 });

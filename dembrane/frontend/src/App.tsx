@@ -24,6 +24,8 @@ import { watchForNewVersion } from "./lib/appVersion";
 import { errorCode } from "./lib/errors/read";
 import { detectAndEmitPilotBlock } from "./lib/pilotBlock";
 import { queryRetry } from "./lib/queryRetry";
+import { sessionEnd } from "./lib/sessionEnd";
+import { noteTwoStepRefusal } from "./lib/twoStepRefused";
 
 // Gated at runtime by ENABLE_AGENTATION (config.ts), not at build time, so no
 // per-deploy env var is needed. The chunk stays lazy: environments where the
@@ -52,7 +54,8 @@ import { cssVariablesResolver, theme } from "./theme";
 // A tab left on screen never refocuses, so the session check would never rerun. If the
 // server confirms the session is gone, Protected signs out, which also stops every poll.
 const recheckSessionOnExpiry = (error: unknown) => {
-	if (errorCode(error) === "auth.session_expired")
+	const code = errorCode(error);
+	if (code === "auth.session_expired" || code === "session.timed_out")
 		// Several polls can fail together; keep one check running instead of restarting it.
 		void queryClient.invalidateQueries(
 			{ queryKey: ["auth", "session"] },
@@ -74,18 +77,26 @@ const queryClient = new QueryClient({
 	},
 	mutationCache: new MutationCache({
 		onError: (error, _variables, _context, mutation) => {
+			noteTwoStepRefusal(error);
 			if (detectAndEmitPilotBlock(error)) return;
 			recheckSessionOnExpiry(error);
 			if (mutation.options.onError) return;
+			// The login page says why the session ended.
+			if (sessionEnd.timedOut?.()) return;
 			if (mutation.meta?.errorToast === false) return;
 			void notifyError(error);
 		},
 	}),
 	queryCache: new QueryCache({
 		onError: (error) => {
+			noteTwoStepRefusal(error);
 			detectAndEmitPilotBlock(error);
 			recheckSessionOnExpiry(error);
-			if (errorCode(error) === "auth.session_expired") void notifyError(error);
+			if (
+				errorCode(error) === "auth.session_expired" &&
+				!sessionEnd.timedOut?.()
+			)
+				void notifyError(error);
 		},
 	}),
 });

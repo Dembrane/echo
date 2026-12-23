@@ -10,6 +10,7 @@ import { canvas } from "./canvas";
 import { chat } from "./chat";
 import { conversation } from "./conversation";
 import { demo } from "./demo";
+import { destruction } from "./destruction";
 import { document } from "./document";
 import { feedback } from "./feedback";
 import { field } from "./field";
@@ -32,14 +33,18 @@ import { question } from "./question";
 import { rate_limit } from "./rate_limit";
 import { report } from "./report";
 import { request } from "./request";
+import { role } from "./role";
 import { room } from "./room";
+import { session } from "./session";
 import { share_gate } from "./share_gate";
+import { sso } from "./sso";
 import { staff } from "./staff";
 import { support } from "./support";
 import { tag } from "./tag";
 import { task } from "./task";
 import { template } from "./template";
 import { training } from "./training";
+import { two_step } from "./two_step";
 import type { CodeSpec, ErrorAudience, SpecParams } from "./types";
 import { upload } from "./upload";
 import { validation } from "./validation";
@@ -56,12 +61,14 @@ export const ERROR_CATALOG = {
   ...field,
   ...validation,
   ...auth,
+  ...session,
   ...access,
   ...internal,
   ...rate_limit,
   ...account,
   ...invite,
   ...member,
+  ...role,
   ...organisation,
   ...workspace,
   ...project,
@@ -87,6 +94,7 @@ export const ERROR_CATALOG = {
   ...notification,
   ...announcement,
   ...training,
+  ...two_step,
   ...billing,
   ...pricing,
   ...document,
@@ -97,6 +105,8 @@ export const ERROR_CATALOG = {
   ...privacy,
   ...question,
   ...room,
+  ...destruction,
+  ...sso,
   ...support,
   ...share_gate,
 } as const;

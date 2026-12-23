@@ -1,6 +1,6 @@
 import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { membershipColumns, schema, standingRole } from "@dembrane/db";
 import { lockOrgCreate } from "@dembrane/tenancy";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
 
@@ -382,7 +382,7 @@ export function inviteStorage(db: Conn) {
 
     async workspaceMemberships(workspaceId: string, userId: string, opts: { activeOnly: boolean }) {
       return db
-        .select()
+        .select(membershipColumns)
         .from(workspace_membership)
         .where(
           and(
@@ -424,7 +424,7 @@ export function inviteStorage(db: Conn) {
     /** Roles of the user's active memberships across the org's live workspaces. */
     async workspaceRolesInOrg(orgId: string, userId: string) {
       const rows = await db
-        .select({ role: workspace_membership.role })
+        .select({ role: standingRole })
         .from(workspace_membership)
         .innerJoin(workspace, eq(workspace.id, workspace_membership.workspace_id))
         .where(
@@ -441,10 +441,19 @@ export function inviteStorage(db: Conn) {
     /** False when a concurrent request already wrote the active row. */
     async createMembership(
       table: "org" | "workspace",
-      row: { orgId?: string; workspaceId?: string; userId: string; role: string; source?: string },
+      row: {
+        orgId?: string;
+        workspaceId?: string;
+        userId: string;
+        role: string;
+        source?: string;
+        /** Who let the person in; null when nobody known did. The access report shows it. */
+        grantedBy?: string | null;
+      },
       now: Date,
     ): Promise<boolean> {
       const iso = now.toISOString();
+      const granted = { granted_by: row.grantedBy ?? null, granted_at: iso };
       try {
         if (table === "org") {
           await db.insert(org_membership).values({
@@ -452,6 +461,7 @@ export function inviteStorage(db: Conn) {
             org_id: row.orgId as string,
             user_id: row.userId,
             role: row.role,
+            ...granted,
             created_at: iso,
             updated_at: iso,
           });
@@ -462,6 +472,7 @@ export function inviteStorage(db: Conn) {
             user_id: row.userId,
             role: row.role,
             source: row.source ?? "direct",
+            ...granted,
             created_at: iso,
             updated_at: iso,
           });
@@ -476,20 +487,33 @@ export function inviteStorage(db: Conn) {
     async updateMembership(
       table: "org" | "workspace",
       id: string,
-      patch: { deleted_at?: string | null; role?: string; source?: string },
+      patch: {
+        deleted_at?: string | null;
+        role?: string;
+        source?: string;
+        grantedBy?: string | null;
+      },
       now: Date,
     ): Promise<boolean> {
       const t: MembershipTable = table === "org" ? org_membership : workspace_membership;
       // A revived row starts clean (spec L-14): an old support expiry would lock the person
-      // out silently, and old custom policies would come back with it.
+      // out silently, and old custom policies or a custom role would come back with it.
       const revive =
         patch.deleted_at === null
-          ? { custom_policies: [], ...(table === "workspace" && { expires_at: null }) }
+          ? {
+              custom_policies: [],
+              ...(table === "workspace" && { expires_at: null, custom_role_id: null }),
+            }
           : {};
+      const { grantedBy, ...columns } = patch;
+      const granted =
+        patch.role === undefined
+          ? {}
+          : { granted_by: grantedBy ?? null, granted_at: now.toISOString() };
       try {
         await db
           .update(t)
-          .set({ ...patch, ...revive, updated_at: now.toISOString() })
+          .set({ ...columns, ...revive, ...granted, updated_at: now.toISOString() })
           .where(eq(t.id, id));
         return true;
       } catch (err) {

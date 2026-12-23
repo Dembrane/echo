@@ -7,6 +7,14 @@ import { generateRandomString, symmetricDecrypt, symmetricEncrypt } from "better
 import { and, eq, isNull, ne, notLike, or } from "drizzle-orm";
 import type { Auth } from "./auth";
 import { STAFF_KEY_PREFIX } from "./overlap";
+import { endLapsedBackup } from "./sso/backup";
+import {
+  countCodeAttempt,
+  forgetSecondSteps,
+  markCodesShown,
+  markSecondStep,
+  requiredOfPerson,
+} from "./two-step";
 
 const { auth_user, auth_account, auth_session, auth_two_factor, directus_users } = schema;
 
@@ -129,8 +137,15 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
       };
     },
 
-    /** Completes enrolment when the code matches the stored secret. */
-    async enableTotp(userId: string, code: string): Promise<"ok" | "invalid" | "not_started"> {
+    /**
+     * Completes enrolment when the code matches the stored secret. The session the code came
+     * from has passed two-step by it.
+     */
+    async enableTotp(
+      userId: string,
+      code: string,
+      sessionId: string | null = null,
+    ): Promise<"ok" | "invalid" | "not_started"> {
       const row = await twoFactorRow(userId);
       if (!row) return "not_started";
       if (!(await totpMatches(row.secret, code))) return "invalid";
@@ -139,7 +154,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
       await db.transaction(async (tx) => {
         await tx
           .update(auth_two_factor)
-          .set({ verified: true })
+          .set({ verified: true, setUpAt: new Date() })
           .where(eq(auth_two_factor.id, row.id));
         await tx.update(auth_user).set({ twoFactorEnabled: true }).where(eq(auth_user.id, userId));
         await tx
@@ -147,13 +162,30 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
           .set({ tfa_secret: base32.encode(plain, { padding: false }) })
           .where(eq(directus_users.id, userId));
       });
+      if (sessionId) await markSecondStep(db, sessionId);
       return "ok";
     },
 
+    /** The recovery codes of a person with two-step on, to show them; the showing is noted. */
+    async recoveryCodes(userId: string): Promise<string[]> {
+      const row = await twoFactorRow(userId);
+      if (!row?.verified) return [];
+      const c = await ctx();
+      const plain = await symmetricDecrypt({ key: c.secretConfig, data: row.backupCodes });
+      await markCodesShown(db, userId);
+      return JSON.parse(plain) as string[];
+    },
+
     /** Turns TOTP off after a valid current code, in both places. */
-    async disableTotp(userId: string, code: string): Promise<"ok" | "invalid" | "not_enabled"> {
+    async disableTotp(
+      userId: string,
+      code: string,
+    ): Promise<"ok" | "invalid" | "locked" | "not_enabled" | "required_by_org"> {
       const row = await twoFactorRow(userId);
       if (!row?.verified) return "not_enabled";
+      if (await requiredOfPerson(db, userId)) return "required_by_org";
+      // One count with the sign-in routes; a right code removes the row and the count with it.
+      if (!(await countCodeAttempt(db, userId))) return "locked";
       if (!(await totpMatches(row.secret, code))) return "invalid";
       await db.transaction(async (tx) => {
         await tx.delete(auth_two_factor).where(eq(auth_two_factor.id, row.id));
@@ -162,7 +194,9 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
           .update(directus_users)
           .set({ tfa_secret: null })
           .where(eq(directus_users.id, userId));
+        await endLapsedBackup(tx, userId, "two_step");
       });
+      await forgetSecondSteps(db, userId);
       return "ok";
     },
 

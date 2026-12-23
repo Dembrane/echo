@@ -1,4 +1,4 @@
-import { roleHas } from "@dembrane/access";
+import { DrizzleAccessStore, mayGrantRole, resolveProject, roleHas } from "@dembrane/access";
 import {
   BadRequestError,
   ForbiddenError,
@@ -21,7 +21,7 @@ import type { InviteCtx } from "./accept";
 import { requirePolicy, workspaceAccess } from "./context";
 import { inviteAcceptUrl, inviteHash } from "./hash";
 import { recipientLocale } from "./locale";
-import { grantInviteProjectShare, isOutsider, rank, reconcileOutsider } from "./membership";
+import { grantInviteProjectShare, isOutsider, reconcileOutsider } from "./membership";
 import type { WorkspaceRow } from "./storage";
 
 const INVITE_LIMIT = { name: "workspace_invite", capacity: 20, windowSeconds: 3600 };
@@ -143,7 +143,7 @@ export async function inviteToWorkspace(
   const account = observer ? null : await accountForWorkspace(deps.db, workspaceId);
   if (!observer && accountBlocksSeatAdd(account) === "reactivate_required")
     throw new PaymentRequiredError("billing.plan_inactive");
-  if (rank(role) > rank(access.role)) throw new ForbiddenError("member.role_above_own");
+  if (!mayGrantRole(access, role)) throw new ForbiddenError("member.role_above_own");
 
   let shareProject: { id: string } | null = null;
   if (body.project_id) {
@@ -152,6 +152,17 @@ export async function inviteToWorkspace(
     if (!p || p.deletedAt || p.workspaceId !== workspaceId)
       throw new NotFoundError("project.not_in_workspace");
     if (p.visibility !== "private") throw new BadRequestError("project.share_needs_private");
+    // A custom role shares only a private project it can open itself.
+    if (
+      access.customRole &&
+      !(await resolveProject(
+        new DrizzleAccessStore(deps.db),
+        p.id,
+        { appUserId: me, directusUserId: who.directusUserId },
+        now,
+      ))
+    )
+      throw new NotFoundError("project.not_in_workspace");
     if (!roleHas(role, "project:read"))
       throw new BadRequestError("invite.role_cannot_access_projects", {
         details: {
@@ -203,13 +214,13 @@ export async function inviteToWorkspace(
       reactivated = await store.updateMembership(
         "workspace",
         row.id,
-        { deleted_at: null, role, source: "direct" },
+        { deleted_at: null, role, source: "direct", grantedBy: me },
         now,
       );
     } else {
       await store.createMembership(
         "workspace",
-        { workspaceId, userId: invitee.id, role, source: "direct" },
+        { workspaceId, userId: invitee.id, role, source: "direct", grantedBy: me },
         now,
       );
     }

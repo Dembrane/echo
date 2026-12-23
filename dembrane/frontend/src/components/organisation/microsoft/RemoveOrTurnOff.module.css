@@ -1,0 +1,20 @@
+/* What can be removed or turned off, one row each: what it is, then the way out. */
+.row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 4px 16px;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+	.row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* The button's words line up with the row's. */
+	.row > button {
+		justify-self: start;
+		margin-inline-start: calc(-1 * var(--mantine-spacing-xs));
+	}
+}

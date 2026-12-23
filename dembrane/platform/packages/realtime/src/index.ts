@@ -15,6 +15,7 @@ export {
   OpenStreams,
   openStreams,
   RECHECK_MS,
+  recheckedResponse,
   type SseOptions,
   sseResponse,
 } from "./sse";

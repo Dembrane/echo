@@ -50,6 +50,12 @@ Eén taak per pagina, met de teksten die je op het scherm ziet.
 ### Werkruimte, facturatie en support beheren
 - [Leden uitnodigen en toegang tot de werkruimte beheren](./users/host/managing-your-workspace.nl-NL.md)
 - [Gebruik, abonnementen en facturen bekijken](./users/host/tiers-billing-and-usage.nl-NL.md)
+- [Sessietime-outs instellen](./users/host/session-timeouts.nl-NL.md)
+- [Eigen rollen maken](./users/host/custom-roles.nl-NL.md)
+- [Controleren wie toegang heeft](./users/host/access-report.nl-NL.md)
+- [Het auditlogboek lezen en bewaren](./users/host/audit-log-retention.nl-NL.md)
+- [Inloggen met Microsoft](./users/host/sign-in-with-microsoft.nl-NL.md)
+- [Tweestapsverificatie verplichten](./users/host/require-two-step-sign-in.nl-NL.md)
 - [Je account, inloggen en auditlogboeken beheren](./users/host/account-and-settings.nl-NL.md)
 - [Contact opnemen met support en supporttoegang beheren](./users/host/getting-help.nl-NL.md)
 
@@ -142,6 +148,7 @@ Beknopte feiten, limieten, rollen en instellingen voor elke functie ([volledige 
 - [Beheerde facturatie](./users/staff/managed-and-offline-billing.nl-NL.md)
 - [Gebruik, facturatie en betalingen](./users/staff/usage-and-billing-rollup.nl-NL.md)
 - [Supporttoegang](./users/staff/support-access.nl-NL.md)
+- [Tweestapsverificatie resetten](./users/staff/two-step-reset.nl-NL.md)
 - [Trainingen en licenties](./users/staff/trainings-and-licences.nl-NL.md)
 
 ### Interne ontwikkelaars: werken aan de codebase

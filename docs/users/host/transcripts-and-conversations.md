@@ -52,7 +52,7 @@ Press "Select conversations" on the "Conversations" page, tick the conversations
 At the bottom of a conversation page you will find:
 
 - "Move to another project": moves one conversation (with its tags, chats and outcomes) to another project you can edit. Conversations cannot move into or out of an external-client workspace.
-- "Delete conversation": permanently removes the conversation (admins and members only). Deleting a conversation does not return hours to the free plan's 5 hours per month; deleted audio remains counted under "Deleted" in project usage.
+- "Delete conversation": removes the conversation from every list (admins and members only). A workspace admin can restore it from [deleted data](./deleted-data.md) until your organisation's time to restore has passed. Deleting a conversation does not return hours to the free plan's 5 hours per month.
 
 To export transcripts or audio:
 

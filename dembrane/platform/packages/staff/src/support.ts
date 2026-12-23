@@ -100,7 +100,13 @@ export class SupportAccess {
           await endSupportApprovals(this.d.db, membershipId);
           await this.s.updateMembership(
             membershipId,
-            { deleted_at: null, role: "admin", source: "staff_support", expires_at: expiresIso },
+            {
+              deleted_at: null,
+              role: "admin",
+              custom_role_id: null,
+              source: "staff_support",
+              expires_at: expiresIso,
+            },
             now,
           );
         } else {

@@ -1,4 +1,4 @@
-import { heldForDemo, resolveWorkspace, workspaceReach } from "@dembrane/access";
+import { heldForDemo, mayGrantRole, resolveWorkspace, workspaceReach } from "@dembrane/access";
 import {
   BadRequestError,
   ConflictError,
@@ -130,6 +130,8 @@ export function accessRequestService(deps: TenancyDeps) {
           user_id: member.appUserId,
           role: "admin",
           source: "direct",
+          granted_by: member.appUserId,
+          granted_at: iso(now),
           created_at: iso(now),
           updated_at: iso(now),
         });
@@ -228,12 +230,18 @@ export function accessRequestService(deps: TenancyDeps) {
       await db.transaction(async (tx) => {
         if (!(await activeMembership(tx, ws.id, req.user_id))) {
           const role = (await isOrgBillingOnly(tx, ws.org_id, req.user_id)) ? "billing" : "member";
+          // An approver with a custom role lets someone in only up to their own permissions.
+          const mine = await resolveWorkspace(deps.accessStore, ws.id, member, now);
+          if (mine?.customRole && !mayGrantRole(mine, role))
+            throw new ForbiddenError("member.role_above_own");
           await insertMembership(tx, {
             id: newId(),
             workspace_id: ws.id,
             user_id: req.user_id,
             role,
             source: "direct",
+            granted_by: member.appUserId,
+            granted_at: iso(now),
             created_at: iso(now),
             updated_at: iso(now),
           });

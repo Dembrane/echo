@@ -22,6 +22,7 @@
         "@dembrane/analysis": "workspace:*",
         "@dembrane/analytics": "workspace:*",
         "@dembrane/audio": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/auth": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/canvas": "workspace:*",
@@ -30,6 +31,7 @@
         "@dembrane/conversations": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
+        "@dembrane/destruction": "workspace:*",
         "@dembrane/feedback": "workspace:*",
         "@dembrane/http": "workspace:*",
         "@dembrane/i18n": "workspace:*",
@@ -65,6 +67,8 @@
       },
       "devDependencies": {
         "ai": "^7.0.118",
+        "jose": "^6.2.12",
+        "pdf-lib": "^1.17.1",
         "postgres": "^3.4.9",
       },
     },
@@ -116,12 +120,14 @@
         "@dembrane/analysis": "workspace:*",
         "@dembrane/analytics": "workspace:*",
         "@dembrane/audio": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/canvas": "workspace:*",
         "@dembrane/config": "workspace:*",
         "@dembrane/conversations": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
+        "@dembrane/destruction": "workspace:*",
         "@dembrane/i18n": "workspace:*",
         "@dembrane/llm": "workspace:*",
         "@dembrane/mail": "workspace:*",
@@ -173,6 +179,7 @@
       "name": "@dembrane/account",
       "dependencies": {
         "@dembrane/access": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/auth": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/config": "workspace:*",
@@ -199,6 +206,7 @@
         "@dembrane/access": "workspace:*",
         "@dembrane/account": "workspace:*",
         "@dembrane/analytics": "workspace:*",
+        "@dembrane/auth": "workspace:*",
         "@dembrane/config": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
@@ -220,15 +228,14 @@
         "postgres": "^3.4.9",
         "zod": "^4.1.0",
       },
-      "devDependencies": {
-        "@dembrane/auth": "workspace:*",
-      },
     },
     "packages/agent-access": {
       "name": "@dembrane/agent-access",
       "dependencies": {
         "@dembrane/access": "workspace:*",
         "@dembrane/analytics": "workspace:*",
+        "@dembrane/audit": "workspace:*",
+        "@dembrane/auth": "workspace:*",
         "@dembrane/config": "workspace:*",
         "@dembrane/conversations": "workspace:*",
         "@dembrane/core": "workspace:*",
@@ -331,6 +338,19 @@
     "packages/audio": {
       "name": "@dembrane/audio",
     },
+    "packages/audit": {
+      "name": "@dembrane/audit",
+      "dependencies": {
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "@dembrane/i18n": "workspace:*",
+        "@dembrane/legacy-shape": "workspace:*",
+        "@dembrane/observability": "workspace:*",
+        "@dembrane/queue": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "zod": "^4.1.0",
+      },
+    },
     "packages/auth": {
       "name": "@dembrane/auth",
       "dependencies": {
@@ -339,6 +359,7 @@
         "@dembrane/db": "workspace:*",
         "better-auth": "^1.7.6",
         "drizzle-orm": "^0.45.3",
+        "jose": "^6.2.12",
         "postgres": "^3.4.9",
         "zod": "^4.1.0",
       },
@@ -464,6 +485,26 @@
       },
       "devDependencies": {
         "drizzle-kit": "^0.31.11",
+      },
+    },
+    "packages/destruction": {
+      "name": "@dembrane/destruction",
+      "dependencies": {
+        "@dembrane/access": "workspace:*",
+        "@dembrane/accounts": "workspace:*",
+        "@dembrane/allowance": "workspace:*",
+        "@dembrane/audit": "workspace:*",
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "@dembrane/http": "workspace:*",
+        "@dembrane/i18n": "workspace:*",
+        "@dembrane/observability": "workspace:*",
+        "@dembrane/queue": "workspace:*",
+        "@dembrane/storage": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "hono": "^4.9.0",
+        "postgres": "^3.4.9",
+        "zod": "^4.1.0",
       },
     },
     "packages/feedback": {
@@ -804,6 +845,7 @@
       "dependencies": {
         "@dembrane/access": "workspace:*",
         "@dembrane/account": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
         "@dembrane/http": "workspace:*",
@@ -826,6 +868,8 @@
       "dependencies": {
         "@dembrane/access": "workspace:*",
         "@dembrane/allowance": "workspace:*",
+        "@dembrane/audit": "workspace:*",
+        "@dembrane/auth": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
@@ -836,6 +880,8 @@
         "@dembrane/observability": "workspace:*",
         "@dembrane/projects": "workspace:*",
         "@dembrane/queue": "workspace:*",
+        "@dembrane/ratelimit": "workspace:*",
+        "@dembrane/realtime": "workspace:*",
         "@dembrane/samples": "workspace:*",
         "@dembrane/storage": "workspace:*",
         "drizzle-orm": "^0.45.3",
@@ -993,6 +1039,8 @@
 
     "@dembrane/audio": ["@dembrane/audio@workspace:packages/audio"],
 
+    "@dembrane/audit": ["@dembrane/audit@workspace:packages/audit"],
+
     "@dembrane/auth": ["@dembrane/auth@workspace:packages/auth"],
 
     "@dembrane/billing": ["@dembrane/billing@workspace:packages/billing"],
@@ -1008,6 +1056,8 @@
     "@dembrane/core": ["@dembrane/core@workspace:packages/core"],
 
     "@dembrane/db": ["@dembrane/db@workspace:packages/db"],
+
+    "@dembrane/destruction": ["@dembrane/destruction@workspace:packages/destruction"],
 
     "@dembrane/feedback": ["@dembrane/feedback@workspace:packages/feedback"],
 

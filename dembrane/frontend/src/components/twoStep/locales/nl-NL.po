@@ -1,0 +1,469 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-22 17:20+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: nl-NL\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: data.lacking
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, =0 {Everyone already has two-step sign-in.} one {# member doesn't have it yet.} other {# members don't have it yet.}}"
+msgstr "{0, plural, =0 {Iedereen heeft al tweestapsverificatie.} one {# lid heeft het nog niet.} other {# leden hebben het nog niet.}}"
+
+#. placeholder {0}: closed.length
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{0, plural, one {{closedNames} stays closed until you set it up.} other {{closedNames} stay closed until you set it up.}}"
+msgstr "{0, plural, one {{closedNames} blijft dicht totdat je het instelt.} other {{closedNames} blijven dicht totdat je het instelt.}}"
+
+#. placeholder {0}: named(waiting).length
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{0, plural, one {{names} requires two-step sign-in.} other {{names} require two-step sign-in.}}"
+msgstr "{0, plural, one {{names} vereist tweestapsverificatie.} other {{names} vereisen tweestapsverificatie.}}"
+
+#. placeholder {0}: data.lacking
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {# member can put setup off for longer.} other {# members can put setup off for longer.}}"
+msgstr "{0, plural, one {# lid kan het instellen langer uitstellen.} other {# leden kunnen het instellen langer uitstellen.}}"
+
+#. placeholder {0}: member.skips_left ?? 0
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {# skip left} other {# skips left}}"
+msgstr "{0, plural, one {nog # keer overslaan} other {nog # keer overslaan}}"
+
+#. placeholder {0}: data.skips_allowed
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{0, plural, one {They're asked to set it up and can skip # time.} other {They're asked to set it up and can skip # times.}}"
+msgstr "{0, plural, one {Ze krijgen de vraag om het in te stellen en kunnen # keer overslaan.} other {Ze krijgen de vraag om het in te stellen en kunnen # keer overslaan.}}"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{done} of {total} members have two-step sign-in"
+msgstr "{done} van de {total} leden hebben tweestapsverificatie"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{first} and {last}"
+msgstr "{first} en {last}"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+#~ msgid "{names} requires two-step sign-in."
+#~ msgstr "{names} vereist tweestapsverificatie."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "{skipsLeft, plural, one {You can skip this # more time. A skip lasts for the rest of today.} other {You can skip this # more times. A skip lasts for the rest of today.}}"
+msgstr "{skipsLeft, plural, one {Je kunt dit nog # keer overslaan. Overslaan geldt voor de rest van vandaag.} other {Je kunt dit nog # keer overslaan. Overslaan geldt voor de rest van vandaag.}}"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{targetName} is logged out everywhere and sets it up again at their next login."
+msgstr "{targetName} wordt overal uitgelogd en stelt het bij de volgende keer inloggen opnieuw in."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "{total, plural, one {# member can open this organisation without it.} other {# members can open this organisation without it.}}"
+msgstr "{total, plural, one {# lid kan deze organisatie zonder openen.} other {# leden kunnen deze organisatie zonder openen.}}"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "A Microsoft login counts when it reports a second step."
+msgstr "Een Microsoft-login telt als die een tweede stap meldt."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+#~ msgid "A Microsoft login that reports a second step."
+#~ msgstr "Een Microsoft-login die een tweede stap meldt."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Account settings"
+msgstr "Accountinstellingen"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow fewer skips"
+msgstr "Minder keer overslaan toestaan"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow fewer skips?"
+msgstr "Minder keer overslaan toestaan?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow more skips"
+msgstr "Vaker overslaan toestaan"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Allow more skips?"
+msgstr "Vaker overslaan toestaan?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+#~ msgid "An authenticator app, with recovery codes."
+#~ msgstr "Een authenticator-app, met herstelcodes."
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "Any recovery codes you have now stop working."
+msgstr "Herstelcodes die je nu hebt, werken dan niet meer."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Authenticator app or Microsoft"
+msgstr "Authenticator-app of Microsoft"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Authenticator app, with recovery codes."
+msgstr "Authenticator-app, met herstelcodes."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Confirmed by {confirmedBy} on {confirmedOn}."
+msgstr "Bevestigd door {confirmedBy} op {confirmedOn}."
+
+#: src/components/twoStep/RecoveryCodes.tsx
+msgid "Copied"
+msgstr "Gekopieerd"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Copy"
+msgstr "Kopiëren"
+
+#: src/components/twoStep/RecoveryCodes.tsx
+msgid "Copy codes"
+msgstr "Codes kopiëren"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Count every Microsoft login"
+msgstr "Elke Microsoft-login meetellen"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Count every Microsoft login?"
+msgstr "Elke Microsoft-login meetellen?"
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
+msgid "Done"
+msgstr "Klaar"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Each skip lasts for the rest of that day."
+msgstr "Overslaan geldt steeds voor de rest van die dag."
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "Voer de 6-cijferige code uit je authenticator-app in."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+#~ msgid "Enter your two-step code"
+#~ msgstr "Voer je code in"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Enter your two-step sign-in code"
+msgstr "Voer je code voor tweestapsverificatie in"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Every Microsoft login counts."
+msgstr "Elke Microsoft-login telt."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "For {microsoftNames}, logging in with Microsoft also counts."
+msgstr "Voor {microsoftNames} telt inloggen met Microsoft ook."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "For everyone in this organisation and its workspaces."
+msgstr "Voor iedereen in deze organisatie en haar werkruimtes."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first confirm below that your Microsoft requires two-step sign-in."
+msgstr "Voor Alleen Microsoft: bevestig eerst hieronder dat jullie Microsoft tweestapsverificatie vereist."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first test the sign-in yourself."
+msgstr "Voor Alleen Microsoft: test het inloggen eerst zelf."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "For Microsoft only, first verify a domain."
+msgstr "Voor Alleen Microsoft: verifieer eerst een domein."
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "Get your recovery codes"
+msgstr "Haal je herstelcodes op"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Help"
+msgstr "Help"
+
+#: src/components/twoStep/HowMet.tsx
+#: src/components/twoStep/HowMet.tsx
+msgid "How members meet it"
+msgstr "Hoe leden eraan voldoen"
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "If you lose your phone, a recovery code gets you in. You haven't been shown any yet."
+msgstr "Raak je je telefoon kwijt, dan kom je met een herstelcode binnen. Je hebt er nog geen gezien."
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
+msgid "Log in again"
+msgstr "Opnieuw inloggen"
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "Log in again to get new recovery codes."
+msgstr "Log opnieuw in om nieuwe herstelcodes te krijgen."
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Log in again to set up two-step sign-in."
+msgstr "Log opnieuw in om tweestapsverificatie in te stellen."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Log out"
+msgstr "Uitloggen"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Logging in with Microsoft also counts."
+msgstr "Inloggen met Microsoft telt ook."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Members are asked for an authenticator code too, until you confirm below that your Microsoft requires two-step sign-in."
+msgstr "Leden wordt ook om een authenticatorcode gevraagd, totdat je hieronder bevestigt dat jullie Microsoft tweestapsverificatie vereist."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members on {onlyDomains} still sign in with Microsoft."
+msgstr "Leden op {onlyDomains} loggen nog steeds in met Microsoft."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members who have used up their skips set it up before they can open this organisation."
+msgstr "Leden die niet meer kunnen overslaan, stellen het in voordat ze deze organisatie kunnen openen."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members who log in with Microsoft aren't asked for a second step by dembrane. Confirm only if your Microsoft asks every one of them."
+msgstr "dembrane vraagt leden die met Microsoft inloggen niet om een tweede stap. Bevestig dit alleen als jullie Microsoft dat bij ieder van hen doet."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Members whose Microsoft login reports no second step set up two-step sign-in in dembrane."
+msgstr "Leden van wie de Microsoft-login geen tweede stap meldt, stellen tweestapsverificatie in dembrane in."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Members with another email address use an authenticator app."
+msgstr "Leden met een ander e-mailadres gebruiken een authenticator-app."
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Microsoft only"
+msgstr "Alleen Microsoft"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Microsoft sign-in is required"
+msgstr "Inloggen met Microsoft is verplicht"
+
+#: src/components/twoStep/NewCodes.tsx
+msgid "New recovery codes"
+msgstr "Nieuwe herstelcodes"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "None"
+msgstr "Geen"
+
+#: src/components/twoStep/CodesDue.tsx
+msgid "Not now"
+msgstr "Niet nu"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Not required"
+msgstr "Niet verplicht"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Not set up"
+msgstr "Niet ingesteld"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgctxt "two-step status"
+msgid "On"
+msgstr "Aan"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Only dembrane support can reset this"
+msgstr "Alleen dembrane support kan dit resetten"
+
+#. placeholder {0}: o.name
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Open {0}"
+msgstr "{0} openen"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Open in your authenticator app"
+msgstr "Openen in je authenticator-app"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Or enter this key:"
+msgstr "Of voer deze sleutel in:"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Our Microsoft requires two-step sign-in, so every Microsoft login counts"
+msgstr "Onze Microsoft vereist tweestapsverificatie, dus elke Microsoft-login telt"
+
+#: src/components/twoStep/HowMet.tsx
+#: src/components/twoStep/HowMet.tsx
+msgid "Owners with two-step sign-in can still use their password"
+msgstr "Eigenaren met tweestapsverificatie kunnen hun wachtwoord blijven gebruiken"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Recovery code"
+msgstr "Herstelcode"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Require two-step sign-in"
+msgstr "Tweestapsverificatie verplichten"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Require two-step sign-in?"
+msgstr "Tweestapsverificatie verplichten?"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Required"
+msgstr "Verplicht"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
+msgstr "Verplicht voor {domains}. Wachtwoorden, codes per e-mail, registreren en wachtwoordherstel staan uit voor deze adressen."
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+msgid "Required, Microsoft only"
+msgstr "Verplicht, alleen Microsoft"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset"
+msgstr "Resetten"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset two-step sign-in"
+msgstr "Tweestapsverificatie resetten"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Reset two-step sign-in?"
+msgstr "Tweestapsverificatie resetten?"
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
+msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
+msgstr "Bewaar deze herstelcodes. Met elke code kun je één keer inloggen als je je telefoon kwijt bent."
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Scan this with an authenticator app, then enter the 6-digit code it shows."
+msgstr "Scan dit met een authenticator-app en voer daarna de 6-cijferige code in die de app toont."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+#~ msgid "Set up"
+#~ msgstr "Ingesteld"
+
+#: src/components/twoStep/HowMet.tsx
+msgid "Set up Microsoft sign-in to require it"
+msgstr "Stel inloggen met Microsoft in om het te verplichten"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+#: src/components/twoStep/SetupStep.tsx
+msgid "Set up two-step sign-in"
+msgstr "Tweestapsverificatie instellen"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Set up with Microsoft"
+msgstr "Ingesteld via Microsoft"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Show all members"
+msgstr "Alle leden tonen"
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "Skip for today"
+msgstr "Vandaag overslaan"
+
+#: src/components/twoStep/TwoStepGate.tsx
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "Something went wrong"
+msgstr "Er ging iets mis"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop counting every Microsoft login?"
+msgstr "Niet meer elke Microsoft-login meetellen?"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop counting it"
+msgstr "Niet meer meetellen"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop requiring it"
+msgstr "Niet meer verplichten"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Stop requiring two-step sign-in?"
+msgstr "Tweestapsverificatie niet meer verplichten?"
+
+#: src/components/twoStep/SetupStep.tsx
+msgid "Tap the QR code to open your authenticator app, then enter the 6-digit code it shows."
+msgstr "Tik op de QR-code om je authenticator-app te openen en voer daarna de code van 6 cijfers in die de app toont."
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "That code didn't work."
+msgstr "Die code werkte niet."
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
+msgid "That password isn't right."
+msgstr "Dat wachtwoord klopt niet."
+
+#: src/components/twoStep/CodeStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "That recovery code didn't work."
+msgstr "Die herstelcode werkte niet."
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "That took too long. Log in again."
+msgstr "Dat duurde te lang. Log opnieuw in."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "They set it up before they can open this organisation again."
+msgstr "Ze stellen het in voordat ze deze organisatie weer kunnen openen."
+
+#: src/components/twoStep/TwoStepScreen.tsx
+msgid "This organisation requires two-step sign-in."
+msgstr "Deze organisatie vereist tweestapsverificatie."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Times a member can skip setup"
+msgstr "Aantal keer dat een lid het instellen kan overslaan"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Too many tries. Wait a moment and try again."
+msgstr "Te veel pogingen. Wacht even en probeer het opnieuw."
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Turn on two-step sign-in for yourself first"
+msgstr "Zet eerst zelf tweestapsverificatie aan"
+
+#: src/components/twoStep/TwoStepSummaryRow.tsx
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Two-step sign-in"
+msgstr "Tweestapsverificatie"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+msgid "Two-step sign-in is required"
+msgstr "Tweestapsverificatie is verplicht"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Use a recovery code"
+msgstr "Een herstelcode gebruiken"
+
+#: src/components/twoStep/CodeStep.tsx
+msgid "Use your authenticator app"
+msgstr "Je authenticator-app gebruiken"
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/CodeStep.tsx
+msgid "Verify code"
+msgstr "Code controleren"
+
+#: src/components/twoStep/OrgTwoStepCard.tsx
+#~ msgid "What counts"
+#~ msgstr "Wat telt"
+
+#: src/components/twoStep/SetupStep.tsx
+#: src/components/twoStep/NewCodes.tsx
+msgid "Your password"
+msgstr "Je wachtwoord"

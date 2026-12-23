@@ -24,6 +24,10 @@ import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { QRCode } from "@/components/common/QRCode";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useTwoStepStatus } from "@/components/twoStep/api";
+import { useTwoStepCatalog } from "@/components/twoStep/i18n";
+import { NewCodes } from "@/components/twoStep/NewCodes";
+import { RecoveryCodes } from "@/components/twoStep/RecoveryCodes";
 import {
 	type GenerateTwoFactorResponse,
 	useDisableTwoFactorMutation,
@@ -68,6 +72,12 @@ export const TwoFactorSettingsCard = ({
 		{ close: closeDisableModal, open: openDisableModal },
 	] = useDisclosure(false);
 
+	const [codesModalOpened, { close: closeCodesModal, open: openCodesModal }] =
+		useDisclosure(false);
+	const status = useTwoStepStatus();
+	// The codes' words live in two-step's own catalog.
+	const codeWords = useTwoStepCatalog();
+
 	const generateSecretMutation = useGenerateTwoFactorMutation();
 	const enableTwoFactorMutation = useEnableTwoFactorMutation();
 	const disableTwoFactorMutation = useDisableTwoFactorMutation();
@@ -79,6 +89,7 @@ export const TwoFactorSettingsCard = ({
 	const [otp, setOtp] = useState("");
 	const [disableOtp, setDisableOtp] = useState("");
 	const [setupStep, setSetupStep] = useState<"password" | "verify">("password");
+	const [shownCodes, setShownCodes] = useState<string[]>([]);
 	const [generatedSecret, setGeneratedSecret] =
 		useState<GenerateTwoFactorResponse | null>(null);
 
@@ -93,6 +104,7 @@ export const TwoFactorSettingsCard = ({
 			setOtp("");
 			setSetupStep("password");
 			setGeneratedSecret(null);
+			setShownCodes([]);
 			resetGenerateSecret();
 			resetEnableTwoFactor();
 		}
@@ -133,11 +145,12 @@ export const TwoFactorSettingsCard = ({
 		if (trimmedOtp.length < 6) return;
 
 		try {
-			await enableTwoFactorMutation.mutateAsync({
+			const { backup_codes } = await enableTwoFactorMutation.mutateAsync({
 				otp: trimmedOtp,
 				secret: generatedSecret.secret,
 			});
-			closeEnableModal();
+			if (backup_codes?.length) setShownCodes(backup_codes);
+			else closeEnableModal();
 		} catch (_error) {
 			// handled in mutation onError
 		}
@@ -156,6 +169,27 @@ export const TwoFactorSettingsCard = ({
 	};
 
 	const renderEnableModalContent = () => {
+		if (shownCodes.length && codeWords) {
+			return (
+				<Stack gap="md" data-testid="two-factor-settings-card-recovery-codes">
+					<Text size="sm">
+						<Trans>
+							Save these recovery codes. Each one logs you in once if you lose
+							your phone.
+						</Trans>
+					</Text>
+					<RecoveryCodes codes={shownCodes} />
+					<Button
+						data-testid="two-factor-settings-card-codes-done-button"
+						variant="filled"
+						onClick={closeEnableModal}
+					>
+						<Trans>Done</Trans>
+					</Button>
+				</Stack>
+			);
+		}
+
 		if (setupStep === "password") {
 			return (
 				<Stack gap="lg">
@@ -250,7 +284,7 @@ export const TwoFactorSettingsCard = ({
 						loading={enableTwoFactorMutation.isPending}
 						disabled={otp.trim().length < 6}
 					>
-						<Trans>Enable 2FA</Trans>
+						<Trans>Turn on</Trans>
 					</Button>
 					<Button
 						data-testid="two-factor-settings-card-start-over-button"
@@ -275,13 +309,12 @@ export const TwoFactorSettingsCard = ({
 					<Group justify="space-between" align="flex-start">
 						<Stack gap="xs">
 							<Title order={4}>
-								<Trans>Two-factor authentication</Trans>
+								<Trans>Two-step sign-in</Trans>
 							</Title>
 							<Text size="sm" c="dimmed" maw={520}>
 								<Trans>
 									Keep access secure with a one-time code from your
-									authenticator app. Toggle two-factor authentication for this
-									account.
+									authenticator app.
 								</Trans>
 							</Text>
 						</Stack>
@@ -301,6 +334,18 @@ export const TwoFactorSettingsCard = ({
 							)}
 						</Stack>
 					</Group>
+
+					{isTwoFactorEnabled && status.data && (
+						<Group>
+							<Button
+								data-testid="two-factor-settings-card-new-codes-button"
+								variant="outline"
+								onClick={openCodesModal}
+							>
+								<Trans>New recovery codes</Trans>
+							</Button>
+						</Group>
+					)}
 
 					{!isTwoFactorEnabled && (
 						<>
@@ -332,9 +377,23 @@ export const TwoFactorSettingsCard = ({
 			</Paper>
 
 			<Modal
+				opened={codesModalOpened}
+				onClose={closeCodesModal}
+				title={<Trans>New recovery codes</Trans>}
+				centered
+			>
+				{codesModalOpened && status.data && (
+					<NewCodes
+						hasPassword={status.data.has_password}
+						onDone={closeCodesModal}
+					/>
+				)}
+			</Modal>
+
+			<Modal
 				opened={enableModalOpened}
 				onClose={closeEnableModal}
-				title={<Trans>Enable two-factor authentication</Trans>}
+				title={<Trans>Turn on two-step sign-in</Trans>}
 				size="lg"
 			>
 				{renderEnableModalContent()}
@@ -343,14 +402,12 @@ export const TwoFactorSettingsCard = ({
 			<Modal
 				opened={disableModalOpened}
 				onClose={closeDisableModal}
-				title={<Trans>Disable two-factor authentication</Trans>}
+				title={<Trans>Turn off two-step sign-in</Trans>}
 				size="md"
 			>
 				<Stack gap="lg">
 					<Text>
-						<Trans>
-							Enter a valid code to turn off two-factor authentication.
-						</Trans>
+						<Trans>Enter a valid code to turn off two-step sign-in.</Trans>
 					</Text>
 
 					<Stack gap="xs">
@@ -383,7 +440,7 @@ export const TwoFactorSettingsCard = ({
 							loading={disableTwoFactorMutation.isPending}
 							disabled={disableOtp.trim().length < 6}
 						>
-							<Trans>Disable 2FA</Trans>
+							<Trans>Turn off</Trans>
 						</Button>
 						<Button
 							data-testid="two-factor-settings-card-cancel-button"

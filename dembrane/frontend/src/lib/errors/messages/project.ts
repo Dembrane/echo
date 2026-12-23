@@ -34,6 +34,11 @@ export const project = {
 		message:
 			"Projects can only move between workspaces with the same billing and data owner. Pick another workspace.",
 	}),
+	"project.move_beyond_role": msg({
+		id: "error.project.move_beyond_role",
+		message:
+			"You can't move this project there: you would get more permissions over it than your role gives you here.",
+	}),
 	"project.move_needs_admin": msg({
 		id: "error.project.move_needs_admin",
 		message:

@@ -90,6 +90,7 @@ can "Remove" any note.
   [support access](./getting-help.md#let-dembrane-staff-into-your-workspace).
 - "Danger zone" holds "Delete this workspace". Delete all projects inside it first, then type
   the workspace name to confirm.
+- "Deleted data" lists what was deleted, and an organisation admin can restore a deleted workspace there. See [deleted data](./deleted-data.md).
 - Project webhooks live inside each project under "Manage" > "Advanced" > "Webhooks".
 
 ## Related

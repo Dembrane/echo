@@ -1,3 +1,5 @@
+import { requiresOrgSignIn } from "@dembrane/auth";
+import { ForbiddenError } from "@dembrane/core";
 import { directusTime } from "@dembrane/http";
 import { localeOfEmail } from "@dembrane/i18n";
 import { EMAIL_RE } from "./email";
@@ -96,6 +98,9 @@ export async function register(
   await deps.limiter.check(REGISTER_LIMIT, ip);
   const email = body.email.trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return;
+  // About the domain, not the person, so the answer stays the same for known and unknown
+  // addresses: nobody makes a password for one that signs in with Microsoft.
+  if (await requiresOrgSignIn(deps.db, email)) throw new ForbiddenError("sso.required");
   const account = accountStorage(deps.db);
 
   let known: "none" | "verified" | "unverified";

@@ -70,7 +70,7 @@ import {
 import { apiJson } from "@/lib/apiJson";
 import { isFreeTierLimitError } from "@/lib/freeTier";
 import { openConfirm } from "@/lib/openConfirm";
-import { isAdminRole, isOutsiderRole } from "@/lib/roles";
+import { isAdminRole, mayCreateProjects } from "@/lib/roles";
 
 type Access = "workspace" | "private";
 
@@ -406,7 +406,7 @@ export const CreateProjectRoute = () => {
 	}
 
 	// Outsiders lack project:create; a deep link lands here instead of a 403 on Create.
-	if (isOutsiderRole(workspace.role)) {
+	if (!mayCreateProjects(workspace)) {
 		return (
 			<Container size="sm" py="xl" px="lg">
 				<Stack

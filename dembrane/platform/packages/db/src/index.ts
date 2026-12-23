@@ -11,6 +11,14 @@ export {
   withDatabase,
 } from "./database-name";
 export {
+  AGGREGATION_LEVEL,
+  type DeletionNote,
+  type DestroyableType,
+  hasLegacySupportRequests,
+  LOOSE_RECORDS,
+  noteDeletion,
+} from "./erasure";
+export {
   inLandscapeRoom,
   inRoomSql,
   LANDSCAPE_REVIEWS,
@@ -20,7 +28,9 @@ export {
   type LandscapeStatus,
   usesAcceptedText,
 } from "./landscape";
+export { membershipColumns, standingRole } from "./membership";
 export {
+  APPEND_ONLY_TABLES,
   ARCHIVE_EXEMPT_ENVS,
   ARCHIVE_SCRIPT,
   ContractArchiveMissing,

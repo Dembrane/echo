@@ -83,15 +83,18 @@ Zet het aan via "Gebruikersinstellingen", "Account en beveiliging", "Tweestapsve
 
 1. Vul "Accountwachtwoord" in en kies "Geheim genereren".
 2. "Scan de QR-code of kopieer het geheim naar je app."
-3. Vul de code in die je app toont en kies "2FA inschakelen".
+3. Vul de code in die je app toont en kies "Aanzetten".
+4. Bewaar de herstelcodes die je ziet. Met elke code log je één keer in als je je telefoon kwijt
+   bent.
 
 Vanaf dan zie je na je wachtwoord "Authenticator-code": "Open je authenticator-app en voer de
 huidige zescijferige code in."
 
 Uitzetten doe je met dezelfde schakelaar. Je hebt een geldige code nodig: "Voer een geldige code in
-om tweestapsverificatie uit te schakelen."
+om tweestapsverificatie uit te zetten."
 
-dembrane toont geen back-upcodes, dus houd je authenticator-app binnen handbereik.
+"Nieuwe herstelcodes" maakt een nieuwe set; de oude werken dan niet meer. Daarvoor vul je je
+wachtwoord in, of, zonder wachtwoord, log je binnen 10 minuten daarvoor in.
 
 ## Wachtwoord
 
@@ -110,7 +113,7 @@ dembrane toont geen back-upcodes, dus houd je authenticator-app binnen handberei
 
 | Onderdeel | Wat erin staat |
 |---|---|
-| "Account en beveiliging" | Je avatar (PNG, JPEG of WebP, maximaal 5 MB, rond bijgesneden), "Weergavenaam", je "E-mail", "Wachtwoord wijzigen", "Tweestapsverificatie" en "Auditlogboeken" |
+| "Account en beveiliging" | Je avatar (PNG, JPEG of WebP, maximaal 5 MB, rond bijgesneden), "Weergavenaam", je "E-mail", "Wachtwoord wijzigen", "Tweestapsverificatie" en "Auditlogboek" |
 | "Mijn toegang" | "Dit is een overzicht van elke organisatie en werkruimte waarvan je lid bent." Het toont per organisatie en werkruimte je rol en het abonnement |
 | "Weergave" | "Thema" ("Systeem", "Licht", "Donker"), "Lettergrootte" en "Taal" |
 | "Assistent" | "Notities die de assistent bijhoudt over hoe je graag werkt, opgeslagen tijdens je chats. Alleen jij ziet ze. Verwijder alles wat je niet wilt bewaren." |
@@ -121,10 +124,10 @@ en Tsjechisch. Je kunt het thema en de taal ook wijzigen via het accountmenu.
 De standaard rechtsgrondslag voor nieuwe projecten is geen persoonlijke instelling. Die wordt per
 werkruimte ingesteld. Zie [data-eigendom en compliance](./data-ownership-and-compliance.nl-NL.md).
 
-## Auditlogboeken
+## Auditlogboek
 
-Onder "Gebruikersinstellingen", "Account en beveiliging" toont het onderdeel "Auditlogboeken"
-recente beveiligings- en accountgebeurtenissen van je account. Gebruik "Auditlogboeken
+Onder "Gebruikersinstellingen", "Account en beveiliging" toont het onderdeel "Auditlogboek"
+recente beveiligings- en accountgebeurtenissen van je account. Gebruik "Auditlogboek
 vernieuwen" om de nieuwste regels op te halen, "Vorige" en "Volgende" om door de geschiedenis te
 bladeren, en "Exporteer" om het logboek te downloaden.
 

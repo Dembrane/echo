@@ -14,7 +14,8 @@ import { isUuid } from "./storage";
  * Canvas access in the order the BFF checked it: the caller must be onboarded and reach the
  * project (404 otherwise, never confirming it exists), the canvas feature must be on
  * globally and for this project (404 "Not found", hiding the beta), and only then is the
- * policy checked (403 "Not allowed"). The decision itself always comes from @dembrane/access.
+ * policy checked (403 "Not allowed"). A canvas shows what was said, so every entry point
+ * also needs conversation:read. The decision itself always comes from @dembrane/access.
  */
 export interface AccessDeps {
   readonly access: Access;
@@ -64,7 +65,8 @@ export async function canvasProject(
   const { project, pa } = await reach(d, who, projectId);
   if (!d.canvasEnabled || !project.is_canvas_enabled) throw notFound();
   let access = pa;
-  for (const p of policies) access = await requirePolicy(d, who, projectId, p);
+  for (const p of ["conversation:read" as const, ...policies])
+    access = await requirePolicy(d, who, projectId, p);
   return { project, access };
 }
 
@@ -88,6 +90,7 @@ export async function canvasReport(
   if (!d.canvasEnabled || !project.is_canvas_enabled) throw notFound();
   let access = await requirePolicy(d, who, projectId, "project:read");
   if (report.kind !== "canvas") throw new NotFoundError("canvas.not_found");
-  for (const p of policies) access = await requirePolicy(d, who, projectId, p);
+  for (const p of ["conversation:read" as const, ...policies])
+    access = await requirePolicy(d, who, projectId, p);
   return { project, access, report };
 }

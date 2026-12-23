@@ -21,6 +21,7 @@ import { AdminHomeView } from "./views/admin/AdminHomeView";
 import { HelpView } from "./views/HelpView";
 import { OrgAiModelsView } from "./views/org/OrgAiModelsView";
 import { OrgHomeView } from "./views/org/OrgHomeView";
+import { OrgSecurityView } from "./views/org/OrgSecurityView";
 import { OrgSettingsView } from "./views/org/OrgSettingsView";
 import { ProjectHomeView } from "./views/project/ProjectHomeView";
 import { ProjectPortalView } from "./views/project/ProjectPortalView";
@@ -47,6 +48,8 @@ export const AppSidebar = () => {
 				return <OrgHomeView />;
 			case "org-settings":
 				return <OrgSettingsView />;
+			case "org-security":
+				return <OrgSecurityView />;
 			case "org-ai-models":
 				return <OrgAiModelsView />;
 			case "workspace-home":

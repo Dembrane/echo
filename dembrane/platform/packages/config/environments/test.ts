@@ -12,4 +12,5 @@ export default {
   // characters), so a stray call bills nobody.
   llm: { vertexProject: "test" },
   webhooks: { allowPrivateTargets: true },
+  destruction: { mode: "execute", backupRetentionDays: 7, since: "2000-01-01" },
 } satisfies Environment;

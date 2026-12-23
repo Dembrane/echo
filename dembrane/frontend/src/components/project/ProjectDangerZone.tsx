@@ -7,12 +7,13 @@ import posthog from "posthog-js";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
+import { DeletionNotice } from "@/components/deletion/DeletionNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { isFreeTierLimitError } from "@/lib/freeTier";
-import { isAdminRole, isOutsiderRole } from "@/lib/roles";
+import { isAdminRole, isOutsiderRole, offers } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { ExponentialProgress } from "../common/ExponentialProgress";
 import {
@@ -28,8 +29,12 @@ export const ProjectDangerZone = ({ project }: { project: Project }) => {
 	const { workspaceId } = useParams();
 	const { workspace } = useWorkspace();
 	// Clone needs project:create (no outsiders), delete needs project:delete (admins only).
-	const canClone = !!workspace && !isOutsiderRole(workspace.role);
-	const canDelete = !!workspace && isAdminRole(workspace.role);
+	const canClone = offers(
+		workspace,
+		"project:create",
+		(role) => !isOutsiderRole(role),
+	);
+	const canDelete = offers(workspace, "project:delete");
 
 	const [isCloneModalOpen, { open: openCloneModal, close: closeCloneModal }] =
 		useDisclosure(false);
@@ -175,7 +180,7 @@ export const ProjectDangerZone = ({ project }: { project: Project }) => {
 				onClose={closeDeleteModal}
 				title={t`Delete project`}
 				data-testid="project-delete-modal"
-				message={t`Are you sure you want to delete this project? This action cannot be undone.`}
+				message={<DeletionNotice kind="project" workspaceId={workspaceId} />}
 				confirmLabel={<Trans>Delete</Trans>}
 				confirmColor="red"
 				onConfirm={() => {
@@ -188,7 +193,7 @@ export const ProjectDangerZone = ({ project }: { project: Project }) => {
 				onClose={closeFinalDelete}
 				title={t`Delete project`}
 				data-testid="project-delete-final-modal"
-				message={t`By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?`}
+				message={t`This deletes the project and all the data in it.`}
 				confirmLabel={<Trans>Delete project</Trans>}
 				confirmColor="red"
 				loading={deleteProjectByIdMutation.isPending}

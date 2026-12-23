@@ -392,7 +392,7 @@ msgstr "{0} / utente × {1}. Nessun addebito dopo questo periodo."
 msgid "{0} accounts, {1} workspaces, {2} active"
 msgstr "{0} account, {1} spazi di lavoro, {2} attivi"
 
-#. placeholder {0}: displayRole(reached[0].role as string)
+#. placeholder {0}: reached[0].label
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "{0} across all"
 msgstr "{0} su tutti"
@@ -947,6 +947,10 @@ msgstr "{quotes, plural, one {# citazione da {name}} other {# citazioni da {name
 msgid "{quotes, plural, one {# quote} other {# quotes}}"
 msgstr "{quotes, plural, one {# citazione} other {# citazioni}}"
 
+#: src/routes/organisation/OrganisationRoute.tsx
+msgid "{r} on {n}"
+msgstr "{r} in {n}"
+
 #: src/components/report/ReportRenderer.tsx
 msgid "{readingNow} reading now"
 msgstr "{readingNow} reading now"
@@ -1344,6 +1348,7 @@ msgstr "uno spazio di lavoro"
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "About"
 msgstr "Informazioni"
 
@@ -1419,6 +1424,8 @@ msgstr "Termini accettati"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/project/CreateProjectRoute.tsx
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "Access"
 msgstr "Accesso"
@@ -1446,6 +1453,11 @@ msgstr "Cronologia degli accessi"
 #: src/components/workspace/SupportAccessSection.tsx
 msgid "Access offered on a support ticket for 24 hours"
 msgstr "Accesso concesso su un ticket di supporto per 24 ore"
+
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Access report"
+msgstr "Report degli accessi"
 
 #: src/components/workspace/SupportAccessSection.tsx
 msgid "Access request approved"
@@ -1482,6 +1494,7 @@ msgstr "Account"
 #: src/routes/settings/UserSettingsRoute.tsx
 #: src/features/sidebar/views/user/UserSettingsView.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Account & security"
 msgstr "Account e sicurezza"
 
@@ -1519,6 +1532,10 @@ msgstr "Account impostato sulla fatturazione gestita."
 msgid "Account set to managed."
 msgstr "Account impostato su gestito."
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Accounts"
+msgstr "Account"
+
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Accounts and providers"
 msgstr "Account e provider"
@@ -1532,8 +1549,8 @@ msgid "Accounts with AI calls"
 msgstr "Account con chiamate AI"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Action by"
-msgstr "Eseguita da"
+#~ msgid "Action by"
+#~ msgstr "Eseguita da"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
@@ -1541,8 +1558,8 @@ msgid "Action needed"
 msgstr "Azione richiesta"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Action on"
-msgstr "Elemento"
+#~ msgid "Action on"
+#~ msgstr "Elemento"
 
 #: src/components/project/ProjectDangerZone.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -1857,6 +1874,7 @@ msgid "Admin"
 msgstr "Amministratore"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Admin dashboard"
 msgstr "Dashboard di amministrazione"
 
@@ -1879,6 +1897,7 @@ msgid "Admins can reach every workspace in this organisation. Members and extern
 msgstr "Gli amministratori possono accedere a ogni spazio di lavoro in questa organizzazione. I membri e gli utenti esterni vedono solo gli spazi di lavoro a cui hanno accesso."
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Advanced"
 msgstr "Avanzate"
@@ -1957,6 +1976,7 @@ msgid "AI budget used up"
 msgstr "Budget IA esaurito"
 
 #: src/routes/admin/AiCostsPanel.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "AI costs"
 msgstr "Costi IA"
 
@@ -2004,12 +2024,12 @@ msgid "All {total} texts translated into {language}"
 msgstr "Tutti i {total} testi tradotti in {language}"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "All actions"
-msgstr "All actions"
+#~ msgid "All actions"
+#~ msgstr "All actions"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "All collections"
-msgstr "All collections"
+#~ msgid "All collections"
+#~ msgstr "All collections"
 
 #: src/components/results/curate/ArgumentsTab.tsx
 #: src/components/conversation/ConversationLinks.tsx
@@ -2408,6 +2428,7 @@ msgstr "Qualsiasi cosa tu voglia aggiungere"
 #: src/routes/project/present/PresentRoute.tsx
 #: src/features/sidebar/views/user/UserSettingsView.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Appearance"
 msgstr "Appearance"
 
@@ -2487,12 +2508,12 @@ msgid "Are you sure you want to delete this chat? This action cannot be undone."
 msgstr "Are you sure you want to delete this chat? This action cannot be undone."
 
 #: src/components/conversation/ConversationDangerZone.tsx
-msgid "Are you sure you want to delete this conversation? This action cannot be undone."
-msgstr "Are you sure you want to delete this conversation? This action cannot be undone."
+#~ msgid "Are you sure you want to delete this conversation? This action cannot be undone."
+#~ msgstr "Are you sure you want to delete this conversation? This action cannot be undone."
 
 #: src/components/project/ProjectDangerZone.tsx
-msgid "Are you sure you want to delete this project? This action cannot be undone."
-msgstr "Are you sure you want to delete this project? This action cannot be undone."
+#~ msgid "Are you sure you want to delete this project? This action cannot be undone."
+#~ msgstr "Are you sure you want to delete this project? This action cannot be undone."
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Are you sure you want to delete this report? This action cannot be undone."
@@ -2564,6 +2585,7 @@ msgid "Arranged with dembrane"
 msgstr "Concordato con dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Ask"
 msgstr "Ask"
@@ -2675,6 +2697,7 @@ msgstr "Assegnatario"
 #: src/features/support/labels.ts
 #: src/features/support/labels.ts
 #: src/features/sidebar/views/user/UserSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Assistant"
 msgstr "Assistente"
 
@@ -2775,17 +2798,22 @@ msgstr "I caricamenti audio ti riportano all'elenco delle conversazioni."
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "L'audio arrivava ma si è interrotto. La connessione potrebbe essere caduta o il telefono bloccato."
 
-#: src/components/settings/AuditLogsCard.tsx
-msgid "Audit logs"
-msgstr "Audit logs"
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Audit log"
+msgstr "Registro attività"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Audit logs exported to CSV"
-msgstr "Audit logs exported to CSV"
+#~ msgid "Audit logs"
+#~ msgstr "Audit logs"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Audit logs exported to JSON"
-msgstr "Audit logs exported to JSON"
+#~ msgid "Audit logs exported to CSV"
+#~ msgstr "Audit logs exported to CSV"
+
+#: src/components/settings/AuditLogsCard.tsx
+#~ msgid "Audit logs exported to JSON"
+#~ msgstr "Audit logs exported to JSON"
 
 #: src/routes/auth/Login.tsx
 #: src/components/settings/TwoFactorSettingsCard.tsx
@@ -2832,6 +2860,10 @@ msgstr "Seleziona automaticamente le conversazioni rilevanti per la tua domanda.
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Automatically send conversation data to your other tools and services when events occur."
 msgstr "Automatically send conversation data to your other tools and services when events occur."
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Automation"
+msgstr "Automazione"
 
 #: src/components/workspace/FeatureGate.tsx
 msgid "Available on a paid plan"
@@ -2908,6 +2940,7 @@ msgid "Back to live"
 msgstr "Torna al live"
 
 #: src/routes/auth/RequestPasswordReset.tsx
+#: src/components/auth/SignedInElsewhere.tsx
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Back to log in"
 msgstr "Torna all'accesso"
@@ -3028,6 +3061,9 @@ msgstr "Fatturato con il piano della tua organizzazione, insieme agli altri tuoi
 #: src/lib/roles.ts
 #: src/features/support/labels.ts
 #: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/invite/RoleSelect.tsx
 msgid "Billing"
 msgstr "Fatturazione"
@@ -3129,8 +3165,8 @@ msgid "By account"
 msgstr "Per account"
 
 #: src/components/project/ProjectDangerZone.tsx
-msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
-msgstr "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
+#~ msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
+#~ msgstr "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "By feature group"
@@ -3309,6 +3345,7 @@ msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Canvas"
 msgstr "Canvas"
 
@@ -3376,11 +3413,13 @@ msgstr "Modifica"
 msgid "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgstr "Vuoi cambiare il ruolo nell'organizzazione di {person} da <0>{0}</0> a <1>{1}</1>?"
 
-#. placeholder {0}: displayRole(currentRole)
-#. placeholder {1}: displayRole(next)
 #: src/routes/organisation/OrganisationRoute.tsx
-msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
-msgstr "Vuoi cambiare il ruolo di {person} in {wsName} da <0>{0}</0> a <1>{1}</1>?"
+#~ msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
+#~ msgstr "Vuoi cambiare il ruolo di {person} in {wsName} da <0>{0}</0> a <1>{1}</1>?"
+
+#: src/routes/organisation/OrganisationRoute.tsx
+msgid "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
+msgstr "Cambiare il ruolo di {person} in {wsName} da <0>{currentLabel}</0> a <1>{nextLabel}</1>?"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Change anyway"
@@ -3891,8 +3930,8 @@ msgid "Collecting people's stories without you being there, like an audio-based 
 msgstr "Raccogliere le storie delle persone senza la tua presenza, come un sondaggio audio."
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Collection"
-msgstr "Collection"
+#~ msgid "Collection"
+#~ msgstr "Collection"
 
 #. placeholder {0}: collisionRadius.toFixed(1)
 #: src/components/map/renderers/LocalMapGraph.tsx
@@ -4200,6 +4239,7 @@ msgstr "conversation"
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/results/curate/ArgumentsTab.tsx
 #: src/components/map/attributes.ts
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
@@ -4303,6 +4343,7 @@ msgid "conversations"
 msgstr "conversations"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
 #: src/components/report/ReportTimeline.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -4704,6 +4745,7 @@ msgstr "Crea impostazioni vocali"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/organisation/OrganisationRoute.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Create workspace"
 msgstr "Crea spazio di lavoro"
 
@@ -4826,6 +4868,7 @@ msgid "Danger"
 msgstr "Pericolo"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Danger zone"
 msgstr "Zona di pericolo"
 
@@ -5017,8 +5060,8 @@ msgid "Delete this workspace"
 msgstr "Elimina questo spazio di lavoro"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
-msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
-msgstr "Elimina questo spazio di lavoro. I membri perderanno immediatamente l'accesso e tutte le conversazioni e i dati verranno rimossi definitivamente."
+#~ msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
+#~ msgstr "Elimina questo spazio di lavoro. I membri perderanno immediatamente l'accesso e tutte le conversazioni e i dati verranno rimossi definitivamente."
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Delete webhook"
@@ -5041,6 +5084,13 @@ msgstr "Eliminato"
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "Deleted · {0}"
 msgstr "Eliminate · {0}"
+
+#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Deleted data"
+msgstr "Dati eliminati"
 
 #: src/portal/components/conversation/UserChunkMessage.tsx
 msgid "Deleted successfully"
@@ -5222,12 +5272,12 @@ msgid "Different perspectives and trade-offs"
 msgstr "Punti di vista diversi e compromessi"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Disable 2FA"
-msgstr "Disable 2FA"
+#~ msgid "Disable 2FA"
+#~ msgstr "Disable 2FA"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Disable two-factor authentication"
-msgstr "Disable two-factor authentication"
+#~ msgid "Disable two-factor authentication"
+#~ msgstr "Disable two-factor authentication"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
 msgid "Disabled"
@@ -5314,6 +5364,7 @@ msgid "Documentation"
 msgstr "Documentation"
 
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Documents"
 msgstr "Documenti"
 
@@ -5331,6 +5382,7 @@ msgid "Does not update on its own. Updated {updatedAgo}."
 msgstr "Non si aggiorna automaticamente. Aggiornato {updatedAgo}."
 
 #: src/routes/onboarding/OnboardingRoute.tsx
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/invite/InviteModal.tsx
 #: src/components/conversation/ConversationsMiniList.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -5357,8 +5409,8 @@ msgid "Download all transcripts"
 msgstr "Scarica tutte le trascrizioni"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Download as"
-msgstr "Download as"
+#~ msgid "Download as"
+#~ msgstr "Download as"
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Download as PDF"
@@ -5724,16 +5776,16 @@ msgid "Enable"
 msgstr "Abilita"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enable 2FA"
-msgstr "Enable 2FA"
+#~ msgid "Enable 2FA"
+#~ msgstr "Enable 2FA"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Enable participation"
 msgstr "Enable participation"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enable two-factor authentication"
-msgstr "Enable two-factor authentication"
+#~ msgid "Enable two-factor authentication"
+#~ msgstr "Enable two-factor authentication"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -5778,8 +5830,12 @@ msgid "Enter a secret key"
 msgstr "Enter a secret key"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Enter a valid code to turn off two-factor authentication."
-msgstr "Enter a valid code to turn off two-factor authentication."
+#~ msgid "Enter a valid code to turn off two-factor authentication."
+#~ msgstr "Enter a valid code to turn off two-factor authentication."
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Enter a valid code to turn off two-step sign-in."
+msgstr "Inserisci un codice valido per disattivare la verifica in due passaggi."
 
 #: src/routes/auth/Register.tsx
 msgid "Enter a valid email address"
@@ -6021,6 +6077,7 @@ msgid "participant.button.refine.explore"
 msgstr "Esplora"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Explore"
 msgstr "Explore"
@@ -6050,7 +6107,8 @@ msgid "Exploring"
 msgstr "Esplorazione in corso"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
-#: src/components/settings/AuditLogsCard.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/ProjectExportSection.tsx
 msgid "Export"
 msgstr "Export"
@@ -6063,6 +6121,7 @@ msgstr "Esporta CSV"
 msgid "Extend 24h"
 msgstr "Proroga di 24 ore"
 
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -6342,24 +6401,24 @@ msgid "Filter and sort"
 msgstr "Filtra e ordina"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Filter audit logs by action"
-msgstr "Filter audit logs by action"
+#~ msgid "Filter audit logs by action"
+#~ msgstr "Filter audit logs by action"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Filter audit logs by collection"
-msgstr "Filter audit logs by collection"
+#~ msgid "Filter audit logs by collection"
+#~ msgstr "Filter audit logs by collection"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Filter by action"
-msgstr "Filter by action"
+#~ msgid "Filter by action"
+#~ msgstr "Filter by action"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Filter by category"
 msgstr "Filtra per categoria"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Filter by collection"
-msgstr "Filter by collection"
+#~ msgid "Filter by collection"
+#~ msgstr "Filter by collection"
 
 #: src/components/training/StaffTrainingPanel.tsx
 msgid "Filter by name or id"
@@ -6407,6 +6466,7 @@ msgid "participant.button.finish"
 msgstr "Termina"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Finish"
 msgstr "Fine"
 
@@ -6616,6 +6676,10 @@ msgstr "Il piano Free consente 1 spazio di lavoro per organizzazione"
 msgid "Free plan limits"
 msgstr "Limiti del piano Free"
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Free tier limits"
+msgstr "Limiti del piano gratuito"
+
 #: src/components/release/releaseHistory.ts
 msgid "Free-plan limits and upgrade options are clearer."
 msgstr "I limiti del piano Free e le opzioni di upgrade sono più chiari."
@@ -6667,6 +6731,8 @@ msgstr "Lo schermo intero non è disponibile in questo browser."
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
 #: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "General"
 msgstr "Generale"
 
@@ -6973,8 +7039,8 @@ msgid "Hi {firstName}"
 msgstr "Ciao {firstName}"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Hidden"
-msgstr "Hidden"
+#~ msgid "Hidden"
+#~ msgstr "Hidden"
 
 #: src/components/map/panels/NodeDetailCard.tsx
 msgid "Hidden by the Objects filter"
@@ -7003,8 +7069,8 @@ msgid "Hide"
 msgstr "Hide"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Hide data"
-msgstr "Hide data"
+#~ msgid "Hide data"
+#~ msgstr "Hide data"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Hide detail"
@@ -7023,8 +7089,8 @@ msgid "Hide projects"
 msgstr "Nascondi progetti"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Hide revision data"
-msgstr "Hide revision data"
+#~ msgid "Hide revision data"
+#~ msgstr "Hide revision data"
 
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Hide steps"
@@ -7071,6 +7137,7 @@ msgid "Holds position"
 msgstr "Mantiene la posizione"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Home"
 msgstr "Home"
 
@@ -7084,6 +7151,7 @@ msgstr "guida per l'host"
 
 #: src/routes/project/ProjectHomeRoute.tsx
 #: src/routes/project/present/PresentRoute.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/ProjectHostGuideLink.tsx
 #: src/components/common/settingChange.tsx
 msgid "Host guide"
@@ -7565,8 +7633,8 @@ msgid "Invoicing"
 msgstr "Fatturazione"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "IP address"
-msgstr "Indirizzo IP"
+#~ msgid "IP address"
+#~ msgstr "Indirizzo IP"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Is this for your organisation's internal use, or for an external organisation?"
@@ -7792,8 +7860,12 @@ msgid "Keep {tier} until a date"
 msgstr "Mantieni {tier} fino a una data"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
-msgstr "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
+msgid "Keep access secure with a one-time code from your authenticator app."
+msgstr "Proteggi l'accesso con un codice monouso della tua app di autenticazione."
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+#~ msgid "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
+#~ msgstr "Keep access secure with a one-time code from your authenticator app. Toggle two-factor authentication for this account."
 
 #: src/components/workspace/gateWalls.ts
 msgid "keep analysing with popcorn"
@@ -8058,6 +8130,8 @@ msgstr "libreria"
 
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Library"
 msgstr "Library"
 
@@ -8217,8 +8291,8 @@ msgid "Loading"
 msgstr "Caricamento"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Loading actions..."
-msgstr "Loading actions..."
+#~ msgid "Loading actions..."
+#~ msgstr "Loading actions..."
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/VerifyArtefactLoading.tsx
@@ -8226,8 +8300,8 @@ msgid "participant.concrete.loading.artefact"
 msgstr "Caricamento del risultato"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Loading collections..."
-msgstr "Loading collections..."
+#~ msgid "Loading collections..."
+#~ msgstr "Loading collections..."
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Loading draft"
@@ -8411,6 +8485,8 @@ msgstr "Rendi privato"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/training/StaffTrainingPanel.tsx
 #: src/components/project/ProjectSharingStrip.tsx
 #: src/components/conversation/ProjectConversationsPanel.tsx
@@ -8480,6 +8556,7 @@ msgstr "Sono state avviate molte mappe proprio ora. Riprova tra un attimo."
 
 #: src/routes/project/present/blockLabel.ts
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/map/MapPage.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
 msgid "Map"
@@ -8680,6 +8757,11 @@ msgstr "membri"
 #: src/routes/organisation/OrganisationRoute.tsx
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/workspace/UsageCard.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -8811,6 +8893,7 @@ msgstr "Momenti in cui la visione del gruppo è cambiata."
 
 #: src/routes/project/ProjectMonitorRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Monitor"
 msgstr "Monitor"
 
@@ -8963,6 +9046,7 @@ msgstr "Deve essere almeno 10 minuti nel futuro"
 #: src/routes/settings/UserSettingsRoute.tsx
 #: src/features/sidebar/views/user/UserSettingsView.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "My access"
 msgstr "I miei accessi"
 
@@ -9147,6 +9231,11 @@ msgstr "New password"
 msgid "New projects no longer add dembrane as a default transcription term."
 msgstr "I nuovi progetti non aggiungono più dembrane come termine di trascrizione predefinito."
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "New recovery codes"
+msgstr "Nuovi codici di recupero"
+
 #: src/features/support/parts.tsx
 #: src/features/support/SupportRoute.tsx
 msgid "New reply:"
@@ -9182,7 +9271,6 @@ msgstr "Dal più recente"
 msgid "Newest First"
 msgstr "Newest First"
 
-#: src/components/settings/AuditLogsCard.tsx
 #: src/components/release/ReleaseTimeline.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Next"
@@ -9234,8 +9322,8 @@ msgid "No accounts"
 msgstr "Nessun account"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "No actions found"
-msgstr "No actions found"
+#~ msgid "No actions found"
+#~ msgstr "No actions found"
 
 #: src/components/present/AudienceScreen.tsx
 msgid "No activities are selected for this presentation."
@@ -9271,8 +9359,8 @@ msgid "No arguments yet. They appear after the first analysis."
 msgstr "Nessun argomento per ora. Appariranno dopo la prima analisi."
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "No audit logs match the current filters."
-msgstr "No audit logs match the current filters."
+#~ msgid "No audit logs match the current filters."
+#~ msgstr "No audit logs match the current filters."
 
 #: src/components/billing/BillingManager.tsx
 msgid "No billing account yet. Email <0>support@dembrane.com</0> and we'll set one up."
@@ -9317,8 +9405,8 @@ msgid "No code after a minute? Check the address above and your spam folder. If 
 msgstr "Nessun codice dopo un minuto? Controlla l'indirizzo qui sopra e guarda nella cartella spam. Se qualcuno ha condiviso con te una pagina di dembrane, chiedigli di aggiungerti."
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "No collections found"
-msgstr "No collections found"
+#~ msgid "No collections found"
+#~ msgstr "No collections found"
 
 #: src/components/map/attributes.ts
 msgid "No colour"
@@ -9626,6 +9714,7 @@ msgid "No report found"
 msgstr "No report found"
 
 #: src/routes/project/report/ProjectReportRoute.tsx
+#: src/routes/project/report/ProjectReportRoute.tsx
 msgid "No reports yet"
 msgstr "No reports yet"
 
@@ -9634,8 +9723,8 @@ msgid "No resolved tickets yet."
 msgstr "Ancora nessun ticket risolto."
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "No results"
-msgstr "No results"
+#~ msgid "No results"
+#~ msgstr "No results"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 msgid "No runs yet. Preparation and updates will appear here."
@@ -10557,6 +10646,9 @@ msgstr "Solo org"
 #: src/features/support/staff/InboxPanel.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/training/StaffTrainingPanel.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
@@ -10716,8 +10808,11 @@ msgstr "Sostituisci per questo progetto"
 
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
 #: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Overview"
 msgstr "Overview"
@@ -10874,6 +10969,10 @@ msgstr "Spazio di lavoro partner, fatturato a parte e non incluso nel piano dell
 #: src/components/invite/WorkspaceSelectList.tsx
 msgid "Partner workspace, billed separately from the organisation."
 msgstr "Spazio di lavoro partner, fatturato separatamente dall'organizzazione."
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Partners"
+msgstr "Partner"
 
 #: src/routes/auth/Register.tsx
 #: src/routes/auth/Login.tsx
@@ -11228,6 +11327,7 @@ msgstr "Risposta scadente"
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/results/ResultsList.tsx
 #: src/components/results/curate/CurateTabs.tsx
 #: src/components/popcorn/PopcornStart.tsx
@@ -11284,6 +11384,9 @@ msgstr "editor del portale"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Portal editor"
 msgstr "Editor del portale"
@@ -11429,7 +11532,6 @@ msgstr "Anteprima della PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Preview: The quick brown fox jumps over the lazy dog."
 
-#: src/components/settings/AuditLogsCard.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Previous"
 msgstr "Precedente"
@@ -11451,6 +11553,7 @@ msgstr "Ticket precedente"
 #~ msgstr "Prezzo"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/layout/Footer.tsx
 msgid "Privacy"
 msgstr "Privacy"
@@ -11555,6 +11658,7 @@ msgid "Project and conversation search, with branded QR codes."
 msgstr "Ricerca di progetti e conversazioni, con codici QR personalizzati."
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Project brief"
 msgstr "Brief del progetto"
 
@@ -12143,8 +12247,8 @@ msgid "Refresh"
 msgstr "Refresh"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Refresh audit logs"
-msgstr "Refresh audit logs"
+#~ msgid "Refresh audit logs"
+#~ msgstr "Refresh audit logs"
 
 #: src/components/canvas/hooks/index.ts
 msgid "Refresh started"
@@ -12435,6 +12539,7 @@ msgstr "report"
 #: src/routes/project/ProjectHomeRoute.tsx
 #: src/routes/project/report/ProjectReportRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/report/ReportRenderer.tsx
 msgid "Report"
 msgstr "Report"
@@ -12825,8 +12930,8 @@ msgid "Review"
 msgstr "Rivedi"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
-msgstr "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
+#~ msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
+#~ msgstr "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
 
 #: src/components/goal/GoalSuggestionCard.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -12866,8 +12971,8 @@ msgid "participant.concrete.action.button.revise"
 msgstr "Rivedi"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Revision #{revisionNumber}"
-msgstr "Revision #{revisionNumber}"
+#~ msgid "Revision #{revisionNumber}"
+#~ msgstr "Revision #{revisionNumber}"
 
 #: src/components/goal/ProjectGoalSection.tsx
 msgid "Revision history"
@@ -12913,6 +13018,12 @@ msgstr "Revocato"
 msgid "Right-click to highlight"
 msgstr "Right-click to highlight"
 
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
+msgctxt "access role"
+msgid "Role"
+msgstr "Ruolo"
+
 #: src/components/results/curate/StakeholdersTab.tsx
 #: src/components/invite/RoleSelect.tsx
 msgid "Role"
@@ -12927,13 +13038,18 @@ msgstr "Ruolo modificato"
 msgid "Role updated"
 msgstr "Ruolo aggiornato"
 
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Roles"
+msgstr "Ruoli"
+
 #: src/components/conversation/LiveMonitorSection.tsx
 msgid "Rough estimate to finish transcribing the backlog"
 msgstr "Stima approssimativa per completare la trascrizione delle registrazioni arretrate"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Rows per page"
-msgstr "Rows per page"
+#~ msgid "Rows per page"
+#~ msgstr "Rows per page"
 
 #: src/components/popcorn/PopcornStart.tsx
 msgid "Run"
@@ -13043,6 +13159,10 @@ msgstr "Salva sconto"
 #: src/components/chat/TemplatesModal.tsx
 msgid "Save template"
 msgstr "Save template"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Save these recovery codes. Each one logs you in once if you lose your phone."
+msgstr "Conserva questi codici di recupero. Ognuno ti fa accedere una volta se perdi il telefono."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -13369,6 +13489,13 @@ msgstr "Secret"
 #: src/components/settings/TwoFactorSettingsCard.tsx
 msgid "Secret copied"
 msgstr "Secret copied"
+
+#: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Security and privacy"
+msgstr "Sicurezza e privacy"
 
 #: src/components/release/releaseHistory.ts
 msgid "See audio quality indicators for noise, silence and overlapping speech."
@@ -13706,6 +13833,10 @@ msgstr "Imposta su fatturazione gestita"
 msgid "Set up a new webhook from scratch"
 msgstr "Configura un nuovo webhook da zero"
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Set up Microsoft sign-in"
+msgstr "Configura l'accesso con Microsoft"
+
 #: src/routes/project/CreateProjectRoute.tsx
 msgid "Set up with the assistant after creating"
 msgstr "Configura con l'assistente dopo la creazione"
@@ -13752,6 +13883,9 @@ msgstr "Configurazione in corso"
 #: src/features/sidebar/views/user/UserSettingsView.tsx
 #: src/features/sidebar/views/org/OrgSettingsView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/present/RoomMapRail.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -13946,8 +14080,8 @@ msgid "Show current arguments"
 msgstr "Mostra gli argomenti attuali"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Show data"
-msgstr "Show data"
+#~ msgid "Show data"
+#~ msgstr "Show data"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Show detail"
@@ -13962,8 +14096,8 @@ msgid "Show introduction"
 msgstr "Mostra introduzione"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Show IP addresses"
-msgstr "Show IP addresses"
+#~ msgid "Show IP addresses"
+#~ msgstr "Show IP addresses"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
@@ -14017,8 +14151,8 @@ msgid "Show references"
 msgstr "Show references"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Show revision data"
-msgstr "Show revision data"
+#~ msgid "Show revision data"
+#~ msgstr "Show revision data"
 
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Show steps"
@@ -14069,8 +14203,8 @@ msgid "Showing {0} of {1}"
 msgstr "Mostrati {0} di {1}"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Showing {displayFrom}–{displayTo}"
-msgstr "Mostrati {displayFrom}–{displayTo}"
+#~ msgid "Showing {displayFrom}–{displayTo}"
+#~ msgstr "Mostrati {displayFrom}–{displayTo}"
 
 #: src/components/map/MapExperience.tsx
 msgid "Showing {drawn} of {available} connections"
@@ -14134,6 +14268,11 @@ msgstr "Impossibile caricare la barra laterale."
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Sign out selected device and continue"
 msgstr "Disconnetti il dispositivo selezionato e continua"
+
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Sign-in"
+msgstr "Accesso"
 
 #: src/components/release/releaseHistory.ts
 msgid "Sign-in links check your access before opening an organisation or project."
@@ -14822,6 +14961,7 @@ msgstr "Sostituito"
 #: src/features/sidebar/views/HelpView.tsx
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/features/sidebar/blocks/HelpBlock.tsx
 msgid "Support"
 msgstr "Assistenza"
@@ -14929,7 +15069,6 @@ msgid "Switching to another tool"
 msgstr "Passo a un altro strumento"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx
-#: src/components/settings/AuditLogsCard.tsx
 msgid "System"
 msgstr "Sistema"
 
@@ -15006,6 +15145,7 @@ msgid "Tapping Record twice no longer creates duplicate conversations."
 msgstr "Premere due volte Registra non crea più conversazioni duplicate."
 
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Tasks"
 msgstr "Attività"
 
@@ -15354,6 +15494,8 @@ msgid "The host guide screen shows the code to take part. Turn on participation 
 msgstr "La schermata della guida per l’host mostra il codice per partecipare. Attiva la partecipazione nell’editor del portale per usarla."
 
 #: src/routes/project/present/PresentRoute.tsx
+#: src/routes/project/popcorn/PopcornRoute.tsx
+#: src/routes/project/popcorn/PopcornRoute.tsx
 msgid "The host hasn’t prepared a presentation yet."
 msgstr "L'host non ha ancora preparato una presentazione."
 
@@ -15831,6 +15973,10 @@ msgstr "Questa conversazione è solo testo, quindi non c'è audio da trascrivere
 msgid "This conversation's audio went over the free plan's recording limit"
 msgstr "L'audio di questa conversazione ha superato il limite di registrazione del piano Free"
 
+#: src/components/project/ProjectDangerZone.tsx
+msgid "This deletes the project and all the data in it."
+msgstr "In questo modo vengono eliminati il progetto e tutti i dati che contiene."
+
 #: src/components/map/panels/BudgetStates.tsx
 msgid "This deployment can open maps with up to {maximumCount} arguments."
 msgstr "Questo ambiente può aprire mappe con un massimo di {maximumCount} argomenti."
@@ -16121,8 +16267,8 @@ msgid "This record has no billing account."
 msgstr "Questo record non ha un account di fatturazione."
 
 #: src/components/conversation/ConversationDrilldownModal.tsx
-msgid "This removes the conversation from the project. This can't be undone."
-msgstr "Questo rimuove la conversazione dal progetto. L'azione non può essere annullata."
+#~ msgid "This removes the conversation from the project. This can't be undone."
+#~ msgstr "Questo rimuove la conversazione dal progetto. L'azione non può essere annullata."
 
 #. placeholder {0}: revokeTarget?.app_user_name ?? "this person"
 #: src/components/training/TrainingRowActions.tsx
@@ -16339,8 +16485,8 @@ msgid "Timeline"
 msgstr "Cronologia"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Timestamp"
-msgstr "Timestamp"
+#~ msgid "Timestamp"
+#~ msgstr "Timestamp"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Timestamps and duration"
@@ -16794,6 +16940,7 @@ msgstr "Vuoi unirti a un'organizzazione esistente?"
 msgid "Turn conversations into live slides. Run a live session or an on-demand analysis, present to the room and trace insights to their sources."
 msgstr "Trasforma le conversazioni in slide dal vivo. Avvia una sessione dal vivo o un’analisi quando serve, presenta al gruppo e consulta le fonti delle osservazioni."
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx
 msgid "Turn off"
 msgstr "Disattiva"
@@ -16802,6 +16949,11 @@ msgstr "Disattiva"
 msgid "Turn off MCP access?"
 msgstr "Disattivare l'accesso MCP?"
 
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Turn off two-step sign-in"
+msgstr "Disattiva la verifica in due passaggi"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
 #: src/components/agent-access/YourOrganisations.tsx
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx
 msgid "Turn on"
@@ -16814,6 +16966,10 @@ msgstr "Attivare l'accesso MCP?"
 #: src/components/popcorn/PopcornIntroModal.tsx
 msgid "Turn on popcorn"
 msgstr "Attiva Popcorn"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+msgid "Turn on two-step sign-in"
+msgstr "Attiva la verifica in due passaggi"
 
 #: src/components/ai-provider/Overview.tsx
 msgid "Turned on"
@@ -16836,21 +16992,33 @@ msgid "Tutorial"
 msgstr "Tutorial"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
-msgid "Two-factor authentication"
-msgstr "Two-factor authentication"
+#~ msgid "Two-factor authentication"
+#~ msgstr "Two-factor authentication"
 
 #: src/components/settings/hooks/index.ts
-msgid "Two-factor authentication disabled"
-msgstr "Two-factor authentication disabled"
+#~ msgid "Two-factor authentication disabled"
+#~ msgstr "Two-factor authentication disabled"
 
 #: src/components/settings/hooks/index.ts
-msgid "Two-factor authentication enabled"
-msgstr "Two-factor authentication enabled"
+#~ msgid "Two-factor authentication enabled"
+#~ msgstr "Two-factor authentication enabled"
+
+#: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "Two-step sign-in"
+msgstr "Verifica in due passaggi"
+
+#: src/components/settings/hooks/index.ts
+msgid "Two-step sign-in is off"
+msgstr "La verifica in due passaggi è disattivata"
+
+#: src/components/settings/hooks/index.ts
+msgid "Two-step sign-in is on"
+msgstr "La verifica in due passaggi è attivata"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/training/StaffTrainingPanel.tsx
-#: src/components/settings/AuditLogsCard.tsx
 #: src/components/map/attributes.ts
 msgid "Type"
 msgstr "Type"
@@ -16926,7 +17094,6 @@ msgid "Undo withdrawal"
 msgstr "Annulla il ritiro"
 
 #: src/routes/admin/aiCostBreakdown.ts
-#: src/components/settings/AuditLogsCard.tsx
 #: src/components/project/ProjectSharingModal.tsx
 #: src/components/project/ProjectListItem.tsx
 #: src/components/project/ProjectListItem.tsx
@@ -17182,6 +17349,11 @@ msgstr "Fai l'upgrade del tuo spazio di lavoro per visualizzare questa conversaz
 msgid "Upgrade your workspace to view transcripts for new conversations."
 msgstr "Fai l'upgrade del tuo spazio di lavoro per visualizzare le trascrizioni delle nuove conversazioni."
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Upgrades"
+msgstr "Upgrade"
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/RecordingPausedNotice.tsx
 #: src/components/project/ProjectUploadSection.tsx
 #: src/components/project/ProjectUploadSection.tsx
@@ -17280,6 +17452,9 @@ msgstr "URL must start with http:// or https://"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
 #: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "Usage"
 msgstr "Utilizzo"
@@ -17290,6 +17465,7 @@ msgid "Usage · {0}"
 msgstr "Utilizzo · {0}"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Usage and billing"
 msgstr "Utilizzo e fatturazione"
 
@@ -17300,6 +17476,10 @@ msgstr "Utilizzo e fatturazione, {cycleLabel}"
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Usage and billing, payments, partner ledger. Any Directus admin has access."
 msgstr "Utilizzo e fatturazione, pagamenti, registro partner. Accessibile a ogni amministratore Directus."
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Usage and tier"
+msgstr "Utilizzo e piano"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Usage is tracked for your organisation. View it in organisation settings."
@@ -17336,6 +17516,10 @@ msgstr "Vuoi usare {provider} per la trascrizione?"
 #: src/routes/auth/Login.tsx
 msgid "Use a different email"
 msgstr "Usa un'altra email"
+
+#: src/routes/auth/Login.tsx
+msgid "Use a recovery code"
+msgstr "Usa un codice di recupero"
 
 #: src/components/release/releaseHistory.ts
 msgid "Use dembrane in Czech."
@@ -17412,6 +17596,7 @@ msgid "Used the wrong address? <0>Register again</0>."
 msgstr "Hai usato l'indirizzo sbagliato? <0>Registrati di nuovo</0>."
 
 #: src/features/sidebar/shell/UserMenu.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "User settings"
 msgstr "Impostazioni utente"
 
@@ -17531,6 +17716,7 @@ msgstr "Verifica"
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verify"
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Verify"
@@ -17910,6 +18096,7 @@ msgstr "I webhook sono inclusi in un piano a pagamento."
 #: src/routes/auth/Login.tsx
 #: src/portal/components/conversation/ConversationMessages.tsx
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Welcome"
 msgstr "Benvenuto"
 
@@ -18786,7 +18973,7 @@ msgstr "Dopo questa pagina si attiverà la funzione di verifica \"{objectLabel}\
 msgid "You'll verify your new payment method on the next screen. You won't be charged, it just confirms the new card."
 msgstr "Verificherai il nuovo metodo di pagamento nella schermata successiva. Non ci sarà alcun addebito, serve solo a confermare la nuova carta."
 
-#. placeholder {0}: displayRole(v)
+#. placeholder {0}: roleName(v)
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "You're about to change your own role to <0>{0}</0>. You'll immediately lose access to workspace settings, invites, and member management."
 msgstr "Stai per modificare il tuo ruolo in <0>{0}</0>. Perderai subito l'accesso alle impostazioni dello spazio di lavoro, agli inviti e alla gestione dei membri."
@@ -19144,6 +19331,11 @@ msgstr "La tua risposta è stata registrata. Ora puoi chiudere questa scheda. Pu
 #: src/portal/components/conversation/ConversationMessages.tsx
 msgid "Your responses"
 msgstr "Le tue risposte"
+
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
+#: src/routes/organisation/OrganisationRoute.tsx
+msgid "Your roles"
+msgstr "I tuoi ruoli"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts

@@ -1,5 +1,5 @@
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import { and, desc, eq, gt, isNull, or, type SQL, sql } from "drizzle-orm";
 import type { AccessStore, WorkspaceRow } from "./store";
 
@@ -11,6 +11,7 @@ const {
   project_membership,
   billing_account,
   support_access_request,
+  org_custom_role,
 } = schema;
 
 type Conn = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -69,11 +70,24 @@ export class DrizzleAccessStore implements AccessStore {
     const [row] = await this.db
       .select({
         id: workspace_membership.id,
-        role: workspace_membership.role,
+        role: standingRole,
         customPolicies: workspace_membership.custom_policies,
         source: workspace_membership.source,
+        customRoleId: workspace_membership.custom_role_id,
+        customRoleName: org_custom_role.name,
+        customRolePolicies: org_custom_role.policies,
       })
       .from(workspace_membership)
+      .innerJoin(workspace, eq(workspace.id, workspace_membership.workspace_id))
+      // Only a live role of the workspace's own organisation grants anything.
+      .leftJoin(
+        org_custom_role,
+        and(
+          eq(org_custom_role.id, workspace_membership.custom_role_id),
+          eq(org_custom_role.orgId, workspace.org_id),
+          isNull(org_custom_role.deletedAt),
+        ),
+      )
       .where(
         and(
           eq(workspace_membership.workspace_id, workspaceId),
@@ -83,7 +97,17 @@ export class DrizzleAccessStore implements AccessStore {
       )
       .limit(1);
     if (!row) return null;
-    const { id, ...membership } = row;
+    const { id, customRoleId, customRoleName, customRolePolicies, ...stored } = row;
+    const membership = {
+      ...stored,
+      ...(customRoleId && {
+        customRole: {
+          id: customRoleId,
+          name: customRoleName ?? "",
+          policies: customRolePolicies ?? [],
+        },
+      }),
+    };
     if (membership.source !== "staff_support") return membership;
     // An approval resolved in the last 24 hours is what lets a support session act, until
     // 24 hours after it was resolved.

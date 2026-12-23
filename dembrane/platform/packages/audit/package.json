@@ -1,0 +1,25 @@
+{
+  "name": "@dembrane/audit",
+  "description": "The append-only audit trail: what is recorded, where it belongs, writing, reading and retention.",
+  "private": true,
+  "type": "module",
+  "dembrane": {
+    "layer": "capability"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@dembrane/core": "workspace:*",
+    "@dembrane/db": "workspace:*",
+    "@dembrane/i18n": "workspace:*",
+    "@dembrane/legacy-shape": "workspace:*",
+    "@dembrane/observability": "workspace:*",
+    "@dembrane/queue": "workspace:*",
+    "drizzle-orm": "^0.45.3",
+    "zod": "^4.1.0"
+  }
+}

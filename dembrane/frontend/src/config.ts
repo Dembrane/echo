@@ -220,7 +220,7 @@ export const LEGAL_DPA_URL = "https://www.dembrane.com/legal/DPA" as const;
 // Each environment's documentation describes the product that environment runs:
 // docs.dembrane.com is published with a release, docs.staging.dembrane.com from
 // main. A PR preview has no site of its own and reads staging's.
-const DOCS_BASE_URL = byEnv(
+export const DOCS_BASE_URL = byEnv(
 	{
 		staging: "https://docs.staging.dembrane.com",
 		testing: "https://docs.staging.dembrane.com",

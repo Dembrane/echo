@@ -1,4 +1,4 @@
-import { orgRoleHas } from "@dembrane/access";
+import { isOrgHeld, orgRoleHas } from "@dembrane/access";
 import { sendEmail } from "@dembrane/account";
 import {
   ConflictError,
@@ -780,7 +780,7 @@ export async function mySigningRequests(d: AccountsDeps, who: Signed) {
   const out = [];
   for (const doc of docs) {
     const org = await store.org(d.db, doc.orgId);
-    if (!org || org.deleted_at) continue;
+    if (!org || org.deleted_at || isOrgHeld(org.id)) continue;
     out.push({
       organisation: { id: org.id, name: org.name },
       document: documentSummary(doc, null, d.settings.company, customerBase(org.id)),
@@ -1243,5 +1243,7 @@ export async function tasksSummary(d: AccountsDeps, who: Signed) {
       ? next_task.document_kind
       : null,
   }));
-  return [...account, ...room].sort((a, b) => a.name.localeCompare(b.name));
+  return [...account, ...room]
+    .filter((t) => !isOrgHeld(t.org_id))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

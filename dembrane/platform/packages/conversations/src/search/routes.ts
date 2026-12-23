@@ -1,3 +1,4 @@
+import type { Policy } from "@dembrane/access";
 import { type Env, projectAllows, requireUser } from "@dembrane/http";
 import { isoTimestamp, p, pydanticIso } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
@@ -38,7 +39,7 @@ function excerpt(text: string | null): string | null {
  * transcripts and chats. Transcripts are searched only in projects the caller might
  * reach; every row is then kept only where the caller may read the project, staff
  * included, so a hit never 404s on click. M-5: the Python API
- * kept any role on the project, workspace billing included; project:read decides now.
+ * kept any role on the project, workspace billing included; the role's policies decide now.
  */
 export function searchRoutes(d: ConversationsDeps) {
   const store = searchStorage(d.db);
@@ -69,16 +70,17 @@ export function searchRoutes(d: ConversationsDeps) {
     ]);
 
     const allowed = new Map<string, boolean>();
-    const can = async (projectId: string | null) => {
+    const can = async (projectId: string | null, policy: Policy) => {
       if (!projectId) return false;
-      if (!allowed.has(projectId))
-        allowed.set(projectId, await projectAllows(d.access, who, projectId, "project:read"));
-      return allowed.get(projectId) as boolean;
+      const key = `${policy}:${projectId}`;
+      if (!allowed.has(key))
+        allowed.set(key, await projectAllows(d.access, who, projectId, policy));
+      return allowed.get(key) as boolean;
     };
-    async function scope<T>(rows: T[], of: (r: T) => string | null): Promise<T[]> {
+    async function scope<T>(rows: T[], of: (r: T) => string | null, policy: Policy): Promise<T[]> {
       const out: T[] = [];
       for (const r of rows) {
-        if (await can(of(r))) {
+        if (await can(of(r), policy)) {
           out.push(r);
           if (out.length >= limit) break;
         }
@@ -86,10 +88,12 @@ export function searchRoutes(d: ConversationsDeps) {
       return out;
     }
 
-    const ps = await scope(projects, (r) => r.id);
-    const cs = await scope(conversations, (r) => r.project_id);
-    const ks = await scope(chunks, (r) => r.project_id);
-    const hs = await scope(chats, (r) => r.project_id);
+    const ps = await scope(projects, (r) => r.id, "project:read");
+    // Anything holding what was said (summaries, transcripts, chat names) needs
+    // conversation:read, which a custom role may lack on a project it can open.
+    const cs = await scope(conversations, (r) => r.project_id, "conversation:read");
+    const ks = await scope(chunks, (r) => r.project_id, "conversation:read");
+    const hs = await scope(chats, (r) => r.project_id, "conversation:read");
 
     return c.json({
       projects: ps.map((r) => ({

@@ -1,4 +1,5 @@
 import { ADMIN_BASE_URL, API_BASE_URL } from "@/config";
+import { clearTimedOut } from "@/lib/sessionTimeout";
 
 // Better Auth endpoints on the platform API. Errors are thrown in the
 // { errors: [{ message, extensions: { code } }] } shape the auth pages already
@@ -105,13 +106,15 @@ function messageFor(code: string, fallback?: string): string {
 			return "Too many tries. Request a new code.";
 		case "INVALID_TOKEN":
 			return "Invalid or expired link. Request a new one.";
+		case "SSO_REQUIRED":
+			return "Your organisation logs in with Microsoft.";
 		default:
 			return fallback || "Something went wrong";
 	}
 }
 
 /**
- * Signs in with email and password. When the account has two-factor on, the first call
+ * Signs in with email and password. When the account has two-step sign-in on, the first call
  * reports it and the code goes to a second call, matching Directus's INVALID_OTP flow.
  */
 export async function signIn(
@@ -123,8 +126,9 @@ export async function signIn(
 		email,
 		password,
 	});
-	if (!res.twoFactorRedirect) return;
-	if (!otp) throw new AuthError("Two-factor code required.", "INVALID_OTP");
+	if (!res.twoFactorRedirect) return clearTimedOut();
+	if (!otp)
+		throw new AuthError("Two-step sign-in code required.", "INVALID_OTP");
 	try {
 		await post("/two-factor/verify-totp", { code: otp });
 	} catch (e) {
@@ -132,6 +136,7 @@ export async function signIn(
 		if (e instanceof AuthError && e.status === 429) throw e;
 		throw new AuthError("Invalid user OTP.", "INVALID_OTP");
 	}
+	clearTimedOut();
 }
 
 /**
@@ -145,8 +150,99 @@ export async function sendSignInCode(email: string): Promise<void> {
 export async function signInWithCode(
 	email: string,
 	otp: string,
+): Promise<{ twoStep: boolean }> {
+	const res = await post<{ twoFactorRedirect?: boolean }>(
+		"/sign-in/email-otp",
+		{ email, otp },
+	);
+	if (res.twoFactorRedirect) return { twoStep: true };
+	clearTimedOut();
+	return { twoStep: false };
+}
+
+/** Finishes a login, or an open session, with a code from the app or a recovery code. */
+export async function verifyTwoStepCode(
+	code: string,
+	recovery = false,
 ): Promise<void> {
-	await post("/sign-in/email-otp", { email, otp });
+	await post(
+		recovery ? "/two-factor/verify-backup-code" : "/two-factor/verify-totp",
+		{ code },
+	);
+	clearTimedOut();
+}
+
+export interface TwoStepEnrolment {
+	totpURI: string;
+	backupCodes: string[];
+}
+
+/** A new authenticator secret and recovery codes; the first code turns two-step on. */
+export async function startTwoStepSetup(
+	password?: string,
+): Promise<TwoStepEnrolment> {
+	return post<TwoStepEnrolment>(
+		"/two-factor/enable",
+		password ? { password } : {},
+	);
+}
+
+/**
+ * Fresh recovery codes; the old ones stop working. An account without a password needs a
+ * recent login instead.
+ */
+export async function newRecoveryCodes(password?: string): Promise<string[]> {
+	const res = await post<{ backupCodes: string[] }>(
+		"/two-factor/generate-backup-codes",
+		password ? { password } : {},
+	);
+	return res.backupCodes;
+}
+
+/** What an address's domain says about Microsoft sign-in; never whether the person exists. */
+export async function discoverOrgSignIn(
+	email: string,
+): Promise<{ required: boolean; start: boolean }> {
+	const res = await post<{ required?: boolean; start?: boolean }>(
+		"/org-sign-in/discover",
+		{ email },
+	);
+	return { required: res.required === true, start: res.start === true };
+}
+
+/**
+ * Where to send the browser to sign in with Microsoft. `test` is an organisation admin
+ * trying the connection: it comes back with the result and signs nobody in.
+ */
+export async function startOrgSignIn(body: {
+	email?: string;
+	orgId?: string;
+	test?: boolean;
+	/** Logging in again before a risky action: Microsoft asks the person. */
+	again?: boolean;
+	callbackURL: string;
+	errorCallbackURL: string;
+}): Promise<string> {
+	const res = await post<{ url?: string }>("/org-sign-in/start", body);
+	if (!res.url) throw new AuthError("Something went wrong", "SSO_NO_URL");
+	return res.url;
+}
+
+/** The address of the signed-in session, a held one included; null without a session. */
+export async function sessionEmail(): Promise<string | null> {
+	const res = await fetch(`${AUTH}/get-session`, { credentials: "include" });
+	if (!res.ok) return null;
+	const data = await res.json().catch(() => null);
+	return typeof data?.user?.email === "string" ? data.user.email : null;
+}
+
+/** True only when the API answered that there is no session; a failed look-up says nothing. */
+export async function sessionEnded(): Promise<boolean> {
+	const res = await fetch(`${AUTH}/get-session`, {
+		credentials: "include",
+	}).catch(() => null);
+	if (!res?.ok) return false;
+	return (await res.json().catch(() => undefined)) === null;
 }
 
 export async function signOut(): Promise<void> {

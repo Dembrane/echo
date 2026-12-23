@@ -7,7 +7,7 @@ import { projectService } from "../service/projects";
 import { settingsService } from "../service/settings";
 import { helpers } from "./common";
 import {
-  ChangeRole,
+  ChangeWorkspaceRole,
   CreateProject,
   DataOwnership,
   ProjectListQuery,
@@ -64,8 +64,15 @@ export function settingsRoutes(deps: TenancyDeps) {
     )
     .patch(`${base}/members/:membership_id`, async (c) => {
       const ctx = await h.ws(c);
-      const { body } = await p.validate(c.req, { body: ChangeRole });
-      return c.json(await svc.changeRole(ctx, c.req.param("membership_id"), body.data.role));
+      const { body } = await p.validate(c.req, { body: ChangeWorkspaceRole });
+      return c.json(
+        await svc.changeRole(
+          ctx,
+          c.req.param("membership_id"),
+          body.data.role,
+          body.data.custom_role_id,
+        ),
+      );
     })
     .get(`${base}/projects`, async (c) => {
       const ctx = await h.ws(c);

@@ -9,7 +9,7 @@ import { ApiRequestError, ensureOk } from "@/lib/errors/read";
 export async function apiJson<T>(
 	path: string,
 	init: {
-		method?: "GET" | "POST" | "PATCH";
+		method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 		body?: unknown;
 		signal?: AbortSignal;
 	} = {},

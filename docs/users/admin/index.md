@@ -17,7 +17,7 @@ workspace or organisation: access, billing, legal compliance, integrations and s
 | Organisation | Organisation sidebar ("Overview", "Tasks", "Documents", "Members", "Settings") | Workspaces, offers and invoices, procurement colleagues, org-wide usage, "Billing" and "MCP access" |
 | Workspace | Workspace sidebar ("Members", "Settings" > "General", "Usage and billing", "Danger zone") | Team roles and invites, workspace visibility, default GDPR legal basis, workspace logo, assistant context and support access |
 | Project | Project sidebar ("Manage" > "Access", "Usage", "Export", "Advanced") | Private project sharing, per-project audio usage, Markdown export and webhooks |
-| Personal account | Account menu > "User settings" > "Account & security" | Two-factor authentication, two-device sign-in and personal "Audit logs" |
+| Personal account | Account menu > "User settings" > "Account & security" | Two-step sign-in, two-device sign-in and personal "Audit logs" |
 
 ## People, roles and visibility
 
@@ -63,7 +63,7 @@ workspace or organisation: access, billing, legal compliance, integrations and s
   the in-app "Support access request" dialog, and review "Access history":
   [Contact support and manage support access](../host/getting-help.md#let-dembrane-staff-into-your-workspace)
   and [Staff support access reference](../../features/staff-support-access.md).
-- **Audit logs and sign-in security:** enforce two-factor authentication, understand two-device
+- **Audit logs and sign-in security:** require two-step sign-in, understand two-device
   sign-in and export your activity trail under "User settings" > "Account & security" > "Audit
   logs": [Manage your account, sign-in and audit logs](../host/account-and-settings.md).
 

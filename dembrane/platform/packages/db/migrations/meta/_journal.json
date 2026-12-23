@@ -519,6 +519,125 @@
       "when": 1796827997049,
       "tag": "0073_expand_ai_fast_smart_model",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796827998049,
+      "tag": "0074_expand_audit_event",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796827999049,
+      "tag": "0075_expand_audit_object_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796828000049,
+      "tag": "0076_expand_org_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796828001049,
+      "tag": "0077_expand_destruction",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796828002049,
+      "tag": "0078_expand_destruction_derived",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796828003049,
+      "tag": "0079_expand_session_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796828004049,
+      "tag": "0080_expand_org_sign_in",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796828005049,
+      "tag": "0081_expand_sign_in_setup",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796828006049,
+      "tag": "0082_expand_session_authenticated_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796828007049,
+      "tag": "0083_expand_connection_auth_time",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797955000965,
+      "tag": "0084_expand_two_step",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797960028400,
+      "tag": "0085_expand_two_step_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1797965901955,
+      "tag": "0086_expand_two_step_tenant",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797966700016,
+      "tag": "0087_expand_membership_lock",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797968501007,
+      "tag": "0088_expand_audit_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797968728775,
+      "tag": "0089_expand_access_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1797975080133,
+      "tag": "0090_expand_two_step_set_up_at",
+      "breakpoints": true
     }
   ]
 }

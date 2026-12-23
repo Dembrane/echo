@@ -28,7 +28,7 @@ import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { avatarUrl, memberInitials } from "@/lib/avatar";
 import { ensureOk } from "@/lib/errors/read";
-import { displayRole, isAdminRole } from "@/lib/roles";
+import { displayRole, offers } from "@/lib/roles";
 import { formatDurationFromHours } from "@/lib/time";
 import { ProjectSharingModal } from "./ProjectSharingModal";
 import { ProjectSharingStrip } from "./ProjectSharingStrip";
@@ -130,7 +130,7 @@ export function ProjectAccess({ projectId, visibility }: Props) {
 	// Invites sent from the sharing modal that haven't been accepted yet.
 	const { data: pendingInvites } = useProjectPendingInvites(
 		projectId,
-		!isWorkspaceVisible && isAdminRole(workspace?.role),
+		!isWorkspaceVisible && offers(workspace, "project:share"),
 	);
 
 	const { data: wsSettings, isLoading: membersLoading } = useQuery({
@@ -274,7 +274,7 @@ export function ProjectAccess({ projectId, visibility }: Props) {
 				/>
 
 				<Stack gap="xs">
-					{!isWorkspaceVisible && isAdminRole(workspace?.role) && (
+					{!isWorkspaceVisible && offers(workspace, "project:share") && (
 						<InviteMemberCard
 							label={<Trans>Share with someone</Trans>}
 							helperText={<Trans>Add a member and pick their access.</Trans>}

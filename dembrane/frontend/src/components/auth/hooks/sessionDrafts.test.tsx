@@ -45,22 +45,18 @@ afterEach(() => {
 	sessionStorage.clear();
 });
 
-it("a session that runs out keeps the ask box, and signing back in brings it back", async () => {
+it("a session that runs out takes the ask box with it", async () => {
 	keepDraft(ANNA, "ask", question);
 	serve({ me: null, session: false });
 	renderHook(() => useAuthenticated(true), { wrapper });
-	await waitFor(() => expect(fetch).toHaveBeenCalledWith(
-		expect.stringContaining("/sign-out"),
-		expect.anything(),
-	));
-	expect(readDraft(ANNA, "ask")?.fields.subject).toBe("Upload stuck");
+	await waitFor(() => expect(readDraft(ANNA, "ask")).toBeNull());
 
 	serve({ me: ANNA, session: true });
 	const login = renderHook(() => useLoginMutation(), { wrapper });
 	await act(() =>
 		login.result.current.mutateAsync({ email: "anna@x.nl", password: "pw" }),
 	);
-	expect(readDraft(ANNA, "ask")?.fields.subject).toBe("Upload stuck");
+	expect(readDraft(ANNA, "ask")).toBeNull();
 });
 
 it("signing in as someone else drops the last person's drafts", async () => {

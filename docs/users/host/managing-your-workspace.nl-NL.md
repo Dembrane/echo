@@ -97,6 +97,7 @@ bewaard. Je kunt elke notitie "Verwijderen".
   [supporttoegang](./getting-help.nl-NL.md#dembrane-medewerkers-toelaten-in-je-werkruimte).
 - "Gevarenzone" bevat "Deze werkruimte verwijderen". Verwijder eerst alle projecten erin en typ dan
   de naam van de werkruimte om te bevestigen.
+- "Verwijderde gegevens" toont wat er is verwijderd, en een organisatiebeheerder kan daar een verwijderde werkruimte terugzetten. Zie [verwijderde gegevens](./deleted-data.nl-NL.md).
 - Webhooks van een project staan in elk project onder "Beheren" > "Geavanceerd" > "Webhooks".
 
 ## Gerelateerd

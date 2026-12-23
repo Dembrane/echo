@@ -2,7 +2,7 @@ import { staffGuestTakesNoSeat } from "@dembrane/access";
 import { reconcileAccountSeats } from "@dembrane/billing";
 import { UnavailableError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import { and, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Jobs } from "./deps";
@@ -76,7 +76,7 @@ async function seatHolders(db: Db, workspaceIds: readonly string[]) {
         inArray(workspace_membership.workspace_id, [...workspaceIds]),
         isNull(workspace_membership.deleted_at),
         eq(workspace_membership.source, "direct"),
-        inArray(workspace_membership.role, SEAT_ROLES),
+        inArray(standingRole, SEAT_ROLES),
       ),
     );
   return rows.filter((r) => !staffGuestTakesNoSeat(r.email, r.inOrganisation));

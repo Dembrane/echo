@@ -37,7 +37,13 @@ export {
   onboardingSignals,
 } from "./onboarding";
 export { offerPdf, signedPdf, textPdf } from "./pdf";
-export { codeSignInGate, continueUrl, createAccount, ensureUser } from "./prospect";
+export {
+  codeSignInGate,
+  continueUrl,
+  createAccount,
+  ensureUser,
+  invitationGate,
+} from "./prospect";
 export { accountsRoutes } from "./routes";
 export { administratorRole, DEMO_IDS, ORG_NAME, seedAccountsDemo } from "./seed";
 export { seedAccountsDemoFromEnv } from "./seed-env";

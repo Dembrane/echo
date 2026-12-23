@@ -12,6 +12,7 @@ import { canvas } from "./canvas.gen";
 import { chat } from "./chat.gen";
 import { conversation } from "./conversation.gen";
 import { demo } from "./demo.gen";
+import { destruction } from "./destruction.gen";
 import { document } from "./document.gen";
 import { feedback } from "./feedback.gen";
 import { field } from "./field.gen";
@@ -34,14 +35,18 @@ import { question } from "./question.gen";
 import { rate_limit } from "./rate_limit.gen";
 import { report } from "./report.gen";
 import { request } from "./request.gen";
+import { role } from "./role.gen";
 import { room } from "./room.gen";
+import { session } from "./session.gen";
 import { share_gate } from "./share_gate.gen";
+import { sso } from "./sso.gen";
 import { staff } from "./staff.gen";
 import { support } from "./support.gen";
 import { tag } from "./tag.gen";
 import { task } from "./task.gen";
 import { template } from "./template.gen";
 import { training } from "./training.gen";
+import { two_step } from "./two_step.gen";
 import type { CodeSpec, ErrorAudience, SpecParams } from "./types.gen";
 import { upload } from "./upload.gen";
 import { validation } from "./validation.gen";
@@ -58,12 +63,14 @@ export const ERROR_CATALOG = {
   ...field,
   ...validation,
   ...auth,
+  ...session,
   ...access,
   ...internal,
   ...rate_limit,
   ...account,
   ...invite,
   ...member,
+  ...role,
   ...organisation,
   ...workspace,
   ...project,
@@ -89,6 +96,7 @@ export const ERROR_CATALOG = {
   ...notification,
   ...announcement,
   ...training,
+  ...two_step,
   ...billing,
   ...pricing,
   ...document,
@@ -99,6 +107,8 @@ export const ERROR_CATALOG = {
   ...privacy,
   ...question,
   ...room,
+  ...destruction,
+  ...sso,
   ...support,
   ...share_gate,
 } as const;

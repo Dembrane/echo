@@ -14,6 +14,36 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/billing.ts
+#~ msgid "error.billing.tax_id_required"
+#~ msgstr "Geben Sie mindestens eine Ihrer VAT-, KvK- oder KBO-Nummern ein."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+#~ msgid "error.support.only_requester"
+#~ msgstr "Nur die Person, die dieses Ticket erstellt hat, kann die Sichtbarkeit ändern."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Wir konnten deinen Bericht nicht senden. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Schreibe eine kurze Nachricht über das Problem."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Du kannst höchstens {max} Screenshots hinzufügen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Deine Nachricht ist zu lang. Kürze sie und sende sie erneut ab."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
 msgid "error.request.field_empty"
 msgstr "{field} darf nicht leer sein. Fülle es aus oder entferne es."
@@ -59,6 +89,11 @@ msgid "error.document.image_not_png"
 msgstr "{what, select, initials {Deine Initialen} other {Deine Unterschrift}} müssen als PNG-Bild vorliegen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_staff"
+msgstr "Ein Support-Konto von dembrane kann hier nicht zurückgesetzt werden."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.handoff_pending"
 msgstr "Für diesen Arbeitsbereich steht bereits eine Übergabe aus. Brich diese ab, bevor du eine neue startest."
@@ -82,6 +117,11 @@ msgstr "Ein Projekt kann an Position 1, 2 oder 3 angepinnt werden."
 #: src/lib/errors/messages/report.ts
 msgid "error.report.already_generating"
 msgstr "Ein Bericht für dieses Projekt wird bereits erstellt. Warte, bis er fertig ist, und versuche es dann erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.name_taken"
+msgstr "Eine Rolle mit diesem Namen gibt es bereits. Wählen Sie einen anderen Namen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -129,6 +169,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "Ein kostenloses Angebot hat keinen Rechnungsplan und keine zahlende Partei."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_claimed"
+msgstr "Eine andere Organisation hat diese Domain bereits verifiziert. Wenden Sie sich an den Support, wenn sie Ihnen gehört."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.admin_joins_directly"
 msgstr "Als Organisations-Administrator kannst du diesem Arbeitsbereich direkt beitreten, ohne Anfrage."
@@ -154,9 +199,19 @@ msgid "error.canvas.feature_off"
 msgstr "Canvases sind für dieses Projekt nicht aktiviert."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_self"
+msgstr "Ändern Sie Ihre eigene Zwei-Faktor-Anmeldung in den Kontoeinstellungen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Überprüfe dieses Feld und versuche es erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.filter_required"
+msgstr "Wähle mindestens ein Projekt, ein Tag oder ein Datum."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
@@ -179,6 +234,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Bestätige, dass du berechtigt bist, der Datenverarbeitung für deine Organisation zuzustimmen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.provider_not_connected"
+msgstr "Verbinden Sie zuerst die Anmeldung mit Microsoft."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Gespräche können nur in Arbeitsbereiche mit demselben Rechnungs- und Dateneigentümer verschoben werden. Wähle ein Projekt in einem anderen Arbeitsbereich."
@@ -199,6 +259,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "Das Bearbeiten von Ergebnissen ist hier nicht verfügbar."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_invalid"
+msgstr "Geben Sie eine Domain wie beispiel.de ein."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Gib einen Link zur Datenschutzerklärung ein, der mit http:// oder https:// beginnt."
@@ -212,6 +277,11 @@ msgstr "Gib ein gültiges Datum ein."
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid_email"
 msgstr "Gib eine gültige E-Mail-Adresse ein."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.expiry_invalid"
+msgstr "Geben Sie ein gültiges Ablaufdatum ein."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
@@ -229,9 +299,19 @@ msgid "error.document.field_text_invalid"
 msgstr "Gib Text für {label} ein."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_required"
+msgstr "Geben Sie den Wert für das Client-Geheimnis ein."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.share_needs_private"
 msgstr "Jeder im Arbeitsbereich kann dieses Projekt bereits sehen. Stelle es zuerst auf privat, um es mit einzelnen Personen zu teilen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_for_externals"
+msgstr "Externe können keine Rolle erhalten, die den Arbeitsbereich oder die Abrechnung verwaltet."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
@@ -254,9 +334,44 @@ msgid "error.access.not_onboarded"
 msgstr "Schließe die Einrichtung deines Kontos ab, um fortzufahren."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_not_started"
+msgstr "Fügen Sie zuerst Ihre E-Mail-Domain hinzu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_second_step"
+msgstr "Bestätigen Sie zuerst, dass Ihr Microsoft die Zwei-Faktor-Anmeldung verlangt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.not_configured"
+msgstr "Speichern Sie zuerst die Microsoft-Verbindung."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_test"
+msgstr "Testen Sie die Anmeldung zuerst selbst."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_not_ready"
+msgstr "Bestätigen Sie zuerst eine Domain und speichern Sie die App-Details."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_domain"
+msgstr "Verifizieren Sie zuerst eine Domain."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.invoice_part_share"
 msgstr "Gib Teil {part} einen Anteil über null."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.name_required"
+msgstr "Geben Sie der Rolle einen Namen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
@@ -294,14 +409,49 @@ msgid "error.offer.section_missing"
 msgstr "Zeile {line} hat keinen Abschnitt. Stelle jede Zeile unter eine Überschrift, oder keine."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.sign_in_again"
+msgstr "Melden Sie sich erneut an, um die Zwei-Faktor-Anmeldung zu ändern."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.code_needed"
+msgstr "Melde dich dafür mit deinem Code der Zwei-Faktor-Anmeldung an."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.no_summary"
 msgstr "Erstelle zuerst eine Zusammenfassung dieses Gesprächs und versuche es dann erneut."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.in_use"
+msgstr "Mitglieder haben diese Rolle noch. Weisen Sie ihnen zuerst eine andere zu und löschen Sie sie dann."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft hat nicht geantwortet. Versuchen Sie es in wenigen Minuten erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft kennt diese Mandanten-ID nicht. Überprüfen Sie die Verzeichnis-ID (Mandant)."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_refused"
+msgstr "Microsoft hat diesen geheimen Schlüssel abgelehnt. Kopieren Sie den Wert (Value), nicht die Geheimnis-ID (Secret ID)."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Kostenlos heißt eine Summe von null. Setze die Preise auf 0 oder wähle eine andere Art der Rechnung."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.no_skips_left"
+msgstr "Kein Überspringen mehr möglich. Richten Sie die Zwei-Faktor-Anmeldung ein, um fortzufahren."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
@@ -314,9 +464,19 @@ msgid "error.portal.ai_unavailable"
 msgstr "Gerade nicht verfügbar."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.statement_not_ready"
+msgstr "Aus diesem Vorgang wurde noch nichts endgültig gelöscht."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts
 msgid "error.invite.observer_internal_workspace"
 msgstr "Beobachter können nur Arbeitsbereichen für externe Kunden beitreten. Wähle eine andere Rolle."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_for_observers"
+msgstr "Beobachter behalten die Beobachterrolle. Entfernen Sie sie und laden Sie sie erneut ein, um mehr Zugriff zu geben."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
@@ -324,9 +484,19 @@ msgid "error.webhook.invalid_event"
 msgstr "Eines der ausgewählten Ereignisse ist nicht verfügbar. Wähle die Ereignisse erneut aus."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.unknown_permission"
+msgstr "Eine dieser Berechtigungen gibt es nicht mehr. Laden Sie die Seite neu und versuchen Sie es erneut."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_not_found"
 msgstr "Eine dieser Vorlagen ist nicht mehr verfügbar. Entferne sie aus dem Schnellzugriff und speichere erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required_by_org"
+msgstr "Eine Ihrer Organisationen verlangt die Zwei-Faktor-Anmeldung, daher bleibt sie aktiviert."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -414,6 +584,16 @@ msgid "error.map.not_a_claim"
 msgstr "Nur Behauptungen können überprüft werden. Wähle eine Behauptung aus und versuche es erneut."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_elsewhere"
+msgstr "Nur der dembrane-Support kann die Zwei-Faktor-Anmeldung dieser Person zurücksetzen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_not_named"
+msgstr "Nur dafür benannte Kolleginnen und Kollegen bei dembrane können die Zwei-Faktor-Anmeldung zurücksetzen. Bitte eine dieser Personen darum."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.create_admin_only"
 msgstr "Nur Administratoren und Eigentümer der Organisation können hier Arbeitsbereiche erstellen."
@@ -494,6 +674,16 @@ msgid "error.map.selection_not_in_map"
 msgstr "Ein Teil deiner Auswahl befindet sich nicht mehr auf der Karte. Lade die Karte neu und wähle erneut aus."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.disabled"
+msgstr "Endgültiges Löschen ist noch nicht aktiviert."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_id_personal"
+msgstr "Persönliche Microsoft-Konten können nicht verwendet werden. Geben Sie die Verzeichnis-ID (Mandanten-ID) Ihrer Organisation ein."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
 msgid "error.webhook.invalid_status"
 msgstr "Wähle einen Status für diesen Webhook: veröffentlicht, Entwurf oder archiviert."
@@ -517,6 +707,11 @@ msgstr "Wähle ein Enddatum in der Zukunft."
 #: src/lib/errors/messages/canvas.ts
 msgid "error.canvas.expiry_too_far"
 msgstr "Wähle ein Enddatum innerhalb der nächsten 7 Tage."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.permissions_required"
+msgstr "Wählen Sie mindestens eine Berechtigung."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
@@ -554,6 +749,11 @@ msgid "error.project.move_context_mismatch"
 msgstr "Projekte können nur zwischen Arbeitsbereichen mit demselben Abrechnungs- und Dateneigentümer verschoben werden. Wähle einen anderen Arbeitsbereich."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_public"
+msgstr "Öffentliche E-Mail-Dienste können nicht verwendet werden. Geben Sie Ihre eigene Domain ein."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_too_many"
 msgstr "Der Schnellzugriff fasst bis zu {max} Vorlagen. Entferne zuerst eine."
@@ -562,6 +762,11 @@ msgstr "Der Schnellzugriff fasst bis zu {max} Vorlagen. Entferne zuerst eine."
 #: src/lib/errors/messages/popcorn.ts
 msgid "error.popcorn.branding_tier"
 msgstr "Das Entfernen des dembrane-Logos ist Teil des Changemaker-Tarifs. Führe ein Upgrade durch, um es zu nutzen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.parent_deleted"
+msgstr "Hole zuerst das Projekt zurück."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
@@ -607,6 +812,11 @@ msgstr "Ein Teil deiner Eingaben konnte auf dem Canvas nicht verwendet werden. �
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.invalid_request"
 msgstr "Ein Teil deiner Eingaben konnte nicht verwendet werden. Überprüfe sie und versuche es erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.missing_prerequisite"
+msgstr "Einige Berechtigungen setzen andere voraus, die fehlen. Wählen Sie auch diese aus und speichern Sie erneut."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -669,6 +879,21 @@ msgid "error.report.schedule_invalid"
 msgstr "Dieses Datum und diese Uhrzeit konnten nicht gelesen werden. Wähle den Zeitpunkt erneut aus."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_not_found"
+msgstr "Diese Domain wurde bereits entfernt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.client_id_invalid"
+msgstr "Das ist keine Client-ID. Kopieren Sie die Anwendungs-ID (Client) aus der App-Registrierung."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_id_invalid"
+msgstr "Das ist keine Mandanten-ID. Kopieren Sie die Verzeichnis-ID (Mandant) aus der App-Registrierung."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.credentials_invalid"
 msgstr "Dieses Passwort stimmt nicht. Überprüfe es und versuche es erneut."
@@ -687,6 +912,11 @@ msgstr "Diese Rolle ist hier nicht verfügbar. Wähle eine aus der Liste aus."
 #: src/lib/errors/messages/rate_limit.ts
 msgid "error.rate_limit.exceeded"
 msgstr "Das waren sehr viele Anfragen in kurzer Zeit. Warte einen Moment und versuche es erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_expired"
+msgstr "Der geheime Clientschlüssel ist abgelaufen. Fügen Sie einen neuen geheimen Schlüssel hinzu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts
@@ -759,6 +989,16 @@ msgid "error.billing.invoice_pdf_missing"
 msgstr "Die PDF-Datei dieser Rechnung ist noch nicht fertig. Versuche es gleich noch einmal."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.selection_changed"
+msgstr "Die Auswahl enthält jetzt {count, plural, one {# Gespräch} other {# Gespräche}}. Prüfe die Zahl und gib sie erneut ein."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.window_closed"
+msgstr "Die Zeit zum Zurückholen ist abgelaufen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.zero_total"
 msgstr "Die Summe ist null. Wähle für ein kostenloses Angebot Kostenlos unter So stellen wir in Rechnung."
@@ -822,6 +1062,11 @@ msgstr "Diese Aktivität ist nicht mehr Teil der Präsentation. Lade die Seite n
 #: src/lib/errors/messages/announcement.ts
 msgid "error.announcement.not_found"
 msgstr "Diese Ankündigung ist nicht mehr verfügbar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.app_not_in_tenant"
+msgstr "Diese App befindet sich nicht im Mandanten {tenant}. Registrieren Sie sie dort, oder ändern Sie die Verzeichnis-ID (Mandanten-ID)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts
@@ -1014,6 +1259,11 @@ msgid "error.request.too_large"
 msgstr "Dies ist zu groß zum Senden. Versuche es mit etwas kleinerem."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.in_progress"
+msgstr "Dieses Element wird endgültig gelöscht und kann nicht mehr zurückgeholt werden."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.read_only_type"
 msgstr "Diese Art von Ergebnis kann nicht bearbeitet werden."
@@ -1039,6 +1289,11 @@ msgid "error.chat.message_too_long"
 msgstr "Diese Nachricht ist zu lang. Kürze sie auf höchstens {max} Zeichen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.sign_in_again"
+msgstr "Hierfür müssen Sie sich innerhalb der letzten 10 Minuten angemeldet haben."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
 msgid "error.billing.tier_required"
 msgstr "Hierfür ist der Tarif {required} erforderlich. Führe ein Upgrade durch, um dies zu nutzen."
@@ -1059,6 +1314,11 @@ msgid "error.organisation.deleted"
 msgstr "Diese Organisation existiert nicht mehr."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.required"
+msgstr "Diese Organisation verlangt die Zwei-Faktor-Anmeldung."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.field_not_editable"
 msgstr "Dieser Teil des Ergebnisses kann hier nicht bearbeitet werden."
@@ -1072,6 +1332,11 @@ msgstr "Dieses Passwort ist nicht sicher genug. Verwende ein längeres Passwort 
 #: src/lib/errors/messages/invite.ts
 msgid "error.invite.outsider_is_admin"
 msgstr "Diese Person hat eine Administrator-, Eigentümer- oder Abrechnungsrolle in deiner Organisation und kann daher nicht als externer Mitarbeiter beitreten. Ändere zuerst ihre Rolle."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts
+msgid "error.member.beyond_own_permissions"
+msgstr "Diese Person hat Berechtigungen, die Sie nicht haben. Sie können ihren Zugriff daher nicht ändern."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts
@@ -1179,9 +1444,24 @@ msgid "error.report.not_scheduled"
 msgstr "Dieser Bericht ist nicht geplant, daher kann nichts vorzeitig veröffentlicht werden."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.permission_not_held"
+msgstr "Diese Rolle hat Berechtigungen, die Sie selbst nicht haben."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_found"
+msgstr "Diese Rolle gibt es nicht mehr. Laden Sie die Seite neu, um die Liste zu sehen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.events_dembrane_only"
 msgstr "Diese Einstellung ist nur für eigene Konten von dembrane verfügbar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_link_closed"
+msgstr "Dieser Einrichtungslink funktioniert nicht mehr"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
@@ -1329,14 +1609,19 @@ msgid "error.document.verified_email_required"
 msgstr "Um zu unterschreiben, melde dich mit einer verifizierten E-Mail-Adresse an."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.yours_first"
+msgstr "Aktivieren Sie zuerst selbst die Zwei-Faktor-Anmeldung."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_already_enabled"
-msgstr "Die Zwei-Faktor-Authentifizierung ist für dein Konto bereits aktiviert."
+msgstr "Die Zwei-Faktor-Anmeldung ist für dein Konto bereits aktiviert."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.tfa_not_enabled"
-msgstr "Die Zwei-Faktor-Authentifizierung ist für dein Konto nicht aktiviert, daher kann nichts deaktiviert werden."
+msgstr "Die Zwei-Faktor-Anmeldung ist für dein Konto nicht aktiviert, daher kann nichts deaktiviert werden."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
@@ -1457,6 +1742,11 @@ msgstr "Dieser Chat konnte nicht gefunden werden. Er wurde möglicherweise gelö
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.not_found"
 msgstr "Dieses Gespräch konnte nicht gefunden werden. Es wurde möglicherweise gelöscht."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.not_found"
+msgstr "Wir konnten dieses gelöschte Element nicht finden. Lade die Seite neu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts
@@ -1764,6 +2054,11 @@ msgid "error.template.read_only_collaborator"
 msgstr "Du kannst diesen Arbeitsbereich ansehen, aber keine Vorlagen hinzufügen. Bitte einen Arbeitsbereich-Administrator um Bearbeitungsrechte."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.move_beyond_role"
+msgstr "Sie können dieses Projekt nicht dorthin verschieben: Sie hätten dann mehr Rechte daran, als Ihre Rolle hier erlaubt."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/member.ts
 msgid "error.member.role_above_own"
 msgstr "Du kannst niemandem eine höhere Rolle als deine eigene zuweisen."
@@ -1809,6 +2104,11 @@ msgid "error.access.forbidden"
 msgstr "Du hast keine Berechtigung für diese Aktion."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_limit"
+msgstr "Sie haben die maximal mögliche Anzahl an Domains hinzugefügt. Wenden Sie sich an den Support, wenn Sie weitere benötigen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.no_new_feedback"
 msgstr "Du hast noch nichts Neues hinzugefügt. Gib an, was du ändern möchtest, und versuche es erneut."
@@ -1844,6 +2144,11 @@ msgid "error.workspace.removed_from"
 msgstr "Du wurdest aus diesem Arbeitsbereich entfernt. Bitte einen Arbeitsbereich-Administrator, dich erneut einzuladen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/session.ts
+msgid "error.session.timed_out"
+msgstr "Sie wurden nach einem Zeitlimit abgemeldet. Melden Sie sich an, um fortzufahren."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/access.ts
 msgid "error.access.support_session_limited"
 msgstr "Du bist für den Support hier, deshalb bleibt das den Admins des Workspace überlassen."
@@ -1869,6 +2174,11 @@ msgid "error.organisation.no_billing_account"
 msgstr "Für deine Organisation ist keine Abrechnung eingerichtet, daher kannst du noch keinen Arbeitsbereich hinzufügen. Kontaktiere den Support, damit wir das beheben können."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.required"
+msgstr "Ihre Organisation meldet sich mit Microsoft an."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
 msgid "error.organisation.billing_canceled"
 msgstr "Der Tarif deiner Organisation ist gekündigt. Reaktiviere ihn, um Arbeitsbereiche hinzuzufügen."
@@ -1892,3 +2202,8 @@ msgstr "Deine Sitzung ist abgelaufen. Melde dich erneut an, um fortzufahren."
 #: src/lib/errors/messages/document.ts
 msgid "error.document.signed_awaiting"
 msgstr "Deine Unterschrift ist da. Die andere Unterschrift folgt noch."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.set_up_recently"
+msgstr "Deine Zwei-Faktor-Anmeldung ist noch keine 7 Tage alt. Bitte eine Kollegin oder einen Kollegen, diese zurückzusetzen."

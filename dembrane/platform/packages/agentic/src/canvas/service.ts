@@ -1,6 +1,7 @@
 import type { Access } from "@dembrane/access";
 import { BadRequestError, ConflictError, NotFoundError, newId } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
+import { projectFor } from "@dembrane/http";
 import { agentProject } from "../access";
 import { buildCanvasHistory } from "./history";
 import {
@@ -52,6 +53,12 @@ export async function requireCanvasEnabled(d: CanvasDeps, projectId: string) {
 async function gate(d: CanvasDeps, who: Signed, projectId: string) {
   await requireCanvasEnabled(d, projectId);
   await agentProject(d.access, who, projectId);
+}
+
+/** Changing a canvas changes the project: a custom role may chat without being allowed to. */
+async function writeGate(d: CanvasDeps, who: Signed, projectId: string) {
+  await gate(d, who, projectId);
+  await projectFor(d.access, who, projectId, "project:update");
 }
 
 async function canvasOr404(d: CanvasDeps, projectId: string, canvasId: string): Promise<Obj> {
@@ -245,7 +252,7 @@ export async function editCanvas(
   instruction: string,
   contentHtml: string,
 ) {
-  await gate(d, who, projectId);
+  await writeGate(d, who, projectId);
   await canvasOr404(d, projectId, canvasId);
   return asBadRequest(async () => {
     const normalized = instruction.trim();
@@ -309,7 +316,7 @@ export async function addCanvasHostItem(
   canvasId: string,
   body: { text: string; target_tab: string; person?: string | null; message_id?: string | null },
 ) {
-  await gate(d, who, projectId);
+  await writeGate(d, who, projectId);
   await canvasOr404(d, projectId, canvasId);
   return asBadRequest(async () => {
     const text = body.text.trim();
@@ -345,7 +352,7 @@ export async function removeCanvasHostItem(
   canvasId: string,
   body: { item: string; message_id?: string | null },
 ) {
-  await gate(d, who, projectId);
+  await writeGate(d, who, projectId);
   await canvasOr404(d, projectId, canvasId);
   return asBadRequest(async () => {
     const needle = body.item.trim();
@@ -380,7 +387,7 @@ export async function canvasLoop(
   canvasId: string,
   action: string,
 ) {
-  await gate(d, who, projectId);
+  await writeGate(d, who, projectId);
   if (!(LOOP_ACTIONS as readonly string[]).includes(action))
     throw new NotFoundError("canvas.loop_action_not_found");
   await canvasOr404(d, projectId, canvasId);

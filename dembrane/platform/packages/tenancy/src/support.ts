@@ -293,6 +293,7 @@ export async function grantSupportMembership(
     await updateMembership(tx, membershipId, {
       deleted_at: null,
       role: "admin",
+      custom_role_id: null,
       source: "staff_support",
       expires_at: expires,
       updated_at: iso(now),
@@ -372,8 +373,9 @@ export async function maybeAutoDisable(
 }
 
 /**
- * Ends every live staff support grant and ticket offer on a workspace: the customer turned
- * consent off, so access stops now instead of lasting up to 24 more hours (spec H-13).
+/**
+ * Ends every live staff support grant and ticket offer on a workspace: the customer took
+ * consent back, so access stops now instead of lasting up to 24 more hours (spec H-13).
  */
 export async function revokeAllSupport(d: SupportDeps, tx: Conn, now: Date, workspaceId: string) {
   await withdrawTicketOffers(tx, workspaceId);

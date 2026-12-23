@@ -72,13 +72,15 @@ export function resolveSidebarView(
 	// /o/:orgId/...
 	if (segs[0] === "o" && segs[1]) {
 		const orgId = segs[1];
-		// The AI models area: one sidebar item per part, with a way back to Settings.
-		if (segs[2] === "settings" && segs[3] === "ai-models") {
+		// Security and privacy and AI models each push their own menu from the
+		// organisation's settings, one item per part, with a way back.
+		const area = segs[2] === "settings" ? segs[3] : undefined;
+		if (area === "security" || area === "ai-models") {
 			return {
 				backTo: `/o/${orgId}/settings/general`,
 				params: { orgId, section: segs[4] },
 				scope: "org",
-				view: "org-ai-models",
+				view: area === "security" ? "org-security" : "org-ai-models",
 			};
 		}
 		if (segs[2] === "settings") {
@@ -213,6 +215,7 @@ export const VIEW_IDS: readonly SidebarViewId[] = [
 	"user-settings",
 	"org-home",
 	"org-settings",
+	"org-security",
 	"org-ai-models",
 	"workspace-home",
 	"workspace-settings",
@@ -228,6 +231,7 @@ const VIEW_DEPTH: Record<SidebarViewId, number> = {
 	inbox: 9,
 	"org-ai-models": 3,
 	"org-home": 1,
+	"org-security": 3,
 	"org-settings": 2,
 	"project-home": 4,
 	"project-portal": 5,

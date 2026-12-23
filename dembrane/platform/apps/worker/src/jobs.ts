@@ -12,11 +12,13 @@ import {
 import { agenticWorker } from "@dembrane/agentic";
 import { analysisWorker } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
+import { auditRegistration } from "@dembrane/audit";
 import { type Billing, billingRegistration, overageInboxMessage } from "@dembrane/billing";
 import { canvasWorker } from "@dembrane/canvas";
-import type { Config } from "@dembrane/config";
+import { type Config, REPORT_BACKUP_RETENTION_DAYS } from "@dembrane/config";
 import { conversationWorker, liveRecordings, type PipelineDeps } from "@dembrane/conversations";
 import type { Db } from "@dembrane/db";
+import { type Bucket, destructionWorker } from "@dembrane/destruction";
 import {
   type Completer,
   type Embedder,
@@ -113,6 +115,7 @@ export function registrations(deps: {
     | "samples"
     | "metering"
     | "projects"
+    | "destruction"
   >;
   /** Sends the email jobs enqueue. */
   mailer: Mailer;
@@ -134,6 +137,8 @@ export function registrations(deps: {
   models: Models;
   /** Offer PDFs of demos made in echo, and the signed copies emailed with their attachments. */
   files: ObjectStorage;
+  /** The same buckets as destruction needs them: it lists and deletes what rows no longer name. */
+  buckets: { audio: Bucket; files: Bucket };
   /** Runtime database URL with DATABASE_NAME applied, for jobs that open their own connections. */
   databaseUrl: string;
   /** Where the popcorn tick enqueues its workflows and where participant links point. */
@@ -263,6 +268,16 @@ export function registrations(deps: {
       },
     },
     tenancyWorker(deps),
+    destructionWorker({
+      db,
+      audio: deps.buckets.audio,
+      files: deps.buckets.files,
+      audioPaths: deps.conversations.audioUrls,
+      logger,
+      mode: config.destruction.mode,
+      since: config.destruction.since ? new Date(config.destruction.since) : null,
+      backupRetentionDays: config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
+    }),
     // Every workspace's best-practices sample where samples are on, but none in the synthetic
     // demo or preview orgs.
     samplesWorker({
@@ -286,6 +301,8 @@ export function registrations(deps: {
       },
     }),
     popcornWorker(popcornDeps),
+    // Removes audit entries past each organisation's retention, once a day.
+    auditRegistration({ db, logger }),
     meteringRegistration({
       db,
       logger,

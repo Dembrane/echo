@@ -6,6 +6,7 @@ export {
   type Parsed,
   type Payload,
 } from "./define";
+export { forgetRuns } from "./forget";
 export {
   type EnqueueOptions,
   installQueueSchema,

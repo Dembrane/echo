@@ -38,6 +38,7 @@ One task per page, matching the labels on screen.
 - [Watch a live room with Monitor](./users/host/live-monitor.md)
 - [Review, edit and export transcripts](./users/host/transcripts-and-conversations.md)
 - [Fix missing or inaccurate transcripts and summaries](./users/host/troubleshooting-transcripts-and-summaries.md)
+- [Restore or permanently delete data](./users/host/deleted-data.md)
 
 ### Make sense and share results
 - [Ask questions about your conversations](./users/host/chat-and-ask.md)
@@ -50,6 +51,12 @@ One task per page, matching the labels on screen.
 - [Invite members and manage workspace access](./users/host/managing-your-workspace.md)
 - [Check usage, plans and invoices](./users/host/tiers-billing-and-usage.md)
 - [Manage your account, sign-in and audit logs](./users/host/account-and-settings.md)
+- [Log in with Microsoft](./users/host/sign-in-with-microsoft.md)
+- [Require two-step sign-in](./users/host/require-two-step-sign-in.md)
+- [Set session time-outs](./users/host/session-timeouts.md)
+- [Make your own roles](./users/host/custom-roles.md)
+- [Review who has access](./users/host/access-report.md)
+- [Read and keep the audit log](./users/host/audit-log-retention.md)
 - [Contact support and manage support access](./users/host/getting-help.md)
 
 ### For participants
@@ -141,6 +148,7 @@ Concise facts, limits, roles and settings for every capability ([full feature ca
 - [Managed billing](./users/staff/managed-and-offline-billing.md)
 - [Usage, billing and payments](./users/staff/usage-and-billing-rollup.md)
 - [Support access](./users/staff/support-access.md)
+- [Reset two-step sign-in](./users/staff/two-step-reset.md)
 - [Trainings and licences](./users/staff/trainings-and-licences.md)
 
 ### Internal developers: working on the codebase

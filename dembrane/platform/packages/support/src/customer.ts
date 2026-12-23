@@ -1,5 +1,11 @@
 import { createHash } from "node:crypto";
-import type { Access, Policy, Principal, WorkspaceAccess } from "@dembrane/access";
+import {
+  type Access,
+  type Policy,
+  type Principal,
+  type WorkspaceAccess,
+  withoutHold,
+} from "@dembrane/access";
 import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
@@ -201,19 +207,21 @@ export async function raiseTicket(
     notices?: ReplyEmail | undefined;
   },
 ): Promise<Ticket> {
-  const ws = i.workspaceId
-    ? (await access.workspace(who, i.workspaceId, RAISE_ON_WORKSPACE)).workspace
+  const { workspaceId } = i;
+  const ws = workspaceId
+    ? (await withoutHold(() => access.workspace(who, workspaceId, RAISE_ON_WORKSPACE))).workspace
     : null;
   const offeredIn = ws && i.offerAccess ? ws.id : null;
   if (offeredIn && !(await mayOfferAccess(c, who, offeredIn)))
     throw new ForbiddenError("access.forbidden");
-  const about = await aboutFor(c, access, who, i.aboutPath ?? null, i.aboutPicked ?? false).catch(
-    (err) => {
-      i.log?.warn({ err, signal: "support.about_dropped" }, "about lookup failed");
-      return null;
-    },
-  );
-  const trail = await openTrail(c, access, who, i.trail, i.log);
+  const about = await withoutHold(() =>
+    aboutFor(c, access, who, i.aboutPath ?? null, i.aboutPicked ?? false),
+  ).catch((err) => {
+    i.log?.warn({ err, signal: "support.about_dropped" }, "about lookup failed");
+    return null;
+  });
+  const trail = await withoutHold(() => openTrail(c, access, who, i.trail, i.log));
+  const pageUrl = await withoutHold(() => openPage(c, access, who, i.pageUrl, i.log));
   return raise(c, who.directusUserId, ws, {
     id: i.id,
     kind: i.kind,
@@ -222,7 +230,7 @@ export async function raiseTicket(
     body: i.body,
     suggestedCategory: i.suggestedCategory,
     context: {
-      page_url: await openPage(c, access, who, i.pageUrl, i.log),
+      page_url: pageUrl,
       ...(i.client && { client: i.client }),
       ...(trail && { trail }),
       ...(about && { about }),
@@ -235,7 +243,7 @@ export async function raiseTicket(
   });
 }
 
-/** Only who can turn on support access in settings: a workspace admin. A staff support visit never counts, or it could renew itself. */
+/** Only who can turn on support access in settings. A staff support visit never counts, or it could renew itself. */
 async function mayOfferAccess(c: Conn, who: Principal, workspaceId: string): Promise<boolean> {
   return (await viewerFacts(c, who)).adminWorkspaceIds.has(workspaceId);
 }

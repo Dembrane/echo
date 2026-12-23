@@ -33,7 +33,7 @@ How dembrane is organised, who can do what, and what each plan includes.
   workspace.
 - *[Visibility & discovery](./visibility-and-discovery.md)*: who can find and join a
   workspace.
-- *[Account & security](./account-and-security.md)*: signing in, two-factor authentication
+- *[Account & security](./account-and-security.md)*: signing in, two-step sign-in
   and your own settings.
 - *[Staff support access](./staff-support-access.md)*: how dembrane staff reach a workspace,
   and only when you allow it.

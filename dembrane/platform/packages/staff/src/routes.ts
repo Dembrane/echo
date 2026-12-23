@@ -2,6 +2,7 @@ import {
   type AccessStore,
   DrizzleAccessStore,
   endSupportApprovals,
+  hasStaffPolicy,
   heldForDemo,
   requireStaff,
   type StaffAudit,
@@ -36,9 +37,18 @@ import {
   isUuid,
   NotFoundError,
   newId,
+  UnavailableError,
 } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
-import { type Ctx, type Env, requireUser, v } from "@dembrane/http";
+import {
+  type Ctx,
+  type Env,
+  requireOrigin,
+  requireUser,
+  riskGuard,
+  typedName,
+  v,
+} from "@dembrane/http";
 import { directusTime } from "@dembrane/legacy-shape";
 import { type RoutingPolicy, routingPolicyOf } from "@dembrane/llm";
 import type { Mailer } from "@dembrane/mail";
@@ -60,12 +70,39 @@ export interface StaffRouteDeps {
   readonly logger: Logger;
   readonly config: { readonly http: { readonly dashboardUrl: string } };
   readonly clock?: () => Date;
+  /**
+   * Organisations' Microsoft sign-in, which tenancy owns. Without it, stop-requiring
+   * answers 503.
+   */
+  readonly signIn?: {
+    /** False when the organisation has no sign-in connection. */
+    stopRequiring(orgId: string, now: Date): Promise<boolean>;
+  };
+  /** Two-step sign-in, which tenancy owns. Without it, the reset answers 503. */
+  readonly twoStep?: {
+    /** The sign-in accounts the deployment names to reset someone's two-step. */
+    readonly namedToReset: readonly string[];
+    find(email: string): Promise<SupportPerson | null>;
+    /** Whether the code a sign-in gave at `givenAt` still counts for this account. */
+    passedCode(accountId: string, givenAt: Date | null): Promise<boolean>;
+    /** Whether this sign-in account finished setting two-step up less than `days` ago. */
+    setUpRecently(accountId: string, days: number, now: Date): Promise<boolean>;
+    /** `by` is the sign-in account of the staff member who resets. */
+    reset(person: SupportPerson, now: Date, by: string): Promise<void>;
+  };
   /** The AI providers this deployment has and its default; staff can only grant what exists. */
   readonly aiPolicy?: RoutingPolicy;
   /** The model ids each AI provider uses on this deployment, for the cards staff see. */
   readonly aiModels?: ProviderModels;
   /** The AI price book, for the cost lines under the Google models. */
   readonly aiPrices?: Pick<PriceBook, "current">;
+}
+
+export interface SupportPerson {
+  readonly appUserId: string;
+  readonly accountId: string;
+  readonly name: string;
+  readonly email: string;
 }
 
 const MOLLIE_DASHBOARD_LIVE = "https://www.mollie.com/dashboard/payments";
@@ -142,16 +179,18 @@ export function staffRoutes(deps: StaffRouteDeps) {
   }
 
   const accessStore: AccessStore = new DrizzleAccessStore(deps.db);
-  const support = new SupportAccess({
-    db: deps.db,
-    storage: s,
-    billingStore,
-    notifier,
-    mailer: deps.mailer,
-    logger: deps.logger,
-    dashboardUrl: deps.config.http.dashboardUrl,
-    clock,
-  });
+  const supportOn = (db: Db, storage = staffStorage(db)) =>
+    new SupportAccess({
+      db,
+      storage,
+      billingStore,
+      notifier,
+      mailer: deps.mailer,
+      logger: deps.logger,
+      dashboardUrl: deps.config.http.dashboardUrl,
+      clock,
+    });
+  const support = supportOn(deps.db, s);
 
   async function staff(
     c: Ctx,
@@ -446,6 +485,57 @@ export function staffRoutes(deps: StaffRouteDeps) {
     return c.json({ status: "ok", org_id: id, is_partner: body.is_partner });
   });
 
+  // The way out when an organisation's Microsoft setup locks its people out. It lowers
+  // security for all of them, so a person does it: a fresh sign-in and the name typed.
+  app.post(`${A}/orgs/:org_id/sign-in/stop-requiring`, async (c) => {
+    // The staff console is part of the dashboard.
+    requireOrigin(c, deps.config.http.dashboardUrl);
+    const id = c.req.param("org_id");
+    await staff(c, "staff:workspaces", "org.sign_in.stop_requiring", ["org", id]);
+    if (!deps.signIn) throw new UnavailableError("internal.unavailable");
+    const guard = await riskGuard(c, deps.config.http.dashboardUrl);
+    const org = isUuid(id) ? await s.org(id) : null;
+    if (!org) throw new NotFoundError("sso.not_configured");
+    guard(typedName({ id, name: org.name }));
+    if (!(await deps.signIn.stopRequiring(id, clock())))
+      throw new NotFoundError("sso.not_configured");
+    return c.json({ status: "ok", org_id: id, enforced: false });
+  });
+
+  /** How long a staff member's own two-step must have stood before they may reset another's. */
+  const NEW_SETUP_DAYS = 7;
+
+  // For someone who lost their authenticator and recovery codes and belongs to more than
+  // one organisation, so no owner can reset them. The address travels in the body.
+  app.post(`${A}/people/two-step/reset`, async (c) => {
+    requireOrigin(c, deps.config.http.dashboardUrl);
+    // Refused before the lookup, so only staff learn whether an address has an account.
+    if (!hasStaffPolicy(requireUser(c), "staff:privacy"))
+      throw new ForbiddenError("access.staff_only");
+    if (!deps.twoStep) throw new UnavailableError("internal.unavailable");
+    // Of those, only the accounts the deployment names; where it names none, nobody.
+    if (!deps.twoStep.namedToReset.includes(requireUser(c).directusUserId))
+      throw new ForbiddenError("two_step.reset_not_named");
+    const given = c.get("session")?.secondStepAt ?? null;
+    if (!(await deps.twoStep.passedCode(requireUser(c).directusUserId, given)))
+      throw new ForbiddenError("two_step.code_needed");
+    const { body } = await v.validate(c, { body: { email: v.email() } });
+    // Whoever has a password can set two-step up, so a new setup says little about who it is.
+    if (await deps.twoStep.setUpRecently(requireUser(c).directusUserId, NEW_SETUP_DAYS, clock()))
+      throw new ForbiddenError("two_step.set_up_recently");
+    const person = await deps.twoStep.find(body.email);
+    if (!person) throw new NotFoundError("privacy.person_not_found");
+    const who = await staff(c, "staff:privacy", "person.two_step_reset", [
+      "user",
+      person.appUserId,
+    ]);
+    if (person.accountId === who.directusUserId) throw new ForbiddenError("two_step.reset_self");
+    const guard = await riskGuard(c, deps.config.http.dashboardUrl);
+    guard(person.email, "domain");
+    await deps.twoStep.reset(person, clock(), who.directusUserId);
+    return c.json({ status: "reset" });
+  });
+
   // ── AI providers ─────────────────────────────────────────────────────
   const aiPolicy = deps.aiPolicy ?? routingPolicyOf({ provider: "openai-compatible" });
 
@@ -592,7 +682,17 @@ export function staffRoutes(deps: StaffRouteDeps) {
     if (m.role === "external" || m.role === "observer")
       throw new BadRequestError("staff.outsider_cannot_be_admin");
     if (m.role !== "admin" && m.role !== "owner")
-      await s.updateMembership(m.id, { role: "admin" }, clock());
+      await s.updateMembership(
+        m.id,
+        // The built-in admin: a custom role on the row would otherwise still narrow it.
+        {
+          role: "admin",
+          custom_role_id: null,
+          granted_by: null,
+          granted_at: clock().toISOString(),
+        },
+        clock(),
+      );
     return c.json({
       status: "ok",
       workspace_id: id,
@@ -788,26 +888,34 @@ export function staffRoutes(deps: StaffRouteDeps) {
       ? v.validateRaw(raw, { body: { ticket_id: v.optional(v.str()) } }).body.ticket_id
       : null;
     const ws = await liveWorkspace(id);
-    const now = clock();
-    // A ticket that offered access lets staff in as if a request had been approved.
-    const offer =
-      ticketId && isUuid(ticketId) ? await s.ticketAccessOffer(id, ticketId, now) : null;
-    if (!ws.allow_support_access && !offer)
-      throw new ForbiddenError("staff.support_access_disabled");
     const me = await appUser(who.directusUserId);
-    const g = await support.grant(id, me.id, ws.org_id);
-    if (offer && g.status !== "already_member")
-      await s.insertRequest({
-        id: newId(),
-        workspace_id: id,
-        requested_by: me.id,
-        status: "approved",
-        message: `Offered on support ticket #${offer.number}`,
-        created_at: pyIso(now),
-        resolved_at: pyIso(now),
-        resolved_by: offer.requesterAppUserId,
-        membership_id: g.membershipId,
-      });
+    const now = clock();
+    // The switch and the offer are read, and the visit written, under the workspace's lock:
+    // a customer taking access back either refuses this join or ends the visit it made.
+    const { g, offer } = await deps.db.transaction(async (tx) => {
+      const store = staffStorage(tx as unknown as Db);
+      const locked = await store.lockWorkspace(id);
+      // A ticket that offered access lets staff in as if a request had been approved. The offer
+      // stays open until it expires or is withdrawn, for any staff member and for coming back.
+      const offer =
+        ticketId && isUuid(ticketId) ? await store.ticketAccessOffer(id, ticketId, now) : null;
+      if (!locked?.allow_support_access && !offer)
+        throw new ForbiddenError("staff.support_access_disabled");
+      const g = await supportOn(tx as unknown as Db, store).grant(id, me.id, ws.org_id);
+      if (offer && g.status !== "already_member")
+        await store.insertRequest({
+          id: newId(),
+          workspace_id: id,
+          requested_by: me.id,
+          status: "approved",
+          message: `Offered on support ticket #${offer.number}`,
+          created_at: pyIso(now),
+          resolved_at: pyIso(now),
+          resolved_by: offer.requesterAppUserId,
+          membership_id: g.membershipId,
+        });
+      return { g, offer };
+    });
     if (g.status !== "already_member")
       await support.record({
         workspaceId: id,

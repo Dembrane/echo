@@ -14,7 +14,7 @@ import ProjectBasicEdit from "@/components/project/ProjectBasicEdit";
 import { SettingsSectionLevel } from "@/components/project/ProjectSettingsSection";
 import { useSettingsCatalog } from "@/components/project/portal-editor/i18n";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { canUseChat, isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects, mayUseChat } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { ProjectKeyTermsSection } from "./ProjectKeyTermsSection";
 
@@ -46,9 +46,9 @@ export const ProjectBriefRoute = () => {
 	const projectQuery = useProjectById({ projectId: projectId ?? "", query });
 	const { workspace } = useWorkspace();
 	// Observers lack project:update: sections show read-only rather than answer with a 403.
-	const canEdit = !!workspace && !isReadOnlyRole(workspace.role);
+	const canEdit = mayEditProjects(workspace);
 	// Project memory is listed with chat:use.
-	const canSeeMemory = !!workspace && canUseChat(workspace.role);
+	const canSeeMemory = mayUseChat(workspace);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: one project per id, so a refetch after a save does not reset the key terms being typed
 	const project = useMemo(() => projectQuery.data, [projectQuery.data?.id]);
 

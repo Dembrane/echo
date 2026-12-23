@@ -1,5 +1,10 @@
 import { usePostHog } from "@posthog/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { toast } from "@/components/common/Toaster";
@@ -22,6 +27,7 @@ import {
 } from "@/lib/auth";
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import { ensureOk } from "@/lib/errors/read";
+import { answersStillOut, timedOutReason } from "@/lib/sessionTimeout";
 import { isAuthPath } from "../utils/authPaths";
 import { describeAuthError } from "../utils/errorUtils";
 
@@ -181,28 +187,31 @@ export const useLoginMutation = () => {
 			if (code) return signInWithCode(email, code);
 			return signIn(email, password ?? "", otp || undefined);
 		},
-		onSuccess: async () => {
-			// Clear everything, not an allowlist: a targeted list silently leaks
-			// any user-scoped query it forgets to the next user.
-			queryClient.clear();
-			if (typeof window !== "undefined") {
-				try {
-					sessionStorage.removeItem("dembrane_ws_selected");
-				} catch {}
-				// A new sign-in may see the tasks banner and the support access
-				// requests again, and starts with no half-filled signing drafts.
-				resetPromptSeen();
-				resetSupportRequestSeen();
-				clearAllDrafts();
-			}
-			// Who signed in keeps their support drafts; anyone else's go.
-			const me = await queryClient
-				.fetchQuery({ queryFn: fetchV2Me, queryKey: V2_ME_KEY })
-				.catch(() => null);
-			emitAuthCacheBoundary({ signedIn: me?.directus_user_id ?? null });
-			await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
-		},
+		onSuccess: () => resetForNewSignIn(queryClient),
 	});
+};
+
+/** What every new sign-in clears, however it happened. */
+export const resetForNewSignIn = async (queryClient: QueryClient) => {
+	// Clear everything, not an allowlist: a targeted list silently leaks
+	// any user-scoped query it forgets to the next user.
+	queryClient.clear();
+	if (typeof window !== "undefined") {
+		try {
+			sessionStorage.removeItem("dembrane_ws_selected");
+		} catch {}
+		// A new sign-in may see the tasks banner and the support access
+		// requests again, and starts with no half-filled signing drafts.
+		resetPromptSeen();
+		resetSupportRequestSeen();
+		clearAllDrafts();
+	}
+	// Who signed in keeps their support drafts; anyone else's go.
+	const me = await queryClient
+		.fetchQuery({ queryFn: fetchV2Me, queryKey: V2_ME_KEY })
+		.catch(() => null);
+	emitAuthCacheBoundary({ signedIn: me?.directus_user_id ?? null });
+	await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
 };
 
 export const useLogoutMutation = () => {
@@ -217,8 +226,6 @@ export const useLogoutMutation = () => {
 			next?: string;
 			reason?: string;
 			doRedirect: boolean;
-			/** The session ran out: drafts stay for when their writer signs in again. */
-			expired?: boolean;
 		}) => {
 			try {
 				await signOut();
@@ -236,7 +243,7 @@ export const useLogoutMutation = () => {
 				navigate(`/login${buildLoginQuery({ next, reason })}`);
 			}
 		},
-		onMutate: async ({ expired }) => {
+		onMutate: async () => {
 			await queryClient.cancelQueries();
 			// Wipe cache before re-setting session=false — prevents the next user
 			// from briefly seeing the previous user's workspaces/projects.
@@ -248,7 +255,7 @@ export const useLogoutMutation = () => {
 				} catch {}
 				clearAllDrafts();
 			}
-			emitAuthCacheBoundary(expired ? "expired" : "signedOut");
+			emitAuthCacheBoundary();
 		},
 		onSettled: () => {
 			queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
@@ -274,8 +281,10 @@ export const useAuthenticated = (doRedirect = false, enabled = true) => {
 		// portal) disable the query so no refresh call is fired at all.
 		enabled,
 		queryFn: async () => {
-			if (!(await hasSession())) throw new Error("No session");
-			return true as const;
+			if (await hasSession()) return true as const;
+			// So the log in page can say why, if it was a time-out.
+			await answersStillOut();
+			throw new Error("No session");
 		},
 		queryKey: ["auth", "session"],
 		retry: false,
@@ -289,11 +298,13 @@ export const useAuthenticated = (doRedirect = false, enabled = true) => {
 			const nextUrl = isAuthPath(location.pathname)
 				? undefined
 				: location.pathname + location.search + location.hash;
+			const timedOut = timedOutReason();
 			logoutMutation.mutate({
 				doRedirect,
-				expired: true,
 				next: nextUrl,
-				reason: searchParams.get("reason") ?? "",
+				reason: timedOut
+					? `${timedOut}_timeout`
+					: (searchParams.get("reason") ?? ""),
 			});
 		}
 	}, [

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { isFreeTierLimitError } from "@/lib/freeTier";
-import { isAdminRole } from "@/lib/roles";
+import { isAdminRole, offers } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { useBulkMoveProjectsMutation } from "./hooks";
 
@@ -51,7 +51,7 @@ export const BulkMoveProjectsModal = ({
 		return workspaces
 			.filter(
 				(w) =>
-					(w.role === "admin" || w.role === "owner") &&
+					offers(w, "project:move") &&
 					w.id !== sourceWorkspaceId &&
 					(sourceKey === null || contextKey(w) === sourceKey),
 			)

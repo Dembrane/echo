@@ -170,14 +170,15 @@ export const flows: Record<string, Flow> = {
 	"/settings/agents/authorize": {
 		skip: "an OAuth consent step: needs a pending agent authorisation request",
 	},
+	"/setup": TOKEN("Microsoft sign-in setup link"),
 	"/support": {
-		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
-	},
-	"/support/new": {
 		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
 	"/support/:ticketId": {
 		skip: "needs a support ticket the check's login can see; no fixture raises one",
+	},
+	"/support/new": {
+		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
 	"/verify-email": TOKEN("email-verification"),
 

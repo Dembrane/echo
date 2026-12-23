@@ -143,7 +143,7 @@ run("portal share gate enforcement and verified host-upload bypass", () => {
         source: UPLOAD_SOURCE,
         principal: null,
       }),
-    ).rejects.toMatchObject({ code: "conversation.not_open" });
+    ).rejects.toMatchObject({ code: "auth.session_expired", status: 401 });
 
     await expect(
       initiate(portalDeps, projectId, {

@@ -1,6 +1,6 @@
 import type { Codes } from "./types";
 
-/** The signed-in person's own account: profile, password, two-factor, onboarding. */
+/** The signed-in person's own account: profile, password, two-step sign-in, onboarding. */
 export const account = {
   "account.user_not_found": {
     action: "contact_support",
@@ -43,17 +43,18 @@ export const account = {
   "account.credentials_invalid": {
     action: "fix_input",
     detail: "Invalid user credentials.",
-    description: "Setting up two-factor was sent the wrong password (401, as Directus answered).",
+    description:
+      "Setting up two-step sign-in was sent the wrong password (401, as Directus answered).",
   },
   "account.tfa_already_enabled": {
     action: "none",
     detail: "Invalid payload. TFA Secret is already set for this user.",
-    description: "Two-factor setup was started while two-factor is already on.",
+    description: "Two-step sign-in setup was started while it is already on.",
   },
   "account.tfa_not_enabled": {
     action: "none",
     detail: 'Invalid payload. User "{user_id}" doesn\'t have TFA enabled.',
-    description: "Two-factor was asked to switch off while it is not on.",
+    description: "Two-step sign-in was asked to turn off while it is not on.",
   },
   "account.otp_invalid": {
     action: "fix_input",

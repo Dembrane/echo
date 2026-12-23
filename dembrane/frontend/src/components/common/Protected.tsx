@@ -1,6 +1,8 @@
 import type { PropsWithChildren } from "react";
 import { useAuthenticated } from "@/components/auth/hooks";
+import { SessionTimeoutWatcher } from "@/components/auth/SessionTimeoutWatcher";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
+import { TwoStepGate } from "@/components/twoStep/TwoStepGate";
 import { HostIdentitySync } from "@/lib/analytics/HostIdentitySync";
 
 export const Protected = (props: PropsWithChildren) => {
@@ -17,7 +19,8 @@ export const Protected = (props: PropsWithChildren) => {
 	return (
 		<>
 			<HostIdentitySync />
-			{props.children}
+			<SessionTimeoutWatcher />
+			<TwoStepGate>{props.children}</TwoStepGate>
 		</>
 	);
 };

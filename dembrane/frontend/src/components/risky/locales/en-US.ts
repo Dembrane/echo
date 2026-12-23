@@ -1,0 +1,1 @@
+/*eslint-disable*/import type{Messages}from"@lingui/core";export const messages=JSON.parse("{\"dEgA5A\":[\"Cancel\"],\"Ask+xm\":[\"Log in again\"],\"5MmJZX\":[\"This needs a login from the last 10 minutes.\"],\"v+CcTw\":[\"Type <0>\",[\"0\"],\"</0> to confirm.\"],\"Qp6OPI\":[\"You logged in as \",[\"email\"],\". Log in again as \",[\"asked\"],\".\"]}")as Messages;

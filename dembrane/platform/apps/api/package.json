@@ -18,6 +18,7 @@
     "@dembrane/analysis": "workspace:*",
     "@dembrane/analytics": "workspace:*",
     "@dembrane/audio": "workspace:*",
+    "@dembrane/audit": "workspace:*",
     "@dembrane/auth": "workspace:*",
     "@dembrane/billing": "workspace:*",
     "@dembrane/canvas": "workspace:*",
@@ -26,6 +27,7 @@
     "@dembrane/conversations": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
+    "@dembrane/destruction": "workspace:*",
     "@dembrane/feedback": "workspace:*",
     "@dembrane/http": "workspace:*",
     "@dembrane/i18n": "workspace:*",
@@ -61,6 +63,8 @@
   },
   "devDependencies": {
     "ai": "^7.0.118",
+    "jose": "^6.2.12",
+    "pdf-lib": "^1.17.1",
     "postgres": "^3.4.9"
   }
 }

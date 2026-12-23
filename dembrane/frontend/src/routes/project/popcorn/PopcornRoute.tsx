@@ -38,6 +38,8 @@ import { bookingParts } from "@/components/sharing/StatusLine";
 import { API_BASE_URL, ENABLE_CANVAS } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useServerEvents } from "@/hooks/useServerEvents";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 function statusLine(popcorn: PopcornDetail): string {
@@ -80,6 +82,8 @@ function PopcornSession({
 	workspaceId: string;
 	popcorn: PopcornDetail;
 }) {
+	const { workspace } = useWorkspace();
+	const canEdit = maySee(workspace, "project:update");
 	const invalidate = useInvalidatePopcorn(projectId);
 	const queryClient = useQueryClient();
 	useDocumentTitle(`${popcorn.name} | dembrane`);
@@ -123,11 +127,18 @@ function PopcornSession({
 				/>
 				<SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
 					<PopcornStatus popcorn={popcorn} />
-					<PopcornScreenSettings projectId={projectId} popcorn={popcorn} />
-					<PopcornLanguageSettings projectId={projectId} popcorn={popcorn} />
-					<PopcornOpeningSettings projectId={projectId} popcorn={popcorn} />
-					<PopcornVoiceSection projectId={projectId} popcorn={popcorn} />
-					<PopcornShare projectId={projectId} popcorn={popcorn} />
+					{canEdit && (
+						<>
+							<PopcornScreenSettings projectId={projectId} popcorn={popcorn} />
+							<PopcornLanguageSettings
+								projectId={projectId}
+								popcorn={popcorn}
+							/>
+							<PopcornOpeningSettings projectId={projectId} popcorn={popcorn} />
+							<PopcornVoiceSection projectId={projectId} popcorn={popcorn} />
+							<PopcornShare projectId={projectId} popcorn={popcorn} />
+						</>
+					)}
 					<PopcornHistory popcorn={popcorn} />
 				</SimpleGrid>
 			</Stack>
@@ -161,6 +172,8 @@ export const PopcornRoute = () => {
 		workspaceId: string;
 	}>();
 	const navigate = useI18nNavigate();
+	const { workspace } = useWorkspace();
+	const canEdit = maySee(workspace, "project:update");
 	const projectQuery = useProjectById({
 		projectId: projectId ?? "",
 		query: { fields: ["id", "name", "is_canvas_enabled"] },
@@ -172,6 +185,15 @@ export const PopcornRoute = () => {
 
 	if (!ENABLE_CANVAS || !projectId) return null;
 	if (projectQuery.isLoading) return <PopcornLoading />;
+	if (!canvasEnabled && !canEdit) {
+		return (
+			<PageContainer width="md">
+				<Text size="sm" c="dimmed">
+					<Trans>The host hasn’t prepared a presentation yet.</Trans>
+				</Text>
+			</PageContainer>
+		);
+	}
 	if (!canvasEnabled) {
 		return (
 			<PopcornIntroModal
@@ -194,6 +216,15 @@ export const PopcornRoute = () => {
 		);
 	}
 	const popcorn = popcornQuery.data?.popcorn;
+	if (!popcorn && !canEdit) {
+		return (
+			<PageContainer width="md">
+				<Text size="sm" c="dimmed">
+					<Trans>The host hasn’t prepared a presentation yet.</Trans>
+				</Text>
+			</PageContainer>
+		);
+	}
 	if (!popcorn) {
 		return (
 			<PopcornStart

@@ -25,6 +25,7 @@ You do not need to be technical. If you can run a meeting, you can host a dembra
 ## Review and fix
 
 - [Review, edit and export transcripts](./transcripts-and-conversations.md): check statuses, search, tag, retranscribe, move, delete and download.
+- [Restore or permanently delete data](./deleted-data.md): restore, bulk delete, permanent deletion and statements.
 - [Fix missing or inaccurate transcripts and summaries](./troubleshooting-transcripts-and-summaries.md): improve spelling with key terms, regenerate summaries and resolve errors.
 
 ## Make sense and share
@@ -37,6 +38,12 @@ You do not need to be technical. If you can run a meeting, you can host a dembra
 ## Run your workspace
 
 - [Managing your workspace](./managing-your-workspace.md): invite members, assign roles and configure workspace settings.
+- [Log in with Microsoft](./sign-in-with-microsoft.md): connect your Microsoft Entra ID tenant.
+- [Require two-step sign-in](./require-two-step-sign-in.md): ask everyone in your organisation for a second step at login.
+- [Set session time-outs](./session-timeouts.md): log people out after a set time.
+- [Make your own roles](./custom-roles.md): decide exactly what people can do in a workspace.
+- [Review who has access](./access-report.md): see who can reach your work and record that you checked.
+- [Read and keep the audit log](./audit-log-retention.md): see what happened and choose how long to keep it.
 - [Account and settings](./account-and-settings.md): manage sign-in, security and preferences.
 - [Tiers, billing and usage](./tiers-billing-and-usage.md): check usage, monthly hours and plan options.
 - [Webhooks and integrations](../../features/webhooks-and-integrations.md): send conversation and report events to Zapier, Make or your own system under "Manage", "Advanced".

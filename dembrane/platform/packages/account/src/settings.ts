@@ -1,7 +1,9 @@
 import {
   BadRequestError,
+  ForbiddenError,
   NotFoundError,
   newId,
+  RateLimitedError,
   UnauthenticatedError,
   ValidationError,
 } from "@dembrane/core";
@@ -145,9 +147,15 @@ export function settingsRoutes(deps: AccountDeps) {
       if (await deps.identity.totpEnabled(who.directusUserId))
         throw new BadRequestError("account.tfa_already_enabled");
       await deps.limiter.check(CREDENTIAL_LIMIT, who.directusUserId);
-      const r = await deps.identity.enableTotp(who.directusUserId, body.otp);
+      const signedIn = await deps.auth.api.getSession({ headers: c.req.raw.headers });
+      const r = await deps.identity.enableTotp(
+        who.directusUserId,
+        body.otp,
+        signedIn?.session.id ?? null,
+      );
       if (r !== "ok") throw new BadRequestError("account.otp_invalid");
-      return c.json({ status: "ok" });
+      const codes = await deps.identity.recoveryCodes(who.directusUserId);
+      return c.json({ status: "ok", backup_codes: codes });
     })
     .post(`${base}/tfa/disable`, async (c) => {
       const who = requireUser(c);
@@ -157,6 +165,11 @@ export function settingsRoutes(deps: AccountDeps) {
       if (r === "not_enabled")
         throw new BadRequestError("account.tfa_not_enabled", {
           params: { user_id: who.directusUserId },
+        });
+      if (r === "required_by_org") throw new ForbiddenError("two_step.required_by_org");
+      if (r === "locked")
+        throw new RateLimitedError("rate_limit.exceeded", {
+          params: { retry_after_seconds: 15 * 60 },
         });
       if (r === "invalid") throw new BadRequestError("account.otp_invalid");
       return c.json({ status: "ok" });

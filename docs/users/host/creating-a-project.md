@@ -73,7 +73,7 @@ On "Overview", the "Jump to" card also gives quick shortcuts for "Set key terms"
 - Delete: workspace admins can delete a project under "Manage", "Advanced", "Actions", "Delete project". dembrane asks you to confirm twice.
 
 > [!WARNING]
-> Deleting a project permanently deletes all conversations, transcripts, chats and reports inside it. This action cannot be undone.
+> Deleting a project removes its conversations, transcripts, chats and reports. You can restore it from the workspace's [deleted data](./deleted-data.md) until your organisation's time to restore has passed.
 
 For the full reference on project visibility, permissions and defaults, see [projects](../../features/projects.md).
 

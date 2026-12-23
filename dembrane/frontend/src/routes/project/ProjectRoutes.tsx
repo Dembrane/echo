@@ -16,19 +16,21 @@ import {
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { getProjectTranscriptsLink } from "@/lib/api";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects, maySee } from "@/lib/roles";
 
 // Observers lack project:update, so editing and upload controls are hidden or
 // read-only rather than shown and answered with a 403.
 const useCanEditProject = () => {
 	const { workspace } = useWorkspace();
-	return !!workspace && !isReadOnlyRole(workspace.role);
+	return mayEditProjects(workspace);
 };
 
 export const ProjectConversationsRoute = () => {
 	const { projectId, workspaceId } = useParams();
 	const navigate = useI18nNavigate();
 	const canEdit = useCanEditProject();
+	const { workspace } = useWorkspace();
+	const canChat = maySee(workspace, "chat:use");
 	// Off by default so the page keeps browsing normally (full row actions,
 	// click-through to the conversation). Turning it on swaps in the same
 	// checkbox picker used inside a chat, plus "Ask about these" to start a
@@ -51,10 +53,15 @@ export const ProjectConversationsRoute = () => {
 					selectionMode={pickerMode}
 					selection={selectedConversationIds}
 					onSelectionChange={setSelectedConversationIds}
-					onToggleSelectionMode={() => {
-						if (pickerMode) setSelectedConversationIds([]);
-						setPickerMode((current) => !current);
-					}}
+					// Selecting is for asking about the selection.
+					onToggleSelectionMode={
+						canChat
+							? () => {
+									if (pickerMode) setSelectedConversationIds([]);
+									setPickerMode((current) => !current);
+								}
+							: undefined
+					}
 					onAskAboutSelection={() => {
 						navigate(`/w/${workspaceId}/projects/${projectId}/chats/new`, {
 							state: { selectedConversationIds },
@@ -80,6 +87,9 @@ export const ProjectUploadRoute = () => {
 
 export const ProjectExportRoute = () => {
 	const { projectId } = useParams();
+	const { workspace } = useWorkspace();
+	// The export is the transcripts.
+	const canExport = maySee(workspace, "conversation:read");
 	const projectQuery = useProjectById({
 		projectId: projectId ?? "",
 		query: { fields: ["id", "name"] },
@@ -95,7 +105,7 @@ export const ProjectExportRoute = () => {
 						title={t`Error loading project`}
 					/>
 				)}
-				{projectQuery.data && projectId && (
+				{canExport && projectQuery.data && projectId && (
 					<ProjectExportSection
 						exportLink={getProjectTranscriptsLink(projectId)}
 						projectName={projectQuery.data.name}

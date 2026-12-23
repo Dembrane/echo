@@ -30,6 +30,12 @@ const { mutateAsync, useUpdateProjectByIdMutation } = vi.hoisted(() => {
 	};
 });
 
+// Null until a case gives the reader one of the organisation's own roles.
+const holder = vi.hoisted(() => ({ workspace: null as unknown }));
+vi.mock("@/hooks/useWorkspace", () => ({
+	useWorkspace: () => ({ workspace: holder.workspace }),
+}));
+
 vi.mock("@/components/project/hooks", () => ({
 	useProjectById: () => ({ data: undefined, refetch: vi.fn() }),
 	useUpdateProjectByIdMutation,
@@ -62,6 +68,7 @@ beforeAll(() => {
 afterEach(() => {
 	cleanup();
 	mutateAsync.mockReset();
+	holder.workspace = null;
 });
 
 const renderCard = (
@@ -146,6 +153,16 @@ describe("ProjectUpdateSuggestionCard", () => {
 		expect(screen.getByTestId("suggestion-apply-button")).toBeTruthy();
 		expect(screen.getByTestId("suggestion-dismiss-button")).toBeTruthy();
 		expect(screen.getByTestId("suggestion-note-button")).toBeTruthy();
+	});
+
+	it("offers no accept to a role that may not change the project", () => {
+		holder.workspace = {
+			policies: ["project:read", "chat:use"],
+			role: "member",
+		};
+		renderCard(contextSuggestion, vi.fn());
+		expect(screen.queryByTestId("suggestion-apply-button")).toBeNull();
+		expect(screen.getByTestId("suggestion-dismiss-button")).toBeTruthy();
 	});
 
 	it("hides the note action when the chat cannot take one", () => {

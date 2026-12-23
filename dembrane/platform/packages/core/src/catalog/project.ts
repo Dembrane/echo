@@ -66,6 +66,13 @@ export const project = {
     description:
       "The caller has no role in the move's source or target workspace (side says which).",
   },
+  "project.move_beyond_role": {
+    action: "contact_admin",
+    detail: "Your role does not allow moving projects into a workspace where you can do more",
+    params: ["admin_name", "admin_email"],
+    description:
+      "A custom role holder tried to move a project into a workspace where they hold permissions the role lacks.",
+  },
   "project.move_needs_admin": {
     action: "contact_admin",
     detail: "Must be admin or owner of {side} workspace",

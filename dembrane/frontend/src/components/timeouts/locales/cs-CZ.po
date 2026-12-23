@@ -1,0 +1,142 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 14:06+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: cs-CZ\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/timeouts/sessionDuration.ts
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# den} few {# dny} many {# dne} other {# dní}}"
+
+#: src/components/timeouts/sessionDuration.ts
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# hodina} few {# hodiny} many {# hodiny} other {# hodin}}"
+
+#: src/components/timeouts/sessionDuration.ts
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr "{minutes, plural, one {# minuta} few {# minuty} many {# minuty} other {# minut}}"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Anyone already past a new limit is signed out at once, including you."
+msgstr "Každý, kdo už nový limit překročil, bude hned odhlášen, včetně vás."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Platí pro všechny v této organizaci a jejích pracovních prostorech, a to i když pracují v jiné organizaci. Uplatní se nejpřísnější limit."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Everyone in this organisation and its workspaces stays logged in longer."
+msgstr "Všichni v této organizaci a jejích pracovních prostorech zůstanou přihlášení déle."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Everyone in this organisation and its workspaces stays logged in until they log out."
+msgstr "Všichni v této organizaci a jejích pracovních prostorech zůstanou přihlášení, dokud se sami neodhlásí."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+msgid "Idle timeout"
+msgstr "Časový limit nečinnosti"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Lengthen the session timeout?"
+msgstr "Prodloužit časový limit relace?"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+#~ msgid "Longest time signed in"
+#~ msgstr "Nejdelší doba přihlášení"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+msgid "Maximum session length"
+msgstr "Maximální délka relace"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+msgid "Off"
+msgstr "Off"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "OK"
+msgstr "OK"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Save"
+msgstr "Save"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Saved"
+msgstr "Saved"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Session timeout"
+msgstr "Časový limit relace"
+
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Set by {orgName}."
+msgstr "Nastavila organizace {orgName}."
+
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Set by your organisations. The strictest limit applies."
+msgstr "Nastavily vaše organizace. Platí nejpřísnější limit."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+#~ msgid "Sign out after inactivity"
+#~ msgstr "Odhlásit po nečinnosti"
+
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Signed out {absolute} after logging in."
+msgstr "Odhlášení {absolute} po přihlášení."
+
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Signed out after {idle} without activity."
+msgstr "Odhlášení po {idle} bez aktivity."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "Stay signed in"
+msgstr "Zůstat přihlášený"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "Still there?"
+msgstr "Jste tam ještě?"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionLimits.tsx
+#~ msgid "Time-outs"
+#~ msgstr "Časové limity"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Turn off the session timeout?"
+msgstr "Vypnout časový limit relace?"
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx
+msgid "You were signed out because there was no activity."
+msgstr "Byli jste odhlášeni z důvodu neaktivity."
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx
+msgid "You were signed out because your session reached its time limit."
+msgstr "Byli jste odhlášeni, protože vypršel časový limit vaší relace."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "You will be signed out in {left} without activity."
+msgstr "Bez aktivity budete za {left} odhlášeni."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "You will be signed out soon"
+msgstr "Brzy budete odhlášeni"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "Your session ends in {left}. Save your work."
+msgstr "Vaše relace skončí za {left}. Uložte si svou práci."

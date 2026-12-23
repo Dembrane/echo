@@ -1,4 +1,10 @@
-import { DrizzleStaffAudit, requireStaff } from "@dembrane/access";
+import {
+  assertOrgOpen,
+  customPolicies,
+  DrizzleStaffAudit,
+  isOrgHeld,
+  requireStaff,
+} from "@dembrane/access";
 import { allowanceSnapshot, isFreeTier } from "@dembrane/allowance";
 import {
   BadRequestError,
@@ -8,6 +14,7 @@ import {
   newId,
   StatusError,
 } from "@dembrane/core";
+import { noteDeletion } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { localeOfEmail, localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
@@ -33,6 +40,7 @@ import { emitToAll, orgAdmins } from "../notify";
 import { pyInt, pyRound } from "../numbers";
 import { countPendingInvites, insertWorkspaceInvite } from "../storage/invites";
 import { appUser, appUserByEmail, appUsersByIds, avatars } from "../storage/people";
+import { liveRole } from "../storage/roles";
 import {
   activeOrgMembership,
   billingAccountById,
@@ -167,7 +175,9 @@ export function workspaceService(deps: TenancyDeps) {
   /** The caller administers the org (admin or owner, active row). */
   async function adminsOrg(orgId: string, appUserId: string) {
     const m = await activeOrgMembership(db, orgId, appUserId);
-    return m !== null && ["admin", "owner"].includes(m.role);
+    const admin = m !== null && ["admin", "owner"].includes(m.role);
+    if (admin) assertOrgOpen(m.org_id);
+    return admin;
   }
 
   /** 409 unless the workspace bills on its own account; handoff moves exactly one workspace. */
@@ -192,16 +202,21 @@ export function workspaceService(deps: TenancyDeps) {
 
       // Expired support rows are listed as before (spec L-9); only deleted rows drop out.
       const memberships = await membershipsOfUser(db, uid);
-      const orgMemberships = await orgMembershipsOfUser(db, uid);
+      // An organisation the caller cannot open yet is left out whole.
+      const orgMemberships = (await orgMembershipsOfUser(db, uid)).filter(
+        (m) => !isOrgHeld(m.org_id),
+      );
       const internalOrgIds = new Set(orgMemberships.map((m) => m.org_id));
       if (!memberships.length && !orgMemberships.length)
         return { workspaces: [], organisations: [], recent_removals: [] };
 
-      const wsRows = await workspacesByIds(
-        db,
-        memberships.map((m) => m.workspace_id),
-        { live: true },
-      );
+      const wsRows = (
+        await workspacesByIds(
+          db,
+          memberships.map((m) => m.workspace_id),
+          { live: true },
+        )
+      ).filter((w) => !isOrgHeld(w.org_id));
       const accounts = await billingAccountsByIds(
         db,
         wsRows.map((w) => w.billing_account_id),
@@ -237,12 +252,23 @@ export function workspaceService(deps: TenancyDeps) {
                 ? "external"
                 : m.role;
           const tier = billing?.tier ?? "";
+          // A custom role says what its holder may do, so the dashboard is told: the
+          // stored role would promise more or less than that.
+          const custom =
+            m.custom_role_id && m.source !== "staff_support"
+              ? await liveRole(db, ws.org_id, m.custom_role_id)
+              : null;
           return {
             id: ws.id,
             name: ws.name ?? "",
             org_id: ws.org_id,
             org_name: orgName.get(ws.org_id) ?? "",
             role,
+            ...(m.custom_role_id &&
+              m.source !== "staff_support" && {
+                custom_role: { id: m.custom_role_id, name: custom?.name ?? "" },
+                policies: customPolicies(custom?.policies),
+              }),
             is_default: ws.is_default,
             tier: billing ? billing.tier : "pioneer",
             bills_separately: account !== null && !account.org_id,
@@ -325,7 +351,7 @@ export function workspaceService(deps: TenancyDeps) {
           for (const o of await orgsByIds(db, extra)) orgName.set(o.id, o.name ?? "");
           for (const r of removed) {
             const w = removedWs.get(r.workspace_id);
-            if (!w) continue;
+            if (!w || isOrgHeld(w.org_id)) continue;
             recent_removals.push({
               workspace_id: w.id,
               workspace_name: w.name ?? "",
@@ -349,6 +375,8 @@ export function workspaceService(deps: TenancyDeps) {
           throw new ForbiddenError("access.not_onboarded", {
             message: "No organisation found. Complete onboarding first.",
           });
+        // The default organisation, even if held: another is never chosen silently.
+        assertOrgOpen(first);
         orgId = first;
       } else if (!(await adminsOrg(orgId, member.appUserId))) {
         // Staff creating inside a customer's organisation is a named, audited staff action
@@ -437,6 +465,8 @@ export function workspaceService(deps: TenancyDeps) {
           user_id: member.appUserId,
           role: "owner",
           source: "direct",
+          granted_by: member.appUserId,
+          granted_at: iso(now),
           created_at: iso(now),
           updated_at: iso(now),
         });
@@ -487,6 +517,12 @@ export function workspaceService(deps: TenancyDeps) {
       await db.transaction(async (tx) => {
         await updateWorkspace(tx, ctx.workspaceId, { deleted_at: iso(now), updated_at: iso(now) });
         await deleteSampleProjects(tx, ctx.workspaceId, iso(now));
+        await noteDeletion(tx, {
+          objectType: "workspace",
+          objectId: ctx.workspaceId,
+          requestedBy: ctx.who.appUserId,
+          at: iso(now),
+        });
         const account = await billingAccountById(tx, ws?.billing_account_id);
         if (account) await reconcileSeats(deps.jobs, tx, account.id);
       });

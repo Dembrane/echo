@@ -1,0 +1,83 @@
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 16px;
+}
+
+.search {
+	flex: 1;
+	max-width: 420px;
+}
+
+@media (max-width: 639px) {
+	.search {
+		flex-basis: 100%;
+		max-width: none;
+	}
+}
+
+/* One group per person: their name once, every place they reach under it. */
+.people {
+	table-layout: fixed;
+}
+
+.people :global(.mantine-Table-td),
+.people :global(.mantine-Table-th) {
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+
+.people :global(.mantine-Table-th) {
+	vertical-align: bottom;
+}
+
+.people :global(tbody .mantine-Table-td) {
+	padding-block: 6px;
+	border: 0;
+}
+
+.people :global(tbody tr:first-child .mantine-Table-td) {
+	padding-top: 16px;
+}
+
+.people :global(tbody tr:last-child .mantine-Table-td),
+.people :global(tbody .mantine-Table-td[rowspan]) {
+	padding-bottom: 16px;
+}
+
+.people :global(tbody tr) {
+	border: 0;
+}
+
+.people tbody + tbody {
+	border-top: 1px solid var(--app-quiet);
+}
+
+.people .who {
+	padding-inline-start: 0;
+}
+
+.people :global(tr > :last-child) {
+	padding-inline-end: 0;
+}
+
+.stack {
+	border-top: 1px solid var(--app-quiet);
+}
+
+.stack > * {
+	border-bottom: 1px solid var(--app-quiet);
+	padding: 12px 0;
+}
+
+.places {
+	margin-top: 8px;
+}
+
+.places > * {
+	border-left: 1px solid var(--app-quiet);
+	margin-top: 4px;
+	padding: 8px 0 0 12px;
+}

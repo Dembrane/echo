@@ -16,14 +16,18 @@ import {
 	USE_PARTICIPANT_ROUTER,
 } from "./config";
 import { recoverFromChunkFailure } from "./lib/appVersion";
-import { holdDraftsAtStart } from "./lib/authCacheBoundary";
 import { errorFilter } from "./lib/errorFilter";
 import { pruneTrailAtStart } from "./lib/trail";
 import { loadMainRouter, participantRouter } from "./Router";
 
+// A setup link's address is a credential, and PostHog would keep it with the visit.
+const IS_SETUP_LINK = /^(\/[a-z]{2}-[A-Z]{2})?\/setup\/?$/.test(
+	window.location.pathname,
+);
+
 // With analytics switched off PostHog is never initialised: no request, script or cookie.
 // The portal preview (ECHO-1060) never counts as a visit, so it never starts it either.
-if (ANALYTICS_ENABLED && !IS_PORTAL_PREVIEW)
+if (ANALYTICS_ENABLED && !IS_PORTAL_PREVIEW && !IS_SETUP_LINK)
 	posthog.init(POSTHOG_TOKEN, {
 		api_host: POSTHOG_HOST,
 		// Drops known browser noise and caps repeated exceptions; the portal and
@@ -89,8 +93,7 @@ if (IS_PORTAL_PREVIEW) {
 } else if (USE_PARTICIPANT_ROUTER) {
 	render(participantRouter);
 } else {
-	// Stale support trail and drafts from an earlier visit go before anything reads them.
+	// A stale support trail from an earlier visit goes before anything reads it.
 	pruneTrailAtStart();
-	holdDraftsAtStart();
 	void loadMainRouter().then(render);
 }

@@ -3,13 +3,14 @@ import {
 	CreditCard,
 	Gear,
 	GraduationCapIcon,
+	Trash,
 	Warning,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { ENABLE_TRAINING } from "@/config";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { isAdminRole } from "@/lib/roles";
+import { offers } from "@/lib/roles";
 import { BackButton } from "../../primitives/BackButton";
 import { NavItem } from "../../primitives/NavItem";
 
@@ -27,9 +28,13 @@ export const WorkspaceSettingsView = () => {
 	const base = `/w/${workspaceId}/settings`;
 
 	const workspace = workspaces.find((w) => w.id === workspaceId);
-	const isAdmin = isAdminRole(workspace?.role);
+	const isAdmin = offers(workspace, "settings:manage");
 	const mayDelete =
 		isAdmin && (settings?.my_policies?.includes("settings:manage") ?? true);
+	// One of the organisation's own roles may delete projects without managing settings.
+	const maySeeDeleted =
+		offers(workspace, "project:delete") &&
+		(settings?.my_policies?.includes("project:delete") ?? true);
 
 	return (
 		<nav className="flex h-full flex-col gap-0.5 p-1.5">
@@ -55,6 +60,13 @@ export const WorkspaceSettingsView = () => {
 					to={`${base}/training`}
 					label={<Trans>Training</Trans>}
 					icon={GraduationCapIcon}
+				/>
+			)}
+			{maySeeDeleted && (
+				<NavItem
+					to={`${base}/deletion`}
+					label={<Trans>Deleted data</Trans>}
+					icon={Trash}
 				/>
 			)}
 			{mayDelete && (

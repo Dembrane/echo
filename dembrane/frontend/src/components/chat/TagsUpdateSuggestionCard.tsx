@@ -7,7 +7,9 @@ import { useMemo, useState } from "react";
 import { SuggestionCardFrame } from "@/components/common/SuggestionCardFrame";
 import { toast } from "@/components/common/Toaster";
 import { createProjectTag, useProjectById } from "@/components/project/hooks";
+import { useWorkspace } from "@/hooks/useWorkspace";
 import { deleteTagById } from "@/lib/api";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 export type TagsUpdateSuggestion = {
@@ -33,6 +35,9 @@ export const TagsUpdateSuggestionCard = ({
 }: {
 	suggestion: TagsUpdateSuggestion;
 }) => {
+	const { workspace } = useWorkspace();
+	// Applying changes the project.
+	const canApply = maySee(workspace, "project:update");
 	const queryClient = useQueryClient();
 	const projectQuery = useProjectById({
 		projectId: suggestion.projectId,
@@ -199,16 +204,18 @@ export const TagsUpdateSuggestionCard = ({
 
 				{!dismissed && (
 					<Group justify="flex-start" gap="sm">
-						<Button
-							variant="filled"
-							size="xs"
-							loading={isApplying}
-							disabled={!projectQuery.data}
-							onClick={() => void handleApply()}
-							{...testId("tags-suggestion-apply-button")}
-						>
-							<Trans>Apply</Trans>
-						</Button>
+						{canApply && (
+							<Button
+								variant="filled"
+								size="xs"
+								loading={isApplying}
+								disabled={!projectQuery.data}
+								onClick={() => void handleApply()}
+								{...testId("tags-suggestion-apply-button")}
+							>
+								<Trans>Apply</Trans>
+							</Button>
+						)}
 						<Button
 							variant="subtle"
 							color="gray"

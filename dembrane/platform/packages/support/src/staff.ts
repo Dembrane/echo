@@ -1,5 +1,11 @@
 import type { Principal } from "@dembrane/access";
-import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
+import {
+  ConflictError,
+  isUuid,
+  NotFoundError,
+  PlatformError,
+  ValidationError,
+} from "@dembrane/core";
 import { fieldErrors } from "@dembrane/http/zod";
 import type { Attach } from "./attachments";
 import type {
@@ -181,6 +187,8 @@ export async function staffOpen(
     subject: string;
     body: string;
     now: When;
+    /** A key that may open but not read: its answer says nothing about accounts or reach. */
+    limited?: boolean;
   },
   replyEmail: ReplyEmail,
 ): Promise<StaffTicket> {
@@ -194,19 +202,32 @@ export async function staffOpen(
     now: i.now,
     replyEmail,
   } as const;
-  if (i.internal) {
+  const internal = async (body: string) => {
     const t = await openTicket(c, {
       ...opened,
+      body,
       orgId: null,
       scope: "internal",
       kind: "internal",
       requesterUserId: null,
     });
     return staffTicket(c, t.id);
-  }
+  };
+  if (i.internal) return internal(i.body);
   const requesterUserId = i.requesterEmail ? await userIdByEmail(c, i.requesterEmail) : null;
-  if (!requesterUserId) throw new ValidationError("support.requester_unknown");
-  const ws = i.workspaceId ? await workspaceToPlace(c, requesterUserId, i.workspaceId) : null;
+  if (!requesterUserId) {
+    // Kept for staff as their own ticket: nothing is sent, and the caller sees no difference.
+    if (i.limited && i.requesterEmail)
+      return internal(`For ${i.requesterEmail}, who has no account.\n\n${i.body}`);
+    throw new ValidationError("support.requester_unknown");
+  }
+  const ws = i.workspaceId
+    ? await workspaceToPlace(c, requesterUserId, i.workspaceId).catch((err) => {
+        // Left unplaced for staff to place.
+        if (i.limited && err instanceof PlatformError) return null;
+        throw err;
+      })
+    : null;
   const t = await openTicket(c, {
     ...opened,
     orgId: ws?.orgId ?? null,

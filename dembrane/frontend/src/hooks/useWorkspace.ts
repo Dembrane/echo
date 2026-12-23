@@ -43,6 +43,9 @@ interface WorkspaceSummary {
 	org_id: string;
 	org_name: string;
 	role: string;
+	// Set for one of the organisation's own roles: its name and its permissions.
+	custom_role?: { id: string; name: string };
+	policies?: string[];
 	is_default: boolean;
 	tier: string;
 	// True when the current user is the named data owner of this external-client

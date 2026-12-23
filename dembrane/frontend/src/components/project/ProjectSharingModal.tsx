@@ -12,8 +12,8 @@ import {
 	Stack,
 	Text,
 } from "@mantine/core";
-import { usePostHog } from "@posthog/react";
 import { TrashIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
+import { usePostHog } from "@posthog/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "@/components/common/Toaster";
@@ -42,7 +42,7 @@ import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { avatarUrl, memberInitials } from "@/lib/avatar";
 import { toastForEmail } from "@/lib/errors/toastForEmail";
-import { displayRole, isAdminRole } from "@/lib/roles";
+import { displayRole, offers } from "@/lib/roles";
 
 interface ProjectSharingModalProps {
 	projectId: string;
@@ -88,7 +88,7 @@ export function ProjectSharingModal({
 	);
 	// Mirrors the server's member:invite policy (admin/owner). The server still
 	// enforces it; this only decides whether to offer Send invite or the hint.
-	const canInvite = isAdminRole(workspace?.role);
+	const canInvite = offers(workspace, "member:invite");
 	const { data: pendingInvitesList } = useProjectPendingInvites(
 		projectId,
 		visibility === "private" && canInvite,

@@ -74,7 +74,7 @@ Op "Overzicht" geeft de kaart "Ga naar" ook snelkoppelingen naar "Kernbegrippen 
 - Verwijderen: werkruimtebeheerders kunnen een project verwijderen onder "Beheren", "Geavanceerd", "Acties", "Project verwijderen". dembrane vraagt je twee keer om te bevestigen.
 
 > [!WARNING]
-> Een project verwijderen verwijdert alle gesprekken, transcripten, chats en rapporten erin voorgoed. Je kunt dit niet ongedaan maken.
+> Een project verwijderen haalt de gesprekken, transcripten, chats en rapporten erin weg. Je kunt het terugzetten via [verwijderde gegevens](./deleted-data.nl-NL.md) in de werkruimte, zolang de hersteltermijn van je organisatie loopt.
 
 De volledige naslag over zichtbaarheid, rechten en standaardinstellingen van projecten vind je bij [projecten](../../features/projects.nl-NL.md).
 

@@ -170,3 +170,32 @@ group("media auth", () => {
     expect(() => loadConfig({ ...base, MEDIA_AUTH: "basic" })).toThrow();
   });
 });
+
+group("who may reset two-step from support", () => {
+  const base = {
+    APP_ENV: "test",
+    DATABASE_URL: "postgres://u@h/d",
+    AUTH_SECRET: "s".repeat(48),
+    INVITE_HASH_SECRET: "i".repeat(32),
+  };
+  const named = (value?: string) =>
+    loadConfig({
+      ...base,
+      ...(value !== undefined && { STAFF_TWO_STEP_RESET_ACCOUNTS: value }),
+    }).values.support.twoStepResetAccounts;
+
+  test("unset or empty names nobody", () => {
+    expect([named(), named(""), named(" , ")]).toEqual([[], [], []]);
+  });
+
+  test("account ids, comma-separated", () => {
+    expect(
+      named("D0000000-0000-4000-8000-000000000001, d0000000-0000-4000-8000-000000000002,"),
+    ).toEqual(["d0000000-0000-4000-8000-000000000001", "d0000000-0000-4000-8000-000000000002"]);
+  });
+
+  test("anything that is not an account id stops the start", () => {
+    for (const value of ["someone@example.org", "d0000000-0000-4000-8000-00000000001"])
+      expect(() => named(value)).toThrow("STAFF_TWO_STEP_RESET_ACCOUNTS");
+  });
+});

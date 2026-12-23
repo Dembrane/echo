@@ -26,6 +26,8 @@ import { Suspense, useEffect } from "react";
 import { useInView } from "react-intersection-observer";
 import { useParams } from "react-router";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { InputModal } from "../common/InputModal";
@@ -95,6 +97,10 @@ export const ChatAccordionItemMenu = ({
 	] = useDisclosure(false);
 	const [renameOpened, { open: openRename, close: closeRename }] =
 		useDisclosure(false);
+	const { workspace } = useWorkspace();
+
+	// Renaming and deleting a chat change the project.
+	if (!maySee(workspace, "project:update")) return null;
 
 	return (
 		<>

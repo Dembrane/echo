@@ -1,3 +1,4 @@
+import { assertOrgOpen, isOrgHeld } from "@dembrane/access";
 import type { Capture } from "@dembrane/analytics";
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import { type Ctx, type Env, requireUser, type Signed, v } from "@dembrane/http";
@@ -37,6 +38,7 @@ function appUserOf(who: Signed): string {
 }
 
 async function requireOrgRole(d: AgentDeps, orgId: string, appUserId: string): Promise<string> {
+  assertOrgOpen(orgId);
   const role = await d.store.orgRole(orgId, appUserId);
   if (role === null) throw new ForbiddenError("organisation.no_access");
   if (role !== "admin" && role !== "owner") throw new ForbiddenError("organisation.admin_only");
@@ -186,6 +188,9 @@ export function manageRoutes(d: AgentDeps, capture: Capture) {
     );
     const orgIds = body.org_ids.filter((o) => allowed.has(o));
     if (!orgIds.length) throw new BadRequestError("agent_access.no_enabled_organisation");
+    // The gate reads one organisation from a request; this one names a list.
+    const held = orgIds.find((id) => isOrgHeld(id));
+    if (held) throw new ForbiddenError("two_step.required", { params: { org_id: held } });
     let redirectUrl: string;
     try {
       redirectUrl = await approveAuthorizeRequest(d, {
@@ -304,7 +309,10 @@ export function manageRoutes(d: AgentDeps, capture: Capture) {
     if (query.org_id) {
       await requireOrgRole(d, query.org_id, appUserId);
       rows = await d.store.audit({ orgId: query.org_id }, query.limit, query.offset);
-    } else rows = await d.store.audit({ appUserId }, query.limit, query.offset);
+    } else
+      rows = (await d.store.audit({ appUserId }, query.limit, query.offset)).filter(
+        (r) => !isOrgHeld(String(r.org_id)),
+      );
     // Names come from the grant (agent) and app_user (person), so an admin reads people and
     // tools, not ids. Revoked grants still resolve.
     const grantIds = [...new Set(rows.map((r) => s(r.grant_id)).filter((x): x is string => !!x))];

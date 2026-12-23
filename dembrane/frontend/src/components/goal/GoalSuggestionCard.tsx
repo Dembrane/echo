@@ -11,6 +11,8 @@ import {
 	useSaveProjectGoalMutation,
 } from "@/components/goal/hooks";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 export type GoalSuggestion = {
@@ -27,6 +29,9 @@ export const GoalSuggestionCard = ({
 	chatId?: string;
 	onApplied?: () => void | Promise<void>;
 }) => {
+	const { workspace } = useWorkspace();
+	// Applying changes the project.
+	const canApply = maySee(workspace, "project:update");
 	const { workspaceId } = useParams<{ workspaceId: string }>();
 	const navigate = useI18nNavigate();
 	const goalQuery = useProjectGoal(suggestion.projectId);
@@ -117,7 +122,7 @@ export const GoalSuggestionCard = ({
 				) : null}
 
 				<Group justify="flex-start" gap="sm">
-					{!dismissed ? (
+					{!dismissed && canApply ? (
 						<Button
 							variant="filled"
 							size="xs"

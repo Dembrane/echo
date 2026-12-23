@@ -2,7 +2,6 @@ import {
   meetsTier,
   resolveProject,
   resolveWorkspace,
-  roleHas,
   TIER_REQUIRED,
   type WorkspaceAccess,
 } from "@dembrane/access";
@@ -55,11 +54,17 @@ export function sharingService(deps: TenancyDeps) {
   /** The caller may share (role first, so a non-admin is refused even on a lapsed plan); tier reported, not raised. */
   async function shareAdmin(member: Member, workspaceId: string | null) {
     const access = await workspaceAccess(member, workspaceId);
-    if (!roleHas(access.role, "project:share", access.extra))
-      throw new ForbiddenError("project.share_admin_only");
+    if (!access.policies.has("project:share")) throw new ForbiddenError("project.share_admin_only");
     const ws = await workspaceById(db, access.workspace.id);
     if (!ws) throw new NotFoundError("workspace.not_found");
     return { access, ws, tierOk: meetsTier(access.workspace.tier ?? "pioneer", SHARE_TIER) };
+  }
+
+  /** A custom role changes the shares only of a project it can open itself. */
+  async function requireOwnReach(member: Member, access: WorkspaceAccess, projectId: string) {
+    if (!access.customRole) return;
+    if (!(await resolveProject(deps.accessStore, projectId, member, clock(deps))))
+      throw new NotFoundError("project.not_found");
   }
 
   async function requireShareAdmin(member: Member, workspaceId: string | null) {
@@ -100,8 +105,7 @@ export function sharingService(deps: TenancyDeps) {
       const member = requireOnboarded(who);
       const p = await loadProject(projectId);
       const access = await workspaceAccess(member, p.workspace_id);
-      if (!roleHas(access.role, "project:read", access.extra))
-        throw new ForbiddenError("project.no_access");
+      if (!access.policies.has("project:read")) throw new ForbiddenError("project.no_access");
       // The list is for people who can see the project itself.
       if (!(await resolveProject(deps.accessStore, p.id, member, clock(deps))))
         throw new NotFoundError("project.not_found");
@@ -166,7 +170,8 @@ export function sharingService(deps: TenancyDeps) {
       const member = requireOnboarded(who);
       const p = await loadProject(projectId);
       if (p.visibility !== "private") throw new BadRequestError("project.share_needs_private");
-      const { ws } = await requireShareAdmin(member, p.workspace_id);
+      const { ws, access } = await requireShareAdmin(member, p.workspace_id);
+      await requireOwnReach(member, access, p.id);
       const email = rawEmail.trim().toLowerCase();
       const invitee = await appUserByEmail(db, email);
       if (!invitee)
@@ -189,7 +194,7 @@ export function sharingService(deps: TenancyDeps) {
             message: "That person isn't in this workspace. Invite them first.",
           },
         });
-      if (!roleHas(inviteeAccess.role, "project:read"))
+      if (!inviteeAccess.policies.has("project:read"))
         throw new BadRequestError("project.share_role_cannot_access", {
           details: {
             code: "role_cannot_access_projects",
@@ -227,7 +232,8 @@ export function sharingService(deps: TenancyDeps) {
     async revoke(who: Signed, projectId: string, userId: string) {
       const member = requireOnboarded(who);
       const p = await loadProject(projectId);
-      await requireShareAdmin(member, p.workspace_id);
+      const { access } = await requireShareAdmin(member, p.workspace_id);
+      await requireOwnReach(member, access, p.id);
       const ids = await shareRowIds(db, p.id, userId);
       if (!ids.length) throw new NotFoundError("project.share_not_found");
       const now = clock(deps);
