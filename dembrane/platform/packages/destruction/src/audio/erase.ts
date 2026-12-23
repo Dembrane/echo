@@ -111,17 +111,22 @@ async function plan(
       .map((path) => keyOf(d, path))
       .filter((k): k is string => !!k);
     const parts = new Map(c.parts.map((p) => [keyOf(d, p.path), p.id]));
-    const found = new Set<string>();
-    for (const key of new Set(named)) if (await d.audio.exists(key)) found.add(key);
+    const wanted = new Set(named);
     // Files no row names (originals, merges of earlier runs, temporary cuts), but none newer
     // than the notice: that is an upload on its way in.
     const before = new Date(notice.noticed_at).getTime();
     const old = (o: ListedObject) => !!o.lastModified && o.lastModified.getTime() <= before;
     const loose: string[] = [];
+    const listed = new Set<string>();
     for (const prefix of conversationPrefixes(conversationId))
-      for await (const o of d.audio.list(prefix))
-        if (old(o) && !named.includes(o.key)) loose.push(o.key);
+      for await (const o of d.audio.list(prefix)) {
+        listed.add(o.key);
+        if (old(o) && !wanted.has(o.key)) loose.push(o.key);
+      }
     for (const p of c.parts) for (const o of cuts.get(p.id) ?? []) if (old(o)) loose.push(o.key);
+    // A listing already shows most named files; only the others are asked for one by one.
+    const found = new Set<string>();
+    for (const key of wanted) if (listed.has(key) || (await d.audio.exists(key))) found.add(key);
     // Not one file where the rows say there are some: that is more likely the wrong bucket
     // than audio already gone, so the paths stay.
     if (named.length && !found.size && !loose.length) {
@@ -243,7 +248,8 @@ export async function settle(
     // does a path to nothing, once the bucket has shown it is the right one.
     if (allowed && !failure) {
       const present = new Set<string>();
-      for (const key of new Set(named)) if (await d.audio.exists(key)) present.add(key);
+      for (const key of new Set(named))
+        if (!gone.has(key) && (await d.audio.exists(key))) present.add(key);
       for (const key of named)
         if (shared.has(key) || (!present.has(key) && (done.length || present.size))) gone.add(key);
     }

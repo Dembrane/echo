@@ -130,6 +130,7 @@ export const flows: Record<string, Flow> = {
 	"/admin/support/:ticketId": {
 		skip: "needs a support ticket; no fixture raises one",
 	},
+	"/audio/:projectId": { params: { projectId: "$project" } },
 	"/check-your-email": { auth: false },
 	"/connect-agent": {},
 	"/invite/accept": TOKEN("invite"),
