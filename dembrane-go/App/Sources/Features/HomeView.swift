@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var showPicker = false
     @State private var showReorder = false
     @State private var showAllRecents = false
+    @State private var safariURL: URL?
 
     /// Everything on Home (record, invite, upload) targets the default capture
     /// project; we fall back to the current selection until projects load.
@@ -21,6 +22,7 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    twoStepBanner
                     freeTierBanner
                     heroRow
                     PendingRecordingsCard()
@@ -53,6 +55,7 @@ struct HomeView: View {
             }
             .sheet(isPresented: $showReorder) { FavoritesReorderSheet() }
             .sheet(isPresented: $showAllRecents) { CrossProjectRecentsView() }
+            .safariSheet(url: $safariURL)
         }
     }
 
@@ -76,6 +79,31 @@ struct HomeView: View {
             .resizable().scaledToFit()
             .frame(width: Self.avatarSize, height: Self.avatarSize)
             .foregroundStyle(BrandColor.royalBlue)
+    }
+
+    // An organisation that requires two-step sign-in keeps its workspaces out of
+    // the lists, so Home says why and what to do.
+    @ViewBuilder private var twoStepBanner: some View {
+        if !model.twoStepHeld.isEmpty {
+            let names = model.twoStepHeld.map(\.name).formatted(.list(type: .and))
+            let setUp = model.twoStepHeld.contains(where: \.needsSetUp)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(setUp
+                     ? "To see \(names), set up two-step sign-in on the web."
+                     : "To see \(names), log out and log in again with your two-step code.")
+                    .font(.subheadline)
+                if setUp {
+                    Button("Set up on the web") {
+                        safariURL = model.environment.dashboardBaseURL.appendingUTMSource()
+                    }
+                    .font(.subheadline.weight(.semibold)).tint(BrandColor.royalBlue)
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(.horizontal)
+        }
     }
 
     // Informational only — no in-app purchase button/link, and no copy pointing

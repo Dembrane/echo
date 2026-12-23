@@ -9,6 +9,7 @@ public enum APIError: Error, Sendable, Equatable {
 /// `MockAPIClient` with no network.
 public protocol DembraneAPIClientProtocol: Sendable {
     func me() async throws -> Me
+    func twoStep() async throws -> TwoStepStanding
     func deleteAccount() async throws
     func completeOnboarding(orgName: String) async throws
     func workspaces() async throws -> [Workspace]
@@ -73,6 +74,9 @@ public actor LiveAPIClient: DembraneAPIClientProtocol {
 
     public func me() async throws -> Me {
         try await get(endpoints.me(), as: Me.self)
+    }
+    public func twoStep() async throws -> TwoStepStanding {
+        try await get(endpoints.twoStep(), as: TwoStepStanding.self)
     }
     public func workspaces() async throws -> [Workspace] {
         try await get(endpoints.workspaces(), as: WorkspaceListResponse.self).workspaces
@@ -249,6 +253,7 @@ public actor LiveAPIClient: DembraneAPIClientProtocol {
 public struct MockAPIClient: DembraneAPIClientProtocol {
     public init() {}
     public func me() async throws -> Me { .preview }
+    public func twoStep() async throws -> TwoStepStanding { TwoStepStanding(orgs: []) }
     public func deleteAccount() async throws {}
     public func completeOnboarding(orgName: String) async throws {}
     public func workspaces() async throws -> [Workspace] { [.preview] }

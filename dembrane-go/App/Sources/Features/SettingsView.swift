@@ -48,7 +48,7 @@ struct SettingsView: View {
                 } header: {
                     Text("AI processing")
                 } footer: {
-                    Text("dembrane transcribes and analyses your recordings and questions with Google Cloud Vertex AI in the EU. Without this, dembrane Go cannot record, upload or answer questions. Recordings already sent stay in your projects until you delete them.")
+                    Text("dembrane transcribes and analyses your recordings and questions with AI hosted by Scaleway in the EU, or by Google Cloud in the EU if your organisation chose it. Without this, dembrane Go cannot record, upload or answer questions. Recordings already sent stay in your projects until you delete them.")
                 }
 
                 Section("About") {

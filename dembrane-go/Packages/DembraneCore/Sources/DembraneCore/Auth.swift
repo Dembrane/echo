@@ -82,6 +82,9 @@ public actor AuthService {
     /// A sign-in the server accepted but keeps waiting because the account is
     /// signed in on two other devices. It signs nobody in until one is signed out.
     private var held: DembraneSession?
+    /// An emailed-code sign-in waiting for the authenticator code. The emailed
+    /// code works once, so the challenge is kept for the next call.
+    private var challenge: (email: String, cookie: String)?
 
     /// The server refuses a sign-in call that carries cookies without a browser
     /// origin, so sign-in runs on a session that neither stores nor sends them.
@@ -123,16 +126,34 @@ public actor AuthService {
     /// were invited, or use Google on the web) sign in this way. The answer is
     /// the same whether or not the address has an account.
     public func sendSignInCode(email: String) async throws {
+        challenge = nil
         _ = try await post(endpoints.sendSignInCode(), json: ["email": email, "type": "sign-in"])
     }
 
-    public func login(email: String, code: String) async throws -> DembraneSession {
+    /// The emailed code. With two-factor on, a call without `otp` throws
+    /// `otpRequired`; the next call carries the authenticator code.
+    public func login(email: String, code: String, otp: String? = nil) async throws -> DembraneSession {
+        if challenge?.email != email {
+            let reply: Reply
+            do {
+                reply = try await post(endpoints.signInEmailCode(), json: ["email": email, "otp": code])
+            } catch AuthError.invalidCredentials {
+                throw AuthError.invalidCode
+            }
+            if reply.body.twoFactorRedirect != true { return try await finishSignIn(reply) }
+            guard let cookie = reply.twoFactorCookie else { throw AuthError.badResponse }
+            challenge = (email, cookie)
+        }
+        guard let cookie = challenge?.cookie, let otp, !otp.isEmpty else { throw AuthError.otpRequired }
         let reply: Reply
         do {
-            reply = try await post(endpoints.signInEmailCode(), json: ["email": email, "otp": code])
-        } catch AuthError.invalidCredentials {
+            reply = try await post(endpoints.verifyTOTP(), json: ["code": otp], cookie: cookie)
+        } catch let error as AuthError where error == .invalidCredentials || error == .server(status: 400) {
+            // The challenge is over: it ran out, or was tried too often.
+            challenge = nil
             throw AuthError.invalidCode
         }
+        challenge = nil
         return try await finishSignIn(reply)
     }
 

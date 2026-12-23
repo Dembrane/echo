@@ -3,8 +3,8 @@ import DembraneCore
 
 /// Asks for permission to send recordings to AI, and says what goes where. Apple
 /// requires explicit permission before personal data reaches a third-party AI
-/// (App Review Guideline 5.1.2(i)). dembrane transcribes and analyses with Google
-/// Cloud Vertex AI in the EU, as its privacy policy lists; keep the two in step.
+/// (App Review Guideline 5.1.2(i)). Production uses Scaleway unless an organisation
+/// chose Google Cloud; keep this, Settings and the privacy policy in step with that.
 struct AIConsentView: View {
     @Environment(AppModel.self) private var model
     /// "Not now" closes the screen this sits in; nil hides it where leaving the
@@ -27,7 +27,7 @@ struct AIConsentView: View {
                     point("waveform", "What is sent",
                           "The audio you record or share to dembrane Go, and the questions you ask in Ask.")
                     point("building.2", "Who processes it",
-                          "dembrane, on servers in the EU, and Google Cloud Vertex AI in the EU, which transcribes and analyses it for dembrane.")
+                          "Your recordings and questions go to dembrane's servers in the EU. AI hosted by Scaleway in the EU transcribes and analyses them. If your organisation chose Google Cloud, they are also processed there, in the EU.")
                     point("person.2", "Who sees the results",
                           "You and the people with access to the project you record into.")
                     point("hand.raised", "Your choice",

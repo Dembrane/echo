@@ -54,7 +54,9 @@ struct LoginView: View {
                     .focused($focused, equals: .email)
                     .loginFieldStyle()
                     .disabled(codeMode && codeSent)
-                if codeMode {
+                if codeMode && model.needsOTP {
+                    authenticatorField
+                } else if codeMode {
                     if codeSent {
                         Text("We sent a six-digit code to \(trimmedEmail).")
                             .font(.callout).foregroundStyle(.secondary)
@@ -68,12 +70,7 @@ struct LoginView: View {
                     SecureField("Password", text: $password).textContentType(.password)
                         .focused($focused, equals: .password)
                         .loginFieldStyle()
-                    if model.needsOTP {
-                        TextField("Authenticator code", text: $otp)
-                            .textContentType(.oneTimeCode).keyboardType(.numberPad)
-                            .focused($focused, equals: .otp)
-                            .loginFieldStyle()
-                    }
+                    if model.needsOTP { authenticatorField }
                 }
             }
             .animation(.easeInOut(duration: 0.25), value: focused)
@@ -81,6 +78,8 @@ struct LoginView: View {
             if let error = model.loginError {
                 Text(error).font(.callout)
                     .foregroundStyle(BrandColor.cottonCandy)
+                    // With the keyboard up there is little height, and a long message must still wrap.
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -133,23 +132,32 @@ struct LoginView: View {
         .safariSheet(url: $safariURL)
     }
 
+    private var authenticatorField: some View {
+        TextField("Authenticator code", text: $otp)
+            .textContentType(.oneTimeCode).keyboardType(.numberPad)
+            .focused($focused, equals: .otp)
+            .loginFieldStyle()
+    }
+
     private var trimmedEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var primaryTitle: String {
+        if model.needsOTP { return "Verify & sign in" }
         if codeMode { return codeSent ? "Login" : "Email me a code" }
-        return model.needsOTP ? "Verify & sign in" : "Login"
+        return "Login"
     }
 
     private var canSubmit: Bool {
         if model.isSigningIn || isSendingCode { return false }
-        if codeMode { return codeSent ? emailedCode.count >= 6 : trimmedEmail.contains("@") }
-        return !email.isEmpty && !password.isEmpty && !(model.needsOTP && otp.count < 6)
+        if model.needsOTP && otp.count < 6 { return false }
+        if codeMode { return codeSent ? model.needsOTP || emailedCode.count >= 6 : trimmedEmail.contains("@") }
+        return !email.isEmpty && !password.isEmpty
     }
 
     private func submit() async {
         if codeMode {
             if codeSent {
-                await model.signIn(email: trimmedEmail, code: emailedCode)
+                await model.signIn(email: trimmedEmail, code: emailedCode, otp: model.needsOTP ? otp : nil)
                 emailedCode = ""
             } else {
                 await sendCode()
@@ -165,6 +173,8 @@ struct LoginView: View {
         if await model.sendSignInCode(email: trimmedEmail) {
             codeSent = true
             emailedCode = ""
+            otp = ""
+            model.needsOTP = false
             focused = .emailedCode
         }
     }
@@ -173,6 +183,8 @@ struct LoginView: View {
         codeMode = on
         codeSent = false
         emailedCode = ""
+        otp = ""
+        model.needsOTP = false
         model.loginError = nil
     }
 

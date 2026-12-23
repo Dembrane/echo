@@ -42,6 +42,8 @@ final class AppModel {
     var loginError: String?
     var isSigningIn = false
     var needsOTP = false        // 2FA: show the one-time-code field
+    /// Organisations whose workspaces this sign-in cannot open until it has two-step.
+    var twoStepHeld: [TwoStepStanding.Organisation] = []
     /// Set when a sign-in is waiting because the account is signed in on two
     /// other devices; the login screen then asks which one to sign out.
     var signedInElsewhere: SignedInElsewhere?
@@ -367,9 +369,9 @@ final class AppModel {
         }
     }
 
-    func signIn(email: String, code: String) async {
-        await runSignIn(codeEntered: true) {
-            _ = try await self.auth.login(email: email, code: code)
+    func signIn(email: String, code: String, otp: String? = nil) async {
+        await runSignIn(codeEntered: otp?.isEmpty == false) {
+            _ = try await self.auth.login(email: email, code: code, otp: otp)
         }
     }
 
@@ -411,7 +413,10 @@ final class AppModel {
             needsOTP = true
             if phase == .loading { phase = .signedOut }
         } catch {
-            if case AuthError.invalidCredentials = error { needsOTP = false }
+            switch error as? AuthError {
+            case .invalidCredentials, .invalidCode: needsOTP = false
+            default: break
+            }
             NSLog("dembrane-go sign-in failed: \(error)")
             loginError = Self.signInMessage(for: error)
             if phase == .loading { phase = .signedOut }
@@ -524,6 +529,7 @@ final class AppModel {
         askedForAIConsent = false
         await forgetAccount()
         me = nil
+        twoStepHeld = []
         workspaces = []
         allProjects = []
         selectedProject = nil
@@ -1205,6 +1211,8 @@ final class AppModel {
             if await signOutIfUnauthorized(error) { return }
         }
         await refreshAvatar()
+        // A server without the route, or no network, leaves what was last known.
+        if let standing = try? await api.twoStep() { twoStepHeld = standing.held }
         workspaces = (try? await api.workspaces()) ?? []
         await loadAllProjects()
 
@@ -1247,7 +1255,9 @@ final class AppModel {
 
     /// A new account has no workspace until its organisation is set up; the dashboard
     /// does that in its onboarding, and so does the app.
-    var needsWorkspace: Bool { workspaces.isEmpty && me?.onboardingCompleted == false }
+    var needsWorkspace: Bool {
+        workspaces.isEmpty && twoStepHeld.isEmpty && me?.onboardingCompleted == false
+    }
 
     /// Sets up a new account's organisation and first workspace, then finishes
     /// onboarding there so the person can record straight away.

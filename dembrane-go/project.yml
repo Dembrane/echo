@@ -60,7 +60,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]            # keep recording alive when backgrounded / locked
         NSSupportsLiveActivities: true        # Dynamic Island / Live Activity
-        NSMicrophoneUsageDescription: "dembrane Go records audio so you can transcribe and revisit your conversations."
+        NSMicrophoneUsageDescription: "dembrane Go uses the microphone to record conversations you start. For example, you can record an interview, and dembrane uploads it and turns it into text."
         NSLocationWhenInUseUsageDescription: "dembrane Go names each recording by where you made it — like Voice Memos. Your location is used only to label recordings. You can say no and we'll name them by date instead."
         ITSAppUsesNonExemptEncryption: false
     settings:
