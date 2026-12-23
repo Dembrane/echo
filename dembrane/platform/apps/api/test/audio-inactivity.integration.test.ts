@@ -643,6 +643,21 @@ run("audio deletion after inactivity", () => {
     });
     expect(list[0]?.emails.map((e) => e.name).sort()).toEqual(["Anne Admin", "Bram Beheer"]);
     expect(JSON.stringify(list)).not.toContain("bomen");
+
+    // The list is run on a database that does not have these tables yet. Rolled back.
+    const rollback = new Error("rollback");
+    let before: unknown;
+    await sql
+      .begin(async (tx) => {
+        await tx`drop table audio_inactivity_notice, audio_inactivity_email, audio_keep,
+          audio_exemption, audit_event cascade`;
+        before = await recipientList(tx as unknown as Sql, new Date());
+        throw rollback;
+      })
+      .catch((err) => {
+        if (err !== rollback) throw err;
+      });
+    expect(before).toEqual(list);
   });
 
   test("the queue carries the notice email from the daily job to the mail", async () => {
