@@ -4,4 +4,4 @@ export { type NoticeSender, renderNotice, sendNotice } from "./email";
 export { audioInactivityDue, audioInactivityWorker, audioNoticeEmail } from "./jobs";
 export { audioInactivityRoutes } from "./routes";
 export { runAudioInactivity } from "./run";
-export type { AudioInactivityDeps, AudioInactivityMode } from "./types";
+export type { AudioInactivityDeps, AudioInactivityMode, Delivery } from "./types";

@@ -418,6 +418,10 @@ msgstr "Seiteninhalt"
 msgid "Page title"
 msgstr "Seitentitel"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Part of the audio was deleted on {date}."
+msgstr "Ein Teil des Audios wurde am {date} gelöscht."
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants read this above the box, for example \"Table name or number\". Leave it empty for the default."
 msgstr "Teilnehmende lesen das über dem Feld, zum Beispiel „Name oder Nummer des Tisches“. Lass es leer für den Standard."
@@ -555,6 +559,10 @@ msgid "The audio of this project is kept."
 msgstr "Das Audio dieses Projekts wird behalten."
 
 #: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is not deleted automatically."
+msgstr "Das Audio dieses Projekts wird nicht automatisch gelöscht."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
 msgid "The audio of this project will be deleted on {date}."
 msgstr "Das Audio dieses Projekts wird am {date} gelöscht."
 
@@ -593,6 +601,10 @@ msgstr "Diese Seite wird angezeigt, nachdem der Teilnehmer das Gespräch beendet
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "Diese Seite wird den Teilnehmern angezeigt, wenn sie nach erfolgreichem Abschluss des Tutorials ein Gespräch beginnen."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "This project was not found."
+msgstr "Dieses Projekt wurde nicht gefunden."
 
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."

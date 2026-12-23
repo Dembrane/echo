@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   date,
+  foreignKey,
   index,
   integer,
   json,
@@ -130,7 +131,7 @@ export const destruction_notice = pgTable(
 /**
  * The notice that a project's audio will be deleted after inactivity. `noticed` until it is
  * cancelled or its day comes, `deleting` while the audio goes, then `deleted`. The 30 days
- * only run for a notice whose email was sent (`emailed_at`).
+ * only run once every owner and admin has a copy of the email (audio_inactivity_copy).
  */
 export const audio_inactivity_notice = pgTable(
   "audio_inactivity_notice",
@@ -139,13 +140,14 @@ export const audio_inactivity_notice = pgTable(
     orgId: uuid("org_id").notNull(),
     workspaceId: uuid("workspace_id").notNull(),
     projectId: uuid("project_id").notNull(),
-    /** The notices one email to one organisation lists. */
+    /** The notices made in one week's round for one organisation. */
     batchId: uuid("batch_id").notNull(),
     status: text("status").notNull(),
     lastActivityAt: at("last_activity_at").notNull(),
     noticedAt: at("noticed_at").notNull(),
     /** Calendar day in Europe/Amsterdam on which the audio may be deleted. */
     deleteOn: date("delete_on", { mode: "string" }).notNull(),
+    /** When the first copy of the email went out. */
     emailedAt: at("emailed_at"),
     closedAt: at("closed_at"),
     cancelReason: text("cancel_reason"),
@@ -156,8 +158,8 @@ export const audio_inactivity_notice = pgTable(
       .on(t.projectId)
       .where(sql`${t.status} in ('noticed', 'deleting')`),
     index("audio_inactivity_notice_project_index").on(t.projectId, t.noticedAt),
-    index("audio_inactivity_notice_batch_index").on(t.batchId),
-    index("audio_inactivity_notice_status_index").on(t.status, t.deleteOn),
+    index("audio_inactivity_notice_org_index").on(t.orgId),
+    index("audio_inactivity_notice_status_index").on(t.status, t.id),
     check(
       "audio_inactivity_notice_status_check",
       sql`${t.status} in ('noticed', 'cancelled', 'deleting', 'deleted')`,
@@ -165,15 +167,72 @@ export const audio_inactivity_notice = pgTable(
   ],
 );
 
-/** Who a notice email goes to, and whether it has gone, so no retry sends it twice. */
-export const audio_inactivity_email = pgTable(
-  "audio_inactivity_email",
+/**
+ * One owner's or admin's copy of one notice: queued, sent, and what the mail provider says
+ * became of it. A copy that bounced counts as not sent.
+ */
+export const audio_inactivity_copy = pgTable(
+  "audio_inactivity_copy",
   {
-    batchId: uuid("batch_id").notNull(),
+    noticeId: uuid("notice_id").notNull(),
     userId: uuid("user_id").notNull(),
+    queuedAt: at("queued_at").notNull(),
+    /** Set while a worker is sending it, so no row lock is held during the mail call. */
+    claimedAt: at("claimed_at"),
     sentAt: at("sent_at"),
+    /** The mail provider's id of the email, where it gives one. */
+    messageId: text("message_id"),
+    deliveredAt: at("delivered_at"),
+    bouncedAt: at("bounced_at"),
   },
-  (t) => [primaryKey({ name: "audio_inactivity_email_pkey", columns: [t.batchId, t.userId] })],
+  (t) => [
+    primaryKey({ name: "audio_inactivity_copy_pkey", columns: [t.noticeId, t.userId] }),
+    foreignKey({
+      columns: [t.noticeId],
+      foreignColumns: [audio_inactivity_notice.id],
+      name: "audio_inactivity_copy_notice_id_foreign",
+    }).onDelete("cascade"),
+  ],
+);
+
+/**
+ * The start day the daily run last worked from, and since when it has been switched to report
+ * or off. After that only a new start day lets it go on.
+ */
+export const audio_inactivity_state = pgTable(
+  "audio_inactivity_state",
+  {
+    id: boolean("id").primaryKey().default(true),
+    since: date("since", { mode: "string" }).notNull(),
+    leftAt: at("left_at"),
+  },
+  (t) => [check("audio_inactivity_state_one_check", sql`${t.id}`)],
+);
+
+/**
+ * The files of one conversation that the audio deletion is about to remove, written before
+ * any of them goes, so a run that stops halfway is finished or repaired by the next one.
+ * `deleted_at` is set once a file is really gone.
+ */
+export const audio_inactivity_file = pgTable(
+  "audio_inactivity_file",
+  {
+    conversationId: uuid("conversation_id").notNull(),
+    key: text("key").notNull(),
+    noticeId: uuid("notice_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    /** The part that played this file, when a row named it. */
+    chunkId: uuid("chunk_id"),
+    recordedAt: at("recorded_at").notNull(),
+    deletedAt: at("deleted_at"),
+  },
+  (t) => [
+    primaryKey({ name: "audio_inactivity_file_pkey", columns: [t.conversationId, t.key] }),
+    index("audio_inactivity_file_project_index").on(t.projectId),
+    index("audio_inactivity_file_pending_index")
+      .on(t.conversationId)
+      .where(sql`${t.deletedAt} is null`),
+  ],
 );
 
 /** A project whose organisation asked to keep its audio. Removing the row undoes it. */

@@ -2750,6 +2750,10 @@ msgstr "Vista previa del público"
 msgid "Audio"
 msgstr "Audio"
 
+#: src/routes/ProjectAudioRoute.tsx
+msgid "Audio | dembrane"
+msgstr "Audio | dembrane"
+
 #: src/components/release/releaseHistory.ts
 msgid "Audio and text uploads feed into conversation analysis."
 msgstr "Las subidas de audio y texto alimentan el análisis de conversaciones."

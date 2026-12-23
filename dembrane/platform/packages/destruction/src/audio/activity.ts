@@ -2,9 +2,10 @@ import type { Sql } from "../sql";
 
 /**
  * What counts as activity on a project, in one place: the latest of a new recording or
- * upload, a person editing the project or one of its conversations, a chat message a person
- * wrote, or a report a person made. Background work does not count. Where the data cannot
- * tell a person from a job it counts, so that audio is kept rather than deleted.
+ * upload, a person editing, restoring, listening to or downloading something in it, a
+ * participant finishing or approving an outcome, a chat message a person wrote, or a report.
+ * Background work does not count. Where the data cannot tell a person from a job it counts,
+ * so that audio is kept rather than deleted.
  */
 
 /**
@@ -29,6 +30,7 @@ export const ACTIVITY_ACTIONS: readonly string[] = [
   "assistant.message_send",
   "assistant.run_start",
   "assistant.run_stop",
+  "audio.download",
   "canvas.create",
   "canvas.item_add",
   "canvas.item_remove",
@@ -114,6 +116,16 @@ export const ACTIVITY_ACTIONS: readonly string[] = [
   "webhook.delete",
   "webhook.test",
   "webhook.update",
+  "workspace.restore",
+];
+
+/** The actions that are work on a project when a participant takes them. */
+const PARTICIPANT_ACTIONS: readonly string[] = [
+  "conversation.finish",
+  "conversation.start",
+  "conversation.text_submit",
+  "verify.artifact_generate",
+  "verify.artifact_update",
 ];
 
 /** Actions on a project that are not work on it: looking, previewing, keeping its audio. */
@@ -188,8 +200,10 @@ export async function lastActivity(
         group by t.project_id
       union all
       select project_id, max(date_created) from project_report
-        where project_id = any(${ids}::uuid[]) and user_created is not null
-        group by project_id
+        where project_id = any(${ids}::uuid[]) group by project_id
+      union all
+      select c.project_id, max(a.approved_at) from conversation_artifact a
+        join c on c.id = a.conversation_id group by c.project_id
       union all
       select project_id, max(updated_at) from project_tag
         where project_id = any(${ids}::uuid[]) group by project_id
@@ -197,8 +211,11 @@ export async function lastActivity(
         trail
           ? sql`union all
             select project_id, max(occurred_at) from audit_event
-            where project_id = any(${ids}::uuid[]) and actor_kind in ('user', 'staff', 'agent')
-              and result = 'ok' and action = any(${ACTIVITY_ACTIONS as string[]}::text[])
+            where project_id = any(${ids}::uuid[]) and result = 'ok'
+              and ((actor_kind in ('user', 'staff', 'agent')
+                  and action = any(${ACTIVITY_ACTIONS as string[]}::text[]))
+                or (actor_kind = 'participant'
+                  and action = any(${PARTICIPANT_ACTIONS as string[]}::text[])))
             group by project_id`
           : sql``
       }

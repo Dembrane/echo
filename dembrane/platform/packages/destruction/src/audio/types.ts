@@ -18,14 +18,21 @@ export interface AudioInactivityDeps {
   /** The Amsterdam day this was switched on; nothing is noticed or deleted before it. */
   readonly since: string | null;
   readonly backupRetentionDays: number;
+  /**
+   * What became of a sent email, where the mail provider can tell. Without it a sent email
+   * counts as received.
+   */
+  readonly delivery?: ((messageId: string) => Promise<Delivery>) | undefined;
   readonly now: () => Date;
 }
+
+export type Delivery = "delivered" | "bounced" | "pending";
 
 /** Why a notice was closed without deleting. */
 export type CancelReason =
   | "activity"
   | "kept"
   | "exempt"
-  | "email_not_sent"
+  | "restarted"
   | "before_start"
   | "project_gone";

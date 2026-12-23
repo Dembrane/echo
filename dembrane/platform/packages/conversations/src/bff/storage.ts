@@ -64,6 +64,7 @@ export const CHUNK_DEFAULT_FIELDS = [
   "error",
   "source",
   "created_at",
+  "audio_deleted_at",
 ] as const;
 
 /** The columns of each collection a caller may name in `fields` (M-7: no relational paths). */

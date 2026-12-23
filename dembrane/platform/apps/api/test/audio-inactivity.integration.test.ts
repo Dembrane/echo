@@ -9,7 +9,11 @@ import {
 } from "bun:test";
 import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, MemoryStaffAudit } from "@dembrane/access";
-import { type ConversationsDeps, conversationRoutes } from "@dembrane/conversations";
+import {
+  type ConversationsDeps,
+  conversationRoutes,
+  mergeConversationAudio,
+} from "@dembrane/conversations";
 import { newId, PlatformError } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import {
@@ -25,12 +29,15 @@ import {
   sendNotice,
 } from "@dembrane/destruction";
 import type { Env, Signed } from "@dembrane/http";
-import { type MailMessage, MemoryMailer } from "@dembrane/mail";
+import { type MailMessage, MemoryMailer, withRecipientAllowlist } from "@dembrane/mail";
 import { createLogger, initTracing } from "@dembrane/observability";
 import { installQueueSchema, Queue } from "@dembrane/queue";
 import { Hono } from "hono";
 import postgres from "postgres";
+import { createChunk } from "../../../packages/conversations/src/chunks";
+import { currentChunkHash, planFinal } from "../../../packages/conversations/src/pipeline/final";
 import { recipientList } from "../../../packages/destruction/src/audio/recipients";
+import { unfinished } from "../../../packages/destruction/src/schedule";
 import {
   ago,
   type Conversation,
@@ -62,7 +69,7 @@ const logger = createLogger(
 );
 
 interface Sent {
-  readonly batchId: string;
+  readonly orgId: string;
   readonly userId: string;
 }
 
@@ -220,7 +227,8 @@ run("audio deletion after inactivity", () => {
       await sql`select json_agg(c order by c.id) as v from conversation c`,
       await sql`select json_agg(k order by k.id) as v from conversation_chunk k`,
       await sql`select count(*) from audio_inactivity_notice`,
-      await sql`select count(*) from audio_inactivity_email`,
+      await sql`select count(*) from audio_inactivity_copy`,
+      await sql`select count(*) from audio_inactivity_state`,
       await sql`select count(*) from destruction_record`,
       await sql`select count(*) from audit_event`,
       await allKeys(),
@@ -236,6 +244,11 @@ run("audio deletion after inactivity", () => {
     await installQueueSchema(url);
     database = createDb({ url, poolMax: 8 });
     sql = database.client as unknown as Sql;
+    // Notices wait until the audit trail is 30 days old.
+    await sql`insert into audit_event (id, event_id, occurred_at, actor_kind, action, result,
+        status, host, application)
+      values (${newId()}, ${newId()}, ${ago(200)}, 'system', 'audit.purge', 'ok', 200, 'api',
+        'echo')`;
     anne = await person(sql, "Anne Admin");
     bram = await person(sql, "Bram Beheer");
     mo = await person(sql, "Mo Member");
@@ -251,8 +264,9 @@ run("audio deletion after inactivity", () => {
     queued = [];
     mailer = new MemoryMailer();
     logs.length = 0;
-    await sql`truncate audio_inactivity_notice, audio_inactivity_email, audio_keep,
-      audio_exemption`;
+    const ours = await sql<{ tablename: string }[]>`select tablename from pg_tables
+      where schemaname = 'public' and tablename like 'audio\_%'`;
+    await sql.unsafe(`truncate ${ours.map((t) => t.tablename).join(", ")} cascade`);
     await sql`update project set deleted_at = now() where deleted_at is null`;
     town = await organisation(sql, s, "Gemeente Voorbeeldstad", [
       [anne, "owner"],
@@ -292,11 +306,11 @@ run("audio deletion after inactivity", () => {
     await noticeAndEmail();
     const [first] = await open(id);
     onDay(first?.delete_on as string);
-    const later = addDays(today(), 0);
-    await daily({ since: later });
+    // A moved start day starts every notice again.
+    await daily({ since: today() });
     expect((await notices(id))[0]).toMatchObject({
       status: "cancelled",
-      cancel_reason: "before_start",
+      cancel_reason: "restarted",
     });
     await intact(c);
   });
@@ -313,12 +327,12 @@ run("audio deletion after inactivity", () => {
     expect(mailer.sent).toHaveLength(2);
     const to = (p: string) => mailer.sent.find((m) => String(m.to).startsWith(p)) as MailMessage;
     const [n] = await open(a.id);
-    expect(n?.delete_on).toBe(addDays(today(), 30));
+    expect(n?.delete_on).toBe(addDays(today(), 31));
     for (const m of mailer.sent) {
       expect(m.text).toContain("Kade");
       expect(m.text).toContain("Plein");
       expect(m.text).not.toContain("Markt");
-      expect(m.text).toContain(`/w/${town.workspace}/projects/${b.id}/advanced`);
+      expect(m.text).toContain(`/audio/${b.id}`);
       expect(m.replyTo?.email).toBe("support@dembrane.com");
     }
     expect(to("anne").subject).toStartWith("We will delete the audio");
@@ -405,7 +419,7 @@ run("audio deletion after inactivity", () => {
     expect(await daily()).toMatchObject({ noticed: 0 });
     onDay(addDays(eve, 31));
     expect(await daily()).toMatchObject({ noticed: 1 });
-    expect((await open(id))[0]?.delete_on).toBe(addDays(eve, 61));
+    expect((await open(id))[0]?.delete_on).toBe(addDays(eve, 62));
   });
 
   test("activity found while an email waits keeps the project out of it", async () => {
@@ -437,12 +451,10 @@ run("audio deletion after inactivity", () => {
     await sql`update conversation set updated_at = now(), summary = 'Nieuw' where id = ${c.id}`;
     await sql`insert into processing_status (conversation_id, event, timestamp)
       values (${c.id}, 'summarised', now())`;
-    await sql`insert into project_report (project_id, date_created, status)
-      values (${id}, now(), 'published')`;
     await audit("system", "conversation.summarize");
     await audit("user", "conversation.summary_view");
     await audit("user", "project.audio_keep_undo");
-    await audit("participant", "conversation.start");
+    await audit("participant", "conversation.update");
     expect(await day()).toEqual(before);
 
     await audit("user", "conversation.update");
@@ -471,7 +483,7 @@ run("audio deletion after inactivity", () => {
     queued = [];
     expect((await call(anne, "DELETE", `${path}/keep`)).data).toMatchObject({ state: "automatic" });
     expect(await daily()).toMatchObject({ deleted: 0, noticed: 1 });
-    expect((await open(id))[0]?.delete_on).toBe(addDays(today(), 30));
+    expect((await open(id))[0]?.delete_on).toBe(addDays(today(), 31));
     await intact(c);
   });
 
@@ -515,18 +527,17 @@ run("audio deletion after inactivity", () => {
     expect((await open(id))[0]?.emailed_at).toBeNull();
     const first = today();
 
-    onDay(addDays(first, 6));
-    expect(await daily()).toMatchObject({ deleted: 0, cancelled: 0 });
+    // The same email is queued again each day, without a new notice.
     queued = [];
     onDay(addDays(first, 40));
-    expect(await daily()).toMatchObject({ deleted: 0, cancelled: 1, noticed: 1 });
-    expect((await notices(id)).map((n) => n.cancel_reason)).toEqual(["email_not_sent", null]);
+    expect(await daily()).toMatchObject({ deleted: 0, cancelled: 0, noticed: 0 });
+    expect(queued).toHaveLength(2);
     await intact(c);
 
     // Sent late: the 30 days count from the day it went.
     onDay(addDays(first, 42));
     await deliver();
-    expect((await open(id))[0]?.delete_on).toBe(addDays(first, 72));
+    expect((await open(id))[0]?.delete_on).toBe(addDays(first, 73));
   });
 
   test("an email that cannot be queued leaves no notice", async () => {
@@ -587,33 +598,6 @@ run("audio deletion after inactivity", () => {
     expect(records).toHaveLength(1);
   });
 
-  test("a retranscription in an active project keeps its own copy of shared audio", async () => {
-    const { id, c } = await idleProject("Kade");
-    const busy = await project(sql, town.workspace, anne, "Plein");
-    const copy = newId();
-    const shared = s.audioPaths.fileUrl(c.merged);
-    await sql`insert into conversation (id, project_id, merged_audio_path, source, created_at)
-      values (${copy}, ${busy}, ${shared}, 'CLONE', now())`;
-    await sql`insert into conversation_chunk (id, conversation_id, timestamp, path, source,
-        created_at)
-      values (${newId()}, ${copy}, now(), ${shared}, 'CLONE', now())`;
-    await sql`insert into conversation_link (source_conversation_id, target_conversation_id,
-        link_type) values (${c.id}, ${copy}, 'CLONE')`;
-    await noticeAndEmail();
-    const [n] = await open(id);
-    onDay(n?.delete_on as string);
-    // The copy stays active right up to the day.
-    await sql`update project set updated_at = ${now().toISOString()} where id = ${busy}`;
-    expect(await daily()).toMatchObject({ deleted: 1 });
-    await gone(c);
-    const kept = await paths(copy);
-    expect(kept).toHaveLength(2);
-    for (const r of kept) {
-      expect(r.path).not.toContain(c.id);
-      expect(await s.audio.exists(s.audioPaths.keyOf(r.path as string))).toBe(true);
-    }
-  });
-
   test("the date turns at midnight in Amsterdam", async () => {
     const { id, c } = await idleProject("Kade");
     await noticeAndEmail();
@@ -649,7 +633,8 @@ run("audio deletion after inactivity", () => {
     let before: unknown;
     await sql
       .begin(async (tx) => {
-        await tx`drop table audio_inactivity_notice, audio_inactivity_email, audio_keep,
+        await tx`drop table audio_inactivity_notice, audio_inactivity_copy,
+          audio_inactivity_file, audio_inactivity_state, audio_keep,
           audio_exemption, audit_event cascade`;
         before = await recipientList(tx as unknown as Sql, new Date());
         throw rollback;
@@ -675,5 +660,467 @@ run("audio deletion after inactivity", () => {
     } finally {
       await queue.stop();
     }
+  });
+
+  // ── what the run must survive ─────────────────────────────────────
+
+  /** The bucket, running `act` once at the first call of `method`: the run is then midway. */
+  const midway = (method: "delete" | "list", act: () => Promise<void>) => {
+    let done = false;
+    const once = async () => {
+      if (done) return;
+      done = true;
+      await act();
+    };
+    return new Proxy(s.audio, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (typeof value !== "function") return value;
+        if (key !== method) return value.bind(target);
+        if (method === "delete")
+          return async (k: string) => {
+            await once();
+            return target.delete(k);
+          };
+        return (prefix: string) =>
+          (async function* () {
+            if (prefix.startsWith("conversation/")) await once();
+            yield* target.list(prefix);
+          })();
+      },
+    });
+  };
+  /** Returns when `work` is over, or stands waiting for a lock. */
+  const overOrWaiting = async (work: Promise<unknown>) => {
+    let over = false;
+    work.then(
+      () => {
+        over = true;
+      },
+      () => {
+        over = true;
+      },
+    );
+    for (;;) {
+      const [waiting] = await sql`select 1 from pg_stat_activity
+        where datname = ${DB} and wait_event_type = 'Lock'`;
+      if (over || waiting) return;
+      await Bun.sleep(5);
+    }
+  };
+  /** Notice, email, and the clock on the day of deletion. */
+  const ready = async (projectId: string) => {
+    await noticeAndEmail();
+    const [n] = await open(projectId);
+    onDay(n?.delete_on as string);
+    queued = [];
+  };
+  const upload = (conversationId: string, chunkId: string, key: string) =>
+    createChunk(
+      { db: database.db, jobs: { enqueue: async () => {} }, now } as never,
+      {
+        conversationId,
+        fileUrl: s.audioPaths.fileUrl(key),
+        timestamp: now(),
+        source: "PORTAL_AUDIO",
+        transcript: "Nieuw stuk.",
+      },
+      { chunkId },
+    );
+  const media = (merge: () => Promise<void> = async () => {}) => ({
+    merge: async () => {
+      await merge();
+      return { duration: 10, skipped: [] };
+    },
+    silences: async () => ({ duration: 10, silences: [] }),
+  });
+  const merging = (m: ReturnType<typeof media>) =>
+    ({ db: database.db, audio: s.audio, audioUrls: s.audioPaths, media: m, now }) as never;
+  const joins = async (name: string, role = "admin") => {
+    const p = await person(sql, name);
+    await sql`insert into org_membership (id, org_id, user_id, role)
+      values (${newId()}, ${town.org}, ${p.appUserId}, ${role})`;
+    byId.set(p.directusUserId, p);
+    return p;
+  };
+  const records = async (id: string) => [
+    ...(await sql<{ status: string }[]>`select status from destruction_record
+      where object_type = 'audio' and object_id = ${id}`),
+  ];
+  const sendTo = async (userId: string, over: Partial<AudioInactivityDeps> = {}) => {
+    for (const p of queued.filter((q) => q.userId === userId))
+      await sendNotice(deps(over), sender(), p);
+  };
+
+  test("new audio after a deletion adds to the old text and length, never over them", async () => {
+    const { id, c } = await idleProject("Kade");
+    await sql`update conversation set is_finished = true, is_all_chunks_transcribed = true
+      where id = ${c.id}`;
+    await ready(id);
+    expect(await daily()).toMatchObject({ deleted: 1 });
+
+    const part = newId();
+    const key = `conversation/${c.id}/chunks/${part}-later.webm`;
+    await s.audio.put(key, "later");
+    await upload(c.id, part, key);
+    const row = async () =>
+      (await sql`select duration, merged_transcript from conversation where id = ${c.id}`)[0] as {
+        duration: number;
+        merged_transcript: string;
+      };
+    expect(await row()).toMatchObject({
+      duration: 95,
+      merged_transcript: "Ik wil bomen op de kade.",
+    });
+    await mergeConversationAudio(merging(media()), c.id, "later");
+    expect((await row()).duration).toBe(105);
+
+    const hash = await currentChunkHash({ db: database.db }, c.id);
+    const pipeline = { ...(merging(media()) as object), logger } as never;
+    expect(await planFinal(pipeline, c.id, hash, {} as never)).toBeNull();
+
+    const view = await call(anne, "GET", `/api/v2/bff/conversations/${c.id}`);
+    expect(view.data.audio_deleted_at).toBeTruthy();
+    expect(view.data.retranscribe_blocked).toBe("audio_deleted");
+    const old = await call(anne, "GET", `/api/conversations/${c.id}/chunks/${c.chunks[0]}/content`);
+    expect(old.data.code).toBe("conversation.audio_deleted");
+  });
+
+  test("an upload saved while its conversation is being deleted is left whole", async () => {
+    const { id, c } = await idleProject("Kade");
+    await ready(id);
+    const part = newId();
+    const key = `conversation/${c.id}/chunks/${part}-later.webm`;
+    let saved: Promise<unknown> = Promise.resolve();
+    const audio = midway("list", async () => {
+      await s.audio.put(key, "later");
+      saved = upload(c.id, part, key);
+      await overOrWaiting(saved);
+    });
+    await daily({ audio });
+    await saved;
+    expect(await s.audio.exists(key)).toBe(true);
+    const [chunk] = await sql`select path from conversation_chunk where id = ${part}`;
+    expect(chunk?.path).toBe(s.audioPaths.fileUrl(key));
+  });
+
+  test("a conversation moved to a project in use during the run keeps its audio", async () => {
+    const { id, c } = await idleProject("Kade");
+    const second = await conversation(sql, s, id, { recordedDaysAgo: 40 });
+    await dateProject(id, 40);
+    const busy = await project(sql, town.workspace, anne, "Plein");
+    const [first, later] = c.id < second.id ? [c, second] : [second, c];
+    await ready(id);
+    const audio = midway("delete", async () => {
+      await sql`update conversation set project_id = ${busy} where id = ${later.id}`;
+    });
+    await daily({ audio });
+    await gone(first);
+    await intact(later);
+  });
+
+  test("an email that was dropped never starts the 30 days", async () => {
+    const { id, c } = await idleProject("Kade");
+    await daily();
+    const nobody = {
+      mailer: withRecipientAllowlist(mailer, ["nobody.example"]),
+      dashboardUrl: "http://dashboard.test",
+    };
+    for (const p of queued) await sendNotice(deps(), nobody, p).catch(() => {});
+    expect((await open(id))[0]?.emailed_at).toBeNull();
+    onDay(addDays(today(), 40));
+    expect(await daily()).toMatchObject({ deleted: 0 });
+    await intact(c);
+  });
+
+  test("audio without a transcript stays, and is counted", async () => {
+    const { id, c } = await idleProject("Kade");
+    const waiting = await conversation(sql, s, id, { recordedDaysAgo: 40 });
+    const refused = await conversation(sql, s, id, { recordedDaysAgo: 40 });
+    await sql`update conversation_chunk set transcript = null where id = ${waiting.chunks[0] as string}`;
+    await sql`update conversation_chunk set error = 'FREE_LIMIT_SKIPPED'
+      where id = ${refused.chunks[0] as string}`;
+    await dateProject(id, 40);
+    const only = await idleProject("Plein");
+    await sql`update conversation_chunk set transcript = null
+      where conversation_id = ${only.c.id}`;
+    await ready(id);
+    expect(await notices(only.id)).toEqual([]);
+    expect(await daily()).toMatchObject({ deleted: 1 });
+    await gone(c);
+    await intact(waiting);
+    await intact(refused);
+    await intact(only.c);
+    const line = logs.find((l) => l.signal === "audio.inactivity.deleted");
+    expect(line).toMatchObject({ untranscribed: 2 });
+  });
+
+  test("an admin whose copy went later gets their own 30 full days", async () => {
+    const { id, c } = await idleProject("Kade");
+    const start = today();
+    await daily();
+    await sendTo(anne.appUserId);
+    onDay(addDays(start, 31));
+    expect(await daily()).toMatchObject({ deleted: 0 });
+    await intact(c);
+    await sendTo(bram.appUserId);
+    const status = await call(anne, "GET", `/api/v2/projects/${id}/audio`);
+    expect(status.data.delete_on).toBe(addDays(start, 62));
+    onDay(addDays(start, 61));
+    expect(await daily()).toMatchObject({ deleted: 0 });
+    onDay(addDays(start, 62));
+    expect(await daily()).toMatchObject({ deleted: 1 });
+  });
+
+  test("an admin who joined after the email is told before anything goes", async () => {
+    const { id, c } = await idleProject("Kade");
+    const start = today();
+    await ready(id);
+    const carla = await joins("Carla Later");
+    expect(await daily()).toMatchObject({ deleted: 0 });
+    await intact(c);
+    expect(queued.map((q) => q.userId)).toEqual([carla.appUserId]);
+    await deliver();
+    onDay(addDays(start, 62));
+    expect(await daily()).toMatchObject({ deleted: 1 });
+  });
+
+  test("an organisation that has nobody left to email is never deleted from", async () => {
+    const { id, c } = await idleProject("Kade");
+    await ready(id);
+    await sql`update org_membership set deleted_at = now()
+      where org_id = ${town.org} and role in ('owner', 'admin')`;
+    expect(await daily()).toMatchObject({ deleted: 0 });
+    await intact(c);
+  });
+
+  test("a file another conversation plays is never deleted, link or not", async () => {
+    const { id, c } = await idleProject("Kade");
+    const busy = await project(sql, town.workspace, anne, "Plein");
+    const elsewhere = await conversation(sql, s, busy);
+    const play = async (projectId: string, path: string) => {
+      const copy = newId();
+      await sql`insert into conversation (id, project_id, source, created_at, updated_at)
+        values (${copy}, ${projectId}, 'CLONE', ${ago(40)}, ${ago(40)})`;
+      await sql`insert into conversation_chunk (id, conversation_id, timestamp, path, source,
+          transcript, created_at)
+        values (${newId()}, ${copy}, ${ago(40)}, ${path}, 'CLONE', 'Opnieuw gelezen.', ${ago(40)})`;
+      return copy;
+    };
+    // One in use plays this conversation's file; one of this project plays a file in use.
+    const theirs = await play(busy, s.audioPaths.fileUrl(c.merged));
+    const ours = await play(id, s.audioPaths.fileUrl(elsewhere.merged));
+    await dateProject(id, 40);
+    await ready(id);
+    await sql`update project set updated_at = ${now().toISOString()} where id = ${busy}`;
+    expect(await daily()).toMatchObject({ deleted: 1 });
+    expect(await keysOf(c.id)).toEqual([c.merged]);
+    expect(await paths(c.id)).toEqual([]);
+    expect(await paths(theirs)).toEqual([{ path: s.audioPaths.fileUrl(c.merged) }]);
+    expect(await s.audio.exists(elsewhere.merged)).toBe(true);
+    await intact(elsewhere);
+    // Nothing was deleted for the copy, so nothing says it was.
+    expect(await records(ours)).toEqual([]);
+    expect(await records(c.id)).toEqual([{ status: "destroyed" }]);
+  });
+
+  test("finishing, approving, listening and any report are activity", async () => {
+    const day = async (id: string) => (await lastActivity(sql, [id])).get(id)?.getTime() ?? 0;
+    const audit = (id: string, kind: string, action: string) =>
+      sql`insert into audit_event (id, event_id, occurred_at, actor_kind, action, result, status,
+          host, application, project_id)
+        values (${newId()}, ${newId()}, now(), ${kind}, ${action}, 'ok', 200, 'api', 'echo', ${id})`;
+    const cases: Record<string, (id: string, c: Conversation) => Promise<unknown>> = {
+      finished: (id) => audit(id, "participant", "conversation.finish"),
+      listened: (id) => audit(id, "user", "audio.download"),
+      approved: (_id, c) =>
+        sql`update conversation_artifact set approved_at = now() where conversation_id = ${c.id}`,
+      reported: (id) => sql`insert into project_report (project_id, date_created, status)
+        values (${id}, now(), 'published')`,
+    };
+    for (const [name, act] of Object.entries(cases)) {
+      const { id, c } = await idleProject(name);
+      const before = await day(id);
+      await act(id, c);
+      expect([name, (await day(id)) > before]).toEqual([name, true]);
+    }
+  });
+
+  test("no notices while the audit trail is younger than 30 days", async () => {
+    const { id } = await idleProject("Kade");
+    const now_ = new Date();
+    await sql.begin(async (tx) => {
+      await tx.unsafe("set local session_replication_role = replica");
+      await tx`update audit_event set occurred_at = ${now_.toISOString()}`;
+    });
+    try {
+      expect(await daily()).toMatchObject({ noticed: 0 });
+      expect(await notices(id)).toEqual([]);
+    } finally {
+      await sql.begin(async (tx) => {
+        await tx.unsafe("set local session_replication_role = replica");
+        await tx`update audit_event set occurred_at = ${ago(200)}`;
+      });
+    }
+  });
+
+  test("keeping during a deletion waits for the step and says part is gone", async () => {
+    const { id, c } = await idleProject("Kade");
+    const second = await conversation(sql, s, id, { recordedDaysAgo: 40 });
+    await dateProject(id, 40);
+    const [first, later] = c.id < second.id ? [c, second] : [second, c];
+    await ready(id);
+    let answer: Promise<{ data: Record<string, unknown> }> | null = null;
+    const audio = midway("delete", async () => {
+      answer = call(anne, "POST", `/api/v2/projects/${id}/audio/keep`);
+      await overOrWaiting(answer);
+    });
+    await daily({ audio });
+    expect((await (answer as unknown as Promise<{ data: unknown }>)).data).toMatchObject({
+      state: "kept",
+      deleted_on: today(),
+    });
+    await gone(first);
+    await intact(later);
+  });
+
+  test("a bucket that fails halfway leaves a record, and no path to a file that is gone", async () => {
+    const { id, c } = await idleProject("Kade");
+    await ready(id);
+    let deletes = 0;
+    const failing = new Proxy(s.audio, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (key === "delete")
+          return async (k: string) => {
+            if (++deletes > 2) throw new Error("the bucket went away");
+            return target.delete(k);
+          };
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    expect(await daily({ audio: failing })).toMatchObject({ deleted: 0, failed: 1 });
+    expect(await records(c.id)).toEqual([{ status: "destroying" }]);
+    // The destruction job leaves this one to the run that made it.
+    expect((await unfinished(sql)).filter((i) => i.id === c.id)).toEqual([]);
+    expect((await call(anne, "POST", `/api/v2/projects/${id}/audio/keep`)).data.state).toBe("kept");
+    await daily();
+    expect(await records(c.id)).toEqual([{ status: "destroyed" }]);
+    const left = await paths(c.id);
+    expect(left.length).toBeGreaterThan(0);
+    for (const r of left)
+      expect(await s.audio.exists(s.audioPaths.keyOf(r.path as string))).toBe(true);
+  });
+
+  test("after report or off, deleting waits for a new start day and a new email", async () => {
+    const { id, c } = await idleProject("Kade");
+    const since = today();
+    await daily({ since });
+    for (const p of queued) await sendNotice(deps({ since }), sender(), p);
+    const [n] = await open(id);
+    await daily({ mode: "report", since });
+    onDay(n?.delete_on as string);
+    queued = [];
+    expect(await daily({ since })).toMatchObject({ deleted: 0, noticed: 0 });
+    await intact(c);
+    expect(logs.some((l) => l.signal === "audio.inactivity.new_start_day")).toBe(true);
+    expect(await daily({ since: today() })).toMatchObject({ deleted: 0, noticed: 1 });
+    expect((await notices(id)).map((x) => x.cancel_reason)).toEqual(["restarted", null]);
+    expect(queued).toHaveLength(2);
+    await intact(c);
+  });
+
+  test("no row is locked while the email is being sent", async () => {
+    await idleProject("Kade");
+    await daily();
+    const probing = {
+      mailer: {
+        send: async () => {
+          await sql.begin(async (tx) => {
+            await tx`select 1 from audio_inactivity_notice for update nowait`;
+          });
+        },
+      },
+      dashboardUrl: "http://dashboard.test",
+    };
+    for (const p of queued) await sendNotice(deps(), probing, p);
+  });
+
+  test("an organisation admin outside an invite-only workspace opens the link", async () => {
+    const { id } = await idleProject("Kade");
+    await sql`update workspace set visibility = 'invite_only' where id = ${town.workspace}`;
+    const carla = await joins("Carla Buiten");
+    const out = await call(carla, "GET", `/api/v2/projects/${id}/audio`);
+    expect(out.status).toBe(200);
+    expect(out.data).toMatchObject({ project_name: "Kade", can_keep: true });
+  });
+
+  test("a merge that a deletion overtook is thrown away", async () => {
+    const { id, c } = await idleProject("Kade");
+    await ready(id);
+    const late = media(async () => {
+      expect(await daily()).toMatchObject({ deleted: 1 });
+    });
+    await mergeConversationAudio(merging(late), c.id, "late").catch(() => {});
+    expect(await paths(c.id)).toEqual([]);
+  });
+
+  test("a bounced copy counts as not sent", async () => {
+    const { id, c } = await idleProject("Kade");
+    const start = today();
+    let sends = 0;
+    const receipts = new Map<string, string>();
+    const provider = {
+      mailer: {
+        send: async (m: MailMessage) => {
+          const messageId = `mail-${++sends}`;
+          receipts.set(messageId, String(m.to));
+          return { sent: true, id: messageId };
+        },
+      },
+      dashboardUrl: "http://dashboard.test",
+    };
+    let bouncing = "bram";
+    const delivery = async (messageId: string) =>
+      receipts.get(messageId)?.startsWith(bouncing) ? ("bounced" as const) : ("delivered" as const);
+    await daily({ delivery });
+    for (const p of queued) await sendNotice(deps({ delivery }), provider, p);
+    queued = [];
+    onDay(addDays(start, 31));
+    expect(await daily({ delivery })).toMatchObject({ deleted: 0 });
+    await intact(c);
+    expect(queued.map((q) => q.userId)).toEqual([bram.appUserId]);
+    bouncing = "nobody";
+    for (const p of queued) await sendNotice(deps({ delivery }), provider, p);
+    onDay(addDays(start, 62));
+    expect(await daily({ delivery })).toMatchObject({ deleted: 1 });
+    expect(await open(id)).toEqual([]);
+  });
+
+  test("an organisation gets at most one notice email a week", async () => {
+    await idleProject("Kade");
+    const start = today();
+    await noticeAndEmail();
+    const later = await idleProject("Plein", 29);
+    queued = [];
+    onDay(addDays(start, 3));
+    await daily();
+    expect(queued).toEqual([]);
+    onDay(addDays(start, 7));
+    await daily();
+    expect(queued).toHaveLength(2);
+    mailer = new MemoryMailer();
+    await deliver();
+    expect(mailer.sent[0]?.text).toContain("Plein");
+    expect(mailer.sent[0]?.text).not.toContain("Kade");
+    expect(await open(later.id)).toHaveLength(1);
+  });
+
+  test("projects idle before the start get the first email, with the apology", async () => {
+    await idleProject("Kade");
+    const since = today();
+    await daily({ since });
+    for (const p of queued) await sendNotice(deps({ since }), sender(), p);
+    expect(mailer.sent.map((m) => m.text).join()).toContain("Sorry");
   });
 });

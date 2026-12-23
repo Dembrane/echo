@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Logger } from "@dembrane/observability";
 import type { ObjectInventory, ObjectStorage } from "@dembrane/storage";
-import { inTransaction, mentions, type Row, type Sql } from "./sql";
+import { batches, inTransaction, mentions, type Row, type Sql } from "./sql";
 
 export type Bucket = ObjectStorage & ObjectInventory;
 
@@ -58,7 +58,56 @@ export function eraser(bucket: Bucket) {
       await versionsGone(prefix, () => true);
       return n;
     },
+    /** The same for keys already listed under the prefix, leaving `keep` and its versions. */
+    async listed(prefix: string, keys: readonly string[], keep: ReadonlySet<string>) {
+      let n = 0;
+      for (const key of keys) {
+        if (keep.has(key)) continue;
+        await bucket.delete(key);
+        n++;
+      }
+      await versionsGone(prefix, (k) => !keep.has(k));
+      return n;
+    },
   };
+}
+
+/**
+ * Which of these keys a row of a conversation outside `except` also names. Those files stay:
+ * a retranscription can play another conversation's file without any link saying so.
+ */
+export async function referencedElsewhere(
+  d: Pick<ObjectDeps, "sql" | "audioPaths">,
+  keys: readonly string[],
+  except: readonly string[],
+): Promise<Set<string>> {
+  const wanted = new Set(keys);
+  const names = [...new Set(keys.map((k) => k.slice(k.lastIndexOf("/") + 1)))];
+  const out = new Set<string>();
+  for (const slice of batches(names, 1000)) {
+    // The expressions of the two audio name indexes, word for word, so that they are used.
+    const rows = await d.sql<{ path: string }[]>`
+      select path from conversation_chunk
+        where path is not null
+          and regexp_replace(split_part(path, '?', 1), '^.*/', '') = any(${slice}::text[])
+          and conversation_id <> all(${except as string[]}::uuid[])
+      union all
+      select merged_audio_path from conversation
+        where merged_audio_path is not null
+          and regexp_replace(split_part(merged_audio_path, '?', 1), '^.*/', '')
+            = any(${slice}::text[])
+          and id <> all(${except as string[]}::uuid[])`;
+    for (const r of rows) {
+      let key: string;
+      try {
+        key = d.audioPaths.keyOf(r.path);
+      } catch {
+        continue;
+      }
+      if (wanted.has(key)) out.add(key);
+    }
+  }
+  return out;
 }
 
 /** Rows of surviving conversations whose audio is filed under one of these conversations. */
@@ -203,14 +252,15 @@ export async function removeConversationObjects(
 ): Promise<number> {
   if (!ids.length) return 0;
   const { keys } = await namedByRows(d, ids, doomed);
+  const shared = await referencedElsewhere(d, keys, doomed);
   const erase = eraser(d.audio);
   const done = new Set<string>();
   for (const key of keys)
-    if (!done.has(key)) {
+    if (!done.has(key) && !shared.has(key)) {
       await erase.key(key);
       done.add(key);
     }
-  return done.size + (await sweepConversationPrefixes(d, ids));
+  return done.size + (await sweepConversationPrefixes(d, ids, doomed));
 }
 
 /** Temporary cuts of a chunk are filed under the chunk, not the conversation. */
@@ -254,6 +304,8 @@ export async function listConversationObjects(
       if (await d.audio.exists(key)) objects.destroyed.add(key);
     for (const prefix of conversationPrefixes(id))
       for await (const o of d.audio.list(prefix)) objects.destroyed.add(o.key);
+    for (const key of await referencedElsewhere(d, [...objects.destroyed], doomed))
+      objects.destroyed.delete(key);
   }
   if (ids.length)
     for (const ref of await sharedAudio(d, ids, doomed)) {
@@ -265,11 +317,20 @@ export async function listConversationObjects(
 
 /** The sweep repeated after the rows are gone, for an upload that landed in between. */
 export async function sweepConversationPrefixes(
-  d: Pick<ObjectDeps, "audio">,
+  d: ObjectDeps,
   ids: readonly string[],
+  doomed: readonly string[],
 ): Promise<number> {
   const erase = eraser(d.audio);
+  const found: [string, string[]][] = [];
+  for (const prefix of ids.flatMap(conversationPrefixes)) {
+    const keys: string[] = [];
+    for await (const o of d.audio.list(prefix)) keys.push(o.key);
+    found.push([prefix, keys]);
+  }
+  const all = found.flatMap(([, keys]) => keys);
+  const shared = await referencedElsewhere(d, all, doomed);
   let n = 0;
-  for (const id of ids) for (const p of conversationPrefixes(id)) n += await erase.prefix(p);
+  for (const [prefix, keys] of found) n += await erase.listed(prefix, keys, shared);
   return n;
 }

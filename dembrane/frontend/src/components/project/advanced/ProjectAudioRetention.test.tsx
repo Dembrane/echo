@@ -29,11 +29,12 @@ afterEach(() => {
 	api.mockReset();
 });
 
-const show = (status: Partial<AudioStatus>) => {
+const show = (status: Partial<AudioStatus>, alone = false) => {
 	api.mockResolvedValue({
 		can_keep: true,
 		delete_on: null,
 		deleted_on: null,
+		project_name: "Kade",
 		state: "scheduled",
 		...status,
 	});
@@ -41,7 +42,7 @@ const show = (status: Partial<AudioStatus>) => {
 		<QueryClientProvider client={new QueryClient()}>
 			<I18nProvider i18n={i18n}>
 				<MantineProvider>
-					<ProjectAudioRetention projectId="p1" />
+					<ProjectAudioRetention projectId="p1" alone={alone} />
 				</MantineProvider>
 			</I18nProvider>
 		</QueryClientProvider>,
@@ -72,5 +73,18 @@ describe("ProjectAudioRetention", () => {
 		show({ state: "off" });
 		await vi.waitFor(() => expect(api).toHaveBeenCalled());
 		expect(screen.queryByTestId("project-audio-line")).toBeNull();
+	});
+
+	it("says when part of the audio is gone already", async () => {
+		show({ deleted_on: "2027-02-04", state: "kept" });
+		const line = await screen.findByTestId("project-audio-line");
+		expect(line.textContent).toContain("Part of the audio was deleted on");
+		expect(line.textContent).toContain("is kept");
+	});
+
+	it("names the project on the page the email links to", async () => {
+		show({ delete_on: "2027-02-04" }, true);
+		await screen.findByText("Kade");
+		expect(screen.getByTestId("project-audio-keep")).toBeTruthy();
 	});
 });

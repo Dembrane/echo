@@ -1138,6 +1138,10 @@ export const conversation = pgTable(
     is_finished: boolean().default(false),
     is_over_cap: boolean().default(false).notNull(),
     merged_audio_path: text(),
+    // Set when audio of this conversation was deleted after inactivity, with the seconds it
+    // had then: the text is no longer transcribed again from what is left or added.
+    audio_deleted_at: timestamp({ withTimezone: true, mode: "string" }),
+    audio_deleted_seconds: real(),
     merged_transcript: text(),
     participant_email: varchar({ length: 255 }).default(sql`NULL`),
     participant_name: text().default(sql`NULL`),
@@ -1173,6 +1177,11 @@ export const conversation = pgTable(
     ai_transcription_provider: varchar({ length: 32 }),
   },
   (table): PgTableExtraConfigValue[] => [
+    index("conversation_project_id_index").on(table.project_id),
+    // Whether any living row still names a file, asked by its name before the file goes.
+    index("conversation_audio_name_index")
+      .on(sql`regexp_replace(split_part(merged_audio_path, '?', 1), '^.*/', '')`)
+      .where(sql`${table.merged_audio_path} is not null`),
     check(
       "conversation_ai_transcription_provider_check",
       sql`${table.ai_transcription_provider} is null or ${table.ai_transcription_provider} in ('scaleway', 'google')`,
@@ -1253,6 +1262,8 @@ export const conversation_chunk = pgTable(
     runpod_request_count: integer().default(0),
     // Seconds of audio this chunk counted against a free allowance.
     audio_seconds: real(),
+    // This part had audio that was deleted; without it an empty path means typed text.
+    audio_deleted_at: timestamp({ withTimezone: true, mode: "string" }),
     // Whisper's own sentences for this piece, with times from its start, and the piece's length.
     segments: jsonb(),
     silence_ratio: real().default(sql`'0'`),
@@ -1263,6 +1274,9 @@ export const conversation_chunk = pgTable(
     updated_at: timestamp({ withTimezone: true, mode: "string" }).default(sql`CURRENT_TIMESTAMP`),
   },
   (table): PgTableExtraConfigValue[] => [
+    index("conversation_chunk_audio_name_index")
+      .on(sql`regexp_replace(split_part(path, '?', 1), '^.*/', '')`)
+      .where(sql`${table.path} is not null`),
     index().using("btree", table.timestamp.asc().nullsLast()),
     // Chunks are read by conversation (home search, pipeline, transcripts) and cascade-deleted
     // with it. Hand-applied on prod under this name before it was in the repo.

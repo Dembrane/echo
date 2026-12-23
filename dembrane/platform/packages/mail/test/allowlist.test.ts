@@ -60,7 +60,7 @@ test("dropped recipients are logged once, masked", async () => {
 
 test("all dropped: the provider is not called and the send succeeds", async () => {
   const { inner, mailer } = setup(["dembrane.com"]);
-  await expect(mailer.send(msg(["x@outside.org"]))).resolves.toBeUndefined();
+  await expect(mailer.send(msg(["x@outside.org"]))).resolves.toEqual({ sent: false });
   expect(inner.sent).toHaveLength(0);
   expect(logs).toHaveLength(1);
   expect(logs[0]?.msg).toContain("nothing sent");

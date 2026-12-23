@@ -7,7 +7,10 @@ import posthog from "posthog-js";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
-import { AudioDeleted } from "@/components/conversation/AudioDeleted";
+import {
+	AudioDeleted,
+	audioGone,
+} from "@/components/conversation/AudioDeleted";
 import { MoveConversationButton } from "@/components/conversation/MoveConversationButton";
 import {
 	DeleteReportsChoice,
@@ -58,9 +61,9 @@ export const ConversationDangerZone = ({
 					<Stack gap="md">
 						<MoveConversationButton conversation={conversation} />
 
-						{conversation.audio_deleted_at ? (
+						{audioGone(conversation) ? (
 							!audioNoteShown && (
-								<AudioDeleted on={conversation.audio_deleted_at} />
+								<AudioDeleted on={conversation.audio_deleted_at as string} />
 							)
 						) : (
 							<Tooltip

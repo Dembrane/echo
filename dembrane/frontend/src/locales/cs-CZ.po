@@ -2750,6 +2750,10 @@ msgstr "Náhled pro publikum"
 msgid "Audio"
 msgstr "Audio"
 
+#: src/routes/ProjectAudioRoute.tsx
+msgid "Audio | dembrane"
+msgstr "Audio | dembrane"
+
 #: src/components/release/releaseHistory.ts
 msgid "Audio and text uploads feed into conversation analysis."
 msgstr "Nahrané audio a text slouží jako podklad pro analýzu rozhovoru."

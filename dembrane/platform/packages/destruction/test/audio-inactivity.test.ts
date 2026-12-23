@@ -29,13 +29,19 @@ test("30 days are calendar days in Amsterdam, summer and winter", () => {
 const projects = [
   {
     name: "Kade <noord>",
-    url: "http://dashboard.test/w/w/projects/p/advanced",
+    url: "http://dashboard.test/audio/p",
     lastActive: new Date("2026-12-01T10:00:00Z"),
   },
 ];
 
 test("the notice says the dates, what stays and how to keep the audio", () => {
-  const m = renderNotice({ locale: "en-US", firstName: "Anne", deleteOn: "2027-02-04", projects });
+  const m = renderNotice({
+    locale: "en-US",
+    firstName: "Anne",
+    first: false,
+    deleteOn: "2027-02-04",
+    projects,
+  });
   expect(m.subject).toBe(
     "We will delete the audio of your inactive dembrane projects on 4 February",
   );
@@ -43,17 +49,30 @@ test("the notice says the dates, what stays and how to keep the audio", () => {
   expect(m.text).toContain("Kade <noord>, last active on 1 December 2026");
   expect(m.text).toContain("We will delete the audio of these projects on 4 February 2027.");
   expect(m.text).toContain("Your transcripts, summaries and reports stay.");
-  expect(m.text).toContain("Before 4 February, choose Keep audio");
+  expect(m.text).toContain(
+    "Before 4 February, open a project from the list above and choose Keep audio",
+  );
   expect(m.text).not.toContain("Sorry");
   expect(m.html).toContain("Kade &lt;noord&gt;");
 });
 
 test("Dutch for Dutch readers, English for everyone else", () => {
   const of = (locale: string) =>
-    renderNotice({ locale, firstName: "", deleteOn: "2027-02-04", projects });
+    renderNotice({ locale, firstName: "", first: false, deleteOn: "2027-02-04", projects });
   expect(of("nl-NL").subject).toBe(
     "We verwijderen de audio van je inactieve dembrane-projecten op 4 februari",
   );
   expect(of("nl-NL").text).toStartWith("Hoi,");
   expect(of("de-DE").text).toStartWith("Hi,");
+});
+
+test("projects already idle at the start get the apology, in the approved words", () => {
+  const of = (locale: string) =>
+    renderNotice({ locale, firstName: "Anne", first: true, deleteOn: "2027-02-04", projects });
+  expect(of("en-US").text).toContain(
+    "We promise to delete audio within 30 days after a project ends, but we never defined when a project ends. Sorry about that.",
+  );
+  expect(of("en-US").text).toContain("From now on you will get an email like this");
+  expect(of("en-US").text).not.toContain("have had no activity for 30 days");
+  expect(of("nl-NL").text).toContain("Sorry daarvoor.");
 });

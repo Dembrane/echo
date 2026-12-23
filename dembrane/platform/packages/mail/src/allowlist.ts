@@ -36,8 +36,8 @@ export function recipientMatcher(entries: readonly string[]): (address: string) 
 /**
  * Sends only to allowed recipients, for deployments that run on a copy of production data
  * (staging) and must never mail the outside people in it. The rest are dropped and logged
- * masked. A message left with nobody to send to is a successful no-op, so the job that
- * queued it is not retried. An empty list returns the mailer unchanged.
+ * masked. A message left with nobody to send to is not an error, so the job that queued it
+ * is not retried, and its receipt says nothing was sent. An empty list returns the mailer unchanged.
  */
 export function withRecipientAllowlist(
   inner: Mailer,
@@ -47,7 +47,8 @@ export function withRecipientAllowlist(
   if (!entries?.some((e) => e.trim())) return inner;
   const allowed = recipientMatcher(entries);
   return {
-    async send(msg: MailMessage): Promise<void> {
+    ...(inner.delivery && { delivery: inner.delivery.bind(inner) }),
+    async send(msg: MailMessage) {
       const all = typeof msg.to === "string" ? [msg.to] : msg.to;
       const kept = all.filter(allowed);
       const dropped = all.filter((a) => !allowed(a));
@@ -57,8 +58,8 @@ export function withRecipientAllowlist(
           `mail: dropped ${dropped.length} recipient(s) outside MAIL_ALLOWED_RECIPIENTS${kept.length ? "" : ", nothing sent"}`,
         );
       }
-      if (!kept.length) return;
-      await inner.send(dropped.length ? { ...msg, to: kept } : msg);
+      if (!kept.length) return { sent: false };
+      return inner.send(dropped.length ? { ...msg, to: kept } : msg);
     },
   };
 }

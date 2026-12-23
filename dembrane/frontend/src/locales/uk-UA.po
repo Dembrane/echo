@@ -2750,6 +2750,10 @@ msgstr "Попередній перегляд для аудиторії"
 msgid "Audio"
 msgstr "Аудіо"
 
+#: src/routes/ProjectAudioRoute.tsx
+msgid "Audio | dembrane"
+msgstr "Аудіо | dembrane"
+
 #: src/components/release/releaseHistory.ts
 msgid "Audio and text uploads feed into conversation analysis."
 msgstr "Завантажені аудіо та текст використовуються для аналізу розмов."

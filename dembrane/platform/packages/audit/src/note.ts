@@ -112,6 +112,26 @@ export function noteAction(action: NotedAction): void {
   if (noted) noted.action = action;
 }
 
+const projects = new AsyncLocalStorage<string[]>();
+
+/** Runs a request and collects the projects it says it changed something in. */
+export async function collectProjects<T>(
+  run: () => Promise<T>,
+): Promise<{ projectIds: string[]; value: T }> {
+  const projectIds: string[] = [];
+  const value = await projects.run(projectIds, run);
+  return { projectIds, value };
+}
+
+/**
+ * Says which projects a request worked on, where its address names only the workspace or
+ * organisation. The entry then carries them. Outside a request there is nothing to note it
+ * on.
+ */
+export function noteProjects(ids: readonly string[]): void {
+  projects.getStore()?.push(...ids);
+}
+
 /** One setting a request changed: what it was and what it is. */
 export interface SettingChange {
   readonly field: string;

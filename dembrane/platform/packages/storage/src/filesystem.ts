@@ -66,8 +66,9 @@ export class FilesystemStorage implements ObjectStorage, ObjectInventory {
     );
     for (const f of files.filter((e) => e.isFile()).sort((a, b) => (a.name < b.name ? -1 : 1))) {
       const key = relative(this.root, join(f.parentPath, f.name)).split("\\").join("/");
-      if (key.startsWith(prefix))
-        yield { key, size: Bun.file(join(this.root, key)).size, lastModified: null };
+      if (!key.startsWith(prefix)) continue;
+      const file = Bun.file(join(this.root, key));
+      yield { key, size: file.size, lastModified: new Date(file.lastModified) };
     }
   }
   presignUpload(key: string, opts: { contentType: string; expiresInSeconds: number }) {

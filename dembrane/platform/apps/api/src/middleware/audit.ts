@@ -17,6 +17,7 @@ import {
   collectAction,
   collectAgentCalls,
   collectChanges,
+  collectProjects,
   collectSetupLinks,
   EXCLUDED_ROUTES,
   FAILED_ANSWERS,
@@ -383,10 +384,13 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     let links: SetupLinkNote[] = [];
     let noted: string | undefined;
     let changed: SettingChange[] = [];
+    let worked: string[] = [];
     const calls = await collectAgentCalls(async () => {
       ({ action: noted } = await collectAction(async () => {
         ({ changed } = await collectChanges(async () => {
-          ({ links } = await collectSetupLinks(next));
+          ({ links } = await collectSetupLinks(async () => {
+            ({ projectIds: worked } = await collectProjects(next));
+          }));
         }));
       }));
     });
@@ -530,6 +534,13 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
           }
         }
       }
+      // A change the address places only in a workspace still says which projects it was in.
+      if (worked.length && result === "ok")
+        places = places.flatMap((place) =>
+          place && !place.projectId
+            ? [...new Set(worked)].map((projectId) => ({ ...place, projectId }))
+            : [place],
+        );
       // A new object, or one a read returned, is named once the answer has said which.
       if (!called && !anonymousRefusal) called = await nameOf(c, named);
       const main = await entries(

@@ -1,5 +1,5 @@
 {
-  "id": "c63504ca-a414-400e-a818-af37674433a1",
+  "id": "34258299-ce0e-449c-b8bd-b3a8e88acaa6",
   "prevId": "a9a9a08c-9d79-4d7b-99e1-6fafab9b7d0d",
   "version": "7",
   "dialect": "postgresql",
@@ -4563,6 +4563,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "audio_deleted_at": {
+          "name": "audio_deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "audio_deleted_seconds": {
+          "name": "audio_deleted_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
         "merged_transcript": {
           "name": "merged_transcript",
           "type": "text",
@@ -4995,6 +5007,12 @@
         "audio_seconds": {
           "name": "audio_seconds",
           "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "audio_deleted_at": {
+          "name": "audio_deleted_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -16451,27 +16469,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "audit_event_project_index": {
-          "name": "audit_event_project_index",
-          "columns": [
-            {
-              "expression": "project_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "occurred_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {},
@@ -17546,12 +17543,12 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.audio_inactivity_email": {
-      "name": "audio_inactivity_email",
+    "public.audio_inactivity_copy": {
+      "name": "audio_inactivity_copy",
       "schema": "",
       "columns": {
-        "batch_id": {
-          "name": "batch_id",
+        "notice_id": {
+          "name": "notice_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -17562,21 +17559,160 @@
           "primaryKey": false,
           "notNull": true
         },
+        "queued_at": {
+          "name": "queued_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "claimed_at": {
+          "name": "claimed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "sent_at": {
           "name": "sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message_id": {
+          "name": "message_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delivered_at": {
+          "name": "delivered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bounced_at": {
+          "name": "bounced_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }
       },
       "indexes": {},
+      "foreignKeys": {
+        "audio_inactivity_copy_notice_id_foreign": {
+          "name": "audio_inactivity_copy_notice_id_foreign",
+          "tableFrom": "audio_inactivity_copy",
+          "tableTo": "audio_inactivity_notice",
+          "columnsFrom": [
+            "notice_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "audio_inactivity_copy_pkey": {
+          "name": "audio_inactivity_copy_pkey",
+          "columns": [
+            "notice_id",
+            "user_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.audio_inactivity_file": {
+      "name": "audio_inactivity_file",
+      "schema": "",
+      "columns": {
+        "conversation_id": {
+          "name": "conversation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notice_id": {
+          "name": "notice_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chunk_id": {
+          "name": "chunk_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recorded_at": {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "audio_inactivity_file_project_index": {
+          "name": "audio_inactivity_file_project_index",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "audio_inactivity_file_pending_index": {
+          "name": "audio_inactivity_file_pending_index",
+          "columns": [
+            {
+              "expression": "conversation_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"audio_inactivity_file\".\"deleted_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {
-        "audio_inactivity_email_pkey": {
-          "name": "audio_inactivity_email_pkey",
+        "audio_inactivity_file_pkey": {
+          "name": "audio_inactivity_file_pkey",
           "columns": [
-            "batch_id",
-            "user_id"
+            "conversation_id",
+            "key"
           ]
         }
       },
@@ -17700,11 +17836,11 @@
           "method": "btree",
           "with": {}
         },
-        "audio_inactivity_notice_batch_index": {
-          "name": "audio_inactivity_notice_batch_index",
+        "audio_inactivity_notice_org_index": {
+          "name": "audio_inactivity_notice_org_index",
           "columns": [
             {
-              "expression": "batch_id",
+              "expression": "org_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -17725,7 +17861,7 @@
               "nulls": "last"
             },
             {
-              "expression": "delete_on",
+              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -17745,6 +17881,43 @@
         "audio_inactivity_notice_status_check": {
           "name": "audio_inactivity_notice_status_check",
           "value": "\"audio_inactivity_notice\".\"status\" in ('noticed', 'cancelled', 'deleting', 'deleted')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.audio_inactivity_state": {
+      "name": "audio_inactivity_state",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "boolean",
+          "primaryKey": true,
+          "notNull": true,
+          "default": true
+        },
+        "since": {
+          "name": "since",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "left_at": {
+          "name": "left_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "audio_inactivity_state_one_check": {
+          "name": "audio_inactivity_state_one_check",
+          "value": "\"audio_inactivity_state\".\"id\""
         }
       },
       "isRLSEnabled": false

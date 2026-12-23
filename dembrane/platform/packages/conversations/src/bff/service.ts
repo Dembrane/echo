@@ -8,7 +8,7 @@ import { projectsStorage, sameMoveContext } from "@dembrane/projects";
 import { conversationForBff } from "../access";
 import type { ConversationsDeps } from "../deps";
 import { improvesOf } from "../speech";
-import { audioDeletedAt, type Row, UPLOAD_SOURCE } from "../storage";
+import { audioDeletions, type Row, UPLOAD_SOURCE } from "../storage";
 import { NO_TRANSCRIPT_SUMMARY } from "../v1/summary";
 import { conversationLock, enrich, overCapActive, scrubChunk } from "./lock";
 import {
@@ -136,7 +136,7 @@ export async function listConversations(
     artifacts.set(a.conversation_id, list);
   }
   const facts = await store.chunkFacts(ids);
-  const deleted = await audioDeletedAt(d.db, ids);
+  const deleted = await audioDeletions(d.db, ids);
   for (const conv of convs) {
     const id = String(conv.id);
     const f = facts.get(id);
@@ -145,7 +145,8 @@ export async function listConversations(
     conv.last_chunk_at = f?.lastTs ? directusRow({ t: f.lastTs }).t : null;
     conv.has_only_text_chunks = onlyText(f);
     const gone = deleted.get(id);
-    conv.audio_deleted_at = gone ? directusRow({ t: gone }).t : null;
+    conv.audio_deleted_at = gone ? directusRow({ t: gone.at }).t : null;
+    conv.audio_left = gone ? gone.left : null;
     conv.has_transcription_error = (f?.errors ?? 0) > 0;
     conv.has_pending_chunks = (f?.pending ?? 0) > 0;
   }
@@ -245,8 +246,9 @@ export async function getConversation(
   conv.has_only_text_chunks = onlyText(
     (await store.chunkFacts([conversationId])).get(conversationId),
   );
-  const deleted = (await audioDeletedAt(d.db, [conversationId])).get(conversationId);
-  conv.audio_deleted_at = deleted ? directusRow({ t: deleted }).t : null;
+  const deleted = (await audioDeletions(d.db, [conversationId])).get(conversationId);
+  conv.audio_deleted_at = deleted ? directusRow({ t: deleted.at }).t : null;
+  conv.audio_left = deleted ? deleted.left : null;
   conv.retranscribe_blocked = deleted
     ? "audio_deleted"
     : retranscribeBlock(await store.audioFacts(conversationId));
@@ -455,6 +457,7 @@ export async function finalTranscript(d: AudioDeps, who: Signed, conversationId:
     const expected =
       Boolean(a.conversation.source === UPLOAD_SOURCE ? improves?.uploads : improves?.recordings) &&
       fresh &&
+      !a.conversation.audio_deleted_at &&
       (await store.hasAudio(conversationId)) &&
       !(await store.finalGaveUp(conversationId));
     return { available: false as const, expected };

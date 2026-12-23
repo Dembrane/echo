@@ -112,9 +112,10 @@ interface Conversation {
 		| "typed"
 		| "over_free_limit"
 		| null;
-	// Derived by the conversations BFF: when the audio was deleted after the project had
-	// no activity, while the conversation has none left.
+	// When audio was last deleted after the project had no activity, and, derived by the
+	// conversations BFF, whether any is still there.
 	audio_deleted_at?: string | null;
+	audio_left?: boolean | null;
 	// Derived by the conversations BFF: at least one chunk failed to
 	// transcribe (error set, no transcript). Surfaced as a list-row badge.
 	has_transcription_error?: boolean;
@@ -141,6 +142,8 @@ interface ConversationArtifact {
 }
 
 interface ConversationChunk {
+	// When the part's audio was deleted after the project had no activity.
+	audio_deleted_at?: string | null;
 	conversation_id: string | Conversation;
 	created_at: string | null;
 	cross_talk_instances: number | null;

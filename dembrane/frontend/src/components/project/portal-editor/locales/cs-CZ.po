@@ -418,6 +418,10 @@ msgstr "Obsah stránky"
 msgid "Page title"
 msgstr "Název stránky"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Part of the audio was deleted on {date}."
+msgstr "Část zvuku byla smazána {date}."
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants read this above the box, for example \"Table name or number\". Leave it empty for the default."
 msgstr "Účastníci to čtou nad polem, například „Název nebo číslo stolu“. Nech prázdné pro výchozí text."
@@ -555,6 +559,10 @@ msgid "The audio of this project is kept."
 msgstr "Zvuk tohoto projektu zůstane uchován."
 
 #: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is not deleted automatically."
+msgstr "Zvuk tohoto projektu se nemaže automaticky."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
 msgid "The audio of this project will be deleted on {date}."
 msgstr "Zvuk tohoto projektu bude smazán {date}."
 
@@ -593,6 +601,10 @@ msgstr "This page is shown after the participant has completed the conversation.
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "This project was not found."
+msgstr "Tento projekt nebyl nalezen."
 
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."

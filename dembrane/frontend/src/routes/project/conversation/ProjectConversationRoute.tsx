@@ -461,6 +461,7 @@ export const ProjectConversationRoute = () => {
 							participantName={conversation?.participant_name ?? ""}
 							retranscribeBlocked={conversation?.retranscribe_blocked}
 							audioDeletedAt={conversation?.audio_deleted_at}
+							audioLeft={conversation?.audio_left}
 						/>
 					)}
 				</div>

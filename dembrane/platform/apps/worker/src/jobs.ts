@@ -287,6 +287,7 @@ export function registrations(deps: {
       since: config.destruction.audioInactivitySince ?? null,
       backupRetentionDays: config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
       mailer: deps.mailer,
+      delivery: deps.mailer.delivery?.bind(deps.mailer),
       dashboardUrl: deps.dashboardUrl,
       now: () => new Date(),
     }),

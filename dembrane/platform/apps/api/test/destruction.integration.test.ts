@@ -639,6 +639,23 @@ run("permanent deletion", () => {
     expect(await exists("project_chat", d.chatOnly)).toBe(true);
   });
 
+  test("a destroyed conversation's file stays while another one plays it, link or not", async () => {
+    const { c } = await seeded();
+    const elsewhere = await project(sql, other.workspace, anne, "Plein");
+    const copy = newId();
+    const path = s.audioPaths.fileUrl(c.merged);
+    await sql`insert into conversation (id, project_id, source, created_at)
+      values (${copy}, ${elsewhere}, 'CLONE', now())`;
+    await sql`insert into conversation_chunk (id, conversation_id, timestamp, path, source,
+        created_at)
+      values (${newId()}, ${copy}, now(), ${path}, 'CLONE', now())`;
+    await deleteConversation(c.id, 8);
+    expect((await daily()).failed).toBe(0);
+    expect((await record(c.id))?.status).toBe("destroyed");
+    expect(await s.audio.exists(c.merged)).toBe(true);
+    expect(await objectsNaming(s.audio, [c.id])).toEqual([c.merged]);
+  });
+
   test("a run that stops halfway is finished by the next one, and cannot be undone", async () => {
     const { c } = await seeded();
     await deleteConversation(c.id, 8);

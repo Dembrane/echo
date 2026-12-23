@@ -302,7 +302,7 @@ export function destructionEngine(d: EngineDeps) {
     for (const { slice, ids } of removed) {
       try {
         await timed(slice, async () => {
-          await sweepConversationPrefixes(d, ids);
+          await sweepConversationPrefixes(objects, ids, doomed);
           await destroyed("conversation", ids);
         });
         count += ids.length;
