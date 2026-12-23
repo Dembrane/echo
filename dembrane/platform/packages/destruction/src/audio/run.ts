@@ -38,7 +38,7 @@ const textStands = (sql: Sql) => sql`(not exists (select 1 from conversation_chu
  * Whether they are past 30 days is asked separately, right before acting.
  */
 export async function withAudio(sql: Sql): Promise<Candidate[]> {
-  return sql<Candidate[]>`
+  const open = await sql<Candidate[]>`
     select p.id, w.org_id, p.workspace_id from project p
     join workspace w on w.id = p.workspace_id and w.deleted_at is null
     join org o on o.id = w.org_id and o.deleted_at is null
@@ -47,9 +47,19 @@ export async function withAudio(sql: Sql): Promise<Candidate[]> {
       and not exists (select 1 from audio_exemption e where e.org_id = w.org_id)
       and not exists (select 1 from audio_inactivity_notice n
         where n.project_id = p.id and n.status in ('noticed', 'deleting'))
-      and exists (select 1 from conversation c where c.project_id = p.id
-        and c.deleted_at is null and ${hasAudio(sql)} and ${textStands(sql)})
     order by w.org_id, p.id`;
+  // Looking for the audio reads every conversation of a project that has none left, so it is
+  // asked in slices: the whole platform at once outgrows one statement's time.
+  const out: Candidate[] = [];
+  for (const slice of batches(open, SLICE)) {
+    const rows = await sql<{ id: string }[]>`
+      select p.id from project p where p.id = any(${slice.map((c) => c.id)}::uuid[])
+        and exists (select 1 from conversation c where c.project_id = p.id
+          and c.deleted_at is null and ${hasAudio(sql)} and ${textStands(sql)})`;
+    const has = new Set(rows.map((r) => r.id));
+    out.push(...slice.filter((c) => has.has(c.id)));
+  }
+  return out;
 }
 
 /** Those of the candidates that are past 30 days now, with their last activity. */
