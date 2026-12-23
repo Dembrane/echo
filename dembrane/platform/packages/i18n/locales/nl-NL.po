@@ -1131,6 +1131,14 @@ msgid "audit.action.project.delete"
 msgstr "Project verwijderen"
 
 #. js-lingui-explicit-id
+msgid "audit.action.project.audio_keep_undo"
+msgstr "Audio van project niet langer bewaren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.audio_keep"
+msgstr "Audio van project bewaren"
+
+#. js-lingui-explicit-id
 msgid "audit.action.project.clone"
 msgstr "Project kopiëren"
 
@@ -1521,6 +1529,14 @@ msgstr "Organisatie aanmaken"
 #. js-lingui-explicit-id
 msgid "audit.action.org.update"
 msgstr "Organisatie wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.audio_exemption_remove"
+msgstr "Alle audio van een organisatie niet langer bewaren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.audio_exemption_set"
+msgstr "Alle audio van een organisatie bewaren"
 
 #. js-lingui-explicit-id
 msgid "audit.action.org.logo_change"
@@ -2743,6 +2759,14 @@ msgid "pdf.deletion_statement.intro_many"
 msgstr "dembrane heeft de {count} onderstaande items definitief verwijderd, met de databasegegevens, transcripties en audiobestanden."
 
 #. js-lingui-explicit-id
+msgid "pdf.deletion_statement.intro_audio_one"
+msgstr "dembrane heeft de audio van het gesprek hieronder definitief verwijderd. Het transcript en de samenvatting blijven staan."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.intro_audio_many"
+msgstr "dembrane heeft de audio van de {count} gesprekken hieronder definitief verwijderd. De transcripten en samenvattingen blijven staan."
+
+#. js-lingui-explicit-id
 msgid "pdf.deletion_statement.made_one"
 msgstr "Wat daarvan is gemaakt en ook is verwijderd of aangepast, staat onderaan."
 
@@ -2753,6 +2777,10 @@ msgstr "Wat daarvan is gemaakt en ook is verwijderd of aangepast, staat onderaan
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.backup"
 msgstr "Elk item is op de erbij vermelde datum verwijderd uit de database en de audio-opslag. Back-ups van de database en verwijderde kopieën die de opslag nog bewaart, vervallen uiterlijk op {date}."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.backup_audio"
+msgstr "Elk audiobestand is op de genoemde datum uit de audio-opslag verwijderd. Back-ups van de database en verwijderde kopieën die de opslag nog bewaart, verlopen uiterlijk op {date}."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.pending_one"
@@ -2877,6 +2905,10 @@ msgstr "Bewaarde gegevens"
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.type.conversation"
 msgstr "Gesprek"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type.audio"
+msgstr "Audio van een gesprek"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.type.project"

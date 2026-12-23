@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   json,
@@ -10,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -19,7 +21,8 @@ import {
 const at = (name: string) => timestamp(name, { withTimezone: true, mode: "string" });
 
 /**
- * One row per conversation, project or workspace that was deleted. `scheduled` while it can
+ * One row per conversation, project or workspace that was deleted, and one of type `audio`
+ * per conversation whose audio alone was deleted, always `destroyed`. `scheduled` while it can
  * still be restored (a restore removes the row), `destroying` once destruction has started
  * and `destroyed` when nothing of it is left. A destroyed row is the destruction record: it
  * holds ids, types, dates and who, and in `metadata` only what the workspace chose to keep.
@@ -67,7 +70,7 @@ export const destruction_record = pgTable(
     index("destruction_record_status_index").on(t.status),
     check(
       "destruction_record_type_check",
-      sql`${t.objectType} in ('conversation', 'project', 'workspace')`,
+      sql`${t.objectType} in ('conversation', 'project', 'workspace', 'audio')`,
     ),
     check(
       "destruction_record_status_check",
@@ -123,3 +126,66 @@ export const destruction_notice = pgTable(
     check("destruction_notice_kind_check", sql`${t.kind} in ('report', 'analysis_run', 'map')`),
   ],
 );
+
+/**
+ * The notice that a project's audio will be deleted after inactivity. `noticed` until it is
+ * cancelled or its day comes, `deleting` while the audio goes, then `deleted`. The 30 days
+ * only run for a notice whose email was sent (`emailed_at`).
+ */
+export const audio_inactivity_notice = pgTable(
+  "audio_inactivity_notice",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id").notNull(),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    /** The notices one email to one organisation lists. */
+    batchId: uuid("batch_id").notNull(),
+    status: text("status").notNull(),
+    lastActivityAt: at("last_activity_at").notNull(),
+    noticedAt: at("noticed_at").notNull(),
+    /** Calendar day in Europe/Amsterdam on which the audio may be deleted. */
+    deleteOn: date("delete_on", { mode: "string" }).notNull(),
+    emailedAt: at("emailed_at"),
+    closedAt: at("closed_at"),
+    cancelReason: text("cancel_reason"),
+  },
+  (t) => [
+    // One open notice a project, however many workers look at once.
+    uniqueIndex("audio_inactivity_notice_open_unique")
+      .on(t.projectId)
+      .where(sql`${t.status} in ('noticed', 'deleting')`),
+    index("audio_inactivity_notice_project_index").on(t.projectId, t.noticedAt),
+    index("audio_inactivity_notice_batch_index").on(t.batchId),
+    index("audio_inactivity_notice_status_index").on(t.status, t.deleteOn),
+    check(
+      "audio_inactivity_notice_status_check",
+      sql`${t.status} in ('noticed', 'cancelled', 'deleting', 'deleted')`,
+    ),
+  ],
+);
+
+/** Who a notice email goes to, and whether it has gone, so no retry sends it twice. */
+export const audio_inactivity_email = pgTable(
+  "audio_inactivity_email",
+  {
+    batchId: uuid("batch_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    sentAt: at("sent_at"),
+  },
+  (t) => [primaryKey({ name: "audio_inactivity_email_pkey", columns: [t.batchId, t.userId] })],
+);
+
+/** A project whose organisation asked to keep its audio. Removing the row undoes it. */
+export const audio_keep = pgTable("audio_keep", {
+  projectId: uuid("project_id").primaryKey(),
+  keptBy: uuid("kept_by"),
+  keptAt: at("kept_at").notNull(),
+});
+
+/** An organisation whose audio is never deleted for inactivity: its contract says so. */
+export const audio_exemption = pgTable("audio_exemption", {
+  orgId: uuid("org_id").primaryKey(),
+  setBy: uuid("set_by"),
+  setAt: at("set_at").notNull(),
+});

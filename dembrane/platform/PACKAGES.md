@@ -32,7 +32,7 @@ Most namespaces use core, db, observability, http, access, queue, legacy-shape, 
 - **agentic** (in 2, out 16): The assistant: agent runs, their event streams, memory, and its own canvas tools. Used by api, worker. Uses chats, conversations, notifications, projects, analytics and 2 more.
 - **ai-providers** (in 2, out 8): Which AI providers an account may use, which provider and model each job runs on, and the change log: the settings and the screens' routes. Used by staff, api. Uses metering.
 - **canvas** (in 2, out 11): Dynamic canvases: a live wall built from recent transcript, redrawn on a tick. Used by api, worker. Uses realtime.
-- **destruction** (in 2, out 11): Permanent deletion: the destruction engine, recently deleted items, bulk delete, destruction records and the deletion statement. Used by api, worker. Uses accounts, audit, storage, i18n.
+- **destruction** (in 2, out 12): Permanent deletion: the destruction engine, recently deleted items, bulk delete, destruction records, the deletion statement and audio deletion after inactivity. Used by api, worker. Uses accounts, audit, mail, storage, i18n.
 - **present** (in 2, out 12): Present: the published, audience-facing view of a popcorn deck and a map. Used by api, worker. Uses map, popcorn, analysis, realtime.
 - **pricing** (in 2, out 8): The pricing configurator and the bookings it forwards. Used by api, worker. Uses storage.
 - **reports** (in 2, out 13): Report generation and the report timeline. Used by api, worker. Uses account, notifications, projects, webhooks.
@@ -59,8 +59,8 @@ Most namespaces use core, db, observability, http, access, queue, legacy-shape, 
 - **config** (in 11, out 0): Typed configuration per environment, and the `bun run config` checks. Used by i18n, samples, account, popcorn and 7 more. Uses nothing.
 - **realtime** (in 11, out 2): Live updates: Postgres LISTEN fanned out to server-sent event streams. Used by projects, analysis, conversations, popcorn and 7 more. Uses observability, core.
 - **storage** (in 11, out 0): Object storage (S3 or local disk) and presigned uploads. Used by account, conversations, accounts, tenancy and 7 more. Uses nothing.
+- **mail** (in 9, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, accounts, tenancy and 5 more. Uses nothing.
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
-- **mail** (in 8, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, accounts, tenancy and 4 more. Uses nothing.
 - **audit** (in 7, out 6): The append-only audit trail: what is recorded, where it belongs, writing, reading and retention. Used by account, tenancy, support, destruction and 3 more. Uses i18n, legacy-shape, queue, observability, db and 1 more.
 - **auth** (in 6, out 2): Sign-in and sessions (Better Auth) and the identity sync from Directus. Used by account, accounts, tenancy, agent-access and 2 more. Uses db, core.
 - **audio** (in 4, out 0): ffmpeg and ffprobe wrappers, audio formats, and the client for the media app. Used by conversations, api, media, worker. Uses nothing.

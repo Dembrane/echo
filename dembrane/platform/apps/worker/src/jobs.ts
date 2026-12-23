@@ -18,7 +18,7 @@ import { canvasWorker } from "@dembrane/canvas";
 import { type Config, REPORT_BACKUP_RETENTION_DAYS } from "@dembrane/config";
 import { conversationWorker, liveRecordings, type PipelineDeps } from "@dembrane/conversations";
 import type { Db } from "@dembrane/db";
-import { type Bucket, destructionWorker } from "@dembrane/destruction";
+import { audioInactivityWorker, type Bucket, destructionWorker } from "@dembrane/destruction";
 import {
   type Completer,
   type Embedder,
@@ -277,6 +277,18 @@ export function registrations(deps: {
       mode: config.destruction.mode,
       since: config.destruction.since ? new Date(config.destruction.since) : null,
       backupRetentionDays: config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
+    }),
+    audioInactivityWorker({
+      db,
+      audio: deps.buckets.audio,
+      audioPaths: deps.conversations.audioUrls,
+      logger,
+      mode: config.destruction.audioInactivityMode,
+      since: config.destruction.audioInactivitySince ?? null,
+      backupRetentionDays: config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
+      mailer: deps.mailer,
+      dashboardUrl: deps.dashboardUrl,
+      now: () => new Date(),
     }),
     // Every workspace's best-practices sample where samples are on, but none in the synthetic
     // demo or preview orgs.

@@ -106,7 +106,15 @@ interface Conversation {
 	last_chunk_at?: string | null;
 	has_only_text_chunks?: boolean;
 	// Derived by the conversations BFF: why retranscribe cannot run, or null when it can.
-	retranscribe_blocked?: "no_audio" | "typed" | "over_free_limit" | null;
+	retranscribe_blocked?:
+		| "audio_deleted"
+		| "no_audio"
+		| "typed"
+		| "over_free_limit"
+		| null;
+	// Derived by the conversations BFF: when the audio was deleted after the project had
+	// no activity, while the conversation has none left.
+	audio_deleted_at?: string | null;
 	// Derived by the conversations BFF: at least one chunk failed to
 	// transcribe (error set, no transcript). Surfaced as a list-row badge.
 	has_transcription_error?: boolean;

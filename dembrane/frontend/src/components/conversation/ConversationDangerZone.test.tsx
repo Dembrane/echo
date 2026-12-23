@@ -209,6 +209,19 @@ describe("ConversationDangerZone download", () => {
 		expect(button.getAttribute("data-disabled")).toBe("true");
 	});
 
+	it("deleted audio is said in place of the download", () => {
+		renderZone({
+			...conversation,
+			audio_deleted_at: "2027-02-04T13:00:00.000Z",
+		});
+		expect(
+			screen.queryByTestId("conversation-download-audio-button"),
+		).toBeNull();
+		expect(
+			screen.getByTestId("conversation-audio-deleted").textContent,
+		).toContain("The audio was deleted on");
+	});
+
 	it("a recorded conversation links to its audio", () => {
 		renderZone();
 		const button = screen.getByTestId("conversation-download-audio-button");

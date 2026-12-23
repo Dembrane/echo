@@ -244,7 +244,8 @@ export const ConversationRow = ({
 	const canDownloadAudio =
 		!conversation.locked &&
 		!conversation.is_anonymized &&
-		!conversation.has_only_text_chunks;
+		!conversation.has_only_text_chunks &&
+		!conversation.audio_deleted_at;
 
 	// Empty and gated conversations can never join a chat context, so they can't
 	// be ticked either. Same rule as the write-through checkbox above.

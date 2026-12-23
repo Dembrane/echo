@@ -50,6 +50,10 @@ msgstr "Avanzado (consejos y buenas prácticas)"
 msgid "After"
 msgstr "Después"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "After 30 days without activity we email your organisation's admins, and delete the audio 30 days later."
+msgstr "Tras 30 días sin actividad, escribimos a los administradores de tu organización y eliminamos el audio 30 días después."
+
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
 msgstr "Anonimizar transcripciones"
@@ -76,6 +80,10 @@ msgstr "Se pregunta"
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "At least one topic must be selected to enable Verify"
 msgstr "Tienes que seleccionar al menos un tema para activar Verificar"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Audio"
+msgstr "Audio"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
@@ -277,6 +285,10 @@ msgstr "Soy Maria Jansen, de la calle Tilos 12. Llámame al 612 345 678 por lo d
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Italiano (solo funciones de ECHO, transcripción y resúmenes)"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Keep audio"
+msgstr "Conservar audio"
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
@@ -517,6 +529,10 @@ msgstr "Español"
 msgid "Start screen"
 msgstr "Pantalla de inicio"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Stop keeping audio"
+msgstr "Dejar de conservar el audio"
+
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Switching it off comes with a paid plan."
 msgstr "Desactivarla forma parte de un plan de pago."
@@ -533,6 +549,18 @@ msgstr "Página de agradecimiento"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Contenido de la página de agradecimiento"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is kept."
+msgstr "El audio de este proyecto se conserva."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project will be deleted on {date}."
+msgstr "El audio de este proyecto se eliminará el {date}."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio was deleted on {date}"
+msgstr "El audio se eliminó el {date}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "The drafts participants check spell names and terms the way your key terms do."

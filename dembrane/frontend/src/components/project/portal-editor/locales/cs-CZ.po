@@ -50,6 +50,10 @@ msgstr "Pokročilé (tipy a osvědčené postupy)"
 msgid "After"
 msgstr "Potom"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "After 30 days without activity we email your organisation's admins, and delete the audio 30 days later."
+msgstr "Po 30 dnech bez aktivity pošleme e-mail správcům vaší organizace a o 30 dní později zvuk smažeme."
+
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
 msgstr "Anonymizovat přepisy"
@@ -76,6 +80,10 @@ msgstr "Ptáme se"
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "At least one topic must be selected to enable Verify"
 msgstr "At least one topic must be selected to enable Verify"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Audio"
+msgstr "Zvuk"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
@@ -277,6 +285,10 @@ msgstr "Jsem Maria Jansen z Lipové 12. Zavolejte mi na 601 234 567 kvůli nám�
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Italština (pouze funkce ECHO, přepis a shrnutí)"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Keep audio"
+msgstr "Ponechat zvuk"
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
@@ -517,6 +529,10 @@ msgstr "Spanish"
 msgid "Start screen"
 msgstr "Úvodní obrazovka"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Stop keeping audio"
+msgstr "Přestat uchovávat zvuk"
+
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Switching it off comes with a paid plan."
 msgstr "Vypnutí je součástí placeného plánu."
@@ -533,6 +549,18 @@ msgstr "Děkovná stránka"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Obsah děkovací stránky"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is kept."
+msgstr "Zvuk tohoto projektu zůstane uchován."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project will be deleted on {date}."
+msgstr "Zvuk tohoto projektu bude smazán {date}."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio was deleted on {date}"
+msgstr "Zvuk byl smazán {date}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "The drafts participants check spell names and terms the way your key terms do."

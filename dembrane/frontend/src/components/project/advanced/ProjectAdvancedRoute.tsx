@@ -19,6 +19,7 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { mayEditProjects, offers } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import type { Tier } from "@/lib/tiers";
+import { ProjectAudioRetention } from "./ProjectAudioRetention";
 
 /**
  * Manage, Advanced (ECHO-1060): webhooks (once the Automation page), the experimental
@@ -117,6 +118,7 @@ export const ProjectAdvancedRoute = () => {
 							)}
 							<Divider />
 							<ProjectMoveWorkspace project={projectQuery.data} />
+							{projectId && <ProjectAudioRetention projectId={projectId} />}
 							<Divider />
 							<ProjectDangerZone project={projectQuery.data} />
 						</>

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { apiJson, postJson } from "@/lib/apiJson";
 
-export type ObjectType = "conversation" | "project" | "workspace";
+export type ObjectType = "conversation" | "project" | "workspace" | "audio";
 export type MetadataMode = "delete" | "anonymise" | "keep";
 
 export interface DeletionSettings {

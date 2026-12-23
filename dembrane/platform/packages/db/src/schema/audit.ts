@@ -85,6 +85,7 @@ export const audit_event = pgTable(
     index("audit_event_account_seq_index").on(t.actorAccountId, t.seq),
     index("audit_event_event_index").on(t.eventId),
     index("audit_event_org_recorded_index").on(t.orgId, t.recordedAt),
+    index("audit_event_project_index").on(t.projectId, t.occurredAt),
     check(
       "audit_event_actor_kind_check",
       sql`${t.actorKind} in ('user', 'participant', 'staff', 'agent', 'system')`,

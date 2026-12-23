@@ -8,7 +8,7 @@ import { projectsStorage, sameMoveContext } from "@dembrane/projects";
 import { conversationForBff } from "../access";
 import type { ConversationsDeps } from "../deps";
 import { improvesOf } from "../speech";
-import { type Row, UPLOAD_SOURCE } from "../storage";
+import { audioDeletedAt, type Row, UPLOAD_SOURCE } from "../storage";
 import { NO_TRANSCRIPT_SUMMARY } from "../v1/summary";
 import { conversationLock, enrich, overCapActive, scrubChunk } from "./lock";
 import {
@@ -136,6 +136,7 @@ export async function listConversations(
     artifacts.set(a.conversation_id, list);
   }
   const facts = await store.chunkFacts(ids);
+  const deleted = await audioDeletedAt(d.db, ids);
   for (const conv of convs) {
     const id = String(conv.id);
     const f = facts.get(id);
@@ -143,6 +144,8 @@ export async function listConversations(
     conv.has_transcript = (f?.transcribed ?? 0) > 0;
     conv.last_chunk_at = f?.lastTs ? directusRow({ t: f.lastTs }).t : null;
     conv.has_only_text_chunks = onlyText(f);
+    const gone = deleted.get(id);
+    conv.audio_deleted_at = gone ? directusRow({ t: gone }).t : null;
     conv.has_transcription_error = (f?.errors ?? 0) > 0;
     conv.has_pending_chunks = (f?.pending ?? 0) > 0;
   }
@@ -215,7 +218,7 @@ const onlyText = (f: { total: number; nonText: number } | undefined) =>
  * Why retranscribe cannot run on this conversation, or null when it can. The dashboard
  * disables the action with a reason per value, so a new value needs its copy there too.
  */
-export type RetranscribeBlock = "no_audio" | "typed" | "over_free_limit";
+export type RetranscribeBlock = "audio_deleted" | "no_audio" | "typed" | "over_free_limit";
 
 export function retranscribeBlock(f: {
   total: number;
@@ -242,7 +245,11 @@ export async function getConversation(
   conv.has_only_text_chunks = onlyText(
     (await store.chunkFacts([conversationId])).get(conversationId),
   );
-  conv.retranscribe_blocked = retranscribeBlock(await store.audioFacts(conversationId));
+  const deleted = (await audioDeletedAt(d.db, [conversationId])).get(conversationId);
+  conv.audio_deleted_at = deleted ? directusRow({ t: deleted }).t : null;
+  conv.retranscribe_blocked = deleted
+    ? "audio_deleted"
+    : retranscribeBlock(await store.audioFacts(conversationId));
   if (q.include_chunks) {
     const chunks = await store.allChunks(conversationId);
     if (conv.locked) for (const ch of chunks) scrubChunk(ch);

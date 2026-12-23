@@ -87,6 +87,7 @@ const ConversationStatus = ({
 	// Derived from the chunks: the stored flags are unset on older rows.
 	if (
 		!conversation.has_only_text_chunks &&
+		!conversation.audio_deleted_at &&
 		(!conversation.is_finished || conversation.has_pending_chunks)
 	)
 		return (

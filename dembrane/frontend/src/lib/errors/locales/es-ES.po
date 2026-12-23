@@ -914,6 +914,11 @@ msgid "error.rate_limit.exceeded"
 msgstr "Han sido demasiadas solicitudes en poco tiempo. Espera un momento e inténtalo de nuevo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/conversation.ts
+msgid "error.conversation.audio_deleted"
+msgstr "El audio se eliminó el {date}."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts
 msgid "error.sso.secret_expired"
 msgstr "El secreto de cliente ha caducado. Añade un nuevo secreto."

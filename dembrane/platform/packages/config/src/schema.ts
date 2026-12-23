@@ -533,6 +533,18 @@ export const schema = defineSchema({
       description:
         "Days the database provider keeps backups. Dates the last copy's expiry on every destruction record and statement, so it must match the provider's backup retention setting, and be no shorter than the days the audio bucket keeps deleted objects recoverable (soft delete). Required where DESTRUCTION_MODE is execute; in report mode it is 7 when unset.",
     }),
+    audioInactivityMode: key(
+      "AUDIO_INACTIVITY_MODE",
+      z.enum(["off", "report", "execute"]).default("report"),
+      {
+        description:
+          "Deleting the audio of projects with no activity for 30 days: the organisation's admins are emailed and the audio goes 30 days later unless they keep it. off does nothing; report only logs counts and ids, sends nothing and deletes nothing; execute emails and deletes for good. Transcripts, summaries and reports stay.",
+      },
+    ),
+    audioInactivitySince: key("AUDIO_INACTIVITY_SINCE", z.iso.date().optional(), {
+      description:
+        "The day (YYYY-MM-DD, Europe/Amsterdam) audio deletion after inactivity is switched on. No notice is made and nothing is deleted before it, so every deletion follows an email sent from that day on. Required where AUDIO_INACTIVITY_MODE is execute.",
+    }),
   },
   projects: {
     participantEmail: key("ENABLE_PARTICIPANT_EMAIL", bool.default(false), {
@@ -808,5 +820,15 @@ export const requiredWhen: readonly Requirement[] = [
     path: "destruction.since",
     when: { path: "destruction.mode", is: "execute" },
     why: "set it to the day permanent deletion is switched on: only what is deleted from then on is destroyed",
+  },
+  {
+    path: "destruction.backupRetentionDays",
+    when: { path: "destruction.audioInactivityMode", is: "execute" },
+    why: "set it to the number of days database backups and deleted storage objects are kept",
+  },
+  {
+    path: "destruction.audioInactivitySince",
+    when: { path: "destruction.audioInactivityMode", is: "execute" },
+    why: "set it to the day audio deletion after inactivity is switched on: nothing is noticed or deleted before it",
   },
 ];

@@ -1,6 +1,6 @@
 {
   "name": "@dembrane/destruction",
-  "description": "Permanent deletion: the destruction engine, recently deleted items, bulk delete, destruction records and the deletion statement.",
+  "description": "Permanent deletion: the destruction engine, recently deleted items, bulk delete, destruction records, the deletion statement and audio deletion after inactivity.",
   "private": true,
   "type": "module",
   "dembrane": {
@@ -13,6 +13,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "audio:recipients": "bun src/audio/recipients-cli.ts",
     "test": "bun test"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "@dembrane/db": "workspace:*",
     "@dembrane/http": "workspace:*",
     "@dembrane/i18n": "workspace:*",
+    "@dembrane/mail": "workspace:*",
     "@dembrane/observability": "workspace:*",
     "@dembrane/queue": "workspace:*",
     "@dembrane/storage": "workspace:*",

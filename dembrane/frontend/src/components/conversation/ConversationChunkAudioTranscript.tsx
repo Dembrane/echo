@@ -33,6 +33,8 @@ export const ConversationChunkAudioTranscript = ({
 
 	// Its words are on the part before it; without a player there is nothing to show.
 	if (chunk.transcript === "" && !chunk.error && !showAudioPlayer) return null;
+	// No text and no file: the audio was deleted and nothing is coming.
+	if (chunk.transcript == null && !chunk.error && !chunk.path) return null;
 
 	return (
 		<BaseMessage

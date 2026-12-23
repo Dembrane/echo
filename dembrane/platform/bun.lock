@@ -498,6 +498,7 @@
         "@dembrane/db": "workspace:*",
         "@dembrane/http": "workspace:*",
         "@dembrane/i18n": "workspace:*",
+        "@dembrane/mail": "workspace:*",
         "@dembrane/observability": "workspace:*",
         "@dembrane/queue": "workspace:*",
         "@dembrane/storage": "workspace:*",

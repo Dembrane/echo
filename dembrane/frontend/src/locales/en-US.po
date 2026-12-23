@@ -15363,6 +15363,10 @@ msgstr "The assistant suggests updating {headlineFields}. Waiting on you."
 msgid "The audio player stays in view while you scroll, so you can listen and read along."
 msgstr "The audio player stays in view while you scroll, so you can listen and read along."
 
+#: src/components/conversation/AudioDeleted.tsx
+msgid "The audio was deleted on {date}"
+msgstr "The audio was deleted on {date}"
+
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "The budget counted {exact} this period; the cost column covers every call this month."
 msgstr "The budget counted {exact} this period; the cost column covers every call this month."

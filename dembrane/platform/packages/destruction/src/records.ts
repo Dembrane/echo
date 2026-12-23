@@ -20,7 +20,7 @@ export interface RecordFilters {
 export interface RecordRow {
   readonly id: string;
   readonly batch_id: string;
-  readonly object_type: "conversation" | "project" | "workspace";
+  readonly object_type: "conversation" | "project" | "workspace" | "audio";
   readonly object_id: string;
   readonly aggregation_level: string;
   readonly status: string;

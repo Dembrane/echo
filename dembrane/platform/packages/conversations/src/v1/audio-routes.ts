@@ -12,7 +12,7 @@ import { FREE_LIMIT_SKIPPED } from "../free-audio";
 import { liveServices } from "../live/routes";
 import { type MergeDeps, mergeConversationAudio } from "../merge";
 import { processChunk } from "../pipeline/defs";
-import { conversationStore, transaction } from "../storage";
+import { audioDeletedAt, conversationStore, transaction } from "../storage";
 
 const { conversation, conversation_chunk, conversation_link, conversation_artifact } = schema;
 const { model, required, optional, nullable, str, bool } = p;
@@ -31,6 +31,15 @@ const RetranscribeBody = model({
   use_pii_redaction: optional(nullable(bool()), null),
   attach_verified_artifacts: optional(nullable(bool()), null),
 });
+
+/** Audio that was deleted is said so, with the day, instead of "no content" or a failed merge. */
+async function requireAudio(d: Pick<ConversationsDeps, "db">, conversationId: string) {
+  const at = (await audioDeletedAt(d.db, [conversationId])).get(conversationId);
+  if (at)
+    throw new NotFoundError("conversation.audio_deleted", {
+      params: { date: new Date(at).toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" }) },
+    });
+}
 
 /**
  * A merge a request waits for. The Python answered every merge failure with 400, a
@@ -68,6 +77,7 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
     const cid = c.req.param("conversation_id");
     await conversationForV1(d, who, cid);
     const { query } = await p.validate(c.req, { query: ContentQuery });
+    await requireAudio(d, cid);
     const store = conversationStore(d.db);
     const chunks = await store.chunks(cid, 1000);
     if (!chunks.length) throw new NotFoundError("conversation.not_found");
@@ -90,6 +100,7 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
     const { query } = await p.validate(c.req, { query: ChunkContentQuery });
     const chunk = await conversationStore(d.db).chunk(c.req.param("chunk_id"));
     if (!chunk || chunk.conversation_id !== cid) throw new NotFoundError("conversation.not_found");
+    if (!chunk.path) await requireAudio(d, cid);
     if (!chunk.path || chunk.error === FREE_LIMIT_SKIPPED)
       throw new NotFoundError("conversation.no_content");
     if (!chunk.path.startsWith("http"))
@@ -161,6 +172,7 @@ async function retranscribe(
     const store = conversationStore(d.db);
     const original = await store.conversationIncludingDeleted(conversationId);
     if (!original) throw new NotFoundError("conversation.not_found");
+    await requireAudio(d, conversationId);
     await requireAiBudget(d.db, original.project_id, d.now());
     let pii = body.use_pii_redaction;
     if (pii === null)

@@ -15363,6 +15363,10 @@ msgstr "Asistent navrhuje aktualizovat {headlineFields}. Čeká se na vás."
 msgid "The audio player stays in view while you scroll, so you can listen and read along."
 msgstr "Přehrávač zůstává při posouvání na očích, takže můžeš poslouchat a číst zároveň."
 
+#: src/components/conversation/AudioDeleted.tsx
+msgid "The audio was deleted on {date}"
+msgstr "Zvuk byl smazán {date}"
+
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "The budget counted {exact} this period; the cost column covers every call this month."
 msgstr "Do rozpočtu se v tomto období započetlo {exact}; sloupec nákladů zahrnuje všechna volání v tomto měsíci."

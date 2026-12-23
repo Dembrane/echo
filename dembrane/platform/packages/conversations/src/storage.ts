@@ -1,10 +1,17 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import type postgres from "postgres";
 
-const { conversation, conversation_chunk, conversation_project_tag, project, project_tag } = schema;
+const {
+  conversation,
+  conversation_chunk,
+  conversation_project_tag,
+  destruction_record,
+  project,
+  project_tag,
+} = schema;
 
 export type ConversationRow = typeof conversation.$inferSelect;
 export type ChunkRow = typeof conversation_chunk.$inferSelect;
@@ -46,6 +53,27 @@ export async function transaction<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promis
 export function txOf(db: Db): Tx {
   const client = (db as unknown as { session: { client: postgres.TransactionSql } }).session.client;
   return { db, sql: client };
+}
+
+/**
+ * When audio was deleted after inactivity, for each of these conversations that has none left:
+ * the player, downloads and retranscribe say so instead of failing.
+ */
+export async function audioDeletedAt(db: Db, ids: readonly string[]): Promise<Map<string, string>> {
+  const known = ids.filter(isUuid);
+  if (!known.length) return new Map();
+  const rows = await db
+    .select({ id: destruction_record.objectId, at: destruction_record.executedAt })
+    .from(destruction_record)
+    .where(
+      and(
+        eq(destruction_record.objectType, "audio"),
+        inArray(destruction_record.objectId, known),
+        sql`not exists (select 1 from conversation_chunk k
+          where k.conversation_id = ${destruction_record.objectId} and k.path is not null)`,
+      ),
+    );
+  return new Map(rows.flatMap((r) => (r.at ? [[r.id, r.at] as const] : [])));
 }
 
 /** The conversation reads every surface shares. Soft-deleted rows are filtered here. */

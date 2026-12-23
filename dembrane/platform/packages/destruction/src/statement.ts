@@ -71,6 +71,8 @@ export async function statementPdf(s: Statement, language: StatementLanguage): P
       })
       .join("; ");
   const withDetails = done.some((r) => r.metadata);
+  // A statement of deleted audio must not say the transcripts went with it.
+  const audio = done.every((r) => r.object_type === "audio");
   const header = [
     tr("type_level"),
     tr("id"),
@@ -94,10 +96,11 @@ export async function statementPdf(s: Statement, language: StatementLanguage): P
   ]);
   const body = [
     // The list at the end is only promised when there is one.
-    [counted("intro", done.length), ...(made.length ? [counted("made", done.length)] : [])].join(
-      " ",
-    ),
-    tr("backup", { date: lastBackup }),
+    [
+      counted(audio ? "intro_audio" : "intro", done.length),
+      ...(made.length ? [counted("made", done.length)] : []),
+    ].join(" "),
+    tr(audio ? "backup_audio" : "backup", { date: lastBackup }),
     ...(s.pending ? [counted("pending", s.pending)] : []),
     table([[tr("detail"), tr("value")], ...facts]),
     `## ${tr("items")}`,

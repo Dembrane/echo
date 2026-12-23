@@ -166,6 +166,11 @@ msgstr "Також назва, яка може містити ім'я"
 msgid "An organisation admin can restore it."
 msgstr "Адміністратор організації може це відновити."
 
+#: src/components/deletion/format.tsx
+#: src/components/deletion/DeletionLog.tsx
+msgid "Audio of a conversation"
+msgstr "Аудіо розмови"
+
 #: src/components/deletion/RestoreItem.tsx
 #: src/components/deletion/DeletedItemsList.tsx
 msgid "Being deleted permanently"
