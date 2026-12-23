@@ -51,12 +51,16 @@ export async function dueItems(
   return [...workspaces, ...projects, ...conversations];
 }
 
-/** Destructions that started and have not finished: a stopped run, or one asked for now. */
+/**
+ * Destructions that started and have not finished: a stopped run, or one asked for now. Audio
+ * deleted after inactivity is finished by its own run.
+ */
 export async function unfinished(sql: Sql): Promise<DueItem[]> {
   return sql<DueItem[]>`
     select object_type as type, object_id as id, workspace_id as "workspaceId"
     from destruction_record r
-    where status = 'destroying' and not exists (select 1 from destruction_record up
+    where status = 'destroying' and object_type <> 'audio'
+      and not exists (select 1 from destruction_record up
       where up.id = r.parent_id and up.status = 'destroying')
     order by array_position(array['workspace', 'project', 'conversation'], object_type), id`;
 }

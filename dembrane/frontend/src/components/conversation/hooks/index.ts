@@ -155,7 +155,8 @@ export const useInfiniteConversationChunks = (
 			const response = await bff.get<ConversationChunk[]>(
 				`/conversations/${conversationId}/chunks`,
 				{
-					fields: "id,conversation_id,transcript,path,timestamp,error",
+					fields:
+						"id,conversation_id,transcript,path,timestamp,error,audio_deleted_at",
 					limit: initialLimit,
 					offset: pageParam * initialLimit,
 					sort: "timestamp",

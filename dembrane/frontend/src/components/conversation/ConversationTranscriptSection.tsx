@@ -28,6 +28,7 @@ import { ScrollToBottomButton } from "@/components/common/ScrollToBottom";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
+import { AudioDeleted } from "./AudioDeleted";
 import { ConversationChunkAudioTranscript } from "./ConversationChunkAudioTranscript";
 import { CopyConversationTranscriptActionIcon } from "./CopyConversationTranscript";
 import { DownloadConversationTranscriptModalActionIcon } from "./DownloadConversationTranscript";
@@ -49,6 +50,9 @@ type ConversationTranscriptSectionProps = {
 	isLocked: boolean;
 	participantName: string;
 	retranscribeBlocked?: Conversation["retranscribe_blocked"];
+	/** When any audio of the conversation was deleted, and whether some is still there. */
+	audioDeletedAt?: string | null;
+	audioLeft?: boolean | null;
 };
 
 const VIEW_KEY = "conversation-transcript-view";
@@ -185,6 +189,8 @@ export const ConversationTranscriptSection = ({
 	isLocked,
 	participantName,
 	retranscribeBlocked,
+	audioDeletedAt,
+	audioLeft,
 }: ConversationTranscriptSectionProps) => {
 	const { ref: loadMoreRef, inView } = useInView();
 	const { workspace } = useWorkspace();
@@ -255,6 +261,8 @@ export const ConversationTranscriptSection = ({
 	const showFinal = hasFinal && view === "final";
 	// Under Live after the conversation ended, each part has its own player, as while it was recorded.
 	const partsPlayer = hasFinal ? !isAnonymized : showAudioPlayer;
+	const gone = Boolean(audioDeletedAt) && !audioLeft;
+	const noPlayer = isAnonymized || gone;
 	// A final transcript is on its way: say so in one line, and say nothing once it is here.
 	const isDraft =
 		!showFinal &&
@@ -325,7 +333,7 @@ export const ConversationTranscriptSection = ({
 							<CopyConversationTranscriptActionIcon
 								conversationId={conversationId}
 							/>
-							{maySee(workspace, "project:update") && (
+							{maySee(workspace, "project:update") && !audioDeletedAt && (
 								<RetranscribeConversationModalActionIcon
 									conversationId={conversationId}
 									conversationName={participantName}
@@ -350,7 +358,7 @@ export const ConversationTranscriptSection = ({
 							<HowItImproves />
 						</>
 					)}
-					{!hasFinal && (
+					{!hasFinal && !gone && (
 						<Tooltip
 							label={t`Audio playback not available for anonymized conversations`}
 							disabled={!isAnonymized}
@@ -370,6 +378,8 @@ export const ConversationTranscriptSection = ({
 				</Group>
 			</Group>
 
+			{gone && audioDeletedAt && <AudioDeleted on={audioDeletedAt} />}
+
 			{isLocked ? (
 				<LockedTranscriptOverlay />
 			) : showFinal ? (
@@ -377,7 +387,7 @@ export const ConversationTranscriptSection = ({
 					<FinalTranscript
 						text={finalTranscript.text}
 						sentences={finalTranscript.sentences}
-						audioUrl={isAnonymized ? null : finalTranscript.audio_url}
+						audioUrl={noPlayer ? null : finalTranscript.audio_url}
 					/>
 				</Stack>
 			) : (
@@ -423,7 +433,7 @@ export const ConversationTranscriptSection = ({
 											transcript: chunk.transcript ?? null,
 										}}
 										highlighted={highlightedChunkId === chunk.id}
-										showAudioPlayer={isAnonymized ? false : partsPlayer}
+										showAudioPlayer={noPlayer ? false : partsPlayer}
 										transcriptLocked={!!chunk.transcript_locked}
 									/>
 								</div>

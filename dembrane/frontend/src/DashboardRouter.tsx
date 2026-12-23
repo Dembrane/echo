@@ -145,6 +145,10 @@ const ReleaseNotesRoute = createLazyNamedRoute(
 	() => import("./routes/ReleaseNotesRoute"),
 	"ReleaseNotesRoute",
 );
+const ProjectAudioRoute = createLazyNamedRoute(
+	() => import("./routes/ProjectAudioRoute"),
+	"ProjectAudioRoute",
+);
 const SupportRoute = createLazyNamedRoute(
 	() => import("./features/support/SupportRoute"),
 	"SupportRoute",
@@ -715,6 +719,17 @@ export const mainRouter = createBrowserRouter([
 					</Protected>
 				),
 				path: "settings/agents/authorize",
+			},
+			{
+				// Where the email about deleting a project's audio leads. Outside the
+				// workspace, so an organisation admin who is not in it can keep the audio.
+				children: [{ element: <ProjectAudioRoute />, index: true }],
+				element: (
+					<Protected>
+						<BaseLayout />
+					</Protected>
+				),
+				path: "audio/:projectId",
 			},
 			{
 				children: [{ element: <ReleaseNotesRoute />, index: true }],

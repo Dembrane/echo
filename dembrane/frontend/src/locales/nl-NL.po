@@ -2747,6 +2747,10 @@ msgstr "Voorbeeld voor publiek"
 msgid "Audio"
 msgstr "Audio"
 
+#: src/routes/ProjectAudioRoute.tsx
+msgid "Audio | dembrane"
+msgstr "Audio | dembrane"
+
 #: src/components/release/releaseHistory.ts
 msgid "Audio and text uploads feed into conversation analysis."
 msgstr "Audio- en tekstuploads worden meegenomen in gespreksanalyse."
@@ -15359,6 +15363,10 @@ msgstr "De assistent stelt voor om {headlineFields} bij te werken. Wacht op jou.
 #: src/components/release/releases.ts
 msgid "The audio player stays in view while you scroll, so you can listen and read along."
 msgstr "De audiospeler blijft in beeld terwijl je scrolt, zodat je kunt luisteren en meelezen."
+
+#: src/components/conversation/AudioDeleted.tsx
+msgid "The audio was deleted on {date}"
+msgstr "De audio is verwijderd op {date}"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "The budget counted {exact} this period; the cost column covers every call this month."

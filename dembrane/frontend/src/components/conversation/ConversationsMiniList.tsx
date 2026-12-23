@@ -35,6 +35,7 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { mayUseChat } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { SELLABLE_TIER, type Tier } from "@/lib/tiers";
+import { audioGone } from "./AudioDeleted";
 import {
 	type ConversationSort,
 	formatStartedAt,
@@ -87,6 +88,7 @@ const ConversationStatus = ({
 	// Derived from the chunks: the stored flags are unset on older rows.
 	if (
 		!conversation.has_only_text_chunks &&
+		!audioGone(conversation) &&
 		(!conversation.is_finished || conversation.has_pending_chunks)
 	)
 		return (

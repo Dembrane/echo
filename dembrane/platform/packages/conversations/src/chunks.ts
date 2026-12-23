@@ -76,9 +76,11 @@ export async function createChunk(
         is_finished: boolean | null;
         is_all_chunks_transcribed: boolean | null;
         merged_audio_path: string | null;
+        audio_deleted_at: string | null;
+        audio_deleted_seconds: number | null;
       }[]
-    >`select is_finished, is_all_chunks_transcribed, merged_audio_path from conversation
-      where id = ${conv.id} for no key update`;
+    >`select is_finished, is_all_chunks_transcribed, merged_audio_path, audio_deleted_at,
+      audio_deleted_seconds from conversation where id = ${conv.id} for no key update`;
     if (locked?.is_finished && (locked.is_all_chunks_transcribed || locked.merged_audio_path))
       await tx.db
         .update(conversation)
@@ -86,7 +88,8 @@ export async function createChunk(
           is_finished: false,
           is_all_chunks_transcribed: false,
           merged_audio_path: null,
-          duration: null,
+          // Audio that was deleted cannot be measured again: its length stays counted.
+          duration: locked.audio_deleted_at ? locked.audio_deleted_seconds : null,
           summary: null,
           updated_at: now.toISOString(),
         })

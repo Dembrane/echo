@@ -222,6 +222,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 					{ label: t`Conversation`, value: "conversation" },
 					{ label: t`Project`, value: "project" },
 					{ label: t`Workspace`, value: "workspace" },
+					{ label: t`Audio of a conversation`, value: "audio" },
 				]}
 				value={type}
 				onChange={(v) => {

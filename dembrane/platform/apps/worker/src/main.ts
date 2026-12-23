@@ -6,7 +6,7 @@ import { AudioUrls, buildSpeechKit, type SpeechRouter, speechKits } from "@dembr
 import { bootAssets } from "@dembrane/core";
 import { createDb, describeDbFailure, withDatabase } from "@dembrane/db";
 import { bootGaps, checkProfileModels, decide, settingsFor } from "@dembrane/llm";
-import { type Mailer, mailerFromSettings, missingMailKey } from "@dembrane/mail";
+import { type Mailer, mailerFromSettings, mailGap, missingMailKey } from "@dembrane/mail";
 import {
   aiRouting,
   type CostAlertSink,
@@ -80,15 +80,21 @@ const queue = new Queue(databaseUrl, logger, tracing.tracer, {
   release: config.app.release,
 });
 const database = createDb({ url: databaseUrl, poolMax: config.database.poolMax });
+// Audio is deleted 30 days after an email: a deployment that cannot send it must not run that.
+const gap = mailGap(config.mail);
+if (config.destruction.audioInactivityMode === "execute" && gap)
+  throw new Error(`AUDIO_INACTIVITY_MODE=execute, but mail would not be sent: ${gap}`);
 // Without a sender configured (local, preview) mail is logged, never sent.
 const mailer: Mailer = mailerFromSettings(config.mail, undefined, logger) ?? {
-  send: async (msg) =>
+  send: async (msg) => {
     logger.warn(
       { subject: msg.subject, tags: msg.tags },
       config.mail.provider === "scaleway"
         ? `mail not sent: no ${missingMailKey(config.mail)}`
         : "mail not sent: no SendGrid key",
-    ),
+    );
+    return { sent: false };
+  },
 };
 const billing = createBilling({
   db: database.db,

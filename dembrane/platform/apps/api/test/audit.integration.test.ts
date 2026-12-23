@@ -1142,6 +1142,15 @@ run("the organisation audit trail, through the whole API", () => {
       const entry = only((await send("POST", `${ws}/${path}`, { as: owner, body })).entries);
       expect([entry.object_type, entry.object_id]).toEqual([...object]);
     }
+    // A restore says which project it was in, though its address names only the workspace:
+    // that is work on the project.
+    await sql`update project set deleted_at = now() where id = ${harbour.project}`;
+    const restored = await send("POST", `${ws}/restore`, {
+      as: owner,
+      body: { type: "project", id: harbour.project },
+    });
+    expect(restored.res.status).toBe(200);
+    expect(only(restored.entries)).toMatchObject({ project_id: harbour.project });
     const statement = await send("GET", `${org}/batches/${batch}/statement.pdf`, { as: owner });
     expect(only(statement.entries)).toMatchObject({
       object_type: "deletion_batch",

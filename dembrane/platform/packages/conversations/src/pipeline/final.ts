@@ -124,7 +124,8 @@ export async function planFinal(
   transcriber: FinalTranscriber,
 ): Promise<FinalPlan | null> {
   const conv = await conversationStore(d.db).conversation(conversationId);
-  if (!conv) return null;
+  // Without all of its audio a final pass would write a transcript of the rest only.
+  if (!conv || conv.audio_deleted_at) return null;
   if ((await currentChunkHash(d, conversationId)) !== hash) return null;
   const [audioChunks] = await d.db
     .select({ n: count() })
@@ -266,6 +267,7 @@ export async function planFromFirstPass(
   conversationId: string,
   hash: string,
 ): Promise<{ plan: FinalPlan; parts: FinalPart[] } | null> {
+  if ((await conversationStore(d.db).conversation(conversationId))?.audio_deleted_at) return null;
   if ((await currentChunkHash(d, conversationId)) !== hash) return null;
   let merged: { path: string; duration: number; used: string[] };
   try {
@@ -463,6 +465,7 @@ export async function storeFinal(
     d.logger.warn({ conversationId, provider }, "final transcript heard nothing; live text stays");
     return false;
   }
+  if ((await conversationStore(d.db).conversation(conversationId))?.audio_deleted_at) return false;
   if ((await currentChunkHash(d, conversationId)) !== hash) return false;
   const sentences = stripNul(assembled.sentences) as Sentence[];
   const usage = parts.reduce(

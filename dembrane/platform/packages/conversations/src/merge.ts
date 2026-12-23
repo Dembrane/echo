@@ -1,7 +1,7 @@
 import { AudioError, fileFormatOf, type MediaSource, type MergeResult } from "@dembrane/audio";
 import { BadRequestError, type ErrorCode, NotFoundError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { sanitizeFilenameComponent } from "./audio-urls";
 import type { ConversationsDeps } from "./deps";
 import { FREE_LIMIT_SKIPPED } from "./free-audio";
@@ -33,6 +33,15 @@ export async function mergeConversationAudio(
   conversationId: string,
   run: string,
 ): Promise<{ path: string; duration: number; used: string[] }> {
+  // Read before the parts: a deletion that lands during the merge is seen at the end.
+  const [before] = await d.db
+    .select({
+      deletedAt: conversation.audio_deleted_at,
+      deletedSeconds: conversation.audio_deleted_seconds,
+    })
+    .from(conversation)
+    .where(eq(conversation.id, conversationId));
+  const deletedAt = before?.deletedAt ?? null;
   const chunks = await d.db
     .select({
       id: conversation_chunk.id,
@@ -82,15 +91,32 @@ export async function mergeConversationAudio(
     throw new BadRequestError("conversation.merge_failed", { params: { reason: msg } });
   }
   const path = d.audioUrls.fileUrl(key);
-  await d.db
+  // The merged file holds only the parts that still have audio; deleted ones stay counted.
+  const counted = !deletedAt
+    ? merged.duration
+    : before?.deletedSeconds != null
+      ? before.deletedSeconds + merged.duration
+      : null;
+  const written = await d.db
     .update(conversation)
     .set({
       merged_audio_path: path,
       // -1: the merged file could not be probed; the finalize run's measure step fills it.
-      ...(merged.duration > 0 && { duration: merged.duration }),
+      ...(merged.duration > 0 && counted !== null && { duration: counted }),
       updated_at: d.now().toISOString(),
     })
-    .where(eq(conversation.id, conversationId));
+    .where(
+      and(
+        eq(conversation.id, conversationId),
+        sql`${conversation.audio_deleted_at} is not distinct from ${deletedAt}`,
+      ),
+    )
+    .returning({ id: conversation.id });
+  // Audio was deleted while this ran: the file made from it goes too.
+  if (!written.length) {
+    await d.audio.delete(key);
+    throw new NoContent("conversation.no_content");
+  }
   // The chunks whose audio is in the merged file, in its order: a skipped file leaves no gap,
   // so times built from the chunks follow this list, not the chunk list.
   const skipped = new Set(merged.skipped.map((x) => x.name));

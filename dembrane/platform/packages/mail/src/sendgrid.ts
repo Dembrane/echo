@@ -50,6 +50,8 @@ export class SendGridMailer implements Mailer {
         }),
         ...(msg.tags?.length && { categories: msg.tags.slice(0, 10) }),
       }),
+      // A call that hangs must not hold the job, or whoever waits on it.
+      signal: AbortSignal.timeout(30_000),
     });
     if (res.status >= 400) {
       throw new Error(`sendgrid ${res.status}: ${(await res.text()).slice(0, 300)}`);

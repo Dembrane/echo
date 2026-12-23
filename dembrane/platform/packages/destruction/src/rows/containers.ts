@@ -53,6 +53,8 @@ export async function removeProjectRows(tx: Sql, projectIds: readonly string[]):
     or ${mentions(tx, "params", mine)}`;
   await tx`delete from workspace_invite where project_id = any(${mine}::uuid[])`;
   await tx`delete from host_milestone where project_id = any(${mine}::uuid[])`;
+  await tx`delete from audio_inactivity_notice where project_id = any(${mine}::uuid[])`;
+  await tx`delete from audio_keep where project_id = any(${mine}::uuid[])`;
   await removeLooseRecords(tx, "project", mine);
   await tx`update billing_account set recording_project_id = null
     where recording_project_id = any(${mine}::uuid[])`;

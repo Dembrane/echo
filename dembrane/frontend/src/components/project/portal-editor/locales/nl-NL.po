@@ -50,6 +50,10 @@ msgstr "Geavanceerd (tips en best practices)"
 msgid "After"
 msgstr "Na"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "After 30 days without activity we email your organisation's admins, and delete the audio 30 days later."
+msgstr "Na 30 dagen zonder activiteit mailen we de beheerders van je organisatie, en 30 dagen later verwijderen we de audio."
+
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
 msgstr "Transcripten anoniem maken"
@@ -76,6 +80,10 @@ msgstr "Gevraagd"
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "At least one topic must be selected to enable Verify"
 msgstr "Er moet minstens één onderwerp zijn geselecteerd om Verifiëren aan te zetten"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Audio"
+msgstr "Audio"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
@@ -278,6 +286,10 @@ msgstr "Ik ben Maria Jansen van de Lindenstraat 12. Bel me op 06 1234 5678 over 
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Italiaans (alleen ECHO-functies, transcriptie en samenvattingen)"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Keep audio"
+msgstr "Audio bewaren"
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "Houd het bij {NAME_LABEL_MAX} tekens."
@@ -406,6 +418,10 @@ msgstr "Pagina-inhoud"
 msgid "Page title"
 msgstr "Paginatitel"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Part of the audio was deleted on {date}."
+msgstr "Een deel van de audio is verwijderd op {date}."
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants read this above the box, for example \"Table name or number\". Leave it empty for the default."
 msgstr "Deelnemers lezen dit boven het veld, bijvoorbeeld \"Naam of nummer van je tafel\". Laat het leeg voor de standaardtekst."
@@ -517,6 +533,10 @@ msgstr "Spaans"
 msgid "Start screen"
 msgstr "Startscherm"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Stop keeping audio"
+msgstr "Audio niet langer bewaren"
+
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Switching it off comes with a paid plan."
 msgstr "Uitzetten kan met een betaald plan."
@@ -533,6 +553,22 @@ msgstr "Bedankpagina"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Inhoud bedankpagina"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is kept."
+msgstr "De audio van dit project wordt bewaard."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is not deleted automatically."
+msgstr "De audio van dit project wordt niet automatisch verwijderd."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project will be deleted on {date}."
+msgstr "De audio van dit project wordt verwijderd op {date}."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio was deleted on {date}"
+msgstr "De audio is verwijderd op {date}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "The drafts participants check spell names and terms the way your key terms do."
@@ -565,6 +601,10 @@ msgstr "Deze pagina wordt getoond na het voltooien van het gesprek door de deeln
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "Deze pagina wordt getoond aan deelnemers wanneer ze een gesprek starten na het voltooien van de tutorial."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "This project was not found."
+msgstr "Dit project is niet gevonden."
 
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."

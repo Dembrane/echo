@@ -50,6 +50,10 @@ msgstr "Avancé (astuces et bonnes pratiques)"
 msgid "After"
 msgstr "Après"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "After 30 days without activity we email your organisation's admins, and delete the audio 30 days later."
+msgstr "Après 30 jours sans activité, nous écrivons aux administrateurs de votre organisation, puis supprimons l'audio 30 jours plus tard."
+
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
 msgstr "Anonymiser les transcriptions"
@@ -76,6 +80,10 @@ msgstr "Demandé"
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "At least one topic must be selected to enable Verify"
 msgstr "Sélectionne au moins un sujet pour activer la vérification"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Audio"
+msgstr "Audio"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
@@ -278,6 +286,10 @@ msgstr "Je suis Maria Jansen, du 12 rue des Tilleuls. Appelez-moi au 06 12 34 56
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Italien (fonctionnalités ECHO uniquement, transcription et résumés)"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Keep audio"
+msgstr "Conserver l'audio"
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "{NAME_LABEL_MAX} caractères au maximum."
@@ -406,6 +418,10 @@ msgstr "Contenu de la page"
 msgid "Page title"
 msgstr "Titre de la page"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Part of the audio was deleted on {date}."
+msgstr "Une partie de l'audio a été supprimée le {date}."
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants read this above the box, for example \"Table name or number\". Leave it empty for the default."
 msgstr "Les participants lisent ceci au-dessus du champ, par exemple « Nom ou numéro de la table ». Laisse vide pour le texte par défaut."
@@ -517,6 +533,10 @@ msgstr "Espagnol"
 msgid "Start screen"
 msgstr "Écran d'accueil"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Stop keeping audio"
+msgstr "Ne plus conserver l'audio"
+
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Switching it off comes with a paid plan."
 msgstr "La désactiver fait partie d'un forfait payant."
@@ -533,6 +553,22 @@ msgstr "Page de remerciement"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Contenu de la page de remerciement"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is kept."
+msgstr "L'audio de ce projet est conservé."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is not deleted automatically."
+msgstr "L'audio de ce projet n'est pas supprimé automatiquement."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project will be deleted on {date}."
+msgstr "L'audio de ce projet sera supprimé le {date}."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio was deleted on {date}"
+msgstr "L'audio a été supprimé le {date}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "The drafts participants check spell names and terms the way your key terms do."
@@ -565,6 +601,10 @@ msgstr "Cette page est affichée après que le participant ait terminé la conve
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "Cette page est affichée aux participants lorsqu'ils commencent une conversation après avoir réussi à suivre le tutoriel."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "This project was not found."
+msgstr "Ce projet est introuvable."
 
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."

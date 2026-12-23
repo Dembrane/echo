@@ -18,12 +18,24 @@ export interface MailMessage {
   readonly attachments?: readonly MailAttachment[];
 }
 
+/** What a sender knows of one send. */
+export interface MailReceipt {
+  /** False when the message was dropped on purpose: nobody got it. */
+  readonly sent: boolean;
+  /** The provider's id of the email, to ask later what became of it. */
+  readonly id?: string;
+}
+
 /**
  * The only way the platform sends email. Implementations throw on a failed send so the
- * job that called them is retried by the queue.
+ * job that called them is retried by the queue. A caller for whom "it went out" matters
+ * reads the receipt.
  */
 export interface Mailer {
-  send(msg: MailMessage): Promise<void>;
+  // biome-ignore lint/suspicious/noConfusingVoidType: a sender with nothing to report returns nothing
+  send(msg: MailMessage): Promise<MailReceipt | undefined | void>;
+  /** What became of a sent email, where the provider can tell. */
+  delivery?(id: string): Promise<"delivered" | "bounced" | "pending">;
 }
 
 /** Records messages instead of sending them: tests, local development and parity runs. */

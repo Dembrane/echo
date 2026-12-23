@@ -50,6 +50,10 @@ msgstr "Розширений (поради та найкращі практик�
 msgid "After"
 msgstr "Після"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "After 30 days without activity we email your organisation's admins, and delete the audio 30 days later."
+msgstr "Після 30 днів без активності ми напишемо адміністраторам вашої організації, а ще через 30 днів видалимо аудіо."
+
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
 msgstr "Анонімізувати транскрипти"
@@ -76,6 +80,10 @@ msgstr "Запитується"
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "At least one topic must be selected to enable Verify"
 msgstr "At least one topic must be selected to enable Verify"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Audio"
+msgstr "Аудіо"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
@@ -278,6 +286,10 @@ msgstr "Я Марія Янсен з вулиці Липової, 12. Телеф�
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Італійська (лише функції ECHO, транскрипція та підсумки)"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Keep audio"
+msgstr "Зберегти аудіо"
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "Не більше {NAME_LABEL_MAX} символів."
@@ -406,6 +418,10 @@ msgstr "Вміст сторінки"
 msgid "Page title"
 msgstr "Заголовок сторінки"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Part of the audio was deleted on {date}."
+msgstr "Частину аудіо видалено {date}."
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants read this above the box, for example \"Table name or number\". Leave it empty for the default."
 msgstr "Учасники бачать це над полем, наприклад «Назва або номер столу». Залиш порожнім для типового тексту."
@@ -517,6 +533,10 @@ msgstr "Spanish"
 msgid "Start screen"
 msgstr "Стартовий екран"
 
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "Stop keeping audio"
+msgstr "Більше не зберігати аудіо"
+
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Switching it off comes with a paid plan."
 msgstr "Вимкнення доступне в платному плані."
@@ -533,6 +553,22 @@ msgstr "Сторінка подяки"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Вміст сторінки подяки"
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is kept."
+msgstr "Аудіо цього проєкту зберігається."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project is not deleted automatically."
+msgstr "Аудіо цього проєкту не видаляється автоматично."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio of this project will be deleted on {date}."
+msgstr "Аудіо цього проєкту буде видалено {date}."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "The audio was deleted on {date}"
+msgstr "Аудіо видалено {date}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "The drafts participants check spell names and terms the way your key terms do."
@@ -565,6 +601,10 @@ msgstr "This page is shown after the participant has completed the conversation.
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
+
+#: src/components/project/advanced/ProjectAudioRetention.tsx
+msgid "This project was not found."
+msgstr "Цей проєкт не знайдено."
 
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."

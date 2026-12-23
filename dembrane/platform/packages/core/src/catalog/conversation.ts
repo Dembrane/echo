@@ -6,6 +6,12 @@ export const conversation = {
     detail: "Conversation not found",
     description: "The conversation does not exist, was deleted, or the caller cannot see it.",
   },
+  "conversation.audio_deleted": {
+    action: "none",
+    detail: "The audio was deleted on {date}",
+    description:
+      "The conversation's audio was deleted after the project had no activity; transcripts, summaries and reports stay.",
+  },
   "conversation.locked": {
     action: "upgrade",
     detail: "Conversation is locked",

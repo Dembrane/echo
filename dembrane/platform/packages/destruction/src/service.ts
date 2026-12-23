@@ -1,6 +1,6 @@
 import { type Access, type AccessStore, ORG_MANAGERS } from "@dembrane/access";
 import { allowanceForWorkspace, requireProjectRoom, withAllowanceLock } from "@dembrane/allowance";
-import { noteChange } from "@dembrane/audit";
+import { noteChange, noteProjects } from "@dembrane/audit";
 import {
   BadRequestError,
   ConflictError,
@@ -401,6 +401,7 @@ export function destructionService(d: DestructionDeps) {
         const row = await lockRestorable(tx, target, { workspaceId, only }, grace);
         if (target.type === "conversation") await requireLiveProject(tx, row.project_id as string);
         await undelete(tx, target);
+        noteProjects([target.type === "project" ? target.id : (row.project_id as string)]);
       };
       // A restored project takes its place under the free tier's project limit again.
       const allowance =
@@ -440,11 +441,13 @@ export function destructionService(d: DestructionDeps) {
               and p.workspace_id = ${workspaceId} and ${opensTo(tx, "p", only)}
               and (c.deleted_at > ${iso()}::timestamptz - make_interval(days => ${grace}::int)
                 or ${kept("c.deleted_at")})
-            returning c.id
+            returning c.id, c.project_id
+          ), gone as (
+            delete from destruction_record where object_type = 'conversation'
+              and status = 'scheduled' and object_id in (select id from back)
           )
-          delete from destruction_record where object_type = 'conversation'
-            and status = 'scheduled' and object_id in (select id from back)
-          returning object_id`;
+          select project_id from back`;
+        noteProjects(rows.map((r) => r.project_id as string));
         return rows.length;
       });
       if (!restored) throw new ConflictError("destruction.window_closed");
@@ -511,6 +514,9 @@ export function destructionService(d: DestructionDeps) {
           where workspace_id = ${workspaceId} and is_sample
             and deleted_at = ${row.deleted_at as string}`;
         await undelete(tx, target);
+        const back = await tx<{ id: string }[]>`select id from project
+          where workspace_id = ${workspaceId} and deleted_at is null`;
+        noteProjects(back.map((p) => p.id));
         return row.billing_account_id as string | null;
       });
       if (account) await d.onWorkspaceRestored(account);

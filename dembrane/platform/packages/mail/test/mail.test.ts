@@ -2,19 +2,21 @@ import { expect, test } from "bun:test";
 import { escapeHtml, MemoryMailer, SendGridMailer } from "../src";
 
 test("sendgrid posts one multipart message to the regional host", async () => {
-  const calls: { url: string; body: Record<string, unknown> }[] = [];
+  const calls: { url: string; body: Record<string, unknown>; signal: unknown }[] = [];
   const mailer = new SendGridMailer({
     apiKey: "k",
     fromEmail: "do-not-reply@dembrane.com",
     fromName: "dembrane",
     region: "eu",
     fetch: (async (url: string, init: RequestInit) => {
-      calls.push({ url, body: JSON.parse(String(init.body)) });
+      calls.push({ url, body: JSON.parse(String(init.body)), signal: init.signal });
       return new Response(null, { status: 202 });
     }) as unknown as typeof fetch,
   });
   await mailer.send({ to: ["a@x.nl", "b@x.nl"], subject: "s", html: "<p>h</p>", text: "t" });
   expect(calls[0]?.url).toBe("https://api.eu.sendgrid.com/v3/mail/send");
+  // A call that hangs gives up.
+  expect(calls[0]?.signal).toBeInstanceOf(AbortSignal);
   expect(calls[0]?.body).toMatchObject({
     personalizations: [{ to: [{ email: "a@x.nl" }, { email: "b@x.nl" }] }],
     content: [

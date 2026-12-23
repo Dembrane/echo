@@ -820,9 +820,10 @@ async function handOverWith(d: PipelineDeps, conversationId: string): Promise<bo
         is_finished: boolean | null;
         is_all_chunks_transcribed: boolean | null;
         source: string | null;
+        audio_deleted_at: string | null;
       }[]
     >`
-      select is_finished, is_all_chunks_transcribed, source from conversation
+      select is_finished, is_all_chunks_transcribed, source, audio_deleted_at from conversation
       where id = ${conversationId} and deleted_at is null for update`;
     const row = locked[0];
     if (!row?.is_finished || row.is_all_chunks_transcribed) return false;
@@ -848,8 +849,11 @@ async function handOverWith(d: PipelineDeps, conversationId: string): Promise<bo
     );
     // One run per provider and chunk list; the live text is never held for them. A kind of
     // conversation the profile does not improve keeps its live text and queues nothing.
+    // With part of the audio deleted the text stays as it is, new parts added to it.
     const providers =
-      finalTreatment(d.final, row.source) === "none" ? [] : (d.final?.providers ?? []);
+      row.audio_deleted_at || finalTreatment(d.final, row.source) === "none"
+        ? []
+        : (d.final?.providers ?? []);
     for (const [i, provider] of providers.entries())
       await d.jobs.enqueue(
         finalTranscript,

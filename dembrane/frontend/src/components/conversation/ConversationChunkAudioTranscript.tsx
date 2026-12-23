@@ -4,6 +4,7 @@ import { Divider, Skeleton, Text } from "@mantine/core";
 import { cn } from "@/lib/utils";
 import { BaseMessage } from "../chat/BaseMessage";
 import { RedactedText } from "../common/RedactedText";
+import { AudioDeleted } from "./AudioDeleted";
 import { useConversationChunkContentUrl } from "./hooks";
 import { LockedTranscriptOverlay } from "./LockedTranscriptOverlay";
 
@@ -17,6 +18,7 @@ export const ConversationChunkAudioTranscript = ({
 		conversation_id: string;
 		id: string;
 		path: string;
+		audio_deleted_at?: string | null;
 		timestamp: string;
 		transcript: string | null;
 		error: string;
@@ -33,6 +35,7 @@ export const ConversationChunkAudioTranscript = ({
 
 	// Its words are on the part before it; without a player there is nothing to show.
 	if (chunk.transcript === "" && !chunk.error && !showAudioPlayer) return null;
+	const deletedOn = chunk.path ? null : chunk.audio_deleted_at;
 
 	return (
 		<BaseMessage
@@ -51,7 +54,11 @@ export const ConversationChunkAudioTranscript = ({
 				showAudioPlayer && (
 					<>
 						<Divider />
-						{!chunk.path ? (
+						{deletedOn ? (
+							<div className="px-3">
+								<AudioDeleted on={deletedOn} />
+							</div>
+						) : !chunk.path ? (
 							<Text size="xs" px="sm" c="dimmed">
 								<Trans>Submitted via text input</Trans>
 							</Text>

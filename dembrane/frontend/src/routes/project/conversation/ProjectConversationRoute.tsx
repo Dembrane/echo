@@ -460,6 +460,8 @@ export const ProjectConversationRoute = () => {
 							isLocked={isLocked}
 							participantName={conversation?.participant_name ?? ""}
 							retranscribeBlocked={conversation?.retranscribe_blocked}
+							audioDeletedAt={conversation?.audio_deleted_at}
+							audioLeft={conversation?.audio_left}
 						/>
 					)}
 				</div>
@@ -481,6 +483,7 @@ export const ProjectConversationRoute = () => {
 									conversation={conversation}
 									disableDownloadAudio={isAnonymized}
 									locked={isLocked}
+									audioNoteShown
 								/>
 							</Stack>
 						</>

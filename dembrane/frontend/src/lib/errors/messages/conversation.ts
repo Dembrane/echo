@@ -2,6 +2,10 @@ import { msg } from "@lingui/core/macro";
 import type { Messages } from "./types";
 
 export const conversation = {
+	"conversation.audio_deleted": msg({
+		id: "error.conversation.audio_deleted",
+		message: "The audio was deleted on {date}.",
+	}),
 	"conversation.delete_failed": msg({
 		id: "error.conversation.delete_failed",
 		message: "We could not delete this conversation. Try again.",

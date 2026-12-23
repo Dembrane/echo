@@ -57,6 +57,7 @@ import { getConversationContentLink } from "@/lib/api";
 import { mayEditProjects } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { SELLABLE_TIER, type Tier } from "@/lib/tiers";
+import { audioGone } from "./AudioDeleted";
 import { ConversationStatusIndicators } from "./ConversationAccordion";
 import { ConversationDangerZone } from "./ConversationDangerZone";
 import { ConversationEdit } from "./ConversationEdit";
@@ -244,7 +245,8 @@ export const ConversationRow = ({
 	const canDownloadAudio =
 		!conversation.locked &&
 		!conversation.is_anonymized &&
-		!conversation.has_only_text_chunks;
+		!conversation.has_only_text_chunks &&
+		!audioGone(conversation);
 
 	// Empty and gated conversations can never join a chat context, so they can't
 	// be ticked either. Same rule as the write-through checkbox above.

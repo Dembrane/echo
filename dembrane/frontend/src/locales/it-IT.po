@@ -2750,6 +2750,10 @@ msgstr "Anteprima per il pubblico"
 msgid "Audio"
 msgstr "Audio"
 
+#: src/routes/ProjectAudioRoute.tsx
+msgid "Audio | dembrane"
+msgstr "Audio | dembrane"
+
 #: src/components/release/releaseHistory.ts
 msgid "Audio and text uploads feed into conversation analysis."
 msgstr "I caricamenti audio e di testo confluiscono nell'analisi delle conversazioni."
@@ -15362,6 +15366,10 @@ msgstr "L'assistente suggerisce di aggiornare {headlineFields}. Tocca a te decid
 #: src/components/release/releases.ts
 msgid "The audio player stays in view while you scroll, so you can listen and read along."
 msgstr "Il lettore audio resta in vista mentre scorri, così puoi ascoltare e leggere insieme."
+
+#: src/components/conversation/AudioDeleted.tsx
+msgid "The audio was deleted on {date}"
+msgstr "L'audio è stato eliminato il {date}"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "The budget counted {exact} this period; the cost column covers every call this month."

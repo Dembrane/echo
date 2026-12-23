@@ -11,6 +11,7 @@
   "/admin/accounts/demos/:demoId/draft/:deckLanguage",
   "/admin/accounts/new-demo",
   "/admin/support/:ticketId",
+  "/audio/:projectId",
   "/check-your-email",
   "/connect-agent",
   "/invite/accept",

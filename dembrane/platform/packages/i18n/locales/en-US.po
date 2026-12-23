@@ -1136,6 +1136,14 @@ msgid "audit.action.project.delete"
 msgstr "Delete project"
 
 #. js-lingui-explicit-id
+msgid "audit.action.project.audio_keep_undo"
+msgstr "Stop keeping project audio"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.audio_keep"
+msgstr "Keep project audio"
+
+#. js-lingui-explicit-id
 msgid "audit.action.project.clone"
 msgstr "Copy project"
 
@@ -1526,6 +1534,14 @@ msgstr "Create organisation"
 #. js-lingui-explicit-id
 msgid "audit.action.org.update"
 msgstr "Change organisation"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.audio_exemption_remove"
+msgstr "Stop keeping all audio of an organisation"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.audio_exemption_set"
+msgstr "Keep all audio of an organisation"
 
 #. js-lingui-explicit-id
 msgid "audit.action.org.logo_change"
@@ -2748,6 +2764,14 @@ msgid "pdf.deletion_statement.intro_many"
 msgstr "dembrane has permanently deleted the {count} items listed below, with their database records, transcripts and audio files."
 
 #. js-lingui-explicit-id
+msgid "pdf.deletion_statement.intro_audio_one"
+msgstr "dembrane has permanently deleted the audio of the conversation listed below. Its transcript and summary stay."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.intro_audio_many"
+msgstr "dembrane has permanently deleted the audio of the {count} conversations listed below. Their transcripts and summaries stay."
+
+#. js-lingui-explicit-id
 msgid "pdf.deletion_statement.made_one"
 msgstr "What was made from it and also deleted or changed is listed at the end."
 
@@ -2758,6 +2782,10 @@ msgstr "What was made from them and also deleted or changed is listed at the end
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.backup"
 msgstr "Each item was removed from the database and audio storage on the date listed for it. Database backups and deleted copies that storage still holds expire by {date}."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.backup_audio"
+msgstr "Each audio file was removed from audio storage on the date listed for it. Database backups and deleted copies that storage still holds expire by {date}."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.pending_one"
@@ -2882,6 +2910,10 @@ msgstr "Kept details"
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.type.conversation"
 msgstr "Conversation"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type.audio"
+msgstr "Audio of a conversation"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.type.project"

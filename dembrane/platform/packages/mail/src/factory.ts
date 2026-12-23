@@ -49,6 +49,16 @@ function providerMailer(s: MailSettings, fetcher?: typeof fetch): Mailer | null 
   });
 }
 
+/**
+ * Why mail as configured would not reach whoever it is addressed to, or null. A job whose
+ * later steps count on people having been told refuses to start on any of these.
+ */
+export function mailGap(s: MailSettings): string | null {
+  if (!providerMailer(s)) return `no ${missingMailKey(s)}`;
+  if (s.allowedRecipients?.some((e) => e.trim())) return "MAIL_ALLOWED_RECIPIENTS is set";
+  return null;
+}
+
 /** Names the setting a deployment is missing, for the log line that says mail is not sent. */
 export const missingMailKey = (s: Pick<MailSettings, "provider">) =>
   s.provider === "scaleway"

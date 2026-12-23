@@ -7,6 +7,10 @@ import posthog from "posthog-js";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
+import {
+	AudioDeleted,
+	audioGone,
+} from "@/components/conversation/AudioDeleted";
 import { MoveConversationButton } from "@/components/conversation/MoveConversationButton";
 import {
 	DeleteReportsChoice,
@@ -23,11 +27,14 @@ export const ConversationDangerZone = ({
 	conversation,
 	disableDownloadAudio = false,
 	locked = false,
+	audioNoteShown = false,
 	onAfterDelete,
 }: {
 	conversation: Conversation;
 	disableDownloadAudio?: boolean;
 	locked?: boolean;
+	/** The screen already says when the audio was deleted, next to the transcript. */
+	audioNoteShown?: boolean;
 	/** Called after a delete is dispatched, e.g. to close a host modal. */
 	onAfterDelete?: () => void;
 }) => {
@@ -54,36 +61,42 @@ export const ConversationDangerZone = ({
 					<Stack gap="md">
 						<MoveConversationButton conversation={conversation} />
 
-						<Tooltip
-							label={
-								locked
-									? t`Upgrade your workspace to download audio for conversations recorded after the cap`
-									: disableDownloadAudio
-										? t`Audio download not available for anonymized conversations`
-										: textOnly
-											? t`This conversation is text only, so there is no audio to download`
-											: undefined
-							}
-							disabled={!noDownload}
-							maw={250}
-							multiline
-						>
-							<Button
-								leftSection={<DownloadSimpleIcon size={20} />}
-								component="a"
-								target="_blank"
-								href={
-									noDownload
-										? undefined
-										: getConversationContentLink(conversation.id)
+						{audioGone(conversation) ? (
+							!audioNoteShown && (
+								<AudioDeleted on={conversation.audio_deleted_at as string} />
+							)
+						) : (
+							<Tooltip
+								label={
+									locked
+										? t`Upgrade your workspace to download audio for conversations recorded after the cap`
+										: disableDownloadAudio
+											? t`Audio download not available for anonymized conversations`
+											: textOnly
+												? t`This conversation is text only, so there is no audio to download`
+												: undefined
 								}
-								onClick={noDownload ? undefined : handleDownloadAudio}
-								disabled={noDownload}
-								{...testId("conversation-download-audio-button")}
+								disabled={!noDownload}
+								maw={250}
+								multiline
 							>
-								<Trans>Download audio</Trans>
-							</Button>
-						</Tooltip>
+								<Button
+									leftSection={<DownloadSimpleIcon size={20} />}
+									component="a"
+									target="_blank"
+									href={
+										noDownload
+											? undefined
+											: getConversationContentLink(conversation.id)
+									}
+									onClick={noDownload ? undefined : handleDownloadAudio}
+									disabled={noDownload}
+									{...testId("conversation-download-audio-button")}
+								>
+									<Trans>Download audio</Trans>
+								</Button>
+							</Tooltip>
+						)}
 
 						{canDelete && (
 							<Button

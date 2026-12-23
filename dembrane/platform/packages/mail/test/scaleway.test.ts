@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mailerFromSettings, ScalewayMailer, SendGridMailer } from "../src";
+import { mailerFromSettings, mailGap, ScalewayMailer, SendGridMailer } from "../src";
 
 const base = {
   sendgridRegion: "eu" as const,
@@ -105,4 +105,59 @@ test("the provider setting picks the sender, and missing credentials pick none",
   ).toBeInstanceOf(ScalewayMailer);
   expect(mailerFromSettings({ ...base, provider: "scaleway", sendgridApiKey: "k" })).toBeNull();
   expect(mailerFromSettings({ ...base, provider: "sendgrid" })).toBeNull();
+});
+
+const scaleway = (answer: unknown) => {
+  const asked: { url: string; signal: unknown }[] = [];
+  const mailer = new ScalewayMailer({
+    secretKey: "secret",
+    projectId: "p-1",
+    fromEmail: "do-not-reply@example.eu",
+    fromName: "dembrane",
+    region: "fr-par",
+    fetch: (async (url: string, init: RequestInit) => {
+      asked.push({ url, signal: init.signal });
+      return new Response(JSON.stringify(answer), { status: 200 });
+    }) as unknown as typeof fetch,
+  });
+  return { mailer, asked };
+};
+
+test("scaleway gives the email's id as the receipt", async () => {
+  const { mailer } = scaleway({ emails: [{ id: "e-1" }] });
+  expect(await mailer.send({ to: "a@x.nl", subject: "s", html: "h", text: "t" })).toEqual({
+    sent: true,
+    id: "e-1",
+  });
+});
+
+test("scaleway reads back what became of an email, within a time limit", async () => {
+  const of = async (email: object) => {
+    const { mailer, asked } = scaleway(email);
+    const state = await mailer.delivery("e-1");
+    expect(asked[0]?.url).toEndWith("/regions/fr-par/emails/e-1");
+    expect(asked[0]?.signal).toBeInstanceOf(AbortSignal);
+    return state;
+  };
+  expect(await of({ status: "sent", flags: [] })).toBe("delivered");
+  expect(await of({ status: "sent", flags: ["hard_bounce"] })).toBe("bounced");
+  expect(await of({ status: "sent", flags: ["mailbox_full"] })).toBe("bounced");
+  expect(await of({ status: "failed" })).toBe("bounced");
+  expect(await of({ status: "sent", flags: ["soft_bounce"] })).toBe("pending");
+  expect(await of({ status: "sending" })).toBe("pending");
+});
+
+test("mail that would not reach its recipients is named", () => {
+  const set = {
+    ...base,
+    provider: "scaleway" as const,
+    scalewaySecretKey: "k",
+    scalewayProjectId: "p",
+  };
+  expect(mailGap(set)).toBeNull();
+  expect(mailGap({ ...set, scalewaySecretKey: undefined })).toContain("SCALEWAY_MAIL_SECRET_KEY");
+  expect(mailGap({ ...set, allowedRecipients: ["dembrane.com"] })).toBe(
+    "MAIL_ALLOWED_RECIPIENTS is set",
+  );
+  expect(mailGap({ ...base, provider: "sendgrid" })).toContain("SENDGRID_API_KEY");
 });

@@ -1131,6 +1131,14 @@ msgid "audit.action.project.delete"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.project.audio_keep_undo"
+msgstr "Ne plus conserver l'audio du projet"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.audio_keep"
+msgstr "Conserver l'audio du projet"
+
+#. js-lingui-explicit-id
 msgid "audit.action.project.clone"
 msgstr ""
 
@@ -1521,6 +1529,14 @@ msgstr ""
 #. js-lingui-explicit-id
 msgid "audit.action.org.update"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.audio_exemption_remove"
+msgstr "Ne plus conserver tout l'audio d'une organisation"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.audio_exemption_set"
+msgstr "Conserver tout l'audio d'une organisation"
 
 #. js-lingui-explicit-id
 msgid "audit.action.org.logo_change"

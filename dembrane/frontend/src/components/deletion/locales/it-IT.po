@@ -166,6 +166,11 @@ msgstr "Anche il titolo, che può contenere un nome"
 msgid "An organisation admin can restore it."
 msgstr "Un amministratore dell'organizzazione può ripristinarlo."
 
+#: src/components/deletion/format.tsx
+#: src/components/deletion/DeletionLog.tsx
+msgid "Audio of a conversation"
+msgstr "Audio di una conversazione"
+
 #: src/components/deletion/RestoreItem.tsx
 #: src/components/deletion/DeletedItemsList.tsx
 msgid "Being deleted permanently"

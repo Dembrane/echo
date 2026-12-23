@@ -12,7 +12,7 @@ import { FREE_LIMIT_SKIPPED } from "../free-audio";
 import { liveServices } from "../live/routes";
 import { type MergeDeps, mergeConversationAudio } from "../merge";
 import { processChunk } from "../pipeline/defs";
-import { conversationStore, transaction } from "../storage";
+import { audioDeletions, conversationStore, transaction } from "../storage";
 
 const { conversation, conversation_chunk, conversation_link, conversation_artifact } = schema;
 const { model, required, optional, nullable, str, bool } = p;
@@ -31,6 +31,13 @@ const RetranscribeBody = model({
   use_pii_redaction: optional(nullable(bool()), null),
   attach_verified_artifacts: optional(nullable(bool()), null),
 });
+
+/** Audio that was deleted is said so, with the day, instead of "no content". */
+function audioDeleted(at: string): NotFoundError {
+  return new NotFoundError("conversation.audio_deleted", {
+    params: { date: new Date(at).toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" }) },
+  });
+}
 
 /**
  * A merge a request waits for. The Python answered every merge failure with 400, a
@@ -68,6 +75,8 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
     const cid = c.req.param("conversation_id");
     await conversationForV1(d, who, cid);
     const { query } = await p.validate(c.req, { query: ContentQuery });
+    const gone = (await audioDeletions(d.db, [cid])).get(cid);
+    if (gone && !gone.left) throw audioDeleted(gone.at);
     const store = conversationStore(d.db);
     const chunks = await store.chunks(cid, 1000);
     if (!chunks.length) throw new NotFoundError("conversation.not_found");
@@ -90,6 +99,7 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
     const { query } = await p.validate(c.req, { query: ChunkContentQuery });
     const chunk = await conversationStore(d.db).chunk(c.req.param("chunk_id"));
     if (!chunk || chunk.conversation_id !== cid) throw new NotFoundError("conversation.not_found");
+    if (!chunk.path && chunk.audio_deleted_at) throw audioDeleted(chunk.audio_deleted_at);
     if (!chunk.path || chunk.error === FREE_LIMIT_SKIPPED)
       throw new NotFoundError("conversation.no_content");
     if (!chunk.path.startsWith("http"))
@@ -161,6 +171,8 @@ async function retranscribe(
     const store = conversationStore(d.db);
     const original = await store.conversationIncludingDeleted(conversationId);
     if (!original) throw new NotFoundError("conversation.not_found");
+    // With any part deleted, a new reading would come out shorter than the one there is.
+    if (original.audio_deleted_at) throw audioDeleted(original.audio_deleted_at);
     await requireAiBudget(d.db, original.project_id, d.now());
     let pii = body.use_pii_redaction;
     if (pii === null)
@@ -175,6 +187,10 @@ async function retranscribe(
     const now = d.now().toISOString();
     const aiProvider = (await d.transcriptionProviderFor?.(original.project_id)) ?? null;
     await transaction(d.db, async (tx) => {
+      // Held until the copy names the file, so a deletion sees that name or goes first.
+      const [held] = await tx.sql<{ audio_deleted_at: string | null }[]>`
+        select audio_deleted_at from conversation where id = ${conversationId} for share`;
+      if (held?.audio_deleted_at) throw audioDeleted(held.audio_deleted_at);
       await tx.db.insert(conversation).values({
         id: newConversationId,
         duration,

@@ -25,7 +25,7 @@ import {
   PARTICIPANT_TOKEN_HEADER,
   ParticipantTokens,
 } from "@dembrane/conversations";
-import { destructionRoutes } from "@dembrane/destruction";
+import { audioInactivityRoutes, destructionRoutes } from "@dembrane/destruction";
 import { reportAttachmentRoutes, responseRoutes } from "@dembrane/feedback";
 import {
   canGround,
@@ -334,6 +334,18 @@ export function buildApp(deps: Deps) {
         tellOwners(tx, orgId, { what: "deleted", name }, appUserId),
       onGraceShortened: (tx, orgId, days, appUserId) =>
         tellOwners(tx, orgId, { what: "grace", days }, appUserId),
+      now: () => new Date(),
+    }),
+  );
+  app.route(
+    "/",
+    audioInactivityRoutes({
+      db: deps.db,
+      access: deps.access,
+      accessStore: new DrizzleAccessStore(deps.db),
+      staffAudit: deps.staffAudit,
+      mode: deps.config.destruction.audioInactivityMode,
+      since: deps.config.destruction.audioInactivitySince ?? null,
       now: () => new Date(),
     }),
   );

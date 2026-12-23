@@ -2750,6 +2750,10 @@ msgstr "Náhled pro publikum"
 msgid "Audio"
 msgstr "Audio"
 
+#: src/routes/ProjectAudioRoute.tsx
+msgid "Audio | dembrane"
+msgstr "Audio | dembrane"
+
 #: src/components/release/releaseHistory.ts
 msgid "Audio and text uploads feed into conversation analysis."
 msgstr "Nahrané audio a text slouží jako podklad pro analýzu rozhovoru."
@@ -15362,6 +15366,10 @@ msgstr "Asistent navrhuje aktualizovat {headlineFields}. Čeká se na vás."
 #: src/components/release/releases.ts
 msgid "The audio player stays in view while you scroll, so you can listen and read along."
 msgstr "Přehrávač zůstává při posouvání na očích, takže můžeš poslouchat a číst zároveň."
+
+#: src/components/conversation/AudioDeleted.tsx
+msgid "The audio was deleted on {date}"
+msgstr "Zvuk byl smazán {date}"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "The budget counted {exact} this period; the cost column covers every call this month."

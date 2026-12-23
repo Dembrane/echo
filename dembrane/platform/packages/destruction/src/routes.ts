@@ -6,7 +6,7 @@ import type { RecordFilters } from "./records";
 import { type Caller, type DestructionDeps, destructionService } from "./service";
 import { MAX_GRACE_DAYS, METADATA_MODES, type Target } from "./types";
 
-const TYPES = ["conversation", "project", "workspace"] as const;
+const TYPES = ["conversation", "project", "workspace", "audio"] as const;
 const WORKSPACE_TYPES = ["conversation", "project"] as const;
 const LANGUAGES = ["en", "nl"] as const;
 
