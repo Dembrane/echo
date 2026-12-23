@@ -4758,7 +4758,6 @@
             }
           ],
           "isUnique": false,
-          "where": "\"conversation\".\"merged_audio_path\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -5107,7 +5106,6 @@
             }
           ],
           "isUnique": false,
-          "where": "\"conversation_chunk\".\"path\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}

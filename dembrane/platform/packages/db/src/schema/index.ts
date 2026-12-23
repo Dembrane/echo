@@ -1178,10 +1178,11 @@ export const conversation = pgTable(
   },
   (table): PgTableExtraConfigValue[] => [
     index("conversation_project_id_index").on(table.project_id),
-    // Whether any living row still names a file, asked by its name before the file goes.
-    index("conversation_audio_name_index")
-      .on(sql`regexp_replace(split_part(merged_audio_path, '?', 1), '^.*/', '')`)
-      .where(sql`${table.merged_audio_path} is not null`),
+    // Whether any living row still names a file, asked by its name before the file goes. Not
+    // partial: the planner only reads statistics from a whole index, and without them it scans.
+    index("conversation_audio_name_index").on(
+      sql`regexp_replace(split_part(merged_audio_path, '?', 1), '^.*/', '')`,
+    ),
     check(
       "conversation_ai_transcription_provider_check",
       sql`${table.ai_transcription_provider} is null or ${table.ai_transcription_provider} in ('scaleway', 'google')`,
@@ -1274,9 +1275,10 @@ export const conversation_chunk = pgTable(
     updated_at: timestamp({ withTimezone: true, mode: "string" }).default(sql`CURRENT_TIMESTAMP`),
   },
   (table): PgTableExtraConfigValue[] => [
-    index("conversation_chunk_audio_name_index")
-      .on(sql`regexp_replace(split_part(path, '?', 1), '^.*/', '')`)
-      .where(sql`${table.path} is not null`),
+    // Not partial, as on `conversation`.
+    index("conversation_chunk_audio_name_index").on(
+      sql`regexp_replace(split_part(path, '?', 1), '^.*/', '')`,
+    ),
     index().using("btree", table.timestamp.asc().nullsLast()),
     // Chunks are read by conversation (home search, pipeline, transcripts) and cascade-deleted
     // with it. Hand-applied on prod under this name before it was in the repo.
