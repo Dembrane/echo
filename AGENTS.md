@@ -59,4 +59,5 @@ Match verification depth to the stage of work instead of running the full suite 
 - **Commits:** Use lowercase [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `perf:`, `chore:`, `docs:`, `refactor:`, `test:`).
 - **Platform layers:** Respect the package dependency layers (`apps` -> `namespaces` -> `capabilities`) enforced by `bun run packages check`.
 - **Frontend/backend contracts:** When changing accounts contracts or error codes in `dembrane/platform`, regenerate the frontend copies (`cd dembrane/frontend && pnpm errors:sync` / `node scripts/sync-accounts-contract.mjs`) and commit them together.
+- **Portal state:** Read [STATE_MACHINES.md](dembrane/frontend/src/portal/STATE_MACHINES.md) before changing a portal screen, and update it in the same commit. `WEB_PORTAL_NEXT` switches the whole portal to `src/portal/next`, so a file with a namesake there needs the change in both.
 - **Schema changes:** Never edit Drizzle schema files without generating and committing the corresponding migration (`bun run db:generate`).

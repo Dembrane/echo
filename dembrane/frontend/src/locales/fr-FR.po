@@ -1634,6 +1634,7 @@ msgstr "Ajoutez un objectif de projet avant d'enregistrer."
 msgid "Add a subject"
 msgstr "Ajoutez un sujet"
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "Add all that apply"
 msgstr "Ajouter tout ce qui s'applique"
@@ -2207,6 +2208,7 @@ msgid "An email notification will be sent to participants. Do you want to procee
 msgstr "Une notification par e-mail sera envoyée aux participants. Voulez-vous continuer ?"
 
 #: src/portal/routes/ParticipantStart.tsx
+#: src/portal/next/routes/ParticipantStart.tsx
 msgid "An error occurred while loading the portal. Please contact the support team."
 msgstr "Une erreur s'est produite lors du chargement du portail. Veuillez contacter l'équipe de support."
 
@@ -2877,6 +2879,7 @@ msgid "Back"
 msgstr "Retour"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/layout/ParticipantHeader.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 msgid "participant.button.back"
@@ -4158,23 +4161,26 @@ msgid "Continue"
 msgstr "Continuer"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "participant.verify.selection.button.next"
 msgstr "Continuer"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx
-msgid "participant.verify.instructions.button.next"
-msgstr "Continuer"
-
-#. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 msgid "participant.button.next"
 msgstr "Continuer"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "participant.ready.to.begin.button.text"
+msgstr "Continuer"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyInstructions.tsx
+msgid "participant.verify.instructions.button.next"
 msgstr "Continuer"
 
 #. js-lingui-explicit-id
@@ -6163,11 +6169,13 @@ msgstr "Échec de la copie de la transcription. Réessaie."
 msgid "Failed to delete response"
 msgstr "Échec de la suppression de la réponse"
 
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "Failed to finish conversation. Please try again."
 msgstr "Échec de la fin de la conversation. Veuillez réessayer."
 
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "Failed to generate {label}. Please try again."
 msgstr "Échec de la génération de {label}. Veuillez réessayer."
@@ -6382,6 +6390,12 @@ msgid "Find your place in chat"
 msgstr "Retrouvez votre place dans le chat"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
+msgid "participant.button.finish"
+msgstr "Terminer"
+
+#. js-lingui-explicit-id
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 msgid "participant.button.finish.confirm.text.mode"
 msgstr "Terminer"
@@ -6399,11 +6413,6 @@ msgstr "Terminer"
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.stop.finish"
-msgstr "Terminer"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
-msgid "participant.button.finish"
 msgstr "Terminer"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
@@ -6918,6 +6927,7 @@ msgstr "Avez-vous obtenu votre réponse ?"
 msgid "Grant licenses"
 msgstr "Attribuer des licences"
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "Group 1, Table 3, etc."
 msgstr "Groupe 1, Table 3, etc."
@@ -6988,6 +6998,7 @@ msgstr "Masqué pour les membres de l'organisation. Les administrateurs de l'org
 msgid "hidden from this presentation"
 msgstr "masqué de cette présentation"
 
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "Hidden gem"
 msgstr "Pépite cachée"
@@ -9287,6 +9298,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Aucun canevas pour l'instant. Demandez dans le chat lorsque vous souhaitez une vue en direct des conversations. Le premier canevas restera ici."
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 msgid "participant.onboarding.no.card"
 msgstr "Aucune fiche disponible pour la langue et la section actuelles."
@@ -9725,6 +9737,7 @@ msgstr "Aucune utilisation sur ce cycle pour l'instant."
 msgid "No valid audio files were selected. Please select audio files only (MP3, WAV, OGG, etc)."
 msgstr "Aucun fichier audio valide n'a été sélectionné. Veuillez sélectionner uniquement des fichiers audio (MP3, WAV, OGG, etc)."
 
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "No verification topics are configured for this project."
 msgstr "Aucun sujet de vérification n'est configuré pour ce projet."
@@ -10775,6 +10788,8 @@ msgstr "Une partie d'un e-mail, d'un nom, d'une organisation ou d'un espace de t
 msgid "partially completed"
 msgstr "partiellement terminé"
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 #: src/components/report/ConversationStatusTable.tsx
@@ -11960,6 +11975,7 @@ msgid "Ready by"
 msgstr "Prêt à"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 msgid "participant.ready.to.begin"
 msgstr "Prêt à commencer ?"
@@ -12026,6 +12042,7 @@ msgstr "Reconnexion"
 
 #. js-lingui-explicit-id
 #: src/portal/preview/PreviewScreens.tsx
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "participant.button.record"
 msgstr "Enregistrer"
@@ -13644,6 +13661,7 @@ msgstr "Séparé (client)"
 msgid "Separate with commas, spaces, or new lines."
 msgstr "Séparez par des virgules, des espaces ou des retours à la ligne."
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "Session name"
 msgstr "Nom de la séance"
@@ -14605,6 +14623,7 @@ msgid "Stop"
 msgstr "Arrêter"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/e2e/verifyExploreHarness.tsx
 msgid "participant.button.stop"
@@ -14915,6 +14934,7 @@ msgid "Switch to self-serve billing"
 msgstr "Passer à la facturation en libre-service"
 
 #: src/portal/preview/PreviewScreens.tsx
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "Switch to text"
 msgstr "Passer au texte"
@@ -14960,6 +14980,7 @@ msgstr "Étiquette {0}"
 msgid "Tag deleted"
 msgstr "Étiquette supprimée"
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 #: src/components/project/ProjectTagsInput.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -15953,6 +15974,7 @@ msgid "This link is no longer valid"
 msgstr "Ce lien n'est plus valide"
 
 #: src/portal/routes/ParticipantStart.tsx
+#: src/portal/next/routes/ParticipantStart.tsx
 msgid "This link is not open yet. The organiser is still setting it up. Please try again later."
 msgstr "Ce lien n'est pas encore ouvert. L'organisateur est encore en train de le configurer. Veuillez réessayer plus tard."
 
@@ -17966,6 +17988,7 @@ msgid "What do you want to use dembrane for?"
 msgstr "Pourquoi souhaitez-vous utiliser dembrane ?"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "participant.verify.selection.title"
 msgstr "Que souhaitez-vous vérifier ?"

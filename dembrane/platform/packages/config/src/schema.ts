@@ -131,6 +131,11 @@ export const schema = defineSchema({
       description:
         "Set to eu on the EU deployment: the logo shows EU and the sign-in footer says the app is proudly hosted in the EU.",
     }),
+    portalNext: key("WEB_PORTAL_NEXT", bool.default(false), {
+      description:
+        "Serves participants the next version of the whole portal (frontend src/portal/next). Off: today's portal. Takes effect when a participant loads the page; either version sends audio the other one kept on the device.",
+      public: true,
+    }),
     storageOrigins: key(
       "WEB_STORAGE_ORIGINS",
       list.default(["https://storage.googleapis.com", "https://ams3.digitaloceanspaces.com"]),

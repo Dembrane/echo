@@ -1634,6 +1634,7 @@ msgstr "Voeg een projectdoel toe voordat je opslaat."
 msgid "Add a subject"
 msgstr "Voeg een onderwerp toe"
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "Add all that apply"
 msgstr "Vink aan wat van toepassing is"
@@ -2207,6 +2208,7 @@ msgid "An email notification will be sent to participants. Do you want to procee
 msgstr "Er wordt een e-mailmelding naar de deelnemers verstuurd. Wil je doorgaan?"
 
 #: src/portal/routes/ParticipantStart.tsx
+#: src/portal/next/routes/ParticipantStart.tsx
 msgid "An error occurred while loading the portal. Please contact the support team."
 msgstr "Er is een fout opgetreden bij het laden van het portaal. Neem contact op met het supportteam."
 
@@ -2874,6 +2876,7 @@ msgid "Back"
 msgstr "Terug"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/layout/ParticipantHeader.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 msgid "participant.button.back"
@@ -4155,23 +4158,26 @@ msgid "Continue"
 msgstr "Doorgaan"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "participant.verify.selection.button.next"
 msgstr "Doorgaan"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx
-msgid "participant.verify.instructions.button.next"
-msgstr "Doorgaan"
-
-#. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 msgid "participant.button.next"
 msgstr "Doorgaan"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "participant.ready.to.begin.button.text"
+msgstr "Doorgaan"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyInstructions.tsx
+msgid "participant.verify.instructions.button.next"
 msgstr "Doorgaan"
 
 #. js-lingui-explicit-id
@@ -6160,11 +6166,13 @@ msgstr "Kopiëren van transcript is mislukt. Probeer het nog een keer."
 msgid "Failed to delete response"
 msgstr "Fout bij het verwijderen van de reactie"
 
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "Failed to finish conversation. Please try again."
 msgstr "Fout bij het voltooien van het gesprek. Probeer het opnieuw."
 
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "Failed to generate {label}. Please try again."
 msgstr "Fout bij het genereren van {label}. Probeer het opnieuw."
@@ -6379,6 +6387,12 @@ msgid "Find your place in chat"
 msgstr "Vind je plek in chat"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
+msgid "participant.button.finish"
+msgstr "Voltooien"
+
+#. js-lingui-explicit-id
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 msgid "participant.button.finish.confirm.text.mode"
 msgstr "Afronden"
@@ -6397,11 +6411,6 @@ msgstr "Afronden"
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.stop.finish"
 msgstr "Afronden"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
-msgid "participant.button.finish"
-msgstr "Voltooien"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 msgid "Finish"
@@ -6915,6 +6924,7 @@ msgstr "Antwoord gekregen?"
 msgid "Grant licenses"
 msgstr "Licenties toekennen"
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "Group 1, Table 3, etc."
 msgstr "Groep 1, Tafel 3, enz."
@@ -6985,6 +6995,7 @@ msgstr "Verborgen voor leden van de organisatie. Beheerders van de organisatie k
 msgid "hidden from this presentation"
 msgstr "niet in deze presentatie"
 
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "Hidden gem"
 msgstr "Verborgen parel"
@@ -9284,6 +9295,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Nog geen canvassen. Vraag het in de chat als je een live beeld van de gesprekken wilt. Het eerste canvas komt hier te staan."
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 msgid "participant.onboarding.no.card"
 msgstr "Geen kaart beschikbaar voor de huidige taal en sectie."
@@ -9722,6 +9734,7 @@ msgstr "Nog geen verbruik deze cyclus."
 msgid "No valid audio files were selected. Please select audio files only (MP3, WAV, OGG, etc)."
 msgstr "Er zijn geen geldige audiobestanden geselecteerd. Selecteer alleen audiobestanden (MP3, WAV, OGG, etc)."
 
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "No verification topics are configured for this project."
 msgstr "Er zijn geen verificatie-onderwerpen voor dit project geconfigureerd."
@@ -10772,6 +10785,8 @@ msgstr "Deel van een e-mail, naam, organisatie of werkruimte"
 msgid "partially completed"
 msgstr "deels afgerond"
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 #: src/components/report/ConversationStatusTable.tsx
@@ -11957,6 +11972,7 @@ msgid "Ready by"
 msgstr "Klaar om"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 msgid "participant.ready.to.begin"
 msgstr "Klaar om te beginnen?"
@@ -12023,6 +12039,7 @@ msgstr "Opnieuw verbinden"
 
 #. js-lingui-explicit-id
 #: src/portal/preview/PreviewScreens.tsx
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "participant.button.record"
 msgstr "Opname starten"
@@ -13641,6 +13658,7 @@ msgstr "Apart (klant)"
 msgid "Separate with commas, spaces, or new lines."
 msgstr "Scheid met komma's, spaties of nieuwe regels."
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "Session name"
 msgstr "Sessienaam"
@@ -14602,6 +14620,7 @@ msgid "Stop"
 msgstr "Stop"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/e2e/verifyExploreHarness.tsx
 msgid "participant.button.stop"
@@ -14912,6 +14931,7 @@ msgid "Switch to self-serve billing"
 msgstr "Overzetten naar self-serve facturering"
 
 #: src/portal/preview/PreviewScreens.tsx
+#: src/portal/next/components/conversation/audio/ParticipantConversationAudio.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "Switch to text"
 msgstr "Overschakelen naar tekst"
@@ -14957,6 +14977,7 @@ msgstr "Tag {0}"
 msgid "Tag deleted"
 msgstr "Tag verwijderd"
 
+#: src/portal/next/components/start/ParticipantInitiateForm.tsx
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 #: src/components/project/ProjectTagsInput.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -15950,6 +15971,7 @@ msgid "This link is no longer valid"
 msgstr "Deze link is niet meer geldig"
 
 #: src/portal/routes/ParticipantStart.tsx
+#: src/portal/next/routes/ParticipantStart.tsx
 msgid "This link is not open yet. The organiser is still setting it up. Please try again later."
 msgstr "Deze link is nog niet open. De organisator is hem nog aan het instellen. Probeer het later opnieuw."
 
@@ -17964,6 +17986,7 @@ msgid "What do you want to use dembrane for?"
 msgstr "Waarvoor wil je dembrane gebruiken?"
 
 #. js-lingui-explicit-id
+#: src/portal/next/components/verify/VerifySelection.tsx
 #: src/portal/components/verify/VerifySelection.tsx
 msgid "participant.verify.selection.title"
 msgstr "Wat wil je verifiëren?"

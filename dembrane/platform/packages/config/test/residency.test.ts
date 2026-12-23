@@ -33,6 +33,7 @@ test("providers default to today's, and the Scaleway switches load", () => {
   expect(values.mail.provider).toBe("sendgrid");
   expect(values.llm.searchGrounding).toBe(true);
   expect(values.web.analytics).toBeUndefined();
+  expect(values.web.portalNext).toBe(false);
   expect(values.web.storageOrigins).toEqual([
     "https://storage.googleapis.com",
     "https://ams3.digitaloceanspaces.com",

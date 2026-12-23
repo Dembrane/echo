@@ -9,6 +9,7 @@ import posthog from "posthog-js";
 import {
 	ANALYTICS_ENABLED,
 	IS_PORTAL_PREVIEW,
+	PORTAL_NEXT,
 	POSTHOG_CAPTURE,
 	POSTHOG_HOST,
 	POSTHOG_TOKEN,
@@ -19,7 +20,11 @@ import { recoverFromChunkFailure } from "./lib/appVersion";
 import { holdDraftsAtStart } from "./lib/authCacheBoundary";
 import { errorFilter } from "./lib/errorFilter";
 import { pruneTrailAtStart } from "./lib/trail";
-import { loadMainRouter, participantRouter } from "./Router";
+import {
+	loadMainRouter,
+	loadNextParticipantRouter,
+	participantRouter,
+} from "./Router";
 
 // With analytics switched off PostHog is never initialised: no request, script or cookie.
 // The portal preview (ECHO-1060) never counts as a visit, so it never starts it either.
@@ -86,6 +91,8 @@ const render = (router: AppRouter) =>
 if (IS_PORTAL_PREVIEW) {
 	// The dashboard's portal editor preview (ECHO-1060): its own small app, loaded only here.
 	void import("./portal/preview/entry").then((m) => m.renderPreview(root));
+} else if (PORTAL_NEXT) {
+	void loadNextParticipantRouter().then(render);
 } else if (USE_PARTICIPANT_ROUTER) {
 	render(participantRouter);
 } else {
