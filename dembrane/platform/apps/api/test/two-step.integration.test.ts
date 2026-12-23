@@ -2066,6 +2066,60 @@ const suite = (way: Way) => () => {
     expect((await resetBySupport(first, s.member.email)).status).toBe(200);
   });
 
+  test("a setup begun long ago counts as new from the moment two-step switches on", async () => {
+    const s = await setting("switching-on");
+    await setUp(s.member);
+    const staff = await administrator("support@switching-on-staff.example");
+    named.push(staff.id);
+    // Two sessions from before two-step, and a setup begun on one of them a month ago.
+    const [finishing, waiting] = [
+      (await byPassword(staff)).browser,
+      (await byPassword(staff)).browser,
+    ];
+    const enabled = await post(finishing, "/two-factor/enable", { password: PASSWORD });
+    staff.secret = new URL(enabled.body.totpURI).searchParams.get("secret") as string;
+    await leftOpen(staff);
+
+    // The next write of a setup date with two-step on waits for this lock: that is the write
+    // after the code is accepted, so the request stops with two-step on and nothing after it.
+    const held = 7_204_511;
+    await sql.unsafe(`
+      create function hold_setup_date() returns trigger language plpgsql as $$
+      begin
+        if (select two_factor_enabled from auth_user where id = '${staff.id}') then
+          perform pg_advisory_xact_lock(${held});
+        end if;
+        return null;
+      end $$;
+      create trigger hold_setup_date before update of set_up_at on auth_two_factor
+        for each statement execute function hold_setup_date();
+    `);
+    const lock = await sql.reserve();
+    let switchingOn: ReturnType<typeof enterCode> | undefined;
+    try {
+      await lock`select pg_advisory_lock(${held})`;
+      switchingOn = enterCode(finishing, staff);
+      const stopped = async () =>
+        (await sql`select 1 from pg_locks where locktype = 'advisory' and not granted`).length > 0;
+      for (let i = 0; !(await stopped()); i++) {
+        expect(i).toBeLessThan(500);
+        await Bun.sleep(10);
+      }
+      const [account] = await sql`select two_factor_enabled from auth_user where id = ${staff.id}`;
+      expect(account?.two_factor_enabled).toBe(true);
+      expect((await enterCode(waiting, staff)).status).toBe(200);
+      const res = await resetBySupport(waiting, s.member.email);
+      expect([res.status, res.body.code]).toEqual([403, "two_step.set_up_recently"]);
+    } finally {
+      await lock`select pg_advisory_unlock(${held})`;
+      lock.release();
+      await switchingOn;
+      await sql`drop trigger hold_setup_date on auth_two_factor`;
+      await sql`drop function hold_setup_date`;
+    }
+    expect((await switchingOn)?.status).toBe(200);
+  });
+
   test("turning two-step off in account settings counts wrong codes like the other route", async () => {
     const s = await setting("off-locked");
     const browser = await setUp(s.member);

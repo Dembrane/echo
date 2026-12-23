@@ -205,6 +205,11 @@ export function twoStepRules(db: Db): BetterAuthPlugin {
                 code: "ACCOUNT_TEMPORARILY_LOCKED",
                 message: "Too many tries. Try again later",
               });
+            // The right code switches two-step on inside this request, before the after hook
+            // runs. The setup has to be dated as this one from that instant: with an older
+            // date, another session of the person would count it as long standing.
+            if (ctx.path === "/two-factor/verify-totp" && found && !user?.twoFactorEnabled)
+              await markSetUp(db, found.user.id);
             if (body?.trustDevice) return { context: { body: { ...body, trustDevice: false } } };
           }),
         },
