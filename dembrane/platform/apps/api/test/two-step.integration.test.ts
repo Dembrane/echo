@@ -125,6 +125,8 @@ const suite = (way: Way) => () => {
   let entra: Awaited<ReturnType<typeof fakeEntra>>;
   const codes = new Map<string, string>();
   const sent: { name: string; data: Json }[] = [];
+  /** STAFF_TWO_STEP_RESET_ACCOUNTS, filled by the tests that need someone named. */
+  const named: string[] = [];
 
   beforeAll(async () => {
     const a = postgres(admin as string, { max: 1, onnotice: () => {} });
@@ -165,7 +167,10 @@ const suite = (way: Way) => () => {
       },
     };
     app = buildApp({
-      config: loaded.values,
+      config: {
+        ...loaded.values,
+        support: { ...loaded.values.support, twoStepResetAccounts: named },
+      },
       publicConfig: publicValues(loaded),
       logger,
       tracer: initTracing({ service: "t", release: "r", env: "test", sampleRatio: 1 }).tracer,
@@ -871,6 +876,7 @@ const suite = (way: Way) => () => {
     const role = newId();
     await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
     await sql`update directus_users set role = ${role} where id = ${staff.id}`;
+    named.push(staff.id);
     // Staff who were not asked for a code in this sign-in are refused.
     const unasked = (await byPassword(staff)).browser;
     const refused = await call(unasked, "POST", path, body);
@@ -931,6 +937,7 @@ const suite = (way: Way) => () => {
       staff.push(who);
     }
     const [actor, target, third] = staff as [Person, Person, Person];
+    named.push(actor.id);
     const browser = await setUp(actor);
     // A setup from before dates were kept is an old one.
     await sql`update auth_two_factor set set_up_at = null where user_id = ${actor.id}`;
@@ -1992,6 +1999,7 @@ const suite = (way: Way) => () => {
     await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
     const staff = await person("support@staff-mark.example");
     await sql`update directus_users set role = ${role} where id = ${staff.id}`;
+    named.push(staff.id);
     const { browser } = await byPassword(staff);
     const reset = () =>
       call(
@@ -2013,6 +2021,49 @@ const suite = (way: Way) => () => {
     await sql`update auth_session set second_step_at = now() - interval '9 days'
       where user_id = ${staff.id}`;
     expect((await reset()).body.code).toBe("two_step.code_needed");
+  });
+
+  /** A staff administrator, not yet named for resets. */
+  const administrator = async (email: string) => {
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    const who = await person(email);
+    await sql`update directus_users set role = ${role} where id = ${who.id}`;
+    return who;
+  };
+  const resetBySupport = (browser: Browser, email: string) =>
+    call(
+      browser,
+      "POST",
+      "/api/v2/admin/people/two-step/reset",
+      { email, confirm: email },
+      "cookie",
+    );
+
+  test("only staff named for it reset someone's two-step", async () => {
+    const s = await setting("named-reset");
+    await setUp(s.member);
+    const colleague = await administrator("colleague@named-reset-staff.example");
+    const other = await administrator("other@named-reset-staff.example");
+    const [first, second] = [await setUp(colleague), await setUp(other)];
+    await sql`update auth_two_factor set set_up_at = now() - interval '8 days'
+      where user_id in ${sql([colleague.id, other.id])}`;
+    const refused = async (browser: Browser) => {
+      // The answer is the same whether or not the address has an account.
+      for (const email of [s.member.email, "nobody@example.org"]) {
+        const res = await resetBySupport(browser, email);
+        expect([res.status, res.body.code]).toEqual([403, "two_step.reset_not_named"]);
+      }
+    };
+    // Nobody is named where the setting is unset.
+    named.length = 0;
+    await refused(first);
+    await refused(second);
+    named.push(colleague.id);
+    await refused(second);
+    const [account] = await sql`select two_factor_enabled from auth_user where id = ${s.member.id}`;
+    expect(account?.two_factor_enabled).toBe(true);
+    expect((await resetBySupport(first, s.member.email)).status).toBe(200);
   });
 
   test("turning two-step off in account settings counts wrong codes like the other route", async () => {

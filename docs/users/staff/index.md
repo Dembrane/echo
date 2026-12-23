@@ -23,6 +23,7 @@ New to the console? Start with [the staff console](./admin-panel-overview.md).
 | Build a demo, send an offer, follow signing, tasks and questions | [Customer accounts](./customer-accounts.md) |
 | Triage, answer and resolve customer support tickets | [Support tickets](./support-tickets.md) |
 | Look inside a customer's workspace to help them | [Support access](./support-access.md) |
+| Reset the two-step sign-in of someone who lost it | [Reset two-step sign-in](./two-step-reset.md) |
 | Schedule a training and grant licences | [Trainings and licences](./trainings-and-licences.md) |
 
 ## Related

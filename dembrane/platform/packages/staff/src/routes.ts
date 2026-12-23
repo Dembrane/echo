@@ -80,6 +80,8 @@ export interface StaffRouteDeps {
   };
   /** Two-step sign-in, which tenancy owns. Without it, the reset answers 503. */
   readonly twoStep?: {
+    /** The sign-in accounts the deployment names to reset someone's two-step. */
+    readonly namedToReset: readonly string[];
     find(email: string): Promise<SupportPerson | null>;
     /** Whether the code a sign-in gave at `givenAt` still counts for this account. */
     passedCode(accountId: string, givenAt: Date | null): Promise<boolean>;
@@ -511,6 +513,9 @@ export function staffRoutes(deps: StaffRouteDeps) {
     if (!hasStaffPolicy(requireUser(c), "staff:privacy"))
       throw new ForbiddenError("access.staff_only");
     if (!deps.twoStep) throw new UnavailableError("internal.unavailable");
+    // Of those, only the accounts the deployment names; where it names none, nobody.
+    if (!deps.twoStep.namedToReset.includes(requireUser(c).directusUserId))
+      throw new ForbiddenError("two_step.reset_not_named");
     const given = c.get("session")?.secondStepAt ?? null;
     if (!(await deps.twoStep.passedCode(requireUser(c).directusUserId, given)))
       throw new ForbiddenError("two_step.code_needed");

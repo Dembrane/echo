@@ -148,6 +148,7 @@ Concise facts, limits, roles and settings for every capability ([full feature ca
 - [Managed billing](./users/staff/managed-and-offline-billing.md)
 - [Usage, billing and payments](./users/staff/usage-and-billing-rollup.md)
 - [Support access](./users/staff/support-access.md)
+- [Reset two-step sign-in](./users/staff/two-step-reset.md)
 - [Trainings and licences](./users/staff/trainings-and-licences.md)
 
 ### Internal developers: working on the codebase

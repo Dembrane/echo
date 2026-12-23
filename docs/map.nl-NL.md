@@ -148,6 +148,7 @@ Beknopte feiten, limieten, rollen en instellingen voor elke functie ([volledige 
 - [Beheerde facturatie](./users/staff/managed-and-offline-billing.nl-NL.md)
 - [Gebruik, facturatie en betalingen](./users/staff/usage-and-billing-rollup.nl-NL.md)
 - [Supporttoegang](./users/staff/support-access.nl-NL.md)
+- [Tweestapsverificatie resetten](./users/staff/two-step-reset.nl-NL.md)
 - [Trainingen en licenties](./users/staff/trainings-and-licences.nl-NL.md)
 
 ### Interne ontwikkelaars: werken aan de codebase

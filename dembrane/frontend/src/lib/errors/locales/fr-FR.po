@@ -589,6 +589,11 @@ msgid "error.two_step.reset_elsewhere"
 msgstr "Seul le support dembrane peut réinitialiser la connexion en deux étapes de cette personne."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_not_named"
+msgstr "Seuls des collègues désignés chez dembrane peuvent réinitialiser la connexion en deux étapes. Demandez à l'un d'eux."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.create_admin_only"
 msgstr "Seuls les administrateurs et les propriétaires de l'organisation peuvent créer des espaces de travail ici."

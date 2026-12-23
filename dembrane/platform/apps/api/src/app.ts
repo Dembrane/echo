@@ -352,6 +352,7 @@ export function buildApp(deps: Deps) {
           stopRequiringSignIn(deps.db, queueSink(deps.queue), orgId, now),
       },
       twoStep: {
+        namedToReset: deps.config.support.twoStepResetAccounts,
         find: (email) => findTwoStepPerson(deps.db, email),
         passedCode: (accountId, givenAt) => passedCode(deps.db, accountId, givenAt),
         setUpRecently: (accountId, days, now) => setUpWithin(deps.db, accountId, days, now),

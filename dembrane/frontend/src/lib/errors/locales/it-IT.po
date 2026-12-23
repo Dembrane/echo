@@ -589,6 +589,11 @@ msgid "error.two_step.reset_elsewhere"
 msgstr "Solo il supporto dembrane può reimpostare la verifica in due passaggi di questa persona."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_not_named"
+msgstr "Solo i colleghi designati di dembrane possono reimpostare la verifica in due passaggi. Chiedi a uno di loro."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.create_admin_only"
 msgstr "Solo gli amministratori e i proprietari dell'organizzazione possono creare spazi di lavoro qui."

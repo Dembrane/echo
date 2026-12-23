@@ -28,6 +28,11 @@ export const two_step = {
 		message:
 			"Only dembrane support can reset this person's two-step sign-in.",
 	}),
+	"two_step.reset_not_named": msg({
+		id: "error.two_step.reset_not_named",
+		message:
+			"Only named colleagues at dembrane can reset two-step sign-in. Ask one of them.",
+	}),
 	"two_step.reset_self": msg({
 		id: "error.two_step.reset_self",
 		message: "Change your own two-step sign-in in your account settings.",

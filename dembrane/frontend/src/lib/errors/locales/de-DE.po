@@ -589,6 +589,11 @@ msgid "error.two_step.reset_elsewhere"
 msgstr "Nur der dembrane-Support kann die Zwei-Faktor-Anmeldung dieser Person zurücksetzen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/two_step.ts
+msgid "error.two_step.reset_not_named"
+msgstr "Nur dafür benannte Kolleginnen und Kollegen bei dembrane können die Zwei-Faktor-Anmeldung zurücksetzen. Bitte eine dieser Personen darum."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.create_admin_only"
 msgstr "Nur Administratoren und Eigentümer der Organisation können hier Arbeitsbereiche erstellen."

@@ -17,6 +17,11 @@ const list = z.union([
   ),
 ]);
 
+/** Sign-in account ids, comma-separated or listed. Empty names nobody. */
+const accountIds = z
+  .union([z.array(z.string()).max(0), list])
+  .pipe(z.array(z.uuid().transform((v) => v.toLowerCase())));
+
 /**
  * Every setting echo reads, declared once. A namespace adds its section here when it
  * moves over; code reads `config.<section>.<key>`, so an undeclared key is a type error.
@@ -635,6 +640,10 @@ export const schema = defineSchema({
     defaultAssigneeEmail: key("SUPPORT_DEFAULT_ASSIGNEE_EMAIL", z.email().optional(), {
       description:
         "Email of the staff member every new support ticket is assigned to, from any source. Must be active staff in this deployment; otherwise, or unset, new tickets stay unassigned.",
+    }),
+    twoStepResetAccounts: key("STAFF_TWO_STEP_RESET_ACCOUNTS", accountIds.default([]), {
+      description:
+        "Sign-in account ids (uuids, comma-separated) of the staff who may reset another person's two-step sign-in from dembrane support. Each still needs staff rights and their own two-step, set up at least 7 days. Unset or empty: nobody may. An organisation's own owners and admins are not affected.",
     }),
   },
   site: {

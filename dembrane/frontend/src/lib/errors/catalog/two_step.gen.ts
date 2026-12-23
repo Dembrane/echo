@@ -33,6 +33,12 @@ export const two_step = {
     description:
       "Confirming that a provider asks for a second step, for a provider the organisation has not connected.",
   },
+  "two_step.reset_not_named": {
+    action: "none",
+    detail: "Only named colleagues at dembrane can reset two-step sign-in. Ask one of them",
+    description:
+      "A staff member who is not listed in STAFF_TWO_STEP_RESET_ACCOUNTS resetting someone's two-step.",
+  },
   "two_step.reset_self": {
     action: "none",
     detail: "Change your own two-step sign-in in your account settings",
