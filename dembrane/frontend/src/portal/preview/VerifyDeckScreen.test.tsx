@@ -199,18 +199,17 @@ it("opens directly on the title without a highlight", async () => {
 	expect(screen.queryByTestId("portal-receipt-start-button")).toBeNull();
 });
 
-// The deck's example wording is hand-written; only a Try it result is the model's.
-it("tags no example summary as Generated", async () => {
-	renderDeck("verify-summary");
-	const summary = await screen.findByTestId("portal-receipt-card-summary");
-	expect(summary.querySelector("[data-model-label]")).toBeNull();
-});
-
-it("tags no example title as Generated", async () => {
-	renderDeck("verify-title");
-	const title = await screen.findByTestId("portal-receipt-card-title");
-	expect(title.querySelector("[data-model-label]")).toBeNull();
-});
+// The preview shows what a participant sees: the model wrote the first version.
+it.each(["title", "summary"] as const)(
+	"tags the example %s as Generated",
+	async (block) => {
+		renderDeck(`verify-${block}`);
+		const card = await screen.findByTestId(`portal-receipt-card-${block}`);
+		expect(card.querySelector("[data-model-label]")?.textContent).toBe(
+			"Generated",
+		);
+	},
+);
 
 it("tags the summary a Try it run wrote as Generated", async () => {
 	renderDeck("verify-summary", {

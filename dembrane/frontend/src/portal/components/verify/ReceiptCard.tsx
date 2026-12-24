@@ -532,11 +532,11 @@ export const ReceiptCard = ({
 		item.last_source === "voice_revise" &&
 		!!item.previous &&
 		!reviseChangedNothing(item);
-	// A title or summary in the model's own wording, as it stands. A Rewrite or an edit
-	// ends it. A popcorn can quote the participant word for word; who took part holds
-	// the host's fields.
+	// The model wrote a title or summary, and a Rewrite too, until someone edits it by
+	// hand. A popcorn can quote the participant word for word; who took part holds the
+	// host's fields.
 	const generated =
-		(item.last_source === "ai_fast" || item.last_source === "ai_pro") &&
+		item.last_source !== "manual_edit" &&
 		(item.block === "title" || item.block === "summary");
 	const before = revised && item.previous ? wordingText(item.previous) : null;
 	// A revised Summary shows its changes in place until "Clean view".
@@ -589,8 +589,8 @@ export const ReceiptCard = ({
 						<Kicker item={headingItem(item, draft)} />
 						{intent && (intent === "right" || canRevise) ? (
 							<Stamp intent={intent} />
-						) : revised && !editing ? (
-							<Group gap="xs" wrap="nowrap" align="center">
+						) : editing ? null : (
+							<Group gap="xs" justify="flex-end" align="center">
 								{inlineDiff && (
 									<Button
 										variant="subtle"
@@ -611,17 +611,18 @@ export const ReceiptCard = ({
 										)}
 									</Button>
 								)}
-								<Text
-									size="xs"
-									className="inline-flex items-center bg-[var(--app-action-tint)] px-1"
-								>
-									<Trans id="participant.receipt.card.updated_tag">
-										Updated
-									</Trans>
-								</Text>
+								{revised && !inlineDiff && (
+									<Text
+										size="xs"
+										className="inline-flex items-center bg-[var(--app-action-tint)] px-1"
+									>
+										<Trans id="participant.receipt.card.updated_tag">
+											Updated
+										</Trans>
+									</Text>
+								)}
+								{generated && <GeneratedTag />}
 							</Group>
-						) : (
-							generated && !editing && <GeneratedTag />
 						)}
 					</Group>
 					{body}

@@ -70,13 +70,14 @@ it("tags a card the model wrote as Generated", () => {
 	expect(card(title("ai_pro"))?.textContent).toBe("Generated");
 });
 
-it("drops the tag once the participant edits or rewrites the card", () => {
+it("keeps the tag through a Rewrite and drops it once someone edits by hand", () => {
+	for (const text of ["Market day", "Market square"]) {
+		expect(
+			card({ ...title("voice_revise"), previous: { text } })?.textContent,
+		).toBe("Generated");
+		cleanup();
+	}
 	expect(card(title("manual_edit"))).toBeNull();
-	cleanup();
-	// A Rewrite that changed nothing shows no Updated tag either.
-	expect(
-		card({ ...title("voice_revise"), previous: { text: "Market day" } }),
-	).toBeNull();
 	cleanup();
 	expect(card(title("ai_fast"), { text: "Market day" })).toBeNull();
 });

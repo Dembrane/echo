@@ -705,7 +705,7 @@ it("tries again every 8 seconds while recording, through a ticking recording tim
 	}
 });
 
-it("shows a voice rewrite: the Updated tag, what changed, and who took part", async () => {
+it("shows a voice rewrite: what changed, and who took part", async () => {
 	const stamp = "2026-12-03T10:00:00.000Z";
 	server.s.exists = true;
 	server.s.blocks = ["title", "summary", "popcorns"];
@@ -732,7 +732,8 @@ it("shows a voice rewrite: the Updated tag, what changed, and who took part", as
 	renderDeck(outlet(), false);
 
 	const card = await screen.findByTestId("portal-receipt-card-summary");
-	expect(screen.getByText("Updated")).toBeTruthy();
+	// The changes and their Clean view button say it was updated; no tag repeats it.
+	expect(screen.queryByText("Updated")).toBeNull();
 	// The changes are marked in place on arrival, in reading order.
 	const diff = screen.getByTestId("portal-receipt-diff");
 	expect(diff.textContent?.replace(/\s+/g, " ").trim()).toBe(
