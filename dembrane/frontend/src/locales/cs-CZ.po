@@ -168,6 +168,16 @@ msgstr "Vítejte zpět"
 #~ msgid "participant.receipt.action.keep"
 #~ msgstr "Ponechat"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx
+#~ msgid "participant.receipt.card.updated_tag"
+#~ msgstr "Aktualizováno"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+#~ msgid "participant.receipt.source.no_change"
+#~ msgstr "Beze změny"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} pozastaveno"
@@ -6116,6 +6126,11 @@ msgstr "Upravte si zobrazované jméno a nahrajte, ořízněte nebo odeberte sv�
 msgid "edited"
 msgstr "upraveno"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.edited"
+msgstr "Upraveno"
+
 #. placeholder {0}: formatRelative( new Date(project.updated_at ?? new Date()), new Date(), )
 #: src/components/project/ProjectListItem.tsx
 #: src/components/project/PinnedProjectCard.tsx
@@ -6638,6 +6653,11 @@ msgstr "Externals only exist inside a workspace. Pick at least one to send the i
 #: src/components/training/RequestTrainingModal.tsx
 msgid "Extra participants"
 msgstr "Další účastníci"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.extracted"
+msgstr "Vybráno"
 
 #: src/components/results/curate/ArgumentsTab.tsx
 msgid "Fact-check"
@@ -10076,6 +10096,7 @@ msgid "participant.onboarding.no.card"
 msgstr "Pro aktuální jazyk a sekci není k dispozici žádná karta."
 
 #: src/routes/project/canvas/CanvasRoute.tsx
+#: src/portal/components/frame/GeneratedTag.tsx
 msgid "No change"
 msgstr "Beze změny"
 
@@ -13999,6 +14020,11 @@ msgstr "Přepisuje se {0}"
 #: src/portal/components/verify/ReceiptDeck.tsx
 msgid "participant.receipt.explainer.heading"
 msgstr "Přepisování {label} na pozadí"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.rewritten"
+msgstr "Přepsáno"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Right-click to highlight"
@@ -18480,11 +18506,6 @@ msgstr "Aktualizovat výsledky"
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Update rhythm"
 msgstr "Interval aktualizace"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx
-msgid "participant.receipt.card.updated_tag"
-msgstr "Aktualizováno"
 
 #: src/features/support/parts.tsx
 #: src/components/chat/InsightNoteCard.tsx

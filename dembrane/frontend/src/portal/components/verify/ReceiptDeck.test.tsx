@@ -732,8 +732,9 @@ it("shows a voice rewrite: what changed, and who took part", async () => {
 	renderDeck(outlet(), false);
 
 	const card = await screen.findByTestId("portal-receipt-card-summary");
-	// The changes and their Clean view button say it was updated; no tag repeats it.
-	expect(screen.queryByText("Updated")).toBeNull();
+	expect(card.querySelector("[data-model-label]")?.textContent).toBe(
+		"Rewritten",
+	);
 	// The changes are marked in place on arrival, in reading order.
 	const diff = screen.getByTestId("portal-receipt-diff");
 	expect(diff.textContent?.replace(/\s+/g, " ").trim()).toBe(
@@ -796,7 +797,9 @@ it("says no change was heard when a Revise brings back the same wording", async 
 				"No change heard yet. Say what should change, then tap Rewrite.",
 			),
 		);
-		expect(screen.queryByText("Updated")).toBeNull();
+		expect(card.querySelector("[data-model-label]")?.textContent).toBe(
+			"No change",
+		);
 		expect(screen.queryByText(/Previously/)).toBeNull();
 		expect(screen.getByTestId("portal-receipt-status").textContent).toBe("");
 	} finally {
@@ -815,7 +818,9 @@ it("says so on the card when a Revise fails", async () => {
 				"Could not update this card just now. Tap Rewrite again, or tap Edit.",
 			),
 		);
-		expect(screen.queryByText("Updated")).toBeNull();
+		expect(card.querySelector("[data-model-label]")?.textContent).toBe(
+			"Generated",
+		);
 		// Edit clears the note: it does not come back on Cancel.
 		fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
 		fireEvent.click(screen.getByTestId("portal-receipt-cancel-button"));

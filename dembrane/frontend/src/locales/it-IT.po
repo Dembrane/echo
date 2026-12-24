@@ -168,6 +168,16 @@ msgstr "Bentornato"
 #~ msgid "participant.receipt.action.keep"
 #~ msgstr "Tieni"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx
+#~ msgid "participant.receipt.card.updated_tag"
+#~ msgstr "Aggiornato"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+#~ msgid "participant.receipt.source.no_change"
+#~ msgstr "Nessuna modifica"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} trattenuti"
@@ -6116,6 +6126,11 @@ msgstr "Modifica il tuo nome visualizzato e carica, ritaglia o rimuovi l'immagin
 msgid "edited"
 msgstr "modificato"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.edited"
+msgstr "Modificato"
+
 #. placeholder {0}: formatRelative( new Date(project.updated_at ?? new Date()), new Date(), )
 #: src/components/project/ProjectListItem.tsx
 #: src/components/project/PinnedProjectCard.tsx
@@ -6638,6 +6653,11 @@ msgstr "Gli utenti esterni esistono solo all'interno di uno spazio di lavoro. Se
 #: src/components/training/RequestTrainingModal.tsx
 msgid "Extra participants"
 msgstr "Partecipanti extra"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.extracted"
+msgstr "Estratto"
 
 #: src/components/results/curate/ArgumentsTab.tsx
 msgid "Fact-check"
@@ -10076,6 +10096,7 @@ msgid "participant.onboarding.no.card"
 msgstr "Nessuna scheda disponibile per la lingua e la sezione attuali."
 
 #: src/routes/project/canvas/CanvasRoute.tsx
+#: src/portal/components/frame/GeneratedTag.tsx
 msgid "No change"
 msgstr "Nessuna modifica"
 
@@ -13999,6 +14020,11 @@ msgstr "Riformulazione di {0}"
 #: src/portal/components/verify/ReceiptDeck.tsx
 msgid "participant.receipt.explainer.heading"
 msgstr "Riscrivendo {label} in background"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.rewritten"
+msgstr "Riscritto"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Right-click to highlight"
@@ -18480,11 +18506,6 @@ msgstr "Aggiorna risultati"
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Update rhythm"
 msgstr "Frequenza di aggiornamento"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx
-msgid "participant.receipt.card.updated_tag"
-msgstr "Aggiornato"
 
 #: src/features/support/parts.tsx
 #: src/components/chat/InsightNoteCard.tsx

@@ -168,6 +168,16 @@ msgstr "Willkommen zurück"
 #~ msgid "participant.receipt.action.keep"
 #~ msgstr "Behalten"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx
+#~ msgid "participant.receipt.card.updated_tag"
+#~ msgstr "Aktualisiert"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+#~ msgid "participant.receipt.source.no_change"
+#~ msgstr "Keine Änderung"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} zurückgehalten"
@@ -6116,6 +6126,11 @@ msgstr "Bearbeite deinen Anzeigenamen und lade ein Profilbild hoch, schneide es 
 msgid "edited"
 msgstr "bearbeitet"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.edited"
+msgstr "Bearbeitet"
+
 #. placeholder {0}: formatRelative( new Date(project.updated_at ?? new Date()), new Date(), )
 #: src/components/project/ProjectListItem.tsx
 #: src/components/project/PinnedProjectCard.tsx
@@ -6638,6 +6653,11 @@ msgstr "Externe existieren nur innerhalb eines Arbeitsbereichs. Wähle mindesten
 #: src/components/training/RequestTrainingModal.tsx
 msgid "Extra participants"
 msgstr "Zusätzliche Teilnehmer"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.extracted"
+msgstr "Extrahiert"
 
 #: src/components/results/curate/ArgumentsTab.tsx
 msgid "Fact-check"
@@ -10076,6 +10096,7 @@ msgid "participant.onboarding.no.card"
 msgstr "Für die aktuelle Sprache und den aktuellen Abschnitt ist keine Karte verfügbar."
 
 #: src/routes/project/canvas/CanvasRoute.tsx
+#: src/portal/components/frame/GeneratedTag.tsx
 msgid "No change"
 msgstr "Keine Änderung"
 
@@ -13999,6 +14020,11 @@ msgstr "{0} wird umgeschrieben"
 #: src/portal/components/verify/ReceiptDeck.tsx
 msgid "participant.receipt.explainer.heading"
 msgstr "{label} wird im Hintergrund überarbeitet"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.rewritten"
+msgstr "Umformuliert"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Right-click to highlight"
@@ -18478,11 +18504,6 @@ msgstr "Ergebnisse aktualisieren"
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Update rhythm"
 msgstr "Rhythmus aktualisieren"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx
-msgid "participant.receipt.card.updated_tag"
-msgstr "Aktualisiert"
 
 #: src/features/support/parts.tsx
 #: src/components/chat/InsightNoteCard.tsx
