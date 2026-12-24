@@ -1206,15 +1206,3 @@
 :root [data-portal-frame] .mantine-Tabs-tab[data-active] {
   border-bottom-color: currentColor;
 }
-
-/* The brand's cyan marks only the Generated tag (GeneratedTag.tsx), on a card
- * the language model wrote. Labels, steps and tabs stay neutral. On paper use
- * graphite lettering on the accent, as with the mauve Beta tag. */
-:root [data-model-label] {
-  color: var(--mantine-color-graphite-6);
-  background: var(--mantine-color-cyan-6);
-}
-[data-mantine-color-scheme="dark"] [data-model-label] {
-  color: var(--mantine-color-cyan-6);
-  background: transparent;
-}

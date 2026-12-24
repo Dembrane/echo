@@ -1,16 +1,17 @@
 import { Trans } from "@lingui/react/macro";
-import { Badge } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { SparkleIcon } from "@phosphor-icons/react";
 
-/** The brand teal marks only this tag, on a card the language model wrote as it stands. */
+/** Says that the language model wrote a card as it stands. Muted, so the card's own text leads. */
 export const GeneratedTag = () => (
-	<Badge
+	<Text
 		data-model-label
-		color="cyan"
-		ms="auto"
-		className="shrink-0"
-		leftSection={<SparkleIcon size={16} weight="light" aria-hidden />}
+		component="span"
+		size="sm"
+		c="dimmed"
+		className="ms-auto inline-flex shrink-0 items-center gap-1"
 	>
+		<SparkleIcon size={16} weight="light" aria-hidden />
 		<Trans id="participant.talk.source.generated">Generated</Trans>
-	</Badge>
+	</Text>
 );

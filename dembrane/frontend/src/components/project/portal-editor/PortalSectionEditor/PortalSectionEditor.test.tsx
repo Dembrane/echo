@@ -1253,7 +1253,7 @@ describe("Playlist", () => {
 			]
 		)[0].payload;
 	};
-	it("draws Explore and Verify as plain steps, without the Generated teal", () => {
+	it("draws Explore and Verify as plain steps, without the Generated tag", () => {
 		const { container } = renderPage("explore", "mode", {
 			is_get_reply_enabled: true,
 			is_verify_enabled: true,

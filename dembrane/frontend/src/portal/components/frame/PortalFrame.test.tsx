@@ -166,7 +166,7 @@ it("opens the public plan in order without losing a draft or changing the record
 		"MapAvailable if you approve key points.",
 		"Create a dembrane portal",
 	]);
-	// Explore and Verify are steps like the others, without the Generated teal.
+	// Explore and Verify are steps like the others, without the Generated tag.
 	expect(agenda.querySelector("[data-model-label]")).toBeNull();
 	expect(screen.queryByRole("textbox")).toBeNull();
 	expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
