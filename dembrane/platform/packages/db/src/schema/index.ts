@@ -3004,6 +3004,30 @@ export const project_map_story_revision = pgTable(
   ],
 );
 
+// What a line on the host's Map stands for. The key is a hash of the two
+// wordings: no participant text here, and new wording is read again.
+export const project_map_link = pgTable(
+  "project_map_link",
+  {
+    project_id: uuid().notNull(),
+    link_key: text().notNull(),
+    kind: text().notNull(),
+    created_at: timestamp({ withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  },
+  (t): PgTableExtraConfigValue[] => [
+    primaryKey({ columns: [t.project_id, t.link_key] }),
+    foreignKey({
+      columns: [t.project_id],
+      foreignColumns: [project.id],
+      name: "project_map_link_project_foreign",
+    }).onDelete("cascade"),
+    check(
+      "project_map_link_kind",
+      sql`${t.kind} in ('duplicate', 'strong', 'long_shot', 'negation')`,
+    ),
+  ],
+);
+
 export const project_chat = pgTable(
   "project_chat",
   {

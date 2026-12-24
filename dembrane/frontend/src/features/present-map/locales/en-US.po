@@ -218,6 +218,10 @@ msgstr "Add views"
 msgid "Add views with at least three different verified key points."
 msgstr "Add views with at least three different verified key points."
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "AI compares the words at both ends of a line. Check them before you rely on a mark."
+msgstr "AI compares the words at both ends of a line. Check them before you rely on a mark."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "All groups"
 msgstr "All groups"
@@ -608,6 +612,10 @@ msgstr "Draft a follow-up in Ask"
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Drag to move, pinch or scroll to zoom."
 
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Duplicate"
+msgstr "Duplicate"
+
 #: src/features/present-map/presentation/Popcorn.tsx
 msgid "Each colour is a conversation. Quotation marks mean the words match the transcript. Other phrases may be paraphrases."
 msgstr "Each colour is a conversation. Quotation marks mean the words match the transcript. Other phrases may be paraphrases."
@@ -871,6 +879,10 @@ msgstr "Live phrases"
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Local Map"
 msgstr "Local Map"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Long shot"
+msgstr "Long shot"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
@@ -1139,6 +1151,10 @@ msgstr "Open slides"
 #: src/features/present-map/stakeholders/relationship.ts
 msgid "Opportunity"
 msgstr "Opportunity"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Opposites"
+msgstr "Opposites"
 
 #: src/features/present-map/workspace/ReportDraft.tsx
 msgid "Optional"
@@ -1632,6 +1648,10 @@ msgstr "Slide {0} of {length}"
 msgid "Slides"
 msgstr "Slides"
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Some lines have not been compared yet. They are plain too."
+msgstr "Some lines have not been compared yet. They are plain too."
+
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Some of this view is private. Choose points cleared for the room to preview them before presenting."
 msgstr "Some of this view is private. Choose points cleared for the room to preview them before presenting."
@@ -1749,6 +1769,10 @@ msgstr "Stop"
 #: src/features/present-map/stakeholders/relationship.ts
 msgid "Strained"
 msgstr "Strained"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Strong tie"
+msgstr "Strong tie"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx

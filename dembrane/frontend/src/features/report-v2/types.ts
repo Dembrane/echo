@@ -25,6 +25,7 @@ import type {
 	ViewId,
 	ViewSpec,
 } from "./contract/contract.gen";
+import type { LinkKind } from "./contract/present-map.gen";
 import type { TagTokenName } from "./engine/tokens";
 
 export type {
@@ -338,6 +339,8 @@ export interface EngineView {
 	refitOnResize?: boolean;
 	/** Draw dots at overview zoom and accent this set consistently across views. */
 	markers?: ReadonlySet<string>;
+	/** What a tree edge stands for, by `pairKey`. An edge without a kind is a plain line. */
+	linkKinds?: ReadonlyMap<string, LinkKind>;
 	entityMode: EntityMode;
 	/** Types of card the building block places but the reader switched off. */
 	hiddenTypes?: readonly NodeType[];

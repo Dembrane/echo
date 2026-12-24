@@ -1,5 +1,6 @@
 import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
 import { type Env, requireUser, type Signed } from "@dembrane/http";
+import type { Completer } from "@dembrane/llm";
 import {
   allows,
   dispatchNow,
@@ -16,7 +17,8 @@ import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { PresentRoutesDeps } from "../routes";
-import { MapFocus, type MapStoryStep } from "./contract";
+import { MapFocus, MapLinksRequest, type MapStoryStep } from "./contract";
+import { linkKinds } from "./links";
 import { type PresentationSources, projectResults } from "./projection";
 
 import { projectCitations } from "./stakeholders";
@@ -33,6 +35,8 @@ const reportRequest = z.strictObject({
 
 export interface PilotDeps {
   readonly projects: readonly string[];
+  /** Reads what each link on the host's Map stands for. */
+  readonly completer?: Completer;
   readonly createReport?: (
     projectId: string,
     who: Signed,
@@ -110,6 +114,28 @@ export function pilotRoutes(d: PresentRoutesDeps) {
     ]);
     return projectResults(sources, deck, "host", false);
   };
+  // Private like the citation grid: the room's Map never carries these readings.
+  app.post("/links", bodyLimit({ maxSize: 200_000 }), async (c) => {
+    const auth = await authorize(c);
+    const input = MapLinksRequest.safeParse(await c.req.json<unknown>().catch(() => null));
+    if (!input.success) throw new ValidationError("map.invalid_request");
+    const { id, pilot } = auth;
+    return c.json(
+      await linkKinds(
+        {
+          db: d.db,
+          completer: pilot.completer,
+          logger: d.logger,
+          mayRead: async () =>
+            (await popcornAllowance(d.db).admit(id, d.now())) &&
+            (await d.limiter.allow({ name: "map:links", capacity: 60, windowSeconds: 60 }, id)),
+        },
+        id,
+        await hostSnapshot(auth),
+        input.data,
+      ),
+    );
+  });
   app.post("/chats/:chat/focus", bodyLimit({ maxSize: 400_000 }), async (c) => {
     const { who, pilot, project, id } = await authorize(c);
     const chat = c.req.param("chat");

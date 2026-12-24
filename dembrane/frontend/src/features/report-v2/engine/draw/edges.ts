@@ -1,6 +1,9 @@
+import type { LinkKind } from "../../contract/present-map.gen";
+import { CARD_BOXES, type CardBoxes } from "../../layout/compute";
 import type { EngineView, IndexEdge, MapIndex } from "../../types";
 import type { Camera, Size } from "../camera";
 import type { CanvasTokens } from "../tokens";
+import { markerRadius, showsDot } from "./nodes";
 
 export interface EdgePoint {
 	x: number;
@@ -35,7 +38,8 @@ export function createEdgeBuckets(): EdgeBuckets {
 
 const CULL_PAD = 40;
 
-function pairKey(a: string, b: string): string {
+/** One key for a pair, whichever end comes first. */
+export function pairKey(a: string, b: string): string {
 	return a < b ? `${a}\0${b}` : `${b}\0${a}`;
 }
 
@@ -56,6 +60,90 @@ function segmentVisible(
 		return false;
 	}
 	return true;
+}
+
+/** Screen pixels, so a mark reads the same at every zoom. */
+const MARK = { dash: 8, gap: 6, rail: 2, room: 28, tick: 8 };
+
+/** The part of the line from `a` to `b` that no card covers and the stage shows, as fractions. */
+function clearSpan(
+	a: EdgePoint,
+	b: EdgePoint,
+	reach: (ux: number, uy: number) => number,
+	cam: Camera,
+	stage: Size,
+): [number, number] {
+	const dx = (b.x - a.x) * cam.k;
+	const dy = (b.y - a.y) * cam.k;
+	const length = Math.hypot(dx, dy);
+	if (length === 0) return [0, 0];
+	const covered = reach(Math.abs(dx) / length, Math.abs(dy) / length) / length;
+	let from = covered;
+	let to = 1 - covered;
+	for (const [start, delta, size] of [
+		[a.x * cam.k + cam.x, dx, stage.w],
+		[a.y * cam.k + cam.y, dy, stage.h],
+	]) {
+		if (delta === 0) continue;
+		const edges = [-start / delta, (size - start) / delta];
+		from = Math.max(from, Math.min(...edges));
+		to = Math.min(to, Math.max(...edges));
+	}
+	return [from, to];
+}
+
+/**
+ * The strokes of one link. They join the batch the plain line would have joined, so hover,
+ * selection and dimming look the same on every kind. Never repeated dashes: those already
+ * mean a highlighted pair outside the tree.
+ *
+ *   duplicate ══════   long_shot ── ─ ──   negation ──┤├──   strong and unread ──────
+ */
+function linkStrokes(
+	a: EdgePoint,
+	b: EdgePoint,
+	kind: LinkKind | undefined,
+	span: () => [number, number],
+	k: number,
+): Array<[EdgePoint, EdgePoint]> {
+	const dx = b.x - a.x;
+	const dy = b.y - a.y;
+	const length = Math.hypot(dx, dy) * k;
+	if (!kind || kind === "strong" || length === 0) return [[a, b]];
+	// `along` runs from one card to the other, `across` is in pixels beside the line.
+	const at = (along: number, across = 0): EdgePoint => ({
+		alpha: a.alpha,
+		x: a.x + dx * along - (dy / length) * across,
+		y: a.y + dy * along + (dx / length) * across,
+	});
+	if (kind === "duplicate")
+		return [
+			[at(0, -MARK.rail), at(1, -MARK.rail)],
+			[at(0, MARK.rail), at(1, MARK.rail)],
+		];
+	const [from, to] = span();
+	if ((to - from) * length < MARK.room) return [[a, b]];
+	const middle = (from + to) / 2;
+	const px = 1 / length;
+	if (kind === "long_shot") {
+		const half = (MARK.dash / 2) * px;
+		const outer = half + MARK.gap * px;
+		return [
+			[a, at(middle - outer)],
+			[at(middle - half), at(middle + half)],
+			[at(middle + outer), b],
+		];
+	}
+	const [left, right] = [
+		middle - (MARK.gap / 2) * px,
+		middle + (MARK.gap / 2) * px,
+	];
+	return [
+		[a, at(left)],
+		[at(left, -MARK.tick), at(left, MARK.tick)],
+		[at(right, -MARK.tick), at(right, MARK.tick)],
+		[at(right), b],
+	];
 }
 
 function strokeBatch(
@@ -120,6 +208,7 @@ export function drawEdges(
 	tokens: CanvasTokens,
 	edgesAlpha: number,
 	buckets: EdgeBuckets,
+	boxes: CardBoxes = CARD_BOXES,
 ): void {
 	buckets.dimmed.length = 0;
 	buckets.normal.length = 0;
@@ -236,6 +325,21 @@ export function drawEdges(
 		}
 	} else {
 		if (edgesAlpha > 0.01) {
+			const box =
+				view.entityMode === "popcorns" ? boxes.popcorn : boxes.conversation;
+			const dot =
+				view.markers &&
+				view.entityMode === "popcorns" &&
+				showsDot("popcorn", box.w * cam.k)
+					? markerRadius(box, cam.k)
+					: null;
+			// How far a card or its dot reaches along a line that leaves its centre.
+			const reach = (ux: number, uy: number) =>
+				dot ??
+				Math.min(
+					ux > 0 ? (box.w * cam.k) / 2 / ux : Number.POSITIVE_INFINITY,
+					uy > 0 ? (box.h * cam.k) / 2 / uy : Number.POSITIVE_INFINITY,
+				);
 			for (const edge of edges) {
 				const pa = positions.get(edge.a);
 				const pb = positions.get(edge.b);
@@ -243,21 +347,28 @@ export function drawEdges(
 				if (pa.alpha <= 0.05 || pb.alpha <= 0.05) continue;
 				if (!segmentVisible(pa, pb, cam, stage)) continue;
 
+				const strokes = linkStrokes(
+					pa,
+					pb,
+					view.linkKinds?.get(pairKey(edge.a, edge.b)),
+					() => clearSpan(pa, pb, reach, cam, stage),
+					cam.k,
+				);
 				if (
 					view.selectedId &&
 					(edge.a === view.selectedId || edge.b === view.selectedId)
 				) {
-					buckets.selected.push([pa, pb]);
+					buckets.selected.push(...strokes);
 				} else if (
 					hasActiveFilter &&
 					isProminent(edge.a) &&
 					isProminent(edge.b)
 				) {
-					buckets.highlighted.push([pa, pb]);
+					buckets.highlighted.push(...strokes);
 				} else if (hasActiveFilter) {
-					buckets.dimmed.push([pa, pb]);
+					buckets.dimmed.push(...strokes);
 				} else {
-					buckets.normal.push([pa, pb]);
+					buckets.normal.push(...strokes);
 				}
 			}
 		}

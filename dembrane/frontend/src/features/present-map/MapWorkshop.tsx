@@ -1078,6 +1078,7 @@ export function MapWorkshop({
 			{ask.host && ask.opened && createPortal(askPanel, ask.host)}
 			<PilotViewer
 				overviewKey={onStage ? `${savedViews.opened}/${sessionKey}` : undefined}
+				linksOf={onStage ? undefined : projectId}
 				snapshot={active}
 				view={view}
 				onChange={select}

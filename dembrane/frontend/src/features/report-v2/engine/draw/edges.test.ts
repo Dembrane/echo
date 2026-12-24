@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { LinkKind } from "../../contract/present-map.gen";
 import { tinyArtifact } from "../../contract/tiny.gen";
 import { buildIndex } from "../../model/index";
 import type { EngineView } from "../../types";
 import type { CanvasTokens } from "../tokens";
-import { createEdgeBuckets, drawEdges, type EdgePoint } from "./edges";
+import { createEdgeBuckets, drawEdges, type EdgePoint, pairKey } from "./edges";
 
 const TOKENS: CanvasTokens = {
 	action: "rgb(41, 87, 223)",
@@ -157,5 +158,97 @@ describe("drawEdges spotlit highlightEdges", () => {
 		expect(strokes[1].lineWidth).toBeCloseTo(2 / cam.k, 5);
 		expect(strokes[1].alpha).toBe(1);
 		expect(strokes[1].dash).toEqual([6 / cam.k, 4 / cam.k]);
+	});
+});
+
+describe("the kinds of a link", () => {
+	const index = buildIndex(tinyArtifact);
+	const edge = index.popcornEdges[0];
+	const stage = { h: 600, w: 1200 };
+	/** The strokes for one link between two cards `apart` pixels from centre to centre. */
+	const strokes = (
+		kind: LinkKind | undefined,
+		{ apart = 800, k = 1, x = 0, selected = false } = {},
+	) => {
+		const buckets = createEdgeBuckets();
+		drawEdges(
+			makeStrokeRecordingCtx().ctx,
+			[edge],
+			new Map([
+				[edge.a, { alpha: 1, x: 0, y: 0 }],
+				[edge.b, { alpha: 1, x: apart / k, y: 0 }],
+			]),
+			{
+				arrangeIds: null,
+				belowHorizon: "dim",
+				colorBy: "kind",
+				entityMode: "popcorns",
+				focusIds: null,
+				highlightEdges: [],
+				highlightIds: new Set(),
+				linkKinds: kind && new Map([[pairKey(edge.b, edge.a), kind]]),
+				matchIds: null,
+				selectedId: selected ? edge.a : null,
+				spotlightIds: [],
+				viewId: "connections",
+			},
+			null,
+			index,
+			{ k, x, y: 300 },
+			stage,
+			TOKENS,
+			1,
+			buckets,
+		);
+		const list = selected ? buckets.selected : buckets.normal;
+		// Back to pixels from the first card.
+		return list.map(([a, b]) =>
+			[a.x, a.y, b.x, b.y].map((v) => Math.round(v * k)),
+		);
+	};
+	const plain = [[0, 0, 800, 0]];
+
+	it("draws an unread link and a strong tie as the same plain line", () => {
+		expect(strokes(undefined)).toEqual(plain);
+		expect(strokes("strong")).toEqual(plain);
+	});
+
+	it("draws two rails for a duplicate, one short dash for a long shot and two ticks for opposites", () => {
+		expect(strokes("duplicate")).toEqual([
+			[0, -2, 800, -2],
+			[0, 2, 800, 2],
+		]);
+		expect(strokes("long_shot")).toEqual([
+			[0, 0, 390, 0],
+			[396, 0, 404, 0],
+			[410, 0, 800, 0],
+		]);
+		expect(strokes("negation")).toEqual([
+			[0, 0, 397, 0],
+			[397, -8, 397, 8],
+			[403, -8, 403, 8],
+			[403, 0, 800, 0],
+		]);
+	});
+
+	it("keeps a mark the same size at every zoom, and when an end is selected", () => {
+		expect(strokes("negation", { k: 0.4 })).toEqual(strokes("negation"));
+		expect(strokes("negation", { selected: true })).toEqual(
+			strokes("negation"),
+		);
+	});
+
+	it("centres the mark on the part of the line that is on screen", () => {
+		// The first card is 400 pixels off the left edge; its own box ends before that.
+		const [, tick] = strokes("negation", { x: -400 });
+		const middle = tick[0] + 3 - 400;
+		expect(middle).toBeGreaterThan(0);
+		expect(middle).toBeLessThan(400);
+		expect(middle).not.toBe(0);
+	});
+
+	it("leaves the line plain when the cards leave no room for a mark", () => {
+		expect(strokes("negation", { apart: 200 })).toEqual([[0, 0, 200, 0]]);
+		expect(strokes("long_shot", { apart: 200 })).toEqual([[0, 0, 200, 0]]);
 	});
 });

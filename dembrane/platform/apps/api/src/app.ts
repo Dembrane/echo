@@ -455,6 +455,7 @@ export function buildApp(deps: Deps) {
     map,
     pilot: {
       projects: deps.config.analysis.presentMapProjects,
+      completer,
       ...(deps.config.reports.enableReportV2 && {
         createReport: mapReportBuilder({
           ...deps,

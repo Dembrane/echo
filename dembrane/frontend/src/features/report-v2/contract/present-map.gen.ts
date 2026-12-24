@@ -171,3 +171,21 @@ export interface MapStorySummary {
 export interface MapStory extends MapStorySummary {
   steps: MapStoryStep[];
 }
+
+/** What a line on the Map stands for, read from the words at both ends. */
+export const LINK_KINDS = ["duplicate", "strong", "long_shot", "negation"] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+export const MapLinksRequest = z.strictObject({
+  entity: z.enum(["points", "conversations"]),
+  pairs: z
+    .array(z.tuple([pointId, pointId]))
+    .min(1)
+    .max(3000),
+});
+export type MapLinksRequest = z.infer<typeof MapLinksRequest>;
+/** Host-only, in the order of the request. Null when a link has not been read. */
+export interface MapLinkKinds {
+  kinds: (LinkKind | null)[];
+  /** More links are waiting. Ask again for the next ones. */
+  more: boolean;
+}

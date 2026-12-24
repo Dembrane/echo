@@ -204,7 +204,9 @@ describe("the private Map", () => {
 				);
 			}
 			expect(bff.put).not.toHaveBeenCalled();
-			expect(bff.post).not.toHaveBeenCalled();
+			// Comparing the links on the Map is a read. Nothing else is posted.
+			for (const [path] of vi.mocked(bff.post).mock.calls)
+				expect(path).toMatch(/\/links$/);
 		},
 	);
 	it("keeps an Ask proposal in its own project", async () => {

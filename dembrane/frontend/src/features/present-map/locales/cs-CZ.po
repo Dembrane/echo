@@ -218,6 +218,10 @@ msgstr "Přidat zobrazení"
 msgid "Add views with at least three different verified key points."
 msgstr "Přidejte zobrazení s alespoň třemi různými ověřenými klíčovými body."
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "AI compares the words at both ends of a line. Check them before you rely on a mark."
+msgstr "AI porovnává slova na obou koncích čáry. Než se na značku spolehnete, zkontrolujte je."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "All groups"
 msgstr "Všechny skupiny"
@@ -608,6 +612,10 @@ msgstr "Připravit doplňující otázku v Ask"
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Tažením se posunete, dvěma prsty nebo kolečkem změníte měřítko."
 
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Duplicate"
+msgstr "Duplicita"
+
 #: src/features/present-map/presentation/Popcorn.tsx
 msgid "Each colour is a conversation. Quotation marks mean the words match the transcript. Other phrases may be paraphrases."
 msgstr "Každá barva představuje jeden rozhovor. Slova v uvozovkách přesně odpovídají přepisu. Ostatní výroky mohou být parafrázované."
@@ -871,6 +879,10 @@ msgstr "Živé výroky"
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Local Map"
 msgstr "Místní mapa"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Long shot"
+msgstr "Vzdálená souvislost"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
@@ -1139,6 +1151,10 @@ msgstr "Otevřít snímky"
 #: src/features/present-map/stakeholders/relationship.ts
 msgid "Opportunity"
 msgstr "Příležitost"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Opposites"
+msgstr "Protiklady"
 
 #: src/features/present-map/workspace/ReportDraft.tsx
 msgid "Optional"
@@ -1632,6 +1648,10 @@ msgstr "Snímek {0} z {length}"
 msgid "Slides"
 msgstr "Snímky"
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Some lines have not been compared yet. They are plain too."
+msgstr "Některé čáry ještě nebyly porovnány. I ty jsou obyčejné."
+
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Some of this view is private. Choose points cleared for the room to preview them before presenting."
 msgstr "Část tohoto zobrazení je soukromá. Vyberte body schválené pro publikum a před prezentací si je prohlédněte."
@@ -1749,6 +1769,10 @@ msgstr "Zastavit"
 #: src/features/present-map/stakeholders/relationship.ts
 msgid "Strained"
 msgstr "Napjaté"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Strong tie"
+msgstr "Silná souvislost"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx
