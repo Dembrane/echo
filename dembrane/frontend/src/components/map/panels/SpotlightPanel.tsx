@@ -217,7 +217,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 			className="flex h-full min-h-0 flex-col"
 			aria-label={t`Spotlight`}
 		>
-			<PanelHeader title={<Trans>Spotlight</Trans>} dotClassName="bg-cyan" />
+			<PanelHeader title={<Trans>Spotlight</Trans>} />
 
 			{cluster ? (
 				<ClusterSummary

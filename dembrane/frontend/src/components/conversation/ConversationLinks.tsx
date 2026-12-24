@@ -113,8 +113,6 @@ export const ConversationLinks = ({
 	conversations,
 }: {
 	conversations: Conversation[];
-	color?: string;
-	hoverUnderlineColor?: string;
 }) => {
 	const { projectId, workspaceId } = useParams();
 	const [modalOpened, setModalOpened] = useState(false);

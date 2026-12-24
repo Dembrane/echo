@@ -1,17 +1,16 @@
 import { Box } from "@mantine/core";
 import { SparkleIcon } from "@phosphor-icons/react";
-import { MODE_COLORS } from "./ChatModeSelector";
+import { tagTints } from "@/colors";
 
-/** Agentic Chat's one splash of brand green: a Spring Green disc with a dark
- * sparkle. Green as a thin line or text on parchment all but vanishes; as a
- * fill behind a dark glyph it reads, and stays the true brand hex. */
+/** Agentic Chat's mark: a sparkle on the soft teal that means AI, the same
+ * tint as the portal's Generated tag. */
 export const AgenticMark = ({ size = 20 }: { size?: number }) => (
 	<Box
 		data-testid="agentic-mark"
 		aria-hidden="true"
-		className="inline-flex shrink-0 items-center justify-center rounded-full"
+		className="inline-flex shrink-0 items-center justify-center"
 		style={{
-			backgroundColor: MODE_COLORS.agentic.primary,
+			backgroundColor: tagTints.cyan,
 			height: size,
 			width: size,
 		}}

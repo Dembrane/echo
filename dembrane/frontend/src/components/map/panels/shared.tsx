@@ -202,23 +202,12 @@ export const formatTimestamp = (
 	}
 };
 
-/** Panel header: the title and the panel's colour dot. */
-export const PanelHeader = ({
-	title,
-	dotClassName,
-}: {
-	title: ReactNode;
-	dotClassName: string;
-}) => (
+export const PanelHeader = ({ title }: { title: ReactNode }) => (
 	<header
-		className="mb-3 flex items-center justify-between border-b pb-1"
+		className="mb-3 border-b pb-1"
 		style={{ borderColor: mapVars.border }}
 	>
 		<h2 className="text-xs">{title}</h2>
-		<span
-			aria-hidden="true"
-			className={cn("inline-flex h-3 w-3 rounded-full", dotClassName)}
-		/>
 	</header>
 );
 

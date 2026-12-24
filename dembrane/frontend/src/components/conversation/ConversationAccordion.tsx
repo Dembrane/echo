@@ -62,7 +62,6 @@ import {
 import { Controller, useForm } from "react-hook-form";
 import { useInView } from "react-intersection-observer";
 import { useLocation, useParams } from "react-router";
-import { MODE_COLORS } from "@/components/chat/ChatModeSelector";
 import { useProjectChatContext } from "@/components/chat/hooks";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
@@ -117,7 +116,7 @@ const ConversationAccordionLabelChatSelection = ({
 	) {
 		return (
 			<Tooltip label={t`Loading...`}>
-				<Loader size="xs" color={MODE_COLORS.deep_dive.primary} />
+				<Loader size="xs" />
 			</Tooltip>
 		);
 	}
@@ -1508,7 +1507,7 @@ export const ConversationAccordion = ({
 						))}
 						{conversationsQuery.isFetchingNextPage && (
 							<Center py="md">
-								<Loader size="sm" color={MODE_COLORS.deep_dive.primary} />
+								<Loader size="sm" />
 							</Center>
 						)}
 						{/* {!conversationsQuery.hasNextPage &&

@@ -23,26 +23,6 @@ import type { ChatMode } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import { useInitializeChatModeMutation } from "./hooks";
 
-// Mode colours, shared across chat components. The neon is for the small
-// mark only (an icon or a loader), never a border, shadow, disc or tint.
-export const MODE_COLORS = {
-	// Brand Spring Green.
-	agentic: {
-		badge: "springGreen",
-		primary: "#1EFFA1",
-	},
-	deep_dive: {
-		badge: "cyan",
-		primary: "#00FFFF",
-	},
-	// Use CSS variable for theme-aware text color
-	graphite: "var(--app-text)",
-	overview: {
-		badge: "teal",
-		primary: "#1EFFA1",
-	},
-};
-
 // Sample questions for each mode - wrapped in function to enable translation
 const getDeepDiveExamples = () => [
 	t`Summarize this interview into a shareable article`,

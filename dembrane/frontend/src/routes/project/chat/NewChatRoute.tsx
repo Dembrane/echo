@@ -790,7 +790,7 @@ export const NewChat = ({ dock }: { dock?: DockChat }) => {
 					// Unreachable while ENABLE_AGENTIC_CHAT is true everywhere. Kept as
 					// the fallback entry screen if availability is ever narrowed again;
 					// ChatModeSelector is still live for mode-less chats in
-					// ProjectChatRoute, and five modules import its MODE_COLORS.
+					// ProjectChatRoute.
 					<ChatModeSelector
 						isNewChat
 						isCreating={isPending}

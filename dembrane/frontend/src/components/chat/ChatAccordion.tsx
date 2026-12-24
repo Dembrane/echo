@@ -30,7 +30,6 @@ import { testId } from "@/lib/testUtils";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { InputModal } from "../common/InputModal";
 import { NavigationButton } from "../common/NavigationButton";
-import { MODE_COLORS } from "./ChatModeSelector";
 import { ChatSkeleton } from "./ChatSkeleton";
 import {
 	useDeleteChatMutation,
@@ -343,7 +342,7 @@ export const ChatAccordionMain = ({ projectId }: { projectId: string }) => {
 					})}
 					{chatsQuery.isFetchingNextPage && (
 						<Center py="md">
-							<Loader size="sm" color={MODE_COLORS.deep_dive.primary} />
+							<Loader size="sm" />
 						</Center>
 					)}
 					{/* {!chatsQuery.hasNextPage && allChats.length > 0 && (

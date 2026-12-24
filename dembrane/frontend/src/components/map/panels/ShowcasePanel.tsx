@@ -86,7 +86,7 @@ export const ShowcasePanel = memo(function ShowcasePanel({
 			aria-label={t`Showcase`}
 		>
 			<div className="min-h-0 flex-1 overflow-y-auto pr-1">
-				<PanelHeader title={<Trans>Showcase</Trans>} dotClassName="bg-cyan" />
+				<PanelHeader title={<Trans>Showcase</Trans>} />
 
 				{node ? (
 					<div className="space-y-3">
@@ -134,7 +134,6 @@ export const ShowcasePanel = memo(function ShowcasePanel({
 						durationMs={durationMs}
 						remainingMs={remainingMs}
 						isActive={hasTimer}
-						className="bg-cyan"
 					/>
 				</div>
 				<p className="text-xs">
