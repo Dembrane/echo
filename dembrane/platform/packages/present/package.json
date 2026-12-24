@@ -25,6 +25,7 @@
     "@dembrane/db": "workspace:*",
     "@dembrane/http": "workspace:*",
     "@dembrane/legacy-shape": "workspace:*",
+    "@dembrane/llm": "workspace:*",
     "@dembrane/map": "workspace:*",
     "@dembrane/observability": "workspace:*",
     "@dembrane/popcorn": "workspace:*",

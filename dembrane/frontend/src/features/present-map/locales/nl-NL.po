@@ -218,6 +218,10 @@ msgstr "Weergaven toevoegen"
 msgid "Add views with at least three different verified key points."
 msgstr "Voeg weergaven toe met minstens drie verschillende geverifieerde kernpunten."
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "AI compares the words at both ends of a line. Check them before you rely on a mark."
+msgstr "AI vergelijkt de woorden aan beide uiteinden van een lijn. Controleer ze voordat je op een teken vertrouwt."
+
 #: src/features/present-map/stakeholders/StakeholderViews.tsx
 msgid "All groups"
 msgstr "Alle groepen"
@@ -608,6 +612,10 @@ msgstr "Vervolgvraag opstellen in Stel vraag"
 msgid "Drag to move, pinch or scroll to zoom."
 msgstr "Sleep om te bewegen. Knijp of scrol om te zoomen."
 
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Duplicate"
+msgstr "Dubbel"
+
 #: src/features/present-map/presentation/Popcorn.tsx
 msgid "Each colour is a conversation. Quotation marks mean the words match the transcript. Other phrases may be paraphrases."
 msgstr "Elke kleur staat voor een gesprek. Tekst tussen aanhalingstekens komt letterlijk uit het transcript. Andere zinnen kunnen parafrases zijn."
@@ -871,6 +879,10 @@ msgstr "Live uitspraken"
 #: src/features/present-map/local/LocalStage.tsx
 msgid "Local Map"
 msgstr "Lokale kaart"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Long shot"
+msgstr "Vergezocht"
 
 #: src/features/present-map/viewer/PilotViewer.tsx
 #: src/features/present-map/viewer/PilotViewer.tsx
@@ -1139,6 +1151,10 @@ msgstr "Dia’s openen"
 #: src/features/present-map/stakeholders/relationship.ts
 msgid "Opportunity"
 msgstr "Kans"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Opposites"
+msgstr "Tegengesteld"
 
 #: src/features/present-map/workspace/ReportDraft.tsx
 msgid "Optional"
@@ -1632,6 +1648,10 @@ msgstr "Dia {0} van {length}"
 msgid "Slides"
 msgstr "Dia’s"
 
+#: src/features/present-map/viewer/PilotViewer.tsx
+msgid "Some lines have not been compared yet. They are plain too."
+msgstr "Sommige lijnen zijn nog niet vergeleken. Ook die zijn een gewone lijn."
+
 #: src/features/present-map/workspace/Desk.tsx
 msgid "Some of this view is private. Choose points cleared for the room to preview them before presenting."
 msgstr "Een deel van deze weergave is privé. Kies punten die je in de zaal mag tonen en bekijk ze vooraf."
@@ -1749,6 +1769,10 @@ msgstr "Stop"
 #: src/features/present-map/stakeholders/relationship.ts
 msgid "Strained"
 msgstr "Gespannen"
+
+#: src/features/present-map/viewer/LinkSample.tsx
+msgid "Strong tie"
+msgstr "Sterk verband"
 
 #: src/features/present-map/StoryPanel.tsx
 #: src/features/present-map/workspace/AskPanel.tsx

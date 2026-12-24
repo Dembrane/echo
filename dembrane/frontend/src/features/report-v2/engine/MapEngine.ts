@@ -1229,6 +1229,7 @@ export class CanvasMapEngine implements MapEngine {
 				this.tokens,
 				this.edgesAlpha,
 				this.edgeBuckets,
+				this.boxes,
 			);
 
 		// 4. Nodes (buckets back to front, enlarged spotlit cards on top, records drawnCards).

@@ -2,6 +2,7 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	act,
 	cleanup,
@@ -111,6 +112,7 @@ interface Options {
 	snapshot?: PilotSnapshot;
 	view?: Partial<PilotView>;
 	readOnly?: boolean;
+	linksOf?: string;
 }
 
 /** The viewer as a page uses it: the page keeps the view. */
@@ -125,6 +127,7 @@ const open = async (options: Options = {}) => {
 				snapshot={options.snapshot ?? snapshot}
 				view={view}
 				readOnly={options.readOnly}
+				linksOf={options.linksOf}
 				onChange={(next) => {
 					onChange(next);
 					keep(next);
@@ -133,11 +136,13 @@ const open = async (options: Options = {}) => {
 		);
 	};
 	render(
-		<MantineProvider>
-			<I18nProvider i18n={i18n}>
-				<Page />
-			</I18nProvider>
-		</MantineProvider>,
+		<QueryClientProvider client={new QueryClient()}>
+			<MantineProvider>
+				<I18nProvider i18n={i18n}>
+					<Page />
+				</I18nProvider>
+			</MantineProvider>
+		</QueryClientProvider>,
 	);
 	await screen.findByTestId("present-map-viewer");
 	return {
@@ -488,5 +493,81 @@ describe("PilotViewer", () => {
 		expect(detail().textContent).toBe("");
 		choose("Conversations");
 		expect(screen.getByText("No conversations to show yet.")).toBeTruthy();
+	});
+});
+
+describe("what the links stand for", () => {
+	const shade: PilotSnapshot = {
+		...snapshot,
+		points: [
+			point("aaaaaaaaaaaa", "c4", { phrase: "Benches need shade" }),
+			point("bbbbbbbbbbbb", "c12", { phrase: "Benches need no shade" }),
+		],
+	};
+	const answer = (body: unknown) => {
+		const read = vi.fn<typeof fetch>(
+			async () =>
+				new Response(JSON.stringify(body), {
+					headers: { "Content-Type": "application/json" },
+				}),
+		);
+		vi.stubGlobal("fetch", read);
+		return read;
+	};
+
+	it("marks opposites on the host's Map, names them in words and sends ids only", async () => {
+		const read = answer({ kinds: ["negation"], more: false });
+		const page = await open({
+			linksOf: "p1",
+			snapshot: shade,
+			view: { layout: "connections" },
+		});
+		await waitFor(() =>
+			expect([...(page.map().view.linkKinds ?? [])]).toEqual([
+				["aaaaaaaaaaaa\0bbbbbbbbbbbb", "negation"],
+			]),
+		);
+		expect(screen.getAllByText(/Opposites: 12\.1/)).toHaveLength(1);
+		expect(read).toHaveBeenCalledTimes(1);
+		const [path, init] = read.mock.calls[0];
+		expect(String(path)).toContain("/projects/p1/map-pilot/links");
+		expect(JSON.parse(String(init?.body))).toEqual({
+			entity: "points",
+			pairs: [["aaaaaaaaaaaa", "bbbbbbbbbbbb"]],
+		});
+	});
+
+	it.each([
+		["a reader's Map", { linksOf: "p1", readOnly: true }],
+		["the room", { linksOf: "p1", snapshot: { ...shade, audience: "room" } }],
+		["a stage", {}],
+		[
+			"another arrangement",
+			{ linksOf: "p1", view: { layout: "columns" as const } },
+		],
+	] as [string, Options][])("never asks for %s", async (_, options) => {
+		const read = answer({ kinds: ["negation"], more: false });
+		const page = await open({
+			snapshot: shade,
+			view: { layout: "connections" },
+			...options,
+		});
+		expect(page.map().view.linkKinds?.size).toBe(0);
+		expect(read).not.toHaveBeenCalled();
+	});
+
+	it("keeps plain lines when the check fails", async () => {
+		const read = vi.fn<typeof fetch>(
+			async () => new Response("{}", { status: 500 }),
+		);
+		vi.stubGlobal("fetch", read);
+		const page = await open({
+			linksOf: "p1",
+			snapshot: shade,
+			view: { layout: "connections" },
+		});
+		await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+		expect(page.map().view.linkKinds?.size).toBe(0);
+		expect(screen.getByTestId("present-map-viewer")).toBeTruthy();
 	});
 });

@@ -3,6 +3,7 @@ import type { Access, Policy } from "@dembrane/access";
 import { type ChatRoutesDeps, chatDeps, conversationFocus } from "@dembrane/chats";
 import { ForbiddenError, newId } from "@dembrane/core";
 import { createDb, createTestDatabase } from "@dembrane/db";
+import { FakeCompleter, takeUnscopedFakeCalls } from "@dembrane/llm";
 import { type PopcornDeps, popcornDeps } from "@dembrane/popcorn";
 import { type PilotSnapshot, type PresentRoutesDeps, presentRoutes } from "@dembrane/present";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
@@ -39,6 +40,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       present = true,
       readPublished?: NonNullable<PresentRoutesDeps["pilot"]>["readPublished"],
       createReport?: NonNullable<PresentRoutesDeps["pilot"]>["createReport"],
+      completer?: FakeCompleter,
     ) => {
       const d = popcornDeps({
         db: database.db,
@@ -61,7 +63,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         dispatchTick: async (_tx, request) => {
           writes.push(request.tickKind);
         },
-        logger: {} as PopcornDeps["logger"],
+        logger: { warn: () => {} } as unknown as PopcornDeps["logger"],
         limiter: new RateLimiter(new MemoryRateCounter()),
       });
       const access = {
@@ -91,6 +93,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
           map: {} as PresentRoutesDeps["map"],
           pilot: {
             projects,
+            ...(completer ? { completer } : {}),
             ...(createReport ? { createReport } : {}),
             ...(readPublished ? { readPublished } : {}),
             focusChat: conversationFocus(
@@ -683,6 +686,77 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         withdrawn.clear();
       }
       expect(writes).toEqual([]);
+    });
+
+    describe("what a link stands for", () => {
+      const ask = (a: ReturnType<typeof app>, body: unknown) =>
+        a.request(`${url}/links`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      const withModel = (completer: FakeCompleter, projects = [project], signedIn = true) =>
+        app(projects, signedIn, true, undefined, undefined, completer);
+      const points = async () => {
+        const host = (await (await app().request(`${url}/host`)).json()) as PilotSnapshot;
+        return host.points.map((p) => p.id);
+      };
+      const stored = () =>
+        database.client`select link_key, kind from project_map_link where project_id=${project}`;
+
+      test("reads each link once, whichever end comes first, and stores no words", async () => {
+        const [one, two] = await points();
+        const model = new FakeCompleter().on("PAIRS", '{"links":[{"pair":1,"kind":"negation"}]}');
+        const a = withModel(model);
+        takeUnscopedFakeCalls();
+        const first = await ask(a, { entity: "points", pairs: [[one, two]] });
+        expect(first.status).toBe(200);
+        expect(first.headers.get("Cache-Control")).toContain("no-store");
+        expect(await first.json()).toEqual({ kinds: ["negation"], more: false });
+        const again = await ask(a, { entity: "points", pairs: [[two, one]] });
+        expect(await again.json()).toEqual({ kinds: ["negation"], more: false });
+        expect(model.calls).toHaveLength(1);
+        expect(takeUnscopedFakeCalls()).toEqual([]);
+        const rows = await stored();
+        expect(rows).toHaveLength(1);
+        expect(JSON.stringify(rows)).not.toContain("bench");
+        // The model gets the two phrases, never what supports them or who said them.
+        expect(JSON.stringify(model.calls)).not.toMatch(
+          /PRIVATE_(QUOTE|NAME|SOURCE|PASSAGE|TITLE|SUMMARY|ACCEPTED|AREA|DELETED|STALE|HELD)/,
+        );
+        expect(await (await a.request(`${url}/room`)).text()).not.toContain("negation");
+      });
+
+      test("leaves a link plain when the model fails or answers something else", async () => {
+        await database.client`delete from project_map_link`;
+        const pairs = [(await points()).slice(0, 2)];
+        const plain = { kinds: [null], more: false };
+        for (const text of ["not json", '{"links":[{"pair":1,"kind":"agrees"}]}', '{"links":[]}'])
+          expect(
+            await (
+              await ask(withModel(new FakeCompleter().on("PAIRS", text)), {
+                entity: "points",
+                pairs,
+              })
+            ).json(),
+          ).toEqual(plain);
+        expect(await (await ask(app(), { entity: "points", pairs })).json()).toEqual(plain);
+        expect(await stored()).toHaveLength(0);
+      });
+
+      test("refuses outsiders and never asks about an id this host cannot see", async () => {
+        const model = new FakeCompleter().on("PAIRS", '{"links":[{"pair":1,"kind":"strong"}]}');
+        const [one] = await points();
+        const body = { entity: "points", pairs: [[one, "unknownpoint"]] };
+        expect((await ask(withModel(model, []), body)).status).toBe(404);
+        expect((await ask(withModel(model, [project], false), body)).status).toBe(401);
+        expect((await ask(withModel(model), { ...body, pairs: [] })).status).toBe(422);
+        expect(await (await ask(withModel(model), body)).json()).toEqual({
+          kinds: [null],
+          more: false,
+        });
+        expect(model.calls).toHaveLength(0);
+      });
     });
 
     test("a closed sharing gate and access revocation take effect on the next request", async () => {

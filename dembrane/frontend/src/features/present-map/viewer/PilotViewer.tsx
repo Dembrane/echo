@@ -37,10 +37,12 @@ import {
 	useState,
 } from "react";
 import type {
+	LinkKind,
 	PilotPoint,
 	PilotSnapshot,
 } from "@/features/report-v2/contract/present-map.gen";
 import { TAP_K } from "@/features/report-v2/engine/camera";
+import { pairKey } from "@/features/report-v2/engine/draw/edges";
 import { useReportV2Catalog } from "@/features/report-v2/i18n";
 import { CARD_BOXES } from "@/features/report-v2/layout/compute";
 import type {
@@ -51,6 +53,8 @@ import type {
 import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { MapCanvas } from "@/features/report-v2/ui/MapCanvas";
 import { testId } from "@/lib/testUtils";
+import { useLinkKinds } from "../api";
+import { LinkSample, linkLabel } from "./LinkSample";
 import {
 	formatDay,
 	kindOf,
@@ -86,6 +90,8 @@ export interface PilotViewerProps {
 	/** Distinguish two saved overviews that use the same layout. */
 	overviewKey?: string;
 	emphasis?: ReadonlySet<string>;
+	/** The project whose links the host may have read. Leave it out on a stage: the marks are private. */
+	linksOf?: string;
 
 	snapshot: PilotSnapshot;
 	view: PilotView;
@@ -111,6 +117,7 @@ const Mark = ({ icon: I, children }: { icon: Icon; children: ReactNode }) => (
 	</span>
 );
 const noMarks = new Set<string>();
+const LEGEND: LinkKind[] = ["duplicate", "strong", "long_shot", "negation"];
 
 /** One point as its card reads: number and kind, the words, then what is known about them. */
 function Point({
@@ -207,6 +214,7 @@ function Viewer({
 	renderWorkspace,
 	overviewKey,
 	emphasis,
+	linksOf,
 }: PilotViewerProps) {
 	const { locale } = useLingui().i18n;
 	const { entity, playback } = view;
@@ -243,6 +251,31 @@ function Viewer({
 	const byId = useMemo(
 		() => new Map(snapshot.points.map((point) => [point.id, point])),
 		[snapshot],
+	);
+	// Read the links of the whole Map only. A search draws its own tree, and typing must not
+	// start a check per letter.
+	const links =
+		entity === "points" ? full.popcornEdges : full.conversationEdges;
+	const wording = useMemo(() => {
+		const words = new Map<string, string>();
+		if (entity === "points")
+			for (const p of snapshot.points) words.set(p.id, p.phrase);
+		else {
+			for (const c of snapshot.conversations)
+				words.set(c.id, `${c.title}\n${c.summary}`);
+			for (const p of snapshot.points)
+				words.set(
+					p.conversationId,
+					`${words.get(p.conversationId)}\n${p.phrase}`,
+				);
+		}
+		return words;
+	}, [snapshot, entity]);
+	const linkKinds = useLinkKinds(
+		host && view.layout === "connections" ? linksOf : undefined,
+		entity,
+		links,
+		wording,
 	);
 	// Every point on the map comes from the snapshot.
 	const pointOf = (id: string) => byId.get(id) as PilotPoint;
@@ -316,6 +349,7 @@ function Viewer({
 			focusIds: current && (playback || tight) ? new Set([current]) : null,
 			highlightEdges: [],
 			highlightIds: emphasis ?? new Set<string>(),
+			linkKinds,
 			markers:
 				viewId === "connections" && entity === "points" ? noMarks : undefined,
 			matchIds: null,
@@ -324,7 +358,7 @@ function Viewer({
 			spotlightIds: [],
 			viewId,
 		}),
-		[entity, playback, tight, current, viewId, emphasis],
+		[entity, playback, tight, current, viewId, emphasis, linkKinds],
 	);
 
 	const change = (patch: Partial<PilotView>) => onChange({ ...view, ...patch });
@@ -521,6 +555,19 @@ function Viewer({
 			)}
 		</aside>
 	);
+	// The marks on the lines, in words.
+	const linksInWords = (id: string) =>
+		(entity === "points" ? index.popcorns : index.conversations)
+			.get(id)
+			?.mstNeighbors.flatMap((other) => {
+				const kind = linkKinds.get(pairKey(id, other.id));
+				const code = (
+					index.popcorns.get(other.id) ?? index.conversations.get(other.id)
+				)?.code;
+				return kind && code ? [`${linkLabel(kind)}: ${code}`] : [];
+			})
+			.map((text) => `, ${text}`)
+			.join("") ?? "";
 	const screenList = !focused && (
 		<ul className="sr-only">
 			{order.map((id) => (
@@ -528,6 +575,7 @@ function Viewer({
 					{entity === "points"
 						? `${placeOf(id)} · ${worded(pointOf(id))}, ${nameOf(homeOf(id))}`
 						: `${nameOf(id)}, ${dayOf(id)}, ${index.conversations.get(id)?.summary ?? ""}`}
+					{linksInWords(id)}
 				</li>
 			))}
 		</ul>
@@ -550,6 +598,30 @@ function Viewer({
 				<Mark icon={QuotesIcon}>
 					<Trans>Word for word</Trans>
 				</Mark>
+			)}
+			{linkKinds.size > 0 && (
+				<div className={classes.marks} style={{ flexBasis: "100%" }}>
+					{LEGEND.map((kind) => (
+						<span key={kind} className={classes.mark}>
+							<LinkSample kind={kind} />
+							{linkLabel(kind)}
+						</span>
+					))}
+					<Text size="sm">
+						<Trans>
+							AI compares the words at both ends of a line. Check them before
+							you rely on a mark.
+						</Trans>
+						{linkKinds.size < links.length && (
+							<>
+								{" "}
+								<Trans>
+									Some lines have not been compared yet. They are plain too.
+								</Trans>
+							</>
+						)}
+					</Text>
+				</div>
 			)}
 		</div>
 	);
