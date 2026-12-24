@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The small, read-only projection used for rehearsal and the signed-in room.
+ * The small, read-only projection used for saved views and the signed-in room.
  * Keys are opaque and local to the project. Only a participant-approved title
  * may replace the numbered label. A point's origin never grants room access.
  * Synced to the shared viewer by scripts/sync-report-v2-contract.mjs.
@@ -10,6 +10,10 @@ export interface PilotConversation {
   id: string;
   number: number;
   title: string | null;
+  /** Approved receipt text for a conversation with no key points. */
+  summary?: string;
+  /** Private reference for Ask while only the approved title or summary is available. */
+  revision?: string;
   recordedAt: string | null;
   /** Private timing for the host's playable timeline. */
   durationSeconds?: number;
@@ -44,6 +48,12 @@ export interface PilotSnapshot {
   conversations: PilotConversation[];
   points: PilotPoint[];
   truncated: boolean;
+  /** The host may explicitly open the room on approved conversations. */
+  canOpenConversations?: true;
+  /** Private only. Permission is checked again on every report request. */
+  canBuildReport?: true;
+  /** Host only, before any results and while the project admits participants. */
+  joinUrl?: string;
   /** Private only. Existing phrases no longer matched the accepted transcript. */
   staleConversations?: number;
   /** Only the host sees the reason. No counts or identities reach the room. */
@@ -66,6 +76,7 @@ export interface StakeholderData {
     id: string;
     between: [string, string];
     label: string;
+    keyword?: string;
     quoteIds: string[];
     detail?: string;
     sentiment?: number;
@@ -78,12 +89,26 @@ export interface StakeholderData {
 
 // Host annotations and pointers only. Reopening a story must use the current
 // source permissions, even when the host asks for an earlier version.
-export const MAP_LAYOUTS = ["columns", "timeline", "connections", "frames", "popcorn"] as const;
+export const MAP_LAYOUTS = [
+  "columns",
+  "timeline",
+  "connections",
+  "frames",
+  "popcorn",
+  "local",
+] as const;
 const pointId = z.string().regex(/^[A-Za-z0-9_-]{12}$/);
 const digest = z.string().regex(/^[A-Za-z0-9_-]{20}$/);
 /** Resolve the selection when a host sends a question. No words or database ids
  * are needed to identify which conversations to bring into the chat. */
 export const MapFocus = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("conversations"),
+    refs: z
+      .array(z.strictObject({ id: pointId, revision: digest }))
+      .min(1)
+      .max(1000),
+  }),
   z.strictObject({
     type: z.literal("points"),
     refs: z

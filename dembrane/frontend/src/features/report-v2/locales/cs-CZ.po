@@ -137,6 +137,10 @@ msgstr "{0} Popcornů napříč {conversationCount} z {totalConversations} rozho
 msgid "{bins} time steps from {first} to {last}."
 msgstr "{bins} časových kroků od {first} do {last}."
 
+#: src/features/report-v2/ui/labels.ts
+msgid "{c, plural, one {# conversation} other {# conversations}}"
+msgstr "{c, plural, one {# rozhovoru} few {# rozhovorů} other {# rozhovorů}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{conversations} conversations"
@@ -145,6 +149,10 @@ msgstr "{conversations} rozhovorů"
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "{count, plural, one {# moment} other {# moments}}"
 msgstr "{count, plural, one {# moment} few {# momenty} other {# momentů}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{n, plural, one {# key point} other {# key points}}"
+msgstr "{n, plural, one {# klíčový bod} few {# klíčové body} other {# klíčových bodů}}"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{on} Popcorns placed between {left} and {right}, and between {bottom} and {top}."
@@ -173,6 +181,10 @@ msgstr "{pct} % na ose"
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "{points, plural, one {the key point} other {all # key points}}"
 msgstr "{points, plural, one {hlavní bod} few {všechny # hlavní body} other {všech # hlavních bodů}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{points} from {conversations}"
+msgstr "{points} z {conversations}"
 
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
@@ -328,6 +340,10 @@ msgstr "Oba postoje"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Building your report map"
 msgstr "Vytváříme mapu vaší zprávy"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "By conversation"
+msgstr "Podle rozhovoru"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportShare.tsx
@@ -617,6 +633,11 @@ msgid "Loading transcript"
 msgstr "Načítání přepisu"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Local Map"
+msgstr "Místní mapa"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 msgid "Map"
 msgstr "Mapa"
@@ -783,17 +804,26 @@ msgid "Participants verified {checkedPoints} and {checkedSummaries}."
 msgstr "Účastníci ověřili {checkedPoints} a {checkedSummaries}."
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Planning the story"
-msgstr "Plánování příběhu"
+msgid "Planning the report"
+msgstr "Plánování zprávy"
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Planning the story around {views}"
-msgstr "Plánování příběhu podle {views}"
+msgid "Planning the report around {views}"
+msgstr "Plánování zprávy podle počtu zobrazení ({views})"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Planning the story"
+#~ msgstr "Plánování příběhu"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Planning the story around {views}"
+#~ msgstr "Plánování příběhu podle {views}"
 
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "Please check back later or contact the project owner for more information."
 msgstr "Zkuste to prosím později nebo se obraťte na správce projektu."
 
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
 msgid "Popcorn"
 msgstr "Popcorn"
@@ -897,8 +927,12 @@ msgid "Report options"
 msgstr "Možnosti zprávy"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
-msgid "Report story"
-msgstr "Příběh zprávy"
+#~ msgid "Report story"
+#~ msgstr "Příběh zprávy"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Report views"
+msgstr "Zobrazení zprávy"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "rows"
@@ -968,6 +1002,10 @@ msgid "Similar conversations"
 msgstr "Podobné rozhovory"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Slides"
+msgstr "Snímky"
+
+#: src/features/report-v2/ui/labels.ts
 msgid "Smaller groups"
 msgstr "Menší skupiny"
 
@@ -976,8 +1014,8 @@ msgid "Starting report generation"
 msgstr "Spouští se vytváření zprávy"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
-msgid "Story"
-msgstr "Příběh"
+#~ msgid "Story"
+#~ msgstr "Příběh"
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "strongest cell {rounded} times the expected"
@@ -1037,8 +1075,12 @@ msgstr "Mapa rozložená v {bins} časových krocích."
 #~ msgstr ""
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
-msgstr "Mapa zůstává stejná. S volbou Jen ověřené Popcorny se do příběhu nedostane žádný text z přepisu."
+msgid "The map stays the same. Choose verified key points to keep transcripts out of the report."
+msgstr "Mapa se nezmění. Pokud nechcete ve zprávě přepisy, vyberte ověřené klíčové body."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
+#~ msgstr "Mapa zůstává stejná. S volbou Jen ověřené Popcorny se do příběhu nedostane žádný text z přepisu."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Their Popcorns join this map, coloured and filtered by project. A map of several projects cannot be shared yet."
@@ -1120,6 +1162,8 @@ msgid "Three pulls"
 msgstr "Tři póly"
 
 #: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 msgid "Timeline"
 msgstr "Časová osa"
 
@@ -1147,8 +1191,12 @@ msgid "Try again"
 msgstr "Zkusit znovu"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
-msgstr "Proměňte ověřené Popcorns a rozhovory z tohoto projektu v interaktivní mapu s provázeným příběhem, kterou můžete sdílet."
+#~ msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
+#~ msgstr "Proměňte ověřené Popcorns a rozhovory z tohoto projektu v interaktivní mapu s provázeným příběhem, kterou můžete sdílet."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Turn verified key points and conversations into a report with interactive views."
+msgstr "Vytvořte z ověřených klíčových bodů a rozhovorů zprávu s interaktivními zobrazeními."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Two Popcorns from different themes echo each other across the map."
@@ -1189,6 +1237,7 @@ msgid "View"
 msgstr "Zobrazení"
 
 #: src/features/report-v2/ui/MapViewSwitcher.tsx
+#: src/features/report-v2/ui/rail/Rail.tsx
 msgid "Views"
 msgstr "Zobrazení"
 
@@ -1218,8 +1267,12 @@ msgstr "Co je ještě třeba ověřit"
 #~ msgstr "Kde to zaznělo"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Write the story from"
-msgstr "Psát příběh z"
+msgid "Write the report from"
+msgstr "Zdroje zprávy"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Write the story from"
+#~ msgstr "Psát příběh z"
 
 #. placeholder {0}: event.detail.done
 #. placeholder {1}: event.detail.total
@@ -1228,8 +1281,12 @@ msgid "Writing {0} of {1}"
 msgstr "Zápis {0} z {1}"
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Writing the story"
-msgstr "Píše se příběh"
+msgid "Writing the report"
+msgstr "Psaní zprávy"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Writing the story"
+#~ msgstr "Píše se příběh"
 
 #: src/features/report-v2/ui/Hud.tsx
 msgid "Zoom in"

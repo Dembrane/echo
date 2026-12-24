@@ -5,6 +5,7 @@ import { ForbiddenError, newId } from "@dembrane/core";
 import { createDb, createTestDatabase } from "@dembrane/db";
 import { type PopcornDeps, popcornDeps } from "@dembrane/popcorn";
 import { type PilotSnapshot, type PresentRoutesDeps, presentRoutes } from "@dembrane/present";
+import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { readPresentationSources } from "@dembrane/reports";
 import { Hono } from "hono";
 import postgres from "postgres";
@@ -23,7 +24,7 @@ const [project, other, legacy, entered, held, deleted, person] = [
 const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
 
 (admin ? describe : describe.skip)(
-  "Map rehearsal against stored Present results and receipts",
+  "Saved views against stored Present results and receipts",
   () => {
     setDefaultTimeout(60_000);
     let database: ReturnType<typeof createDb>;
@@ -37,6 +38,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       signedIn = true,
       present = true,
       readPublished?: NonNullable<PresentRoutesDeps["pilot"]>["readPublished"],
+      createReport?: NonNullable<PresentRoutesDeps["pilot"]>["createReport"],
     ) => {
       const d = popcornDeps({
         db: database.db,
@@ -56,11 +58,11 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         participantBaseUrl: "https://portal.example.test",
         adminBaseUrl: "https://dashboard.example.test",
         showFlow: false,
-        dispatchTick: async () => {
-          writes.push("dispatched");
+        dispatchTick: async (_tx, request) => {
+          writes.push(request.tickKind);
         },
         logger: {} as PopcornDeps["logger"],
-        limiter: {} as PopcornDeps["limiter"],
+        limiter: new RateLimiter(new MemoryRateCounter()),
       });
       const access = {
         project: async (_who: unknown, id: string, policy: Policy) => {
@@ -89,6 +91,7 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
           map: {} as PresentRoutesDeps["map"],
           pilot: {
             projects,
+            ...(createReport ? { createReport } : {}),
             ...(readPublished ? { readPublished } : {}),
             focusChat: conversationFocus(
               chatDeps({
@@ -181,11 +184,14 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
               {
                 between: ["org", "board"],
                 label: "A bench",
+                keyword: "PRIVATE_STALE",
+                sentiment: -1,
                 aspects: [{ quoteIds: ["shared", "gone"] }],
               },
               {
                 between: ["office", "board"],
                 label: "Maintenance",
+                keyword: "Repairs",
                 detail: "A private reading of this pair.",
                 sentiment: 0.5,
                 aspects: [{ quoteIds: ["shared"] }],
@@ -307,6 +313,83 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       expect(writes).toEqual([]);
     });
 
+    test("an explicit opening can use just approved receipt text, then clears on withdrawal", async () => {
+      const a = app();
+      const sql = database.client;
+      const [original] =
+        await sql`select popcorn_state::text as state from agent_loop where report_id=11`;
+      const [approved] =
+        await sql`select receipt::text as receipt from conversation_artifact where conversation_id=${entered} and key='receipt'`;
+      const items = [
+        {
+          block: "summary",
+          id: "s",
+          status: "approved",
+          text: "Evening passengers need a sheltered seat.",
+        },
+        { block: "title", id: "t", status: "pending", text: "PRIVATE_TITLE" },
+        { block: "abridged_transcript", id: "a", status: "approved", text: "PRIVATE_TRANSCRIPT" },
+        { block: "summary", id: "d", status: "dropped", text: "PRIVATE_DROPPED" },
+      ];
+      const read = async (target: string) =>
+        (await (await a.request(`${url}/${target}`)).json()) as PilotSnapshot;
+      try {
+        await sql`update agent_loop set popcorn_state='{}' where report_id=11`;
+        await sql`update conversation_artifact set receipt=${JSON.stringify({ v: 2, items })} where conversation_id=${entered} and key='receipt'`;
+        const host = await read("host");
+        expect(host.points).toHaveLength(0);
+        expect(host.conversations).toHaveLength(1);
+        expect(host.conversations[0]).toMatchObject({ title: null, summary: items[0]?.text });
+        expect(host.canOpenConversations).toBe(true);
+        expect(host.joinUrl).toBeUndefined();
+        expect((await read("room")).conversations).toEqual([]);
+        const room = await read("room?opening=conversations");
+        expect(room.conversations).toHaveLength(1);
+        expect(room.conversations[0]?.summary).toBe(items[0]?.text);
+        expect(room.conversations[0]?.revision).toBeUndefined();
+        for (const secret of ["PRIVATE_", project, entered, held, deleted]) {
+          expect(JSON.stringify([host, room])).not.toContain(secret);
+        }
+        const chatId = newId();
+        await sql`insert into project_chat (id, project_id, chat_mode, is_private, user_created)
+          values (${chatId},${project},'agentic',true,${person})`;
+        await sql`insert into conversation_chunk (id, conversation_id, timestamp, transcript)
+          values (${newId()}, ${entered}, now(), 'Private words')`;
+        const refs = host.conversations.map(({ id, revision }) => ({ id, revision }));
+        const focus = () =>
+          a.request(`${url}/chats/${chatId}/focus`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "conversations", refs }),
+          });
+        expect(await (await focus()).json()).toEqual({ focused: 1, requested: 1 });
+        expect([
+          ...(await sql`select conversation_id from project_chat_conversation where project_chat_id=${chatId}`),
+        ]).toEqual([{ conversation_id: entered }]);
+        await sql`update conversation_artifact set receipt=jsonb_set(receipt, '{items,0,text}', '"A changed summary"'::jsonb) where conversation_id=${entered} and key='receipt'`;
+        expect((await focus()).status).toBe(409);
+        await sql`update conversation_artifact set approved_at=null where conversation_id=${entered} and key='receipt'`;
+        expect((await focus()).status).toBe(409);
+        expect((await read("room?opening=conversations")).conversations).toEqual([]);
+        const empty = await read("host");
+        expect(empty.conversations).toEqual([]);
+        expect(empty.joinUrl).toBe(
+          `https://portal.example.test/en-US/${project}/start?utm_source=popcorn_qr`,
+        );
+        expect((await read("room?opening=conversations")).joinUrl).toBeUndefined();
+        await sql`update project set is_share_gate_pending=true where id=${project}`;
+        expect((await read("host")).joinUrl).toBeUndefined();
+        await sql`update project set is_share_gate_pending=false,is_conversation_allowed=false where id=${project}`;
+        expect((await read("host")).joinUrl).toBeUndefined();
+        await sql`update project set is_conversation_allowed=true,is_sample=true where id=${project}`;
+        expect((await read("host")).joinUrl).toBeUndefined();
+      } finally {
+        await sql`update project set is_share_gate_pending=false,is_conversation_allowed=true,is_sample=false where id=${project}`;
+        await sql`update agent_loop set popcorn_state=${original?.state} where report_id=11`;
+        await sql`update conversation_artifact set receipt=${approved?.receipt}, approved_at=now() where conversation_id=${entered} and key='receipt'`;
+      }
+    });
+
     test("the published room reads only its report, intersected with current room permission", async () => {
       const current = (await (await app().request(`${url}/room`)).json()) as PilotSnapshot;
       const point = current.points.find((p) => p.verified);
@@ -362,7 +445,78 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       expect((await read()).status).toBe(404);
     });
 
-    test("saves private story versions without freezing sources or overwriting another host", async () => {
+    test("builds a private report from a pinned, permission-checked version and approved sources only", async () => {
+      const inputs: unknown[] = [];
+      const a = app([project], true, true, undefined, async (id, _who, input) => {
+        expect(id).toBe(project);
+        inputs.push(input);
+        return { id: 42, status: "draft" };
+      });
+      const host = (await (await a.request(`${url}/host`)).json()) as PilotSnapshot;
+      const live = host.points.find((p) => p.origin === "present")!;
+      const approved = host.points.find((p) => p.origin === "receipt")!;
+      const id = newId();
+      const path = `${url}/stories/${id}`;
+      const step = {
+        stepId: newId(),
+        entity: "points",
+        layout: "local",
+        playback: false,
+        selectedId: null,
+        ids: [live.id, approved.id],
+        revisions: [live.revision, approved.revision],
+        title: "Private caption",
+        body: "Private note",
+      };
+      const save = (baseVersion: number, selectedId: string | null) =>
+        a.request(path, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            baseVersion,
+            title: "Private sequence",
+            steps: [{ ...step, selectedId }],
+          }),
+        });
+      expect((await save(0, null)).status).toBe(201);
+      expect((await save(1, live.id)).status).toBe(201);
+      const start = (body: unknown, client = a) =>
+        client.request(`${path}/report`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      const request = { version: 1, excluded: 1 };
+      expect((await start(request, app([]))).status).toBe(404);
+      expect((await start({ ...request, ids: [approved.id] })).status).toBe(422);
+      expect((await start({ version: 1, excluded: 0 })).status).toBe(409);
+      expect((await start({ version: 2, excluded: 1 })).status).toBe(409);
+      expect((await start({ ...request, version: 3 })).status).toBe(404);
+      deny = "report:generate";
+      try {
+        expect((await start(request)).status).toBe(403);
+      } finally {
+        deny = undefined;
+      }
+      expect(inputs).toEqual([]);
+      const created = await start(request);
+      expect(created.status).toBe(202);
+      expect(await created.json()).toEqual({ id: 42, status: "draft" });
+      expect(inputs).toMatchObject([{ views: [{ ids: [approved.id], layout: "local" }] }]);
+      for (const secret of [
+        "Private",
+        "PRIVATE_",
+        live.phrase,
+        live.id,
+        approved.phrase,
+        approved.revision,
+      ]) {
+        expect(JSON.stringify(inputs)).not.toContain(secret);
+      }
+      await database.client`delete from project_map_story_revision where project_id=${project} and story_id=${id}`;
+    });
+
+    test("saves private view versions without freezing sources or overwriting another host", async () => {
       const a = app();
       const host = (await (await a.request(`${url}/host`)).json()) as PilotSnapshot;
       const point = host.points[0];
@@ -499,6 +653,10 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
       expect(result.quotes).toHaveLength(1);
       expect(result.quotes[0]).toMatchObject({ text: "PRIVATE_PASSAGE", conversationNumber: 1 });
       expect(JSON.stringify(result)).not.toContain("A private reading");
+      expect(result.relations).toContainEqual(
+        expect.objectContaining({ keyword: "Repairs", sentiment: 0.5 }),
+      );
+      expect(result.relations).not.toContainEqual(expect.objectContaining({ sentiment: -1 }));
       const slides = await a.request(`${url}/stakeholders?view=slides`);
       expect(slides.headers.get("Cache-Control")).toContain("no-store");
       expect(await slides.text()).toContain("A private reading");
@@ -545,6 +703,35 @@ const url = `/api/v2/bff/present/projects/${project}/map-pilot`;
         await sql`update project set is_share_gate_pending=false where id=${project}`;
       }
       expect(writes).toEqual([]);
+    });
+
+    test("only an explicit host request prepares stakeholders, leaving the published slides unchanged", async () => {
+      const sql = database.client;
+      const settings = () =>
+        sql`select popcorn_settings from canvas_config_revision where report_id=11 order by created_at`;
+      const before = await settings();
+      const prepare = (a: ReturnType<typeof app>) =>
+        a.request(`${url}/stakeholders/prepare`, { method: "POST" });
+      const host = app();
+      try {
+        expect((await prepare(app([]))).status).toBe(404);
+        expect((await prepare(app([project], false))).status).toBe(401);
+        for (const permission of ["project:update", "report:view", "conversation:read"] as const) {
+          deny = permission;
+          expect((await prepare(host)).status).toBe(403);
+        }
+        deny = undefined;
+        expect(writes).toEqual([]);
+        const response = await prepare(host);
+        expect(response.status).toBe(202);
+        expect(await response.json()).toEqual({ status: "queued" });
+        expect((await prepare(host)).status).toBe(429);
+        expect(writes).toEqual(["prepare:stakeholders"]);
+        expect(await settings()).toEqual(before);
+      } finally {
+        deny = undefined;
+        writes.length = 0;
+      }
     });
   },
 );

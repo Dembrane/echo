@@ -17,6 +17,7 @@ export function forestLayout(
 	edges: readonly Edge[],
 	box: CardBox,
 	settle: Layout,
+	aspect?: number,
 ) {
 	const links = new Map(nodes.map((node) => [node.id, [] as Edge[]]));
 	for (const edge of edges) {
@@ -89,7 +90,7 @@ export function forestLayout(
 	const widths = Array.from({ length: 25 }, (_, i) =>
 		Math.max(min, ideal * (0.6 + i / 20)),
 	);
-	const width = bestFit(widths, pack);
+	const width = bestFit(widths, pack, aspect);
 	const { w, h } = pack(width);
 	const out = new Map<string, MapPoint>();
 	pack(width, (id, p) => out.set(id, { x: p.x - w / 2, y: p.y - h / 2 }));

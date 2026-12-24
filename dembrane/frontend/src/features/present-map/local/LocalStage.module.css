@@ -1,0 +1,63 @@
+.stage {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	overflow: hidden;
+	isolation: isolate;
+	background: var(--app-background);
+	color: var(--app-text);
+}
+.tools {
+	position: absolute;
+	inset-block-start: 10px;
+	inset-inline-end: 12px;
+	display: flex;
+	gap: 2px;
+	background: var(--app-background);
+}
+.preview {
+	position: absolute;
+	inset-block-start: 12px;
+	inset-inline-start: 12px;
+	max-width: min(calc(100% - 112px), 38ch);
+	background: var(--app-background);
+	pointer-events: none;
+	padding: 4px 8px;
+	overflow-wrap: anywhere;
+}
+.group {
+	position: absolute;
+	inset-inline-start: 16px;
+	inset-block-end: 16px;
+	width: min(390px, calc(100% - 32px));
+	max-height: calc(100% - 64px);
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: var(--app-background);
+	border-block: var(--app-stroke) solid var(--app-control-rule);
+	padding: 8px 0;
+	overflow-wrap: anywhere;
+}
+.list {
+	max-height: 28dvh;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.list button {
+	display: block;
+	width: 100%;
+	text-align: start;
+	border-block-start: var(--app-stroke) solid var(--app-rule-color);
+	padding: 10px 6px;
+	font-size: var(--app-font-size-sm);
+}
+.list button:is(:hover, :focus-visible) {
+	background: var(--app-quiet);
+}
+.center {
+	display: grid;
+	place-items: center;
+	height: 100%;
+	padding: 16px;
+}

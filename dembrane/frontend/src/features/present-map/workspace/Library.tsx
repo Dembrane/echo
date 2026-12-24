@@ -37,11 +37,11 @@ import { ENABLE_REPORT_V2 } from "@/features/report-v2/flag";
 import { bff } from "@/lib/bff";
 import { pilotPath } from "../api";
 import { projectHref } from "../paths";
-import { linkToStory, type RehearsalSession } from "../useRehearsal";
+import { linkToSavedViews, type SavedViewsSession } from "../useSavedViews";
 import { Tool } from "./Tools";
 import classes from "./workspace.module.css";
 
-type Props = { projectId: string; session: RehearsalSession };
+type Props = { projectId: string; session: SavedViewsSession };
 
 function Reports({ projectId }: { projectId: string }) {
 	const { workspaceId } = useParams();
@@ -76,7 +76,7 @@ function Reports({ projectId }: { projectId: string }) {
 					<Stack component="span" gap={2}>
 						<Text component="span">
 							{r.status === "published"
-								? t`Published story`
+								? t`Published report`
 								: t`Archived report`}
 						</Text>
 						<Text size="sm" component="span" c="dimmed">
@@ -105,6 +105,7 @@ export function Library({
 	back: () => void;
 }) {
 	const { i18n } = useLingui();
+	const { workspaceId } = useParams();
 	const list = useQuery({
 		gcTime: 0,
 		queryFn: ({ signal }) =>
@@ -131,7 +132,7 @@ export function Library({
 					onClick={back}
 					leftSection={<ArrowLeftIcon aria-hidden size={16} />}
 				>
-					<Trans>Back to story</Trans>
+					<Trans>Back to views</Trans>
 				</Button>
 				{!history && (
 					<Button
@@ -141,20 +142,18 @@ export function Library({
 						leftSection={<PlusIcon aria-hidden size={16} />}
 						onClick={() => session.open(null)}
 					>
-						<Trans>New story</Trans>
+						<Trans>New sequence</Trans>
 					</Button>
 				)}
 			</Group>
 			<Stack gap="xs">
-				<Text size="lg">
-					{history ? t`Version history` : t`Project stories`}
-				</Text>
+				<Text size="lg">{history ? t`Version history` : t`Saved views`}</Text>
 				{list.isPending ? (
 					<Loader size="sm" />
 				) : list.isError ? (
 					<Stack gap="xs">
 						<Text role="alert" size="sm">
-							<Trans>Stories could not be loaded.</Trans>
+							<Trans>Could not load views.</Trans>
 						</Text>
 						<Button size="sm" color="gray" onClick={() => void list.refetch()}>
 							<Trans>Try again</Trans>
@@ -162,9 +161,7 @@ export function Library({
 					</Stack>
 				) : list.data.length === 0 ? (
 					<Text size="sm" c="dimmed">
-						<Trans>
-							Save a story to reopen it here with your project team.
-						</Trans>
+						<Trans>Save views to open them here with your project team.</Trans>
 					</Text>
 				) : (
 					list.data.map((entry) => {
@@ -190,7 +187,7 @@ export function Library({
 									</Text>
 									<Text component="span" size="sm" c="dimmed">
 										<Trans>Version {version}</Trans> ·{" "}
-										<Plural value={stepCount} one="# step" other="# steps" />
+										<Plural value={stepCount} one="# view" other="# views" />
 									</Text>
 									<Text
 										component="time"
@@ -212,15 +209,28 @@ export function Library({
 				)}
 			</Stack>
 			{!history && ENABLE_REPORT_V2 && <Reports projectId={projectId} />}
+			{!history && (
+				<Button
+					component={I18nLink}
+					to={`${projectHref(projectId, workspaceId)}/report`}
+					variant="subtle"
+					color="gray"
+					size="sm"
+					className="app-flush"
+					w="fit-content"
+				>
+					<Trans>Previous reports</Trans>
+				</Button>
+			)}
 		</Stack>
 	);
 }
 
-export function StoryActions({
+export function SavedViewActions({
 	session,
 	library,
 }: {
-	session: RehearsalSession;
+	session: SavedViewsSession;
 	library: (id: string | null) => void;
 }) {
 	const { story, saved, dirty, failure, save, saving, dismiss } = session;
@@ -241,10 +251,10 @@ export function StoryActions({
 	const version = saved?.version;
 	const copy = modal === "copy";
 	const next =
-		saved && !copy ? t`Save version ${saved.version + 1}` : t`Save story`;
+		saved && !copy ? t`Save version ${saved.version + 1}` : t`Save views`;
 	const url = saved
 		? new URL(
-				linkToStory(
+				linkToSavedViews(
 					saved,
 					story.steps.findIndex((s) => s.chapter.id === story.activeId),
 				),
@@ -274,7 +284,7 @@ export function StoryActions({
 						<Tool
 							icon={link.copied ? CheckIcon : LinkIcon}
 							label={
-								link.copied ? t`Link copied` : t`Copy private link to this step`
+								link.copied ? t`Link copied` : t`Copy private link to this view`
 							}
 							action={() => link.copy(url)}
 						/>
@@ -295,7 +305,7 @@ export function StoryActions({
 									color="gray"
 									variant="subtle"
 									size="xs"
-									aria-label={t`Story options`}
+									aria-label={t`View options`}
 								>
 									<DotsThreeIcon aria-hidden size={20} />
 								</Button>
@@ -316,7 +326,7 @@ export function StoryActions({
 										leftSection={<FloppyDiskIcon aria-hidden size={16} />}
 										onClick={() => start("save")}
 									>
-										<Trans>Rename story</Trans>
+										<Trans>Rename sequence</Trans>
 									</Menu.Item>
 								)}
 								{saved && (
@@ -332,7 +342,7 @@ export function StoryActions({
 									leftSection={<PlusIcon aria-hidden size={16} />}
 									onClick={() => session.open(null)}
 								>
-									<Trans>New story</Trans>
+									<Trans>New sequence</Trans>
 								</Menu.Item>
 							</Menu.Dropdown>
 						</Menu>
@@ -373,7 +383,7 @@ export function StoryActions({
 				>
 					<Stack gap="md">
 						<TextInput
-							label={t`Story title`}
+							label={t`Sequence name`}
 							data-autofocus
 							value={title}
 							onChange={(e) => setTitle(e.currentTarget.value)}
@@ -384,8 +394,8 @@ export function StoryActions({
 							<LockSimpleIcon aria-hidden size={18} style={{ flexShrink: 0 }} />
 							<Text size="sm">
 								<Trans>
-									Only your project team can open this story. Speaker notes stay
-									off the room screen.
+									Only your project team can open these views. Speaker notes
+									stay out of presentations and reports.
 								</Trans>
 							</Text>
 						</Group>
@@ -398,12 +408,12 @@ export function StoryActions({
 									</Trans>
 								) : failure === "changed" ? (
 									<Trans>
-										A source changed. Replace or remove the affected step before
+										A source changed. Replace or remove the affected view before
 										saving.
 									</Trans>
 								) : (
 									<Trans>
-										Could not save this story. Your changes are still here.
+										Could not save your views. Your changes are still here.
 									</Trans>
 								)}
 							</Text>

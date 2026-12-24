@@ -170,8 +170,9 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 	const at = new Date().toISOString();
 	const base = {
 		decided_at: checked ? at : null,
-		// Example wording is hand-written, so it carries no Generated tag.
-		last_source: "manual_edit" as const,
+		// The example stands in for the model's first version, so it carries the Generated
+		// tag a participant sees until they edit the card.
+		last_source: "ai_fast" as const,
 		previous: null,
 		rev: 1,
 		revising_at: null,
@@ -197,11 +198,6 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 						block: "summary",
 						id: entry.id,
 						label: entry.label ?? t`Summary`,
-						// A Try it result is the model's own wording.
-						last_source:
-							!entry.source && verify?.source === "model"
-								? "ai_fast"
-								: "manual_edit",
 						text:
 							entry.source === "points"
 								? t`- Keep the last bus running past the end of the night shift.\n- Make it wait for the last train.`

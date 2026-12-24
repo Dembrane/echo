@@ -16,7 +16,7 @@
   --blue: #4169E1;
   --hairline: #E6E3DF;
   --recording: #C0434E;
-  --ink-soft: rgba(45, 45, 44, 0.62);
+  --ink-soft: rgba(45, 45, 44, 0.70);
   --ink-faint: rgba(45, 45, 44, 0.38);
   --text-weight: 320;
   --text-leading: 1.42;
@@ -850,7 +850,7 @@ body:has(.quote-veil.show) .pop { animation-play-state: paused; }
   flex-direction: column;
   align-items: center;
   gap: 0.35em;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: clamp(22px, 2.4vw, 36px);
   font-weight: 300;
   text-align: center;

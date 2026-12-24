@@ -51,21 +51,19 @@ export const TalkCardContent = ({
 				data-source={source}
 				{...testId(`${name}-kicker`)}
 			>
-				<span className="inline-flex items-start gap-2">
+				<Text size="md" className="inline-flex items-start gap-2">
 					<Icon
 						size={20}
 						weight="light"
 						aria-hidden
 						className="h-[1lh] flex-none"
 					/>
-					<Text size="md" lh={1.3}>
-						{fromHost ? (
-							<Trans id="participant.talk.source.host">From your host</Trans>
-						) : (
-							<Trans id="participant.talk.suggested">Suggested</Trans>
-						)}
-					</Text>
-				</span>
+					{fromHost ? (
+						<Trans id="participant.talk.source.host">From your host</Trans>
+					) : (
+						<Trans id="participant.talk.suggested">Suggested</Trans>
+					)}
+				</Text>
 				{!fromHost && !fallback && <GeneratedTag />}
 			</div>
 			{image && picture && (

@@ -168,6 +168,16 @@ msgstr "Bentornato"
 #~ msgid "participant.receipt.action.keep"
 #~ msgstr "Tieni"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx
+#~ msgid "participant.receipt.card.updated_tag"
+#~ msgstr "Aggiornato"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+#~ msgid "participant.receipt.source.no_change"
+#~ msgstr "Nessuna modifica"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} trattenuti"
@@ -875,6 +885,10 @@ msgstr "{count, plural, one {# argomento} other {# argomenti}}"
 #~ msgid "{count, plural, one {# ticket} other {# tickets}}"
 #~ msgstr "{count, plural, one {# ticket} other {# ticket}}"
 
+#: src/features/ask/attachment.tsx
+msgid "{count, plural, one {Adds # conversation when you send} other {Adds # conversations when you send}}"
+msgstr "{count, plural, one {Aggiunge # conversazione all’invio} other {Aggiunge # conversazioni all’invio}}"
+
 #: src/features/support/parts.tsx
 msgid "{count, plural, one {Your image was not kept when the page reloaded. Add it again.} other {Your # images were not kept when the page reloaded. Add them again.}}"
 msgstr "{count, plural, one {La tua immagine non è stata salvata al ricaricamento della pagina. Aggiungila di nuovo.} other {Le tue # immagini non sono state salvate al ricaricamento della pagina. Aggiungile di nuovo.}}"
@@ -962,6 +976,10 @@ msgstr "{hiddenCount} nascosti"
 #: src/components/pricing/PricingBookingStep.tsx
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} leggerà le tue risposte prima della chiamata e preparerà una proposta preliminare."
+
+#: src/components/sharing/LiveButton.tsx
+msgid "{hours, plural, one {Go live for # hour} other {Go live for # hours}}"
+msgstr "{hours, plural, one {Avvia la diretta per # ora} other {Avvia la diretta per # ore}}"
 
 #: src/components/invite/EmailChipsInput.tsx
 msgid "{invalidCount} addresses need attention"
@@ -1995,6 +2013,10 @@ msgstr "Aggiunto"
 msgid "select.all.modal.added"
 msgstr "Added"
 
+#: src/features/ask/attachment.tsx
+msgid "Added {focused} of {requested} conversations. Check the selection before sending."
+msgstr "Aggiunte {focused} conversazioni su {requested}. Controlla la selezione prima dell’invio."
+
 #: src/components/project/ProjectSharingModal.tsx
 #: src/components/project/ProjectSharingModal.tsx
 msgid "Added {granted} people"
@@ -2503,6 +2525,10 @@ msgstr "Analizza"
 msgid "Analyse now"
 msgstr "Analizza ora"
 
+#: src/components/sharing/LiveButton.tsx
+msgid "Analyse once"
+msgstr "Analizza una volta"
+
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/features/sidebar/views/org/OrgAiModelsView.tsx
 #: src/components/ai-provider/hooks.ts
@@ -2851,6 +2877,9 @@ msgid "Arranged with dembrane"
 msgstr "Concordato con dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Ask"
 msgstr "Ask"
@@ -3172,6 +3201,7 @@ msgstr "Assente"
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/auth/Register.tsx
 #: src/features/support/SupportTicketRoute.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -3524,7 +3554,7 @@ msgstr "Provenienza"
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 #: src/components/invite/InviteModal.tsx
 #: src/components/goal/ProjectGoalSection.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -3995,7 +4025,7 @@ msgstr "Controllo della sessione in corso."
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Checking…"
 msgstr "Verifica in corso…"
 
@@ -4196,6 +4226,11 @@ msgstr "Close"
 #: src/components/release/ReleaseVideoModal.tsx
 msgid "Close and go to dembrane"
 msgstr "Chiudi e vai a dembrane"
+
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "Close Ask"
+msgstr "Chiudi Ask"
 
 #: src/portal/preview/fixtures.ts
 msgid "Close the street to cars on Sundays"
@@ -4688,6 +4723,7 @@ msgid "conversations"
 msgstr "conversations"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/ask/attachment.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
 #: src/components/report/ReportTimeline.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -4824,6 +4860,10 @@ msgstr "Copia in corso…"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Cost"
 msgstr "Costo"
+
+#: src/features/ask/attachment.tsx
+msgid "Could not add the Map selection. Your message has not been sent."
+msgstr "Impossibile aggiungere la selezione della mappa. Il messaggio non è stato inviato."
 
 #: src/components/project/hooks/index.ts
 msgid "Could not add your conversations to this chat"
@@ -6086,6 +6126,11 @@ msgstr "Modifica il tuo nome visualizzato e carica, ritaglia o rimuovi l'immagin
 msgid "edited"
 msgstr "modificato"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.edited"
+msgstr "Modificato"
+
 #. placeholder {0}: formatRelative( new Date(project.updated_at ?? new Date()), new Date(), )
 #: src/components/project/ProjectListItem.tsx
 #: src/components/project/PinnedProjectCard.tsx
@@ -6162,11 +6207,11 @@ msgstr "Invia un'email al tuo amministratore"
 msgid "email@work.com"
 msgstr "email@lavoro.it"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Embedding arguments"
 msgstr "Incorporamento argomenti"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Embedding arguments {done} of {total}"
 msgstr "Incorporamento argomenti: {done} di {total}"
 
@@ -6545,6 +6590,10 @@ msgstr "Esplora storie e punti di vista con il modello di chat Narratives, in in
 msgid "Explore the dembrane/pilot archive"
 msgstr "Esplora l’archivio di dembrane/pilot"
 
+#: src/features/ask/AskDock.tsx
+msgid "Explore this Map"
+msgstr "Esplora questa mappa"
+
 #: src/components/conversation/StatePill.tsx
 msgid "Exploring"
 msgstr "Esplorazione in corso"
@@ -6605,6 +6654,11 @@ msgstr "Gli utenti esterni esistono solo all'interno di uno spazio di lavoro. Se
 msgid "Extra participants"
 msgstr "Partecipanti extra"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.extracted"
+msgstr "Estratto"
+
 #: src/components/results/curate/ArgumentsTab.tsx
 msgid "Fact-check"
 msgstr "Verifica dei fatti"
@@ -6617,7 +6671,7 @@ msgstr "Verifica tutti i fatti"
 msgid "Fact-check all ({pendingClaimCount})"
 msgstr "Verifica tutti i fatti ({pendingClaimCount})"
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Fact-check this claim"
 msgstr "Verifica questa affermazione"
 
@@ -7265,7 +7319,7 @@ msgid "Generate conversation titles automatically, with an option to turn this o
 msgstr "Genera automaticamente i titoli delle conversazioni, con l'opzione di disattivare la funzione."
 
 #: src/components/map/attributes.ts
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Generate map"
 msgstr "Genera mappa"
 
@@ -7639,6 +7693,10 @@ msgstr "Highlight specific Concept"
 #: src/components/results/ResultItem.tsx
 msgid "history"
 msgstr "cronologia"
+
+#: src/features/ask/AskDock.tsx
+msgid "History"
+msgstr "Cronologia"
 
 #: src/components/results/curate/CurateOpen.tsx
 msgid "History / details"
@@ -9127,6 +9185,7 @@ msgid "Manage organisation billing"
 msgstr "Gestisci fatturazione dell'organizzazione"
 
 #: src/components/chat/ChatTemplatesMenu.tsx
+#: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Manage templates"
 msgstr "Manage templates"
 
@@ -9815,6 +9874,11 @@ msgstr "nuovo"
 msgid "New"
 msgstr "New"
 
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "New chat"
+msgstr "Nuova chat"
+
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "New chat about this canvas"
@@ -10032,6 +10096,7 @@ msgid "participant.onboarding.no.card"
 msgstr "Nessuna scheda disponibile per la lingua e la sezione attuali."
 
 #: src/routes/project/canvas/CanvasRoute.tsx
+#: src/portal/components/frame/GeneratedTag.tsx
 msgid "No change"
 msgstr "Nessuna modifica"
 
@@ -12258,6 +12323,7 @@ msgstr "Preparing your experience"
 #: src/routes/project/present/PresentRoute.tsx
 #: src/routes/project/present/PresentRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/sharing/PresentButton.tsx
 msgid "Present"
 msgstr "Presenta"
@@ -12759,7 +12825,7 @@ msgstr "Valutazione"
 msgid "Rating removed"
 msgstr "Valutazione rimossa"
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Re-check"
 msgstr "Ricontrolla"
 
@@ -12855,11 +12921,15 @@ msgstr "Lettura di una competenza"
 msgid "Reading a transcript"
 msgstr "Lettura di una trascrizione"
 
-#: src/components/map/MapPage.tsx
+#: src/components/chat/agenticToolActivity.ts
+msgid "Reading approved key points"
+msgstr "Lettura dei punti chiave approvati"
+
+#: src/components/map/GenerationControls.tsx
 msgid "Reading conversations"
 msgstr "Lettura delle conversazioni"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Reading conversations {done} of {total}"
 msgstr "Lettura delle conversazioni: {done} di {total}"
 
@@ -13133,7 +13203,7 @@ msgstr "Aggiornamento in corso…"
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/components/popcorn/PopcornActions.tsx
 #: src/components/popcorn/PopcornActions.tsx
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Regenerate"
@@ -13299,6 +13369,10 @@ msgstr "Remove from this chat"
 #: src/components/settings/WhitelabelLogoCard.tsx
 msgid "Remove logo"
 msgstr "Remove logo"
+
+#: src/features/ask/attachment.tsx
+msgid "Remove Map selection"
+msgstr "Rimuovi la selezione della mappa"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -13854,6 +13928,10 @@ msgstr "Rivedi i risultati"
 msgid "Review the changed cards before saving."
 msgstr "Controlla le schede modificate prima di salvare."
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Review views on the Map"
+msgstr "Esamina le viste sulla mappa"
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.now_paused.review"
@@ -13942,6 +14020,11 @@ msgstr "Riformulazione di {0}"
 #: src/portal/components/verify/ReceiptDeck.tsx
 msgid "participant.receipt.explainer.heading"
 msgstr "Riscrivendo {label} in background"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.rewritten"
+msgstr "Riscritto"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Right-click to highlight"
@@ -15907,6 +15990,10 @@ msgstr "Modifiche suggerite ai tag per il tuo progetto"
 msgid "Suggested verification prompt"
 msgstr "Prompt di verifica suggerito"
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Suggested views"
+msgstr "Viste suggerite"
+
 #: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Suggested:"
 msgstr "Suggested:"
@@ -15930,6 +16017,10 @@ msgstr "Proposta di un prompt di verifica"
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting project changes"
 msgstr "Proposta di modifiche al progetto"
+
+#: src/components/chat/agenticToolActivity.ts
+msgid "Suggesting report views"
+msgstr "Proposta di viste per il rapporto"
 
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting tag changes"
@@ -16630,6 +16721,10 @@ msgstr "La mappa è in fase di generazione. Apparirà qui appena pronta."
 msgid "The map loads after you choose to open it."
 msgstr "La mappa si carica dopo che scegli di aprirla."
 
+#: src/features/ask/attachment.tsx
+msgid "The Map selection changed. Select it again before sending."
+msgstr "La selezione della mappa è cambiata. Seleziona di nuovo gli elementi prima dell’invio."
+
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultItem.tsx
 msgid "The meaning"
@@ -17021,7 +17116,7 @@ msgstr "Questa scheda è cambiata. Confronta la tua modifica con l’ultima vers
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
 msgstr "Questo modifica il modo in cui verranno salvate le trascrizioni da ora in poi. Le conversazioni già registrate manterranno il formato in cui sono state salvate."
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "This claim has not been fact-checked."
 msgstr "Questa affermazione non è stata verificata."
 
@@ -18022,9 +18117,9 @@ msgstr "Problemi di accesso? Contatta support@dembrane.com."
 #: src/components/results/resultEditing.tsx
 #: src/components/pricing/PricingTextInput.tsx
 #: src/components/present/TranslationStatus.tsx
-#: src/components/map/MapPage.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/GenerationControls.tsx
 #: src/components/map/panels/HistoryPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
 #: src/components/conversation/QuestionFeedback.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
@@ -18411,11 +18506,6 @@ msgstr "Aggiorna risultati"
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Update rhythm"
 msgstr "Frequenza di aggiornamento"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx
-msgid "participant.receipt.card.updated_tag"
-msgstr "Aggiornato"
 
 #: src/features/support/parts.tsx
 #: src/components/chat/InsightNoteCard.tsx
@@ -19065,7 +19155,7 @@ msgstr "In attesa di dembrane"
 #~ msgid "Waiting or updated"
 #~ msgstr "In attesa o aggiornati"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Waiting to start"
 msgstr "In attesa di iniziare"
 

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useMemo } from "react";
 import { ReportV2 } from "@/features/report-v2/ui/ReportV2";
 import type { StartingTurn } from "../presentation/Popcorn";
 import { ReportReader } from "../presentation/ReportReader";
@@ -21,30 +21,23 @@ export function Presentation(props: Props) {
 	const waiting =
 		props.content.snapshot.awaiting === "first" &&
 		props.content.snapshot.points.length === 0;
-	// A replay opens directly on the words. Count in only when the screen
-	// was waiting and has now received a projectable first contribution.
-	const [count, setCount] = useState(waiting ? 3 : 0);
-	useEffect(() => {
-		if (!count || waiting) return;
-		const timer = window.setTimeout(() => setCount(count - 1), 1000);
-		return () => window.clearTimeout(timer);
-	}, [waiting, count]);
-	if (waiting || count)
+	if (waiting)
 		return (
 			<div className={classes.opening}>
 				{props.projector && (
 					<div className={classes.sizeControl}>{props.projector}</div>
 				)}
 				<output data-testid="room-opening">
-					{waiting ? (
-						<Trans>Waiting for the first key point.</Trans>
-					) : (
-						<span>{count}</span>
-					)}
+					<Trans>Waiting for the first contribution.</Trans>
 				</output>
 			</div>
 		);
-	return <Reading {...props} />;
+	return (
+		<Reading
+			key={props.content.snapshot.points.length ? "points" : "conversations"}
+			{...props}
+		/>
+	);
 }
 
 function Reading(props: Props) {

@@ -113,7 +113,8 @@ function toIso(value: Date | string | null | undefined): string {
  * - On an `anonymize_transcripts = true` project, ungated conversations also use approved receipt
  *   items only, because `conversation.title`/`summary` are host-editable without redaction and
  *   pre-existing conversations with `is_anonymized = false` keep unredacted summaries.
- * - Otherwise, an ungated conversation uses its approved receipt items when it has any, else
+ * - An ordinary conversation with a receipt uses only approved receipt text, even when
+ *   every card has since been dropped. Only a conversation without a receipt can use
  *   `conversation.summary` with `provenance: "host"` and no title. `conversation.title` is never
  *   used: it often holds the participants' names, and the viewer shows "Conversation 04" instead.
  */
@@ -203,7 +204,7 @@ function eligibleOf(
   }
 
   // Rule 3 + Rule 4: keep conversations that have at least one Popcorn or a non-empty summary.
-  // Only approved Popcorns make the text verified; pending ones leave an ungated row on host text.
+  // Pending Popcorns alone never make the text verified.
   const conversations: SourceConversation[] = [];
   for (const row of rawConversations) {
     const convPopcorns = popcornsByConv.get(row.conversation_id) ?? [];
@@ -373,19 +374,19 @@ async function readRawConversations(db: Db, projectId: string): Promise<RawConve
            c.is_anonymized,
            c.landscape_status,
            c.title AS host_title,
-           c.summary AS host_summary,
+           CASE WHEN a.receipt IS NULL THEN c.summary END AS host_summary,
            (SELECT i->>'text' FROM jsonb_array_elements(a.receipt->'items') i
-             WHERE i->>'block' = 'title' AND i->>'status' = 'approved' LIMIT 1) AS verified_title,
+             WHERE a.approved_at IS NOT NULL AND i->>'block' = 'title' AND i->>'status' = 'approved' LIMIT 1) AS verified_title,
            (SELECT i->>'text' FROM jsonb_array_elements(a.receipt->'items') i
-             WHERE i->>'block' = 'summary' AND i->>'status' = 'approved' LIMIT 1) AS verified_summary,
+             WHERE a.approved_at IS NOT NULL AND i->>'block' = 'summary' AND i->>'status' = 'approved' LIMIT 1) AS verified_summary,
            (SELECT i->'rows' FROM jsonb_array_elements(a.receipt->'items') i
-             WHERE i->>'block' = 'demographics' AND i->>'status' = 'approved' LIMIT 1) AS demographics,
+             WHERE a.approved_at IS NOT NULL AND i->>'block' = 'demographics' AND i->>'status' = 'approved' LIMIT 1) AS demographics,
            coalesce((SELECT array_agg(t.text ORDER BY ct.id) FROM conversation_project_tag ct
                       JOIN project_tag t ON t.id = ct.project_tag_id
                      WHERE ct.conversation_id = c.id), '{}') AS tags
       FROM conversation c
       LEFT JOIN conversation_artifact a
-             ON a.conversation_id = c.id AND a.key = 'receipt' AND a.approved_at IS NOT NULL
+             ON a.conversation_id = c.id AND a.key = 'receipt'
      WHERE c.project_id = ${projectId} AND c.deleted_at IS NULL
        AND (c.landscape_status IS NULL OR c.landscape_entered_at IS NOT NULL)
      ORDER BY c.created_at, c.id`;
@@ -402,19 +403,33 @@ export async function readPresentationSources(db: Db, projectId: string) {
   const sql = clientOf(db);
   type Row = Pick<
     RawConversationRow,
-    "conversation_id" | "recording_started_at" | "created_at" | "verified_title"
+    | "conversation_id"
+    | "recording_started_at"
+    | "created_at"
+    | "verified_title"
+    | "verified_summary"
   > & {
     accepted_text: string | null;
+    text_ids: string[] | null;
   };
   const [conversations, rows] = await Promise.all([
     sql<Row[]>`
       SELECT c.id::text AS conversation_id, c.created_at, c.recording_started_at,
              CASE WHEN c.landscape_status IS NOT NULL THEN coalesce(c.landscape_text, '') END AS accepted_text,
-             (SELECT i->>'text' FROM jsonb_array_elements(a.receipt->'items') i
-               WHERE i->>'block' = 'title' AND i->>'status' = 'approved' LIMIT 1) AS verified_title
+             approved.verified_title, approved.verified_summary, approved.text_ids
         FROM conversation c
         LEFT JOIN conversation_artifact a
                ON a.conversation_id = c.id AND a.key = 'receipt' AND a.approved_at IS NOT NULL
+        LEFT JOIN LATERAL (
+          SELECT (array_agg(i->>'text' ORDER BY ord) FILTER (WHERE i->>'block' = 'title'))[1] AS verified_title,
+                 (array_agg(i->>'text' ORDER BY ord) FILTER (WHERE i->>'block' = 'summary'))[1] AS verified_summary,
+                 array_agg(i->>'id') AS text_ids
+            FROM jsonb_array_elements(CASE WHEN jsonb_typeof(a.receipt->'items') = 'array'
+                                           THEN a.receipt->'items' ELSE '[]'::jsonb END)
+                 WITH ORDINALITY AS item(i, ord)
+           WHERE i->>'block' IN ('title', 'summary') AND i->>'status' = 'approved'
+             AND jsonb_typeof(i->'text') = 'string' AND btrim(i->>'text') <> ''
+        ) approved ON true
        WHERE c.project_id = ${projectId} AND c.deleted_at IS NULL AND ${sql.unsafe(inRoomSql("c"))}
        ORDER BY c.created_at, c.id`,
     verifyStorage(db).reportPopcorns(projectId),
@@ -425,6 +440,8 @@ export async function readPresentationSources(db: Db, projectId: string) {
       acceptedText: c.accepted_text,
       id: conversationNodeId(projectId, c.conversation_id),
       title: cleanText(c.verified_title, TITLE_MAX),
+      summary: cleanText(c.verified_summary, SUMMARY_MAX),
+      textIds: (c.text_ids ?? []).filter(Boolean),
       recordedAt:
         c.recording_started_at || c.created_at
           ? toIso(c.recording_started_at ?? c.created_at)

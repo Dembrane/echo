@@ -12,13 +12,6 @@
 	height: 100%;
 	min-height: 0;
 }
-.presentViews {
-	display: flex;
-	flex-shrink: 0;
-	background: var(--app-surface);
-	border-bottom: var(--app-stroke) solid var(--app-rule-color);
-	padding-inline: 8px;
-}
 :where(.shell[data-present]) .stage {
 	container: reportstage / inline-size;
 }

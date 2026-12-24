@@ -853,32 +853,33 @@ export async function readRehearsalDeck(d: PopcornDeps, project: Row, host: bool
   const translated = translatedBundle(current, state, settings);
   // Show the requested language faces on a phrase, but use the original
   // passage for the host's source check. Withdrawals apply to both.
+  const withdrawn = await d.deck.excludedObjectIds(projectId);
   const bundle = withoutObjects(
     {
       ...translated,
       files: { ...dict(translated.files), "quotes.json": dict(current.files)["quotes.json"] },
     },
-    await d.deck.excludedObjectIds(projectId),
+    withdrawn,
   );
   // A host may have just hidden a point while the previous screen is live.
   // Project only what both the published deck and the draft permit.
   const draft = dict(dict(dict(config.popcorn_settings)._present_draft).settings);
   const hidden = new Set([
+    ...withdrawn,
     ...list(dict(settings.presentation).hidden_items).map(String),
     ...list(dict(draft.presentation).hidden_items).map(String),
   ]);
   // Only a genuinely running, as yet empty deck is waiting for its opening
   // phrase. Hiding or withdrawing the last phrase is a different state.
   const until = parseDt(loop.expires_at);
-  const opening =
-    loop.status === "active" &&
-    (!until || d.now() < until) &&
-    !Object.entries(dict(current.files)).some(
-      ([name, file]) => name.startsWith("popcorn/") && list(dict(file).items).length > 0,
-    );
+  const hasPhrases = Object.entries(dict(current.files)).some(
+    ([name, file]) => name.startsWith("popcorn/") && list(dict(file).items).length > 0,
+  );
+  const opening = loop.status === "active" && (!until || d.now() < until) && !hasPhrases;
   const display = opening && host ? await withWaiting(d, bundle, state, projectId) : bundle;
   return {
     files: dict(display.files),
+    ...(!hasPhrases ? { beforeFirstPhrase: true as const } : {}),
     ...(opening ? { opening: true as const } : {}),
     hidden,
     // A changed accepted text invalidates the previous read even if the old

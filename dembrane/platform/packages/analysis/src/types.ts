@@ -138,6 +138,8 @@ const StakeholderAspect = payload("StakeholderAspect", [
 
 const StakeholderRelationAttributes = payload("StakeholderRelationAttributes", [
   required("label", s.str({ min: 1 })),
+  // A missing keyword must not change the stored hash of older relationships.
+  withDefault("keyword", s.str({ min: 1, max: 24 }), undefined),
   required("intensity", s.float({ ge: 0, le: 1 })),
   required("sentiment", s.float({ ge: -1, le: 1 })),
   required("unowned", s.bool()),

@@ -1,17 +1,43 @@
 import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
 import { type Env, requireUser, type Signed } from "@dembrane/http";
-import { allows, projectWith, readRehearsalDeck, readStakeholderFiles } from "@dembrane/popcorn";
+import {
+  allows,
+  dispatchNow,
+  participantUrl,
+  popcornAllowance,
+  popcornProject,
+  projectWith,
+  rateLimit,
+  readRehearsalDeck,
+  readStakeholderFiles,
+  requireUnlockedFrame,
+} from "@dembrane/popcorn";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { z } from "zod";
 import type { PresentRoutesDeps } from "../routes";
-import { MapFocus } from "./contract";
+import { MapFocus, type MapStoryStep } from "./contract";
 import { type PresentationSources, projectResults } from "./projection";
 
 import { projectCitations } from "./stakeholders";
-import { listStories, readStory, saveStory, storyId, versionOf } from "./stories";
+import { checkSources, listStories, readStory, saveStory, storyId, versionOf } from "./stories";
+
+// Only reportable receipt references cross the boundary. Neither the title of
+// the private sequence nor a speaker's captions, notes or query belong here.
+type ReportView = Pick<MapStoryStep, "entity" | "layout" | "playback" | "selectedId" | "ids">;
+const reportRequest = z.strictObject({
+  version: z.number().int().positive().max(2147483647),
+  excluded: z.number().int().nonnegative().max(3000),
+  instructions: z.string().trim().max(1600).optional(),
+});
 
 export interface PilotDeps {
   readonly projects: readonly string[];
+  readonly createReport?: (
+    projectId: string,
+    who: Signed,
+    input: { views: ReportView[]; revisions: Record<string, number>; instructions: string | null },
+  ) => Promise<{ id: number; status: "draft" }>;
   readonly readPublished?: (
     projectId: string,
     reportId: number,
@@ -94,18 +120,19 @@ export function pilotRoutes(d: PresentRoutesDeps) {
     const sources = await pilot.readSources(id);
     const changed = () => new ConflictError("map.selection_other_snapshot");
     const ids = new Set<string>();
-    if (selection.type === "points") {
+    if (selection.type !== "passages") {
       const current = projectResults(
         sources,
         await readRehearsalDeck(d, project, true),
         "host",
         false,
       );
-      const points = new Map(current.points.map((p) => [p.id, p]));
+      const entries = selection.type === "points" ? current.points : current.conversations;
+      const byId = new Map(entries.map((item) => [item.id, item] as const));
       for (const ref of selection.refs) {
-        const point = points.get(ref.id);
-        if (!point || point.revision !== ref.revision) throw changed();
-        ids.add(point.conversationId);
+        const item = byId.get(ref.id);
+        if (!item || item.revision !== ref.revision) throw changed();
+        ids.add("conversationId" in item ? item.conversationId : item.id);
       }
     } else {
       const current = projectCitations(await readStakeholderFiles(d, id), sources);
@@ -128,6 +155,60 @@ export function pilotRoutes(d: PresentRoutesDeps) {
   app.get("/stories/:story/versions", async (c) => {
     const { id } = await authorize(c);
     return c.json(await listStories(d.db, id, storyId(c.req.param("story"))));
+  });
+  app.post("/stories/:story/report", bodyLimit({ maxSize: 12000 }), async (c) => {
+    const auth = await authorize(c);
+    const { id, pilot, who, project } = auth;
+    if (!pilot.createReport) throw missing();
+    await projectWith(d, who, id, "report:generate");
+    const input = reportRequest.safeParse(await c.req.json<unknown>().catch(() => null));
+    if (!input.success) throw new ValidationError("map.invalid_request");
+    const [sources, deck] = await Promise.all([
+      pilot.readSources(id),
+      readRehearsalDeck(d, project, true),
+    ]);
+    const snapshot = projectResults(sources, deck, "host", false);
+    const story = await readStory(
+      d.db,
+      id,
+      storyId(c.req.param("story")),
+      input.data.version,
+      async () => snapshot,
+    );
+    const changed = () => new ConflictError("map.selection_other_snapshot");
+    if (!story.steps.every(checkSources(snapshot))) throw changed();
+    const approved = new Map(sources.points.map((point) => [point.id, point]));
+    const excluded = new Set<string>();
+    const revisions: Record<string, number> = {};
+    const views = story.steps.map(({ entity, layout, playback, selectedId, ids }) => {
+      const keep = ids.filter((key) => {
+        const point = approved.get(key);
+        if (!point) {
+          excluded.add(key);
+          return false;
+        }
+        revisions[key] = point.rev;
+        return true;
+      });
+      if (
+        !keep.length ||
+        (selectedId &&
+          !keep.some(
+            (key) => (entity === "points" ? key : approved.get(key)?.conversationId) === selectedId,
+          ))
+      )
+        throw changed();
+      return { entity, layout, playback, selectedId, ids: keep };
+    });
+    if (excluded.size !== input.data.excluded) throw changed();
+    return c.json(
+      await pilot.createReport(id, who, {
+        views,
+        revisions,
+        instructions: input.data.instructions || null,
+      }),
+      202,
+    );
   });
   app.get("/stories/:story", async (c) => {
     const auth = await authorize(c);
@@ -168,7 +249,18 @@ export function pilotRoutes(d: PresentRoutesDeps) {
         pilot.readSources(id),
         readRehearsalDeck(d, project, audience === "host"),
       ]);
-      const snapshot = projectResults(sources, deck, audience, canProject);
+      const conversations =
+        audience === "room" &&
+        c.req.query("opening") === "conversations" &&
+        c.req.query("report") === undefined;
+      const snapshot = projectResults(sources, deck, audience, canProject, conversations);
+      if (
+        audience === "host" &&
+        pilot.createReport &&
+        (await allows(d, who, id, "report:generate"))
+      ) {
+        snapshot.canBuildReport = true;
+      }
       if (audience === "room" && c.req.query("report") !== undefined) {
         const reportId = versionOf(c.req.query("report"));
         if (!reportId || !pilot.readPublished) throw missing();
@@ -205,6 +297,15 @@ export function pilotRoutes(d: PresentRoutesDeps) {
           report,
         });
       }
+      if (
+        audience === "host" &&
+        !snapshot.conversations.length &&
+        canProject &&
+        !project.is_sample
+      ) {
+        const joinUrl = participantUrl(project, d.participantBaseUrl);
+        if (joinUrl) snapshot.joinUrl = joinUrl;
+      }
       return c.json(snapshot);
     });
   }
@@ -223,6 +324,22 @@ export function pilotRoutes(d: PresentRoutesDeps) {
     if (c.req.query("availability") === "1")
       return c.json({ available: data.stakeholders.length >= 2 });
     return c.json(data);
+  });
+  // The host can request this one analysis without adding a slide to the
+  // audience manifest. Reuse the regular worker, allowance and cooldown.
+  app.post("/stakeholders/prepare", async (c) => {
+    const { id, who } = await authorize(c);
+    await popcornProject(d, who, id, "project:read");
+    const report = await d.store.popcornReport(id);
+    if (!report) throw new NotFoundError("popcorn.not_found");
+    const reportId = String(report.id);
+    const loop = await d.store.loopForReport(reportId);
+    if (!loop) throw new NotFoundError("popcorn.loop_not_found");
+    await requireUnlockedFrame(d.store, report, loop);
+    await popcornAllowance(d.db).requireRoom(id, d.now());
+    await rateLimit(d, reportId, "prepare:stakeholders");
+    await dispatchNow(d, String(loop.id), "prepare:stakeholders");
+    return c.json({ status: "queued" }, 202);
   });
   return app;
 }

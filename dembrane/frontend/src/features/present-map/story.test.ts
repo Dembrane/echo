@@ -4,7 +4,13 @@ import {
 	Chapter,
 } from "@/features/report-v2/contract/contract.gen";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
-import { captureStep, initialStory, resolveStep, storyReducer } from "./story";
+import {
+	captureStep,
+	captureView,
+	initialStory,
+	resolveStep,
+	storyReducer,
+} from "./story";
 import { initialPilotView } from "./viewer";
 
 const sample: PilotSnapshot = {
@@ -59,7 +65,52 @@ const focus = mustCapture(
 	"step-2",
 );
 
-describe("private Map rehearsal", () => {
+describe("private Map views", () => {
+	it("saves the filtered map, independently of the marker being inspected", () => {
+		const view = { ...initialPilotView, selectedId: "point0000001" };
+		const step = captureView(sample, view, "selection");
+		if (!step) throw new Error("expected a view");
+		expect(step.chapter.stage.camera).toEqual({ type: "fit_all" });
+		expect(resolveStep(step, sample)).toMatchObject({
+			roomEligible: false,
+			snapshot: { points: sample.points },
+			view: { selectedId: null },
+		});
+		const filtered = captureView(
+			sample,
+			{ ...view, query: "benches" },
+			"subset",
+		);
+		expect(filtered?.chapter.sourcePopcornIds).toEqual(["point0000001"]);
+		expect(filtered?.chapter.stage.camera).toEqual({ type: "fit_all" });
+		// Projecting a specific marker is a separate, deliberately narrow action.
+		expect(
+			mustCapture(sample, view, "project").chapter.sourcePopcornIds,
+		).toEqual(["point0000001"]);
+	});
+	it("does not capture only part of a mixed conversation selection", () => {
+		const mixed = {
+			...sample,
+			conversations: [
+				sample.conversations[0],
+				{ ...sample.conversations[1], summary: "Provide evening service." },
+			],
+			points: [sample.points[0]],
+		};
+		const view = { ...initialPilotView, entity: "conversations" as const };
+		expect(captureStep(mixed, view, "both")).toBeNull();
+		expect(
+			captureStep(mixed, { ...view, selectedId: "secondroom02" }, "summary"),
+		).toBeNull();
+		expect(
+			mustCapture(mixed, { ...view, selectedId: "conversation" }, "point")
+				.chapter.sourcePopcornIds,
+		).toEqual(["point0000001"]);
+		expect(
+			mustCapture(mixed, initialPilotView, "points").chapter.sourcePopcornIds,
+		).toEqual(["point0000001"]);
+	});
+
 	it("opens the right slide in a Popcorn step without losing neighbours or clearing privacy restrictions", () => {
 		const view = {
 			...initialPilotView,

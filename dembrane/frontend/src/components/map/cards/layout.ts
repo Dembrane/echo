@@ -258,6 +258,8 @@ export function settleLayout(
 				const b = sim[j];
 				const dx = b.x - a.x;
 				const dy = b.y - a.y;
+				// Reject distant pairs on either axis before computing their norm.
+				if (Math.abs(dx) > chargeMax || Math.abs(dy) > chargeMax) continue;
 				const dist = Math.hypot(dx, dy);
 				if (dist === 0 || dist > chargeMax) continue;
 				const push = Math.min(

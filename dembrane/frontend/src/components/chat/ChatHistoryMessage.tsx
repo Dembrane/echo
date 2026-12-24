@@ -27,7 +27,6 @@ import { Children, useMemo } from "react";
 import type { Components } from "react-markdown";
 import { useParams } from "react-router";
 import { ChatMessage } from "@/components/chat/ChatMessage";
-import { MODE_COLORS } from "@/components/chat/ChatModeSelector";
 import { CopyRichTextIconButton } from "@/components/common/CopyRichTextIconButton";
 import { Markdown } from "@/components/common/Markdown";
 import { QRCode } from "@/components/common/QRCode";
@@ -524,8 +523,6 @@ export const ChatHistoryMessage = ({
 					</Text>
 					<ConversationLinks
 						conversations={conversations as unknown as Conversation[]}
-						color="var(--app-text)"
-						hoverUnderlineColor={MODE_COLORS.deep_dive.primary}
 					/>
 				</Group>
 			</ChatMessage>

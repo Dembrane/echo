@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Button } from "@mantine/core";
 import {
+	type ReactNode,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -20,6 +21,7 @@ import {
 	layerCounts,
 	MODE_LAYERS,
 	mapPopcornIds,
+	modeFits,
 	modeFor,
 	offeredLayers,
 	onMap,
@@ -48,7 +50,6 @@ import { Hud, type ZoomFeed } from "./Hud";
 import { LegendFilter } from "./LegendFilter";
 import { conversationTitle, kindLabel, reportTitle, viewLabel } from "./labels";
 import { MapCanvas } from "./MapCanvas";
-import { MapViewSwitcher } from "./MapViewSwitcher";
 import classes from "./ReportV2.module.css";
 import { Rail } from "./rail/Rail";
 import bar from "./StageBar.module.css";
@@ -57,6 +58,7 @@ import {
 	type ReportAction,
 	reportReducer,
 	resolveArtifactCode,
+	savedViewNodes,
 	selectionToNodeCode,
 } from "./state";
 import { TopBar } from "./TopBar";
@@ -158,11 +160,8 @@ function LoadedReport({
 		) {
 			return { id: state.selection.id, type: "closeup" };
 		}
-		if (!userPickedView) {
-			return (
-				artifact.chapters[state.chapter]?.stage.camera ?? { type: "fit_all" }
-			);
-		}
+		// Saved views open on the whole map. Keep their highlighted evidence,
+		// but only an explicit selection or a presenter moves in for a close-up.
 		return { type: "fit_all" };
 	});
 
@@ -506,6 +505,24 @@ function LoadedReport({
 		setCamera({ type: "fit_all" });
 	}, []);
 
+	// A choice in the shared presentation bar is explicit. If this layout
+	// only draws one type (e.g. Kinds), move to one that can show the choice.
+	const showContent = (mode: EntityMode, focus?: Selection) => {
+		const supports = (modes: readonly EntityMode[]) =>
+			modeFor(modes, MODE_LAYERS[mode]) !== null;
+		const view = index.viewById.get(state.viewId);
+		if (!view || !supports(viewModes(view))) {
+			const compatible = index.views.find((v) => supports(viewModes(v)));
+			if (compatible) handleViewChange(compatible.id);
+		}
+		dispatch({ focus, mode, type: "SET_ENTITY_MODE" });
+		if (focus?.type === "conversation" || focus?.type === "popcorn") {
+			setCamera({ id: focus.id, type: "closeup" });
+		} else if (focus?.type === "none") {
+			setCamera({ type: "fit_all" });
+		}
+	};
+
 	const handleColorByChange = useCallback((colorBy: ColorBy) => {
 		lastUserColorByRef.current = colorBy;
 		dispatch({ colorBy, type: "SET_COLOR_BY" });
@@ -550,7 +567,7 @@ function LoadedReport({
 				}
 				const chapter = artifact.chapters[state.chapter];
 				if (!userPickedView && chapter && state.viewId === chapter.viewId) {
-					setCamera(chapter.stage.camera);
+					setCamera({ type: "fit_all" });
 				}
 				return;
 			}
@@ -587,10 +604,16 @@ function LoadedReport({
 			if (!chapter) return;
 			setAtCover(target === null);
 			setUserPickedView(false);
-			dispatch({ chapter, index: chapterIndex, type: "SET_CHAPTER" });
-			setCamera(chapter.stage.camera);
+			dispatch({
+				chapter,
+				index: chapterIndex,
+				resultIds:
+					target === null ? undefined : savedViewNodes(artifact, chapter),
+				type: "SET_CHAPTER",
+			});
+			setCamera({ type: "fit_all" });
 		},
-		[artifact.chapters],
+		[artifact],
 	);
 
 	const handleUpdateFilters = useCallback((patch: Partial<Filters>) => {
@@ -751,18 +774,7 @@ function LoadedReport({
 		mapCamera,
 		!!reader,
 	);
-	const header = embedded ? (
-		<div className={classes.presentViews}>
-			<MapViewSwitcher
-				views={index.views}
-				viewId={viewId}
-				onViewChange={handleViewChange}
-				labelFor={(view) =>
-					view.id === "mst" ? t`Connections` : viewLabel(view)
-				}
-			/>
-		</div>
-	) : (
+	const header = (
 		<TopBar
 			onViewChange={handleViewChange}
 			portalHref={portalHref}
@@ -772,24 +784,26 @@ function LoadedReport({
 			views={index.views}
 		/>
 	);
-	const map = (
+	const map = (settings?: ReactNode, stage?: ReactNode) => (
 		<section className={classes.stage}>
 			<div className={classes.canvasArea}>
-				<MapCanvas
-					animate={animate}
-					camera={mapCamera}
-					engineRef={handleEngineRef}
-					index={mapIndex}
-					label={
-						subset
-							? t`Map of the selected ${subset.popcorns.size} Popcorns`
-							: canvasLabel
-					}
-					onCamera={handleCameraUpdate}
-					onMove={presentation.moved}
-					onSelect={handleCanvasSelect}
-					view={mapView}
-				/>
+				{stage ?? (
+					<MapCanvas
+						animate={animate}
+						camera={mapCamera}
+						engineRef={handleEngineRef}
+						index={mapIndex}
+						label={
+							subset
+								? t`Map of the selected ${subset.popcorns.size} Popcorns`
+								: canvasLabel
+						}
+						onCamera={handleCameraUpdate}
+						onMove={presentation.moved}
+						onSelect={handleCanvasSelect}
+						view={mapView}
+					/>
+				)}
 			</div>
 
 			{screenNote ? (
@@ -802,15 +816,17 @@ function LoadedReport({
 				aria-label={t`Map controls`}
 				className={bar.bar}
 				data-embedded={embedded || undefined}
+				data-alternate={!!stage || undefined}
 				role="toolbar"
 			>
+				{settings}
 				<LegendFilter
 					arranged={state.arranged}
 					colorBy={state.colorBy}
 					filters={state.filters}
 					index={index}
 					matchResult={matchResult}
-					onArrangedChange={handleArrangedChange}
+					onArrangedChange={stage ? undefined : handleArrangedChange}
 					onClearFilters={handleClearFilters}
 					onColorByChange={handleColorByChange}
 					onHoverTheme={handleHoverNode}
@@ -831,29 +847,32 @@ function LoadedReport({
 						onClick={() => handleCanvasSelect(null)}
 					>{t`Show the whole map`}</Button>
 				)}
-				<EntityToggle
-					compact={embedded}
-					layers={offeredLayers(offeredModes)}
-					notes={layerNotes}
-					onToggle={handleToggleLayer}
-					shown={shown}
-				/>
+				{!embedded && (
+					<EntityToggle
+						layers={offeredLayers(offeredModes)}
+						notes={layerNotes}
+						onToggle={handleToggleLayer}
+						shown={shown}
+					/>
+				)}
 
-				<Hud
-					onFit={() => {
-						handleFit();
-						presentation.moved?.();
-					}}
-					onZoomIn={() => {
-						handleZoomIn();
-						presentation.moved?.();
-					}}
-					onZoomOut={() => {
-						handleZoomOut();
-						presentation.moved?.();
-					}}
-					zoomFeed={zoomFeed}
-				/>
+				{!stage && (
+					<Hud
+						onFit={() => {
+							handleFit();
+							presentation.moved?.();
+						}}
+						onZoomIn={() => {
+							handleZoomIn();
+							presentation.moved?.();
+						}}
+						onZoomOut={() => {
+							handleZoomOut();
+							presentation.moved?.();
+						}}
+						zoomFeed={zoomFeed}
+					/>
+				)}
 			</div>
 		</section>
 	);
@@ -878,8 +897,8 @@ function LoadedReport({
 	const content = reader ? (
 		reader.render({
 			camera: presentation.current,
+			canCombine: offeredModes.includes("both") && modeFits("both", counts),
 			chapter: atCover ? null : state.chapter,
-			entity: entityMode,
 			follow: (position) => {
 				if (!isolated) return;
 				setAtCover(position.atCover);
@@ -887,14 +906,23 @@ function LoadedReport({
 				dispatch({ state: position.state, type: "FOLLOW" });
 				setCamera(position.camera);
 			},
-			header,
 			index,
+			layouts: index.views.map((view) => ({
+				id: view.id,
+				label:
+					view.id === "mst"
+						? t`Connections`
+						: view.type === "frames" && !view.title
+							? t`By conversation`
+							: viewLabel(view),
+			})),
 			map,
 			matches: playIds,
 			picked: userPickedView,
 			rail,
-			select: handleSelect,
-			setEntity: handleEntityModeChange,
+			setEntity: showContent,
+			setView: handleViewChange,
+			shown,
 			state,
 			viewId,
 		})
@@ -903,7 +931,7 @@ function LoadedReport({
 			{header}
 			{notice ? <div className={classes.notice}>{notice}</div> : null}
 			<div className={classes.workspace}>
-				{map}
+				{map()}
 				<div className={classes.railSlot}>{rail}</div>
 			</div>
 		</>

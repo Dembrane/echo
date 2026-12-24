@@ -2,6 +2,7 @@ import { withoutTrailingSlashes } from "@dembrane/core";
 import { z } from "zod";
 import type { AgentData, Json, TurnContext } from "./data";
 import { type Knowledge, NO_DOCS, ValueError } from "./knowledge";
+import { MAP_TOOLS } from "./map";
 import { TOOL_DESCRIPTIONS } from "./text";
 
 /**
@@ -43,6 +44,7 @@ export interface ToolDef {
 }
 
 export const UI_TOOLS: ReadonlySet<string> = new Set([
+  "proposeReport",
   "navigateTo",
   "proposeCanvas",
   "proposeGoal",
@@ -1088,6 +1090,7 @@ export const TOOLS: readonly ToolDef[] = [
 ];
 
 /** The tools one turn may call: canvas tools exist only when the project has canvas on. */
-export function toolsFor(canvasEnabled: boolean): ToolDef[] {
-  return TOOLS.filter((t) => canvasEnabled || !t.canvas);
+export function toolsFor(canvasEnabled: boolean, mapEnabled = false): ToolDef[] {
+  const tools = TOOLS.filter((t) => canvasEnabled || !t.canvas);
+  return mapEnabled ? [...tools, ...MAP_TOOLS] : tools;
 }

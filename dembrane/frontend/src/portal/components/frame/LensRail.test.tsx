@@ -74,7 +74,7 @@ it("shows a chip after the label, inside the tab", () => {
 	expect(screen.queryByTestId("portal-lens-explore-chip")).toBeNull();
 });
 
-it("labels Verify like the other lenses, without the Generated teal or an icon", () => {
+it("labels Verify like the other lenses, without the Generated tag or an icon", () => {
 	rail("listen");
 	const verify = screen.getByTestId("portal-lens-verify");
 	expect(verify.querySelector("[data-model-label], svg")).toBeNull();

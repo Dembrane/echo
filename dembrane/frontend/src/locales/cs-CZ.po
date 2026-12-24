@@ -168,6 +168,16 @@ msgstr "Vítejte zpět"
 #~ msgid "participant.receipt.action.keep"
 #~ msgstr "Ponechat"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx
+#~ msgid "participant.receipt.card.updated_tag"
+#~ msgstr "Aktualizováno"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+#~ msgid "participant.receipt.source.no_change"
+#~ msgstr "Beze změny"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} pozastaveno"
@@ -875,6 +885,10 @@ msgstr "{count, plural, one {# argument} few {# argumenty} other {# argumentů}}
 #~ msgid "{count, plural, one {# ticket} other {# tickets}}"
 #~ msgstr "{count, plural, one {# požadavek} few {# požadavky} other {# požadavků}}"
 
+#: src/features/ask/attachment.tsx
+msgid "{count, plural, one {Adds # conversation when you send} other {Adds # conversations when you send}}"
+msgstr "{count, plural, one {Při odeslání se přidá # rozhovor} few {Při odeslání se přidají # rozhovory} other {Při odeslání se přidá # rozhovorů}}"
+
 #: src/features/support/parts.tsx
 msgid "{count, plural, one {Your image was not kept when the page reloaded. Add it again.} other {Your # images were not kept when the page reloaded. Add them again.}}"
 msgstr "{count, plural, one {Váš obrázek se při obnovení stránky neuložil. Přidejte ho znovu.} few {Vaše # obrázky se při obnovení stránky neuložily. Přidejte je znovu.} other {Vašich # obrázků se při obnovení stránky neuložilo. Přidejte je znovu.}}"
@@ -962,6 +976,10 @@ msgstr "{hiddenCount} skryto"
 #: src/components/pricing/PricingBookingStep.tsx
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} si před hovorem přečte vaše odpovědi a připraví návrh nabídky."
+
+#: src/components/sharing/LiveButton.tsx
+msgid "{hours, plural, one {Go live for # hour} other {Go live for # hours}}"
+msgstr "{hours, plural, one {Spustit živě na # hodinu} few {Spustit živě na # hodiny} other {Spustit živě na # hodin}}"
 
 #: src/components/invite/EmailChipsInput.tsx
 msgid "{invalidCount} addresses need attention"
@@ -1995,6 +2013,10 @@ msgstr "Added"
 msgid "select.all.modal.added"
 msgstr "Added"
 
+#: src/features/ask/attachment.tsx
+msgid "Added {focused} of {requested} conversations. Check the selection before sending."
+msgstr "Přidané rozhovory ({focused} z {requested}). Před odesláním zkontrolujte výběr."
+
 #: src/components/project/ProjectSharingModal.tsx
 #: src/components/project/ProjectSharingModal.tsx
 msgid "Added {granted} people"
@@ -2503,6 +2525,10 @@ msgstr "Analyzovat"
 msgid "Analyse now"
 msgstr "Analyzovat hned"
 
+#: src/components/sharing/LiveButton.tsx
+msgid "Analyse once"
+msgstr "Analyzovat jednou"
+
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/features/sidebar/views/org/OrgAiModelsView.tsx
 #: src/components/ai-provider/hooks.ts
@@ -2851,6 +2877,9 @@ msgid "Arranged with dembrane"
 msgstr "Sjednáno s dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Ask"
 msgstr "Ask"
@@ -3172,6 +3201,7 @@ msgstr "Pryč"
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/auth/Register.tsx
 #: src/features/support/SupportTicketRoute.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -3524,7 +3554,7 @@ msgstr "Odkud přišel"
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 #: src/components/invite/InviteModal.tsx
 #: src/components/goal/ProjectGoalSection.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -3995,7 +4025,7 @@ msgstr "Checking your session."
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Checking…"
 msgstr "Kontrola…"
 
@@ -4196,6 +4226,11 @@ msgstr "Close"
 #: src/components/release/ReleaseVideoModal.tsx
 msgid "Close and go to dembrane"
 msgstr "Zavřít a přejít do dembrane"
+
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "Close Ask"
+msgstr "Zavřít Ask"
 
 #: src/portal/preview/fixtures.ts
 msgid "Close the street to cars on Sundays"
@@ -4688,6 +4723,7 @@ msgid "conversations"
 msgstr "conversations"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/ask/attachment.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
 #: src/components/report/ReportTimeline.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -4824,6 +4860,10 @@ msgstr "Kopírování…"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Cost"
 msgstr "Náklady"
+
+#: src/features/ask/attachment.tsx
+msgid "Could not add the Map selection. Your message has not been sent."
+msgstr "Výběr z mapy se nepodařilo přidat. Zpráva nebyla odeslána."
 
 #: src/components/project/hooks/index.ts
 msgid "Could not add your conversations to this chat"
@@ -6086,6 +6126,11 @@ msgstr "Upravte si zobrazované jméno a nahrajte, ořízněte nebo odeberte sv�
 msgid "edited"
 msgstr "upraveno"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.edited"
+msgstr "Upraveno"
+
 #. placeholder {0}: formatRelative( new Date(project.updated_at ?? new Date()), new Date(), )
 #: src/components/project/ProjectListItem.tsx
 #: src/components/project/PinnedProjectCard.tsx
@@ -6162,11 +6207,11 @@ msgstr "Napište svému správci"
 msgid "email@work.com"
 msgstr "email@work.com"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Embedding arguments"
 msgstr "Vkládání argumentů"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Embedding arguments {done} of {total}"
 msgstr "Vkládání argumentů {done} z {total}"
 
@@ -6545,6 +6590,10 @@ msgstr "Prozkoumej příběhy a pohledy pomocí šablony chatu Narratives v angl
 msgid "Explore the dembrane/pilot archive"
 msgstr "Prozkoumat archiv dembrane/pilot"
 
+#: src/features/ask/AskDock.tsx
+msgid "Explore this Map"
+msgstr "Prozkoumat tuto mapu"
+
 #: src/components/conversation/StatePill.tsx
 msgid "Exploring"
 msgstr "Prozkoumávání"
@@ -6605,6 +6654,11 @@ msgstr "Externals only exist inside a workspace. Pick at least one to send the i
 msgid "Extra participants"
 msgstr "Další účastníci"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.extracted"
+msgstr "Vybráno"
+
 #: src/components/results/curate/ArgumentsTab.tsx
 msgid "Fact-check"
 msgstr "Ověření faktů"
@@ -6617,7 +6671,7 @@ msgstr "Ověřit všechna fakta"
 msgid "Fact-check all ({pendingClaimCount})"
 msgstr "Ověřit všechna fakta ({pendingClaimCount})"
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Fact-check this claim"
 msgstr "Ověřit fakta tohoto tvrzení"
 
@@ -7265,7 +7319,7 @@ msgid "Generate conversation titles automatically, with an option to turn this o
 msgstr "Generovat názvy rozhovorů automaticky s možností tuto funkci vypnout."
 
 #: src/components/map/attributes.ts
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Generate map"
 msgstr "Vygenerovat mapu"
 
@@ -7639,6 +7693,10 @@ msgstr "Highlight specific Concept"
 #: src/components/results/ResultItem.tsx
 msgid "history"
 msgstr "historie"
+
+#: src/features/ask/AskDock.tsx
+msgid "History"
+msgstr "Historie"
 
 #: src/components/results/curate/CurateOpen.tsx
 msgid "History / details"
@@ -9127,6 +9185,7 @@ msgid "Manage organisation billing"
 msgstr "Spravovat fakturaci organizace"
 
 #: src/components/chat/ChatTemplatesMenu.tsx
+#: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Manage templates"
 msgstr "Manage templates"
 
@@ -9815,6 +9874,11 @@ msgstr "nové"
 msgid "New"
 msgstr "New"
 
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "New chat"
+msgstr "Nový chat"
+
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "New chat about this canvas"
@@ -10032,6 +10096,7 @@ msgid "participant.onboarding.no.card"
 msgstr "Pro aktuální jazyk a sekci není k dispozici žádná karta."
 
 #: src/routes/project/canvas/CanvasRoute.tsx
+#: src/portal/components/frame/GeneratedTag.tsx
 msgid "No change"
 msgstr "Beze změny"
 
@@ -12258,6 +12323,7 @@ msgstr "Preparing your experience"
 #: src/routes/project/present/PresentRoute.tsx
 #: src/routes/project/present/PresentRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/sharing/PresentButton.tsx
 msgid "Present"
 msgstr "Prezentovat"
@@ -12759,7 +12825,7 @@ msgstr "Hodnocení"
 msgid "Rating removed"
 msgstr "Hodnocení odebráno"
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Re-check"
 msgstr "Znovu zkontrolovat"
 
@@ -12855,11 +12921,15 @@ msgstr "Čte se dovednost"
 msgid "Reading a transcript"
 msgstr "Čte se přepis"
 
-#: src/components/map/MapPage.tsx
+#: src/components/chat/agenticToolActivity.ts
+msgid "Reading approved key points"
+msgstr "Načítání schválených klíčových bodů"
+
+#: src/components/map/GenerationControls.tsx
 msgid "Reading conversations"
 msgstr "Čtení rozhovorů"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Reading conversations {done} of {total}"
 msgstr "Čtení rozhovorů {done} z {total}"
 
@@ -13133,7 +13203,7 @@ msgstr "Refreshing…"
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/components/popcorn/PopcornActions.tsx
 #: src/components/popcorn/PopcornActions.tsx
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Regenerate"
@@ -13299,6 +13369,10 @@ msgstr "Remove from this chat"
 #: src/components/settings/WhitelabelLogoCard.tsx
 msgid "Remove logo"
 msgstr "Remove logo"
+
+#: src/features/ask/attachment.tsx
+msgid "Remove Map selection"
+msgstr "Odebrat výběr z mapy"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -13854,6 +13928,10 @@ msgstr "Zkontrolovat výsledky"
 msgid "Review the changed cards before saving."
 msgstr "Před uložením zkontrolujte změněné karty."
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Review views on the Map"
+msgstr "Zkontrolovat zobrazení na mapě"
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.now_paused.review"
@@ -13942,6 +14020,11 @@ msgstr "Přepisuje se {0}"
 #: src/portal/components/verify/ReceiptDeck.tsx
 msgid "participant.receipt.explainer.heading"
 msgstr "Přepisování {label} na pozadí"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.rewritten"
+msgstr "Přepsáno"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Right-click to highlight"
@@ -15907,6 +15990,10 @@ msgstr "Navrhované změny štítků pro váš projekt"
 msgid "Suggested verification prompt"
 msgstr "Navrhované zadání pro ověření"
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Suggested views"
+msgstr "Navržená zobrazení"
+
 #: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Suggested:"
 msgstr "Suggested:"
@@ -15930,6 +16017,10 @@ msgstr "Navrhuje se zadání pro ověření"
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting project changes"
 msgstr "Navrhují se změny projektu"
+
+#: src/components/chat/agenticToolActivity.ts
+msgid "Suggesting report views"
+msgstr "Navrhování zobrazení pro zprávu"
 
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting tag changes"
@@ -16630,6 +16721,10 @@ msgstr "Mapa se generuje. Jakmile bude hotová, zobrazí se zde."
 msgid "The map loads after you choose to open it."
 msgstr "Mapa se načte, až ji otevřete."
 
+#: src/features/ask/attachment.tsx
+msgid "The Map selection changed. Select it again before sending."
+msgstr "Výběr na mapě se změnil. Před odesláním ho proveďte znovu."
+
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultItem.tsx
 msgid "The meaning"
@@ -17021,7 +17116,7 @@ msgstr "Tato karta se změnila. Před uložením porovnejte svou úpravu s nejno
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
 msgstr "Tímto se mění způsob ukládání přepisů od nynějška dál. Již nahrané rozhovory zůstanou v podobě, v jaké byly uloženy."
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "This claim has not been fact-checked."
 msgstr "Toto tvrzení nebylo ověřeno."
 
@@ -18022,9 +18117,9 @@ msgstr "Trouble logging in? Contact support@dembrane.com."
 #: src/components/results/resultEditing.tsx
 #: src/components/pricing/PricingTextInput.tsx
 #: src/components/present/TranslationStatus.tsx
-#: src/components/map/MapPage.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/GenerationControls.tsx
 #: src/components/map/panels/HistoryPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
 #: src/components/conversation/QuestionFeedback.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
@@ -18411,11 +18506,6 @@ msgstr "Aktualizovat výsledky"
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Update rhythm"
 msgstr "Interval aktualizace"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx
-msgid "participant.receipt.card.updated_tag"
-msgstr "Aktualizováno"
 
 #: src/features/support/parts.tsx
 #: src/components/chat/InsightNoteCard.tsx
@@ -19065,7 +19155,7 @@ msgstr "Čeká na dembrane"
 #~ msgid "Waiting or updated"
 #~ msgstr "Čekající nebo aktualizované"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Waiting to start"
 msgstr "Čeká se na zahájení"
 

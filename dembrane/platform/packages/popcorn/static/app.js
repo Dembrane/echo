@@ -2175,7 +2175,7 @@
       <div class="pop-stage" id="pop-stage"></div>
     </section>
     <section class="pop-keys" id="pop-keys" aria-label="${esc(tr("pop.keys"))}">
-      <div class="pop-timeline" id="pop-timeline" aria-label="${esc(tr("pop.timeline"))}"></div>
+      <div class="pop-timeline" id="pop-timeline" role="group" aria-label="${esc(tr("pop.timeline"))}"></div>
       <div class="pop-play" role="group" aria-label="${esc(tr("pop.play"))}">
         <label class="pop-shuffle" title="${esc(tr("pop.shuffleTip"))}">
           <input type="checkbox" role="switch" id="pop-shuffle" aria-label="${esc(tr("pop.shuffleLabel"))}" ${state.pop.mode === "random" ? "checked" : ""}>
@@ -2195,7 +2195,7 @@
     <section class="pop-tail" aria-label="${esc(tr("pop.all"))}">
       <div class="quote-tools">
         <input class="quote-search" id="pop-search" type="search" placeholder="${esc(tr("pop.search"))}" aria-label="${esc(tr("pop.searchLabel"))}" value="${esc(state.popSearch || "")}">
-        <div class="kind-legend" id="kind-legend" aria-label="${esc(tr("pop.legend"))}" hidden></div>
+        <div class="kind-legend" id="kind-legend" role="group" aria-label="${esc(tr("pop.legend"))}" hidden></div>
         <span class="quote-count" id="pop-count"></span>
       </div>
       <div class="pop-tables" id="pop-list"></div>

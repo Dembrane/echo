@@ -26,7 +26,8 @@ import { bff } from "@/lib/bff";
 import { ApiRequestError } from "@/lib/errors/read";
 import { mapScreenPath } from "../paths";
 import { captureStep } from "../story";
-import { initialPilotView } from "../viewer";
+import { initialPilotView } from "../viewer/model";
+import { roomArtifact } from "./artifact";
 import { RoomPreview } from "./RoomPreview";
 import { RoomScreen } from "./RoomScreen";
 import { frameFor, openingFrame, RoomFrame, resolveRoom } from "./roomFrame";
@@ -36,17 +37,6 @@ vi.mock("@/lib/bff", () => ({ bff: { get: vi.fn(), post: vi.fn() } }));
 vi.mock("../i18n", () => ({ usePilotCatalog: () => true }));
 vi.mock("@/features/report-v2/i18n", () => ({
 	useReportV2Catalog: () => true,
-}));
-vi.mock("../viewer", () => ({
-	initialPilotView: {
-		entity: "points",
-		layout: "columns",
-		playback: false,
-		query: "",
-		selectedId: null,
-	},
-	visiblePointIds: (snapshot: PilotSnapshot) =>
-		snapshot.points.map((p) => p.id),
 }));
 vi.mock("./Presentation", () => ({
 	Presentation: ({
@@ -89,6 +79,10 @@ const room: PilotSnapshot = {
 const host: PilotSnapshot = {
 	...room,
 	audience: "host",
+	conversations: room.conversations.map((c) => ({
+		...c,
+		title: "PRIVATE_SEARCH",
+	})),
 	points: [
 		...room.points.map((p) => ({ ...p, evidence: "PRIVATE_PASSAGE" })),
 		{
@@ -208,7 +202,7 @@ async function pair() {
 	const display = within(audience.container);
 	expect(display.getByText("A covered bench")).toBeTruthy();
 	expect(display.queryByText("Room to pass")).toBeNull();
-	expect(screen.getByText("This step is on the room screen.")).toBeTruthy();
+	expect(screen.getByText("This view is on the room screen.")).toBeTruthy();
 	return { controller, display };
 }
 
@@ -226,6 +220,12 @@ describe("the same-computer room screen", () => {
 			false,
 		);
 		expect(resolveRoom(frame, waiting)).toBeNull();
+		expect(
+			resolveRoom(opening, {
+				...waiting,
+				joinUrl: "https://portal.example.test",
+			}),
+		).toBeNull();
 		expect(resolveRoom(opening, waiting)?.snapshot.points).toHaveLength(0);
 		expect(
 			resolveRoom(opening, { ...waiting, awaiting: "reading" }),
@@ -249,6 +249,110 @@ describe("the same-computer room screen", () => {
 				})),
 			}),
 		).toBeNull();
+	});
+	it("starts with the whole room, then keeps every matching point, including a lone objection", () => {
+		const result = resolveRoom(openingFrame(projectId, "conversations"), {
+			...room,
+			points: [
+				{ ...room.points[0], kind: "need" },
+				{ ...room.points[1], kind: "need" },
+				{
+					...room.points[0],
+					id: "point0000003",
+					kind: "objection",
+					phrase: "Keep the pavement clear",
+				},
+			],
+		});
+		if (!result) throw new Error("Missing room view");
+		const artifact = roomArtifact(result, "en-US");
+		const chapters = artifact.chapters;
+		expect(chapters.map((c) => c.stage.savedView?.ids.length)).toEqual([
+			3, 2, 1,
+		]);
+		expect(chapters[1].stage.savedView?.ids).toEqual(
+			room.points.map((p) => p.id),
+		);
+		expect(chapters[2].body).toBe("Keep the pavement clear");
+		expect(
+			chapters.every(
+				(c) =>
+					c.stage.camera.type === "fit_all" && c.stage.focusIds.length === 0,
+			),
+		).toBe(true);
+	});
+
+	it("offers only conversation views and uses approved summaries for shared words before the first point", () => {
+		const opening = openingFrame(projectId, "conversations");
+		const result = resolveRoom(opening, {
+			...room,
+			conversations: ["A sheltered bench.", "Put the bench under a tree."].map(
+				(summary, i) => ({
+					...room.conversations[0],
+					id: `source00000${i + 1}`,
+					number: i + 1,
+					summary,
+				}),
+			),
+			points: [],
+		});
+		if (!result) throw new Error("Missing room view");
+		const artifact = roomArtifact(result, "en-US");
+		expect(artifact.popcorns).toEqual([]);
+		expect(artifact.meta.verifyEnabled).toBe(true);
+		expect(artifact.views.map((v) => v.id)).toEqual([
+			"connections",
+			"frames",
+			"days",
+		]);
+		for (const view of artifact.views)
+			expect(view.entityModes).toEqual(["conversations"]);
+		expect(artifact.conversations[0].mstNeighbors.map((n) => n.id)).toEqual([
+			"source000002",
+		]);
+	});
+
+	it("uses receipt text only with an explicit conversation opening and switches to points as they arrive", () => {
+		const opening = openingFrame(projectId, "conversations");
+		const first = {
+			...room,
+			conversations: [
+				{
+					...room.conversations[0],
+					summary: "A seat where the first bus stops.",
+				},
+			],
+			points: [],
+		};
+		expect(RoomFrame.safeParse(opening).success).toBe(true);
+		expect(JSON.stringify(opening)).not.toContain("A seat");
+		expect(
+			resolveRoom(opening, {
+				...first,
+				awaiting: "first",
+				conversations: [],
+			})?.snapshot.awaiting,
+		).toBe("first");
+		expect(resolveRoom(opening, first)?.view.entity).toBe("conversations");
+		expect(resolveRoom(openingFrame(projectId), first)).toBeNull();
+		expect(
+			resolveRoom(opening, {
+				...first,
+				conversations: first.conversations.map((c) => ({
+					...c,
+					revision: "PRIVATE",
+				})),
+			}),
+		).toBeNull();
+		expect(resolveRoom(frame, first)).toBeNull();
+		expect(resolveRoom(opening, { ...first, conversations: [] })).toBeNull();
+		expect(
+			resolveRoom(opening, { ...first, conversations: room.conversations }),
+		).toBeNull();
+		expect(
+			resolveRoom(opening, { ...room, conversations: first.conversations }),
+		).toBeNull();
+		expect(resolveRoom(opening, room)?.view.entity).toBe("points");
 	});
 	it("only transmits references and refuses host, changed, duplicated, hidden or contaminated data", () => {
 		expect(RoomFrame.safeParse({ ...frame, body: "PRIVATE" }).success).toBe(
@@ -305,7 +409,7 @@ describe("the same-computer room screen", () => {
 		await tick();
 		expect(display.queryByRole("article")).toBeNull();
 		expect(
-			screen.getByText(/This step is private or has changed/),
+			screen.getByText(/This view is private or has changed/),
 		).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Previous" }));
 		await tick();

@@ -15,15 +15,15 @@ import { pilotPath } from "./api";
 import {
 	fromStoryStep,
 	initialStory,
-	type RehearsalStep,
 	resolveStep,
+	type SavedView,
 	storyReducer,
 	toStoryStep,
 } from "./story";
 
 interface Saved {
 	summary: MapStorySummary;
-	steps: RehearsalStep[];
+	steps: SavedView[];
 }
 interface Bookmark {
 	id: string;
@@ -34,18 +34,24 @@ type Failure = "missing" | "changed" | "conflict" | "save" | "open";
 
 function readBookmark(search: string): Bookmark | null {
 	const params = new URLSearchParams(search);
-	const id = params.get("story");
+	const id = params.get("views") ?? params.get("story");
 	if (!id) return null;
 	return {
 		id,
-		index: Number(params.get("step")) - 1,
+		index: Number(params.get("viewIndex") ?? params.get("step")) - 1,
 		version: params.has("version") ? Number(params.get("version")) : undefined,
 	};
 }
 
-export function linkToStory({ id, version }: MapStorySummary, index: number) {
-	const params = new URLSearchParams({ story: id, version: String(version) });
-	if (index > 0) params.set("step", String(index + 1));
+export function linkToSavedViews(
+	{ id, version }: MapStorySummary,
+	index: number,
+) {
+	const params = new URLSearchParams({
+		version: String(version),
+		views: id,
+	});
+	if (index > 0) params.set("viewIndex", String(index + 1));
 	return `?${params}`;
 }
 
@@ -53,8 +59,8 @@ function discard(onConfirm: () => void, onCancel?: () => void) {
 	openConfirm({
 		children: (
 			<Trans>
-				Unsaved changes to this story will be lost. Saved versions will stay in
-				the library.
+				You’ll lose your changes to these views. Saved versions stay in the
+				library.
 			</Trans>
 		),
 		danger: true,
@@ -68,7 +74,7 @@ function discard(onConfirm: () => void, onCancel?: () => void) {
 	});
 }
 
-export function useRehearsal(projectId: string, snapshot?: PilotSnapshot) {
+export function useSavedViews(projectId: string, snapshot?: PilotSnapshot) {
 	const [story, dispatch] = useReducer(storyReducer, initialStory);
 	const [following, setFollowing] = useState(false);
 	const [saved, setSaved] = useState<Saved | null>(null);
@@ -87,12 +93,17 @@ export function useRehearsal(projectId: string, snapshot?: PilotSnapshot) {
 	const dirty =
 		story.steps.length !== previous.length ||
 		story.steps.some((step, i) => step !== previous[i]);
+	// The draft request may finish before React has committed the save.
+	// Only release the exact steps that were successfully written.
+	const written = useRef<typeof story.steps | null>(null);
 	const blocker = useBlocker(
 		({ currentLocation, nextLocation }) =>
-			dirty && currentLocation.pathname !== nextLocation.pathname,
+			dirty &&
+			written.current !== story.steps &&
+			currentLocation.pathname !== nextLocation.pathname,
 	);
 	const commitURL = (summary?: MapStorySummary, index = 0) => {
-		const next = summary ? linkToStory(summary, index) : "?panel=story";
+		const next = summary ? linkToSavedViews(summary, index) : "?panel=views";
 		if (search !== next)
 			void navigate(
 				{ pathname, search: next },
@@ -148,6 +159,7 @@ export function useRehearsal(projectId: string, snapshot?: PilotSnapshot) {
 					order: { activeId: steps[selected]?.chapter.id ?? null, steps },
 					type: "load",
 				});
+				written.current = steps;
 				setSaved({ steps, summary });
 				setFollowing(true);
 				setOpened((n) => n + 1);
@@ -196,6 +208,7 @@ export function useRehearsal(projectId: string, snapshot?: PilotSnapshot) {
 		setFailure(null);
 		try {
 			const summary = await bff.put<MapStorySummary>(`${path}/${id}`, body);
+			written.current = story.steps;
 			setSaved({ steps: story.steps, summary });
 			commitURL(
 				summary,
@@ -204,7 +217,7 @@ export function useRehearsal(projectId: string, snapshot?: PilotSnapshot) {
 			void queryClient.invalidateQueries({
 				queryKey: ["project", projectId, "map-pilot", "stories"],
 			});
-			return true;
+			return summary;
 		} catch (e) {
 			setFailure(
 				errorCode(e) === "map.selection_other_snapshot"
@@ -239,4 +252,4 @@ export function useRehearsal(projectId: string, snapshot?: PilotSnapshot) {
 	};
 }
 
-export type RehearsalSession = ReturnType<typeof useRehearsal>;
+export type SavedViewsSession = ReturnType<typeof useSavedViews>;

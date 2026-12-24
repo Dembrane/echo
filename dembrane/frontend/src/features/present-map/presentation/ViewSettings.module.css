@@ -1,0 +1,33 @@
+.menu {
+	max-height: min(65dvh, 500px);
+	max-width: calc(100vw - 24px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.menu [aria-current] {
+	background: var(--app-quiet);
+}
+.trigger {
+	flex: none;
+	padding-inline: 12px;
+}
+@container reportstage (max-width: 660px) {
+	.trigger :global(.mantine-Button-label) {
+		display: none;
+	}
+}
+@container player (max-width: 720px) {
+	.trigger {
+		grid-column: 1;
+		grid-row: 2;
+		justify-self: start;
+		min-width: 34px;
+		min-height: 34px;
+	}
+	.trigger :global(.mantine-Button-label) {
+		display: none;
+	}
+	.trigger :global(.mantine-Button-section) {
+		margin-inline: 0;
+	}
+}

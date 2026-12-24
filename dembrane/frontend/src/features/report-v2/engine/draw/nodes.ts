@@ -17,6 +17,7 @@ import type {
 	EngineLabels,
 	EngineView,
 	MapIndex,
+	MapNote,
 	NodeType,
 	PopcornNode,
 	ReportProject,
@@ -84,7 +85,10 @@ export function cardContent(
 	return tier === "detail" ? "detail" : "phrase";
 }
 
+export type { MapNote } from "../../types";
+
 export interface RenderNode {
+	note?: MapNote;
 	id: string;
 	type: NodeType;
 	x: number;
@@ -187,22 +191,32 @@ export function wrapTextCached(
 		return [];
 	}
 
-	const words = trimmed.split(/\s+/);
+	// A receipt summary can be a list. A line break must end the current
+	// item even when the next one would fit beside it.
+	const words =
+		field === "summary"
+			? (trimmed.match(/\n|\S+/g) ?? [])
+			: trimmed.split(/\s+/);
 	const lines: string[] = [];
 	let current = "";
+	let truncated = false;
 
 	for (const word of words) {
 		const candidate = current ? `${current} ${word}` : word;
-		if (ctx.measureText(candidate).width <= bucketW || !current) {
+		if (
+			word !== "\n" &&
+			(!current || ctx.measureText(candidate).width <= bucketW)
+		) {
 			current = candidate;
 			continue;
 		}
-		lines.push(current);
+		if (current) lines.push(current);
 		if (lines.length >= maxLines) {
+			truncated = true;
 			current = "";
 			break;
 		}
-		current = word;
+		current = word === "\n" ? "" : word;
 	}
 	if (current && lines.length < maxLines) {
 		lines.push(current);
@@ -211,9 +225,9 @@ export function wrapTextCached(
 	// Ellipsize last line if text was truncated or still wider than bucketW.
 	if (lines.length > 0) {
 		const lastIdx = lines.length - 1;
-		const consumedWords = lines.join(" ").split(/\s+/).length;
-		const truncated = consumedWords < words.length;
-		let line = truncated ? `${lines[lastIdx]}...` : lines[lastIdx];
+		let line = truncated
+			? `${lines[lastIdx].replace(/\.+$/, "")}...`
+			: lines[lastIdx];
 		while (line.length > 4 && ctx.measureText(line).width > bucketW) {
 			line = `${line.slice(0, -4).trimEnd()}...`;
 		}
@@ -244,6 +258,7 @@ function cardTint(
 	tokens: CanvasTokens,
 	conversationTints: ReadonlyMap<string, string> | null,
 ): string {
+	if (node.note) return tokens.tags[node.note.tint];
 	if (colorBy === "none") {
 		return tokens.surface;
 	}
@@ -305,7 +320,7 @@ function cardTint(
  */
 function fitPhrase(
 	ctx: CanvasRenderingContext2D,
-	pop: PopcornNode,
+	pop: Pick<PopcornNode, "id" | "phrase">,
 	innerW: number,
 	availH: number,
 	maxPx: number,
@@ -337,7 +352,7 @@ function fitPhrase(
 /** The phrase at the floor size, cut to the lines that fit: only when nothing else fits. */
 function floorPhrase(
 	ctx: CanvasRenderingContext2D,
-	pop: PopcornNode,
+	pop: Pick<PopcornNode, "id" | "phrase">,
 	innerW: number,
 	availH: number,
 	minPx: number,
@@ -385,7 +400,7 @@ function drawPhrase(
  */
 function drawPopcornContent(
 	ctx: CanvasRenderingContext2D,
-	pop: PopcornNode,
+	pop: PopcornNode | MapNote,
 	left: number,
 	top: number,
 	sw: number,
@@ -398,12 +413,11 @@ function drawPopcornContent(
 	sprites: KindSpriteCache,
 	wrapCache: TextWrapCache,
 ): void {
-	const sprite = sprites.get(pop.kind);
-	const notVerified =
-		popcornVerification(index, pop) === "unverified"
-			? ` · ${labels.notVerified}`
-			: "";
-
+	const note = "icon" in pop;
+	const code = note ? "" : pop.code;
+	const sprite = note
+		? sprites.getNamed(pop.icon)
+		: (sprites.get(pop.kind) ?? sprites.getNamed("popcorn"));
 	if (content === "icon") {
 		const iconSize = Math.max(12, Math.min(28, Math.min(sw, sh) * 0.45));
 		const cx = left + sw * 0.5;
@@ -421,7 +435,7 @@ function drawPopcornContent(
 			ctx.font = fontSpec(WEIGHT, 14, tokens.fontFamily);
 			ctx.textAlign = "center";
 			ctx.textBaseline = "middle";
-			ctx.fillText(pop.code, cx, cy);
+			ctx.fillText(code, cx, cy);
 		}
 		return;
 	}
@@ -450,20 +464,26 @@ function drawPopcornContent(
 		: Math.max(8, Math.min(12, sw * 0.06));
 	const innerW = sw - pad * 2;
 	if (innerW < 24) return;
-	const maxPx = px(detail ? 15 : TITLE_MAX_PX);
+	const maxPx = px(note ? 21 : detail ? 15 : TITLE_MAX_PX);
 	const minPx = px(TITLE_MIN_PX);
 
-	const header = !pop.code
-		? labels.kind(pop.kind)
+	const label = note ? pop.label : labels.kind(pop.kind);
+	const notVerified =
+		!note && popcornVerification(index, pop) === "unverified"
+			? ` · ${labels.notVerified}`
+			: "";
+	const header = !code
+		? label
 		: detail
-			? `${pop.code} · ${labels.kind(pop.kind)}${notVerified}`
-			: `${pop.code}${notVerified}`;
+			? `${code} · ${label}${notVerified}`
+			: `${code}${notVerified}`;
 	const headerH = rowH + px(detail ? 4 : 2);
 	const bodyTop = top + pad;
 	const bodyH = sh - pad * 2;
 
 	// The detail band names the Conversation along the bottom when the phrase still fits.
-	const conv = detail ? index.conversations.get(pop.conversationId) : undefined;
+	const conv =
+		detail && !note ? index.conversations.get(pop.conversationId) : undefined;
 	const attributionH = conv ? rowH + px(8) : 0;
 
 	let withHeader = true;
@@ -632,9 +652,14 @@ function drawConversationContent(
 	ctx.textBaseline = "top";
 	ctx.fillStyle = tokens.muted;
 	ctx.font = fontSpec(WEIGHT, 14, tokens.fontFamily);
+	// A receipt can precede its first key point. Use the date in that
+	// case. On a report count the full list even if the Map shows a subset.
+	const detail =
+		index.artifact.standaloneConversations && !conv.popcornIds.length
+			? labels.timeBin(conv.createdAt.slice(0, 10))
+			: labels.counts(conv.popcornIds.length, 1);
 	ctx.fillText(
-		// The conversation's own list: a big report's map may hold only some of its Popcorns.
-		`${conv.code} · ${labels.counts(conv.popcornIds.length, 1)}`,
+		detail ? `${conv.code} · ${detail}` : conv.code,
 		left + pad,
 		cursorY,
 		innerW,
@@ -867,7 +892,7 @@ export class CardBitmapCache {
 
 /** Host only: a Popcorn not approved yet, or a conversation on the host's own text. */
 function isUnverified(node: RenderNode, index: MapIndex): boolean {
-	if (node.type === "project") return false;
+	if (node.note || node.type === "project") return false;
 	if (node.type === "popcorn") {
 		const pop = index.popcorns.get(node.id);
 		return pop ? popcornVerification(index, pop) === "unverified" : false;
@@ -995,7 +1020,7 @@ function paintCardBody(
 	ctx.globalAlpha = contentAlpha;
 
 	if (node.type === "popcorn") {
-		const pop = index.popcorns.get(node.id);
+		const pop = node.note ?? index.popcorns.get(node.id);
 		if (pop) {
 			drawPopcornContent(
 				ctx,
@@ -1147,6 +1172,35 @@ function drawCard(
 	ctx.restore();
 }
 
+export function markerRadius(box: Pick<CardBox, "h">, k: number, minimum = 3) {
+	return Math.max(minimum, Math.min(18, box.h * k * 0.43));
+}
+
+/** The drawing and pointer layers switch shape at the same width. */
+export function showsDot(type: NodeType, width: number) {
+	return (
+		width < (type === "conversation" ? CARD_TITLE_MIN_PX : MARKER_TEXT_MIN_PX)
+	);
+}
+
+type NodeView = Pick<
+	EngineView,
+	| "highlightIds"
+	| "highlightEdges"
+	| "linkedIds"
+	| "focusIds"
+	| "matchIds"
+	| "selectedId"
+	| "belowHorizon"
+	| "colorBy"
+	| "compactPoints"
+	| "markers"
+> & {
+	/** A moving layout can show conversations as dots alongside points. */
+	markerFloor?: number;
+	nearbyIds?: ReadonlySet<string>;
+};
+
 /**
  * Sorts visible nodes into draw buckets (dimmed, normal, filter match, hovered, selected,
  * enlarged spotlit) using reused arrays, draws them back-to-front, and records the exact
@@ -1155,7 +1209,7 @@ function drawCard(
 export function drawNodes(
 	ctx: CanvasRenderingContext2D,
 	renderNodes: Iterable<RenderNode>,
-	view: EngineView,
+	view: NodeView,
 	hoveredId: string | null,
 	index: MapIndex,
 	labels: EngineLabels,
@@ -1266,32 +1320,46 @@ export function drawNodes(
 			const moved = spotlights?.get(node.id);
 			const x = moved ? moved.x : node.x;
 			const y = moved ? moved.y : node.y;
-			const isMarker = view.markers && node.type === "popcorn";
+			const local = view.markerFloor !== undefined;
+			const isMarker = local || (view.markers && node.type === "popcorn");
+			const highlighted =
+				local && (view.nearbyIds?.has(node.id) || focusSet?.has(node.id));
+			const stroke = highlighted ? Math.max(outlineWidth, 2) : outlineWidth;
 			const marked = view.markers?.has(node.id);
-			if (isMarker && box.w * cam.k < MARKER_TEXT_MIN_PX) {
+			if (isMarker && showsDot(node.type, box.w * cam.k)) {
 				const sx = x * cam.k + cam.x;
 				const sy = y * cam.k + cam.y;
-				const radius = Math.max(3, Math.min(18, box.h * cam.k * 0.43));
+				const radius = markerRadius(box, cam.k, view.markerFloor);
 				const kind = index.popcorns.get(node.id)?.kind;
-				const sprite = kind && sprites.get(kind);
+				const sprite = node.note
+					? sprites.getNamed(node.note.icon)
+					: node.type === "conversation"
+						? sprites.getNamed("conversation")
+						: (kind && sprites.get(kind)) || sprites.getNamed("popcorn");
 				ctx.save();
-				ctx.globalAlpha *= node.alpha * bucketAlpha;
+				ctx.globalAlpha =
+					node.alpha *
+					bucketAlpha *
+					(local && dim === "dim" ? DIM_CONTENT_ALPHA : 1);
 				ctx.beginPath();
 				ctx.arc(sx, sy, radius, 0, Math.PI * 2);
 				// Compact markers keep their identity colour as the icon comes into view.
 				ctx.fillStyle = marked
 					? tokens.actionTint
-					: view.colorBy === "kind" && kind
-						? tokens.tags[kindColorToken(kind)]
-						: tokens.surface;
+					: local || node.note
+						? cardTint(node, view.colorBy, index, tokens, conversationTints)
+						: view.colorBy === "kind" && kind
+							? tokens.tags[kindColorToken(kind)]
+							: tokens.surface;
 				ctx.fill();
 				if (isUnverified(node, index)) ctx.setLineDash([3, 3]);
-				ctx.lineWidth = Math.max(marked ? 2.5 : 1.5, outlineWidth);
-				ctx.strokeStyle = marked
-					? tokens.action
-					: outlineWidth
-						? tokens.text
-						: tokens.controlRule;
+				ctx.lineWidth = Math.max(marked ? 2.5 : 1.5, stroke);
+				ctx.strokeStyle =
+					marked || highlighted
+						? tokens.action
+						: outlineWidth
+							? tokens.text
+							: tokens.controlRule;
 				ctx.stroke();
 				if (isUnverified(node, index)) ctx.setLineDash([]);
 				if (view.selectedId === node.id) {
@@ -1301,8 +1369,8 @@ export function drawNodes(
 					ctx.strokeStyle = tokens.text;
 					ctx.stroke();
 				}
-				if (radius >= 10 && sprite) {
-					const size = radius * 1.25;
+				if (radius >= (local ? 5 : 10) && sprite) {
+					const size = radius * (radius < 8 ? 1.45 : 1.25);
 					ctx.drawImage(sprite, sx - size / 2, sy - size / 2, size, size);
 				}
 				ctx.restore();
@@ -1326,8 +1394,8 @@ export function drawNodes(
 					conversationTints,
 					bitmaps,
 					bucketAlpha,
-					marked ? Math.max(3, outlineWidth) : outlineWidth,
-					isMarker || (view.compactPoints && node.type === "popcorn"),
+					marked ? Math.max(3, stroke) : stroke,
+					node.type === "popcorn" && (isMarker || view.compactPoints),
 				);
 			}
 			drawnOut.push({

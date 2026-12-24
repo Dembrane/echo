@@ -73,6 +73,10 @@ import {
 } from "@/components/workspace/AiBudgetWall";
 import type { AiAction } from "@/components/workspace/gateWalls";
 import { SampleCapWall } from "@/components/workspace/SampleCapWall";
+import {
+	type ChatAttachment,
+	useSuggestedQuestion,
+} from "@/features/ask/attachment";
 import { trackProcess } from "@/features/processes/store";
 import { invalidateFreeAllowance } from "@/hooks/useFreeAllowance";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -129,9 +133,11 @@ import { useChat as useProjectChat } from "./hooks";
 import { InsightNoteCard } from "./InsightNoteCard";
 import { NavigationSuggestionCard } from "./NavigationSuggestionCard";
 import { ProjectUpdateSuggestionCard } from "./ProjectUpdateSuggestionCard";
+import { ReportSuggestionCard } from "./ReportSuggestionCard";
 import { TagsUpdateSuggestionCard } from "./TagsUpdateSuggestionCard";
 
 type AgenticChatPanelProps = {
+	dock?: { initialMessage?: string; attachment?: ChatAttachment };
 	chatId: string;
 	projectId: string;
 };
@@ -782,6 +788,7 @@ const LiveRunIndicator = ({
 );
 
 export const AgenticChatPanel = ({
+	dock,
 	chatId,
 	projectId,
 }: AgenticChatPanelProps) => {
@@ -790,10 +797,12 @@ export const AgenticChatPanel = ({
 	const location = useLocation();
 	// Seed question from the Ask home page (router state), consumed exactly once.
 	const initialMessageRef = useRef<string | null>(
-		typeof (location.state as { initialMessage?: unknown } | null)
-			?.initialMessage === "string"
-			? (location.state as { initialMessage: string }).initialMessage
-			: null,
+		dock
+			? (dock.initialMessage ?? null)
+			: typeof (location.state as { initialMessage?: unknown } | null)
+						?.initialMessage === "string"
+				? (location.state as { initialMessage: string }).initialMessage
+				: null,
 	);
 	const queryClient = useQueryClient();
 	const chatQuery = useProjectChat(chatId);
@@ -901,6 +910,12 @@ export const AgenticChatPanel = ({
 				| undefined
 		)?.default_conversation_transcript_prompt ?? undefined;
 	const composerRef = useRef<HTMLTextAreaElement>(null);
+	useSuggestedQuestion(
+		dock?.attachment,
+		setInput,
+		composerRef,
+		!!dock?.initialMessage,
+	);
 	const voice = useVoiceTranscription({
 		hotwords: voiceHotwords,
 		language: iso639_1 ?? "en",
@@ -951,7 +966,7 @@ export const AgenticChatPanel = ({
 	}, [isRunInFlight]);
 
 	useEffect(() => {
-		if (queryPrefillStartedRef.current) return;
+		if (dock || queryPrefillStartedRef.current) return;
 		const { prefill, search } = consumeChatPrefill(location.search);
 		if (!prefill && search === location.search) return;
 		queryPrefillStartedRef.current = true;
@@ -961,7 +976,7 @@ export const AgenticChatPanel = ({
 			`${location.pathname}${search}${location.hash}`,
 		);
 		if (prefill) setInput(prefill);
-	}, [location.hash, location.pathname, location.search]);
+	}, [dock, location.hash, location.pathname, location.search]);
 
 	// Citation links carry the participant's name when it resolves; generic
 	// "transcript" is the fallback, never a raw id.
@@ -1090,6 +1105,11 @@ export const AgenticChatPanel = ({
 					item: Extract<TimelineItem, { kind: "tool" }>;
 			  }
 			| {
+					kind: "report_suggestion";
+					id: string;
+					item: Extract<TimelineItem, { kind: "tool" }>;
+			  }
+			| {
 					kind: "canvas_suggestion";
 					id: string;
 					item: Extract<TimelineItem, { kind: "tool" }>;
@@ -1127,6 +1147,10 @@ export const AgenticChatPanel = ({
 			}
 			if (item.kind === "plan") {
 				nodes.push({ id: item.id, item, kind: "plan" });
+				continue;
+			}
+			if (item.report) {
+				nodes.push({ id: item.id, item, kind: "report_suggestion" });
 				continue;
 			}
 			const suggestions = tryParseTimelineSuggestion(item);
@@ -1651,9 +1675,12 @@ export const AgenticChatPanel = ({
 		void invalidateFreeAllowance(queryClient);
 	}, [chatId, projectId, queryClient]);
 
-	const handleSubmit = async (overrideMessage?: string) => {
+	const handleSubmit = async (
+		overrideMessage?: string,
+		withSelection = overrideMessage === undefined,
+	) => {
 		const message = (overrideMessage ?? input).trim();
-		if (!message || !projectId || !chatId) return;
+		if (!message || !projectId || !chatId || isSubmitting) return;
 
 		if (message.length > MAX_AGENTIC_MESSAGE_LENGTH) {
 			return;
@@ -1678,6 +1705,8 @@ export const AgenticChatPanel = ({
 		scrollToBottom("smooth");
 
 		try {
+			if (withSelection && dock?.attachment)
+				await dock.attachment.attach(chatId);
 			let targetRunId = runId;
 			const nextLanguage = iso639_1 ?? "en";
 
@@ -1743,8 +1772,8 @@ export const AgenticChatPanel = ({
 		if (timeline.length > 0 || pendingUserMessage) return;
 		const seed = initialMessageRef.current;
 		initialMessageRef.current = null;
-		window.history.replaceState({}, "");
-		void handleSubmit(seed);
+		if (!dock) window.history.replaceState({}, "");
+		void handleSubmit(seed, true);
 	}, [
 		runId,
 		isHydratingStoredRun,
@@ -1823,7 +1852,11 @@ export const AgenticChatPanel = ({
 		// composer. Riding the app-level scroll container made the header
 		// collide with the breadcrumbs and the sticky composer misbehave.
 		<Stack
-			className="relative flex h-full min-h-0 flex-col overflow-hidden px-2 pr-4"
+			className={
+				dock
+					? "relative flex h-full min-h-0 flex-col overflow-hidden"
+					: "relative flex h-full min-h-0 flex-col overflow-hidden px-2 pr-4"
+			}
 			style={AGENTIC_TOOL_STATUS_VARS}
 			{...testId("chat-interface")}
 		>
@@ -1852,7 +1885,7 @@ export const AgenticChatPanel = ({
 						) : (
 							<Tooltip label={t`Rename chat`} openDelay={400}>
 								<Title
-									order={2}
+									order={dock ? 4 : 2}
 									className="cursor-text truncate"
 									onClick={() => {
 										setTitleDraft(chatTitle);
@@ -2051,6 +2084,15 @@ export const AgenticChatPanel = ({
 							) : null;
 						}
 
+						if (node.kind === "report_suggestion") {
+							return node.item.report ? (
+								<ReportSuggestionCard
+									key={node.id}
+									projectId={projectId}
+									proposal={node.item.report}
+								/>
+							) : null;
+						}
 						if (node.kind === "canvas_suggestion") {
 							const suggestion = parseCanvasSuggestion(node.item);
 							return suggestion ? (
@@ -2225,6 +2267,7 @@ export const AgenticChatPanel = ({
 							onDismiss={voice.dismissError}
 						/>
 					)}
+					{dock?.attachment?.preview}
 					<form
 						onSubmit={(event) => {
 							event.preventDefault();

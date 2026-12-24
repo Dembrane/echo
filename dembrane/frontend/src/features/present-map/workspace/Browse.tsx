@@ -11,6 +11,7 @@ import { useState } from "react";
 import type { PilotSnapshot } from "@/features/report-v2/contract/present-map.gen";
 import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { kindLabel } from "@/lib/receiptKind";
+import { openingLine } from "../presentation/sequence";
 import type { PilotView } from "../viewer/model";
 import type { MapLayers } from "../viewer/PilotViewer";
 import { wordsInCommon } from "../viewer/sharedWords";
@@ -36,8 +37,11 @@ export function Items({
 	const list = ids ?? order;
 	const [limit, setLimit] = useState(40);
 	const point = view.entity === "points";
-	const phrase = (id: string) =>
-		point ? index.popcorns.get(id)?.phrase : index.conversations.get(id)?.title;
+	const phrase = (id: string) => {
+		if (point) return index.popcorns.get(id)?.phrase;
+		const c = index.conversations.get(id);
+		return c?.title || (c?.summary && openingLine(c.summary));
+	};
 	const words = (id: string) =>
 		point
 			? (phrase(id) ?? "")
@@ -135,7 +139,7 @@ export function Inspector({
 	return (
 		<Stack gap="md">
 			{map.detail}
-			{home && (
+			{home && (point || !!map.index.conversationMembers.get(home)?.length) && (
 				<Button
 					color="gray"
 					size="sm"

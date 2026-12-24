@@ -21,6 +21,7 @@ import {
 } from "@phosphor-icons/react";
 import {
 	type CSSProperties,
+	type ReactNode,
 	useEffect,
 	useLayoutEffect,
 	useMemo,
@@ -54,7 +55,7 @@ export function newSessions(): Record<
 	return { conversations: {}, points: {} };
 }
 
-/** Rehearsal and preview have independent clocks. Only the current turn
+/** The host and the room have independent clocks. Only the current turn
  * crosses over. The room reader looks up its own words and measures them. */
 export function currentTurn({ player, controls }: PopcornSession) {
 	if (!player || !controls) return;
@@ -66,6 +67,8 @@ export function currentTurn({ player, controls }: PopcornSession) {
 }
 export type StartingTurn = ReturnType<typeof currentTurn>;
 interface PopcornProps {
+	source?: "contributions" | "arguments" | "stakeholders";
+	settings?: ReactNode;
 	session?: PopcornSession;
 	follow?: readonly OnStage[] | null;
 	announce?: (program: OnStage[]) => void;
@@ -88,6 +91,8 @@ function toggled(previous: Set<string>, id: string) {
 /** Stage, playable histogram and the searchable list are three positions on
  * one scroll. The same contributions, scope and playhead survive each one. */
 export function Popcorn({
+	settings: viewSettings,
+	source = "contributions",
 	session,
 	items,
 	startId,
@@ -267,10 +272,11 @@ export function Popcorn({
 							aria-label={t`Find a contribution`}
 							leftSection={<MagnifyingGlassIcon size={18} aria-hidden />}
 						/>
-						<Text
-							size="sm"
-							c="dimmed"
-						>{t`Select a phrase or a conversation to hide it from playback. Select again to bring it back.`}</Text>
+						<Text size="sm" c="dimmed">
+							{source === "contributions"
+								? t`Select a phrase or a conversation to hide it from playback. Select again to bring it back.`
+								: t`Select an item to hide it from playback. Select again to bring it back.`}
+						</Text>
 						{custom && (
 							<Button
 								size="sm"
@@ -317,14 +323,17 @@ export function Popcorn({
 							</section>
 						);
 					})}
-					<Text
-						size="sm"
-						c="dimmed"
-						maw="62ch"
-					>{t`Each colour is a conversation. Quotation marks mean the words match the transcript. Other phrases may be paraphrases.`}</Text>
+					<Text size="sm" c="dimmed" maw="62ch">
+						{source === "stakeholders"
+							? t`Open a stakeholder to see who described them and the relationships mentioned.`
+							: source === "arguments"
+								? t`Open an argument to see the reasoning and cited passages.`
+								: t`Each colour is a conversation. Quotation marks mean the words match the transcript. Other phrases may be paraphrases.`}
+					</Text>
 				</div>
 			</div>
 			<footer className={classes.bar}>
+				{viewSettings}
 				<Button
 					size="sm"
 					color="gray"
@@ -376,10 +385,20 @@ export function Popcorn({
 					<Text size="xs" c="dimmed">
 						{changed
 							? t`${eligible} of ${items.length}`
-							: plural(eligible, {
-									one: "# contribution",
-									other: "# contributions",
-								})}
+							: source === "stakeholders"
+								? plural(eligible, {
+										one: "# stakeholder",
+										other: "# stakeholders",
+									})
+								: source === "arguments"
+									? plural(eligible, {
+											one: "# argument",
+											other: "# arguments",
+										})
+									: plural(eligible, {
+											one: "# contribution",
+											other: "# contributions",
+										})}
 					</Text>
 				</div>
 				<Group gap={0} wrap="nowrap" ms="auto">
@@ -397,7 +416,11 @@ export function Popcorn({
 						aria-expanded={fold === 1}
 						onClick={() => go(fold ? 0 : 1)}
 					>
-						{fold ? t`Stage` : t`Timeline`}
+						{fold
+							? t`Stage`
+							: source === "contributions"
+								? t`Timeline`
+								: t`Sequence`}
 					</Button>
 					<Button
 						size="sm"

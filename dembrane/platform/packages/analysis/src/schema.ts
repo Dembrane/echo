@@ -266,7 +266,7 @@ function validateModel(
       if (!("default" in field)) {
         errors.push({ loc: [...loc, field.name], msg: "Field required", type: "missing" });
         failed = true;
-      } else {
+      } else if (field.default !== undefined) {
         out[field.name] = typeof field.default === "function" ? field.default() : field.default;
       }
       continue;

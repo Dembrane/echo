@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { tinyPublicArtifact } from "@/features/report-v2/contract/tiny.gen";
+import { buildIndex } from "@/features/report-v2/model/index";
 import { accepts, cycle } from "./KindLegend";
 import { intersects, type Space } from "./placement";
-import { Player, programOf } from "./player";
-import { marker, type Piece, Sequence, timeline } from "./sequence";
+import { Player, programOf, stageFocusId } from "./player";
+import {
+	marker,
+	openingLine,
+	type Piece,
+	relatedFocus,
+	Sequence,
+	timeline,
+} from "./sequence";
 
 const item = (id: string, group: string, at = ""): Piece => ({
 	at,
@@ -23,6 +32,53 @@ const space: Space = {
 };
 
 describe("Room playback", () => {
+	it("retains a visible turn when the original lead fades", () => {
+		const live = [
+			{ fading: true, id: "first", lead: true },
+			{ fading: false, id: "active", lead: false },
+		];
+		expect(stageFocusId(live)).toBe("active");
+		expect(stageFocusId(live.slice(0, 1))).toBeUndefined();
+		expect(
+			stageFocusId([...live, { fading: false, id: "new", lead: true }]),
+		).toBe("new");
+	});
+	it("keeps the original point in view across content changes, within the current filter", () => {
+		const index = buildIndex(tinyPublicArtifact);
+		const point = "tiny-pop-102";
+		const owner = "tiny-conv-01";
+		expect(relatedFocus(index, null, "conversations", point)).toBe(owner);
+		expect(relatedFocus(index, null, "points", owner, point)).toBe(point);
+		const allowed = new Set([owner, "tiny-pop-103"]);
+		expect(relatedFocus(index, allowed, "points", owner, point)).toBe(
+			"tiny-pop-103",
+		);
+		expect(
+			relatedFocus(index, allowed, "points", "tiny-conv-02", point),
+		).toBeNull();
+		expect(relatedFocus(index, allowed, "conversations", "removed")).toBeNull();
+	});
+
+	it("opens directly on the first pop and keeps the original build-up for later turns", () => {
+		const player = new Player();
+		player.update(rows, "time", space, false);
+		player.advance(500);
+		expect(player.live[0]).toMatchObject({ entering: false, id: a.id });
+		player.advance(2000);
+		player.advance(500);
+		expect(player.live[1]).toMatchObject({ entering: true, id: b.id });
+		player.advance(850);
+		expect(player.live[1]?.entering).toBe(false);
+	});
+
+	it("uses an actual line of the approved summary when a title is missing", () => {
+		expect(openingLine("- A quiet wait.\n- No shelter.")).toBe("A quiet wait.");
+		const long = "A longer wait ".repeat(20);
+		const excerpt = openingLine(long);
+		expect(excerpt.length).toBeLessThanOrEqual(160);
+		expect(excerpt.endsWith("…")).toBe(true);
+		expect(long.startsWith(excerpt.slice(0, -1))).toBe(true);
+	});
 	it("starts a separate preview at the paused turn using only authorised ids", () => {
 		const live = new Player();
 		live.update(rows, "time", space, false, c.id);

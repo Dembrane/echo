@@ -172,6 +172,7 @@ export function relationAttributes(
 ): Json {
   return {
     label: relation.label,
+    ...(typeof relation.keyword === "string" ? { keyword: relation.keyword } : {}),
     intensity: Number(relation.intensity),
     sentiment: Number(relation.sentiment),
     unowned: Boolean(relation.unowned),

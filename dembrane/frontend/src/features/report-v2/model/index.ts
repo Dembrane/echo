@@ -61,6 +61,8 @@ export function buildIndex<T extends MapSource>(
 	const projects = new Map<string, ReportProject>();
 	const typeOf = new Map<string, NodeType>();
 	const byCode = new Map<string, string>();
+	for (const note of artifact.graph?.nodes ?? [])
+		typeOf.set(note.id, "popcorn");
 
 	for (const project of artifact.projects ?? []) {
 		projects.set(project.id, project);

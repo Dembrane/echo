@@ -60,11 +60,11 @@ export const ResolvedCheck = () => (
 	<CheckIcon size={16} data-testid="support-resolved-check" />
 );
 
-// Blue is the viewer's move, cyan dembrane's, green done.
+// Blue is the viewer's move, grey dembrane's, green done. Teal means AI.
 const STATUS_COLOR = {
 	resolved: "green",
 	waiting_on_customer: "blue",
-	waiting_on_dembrane: "cyan",
+	waiting_on_dembrane: "gray",
 } as const;
 
 // A square of the state's colour: blue while it is with us, green once answered or done.

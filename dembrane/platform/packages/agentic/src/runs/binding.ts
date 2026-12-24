@@ -1,14 +1,20 @@
 import type { Access } from "@dembrane/access";
+import { chatFor, chatsStorage } from "@dembrane/chats";
+import { NotFoundError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import type { Signed } from "@dembrane/http";
+import { projectFor, type Signed } from "@dembrane/http";
 import type { Logger } from "@dembrane/observability";
 import { publish } from "@dembrane/realtime";
-import type { AgentData, TurnContext } from "../agent/data";
+import type { AgentData, ApprovedMap, TurnContext } from "../agent/data";
 import * as canvas from "../canvas/service";
 import { canvasStorage } from "../canvas/storage";
 import * as data from "../data";
 
 export interface BindingDeps {
+  readonly map?: {
+    invited(id: string): boolean;
+    read(id: string, focus: ReadonlySet<string> | null): Promise<ApprovedMap>;
+  };
   readonly db: Db;
   readonly access: Access;
   readonly enableCanvas: boolean;
@@ -49,7 +55,31 @@ export function bindAgentData(deps: BindingDeps, who: Signed, ctx: TurnContext):
   };
   const p = ctx.projectId;
   const chat = ctx.chatId;
+  const map = deps.map;
   return {
+    ...(map && chat && map.invited(p)
+      ? {
+          readMap: async () => {
+            const { chat: row } = await chatFor(
+              { store: chatsStorage(deps.db), access: deps.access },
+              who,
+              chat,
+              { withUsed: true, require: "report:generate" },
+            );
+            if (row.project_id?.id !== p) throw new NotFoundError("chat.not_found");
+            for (const policy of ["project:update", "report:view", "conversation:read"] as const)
+              await projectFor(deps.access, who, p, policy);
+            const links = row.used_conversations ?? [];
+            // A stale or withdrawn selection must never widen to the whole project.
+            const focus = links.length
+              ? new Set(
+                  links.flatMap(({ conversation_id: c }) => (c?.id && !c.deleted_at ? [c.id] : [])),
+                )
+              : null;
+            return map.read(p, focus);
+          },
+        }
+      : {}),
     projectSettings: () => data.projectSettings(d, who, p),
     portalAdmission: () => data.portalAdmission(d, who, p),
     projectTags: () => data.projectTags(d, who, p),

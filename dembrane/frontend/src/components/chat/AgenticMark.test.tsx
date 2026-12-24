@@ -5,12 +5,9 @@ import { MantineProvider } from "@mantine/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { baseColors } from "@/colors";
+import { tagTints } from "@/colors";
 import { AgenticMark } from "./AgenticMark";
 import { ChatMessage } from "./ChatMessage";
-import { MODE_COLORS } from "./ChatModeSelector";
-
-const ORANGE = /ff8a4c|255,\s*138,\s*76/i;
 
 beforeAll(() => {
 	i18n.load("en", {});
@@ -38,15 +35,10 @@ const renderUi = (ui: ReactNode) =>
 	);
 
 describe("Agentic Chat colour", () => {
-	it("is the brand Spring Green, with no orange left in its palette", () => {
-		expect(MODE_COLORS.agentic.primary).toBe(baseColors.springGreen);
-		expect(JSON.stringify(MODE_COLORS.agentic)).not.toMatch(ORANGE);
-	});
-
-	it("marks the mode with a green disc holding a dark sparkle", () => {
+	it("marks the mode with a sparkle on the soft teal that means AI", () => {
 		renderUi(<AgenticMark size={20} />);
 		const mark = screen.getByTestId("agentic-mark");
-		expect(mark.style.backgroundColor).toBe("rgb(30, 255, 161)");
+		expect(mark.style.backgroundColor).toBe(tagTints.cyan);
 		expect(mark.querySelector("svg")).not.toBeNull();
 	});
 });

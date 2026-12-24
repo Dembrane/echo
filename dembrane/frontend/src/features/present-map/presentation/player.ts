@@ -2,6 +2,10 @@ import { type Seat, type Space, seatOf, wordCount } from "./placement";
 import { type Piece, type PlayOrder, Sequence } from "./sequence";
 
 const enterMs = 1300;
+// In the original keyframes the words stay invisible while the kernel
+// swells. Open on the pop itself, then play the full sequence from turn two.
+export const openingOffset = (serial: number) =>
+	serial === 1 ? enterMs * 0.62 : 0;
 const flipMs = 620;
 const fadeMs = 400;
 const gapMs = 2400;
@@ -26,6 +30,16 @@ export type OnStage = Pick<
 	Appearance,
 	"id" | "serial" | "lead" | "keyed" | "face" | "entering" | "fading"
 >;
+
+/** Keep the visible subject when the original lead is fading out. */
+export function stageFocusId(
+	live?: readonly Pick<OnStage, "id" | "lead" | "fading">[] | null,
+) {
+	return (
+		live?.find((p) => p.lead && !p.fading)?.id ??
+		live?.find((p) => !p.fading)?.id
+	);
+}
 
 /** Leave layout, device motion preferences and the words themselves local. */
 export function programOf(live: readonly Appearance[]): OnStage[] {
@@ -290,6 +304,7 @@ export class Player {
 		const face = keyed ? 0 : (this.nextFace.get(piece.id) ?? 0);
 		this.mark(piece, face);
 		const words = piece.translations?.[face - 1]?.text ?? piece.text;
+		const serial = ++this.serial;
 		this.live = [
 			...this.live,
 			{
@@ -303,10 +318,10 @@ export class Player {
 				keyed,
 				lead,
 				seat,
-				serial: ++this.serial,
+				serial,
 				until:
 					this.now +
-					(this.reduced ? 0 : enterMs * 0.7) +
+					(this.reduced ? 0 : enterMs * 0.7 - openingOffset(serial)) +
 					(keyed ? 30_000 : readTime(words)),
 			},
 		];
@@ -373,7 +388,10 @@ export class Player {
 				changed = true;
 				continue;
 			}
-			if (a.entering && this.now >= a.arrived + enterMs) {
+			if (
+				a.entering &&
+				this.now >= a.arrived + enterMs - openingOffset(a.serial)
+			) {
 				remaining.push({ ...a, entering: false });
 				changed = true;
 				continue;

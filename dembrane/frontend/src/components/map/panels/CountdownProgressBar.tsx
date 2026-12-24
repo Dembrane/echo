@@ -1,11 +1,10 @@
 import { useReducedMotion } from "@mantine/hooks";
-import { cn } from "@/lib/utils";
+import { mapVars } from "./shared";
 
 type CountdownProgressBarProps = {
 	durationMs: number;
 	remainingMs: number;
 	isActive: boolean;
-	className?: string;
 };
 
 /** A bar that shrinks from full to empty over the walk interval. */
@@ -13,7 +12,6 @@ export const CountdownProgressBar = ({
 	durationMs,
 	remainingMs,
 	isActive,
-	className,
 }: CountdownProgressBarProps) => {
 	const reduceMotion = useReducedMotion();
 
@@ -24,8 +22,9 @@ export const CountdownProgressBar = ({
 
 	return (
 		<div
-			className={cn("h-full", className)}
+			className="h-full"
 			style={{
+				backgroundColor: mapVars.text,
 				transition: !isActive || reduceMotion ? "none" : "width 0.3s linear",
 				width: `${widthPercent}%`,
 				willChange: "width",

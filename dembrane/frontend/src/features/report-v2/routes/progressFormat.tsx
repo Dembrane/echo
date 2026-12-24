@@ -31,9 +31,9 @@ export function stepLabel(step: ReportV2Progress): string {
 		case "checking":
 			return t`Checking views`;
 		case "planning":
-			return t`Planning the story`;
+			return t`Planning the report`;
 		case "writing":
-			return t`Writing the story`;
+			return t`Writing the report`;
 	}
 }
 
@@ -116,7 +116,7 @@ export function formatProgressEvent(event: ReportV2ProgressEvent): string {
 				one: "# view",
 				other: "# views",
 			});
-			return t`Planning the story around ${views}`;
+			return t`Planning the report around ${views}`;
 		}
 		case "writing":
 			return t`Writing ${event.detail.done} of ${event.detail.total}`;

@@ -236,7 +236,12 @@ export function refreshChapterFacts(
   const facts: Record<string, number | string> = { ...ch.facts };
   let nextStage = stage;
 
-  if (ch.template === "intro") {
+  if (stage.savedView) {
+    facts.popcorns = stage.savedView.ids.length;
+    facts.conversations = new Set(
+      stage.savedView.ids.map((id) => popcornById.get(id)?.conversationId),
+    ).size;
+  } else if (ch.template === "intro") {
     facts.popcorns = popcorns.length;
     facts.conversations = conversations.length;
     facts.themes = themes.length;
@@ -346,17 +351,20 @@ export function refreshChapterFacts(
  * Hydrates a stored `ReportV2Spec` against the live eligible snapshot (spec 3.7, steps 1 to 11).
  */
 export const hydrateReportV2: HydrateReportV2 = (spec, live) => {
+  const curated = spec.chapters.some((ch) => ch.stage.savedView);
   // 1. Withdrawn.
   const withdrawnConvIds = new Set<string>();
   const withdrawnPopcornIds = new Set<string>();
 
   for (const c of spec.conversations) {
-    if (!live.conversations.has(c.id)) {
+    const current = live.conversations.get(c.id);
+    if (!current || (curated && current.provenance !== "verified")) {
       withdrawnConvIds.add(c.id);
     }
   }
   for (const p of spec.popcorns) {
-    if (withdrawnConvIds.has(p.conversationId) || !live.popcorns.has(p.id)) {
+    const current = live.popcorns.get(p.id);
+    if (withdrawnConvIds.has(p.conversationId) || !current || (curated && !current.verified)) {
       withdrawnPopcornIds.add(p.id);
     }
   }
@@ -714,6 +722,21 @@ export const hydrateReportV2: HydrateReportV2 = (spec, live) => {
   const chapters: Chapter[] = [];
   for (const ch of spec.chapters) {
     if (!survivingViewIds.has(ch.viewId)) continue;
+    const saved = ch.stage.savedView;
+    const savedIds = saved?.ids.filter((id) => remainingPopcornIds.has(id));
+    // A withdrawn selection cannot turn into an overview of unrelated points.
+    if (
+      saved &&
+      (!savedIds?.length ||
+        (saved.selectedId &&
+          !savedIds.some(
+            (id) =>
+              (ch.stage.entityMode === "conversations"
+                ? popcornById.get(id)?.conversationId
+                : id) === saved.selectedId,
+          )))
+    )
+      continue;
     if (ch.stage.highlightThemeId !== null && !survivingThemeIds.has(ch.stage.highlightThemeId)) {
       continue;
     }
@@ -745,6 +768,7 @@ export const hydrateReportV2: HydrateReportV2 = (spec, live) => {
 
     const stage: Stage = {
       entityMode: ch.stage.entityMode,
+      ...(saved && savedIds ? { savedView: { ...saved, ids: savedIds } } : {}),
       colorBy:
         ch.stage.colorBy.startsWith("category:") &&
         !measureById.has(ch.stage.colorBy.slice("category:".length))
@@ -777,7 +801,9 @@ export const hydrateReportV2: HydrateReportV2 = (spec, live) => {
     });
 
     const shouldDropProse =
-      ch.author === "ai" && hasAffectedSource(ch.sourcePopcornIds, ch.sourceConversationIds);
+      ch.author === "ai" &&
+      (hasAffectedSource(ch.sourcePopcornIds, ch.sourceConversationIds) ||
+        (saved !== undefined && hasAffectedSource(saved.ids, [])));
 
     if (shouldDropProse) {
       proseDropped++;
@@ -871,7 +897,7 @@ export const hydrateReportV2: HydrateReportV2 = (spec, live) => {
   // 11. New nodes.
   let newPopcorns = 0;
   let newConversations = 0;
-  if (!spec.meta.capped) {
+  if (!curated && !spec.meta.capped) {
     const specPopcornIds = new Set(spec.popcorns.map((p) => p.id));
     const specConvIds = new Set(spec.conversations.map((c) => c.id));
     const unseenConvIds = new Set<string>();

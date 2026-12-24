@@ -36,10 +36,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import {
-	RECEIPT_KINDS,
-	type ReceiptKind,
-} from "@/features/report-v2/contract/contract.gen";
 import type {
 	PilotPoint,
 	PilotSnapshot,
@@ -50,12 +46,10 @@ import { CARD_BOXES } from "@/features/report-v2/layout/compute";
 import type {
 	ChapterCamera,
 	EngineView,
-	MapCanvasProps,
 	MapEngine,
 } from "@/features/report-v2/types";
 import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { MapCanvas } from "@/features/report-v2/ui/MapCanvas";
-import { kindLabel } from "@/lib/receiptKind";
 import { testId } from "@/lib/testUtils";
 import {
 	formatDay,
@@ -67,6 +61,7 @@ import {
 	worded,
 } from "./model";
 import classes from "./PilotViewer.module.css";
+import { pointKind, pointLabels } from "./pointLabels";
 
 export interface MapLayers {
 	zoomFeed: { current: import("@/features/report-v2/ui/Hud").ZoomFeed };
@@ -88,12 +83,14 @@ export interface MapLayers {
 export interface PilotViewerProps {
 	/** The editor and the audience share the same camera and rendering. */
 	renderWorkspace?: (layers: MapLayers) => ReactNode;
+	/** Distinguish two saved overviews that use the same layout. */
+	overviewKey?: string;
 	emphasis?: ReadonlySet<string>;
 
 	snapshot: PilotSnapshot;
 	view: PilotView;
 	onChange: (view: PilotView) => void;
-	/** A rehearsal or room step. Only the presenter controls the view. */
+	/** Only the presenter controls this view. */
 	readOnly?: boolean;
 	/** Use the entire room window. The preview shares the same step layout. */
 	projector?: boolean;
@@ -114,21 +111,6 @@ const Mark = ({ icon: I, children }: { icon: Icon; children: ReactNode }) => (
 	</span>
 );
 const noMarks = new Set<string>();
-
-const pointKind = (kind: ReceiptKind) =>
-	RECEIPT_KINDS.includes(kind) ? kindLabel(kind) : t`Key point`;
-
-const pointLabels: MapCanvasProps["pointLabels"] = {
-	counts: (points, conversations) =>
-		[
-			plural(points, { one: "# key point", other: "# key points" }),
-			plural(conversations, {
-				one: "# conversation",
-				other: "# conversations",
-			}),
-		].join(" · "),
-	kind: pointKind,
-};
 
 /** One point as its card reads: number and kind, the words, then what is known about them. */
 function Point({
@@ -223,6 +205,7 @@ function Viewer({
 	readOnly = false,
 	projector = false,
 	renderWorkspace,
+	overviewKey,
 	emphasis,
 }: PilotViewerProps) {
 	const { locale } = useLingui().i18n;
@@ -239,10 +222,13 @@ function Viewer({
 	});
 	// Share the index across arrangements for animated transitions. On larger
 	// projects settle a tree only when requested, leaving the grid immediate.
+	// Popcorn only needs the order. Build shared-word links when the host
+	// opens a related slide or the map, never on the way to the first phrase.
 	const connections =
-		view.layout === "connections" ||
-		view.layout === "popcorn" ||
-		(!!renderWorkspace && snapshot.points.length <= 160);
+		view.layout === "popcorn" || view.layout === "local"
+			? playback
+			: view.layout === "connections" ||
+				(!!renderWorkspace && snapshot.points.length <= 160);
 
 	const full = useMemo(
 		() => pilotIndex(snapshot, "", locale, connections),
@@ -262,8 +248,15 @@ function Viewer({
 	const pointOf = (id: string) => byId.get(id) as PilotPoint;
 	const viewId = viewIdOf(view);
 	const order = useMemo(
-		() => playOrder(index, viewId, entity),
-		[index, viewId, entity],
+		() =>
+			playOrder(
+				index,
+				view.layout === "popcorn" || view.layout === "local"
+					? "frames"
+					: viewId,
+				entity,
+			),
+		[index, viewId, view.layout, entity],
 	);
 	const total =
 		entity === "points"
@@ -282,14 +275,21 @@ function Viewer({
 			? view.selectedId
 			: null;
 	const current = selected ?? (playback ? (order[0] ?? null) : null);
-	// In the editor, a selection keeps its context on the Map. During a
-	// rehearsal or projection the selected words are the whole step.
+	// In the editor, a selection keeps its context on the Map. During
+	// playback or projection the selected words fill the view.
 	const focused =
 		(!host || (Boolean(renderWorkspace) && playback)) && current !== null;
 	const at = current === null ? -1 : order.indexOf(current);
 
 	// The camera follows the view until the reader moves the map, and again once the view changes.
-	const framing = `${viewId} ${entity} ${current} ${playback} ${query}`;
+	const framing = JSON.stringify([
+		overviewKey,
+		viewId,
+		entity,
+		current,
+		playback,
+		query,
+	]);
 	const [moved, setMoved] = useState<string | null>(null);
 	// Only use the usual tap zoom when the whole card fits on the stage.
 	const box =
@@ -499,6 +499,11 @@ function Viewer({
 							>
 								{nameOf(current)}
 							</p>
+							{!members.length && index.conversations.get(current)?.summary && (
+								<Text style={{ whiteSpace: "pre-line" }}>
+									{index.conversations.get(current)?.summary}
+								</Text>
+							)}
 							<ul className={classes.list}>
 								{members.map((id) => (
 									<li key={id}>

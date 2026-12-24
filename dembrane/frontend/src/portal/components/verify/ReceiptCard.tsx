@@ -34,7 +34,11 @@ import { kindDescription } from "@/lib/receiptKind";
 import { testId } from "@/lib/testUtils";
 import { useCardVisit } from "@/portal/hooks/useCardVisit";
 import { DeckCard } from "../frame/DeckCard";
-import { GeneratedTag } from "../frame/GeneratedTag";
+import {
+	EditedTag,
+	GeneratedTag,
+	type ModelAction,
+} from "../frame/GeneratedTag";
 import { StageTip } from "../frame/StageTip";
 import { PrivateAbridgement } from "./PrivateAbridgement";
 import classes from "./ReceiptCard.module.css";
@@ -113,6 +117,24 @@ export const reviseChangedNothing = (item: ReceiptItemView): boolean => {
 	return item.block === "summary"
 		? !changed(diffRows(before, after))
 		: squash(before) === squash(after);
+};
+
+/** What the model last did with the card, or null when it has no part in the wording. */
+export const modelAction = (item: ReceiptItemView): ModelAction | null => {
+	switch (item.last_source) {
+		case "manual_edit":
+			return null;
+		case "voice_revise":
+			return reviseChangedNothing(item) ? "no_change" : "rewritten";
+		default:
+			// A title or summary is the model's own writing. A popcorn, and who took part,
+			// are picked out of what people said; an empty form holds nothing yet.
+			if (item.block === "title" || item.block === "summary")
+				return "generated";
+			return item.block === "popcorn" || item.rows.some((row) => row.value)
+				? "extracted"
+				: null;
+	}
 };
 
 const BLOCK_ICON: Record<"title" | "summary" | "demographics", Icon> = {
@@ -532,12 +554,7 @@ export const ReceiptCard = ({
 		item.last_source === "voice_revise" &&
 		!!item.previous &&
 		!reviseChangedNothing(item);
-	// A title or summary in the model's own wording, as it stands. A Rewrite or an edit
-	// ends it. A popcorn can quote the participant word for word; who took part holds
-	// the host's fields.
-	const generated =
-		(item.last_source === "ai_fast" || item.last_source === "ai_pro") &&
-		(item.block === "title" || item.block === "summary");
+	const action = modelAction(item);
 	const before = revised && item.previous ? wordingText(item.previous) : null;
 	// A revised Summary shows its changes in place until "Clean view".
 	const [clean, setClean] = useState(false);
@@ -589,8 +606,13 @@ export const ReceiptCard = ({
 						<Kicker item={headingItem(item, draft)} />
 						{intent && (intent === "right" || canRevise) ? (
 							<Stamp intent={intent} />
-						) : revised && !editing ? (
-							<Group gap="xs" wrap="nowrap" align="center">
+						) : editing ? null : (
+							<Group
+								gap="xs"
+								justify="flex-end"
+								align="center"
+								miw="min-content"
+							>
 								{inlineDiff && (
 									<Button
 										variant="subtle"
@@ -611,17 +633,9 @@ export const ReceiptCard = ({
 										)}
 									</Button>
 								)}
-								<Text
-									size="xs"
-									className="inline-flex items-center bg-[var(--app-action-tint)] px-1"
-								>
-									<Trans id="participant.receipt.card.updated_tag">
-										Updated
-									</Trans>
-								</Text>
+								{action && <GeneratedTag action={action} />}
+								{item.last_source === "manual_edit" && <EditedTag />}
 							</Group>
-						) : (
-							generated && !editing && <GeneratedTag />
 						)}
 					</Group>
 					{body}

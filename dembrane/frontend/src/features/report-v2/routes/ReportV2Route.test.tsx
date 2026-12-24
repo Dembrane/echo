@@ -436,7 +436,7 @@ describe("ReportV2Route", () => {
 			"Testing 6 views across 42 Popcorns (2 of 4)",
 		);
 		expect(container.textContent).toContain(
-			"Planning the story around 5 views",
+			"Planning the report around 5 views",
 		);
 		expect(container.textContent).toContain("Writing 3 of 9");
 

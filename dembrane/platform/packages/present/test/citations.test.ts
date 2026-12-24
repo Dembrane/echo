@@ -34,7 +34,15 @@ test("the workshop's three funder relationships share one passage, not three voi
         .size,
   );
   expect(counts.sort()).toEqual([0, 1, 1, 1, 1, 1, 1, 1, 1, 2]);
-  for (const key of ["intensity", "sentiment", "url", "context", "unowned"])
+  expect(result.relations.find((r) => r.label === "the subsidy nobody chose")).toMatchObject({
+    intensity: 0.7,
+    sentiment: -0.5,
+  });
+  const uncited = result.relations.find((r) => !r.quoteIds.length);
+  expect(uncited).toBeDefined();
+  for (const field of ["sentiment", "intensity", "keyword"])
+    expect(uncited).not.toHaveProperty(field);
+  for (const key of ["detail", "aspects", "url", "context", "unowned"])
     expect(JSON.stringify(result)).not.toContain(`"${key}"`);
 });
 
@@ -73,6 +81,7 @@ test("a partial withdrawal removes the interpretation and retains the remaining 
         {
           between: ["a", "b"],
           label: "Removed label",
+          keyword: "Removed",
           detail: "Removed detail",
           sentiment: -1,
           intensity: 1,
@@ -93,8 +102,13 @@ test("a partial withdrawal removes the interpretation and retains the remaining 
   expect(slide.stakeholders[0]?.rung).toBe("unknown");
   expect(slide.relations[0]?.quoteIds).toEqual([slide.quotes[0]!.id]);
   expect(JSON.stringify(slide)).not.toContain("Removed");
-  for (const key of ["intensity", "sentiment", "unowned", "aspects"])
+  for (const key of ["intensity", "sentiment", "unowned", "aspects", "keyword"])
     expect(slide.relations[0]).not.toHaveProperty(key);
+  const grid = projectCitations(input, sources);
+  expect(grid.relations[0]?.label).toBe("");
+  expect(JSON.stringify(grid)).not.toContain("Removed");
+  for (const key of ["keyword", "intensity", "sentiment"])
+    expect(grid.relations[0]).not.toHaveProperty(key);
 });
 
 test("reversing a pair keeps one cell, and withdrawing a conversation removes its citations", () => {

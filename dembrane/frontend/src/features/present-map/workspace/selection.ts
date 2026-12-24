@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import type { AskSelection } from "@/features/ask/ProjectAsk";
 import type {
+	MapFocus,
 	PilotSnapshot,
 	StakeholderData,
 } from "@/features/report-v2/contract/present-map.gen";
@@ -29,13 +30,37 @@ export function preparePoints(
 	view: Pick<PilotView, "entity" | "selectedId">,
 ): AskSelection | null {
 	const { entity, selectedId } = view;
+	if (snapshot.audience !== "host") return null;
 	const points = snapshot.points.filter(
 		(p) =>
 			!selectedId ||
 			(entity === "points" ? p.id : p.conversationId) === selectedId,
 	);
-	if (!points.length) return null;
 	const included = new Set(points.map((p) => p.conversationId));
+	let focus: MapFocus;
+	if (points.length) {
+		if (
+			!selectedId &&
+			entity === "conversations" &&
+			included.size !== snapshot.conversations.length
+		)
+			return null;
+		focus = {
+			refs: points.map(({ id, revision }) => ({ id, revision })),
+			type: "points",
+		};
+	} else {
+		if (entity !== "conversations") return null;
+		const refs = [];
+		for (const { id, revision } of snapshot.conversations) {
+			if (selectedId && id !== selectedId) continue;
+			if (!revision) return null;
+			refs.push({ id, revision });
+			included.add(id);
+		}
+		if (!refs.length) return null;
+		focus = { refs, type: "conversations" };
+	}
 	const count = included.size;
 	const sources = snapshot.conversations.flatMap((c) => {
 		if (!included.has(c.id)) return [];
@@ -43,10 +68,6 @@ export function preparePoints(
 		return [c.title || t`Conversation ${code}`];
 	});
 	if (sources.length !== count) return null;
-	const focus = {
-		refs: points.map(({ id, revision }) => ({ id, revision })),
-		type: "points" as const,
-	};
 	if (selectedId && entity === "points") {
 		const phrase = worded(points[0]);
 		return {

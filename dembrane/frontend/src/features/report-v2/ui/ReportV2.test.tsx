@@ -117,6 +117,66 @@ describe("ReportV2", () => {
 		}
 	});
 
+	it("fits each saved subset and clears the previous selection when advancing", () => {
+		const [a, b] = tinyArtifact.popcorns;
+		if (!a || !b) throw new Error("Missing points");
+		const artifact: ReportV2Artifact = {
+			...tinyArtifact,
+			chapters: tinyArtifact.chapters.slice(0, 2).map((chapter, i) => ({
+				...chapter,
+				stage: {
+					...chapter.stage,
+					entityMode: "popcorns",
+					savedView: {
+						ids: [i ? b.id : a.id],
+						layout: "connections",
+						playback: false,
+						selectedId: null,
+					},
+				},
+			})),
+		};
+		render(
+			wrap(
+				<ReportV2 artifact={artifact} reportKey="subset" initialChapter={0} />,
+			),
+		);
+		const canvas = () => capturedProps.at(-1) as MapCanvasProps;
+		expect(canvas().view.arrangeIds).toEqual(new Set([a.id, a.conversationId]));
+		act(() => canvas().onSelect(a.id));
+		act(() => canvas().onSelect(null));
+		fireEvent.click(screen.getByTestId("report-v2-chapter-next"));
+		expect(canvas().view.arrangeIds).toEqual(new Set([b.id, b.conversationId]));
+		expect(canvas().camera).toEqual({ type: "fit_all" });
+	});
+
+	it("opens a saved view at the overview, preserving close-ups for an explicit click", () => {
+		const point = tinyArtifact.popcorns[0];
+		if (!point) throw new Error("missing point");
+		const artifact: ReportV2Artifact = {
+			...tinyArtifact,
+			chapters: tinyArtifact.chapters.map((chapter) => ({
+				...chapter,
+				stage: {
+					...chapter.stage,
+					camera: { id: point.id, type: "closeup" },
+					focusIds: [point.id],
+				},
+			})),
+		};
+		render(
+			wrap(
+				<ReportV2 artifact={artifact} reportKey="opening" initialChapter={0} />,
+			),
+		);
+		const canvas = () =>
+			capturedProps[capturedProps.length - 1] as MapCanvasProps;
+		expect(canvas().camera).toEqual({ type: "fit_all" });
+		expect(canvas().view.focusIds?.has(point.id)).toBe(true);
+		act(() => canvas().onSelect(point.id));
+		expect(canvas().camera).toEqual({ id: point.id, type: "closeup" });
+	});
+
 	it("isolates an actual group tree, keeps it while reading a card and returns to the previous map", () => {
 		render(
 			wrap(

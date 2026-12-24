@@ -59,7 +59,7 @@ export interface Subject {
 	branches: Branch[];
 }
 
-function Citations({ citations }: { citations?: Citation[] }) {
+export function Citations({ citations }: { citations?: Citation[] }) {
 	const [selected, setSelected] = useState<Citation | null>(null);
 	const current =
 		selected &&
@@ -330,6 +330,7 @@ function Details({
 }
 
 interface SlideProps {
+	settings?: ReactNode;
 	neighbor?: (id: string) => Subject | null;
 	overviewLabel?: string;
 	overview?: (back: () => void) => ReactNode;
@@ -577,6 +578,9 @@ export function Slide(props: SlideProps) {
 							</Text>
 						)}
 					</div>
+				)}
+				{props.settings && (
+					<div className={classes.settings}>{props.settings}</div>
 				)}
 				{overview && (
 					<Button

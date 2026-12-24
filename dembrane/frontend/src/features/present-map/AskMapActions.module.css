@@ -1,0 +1,170 @@
+.library {
+	align-self: flex-start;
+}
+.collection {
+	container: starters / inline-size;
+}
+.grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--mantine-spacing-sm);
+}
+.action {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 6px var(--mantine-spacing-xs);
+	align-items: start;
+	min-width: 0;
+	padding: var(--mantine-spacing-md);
+	text-align: start;
+	overflow-wrap: anywhere;
+}
+.action .arrow {
+	margin-top: 3px;
+	grid-column: 2;
+	grid-row: 1;
+}
+.copy {
+	grid-column: 1 / -1;
+}
+.example {
+	margin-top: auto;
+	height: 52px;
+	max-width: 100%;
+}
+.caption {
+	font-size: var(--app-font-size-xs);
+	color: var(--app-muted);
+	align-self: end;
+	grid-column: 2;
+	justify-self: end;
+}
+.tip {
+	grid-column: 1 / -1;
+}
+@container starters (min-width: 36rem) {
+	.grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.action {
+		grid-template-rows: auto 1fr auto;
+	}
+}
+@container starters (min-width: 57rem) {
+	.grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+@container starters (max-width: 35.99rem) {
+	.grid {
+		gap: 8px;
+	}
+	.action {
+		grid-template-columns: minmax(58px, 21%) minmax(0, 1fr) auto;
+		padding: 12px;
+		gap: 4px 10px;
+	}
+	.action .arrow {
+		grid-column: 3;
+	}
+	.action .copy {
+		grid-column: 2 / 4;
+	}
+	.action .example {
+		grid-row: 1 / 4;
+		grid-column: 1;
+		align-self: start;
+		margin: 1px 0 0;
+		height: auto;
+	}
+	.action .caption {
+		grid-column: 2 / -1;
+		justify-self: start;
+	}
+	.action .name {
+		font-size: var(--app-font-size-md);
+		line-height: var(--app-line-height-md);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.trace {
+		stroke-dasharray: 1;
+		animation: draw 1.8s ease-out both;
+	}
+	.pulse {
+		animation: flash 1.5s ease-in-out both;
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+	.arrive {
+		animation: settle 1.1s ease-out both;
+	}
+	.action:is(:hover, :focus-visible) .trace {
+		animation: replay 1.4s ease-out;
+	}
+	.action:is(:hover, :focus-visible) .arrive {
+		animation: again 1s ease-out;
+	}
+	.action:is(:hover, :focus-visible) .pulse {
+		animation: highlight 1.3s ease-in-out;
+	}
+}
+@keyframes draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@keyframes replay {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@keyframes flash {
+	from {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+	60% {
+		transform: scale(1.2);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+@keyframes highlight {
+	from {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+@keyframes settle {
+	from {
+		transform: translateY(-8px);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+@keyframes again {
+	from {
+		transform: translateY(-8px);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}

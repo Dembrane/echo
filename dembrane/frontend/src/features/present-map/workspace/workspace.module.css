@@ -7,6 +7,47 @@
 	background: var(--app-background);
 	color: var(--app-text);
 }
+.waiting {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 10px clamp(16px, 2cqi, 32px);
+}
+.invitation {
+	display: flex;
+	gap: clamp(24px, 4cqi, 64px);
+	align-items: center;
+	margin: auto;
+	padding-block: 32px;
+}
+.invitation h2 {
+	font-size: clamp(28px, 3.8cqi, 56px);
+	line-height: 1.1;
+	letter-spacing: -0.035em;
+	max-width: 20ch;
+	text-wrap: balance;
+}
+.invitation p {
+	max-width: 39ch;
+	font-size: clamp(17px, 1.65cqi, 28px);
+	line-height: 1.4;
+	text-wrap: pretty;
+}
+.code {
+	flex-shrink: 0;
+	width: min(32cqi, 46dvh, 360px);
+}
+@container workspace (max-width: 44rem) {
+	.invitation {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.code {
+		width: min(65cqi, 30dvh, 240px);
+	}
+}
 .desk {
 	--line: var(--app-stroke) solid var(--app-rule-color);
 	--gutter: clamp(12px, 1.8cqi, 24px);
@@ -17,10 +58,8 @@
 	min-height: 0;
 	overflow: hidden;
 }
-.header,
 .actions,
 .back,
-.entities,
 .controls,
 .strip,
 .searchTools,
@@ -37,7 +76,6 @@
 	padding-inline: 16px;
 	border-block-end: var(--app-stroke) solid var(--app-rule-color);
 }
-.header,
 .controls,
 .railTop,
 .footer,
@@ -47,30 +85,14 @@
 	border-block-end: var(--line);
 	flex-shrink: 0;
 }
-.header {
-	flex-wrap: wrap;
-}
+
 .actions {
 	margin-inline-start: auto;
 }
-.entities {
-	border: 0;
-	margin: 0;
-	padding: 0;
-	min-width: 0;
-	gap: 0;
-	max-width: 100%;
-	flex-shrink: 0;
-	overflow-x: auto;
-	scrollbar-width: none;
-}
-.entities button,
-.actions button {
+.session {
 	flex-shrink: 0;
 }
-.entities button[aria-pressed="true"],
-.tool[aria-pressed="true"],
-.actions button[aria-expanded="true"] {
+.tool[aria-pressed="true"] {
 	background: var(--app-quiet);
 	color: var(--app-text);
 }
@@ -118,9 +140,6 @@
 }
 .search input::-webkit-search-cancel-button {
 	display: none;
-}
-.arrange {
-	flex-shrink: 0;
 }
 .stage {
 	flex: 1;
@@ -243,28 +262,6 @@
 	}
 }
 @container workspace (max-width: 47rem) {
-	.header {
-		padding-block: 6px;
-		gap: 6px;
-	}
-	.entities {
-		width: 100%;
-		order: 1;
-	}
-	.entities button {
-		flex-grow: 1;
-		padding-inline: 8px;
-	}
-	.actions {
-		width: 100%;
-		gap: 4px;
-	}
-	.actions > :first-child {
-		margin-inline-end: auto;
-	}
-	.actions button {
-		padding-inline: 12px;
-	}
 	.body {
 		position: relative;
 	}
@@ -282,57 +279,26 @@
 	.desk[data-panel="story"] .rail {
 		height: 72%;
 	}
+	/* Keep View settings and the selected passage usable together. */
+	.desk:is([data-panel="details"], [data-panel="results"]) .body {
+		flex-direction: column;
+	}
+	.desk:is([data-panel="details"], [data-panel="results"]) .rail {
+		position: relative;
+		flex: 0 0 50%;
+		height: auto;
+		box-shadow: none;
+	}
 	.railTop {
 		padding-block: 4px;
 	}
 }
-@container workspace (max-width: 29rem) {
-	.entities :global(.mantine-Button-section) {
+/* Add is always available in Story. Keep the shortcut on wider screens. */
+@container workspace (max-width: 35rem) {
+	.addShortcut {
 		display: none;
-	}
-	.entities button {
-		padding-inline: 6px;
-		flex: 1 1 auto;
-		min-width: 0;
-		min-height: var(--button-height);
-		height: auto;
-	}
-	.entities button :global(.mantine-Button-label) {
-		height: auto;
-		padding-block: 4px;
-		white-space: normal;
-		text-align: center;
-		line-height: 1.15;
-		overflow-wrap: anywhere;
-	}
-	.actions button :global(.mantine-Button-section) {
-		margin-inline-end: 4px;
-	}
-	.actions button {
-		padding-inline: 8px;
-	}
-	.header {
-		padding-inline: 6px;
-	}
-	.actions .add :global(.mantine-Button-label) {
-		display: none;
-	}
-	.actions button.add :global(.mantine-Button-section) {
-		margin-inline: 0;
 	}
 }
-@container workspace (max-width: 22rem) {
-	.actions button:not(.add) :global(.mantine-Button-section) {
-		display: none;
-	}
-	.entities button {
-		font-size: var(--app-font-size-xs);
-	}
-	.header {
-		padding-inline: 4px;
-	}
-}
-
 @container (max-width: 39rem) {
 	.footer {
 		padding: 6px;
@@ -359,25 +325,6 @@
 		display: none;
 	}
 }
-@container workspace (min-width: 47.01rem) and (max-width: 58rem) {
-	.entities button,
-	.actions button {
-		padding-inline: 10px;
-	}
-	.entities :global(.mantine-Button-section) {
-		display: none;
-	}
-}
-@container workspace (max-width: 47rem) {
-	.desk[data-panel="details"] .work,
-	.desk[data-panel="results"] .work {
-		padding-bottom: min(38vh, 44%);
-	}
-	.desk[data-panel="details"] .footer,
-	.desk[data-panel="results"] .footer {
-		visibility: hidden;
-	}
-}
 @container workspace (max-width: 38rem) {
 	.searchTools {
 		flex-basis: auto;
@@ -385,16 +332,7 @@
 	.searchTools > :first-child > :nth-child(2) {
 		display: none;
 	}
-	.arrange {
-		padding-inline: 8px;
-		max-width: 44%;
-	}
-	.arrange :global(.mantine-Button-section)[data-position="left"] {
-		display: none;
-	}
-	.actions > :first-child:last-child {
-		margin-inline-start: auto;
-	}
+
 	.rail .railTop {
 		padding-block: 3px;
 	}
@@ -406,20 +344,9 @@
 	.controls {
 		padding-inline: 6px;
 	}
-	.controls button.arrange :global(.mantine-Button-label) {
-		display: none;
-	}
-	.arrange :global(.mantine-Button-section)[data-position="left"] {
-		display: inline-flex;
-		margin-inline-end: 0;
-	}
-	.arrange :global(.mantine-Button-section)[data-position="right"] {
-		margin-inline-start: 4px;
-	}
 	.search input:placeholder-shown:not(:focus) {
 		text-overflow: ellipsis;
 	}
-	.controls:has(.search:focus-within) .arrange,
 	.searchTools:has(.search:focus-within) > :first-child {
 		display: none;
 	}

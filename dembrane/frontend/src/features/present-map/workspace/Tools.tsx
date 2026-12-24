@@ -14,10 +14,8 @@ import {
 import {
 	ArrowLeftIcon,
 	ArrowRightIcon,
-	CaretDownIcon,
 	CaretLeftIcon,
 	CaretRightIcon,
-	ChatCircleIcon,
 	CheckIcon,
 	ClockIcon,
 	ColumnsIcon,
@@ -31,21 +29,18 @@ import {
 	PlayIcon,
 	PopcornIcon,
 	SquaresFourIcon,
-	UsersThreeIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useRef } from "react";
-import { useParams } from "react-router";
-import { I18nLink } from "@/components/common/i18nLink";
 import { RECEIPT_KINDS } from "@/features/report-v2/contract/contract.gen";
 import { Hud } from "@/features/report-v2/ui/Hud";
 import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { kindLabel } from "@/lib/receiptKind";
 import { testId } from "@/lib/testUtils";
-import { projectHref } from "../paths";
+import { ViewSettings } from "../presentation/ViewSettings";
 import type { PilotView } from "../viewer/model";
 import type { MapLayers } from "../viewer/PilotViewer";
-import type { PeopleLayout, Place, Trail } from "./navigation";
+import type { PeopleLayout, Place, Trail, WorkshopContent } from "./navigation";
 import classes from "./workspace.module.css";
 
 export function Tool({
@@ -54,6 +49,9 @@ export function Tool({
 	action,
 	disabled,
 	pressed,
+	description,
+	dialogOpen,
+	className,
 	children,
 }: {
 	label: string;
@@ -61,20 +59,32 @@ export function Tool({
 	action: () => void;
 	disabled?: boolean;
 	pressed?: boolean;
+	description?: string;
+	dialogOpen?: boolean;
+	className?: string;
 	children?: ReactNode;
 }) {
 	return (
-		<Tooltip label={label} withArrow openDelay={350}>
+		<Tooltip
+			label={description ? `${label} · ${description}` : label}
+			withArrow
+			openDelay={350}
+			multiline
+			maw="min(90vw, 20rem)"
+		>
 			<ActionIcon
 				type="button"
 				aria-label={label}
 				aria-pressed={pressed}
+				aria-description={description}
+				aria-haspopup={dialogOpen === undefined ? undefined : "dialog"}
+				aria-expanded={dialogOpen}
 				onClick={action}
 				disabled={disabled}
 				size="lg"
 				variant="subtle"
 				color="gray"
-				className={classes.tool}
+				className={className ? `${classes.tool} ${className}` : classes.tool}
 			>
 				<Icon aria-hidden size={19} />
 				{children}
@@ -93,6 +103,7 @@ export const facetLabel = (facet: Place["facet"]) =>
 	})[facet];
 
 export function SearchTools({
+	conversationsOnly,
 	trail,
 	onVisit,
 	history,
@@ -103,6 +114,7 @@ export function SearchTools({
 	openResults,
 }: {
 	trail: Trail;
+	conversationsOnly: boolean;
 	onVisit: (patch: Partial<Place>, replace?: boolean) => void;
 	history: (direction: "back" | "forward") => void;
 	back: boolean;
@@ -111,16 +123,22 @@ export function SearchTools({
 	results: boolean;
 	openResults: () => void;
 }) {
-	const { view, facet, kind, people } = trail.here;
+	const { view, facet, kind, people, argument } = trail.here;
+	const query = argument?.query ?? view.query;
 	const field = useRef<HTMLInputElement>(null);
 	const search = (query: string) =>
-		onVisit(
-			{
-				pair: null,
-				view: { ...view, playback: false, query, selectedId: null },
-			},
-			Boolean(view.query && query),
-		);
+		argument
+			? onVisit(
+					{ argument: { ...argument, id: null, query } },
+					!!(query && argument.query),
+				)
+			: onVisit(
+					{
+						pair: null,
+						view: { ...view, playback: false, query, selectedId: null },
+					},
+					Boolean(view.query && query),
+				);
 	const filter = (patch: Partial<Place>) =>
 		onVisit({
 			...patch,
@@ -171,16 +189,16 @@ export function SearchTools({
 				leftSection={<MagnifyingGlassIcon size={16} aria-hidden />}
 				aria-label={t`Search the map`}
 				placeholder={people ? t`Search conversations` : t`Search the map`}
-				value={view.query}
+				value={query}
 				onChange={(e) => search(e.currentTarget.value)}
 				onKeyDown={(e) => {
-					if (e.key === "Escape" && view.query) {
+					if (e.key === "Escape" && query) {
 						e.stopPropagation();
 						search("");
 					}
 				}}
 				rightSection={
-					view.query ? (
+					query ? (
 						<CloseButton
 							aria-label={t`Clear search`}
 							icon={<XIcon aria-hidden size={16} />}
@@ -193,62 +211,64 @@ export function SearchTools({
 				}
 				{...testId("present-map-search")}
 			/>
-			<Menu position="bottom-end" withinPortal>
-				<Menu.Target>
-					<ActionIcon
-						aria-label={t`Filter`}
-						title={t`Filter`}
-						aria-pressed={active}
-						variant="subtle"
-						color="gray"
-						size="lg"
-						className={classes.tool}
-					>
-						<FunnelSimpleIcon size={19} aria-hidden />
-					</ActionIcon>
-				</Menu.Target>
-				<Menu.Dropdown>
-					{(["all", "verified", "unverified", "room", "live"] as const).map(
-						(f) => (
-							<Menu.Item
-								key={f}
-								onClick={() => filter({ facet: f })}
-								rightSection={
-									f === facet ? <CheckIcon size={16} aria-hidden /> : null
-								}
-							>
-								{facetLabel(f)}
-							</Menu.Item>
-						),
-					)}
-					{!!kinds.size && (
-						<>
-							<Menu.Divider />
-							<Menu.Item
-								onClick={() => filter({ kind: null })}
-								rightSection={
-									!kind ? <CheckIcon size={16} aria-hidden /> : null
-								}
-							>{t`All types`}</Menu.Item>
-							{RECEIPT_KINDS.filter((k) => kinds.has(k)).map((k) => {
-								const I = KIND_ICON[k];
-								return (
-									<Menu.Item
-										key={k}
-										leftSection={<I size={16} aria-hidden />}
-										rightSection={
-											kind === k ? <CheckIcon size={16} aria-hidden /> : null
-										}
-										onClick={() => filter({ kind: k })}
-									>
-										{kindLabel(k)}
-									</Menu.Item>
-								);
-							})}
-						</>
-					)}
-				</Menu.Dropdown>
-			</Menu>
+			{!conversationsOnly && !argument && (
+				<Menu position="bottom-end" withinPortal>
+					<Menu.Target>
+						<ActionIcon
+							aria-label={t`Filter`}
+							title={t`Filter`}
+							aria-pressed={active}
+							variant="subtle"
+							color="gray"
+							size="lg"
+							className={classes.tool}
+						>
+							<FunnelSimpleIcon size={19} aria-hidden />
+						</ActionIcon>
+					</Menu.Target>
+					<Menu.Dropdown>
+						{(["all", "verified", "unverified", "room", "live"] as const).map(
+							(f) => (
+								<Menu.Item
+									key={f}
+									onClick={() => filter({ facet: f })}
+									rightSection={
+										f === facet ? <CheckIcon size={16} aria-hidden /> : null
+									}
+								>
+									{facetLabel(f)}
+								</Menu.Item>
+							),
+						)}
+						{!!kinds.size && (
+							<>
+								<Menu.Divider />
+								<Menu.Item
+									onClick={() => filter({ kind: null })}
+									rightSection={
+										!kind ? <CheckIcon size={16} aria-hidden /> : null
+									}
+								>{t`All types`}</Menu.Item>
+								{RECEIPT_KINDS.filter((k) => kinds.has(k)).map((k) => {
+									const I = KIND_ICON[k];
+									return (
+										<Menu.Item
+											key={k}
+											leftSection={<I size={16} aria-hidden />}
+											rightSection={
+												kind === k ? <CheckIcon size={16} aria-hidden /> : null
+											}
+											onClick={() => filter({ kind: k })}
+										>
+											{kindLabel(k)}
+										</Menu.Item>
+									);
+								})}
+							</>
+						)}
+					</Menu.Dropdown>
+				</Menu>
+			)}
 			<Tool
 				icon={ListBulletsIcon}
 				label={t`Browse results`}
@@ -256,40 +276,6 @@ export function SearchTools({
 				action={openResults}
 			/>
 		</div>
-	);
-}
-
-export function EntityPicker({
-	place,
-	onSelect,
-}: {
-	place: Place;
-	onSelect: (entity: PilotView["entity"] | "stakeholders") => void;
-}) {
-	const selected = place.people ? "stakeholders" : place.view.entity;
-	return (
-		<fieldset className={classes.entities} aria-label={t`Show`}>
-			{(
-				[
-					["points", PopcornIcon, t`Key points`],
-					["conversations", ChatCircleIcon, t`Conversations`],
-					["stakeholders", UsersThreeIcon, t`Stakeholders`],
-				] as const
-			).map(([v, I, label]) => (
-				<Button
-					color="gray"
-					size="sm"
-					key={v}
-					variant="subtle"
-					aria-pressed={v === selected}
-					onClick={() => onSelect(v)}
-					leftSection={<I aria-hidden size={18} />}
-					{...testId(`map-${v}`)}
-				>
-					{label}
-				</Button>
-			))}
-		</fieldset>
 	);
 }
 
@@ -320,83 +306,58 @@ export function arrangement(
 			return [GraphIcon, t`Network`];
 		case "slides":
 			return [PlayIcon, t`Slides`];
-		case "topics":
-			return [ColumnsIcon, t`Topics`];
+		case "local":
+			return [GraphIcon, t`Local Map`];
 	}
 }
-export function Arrangements({
+export function WorkshopSettings({
 	place,
 	onVisit,
+	onSelect,
+	conversationsOnly,
 }: {
 	place: Place;
 	onVisit: (patch: Partial<Place>) => void;
+	onSelect: (content: WorkshopContent) => void;
+	conversationsOnly: boolean;
 }) {
-	const { view, people } = place;
-	const [I, label] = arrangement(people ?? view.layout, view.entity);
-	const { workspaceId, projectId } = useParams();
+	const { view, people, argument } = place;
+	const layouts =
+		argument ||
+		(people
+			? people === "slides" || people === "popcorn"
+			: view.playback || view.layout === "popcorn")
+			? []
+			: people
+				? (["grid", "network"] as const)
+				: (["connections", "local", "columns", "frames", "timeline"] as const);
 	return (
-		<Menu position="bottom-start" withinPortal>
-			<Menu.Target>
-				<Button
-					className={classes.arrange}
-					aria-label={label}
-					title={label}
-					size="sm"
-					color="gray"
-					leftSection={<I size={18} aria-hidden />}
-					rightSection={<CaretDownIcon size={14} aria-hidden />}
-					{...testId("map-arrange")}
-				>
-					{label}
-				</Button>
-			</Menu.Target>
-			<Menu.Dropdown>
-				{(people
-					? (["grid", "network", "slides"] as const)
-					: ([
-							"connections",
-							"columns",
-							"frames",
-							"timeline",
-							"popcorn",
-						] as const)
-				).map((layout) => {
-					const [Option, text] = arrangement(layout, view.entity);
-					return (
-						<Menu.Item
-							key={layout}
-							leftSection={<Option aria-hidden size={18} />}
-							rightSection={
-								layout === (people ?? view.layout) ? (
-									<CheckIcon aria-hidden size={16} />
-								) : null
-							}
-							onClick={() =>
-								onVisit(
-									layout === "grid" ||
-										layout === "network" ||
-										layout === "slides"
-										? { people: layout }
-										: { view: { ...view, layout } },
-								)
-							}
-						>
-							{text}
-						</Menu.Item>
-					);
-				})}
-				{projectId && (
-					<>
-						<Menu.Divider />
-						<Menu.Item
-							component={I18nLink}
-							to={`${projectHref(projectId, workspaceId)}/map`}
-							leftSection={<GraphIcon size={18} aria-hidden />}
-						>{t`Argument map`}</Menu.Item>
-					</>
-				)}
-			</Menu.Dropdown>
-		</Menu>
+		<ViewSettings
+			options={
+				conversationsOnly
+					? ["conversations", "arguments", "stakeholders"]
+					: ["points", "conversations", "arguments", "stakeholders"]
+			}
+			selected={argument ? "arguments" : people ? "stakeholders" : view.entity}
+			onSelect={onSelect}
+			layouts={layouts.map((id) => ({
+				id,
+				label: arrangement(id, view.entity)[1],
+			}))}
+			viewId={people ?? view.layout}
+			onView={(id) => {
+				const layout = layouts.find((l) => l === id);
+				if (!layout || layout === (people ?? view.layout)) return;
+				onVisit(
+					layout === "grid" || layout === "network"
+						? { people: layout, peopleLayout: layout }
+						: {
+								mapLayout: layout,
+								view: { ...view, layout, selectedId: null },
+							},
+				);
+			}}
+		/>
 	);
 }
 
@@ -418,21 +379,43 @@ export function Totals({
 	);
 }
 
+export function MapZoom({
+	map,
+}: {
+	map: Pick<MapLayers, "zoomFeed" | "zoom" | "recenter">;
+}) {
+	return (
+		<>
+			<div className={classes.hud}>
+				<Hud
+					zoomFeed={map.zoomFeed}
+					onFit={map.recenter}
+					onZoomOut={() => map.zoom(1 / 1.35)}
+					onZoomIn={() => map.zoom(1.35)}
+				/>
+			</div>
+			<div className={classes.smallHud}>
+				<Tool icon={CornersOutIcon} label={t`Fit map`} action={map.recenter} />
+			</div>
+		</>
+	);
+}
 export function Footer({
 	map,
 	view,
 	onBrowse,
-	popcorn,
+	settings,
 }: {
 	map: MapLayers;
 	view: PilotView;
 	onBrowse: () => void;
-	popcorn: () => void;
+	settings: ReactNode;
 }) {
 	const { order, current, index } = map;
 	const at = current ? order.indexOf(current) : -1;
 	return (
 		<footer className={classes.footer}>
+			{settings}
 			<Button
 				size="sm"
 				variant="subtle"
@@ -445,14 +428,22 @@ export function Footer({
 					conversations={index.conversations.size}
 				/>
 			</Button>
-			<Popover position="top-start" width="min(21rem, 90vw)" withArrow>
+			<Popover position="top-start" width={336} withArrow>
 				<Popover.Target>
 					<Button size="xs" color="gray" variant="subtle">
 						<Trans>Key</Trans>
 					</Button>
 				</Popover.Target>
-				<Popover.Dropdown>
-					{map.legend}
+				<Popover.Dropdown maw="calc(100vw - 24px)">
+					{view.layout !== "local" && map.legend}
+					{view.layout === "local" && (
+						<Text size="sm">
+							<Trans>
+								Similar wording can hide disagreement. Hover over a group or
+								select an item to explore it.
+							</Trans>
+						</Text>
+					)}
 					{view.layout === "connections" && (
 						<Text size="sm" mt="xs">
 							<Trans>
@@ -463,39 +454,7 @@ export function Footer({
 					)}
 				</Popover.Dropdown>
 			</Popover>
-			<Button
-				size="sm"
-				color="gray"
-				variant="subtle"
-				leftSection={<PopcornIcon aria-hidden size={17} />}
-				disabled={!order.length}
-				onClick={popcorn}
-				{...testId("map-play-popcorn")}
-			>
-				<Trans>Popcorn</Trans>
-			</Button>
-			<Button
-				size="sm"
-				color="gray"
-				variant="subtle"
-				leftSection={<PlayIcon aria-hidden size={17} />}
-				disabled={!order.length}
-				onClick={() => map.play(true)}
-				{...testId("present-map-playback")}
-			>
-				<Trans>Slides</Trans>
-			</Button>
-			<div className={classes.hud}>
-				<Hud
-					zoomFeed={map.zoomFeed}
-					onFit={map.recenter}
-					onZoomOut={() => map.zoom(1 / 1.35)}
-					onZoomIn={() => map.zoom(1.35)}
-				/>
-			</div>
-			<div className={classes.smallHud}>
-				<Tool icon={CornersOutIcon} label={t`Fit map`} action={map.recenter} />
-			</div>
+			{view.layout !== "local" && <MapZoom map={map} />}
 			{at >= 0 && (
 				<Group gap={0} wrap="nowrap" className={classes.steps}>
 					<Tool

@@ -19,6 +19,7 @@ import { useProjectChatsCountQuery } from "@/components/chat/hooks";
 import { useConversationsCountByProjectId } from "@/components/conversation/hooks";
 import { useProjectById } from "@/components/project/hooks";
 import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "@/config";
+import { useProjectAsk } from "@/features/ask/ProjectAsk";
 import { useToolStatuses } from "@/features/processes/store";
 import { ENABLE_REPORT_V2 } from "@/features/report-v2/flag";
 import { ReportV2NavLabel } from "@/features/report-v2/NavLabel";
@@ -32,7 +33,7 @@ export const ProjectHomeView = () => {
 		workspaceId: string;
 		projectId: string;
 	}>();
-	const { pathname } = useLocation();
+	const { pathname, search } = useLocation();
 	const { workspace } = useWorkspace();
 	// Observers are read-only and have no chat access. Hide the Ask tab and skip
 	// its count query (it 403s for them); passing "" disables the query.
@@ -52,9 +53,13 @@ export const ProjectHomeView = () => {
 	);
 	const project = projectQuery.data;
 	const processes = useToolStatuses(projectId);
+	const ask = useProjectAsk();
 
 	if (!workspaceId || !projectId) return null;
 	const base = `/w/${workspaceId}/projects/${projectId}`;
+	const onWorkshop = pathname.includes(`${base}/present/map`);
+	const presenting =
+		onWorkshop && new URLSearchParams(search).get("view") === "popcorn";
 	const popcornActive = pathname.includes(
 		`/projects/${projectId}/library/popcorn`,
 	);
@@ -94,6 +99,27 @@ export const ProjectHomeView = () => {
 			{!isObserver && (
 				<NavItem
 					to={`${base}/chats/new`}
+					onClick={
+						ask.enabled && !pathname.includes("/chats/")
+							? (event) => {
+									if (
+										event.metaKey ||
+										event.ctrlKey ||
+										event.shiftKey ||
+										event.altKey ||
+										event.button !== 0
+									)
+										return;
+									event.preventDefault();
+									ask.toggle();
+								}
+							: undefined
+					}
+					active={
+						ask.enabled && !pathname.includes("/chats/")
+							? ask.opened
+							: undefined
+					}
 					label={<Trans>Ask</Trans>}
 					process={{ status: processes.ask, tool: "ask" }}
 					icon={ChatCircleDotsIcon}
@@ -118,9 +144,23 @@ export const ProjectHomeView = () => {
 				)}
 				{ENABLE_PRESENT && (
 					<NavItem
-						to={`${base}/present`}
+						to={
+							ask.enabled
+								? `${base}/present/map?view=popcorn`
+								: `${base}/present`
+						}
+						active={
+							ask.enabled
+								? presenting ||
+									(!onWorkshop && pathname.includes(`${base}/present`))
+								: undefined
+						}
 						label={<Trans>Present</Trans>}
-						process={{ status: processes.present, tool: "present" }}
+						process={
+							ask.enabled
+								? undefined
+								: { status: processes.present, tool: "present" }
+						}
 						icon={PlayIcon}
 						badge={<Trans>Beta</Trans>}
 					/>
@@ -152,20 +192,29 @@ export const ProjectHomeView = () => {
 				{/* Map takes Analysis's place in the sidebar; /analysis stays
 				    routed for existing links but is not listed. */}
 				<NavItem
-					to={`${base}/map`}
+					to={ask.enabled ? `${base}/present/map` : `${base}/map`}
+					active={
+						ask.enabled
+							? (onWorkshop && !presenting) ||
+								pathname.includes(`${base}/map`) ||
+								pathname.includes(`${base}/report`)
+							: undefined
+					}
 					label={<Trans>Map</Trans>}
 					process={{ status: processes.map, tool: "map" }}
 					icon={GraphIcon}
 					badge={<Trans>Beta</Trans>}
 				/>
-				<NavItem
-					to={`${base}/report`}
-					label={<Trans>Report</Trans>}
-					process={{ status: processes.report, tool: "report" }}
-					icon={FileTextIcon}
-					end
-				/>
-				{ENABLE_REPORT_V2 && (
+				{!ask.enabled && (
+					<NavItem
+						to={`${base}/report`}
+						label={<Trans>Report</Trans>}
+						process={{ status: processes.report, tool: "report" }}
+						icon={FileTextIcon}
+						end
+					/>
+				)}
+				{!ask.enabled && ENABLE_REPORT_V2 && (
 					<NavItem
 						to={`${base}/report/map`}
 						label={<ReportV2NavLabel />}

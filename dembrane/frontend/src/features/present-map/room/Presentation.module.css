@@ -36,17 +36,12 @@
 	line-height: 1.15;
 	text-wrap: balance;
 }
-.opening output > span {
-	font-size: clamp(80px, 22vmin, 240px);
-	font-variant-numeric: tabular-nums;
-}
 .reader {
 	container: reader / size;
 }
 .sheet[hidden] {
 	display: none;
 }
-.bar,
 .tools {
 	display: flex;
 	align-items: center;
@@ -57,10 +52,6 @@
 	flex-wrap: wrap;
 	flex-shrink: 0;
 }
-.bar {
-	background: var(--app-background);
-}
-.bar button[aria-pressed="true"],
 .tools button[aria-pressed="true"] {
 	background: var(--app-rule-color);
 	color: var(--app-text);
@@ -72,9 +63,11 @@
 	min-height: 0;
 	overflow: hidden;
 }
-.workspace:not([data-rail]) > section {
+.workspace > .sheet > section {
 	height: 100%;
 	flex: 1;
+	width: 100%;
+	min-width: 0;
 }
 .rail {
 	flex-shrink: 0;
@@ -86,6 +79,7 @@
 .slides {
 	position: relative;
 	min-height: 0;
+	min-width: 0;
 	flex: 1;
 }
 .show[aria-hidden] {
@@ -110,7 +104,7 @@
 	.workspace {
 		flex-direction: column;
 	}
-	.workspace[data-rail] > section {
+	.workspace[data-rail] > .sheet {
 		height: 46%;
 		flex: none;
 		width: 100%;
@@ -118,36 +112,6 @@
 	.rail {
 		height: 54%;
 		width: 100%;
-	}
-	.bar {
-		gap: 4px;
-		padding-block: 4px;
-	}
-	.bar button {
-		padding-inline: 9px;
-	}
-	.bar :global(.mantine-Button-section) {
-		margin-inline-end: 4px;
-	}
-}
-@container reader (max-width: 460px) {
-	.bar :global(.mantine-Button-section) {
-		display: none;
-	}
-	.bar button {
-		padding-inline: 7px;
-	}
-}
-@container reader (max-width: 740px) {
-	.bar .project :global(.mantine-Button-label) {
-		display: none;
-	}
-	.bar .project :global(.mantine-Button-section) {
-		display: flex;
-		margin-inline: 0;
-	}
-	.bar .project {
-		padding-inline: 7px;
 	}
 }
 @container preview (max-width: 820px) {

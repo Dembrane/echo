@@ -1,0 +1,90 @@
+.bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex: none;
+	gap: 12px;
+	padding: 6px clamp(8px, 1.3cqi, 24px);
+	border-block-end: var(--app-stroke) solid var(--app-rule-color);
+	background: var(--app-background);
+}
+.modes {
+	min-width: 0;
+}
+.modes button[aria-pressed="true"] {
+	background: var(--app-rule-color);
+	color: var(--app-text);
+}
+.actions {
+	justify-content: flex-end;
+	min-width: 0;
+}
+.actions button {
+	flex: none;
+}
+.actions button[aria-expanded="true"] {
+	background: var(--app-quiet);
+	color: var(--app-text);
+}
+@container (max-width: 60rem) {
+	.modes button,
+	.actions button[data-collapse-label] {
+		padding-inline: 10px;
+	}
+}
+@container (max-width: 47rem) {
+	.bar {
+		gap: 4px;
+		padding-block: 4px;
+	}
+	:where(.actions) [data-collapse-label] :global(.mantine-Button-label) {
+		display: none;
+	}
+	:where(.actions) [data-collapse-label] :global(.mantine-Button-section) {
+		margin-inline: 0;
+	}
+	.actions button[data-collapse-label] {
+		padding-inline: 8px;
+	}
+	.modes :global(.mantine-Button-section) {
+		margin-inline-end: 4px;
+	}
+}
+@container (max-width: 32rem) {
+	.modes :global(.mantine-Button-section) {
+		display: none;
+	}
+	.modes button {
+		padding-inline: 7px;
+	}
+	.actions {
+		flex-shrink: 0;
+	}
+}
+@container (max-width: 23rem) {
+	.bar {
+		padding-inline: 4px;
+	}
+	.modes button {
+		padding-inline: 5px;
+		font-size: var(--app-font-size-xs);
+	}
+}
+@container (max-width: 21rem) {
+	.modes button {
+		padding-inline: 3px;
+	}
+}
+@container (max-width: 20rem) {
+	.modes :global(.mantine-Button-label) {
+		display: none;
+	}
+	.modes :global(.mantine-Button-section) {
+		margin-inline: 0;
+		display: flex;
+	}
+	.modes button {
+		min-width: 34px;
+		padding-inline: 6px;
+	}
+}

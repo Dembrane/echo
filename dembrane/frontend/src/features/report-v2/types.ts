@@ -25,6 +25,7 @@ import type {
 	ViewId,
 	ViewSpec,
 } from "./contract/contract.gen";
+import type { TagTokenName } from "./engine/tokens";
 
 export type {
 	ChapterCamera,
@@ -69,6 +70,30 @@ export interface IndexEdge {
 	distance: number;
 }
 
+/** Display-only cards can take part in the same layout without acquiring
+ * a fictional conversation, approval, or evidence record. */
+export interface MapNote {
+	id: string;
+	phrase: string;
+	label: string;
+	icon: string;
+	tint: TagTokenName;
+}
+
+export interface MapLink extends IndexEdge {
+	id: string;
+	color?: string;
+	dashed?: boolean;
+	keyword: string;
+}
+
+export interface NoteGraph {
+	/** Target aspect ratio for packing independent components. */
+	aspect?: number;
+	nodes: MapNote[];
+	links: MapLink[];
+}
+
 /** MapCanvas needs the nodes and views, independently of any report or chapters. */
 export type MapSource = Pick<
 	AnyArtifact,
@@ -76,6 +101,7 @@ export type MapSource = Pick<
 > & {
 	/** Stack groups side by side, starting another column under the same heading after this many points. */
 	maxRowsPerColumn?: number;
+	graph?: NoteGraph;
 	/** Keep each group on one axis, with its title above it even when zoomed out. */
 	fitColumnTitles?: boolean;
 	/** When each card already names the conversation, omit its enclosing frame. */
@@ -302,7 +328,9 @@ export interface EngineLabels {
 
 /** What the engine shows; set by the UI on every change (7.3). */
 export interface EngineView {
-	/** Use spare space near overview markers for excerpts from their cards. */
+	/** Highlights a single explicit relationship without moving the camera. */
+	selectedLink?: string | null;
+	/** Show the words on the card under the pointer at overview scale. */
 	captions?: boolean;
 	/** Keep the words on narrow point cards when there is no space for a header. */
 	compactPoints?: boolean;
@@ -456,16 +484,18 @@ export interface ReportSurface {
 	state: ViewState;
 	chapter: number | null;
 	viewId: ViewId;
-	entity: EntityMode;
+	/** The actual cards on the map, after layout and size constraints. */
+	shown: readonly NodeType[] | null;
+	canCombine: boolean;
 	matches: ReadonlySet<string> | null;
-	header: ReactNode;
-	map: ReactNode;
+	layouts: { id: ViewId; label: string }[];
+	setView: (id: ViewId) => void;
+	map: (settings?: ReactNode, stage?: ReactNode) => ReactNode;
 	rail: ReactNode;
 	picked: boolean;
 	camera?: DisplayCamera;
 	follow: (position: ReportFrame) => void;
-	select: (selection: Selection) => void;
-	setEntity: (entity: EntityMode) => void;
+	setEntity: (entity: EntityMode, focus?: Selection) => void;
 }
 
 /** `<ReportV2>`: the whole report from one artifact (7.1). Fetches nothing itself. */
@@ -474,7 +504,7 @@ export interface ReportV2Props {
 	/** Extra presentation controls can use the current filters, chapter and selection.
 	 * The room runs with its own data and must never write the URL or storage. */
 	reader?: {
-		mode: "room" | "dashboard";
+		mode: "room" | "dashboard" | "public";
 		render: (surface: ReportSurface) => ReactNode;
 	};
 	/** Host only: renders a conversation's full transcript, given its database id. */

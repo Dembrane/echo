@@ -10,5 +10,6 @@ export {
   withoutNodes,
 } from "./map";
 export type { PilotSnapshot } from "./pilot/contract";
+export { approvedMapForAsk } from "./pilot/projection";
 export { type PresentRoutesDeps, presentRoutes, publicAudienceMap } from "./routes";
 export { conversationLegend } from "./service";

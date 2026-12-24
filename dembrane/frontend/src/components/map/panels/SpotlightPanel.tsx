@@ -1,6 +1,6 @@
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Anchor, Button, UnstyledButton } from "@mantine/core";
+import { Button, UnstyledButton } from "@mantine/core";
 import { type CSSProperties, memo, type ReactNode } from "react";
 import { primaryText, resultFields } from "@/components/results";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ import { deriveDisplayVerdict } from "../graph/nodeStyle";
 import type { Distillation } from "../hooks/useMapGroups";
 import { blendBackground } from "../renderers/gradients";
 import type { ColorBy, FactCheckState, MapGraphNode } from "../types";
+import { ClaimCheck } from "./ClaimCheck";
 import { ClusterSummary } from "./ClusterSummary";
 import type { ConversationHref, NodeInspection } from "./NodeDetailCard";
 import {
@@ -209,7 +210,6 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 			: undefined;
 
 	const timestamp = formatTimestamp(node?.metadata.createdAt, locale);
-	const status = factCheck?.status ?? "idle";
 
 	return (
 		<section
@@ -217,7 +217,7 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 			className="flex h-full min-h-0 flex-col"
 			aria-label={t`Spotlight`}
 		>
-			<PanelHeader title={<Trans>Spotlight</Trans>} dotClassName="bg-cyan" />
+			<PanelHeader title={<Trans>Spotlight</Trans>} />
 
 			{cluster ? (
 				<ClusterSummary
@@ -331,90 +331,14 @@ export const SpotlightPanel = memo(function SpotlightPanel({
 									</p>
 								)}
 
-								{eligible && status === "idle" && canFactCheck && (
-									<Button
-										size="compact-sm"
-										fullWidth
-										onClick={() => onFactCheck(node.id)}
-									>
-										<Trans>Fact-check this claim</Trans>
-									</Button>
-								)}
-
-								{eligible && status === "idle" && !canFactCheck && (
-									<CaptionText>
-										<Trans>This claim has not been fact-checked.</Trans>
-									</CaptionText>
-								)}
-
-								{eligible && status === "processing" && (
-									<div className="flex items-center justify-between gap-2 text-xs">
-										<div className="flex items-center gap-2">
-											<span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-primary" />
-											<Trans>Checking…</Trans>
-										</div>
-										{canFactCheck && (
-											<Button
-												size="compact-xs"
-												variant="subtle"
-												color="gray"
-												onClick={() => onCancelFactCheck(node.id)}
-											>
-												<Trans>Cancel</Trans>
-											</Button>
-										)}
-									</div>
-								)}
-
-								{eligible && factCheck?.status === "done" && (
-									<div className="space-y-2">
-										<p className="text-xs">{factCheck.justification}</p>
-										{factCheck.sources.length > 0 && (
-											<p className="text-xs leading-relaxed">
-												{factCheck.sources.map((source, index) => (
-													<span key={source.url}>
-														<Anchor
-															href={source.url}
-															target="_blank"
-															rel="noopener noreferrer"
-															size="xs"
-														>
-															{source.title}
-														</Anchor>
-														{index < factCheck.sources.length - 1 && ", "}
-													</span>
-												))}
-											</p>
-										)}
-										{canFactCheck && (
-											<Button
-												size="compact-xs"
-												variant="subtle"
-												onClick={() => onFactCheck(node.id, { force: true })}
-											>
-												<Trans>Re-check</Trans>
-											</Button>
-										)}
-									</div>
-								)}
-
-								{eligible && factCheck?.status === "error" && (
-									<div className="space-y-2">
-										<p
-											className="text-xs"
-											style={{ color: "var(--map-error)" }}
-										>
-											{factCheck.message}
-										</p>
-										{canFactCheck && (
-											<Button
-												size="compact-xs"
-												onClick={() => onFactCheck(node.id)}
-											>
-												<Trans>Try again</Trans>
-											</Button>
-										)}
-									</div>
+								{eligible && (
+									<ClaimCheck
+										nodeId={node.id}
+										factCheck={factCheck}
+										canFactCheck={canFactCheck}
+										onFactCheck={onFactCheck}
+										onCancelFactCheck={onCancelFactCheck}
+									/>
 								)}
 							</div>
 						)}

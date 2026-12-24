@@ -12,6 +12,19 @@
 .actionRow {
 	padding: 10px 14px 0;
 }
+.settings {
+	position: absolute;
+	inset-inline-start: 12px;
+	inset-block-end: 8px;
+}
+@container focus (max-width: 720px) {
+	.settings :global(.mantine-Button-label) {
+		display: none;
+	}
+	.settings :global(.mantine-Button-section) {
+		margin-inline: 0;
+	}
+}
 .slide {
 	position: relative;
 	flex: 1;
@@ -68,6 +81,7 @@
 	color: #2d2d2c;
 }
 .intro {
+	white-space: pre-line;
 	font-size: clamp(17px, 1.56cqi, 36px);
 	line-height: 1.39;
 	margin-top: 1em;

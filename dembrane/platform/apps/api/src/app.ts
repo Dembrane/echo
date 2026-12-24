@@ -56,7 +56,12 @@ import { analysisMapStore, presentRoutes, publicAudienceMap } from "@dembrane/pr
 import { environmentName, pricingRoutes } from "@dembrane/pricing";
 import { projectRoutes, projectSetupRoutes } from "@dembrane/projects";
 import { sharedHub } from "@dembrane/realtime";
-import { publishedReport, readPresentationSources, reportRoutes } from "@dembrane/reports";
+import {
+  mapReportBuilder,
+  publishedReport,
+  readPresentationSources,
+  reportRoutes,
+} from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
@@ -450,6 +455,12 @@ export function buildApp(deps: Deps) {
     map,
     pilot: {
       projects: deps.config.analysis.presentMapProjects,
+      ...(deps.config.reports.enableReportV2 && {
+        createReport: mapReportBuilder({
+          ...deps,
+          enableReportV2: deps.config.reports.enableReportV2,
+        }),
+      }),
       readPublished: async (id: string, reportId: number) =>
         (await publishedReport(deps.db, id, reportId)).artifact,
       focusChat: conversationFocus(chatDeps({ ...deps, capture })),

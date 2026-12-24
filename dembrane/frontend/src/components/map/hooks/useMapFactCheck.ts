@@ -315,8 +315,10 @@ export function useMapFactCheck({
 
 	return {
 		cancel,
+		error: query.error,
 		isLoading: query.isLoading,
 		ready,
+		reload: query.refetch,
 		run,
 		runAll,
 		states,

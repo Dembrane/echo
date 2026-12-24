@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Box, Button, Group, Menu, Stack, Text } from "@mantine/core";
@@ -165,9 +165,11 @@ export function useLiveChoices({
  * Analyse goes live now for the hours chosen, Start now replaces a booked
  * start by going live now, and Stop live ends live. The chevron opens the
  * other ways: Start now, Ready by a time, how long to stay live, Cancel a
- * booking, or Analyse now while live.
+ * booking, or Analyse now while live. In the Map, the idle button reads
+ * once. The menu names the length of the live session before it starts.
  */
 export function LiveButton({
+	defaultAction = "start-live",
 	live,
 	pending,
 	booking = null,
@@ -177,6 +179,8 @@ export function LiveButton({
 	onAnalyseNow,
 	analysisDisabled = false,
 }: {
+	/** A host playing existing material can choose a single read before scheduling live updates. */
+	defaultAction?: "start-live" | "analyse-once";
 	live: boolean;
 	pending: boolean;
 	/** No new analysis can start; Stop and Cancel still work. */
@@ -201,6 +205,7 @@ export function LiveButton({
 	const booked = !live && !!booking;
 	const state = live ? classes.live : booked ? classes.booked : "";
 
+	const once = defaultAction === "analyse-once";
 	const main = live ? (
 		<Button
 			variant="outline"
@@ -225,6 +230,18 @@ export function LiveButton({
 			{...testId("live-booked")}
 		>
 			<Trans>Start now</Trans>
+		</Button>
+	) : once ? (
+		<Button
+			variant="filled"
+			className={classes.main}
+			leftSection={<ArrowsClockwiseIcon size={20} />}
+			loading={pending}
+			disabled={analysisDisabled}
+			onClick={onAnalyseNow}
+			{...testId("live-analyse-now")}
+		>
+			<Trans>Analyse once</Trans>
 		</Button>
 	) : (
 		<Button
@@ -254,7 +271,7 @@ export function LiveButton({
 						variant={live || booked ? "outline" : "filled"}
 						color={live ? "red" : booked ? "gray" : undefined}
 						className={classes.more}
-						disabled={analysisDisabled && !live && !booked}
+						disabled={pending || (analysisDisabled && !live && !booked)}
 						aria-label={t`More ways to analyse`}
 						{...testId("live-more")}
 					>
@@ -296,7 +313,14 @@ export function LiveButton({
 								onClick={() => onGoLive(hours)}
 								{...testId("live-start-now")}
 							>
-								<Trans>Start now</Trans>
+								{once ? (
+									plural(hours, {
+										one: "Go live for # hour",
+										other: "Go live for # hours",
+									})
+								) : (
+									<Trans>Start now</Trans>
+								)}
 							</Menu.Item>
 							{readyByField}
 							<Menu.Divider />

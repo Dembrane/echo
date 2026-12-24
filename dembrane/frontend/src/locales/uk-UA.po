@@ -168,6 +168,16 @@ msgstr "З поверненням"
 #~ msgid "participant.receipt.action.keep"
 #~ msgstr "Залишити"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx
+#~ msgid "participant.receipt.card.updated_tag"
+#~ msgstr "Оновлено"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+#~ msgid "participant.receipt.source.no_change"
+#~ msgstr "Без змін"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} затримано"
@@ -875,6 +885,10 @@ msgstr "{count, plural, one {# аргумент} few {# аргументи} many
 #~ msgid "{count, plural, one {# ticket} other {# tickets}}"
 #~ msgstr "{count, plural, one {# тікет} few {# тікети} many {# тікетів} other {# тікета}}"
 
+#: src/features/ask/attachment.tsx
+msgid "{count, plural, one {Adds # conversation when you send} other {Adds # conversations when you send}}"
+msgstr "{count, plural, one {Під час надсилання додасться # розмова} few {Під час надсилання додадуться # розмови} many {Під час надсилання додасться # розмов} other {Під час надсилання додасться # розмови}}"
+
 #: src/features/support/parts.tsx
 msgid "{count, plural, one {Your image was not kept when the page reloaded. Add it again.} other {Your # images were not kept when the page reloaded. Add them again.}}"
 msgstr "{count, plural, one {Ваше зображення не збереглося під час перезавантаження сторінки. Додайте його знову.} few {Ваші # зображення не збереглися під час перезавантаження сторінки. Додайте їх знову.} many {Ваші # зображень не збереглися під час перезавантаження сторінки. Додайте їх знову.} other {Ваші # зображення не збереглися під час перезавантаження сторінки. Додайте їх знову.}}"
@@ -962,6 +976,10 @@ msgstr "Приховано: {hiddenCount}"
 #: src/components/pricing/PricingBookingStep.tsx
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} ознайомиться з вашими відповідями перед дзвінком і підготує проєкт пропозиції."
+
+#: src/components/sharing/LiveButton.tsx
+msgid "{hours, plural, one {Go live for # hour} other {Go live for # hours}}"
+msgstr "{hours, plural, one {Увімкнути на # годину} few {Увімкнути на # години} many {Увімкнути на # годин} other {Увімкнути на # години}}"
 
 #: src/components/invite/EmailChipsInput.tsx
 msgid "{invalidCount} addresses need attention"
@@ -1995,6 +2013,10 @@ msgstr "Додано"
 msgid "select.all.modal.added"
 msgstr "Added"
 
+#: src/features/ask/attachment.tsx
+msgid "Added {focused} of {requested} conversations. Check the selection before sending."
+msgstr "Додано розмови ({focused} із {requested}). Перевірте вибір перед надсиланням."
+
 #: src/components/project/ProjectSharingModal.tsx
 #: src/components/project/ProjectSharingModal.tsx
 msgid "Added {granted} people"
@@ -2503,6 +2525,10 @@ msgstr "Аналізувати"
 msgid "Analyse now"
 msgstr "Аналізувати зараз"
 
+#: src/components/sharing/LiveButton.tsx
+msgid "Analyse once"
+msgstr "Проаналізувати один раз"
+
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/features/sidebar/views/org/OrgAiModelsView.tsx
 #: src/components/ai-provider/hooks.ts
@@ -2851,6 +2877,9 @@ msgid "Arranged with dembrane"
 msgstr "Організовано з dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Ask"
 msgstr "Ask"
@@ -3172,6 +3201,7 @@ msgstr "Немає на місці"
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/auth/Register.tsx
 #: src/features/support/SupportTicketRoute.tsx
+#: src/features/ask/AskDock.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -3524,7 +3554,7 @@ msgstr "Звідки надійшов"
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 #: src/components/invite/InviteModal.tsx
 #: src/components/goal/ProjectGoalSection.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
@@ -3995,7 +4025,7 @@ msgstr "Перевіряємо вашу сесію."
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Checking…"
 msgstr "Перевірка…"
 
@@ -4196,6 +4226,11 @@ msgstr "Close"
 #: src/components/release/ReleaseVideoModal.tsx
 msgid "Close and go to dembrane"
 msgstr "Закрити й перейти до dembrane"
+
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "Close Ask"
+msgstr "Закрити Ask"
 
 #: src/portal/preview/fixtures.ts
 msgid "Close the street to cars on Sundays"
@@ -4688,6 +4723,7 @@ msgid "conversations"
 msgstr "conversations"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/ask/attachment.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
 #: src/components/report/ReportTimeline.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -4824,6 +4860,10 @@ msgstr "Копіювання…"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Cost"
 msgstr "Вартість"
+
+#: src/features/ask/attachment.tsx
+msgid "Could not add the Map selection. Your message has not been sent."
+msgstr "Не вдалося додати вибране на мапі. Повідомлення не надіслано."
 
 #: src/components/project/hooks/index.ts
 msgid "Could not add your conversations to this chat"
@@ -6086,6 +6126,11 @@ msgstr "Змінюйте ім'я користувача та завантажу�
 msgid "edited"
 msgstr "змінено"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.edited"
+msgstr "Змінено"
+
 #. placeholder {0}: formatRelative( new Date(project.updated_at ?? new Date()), new Date(), )
 #: src/components/project/ProjectListItem.tsx
 #: src/components/project/PinnedProjectCard.tsx
@@ -6162,11 +6207,11 @@ msgstr "Написати адміністратору"
 msgid "email@work.com"
 msgstr "email@work.com"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Embedding arguments"
 msgstr "Створення ембеддингів для аргументів"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Embedding arguments {done} of {total}"
 msgstr "Створення ембеддингів для аргументів: {done} з {total}"
 
@@ -6545,6 +6590,10 @@ msgstr "Досліджуй історії та погляди за допомо�
 msgid "Explore the dembrane/pilot archive"
 msgstr "Переглянути архів dembrane/pilot"
 
+#: src/features/ask/AskDock.tsx
+msgid "Explore this Map"
+msgstr "Дослідити цю мапу"
+
 #: src/components/conversation/StatePill.tsx
 msgid "Exploring"
 msgstr "Дослідження"
@@ -6605,6 +6654,11 @@ msgstr "Зовнішні користувачі існують лише всер
 msgid "Extra participants"
 msgstr "Додаткові учасники"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.extracted"
+msgstr "Витягнуто"
+
 #: src/components/results/curate/ArgumentsTab.tsx
 msgid "Fact-check"
 msgstr "Перевірити факти"
@@ -6617,7 +6671,7 @@ msgstr "Перевірити всі факти"
 msgid "Fact-check all ({pendingClaimCount})"
 msgstr "Перевірити всі факти ({pendingClaimCount})"
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Fact-check this claim"
 msgstr "Перевірити це твердження"
 
@@ -7265,7 +7319,7 @@ msgid "Generate conversation titles automatically, with an option to turn this o
 msgstr "Створюйте назви розмов автоматично, з можливістю це вимкнути."
 
 #: src/components/map/attributes.ts
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Generate map"
 msgstr "Згенерувати мапу"
 
@@ -7639,6 +7693,10 @@ msgstr "Highlight specific Concept"
 #: src/components/results/ResultItem.tsx
 msgid "history"
 msgstr "історія"
+
+#: src/features/ask/AskDock.tsx
+msgid "History"
+msgstr "Історія"
 
 #: src/components/results/curate/CurateOpen.tsx
 msgid "History / details"
@@ -9127,6 +9185,7 @@ msgid "Manage organisation billing"
 msgstr "Керування оплатою організації"
 
 #: src/components/chat/ChatTemplatesMenu.tsx
+#: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Manage templates"
 msgstr "Manage templates"
 
@@ -9815,6 +9874,11 @@ msgstr "нове"
 msgid "New"
 msgstr "New"
 
+#: src/features/ask/AskDock.tsx
+#: src/features/ask/AskDock.tsx
+msgid "New chat"
+msgstr "Новий чат"
+
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "New chat about this canvas"
@@ -10032,6 +10096,7 @@ msgid "participant.onboarding.no.card"
 msgstr "Для поточної мови та розділу немає картки."
 
 #: src/routes/project/canvas/CanvasRoute.tsx
+#: src/portal/components/frame/GeneratedTag.tsx
 msgid "No change"
 msgstr "Без змін"
 
@@ -12258,6 +12323,7 @@ msgstr "Preparing your experience"
 #: src/routes/project/present/PresentRoute.tsx
 #: src/routes/project/present/PresentRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/sharing/PresentButton.tsx
 msgid "Present"
 msgstr "Презентувати"
@@ -12759,7 +12825,7 @@ msgstr "Оцінка"
 msgid "Rating removed"
 msgstr "Оцінку видалено"
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "Re-check"
 msgstr "Перевірити знову"
 
@@ -12855,11 +12921,15 @@ msgstr "Зчитуємо навичку"
 msgid "Reading a transcript"
 msgstr "Зчитуємо стенограму"
 
-#: src/components/map/MapPage.tsx
+#: src/components/chat/agenticToolActivity.ts
+msgid "Reading approved key points"
+msgstr "Читання схвалених ключових тез"
+
+#: src/components/map/GenerationControls.tsx
 msgid "Reading conversations"
 msgstr "Зчитуємо розмови"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Reading conversations {done} of {total}"
 msgstr "Зчитуємо розмови: {done} з {total}"
 
@@ -13133,7 +13203,7 @@ msgstr "Оновлення…"
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/components/popcorn/PopcornActions.tsx
 #: src/components/popcorn/PopcornActions.tsx
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Regenerate"
@@ -13299,6 +13369,10 @@ msgstr "Remove from this chat"
 #: src/components/settings/WhitelabelLogoCard.tsx
 msgid "Remove logo"
 msgstr "Remove logo"
+
+#: src/features/ask/attachment.tsx
+msgid "Remove Map selection"
+msgstr "Вилучити вибране на мапі"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -13854,6 +13928,10 @@ msgstr "Переглянути результати"
 msgid "Review the changed cards before saving."
 msgstr "Перевірте змінені картки перед збереженням."
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Review views on the Map"
+msgstr "Переглянути подання на мапі"
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.now_paused.review"
@@ -13942,6 +14020,11 @@ msgstr "Переписуємо {0}"
 #: src/portal/components/verify/ReceiptDeck.tsx
 msgid "participant.receipt.explainer.heading"
 msgstr "Оновлюємо {label} у фоновому режимі"
+
+#. js-lingui-explicit-id
+#: src/portal/components/frame/GeneratedTag.tsx
+msgid "participant.receipt.source.rewritten"
+msgstr "Переписано"
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Right-click to highlight"
@@ -15907,6 +15990,10 @@ msgstr "Запропоновані зміни тегів для вашого п�
 msgid "Suggested verification prompt"
 msgstr "Запропонований запит на перевірку"
 
+#: src/components/chat/ReportSuggestionCard.tsx
+msgid "Suggested views"
+msgstr "Запропоновані подання"
+
 #: src/components/chat/ChatTemplatesMenu.tsx
 msgid "Suggested:"
 msgstr "Suggested:"
@@ -15930,6 +16017,10 @@ msgstr "Пропонуємо запит на перевірку"
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting project changes"
 msgstr "Пропонуємо зміни до проєкту"
+
+#: src/components/chat/agenticToolActivity.ts
+msgid "Suggesting report views"
+msgstr "Підбір подань для звіту"
 
 #: src/components/chat/agenticToolActivity.ts
 msgid "Suggesting tag changes"
@@ -16630,6 +16721,10 @@ msgstr "Мапа генерується. Вона з'явиться тут, що
 msgid "The map loads after you choose to open it."
 msgstr "Мапа завантажиться після того, як ви вирішите її відкрити."
 
+#: src/features/ask/attachment.tsx
+msgid "The Map selection changed. Select it again before sending."
+msgstr "Вибір на мапі змінився. Виберіть елементи ще раз перед надсиланням."
+
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultItem.tsx
 msgid "The meaning"
@@ -17021,7 +17116,7 @@ msgstr "Ця картка змінилася. Перед збереженням 
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
 msgstr "Це змінить спосіб збереження стенограм надалі. Вже записані розмови збережуться в попередньому вигляді."
 
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 msgid "This claim has not been fact-checked."
 msgstr "Це твердження ще не перевірено на достовірність."
 
@@ -18022,9 +18117,9 @@ msgstr "Не вдається увійти? Напишіть на support@dembra
 #: src/components/results/resultEditing.tsx
 #: src/components/pricing/PricingTextInput.tsx
 #: src/components/present/TranslationStatus.tsx
-#: src/components/map/MapPage.tsx
-#: src/components/map/panels/SpotlightPanel.tsx
+#: src/components/map/GenerationControls.tsx
 #: src/components/map/panels/HistoryPanel.tsx
+#: src/components/map/panels/ClaimCheck.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
 #: src/components/conversation/QuestionFeedback.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
@@ -18411,11 +18506,6 @@ msgstr "Оновити результати"
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Update rhythm"
 msgstr "Періодичність оновлення"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx
-msgid "participant.receipt.card.updated_tag"
-msgstr "Оновлено"
 
 #: src/features/support/parts.tsx
 #: src/components/chat/InsightNoteCard.tsx
@@ -19065,7 +19155,7 @@ msgstr "Очікує на відповідь dembrane"
 #~ msgid "Waiting or updated"
 #~ msgstr "Очікує або оновлено"
 
-#: src/components/map/MapPage.tsx
+#: src/components/map/GenerationControls.tsx
 msgid "Waiting to start"
 msgstr "Очікування початку"
 

@@ -306,18 +306,24 @@ export function liveRoutes(d: ConversationsDeps) {
     );
   };
 
-  app.get("/api/v2/bff/conversations/monitor", async (c) => {
+  const readMonitor = async (c: Ctx, countsOnly: boolean) => {
     const who = requireUser(c);
     const { query } = await p.validate(c.req, { query: windowQuery(MONITOR_LIVE_WINDOW_SECONDS) });
     const pa = await projectFor(d.access, who, query.project_id, "conversation:read");
-    if (!d.settings.monitorEnabled) return c.json(emptyMonitorPayload(query.window_seconds));
-    return c.json(
-      await snapshot(query.project_id, query.window_seconds, {
-        workspaceId: pa.project.workspaceId,
-        tier: pa.tier,
-      }),
-    );
-  });
+    if (countsOnly) c.header("Cache-Control", "private, no-store");
+    if (!d.settings.monitorEnabled)
+      return c.json(countsOnly ? { summary: null } : emptyMonitorPayload(query.window_seconds));
+    const payload = await snapshot(query.project_id, query.window_seconds, {
+      workspaceId: pa.project.workspaceId,
+      tier: pa.tier,
+    });
+    return c.json(countsOnly ? { summary: payload.summary } : payload);
+  };
+
+  app.get("/api/v2/bff/conversations/monitor", (c) => readMonitor(c, false));
+  // Session help uses only the counts. Keep individual names, visitor devices
+  // and conversation details out of the response.
+  app.get("/api/v2/bff/conversations/monitor/summary", (c) => readMonitor(c, true));
 
   app.get("/api/v2/bff/conversations/monitor/stream", async (c) => {
     const who = requireUser(c);

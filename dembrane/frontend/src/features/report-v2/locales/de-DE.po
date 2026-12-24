@@ -137,6 +137,10 @@ msgstr "{0} Popcorns aus {conversationCount} von {totalConversations} Gespräche
 msgid "{bins} time steps from {first} to {last}."
 msgstr "{bins} Zeitschritte von {first} bis {last}."
 
+#: src/features/report-v2/ui/labels.ts
+msgid "{c, plural, one {# conversation} other {# conversations}}"
+msgstr "{c, plural, one {# Gespräch} other {# Gesprächen}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{conversations} conversations"
@@ -145,6 +149,10 @@ msgstr "{conversations} Gespräche"
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "{count, plural, one {# moment} other {# moments}}"
 msgstr "{count, plural, one {# Moment} other {# Momente}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{n, plural, one {# key point} other {# key points}}"
+msgstr "{n, plural, one {# Kernaussage} other {# Kernaussagen}}"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{on} Popcorns placed between {left} and {right}, and between {bottom} and {top}."
@@ -173,6 +181,10 @@ msgstr "{pct}% auf der Achse"
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "{points, plural, one {the key point} other {all # key points}}"
 msgstr "{points, plural, one {den Kernpunkt} other {alle # Kernpunkte}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{points} from {conversations}"
+msgstr "{points} aus {conversations}"
 
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
@@ -328,6 +340,10 @@ msgstr "Beide Standpunkte"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Building your report map"
 msgstr "Ihre Berichtskarte wird erstellt"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "By conversation"
+msgstr "Nach Gespräch"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportShare.tsx
@@ -617,6 +633,11 @@ msgid "Loading transcript"
 msgstr "Transkript wird geladen"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Local Map"
+msgstr "Lokale Karte"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
 msgid "Map"
 msgstr "Karte"
@@ -783,17 +804,26 @@ msgid "Participants verified {checkedPoints} and {checkedSummaries}."
 msgstr "Die Teilnehmenden haben {checkedPoints} und {checkedSummaries} überprüft."
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Planning the story"
-msgstr "Story wird geplant"
+msgid "Planning the report"
+msgstr "Bericht planen"
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Planning the story around {views}"
-msgstr "Story wird um {views} herum geplant"
+msgid "Planning the report around {views}"
+msgstr "Bericht anhand von {views} planen"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Planning the story"
+#~ msgstr "Story wird geplant"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Planning the story around {views}"
+#~ msgstr "Story wird um {views} herum geplant"
 
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "Please check back later or contact the project owner for more information."
 msgstr "Bitte versuchen Sie es später noch einmal oder wenden Sie sich an die Projektleitung."
 
+#: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
 msgid "Popcorn"
 msgstr "Popcorn"
@@ -897,8 +927,12 @@ msgid "Report options"
 msgstr "Berichtsoptionen"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
-msgid "Report story"
-msgstr "Berichts-Story"
+#~ msgid "Report story"
+#~ msgstr "Berichts-Story"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Report views"
+msgstr "Berichtsansichten"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "rows"
@@ -968,6 +1002,10 @@ msgid "Similar conversations"
 msgstr "Ähnliche Gespräche"
 
 #: src/features/report-v2/ui/labels.ts
+msgid "Slides"
+msgstr "Folien"
+
+#: src/features/report-v2/ui/labels.ts
 msgid "Smaller groups"
 msgstr "Kleinere Gruppen"
 
@@ -976,8 +1014,8 @@ msgid "Starting report generation"
 msgstr "Berichtserstellung wird gestartet"
 
 #: src/features/report-v2/ui/rail/Rail.tsx
-msgid "Story"
-msgstr "Story"
+#~ msgid "Story"
+#~ msgstr "Story"
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "strongest cell {rounded} times the expected"
@@ -1037,8 +1075,12 @@ msgstr "Die Karte aufgeteilt in {bins} Zeitschritte."
 #~ msgstr ""
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
-msgstr "Die Karte bleibt gleich. Mit Nur verifizierte Popcorns kommt kein Transkripttext in die Geschichte."
+msgid "The map stays the same. Choose verified key points to keep transcripts out of the report."
+msgstr "Die Karte bleibt gleich. Wähle bestätigte Kernaussagen, um Transkripte aus dem Bericht auszuschließen."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
+#~ msgstr "Die Karte bleibt gleich. Mit Nur verifizierte Popcorns kommt kein Transkripttext in die Geschichte."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Their Popcorns join this map, coloured and filtered by project. A map of several projects cannot be shared yet."
@@ -1120,6 +1162,8 @@ msgid "Three pulls"
 msgstr "Drei Pole"
 
 #: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
 msgid "Timeline"
 msgstr "Zeitachse"
 
@@ -1147,8 +1191,12 @@ msgid "Try again"
 msgstr "Erneut versuchen"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
-msgstr "Verwandeln Sie die verifizierten Popcorns und Gespräche dieses Projekts in eine interaktive Karte mit einer geführten Story, die Sie teilen können."
+#~ msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
+#~ msgstr "Verwandeln Sie die verifizierten Popcorns und Gespräche dieses Projekts in eine interaktive Karte mit einer geführten Story, die Sie teilen können."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Turn verified key points and conversations into a report with interactive views."
+msgstr "Erstelle aus bestätigten Kernaussagen und Gesprächen einen Bericht mit interaktiven Ansichten."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Two Popcorns from different themes echo each other across the map."
@@ -1189,6 +1237,7 @@ msgid "View"
 msgstr "Ansicht"
 
 #: src/features/report-v2/ui/MapViewSwitcher.tsx
+#: src/features/report-v2/ui/rail/Rail.tsx
 msgid "Views"
 msgstr "Ansichten"
 
@@ -1218,8 +1267,12 @@ msgstr "Was noch geprüft werden muss"
 #~ msgstr "Wo dies gesagt wurde"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Write the story from"
-msgstr "Die Geschichte schreiben aus"
+msgid "Write the report from"
+msgstr "Grundlage für den Bericht"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Write the story from"
+#~ msgstr "Die Geschichte schreiben aus"
 
 #. placeholder {0}: event.detail.done
 #. placeholder {1}: event.detail.total
@@ -1228,8 +1281,12 @@ msgid "Writing {0} of {1}"
 msgstr "{0} von {1} wird geschrieben"
 
 #: src/features/report-v2/routes/progressFormat.tsx
-msgid "Writing the story"
-msgstr "Story wird geschrieben"
+msgid "Writing the report"
+msgstr "Bericht schreiben"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#~ msgid "Writing the story"
+#~ msgstr "Story wird geschrieben"
 
 #: src/features/report-v2/ui/Hud.tsx
 msgid "Zoom in"

@@ -15,7 +15,6 @@ import {
 import type { Presentation } from "@/components/present/hooks";
 import { type HoldBackAdapter, useResultActions } from "@/components/results";
 import { CuratePanel } from "@/components/results/curate/CuratePanel";
-import { PilotInvitation } from "@/features/present-map/PilotInvitation";
 import { testId } from "@/lib/testUtils";
 
 /**
@@ -144,12 +143,9 @@ export function PresentResultsPanel({
 			gap="sm"
 			{...testId("present-results-panel")}
 		>
-			<Group gap="sm" justify="space-between" align="center">
-				<Title order={4}>
-					<Trans>Review results</Trans>
-				</Title>
-				{results.canEdit && <PilotInvitation projectId={projectId} />}
-			</Group>
+			<Title order={4}>
+				<Trans>Review results</Trans>
+			</Title>
 			<Text size="sm" c="dimmed">
 				<Trans>
 					Change the wording, read the evidence, or keep a finding out of this

@@ -49,7 +49,7 @@ export function Rail({
 	useReportV2Catalog();
 	if (selection.type === "none") {
 		return (
-			<aside aria-label={t`Report story`} className={classes.rail}>
+			<aside aria-label={t`Report views`} className={classes.rail}>
 				<StoryRail
 					activeChapter={activeChapter}
 					index={index}
@@ -146,7 +146,7 @@ export function Rail({
 				</Button>
 				{backDepth > 1 ? (
 					<Button onClick={onBackToStory} size="xs" variant="subtle">
-						{t`Story`}
+						{t`Views`}
 					</Button>
 				) : null}
 			</div>

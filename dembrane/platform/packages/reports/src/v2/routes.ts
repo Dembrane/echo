@@ -20,6 +20,7 @@ import { hydrateReportV2 } from "./hydrate";
 import { extendReportV2 } from "./jobs";
 import { otherProjectIds } from "./keys";
 import { toPublicArtifact, verifiedLive } from "./public";
+import type { ViewPlan } from "./saved-views";
 import { countEligiblePopcorns, readLiveSnapshot, readReadiness } from "./source";
 import { type ReportV2Storage, reportV2Storage, toIsoOrNull } from "./storage";
 import { parseStored } from "./stored";
@@ -85,16 +86,85 @@ export async function publishedReport(
   };
 }
 
+/** Both entry points use the same project lock, worker, budget and private draft. */
+async function startDraft(
+  d: ReportV2RoutesDeps,
+  projectId: string,
+  who: Signed,
+  input: {
+    language: string | null;
+    user_instructions: string | null;
+    story_from: (typeof STORY_FROM)[number];
+    savedViews?: ViewPlan;
+  },
+  others: string[],
+) {
+  const store = d.ops?.storage ?? reportV2Storage(d.db);
+  const countEligible = d.ops?.countEligiblePopcorns ?? countEligiblePopcorns;
+  const now = d.now ?? (() => new Date());
+  if (await store.hasActiveDraft(projectId)) {
+    throw new ConflictError("report.already_generating");
+  }
+  let eligibleCount = input.savedViews ? Object.keys(input.savedViews.revisions).length : 0;
+  for (const id of input.savedViews ? [] : [projectId, ...others]) {
+    eligibleCount += await countEligible(d.db, id, 3);
+  }
+  if (eligibleCount < 3) {
+    throw new ConflictError("report.v2_too_few_popcorns");
+  }
+  if (!d.queue) {
+    throw new Error("reportV2Routes requires queue to create a report");
+  }
+  const language =
+    input.language?.trim() || (await store.projectLanguage(projectId))?.trim() || "en";
+  const userInstructions = input.user_instructions?.trim() || null;
+  return store.createDraftAndEnqueue(
+    {
+      projectId,
+      language,
+      userInstructions,
+      storyFrom: input.story_from,
+      otherProjectIds: others,
+      ...(input.savedViews && { savedViews: input.savedViews }),
+      userCreated: who.directusUserId,
+      nowIso: now().toISOString(),
+    },
+    d.queue,
+  );
+}
+
+export function mapReportBuilder(d: ReportV2RoutesDeps) {
+  return async (
+    projectId: string,
+    who: Signed,
+    request: ViewPlan & { instructions: string | null },
+  ) => {
+    if (!d.enableReportV2) throw new NotFoundError("report.not_found");
+    await projectFor(d.access, who, projectId, "report:generate");
+    const { instructions, ...savedViews } = request;
+    return startDraft(
+      d,
+      projectId,
+      who,
+      {
+        language: null,
+        user_instructions: instructions,
+        story_from: "verified",
+        savedViews,
+      },
+      [],
+    );
+  };
+}
+
 /**
  * Dashboard (3.9, 6.1) and public (6.2) HTTP routes for Report v2. Mounted by `reportRoutes`.
  */
 export function reportV2Routes(d: ReportV2RoutesDeps) {
   const store = d.ops?.storage ?? reportV2Storage(d.db);
-  const countEligible = d.ops?.countEligiblePopcorns ?? countEligiblePopcorns;
   const getReadiness = d.ops?.readReadiness ?? readReadiness;
   const getLiveSnapshot = d.ops?.readLiveSnapshot ?? readLiveSnapshot;
   const hydrate = d.ops?.hydrateReportV2 ?? hydrateReportV2;
-  const now = d.now ?? (() => new Date());
   const app = new Hono<Env>();
 
   // History can outlive a workspace membership or a project move. Check every
@@ -132,34 +202,7 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
       throw new BadRequestError("request.invalid");
     }
     await checkSources(who, owner, others, "report:generate");
-    if (await store.hasActiveDraft(projectId)) {
-      throw new ConflictError("report.already_generating");
-    }
-    let eligibleCount = 0;
-    for (const id of [projectId, ...others]) {
-      eligibleCount += await countEligible(d.db, id, 3);
-    }
-    if (eligibleCount < 3) {
-      throw new ConflictError("report.v2_too_few_popcorns");
-    }
-    if (!d.queue) {
-      throw new Error("reportV2Routes requires queue to create a report");
-    }
-    const language =
-      body.data.language?.trim() || (await store.projectLanguage(projectId))?.trim() || "en";
-    const userInstructions = body.data.user_instructions?.trim() || null;
-    const created = await store.createDraftAndEnqueue(
-      {
-        projectId,
-        language,
-        userInstructions,
-        storyFrom: body.data.story_from,
-        otherProjectIds: others,
-        userCreated: who.directusUserId,
-        nowIso: now().toISOString(),
-      },
-      d.queue,
-    );
+    const created = await startDraft(d, projectId, who, body.data, others);
     return c.json(created, 202);
   });
 
@@ -232,7 +275,10 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
         proseDropped = hydrated.proseDropped;
         newPopcorns = hydrated.newPopcorns;
         newConversations = hydrated.newConversations;
-        canAdd = !spec.meta.capped && spec.popcorns.length < POPCORN_MAX;
+        canAdd =
+          !spec.chapters.some((ch) => ch.stage.savedView) &&
+          !spec.meta.capped &&
+          spec.popcorns.length < POPCORN_MAX;
       }
     }
 
@@ -274,6 +320,9 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
     const spec = parseStored(row.content);
     if (!spec) throw new NotFoundError("report.not_found");
 
+    // A report built from saved views has a fixed selection.
+    if (spec.chapters.some((ch) => ch.stage.savedView))
+      throw new ConflictError("report.v2_nothing_to_add");
     const canAdd = !spec.meta.capped && spec.popcorns.length < POPCORN_MAX;
     if (!canAdd) {
       throw new ConflictError("report.v2_report_full");

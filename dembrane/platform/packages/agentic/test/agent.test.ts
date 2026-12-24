@@ -57,7 +57,7 @@ function fakeData(calls: Calls, over: Partial<Record<keyof AgentData, unknown>> 
     last_chunk_at: "2026-09-01T09:30:00.000Z",
     matches: [{ chunk_id: "k1", snippet: "bus stop" }],
   };
-  const canned: Record<keyof AgentData, unknown> = {
+  const canned: { [K in keyof AgentData]: unknown } = {
     projectSettings: {
       name: "P",
       language: "nl",
@@ -137,16 +137,17 @@ function fakeData(calls: Calls, over: Partial<Record<keyof AgentData, unknown>> 
     ...over,
   };
   return new Proxy({} as AgentData, {
-    get:
-      (_t, method: string) =>
-      async (...args: unknown[]) => {
-        calls.push({ method, args });
-        const v = canned[method as keyof AgentData];
-        if (v instanceof Error) throw v;
-        return typeof v === "function"
-          ? (v as (...a: unknown[]) => unknown)(...args)
-          : structuredClone(v);
-      },
+    get: (_t, method: string) =>
+      method === "readMap" && !("readMap" in canned)
+        ? undefined
+        : async (...args: unknown[]) => {
+            calls.push({ method, args });
+            const v = canned[method as keyof AgentData];
+            if (v instanceof Error) throw v;
+            return typeof v === "function"
+              ? (v as (...a: unknown[]) => unknown)(...args)
+              : structuredClone(v);
+          },
   });
 }
 
@@ -229,13 +230,97 @@ describe("agent step", () => {
     const sent = m.doStreamCalls[0];
     const names = (sent?.tools ?? []).map((t) => t.name);
     expect(names).not.toContain("proposeCanvas");
+    expect(names).not.toContain("readMap");
+    expect(names).not.toContain("proposeReport");
     expect(names).toContain("navigateTo");
     const system = sent?.prompt.find((p) => p.role === "system")?.content as string;
     expect(system).not.toContain("## Canvases");
+    expect(system).not.toContain("proposeReport");
     expect(system).not.toContain("Canvas activity since last turn");
     expect(systemPromptFor(false)).toContain(
       "- Library: conversations, reports, and analysis materials.",
     );
+  });
+
+  test("Map gives the host exact view references and the model a bounded page, then only an acknowledgement", async () => {
+    const calls: Calls = [];
+    const points = Array.from({ length: 23 }, (_, i) => ({
+      conversation: (i % 2) + 1,
+      id: String(i).padStart(12, "p"),
+      revision: String(i).padStart(20, "v"),
+      phrase: i === 0 ? "Keep the shelter" : `Bus stop ${i}`,
+      kind: i === 0 ? "need" : "idea",
+    }));
+    const data = fakeData(calls, { readMap: () => ({ truncated: false, points }) });
+    const invoke = async (tool: string, args: Record<string, unknown>) => {
+      const m = model(turn(call("a", tool, args)));
+      const { events, result } = await runStep(
+        { model: m, ctx: ctx({ canvasEnabled: false }) },
+        data,
+      );
+      const msg = result.responseMessages[1] as { content: { output: { value: string } }[] };
+      const answer = msg.content[0]?.output.value ?? "";
+      return { events, answer, card: outputOf(events, tool) };
+    };
+    const first = await invoke("readMap", {});
+    expect(first.card).toEqual({ total_points: 23 });
+    const page = JSON.parse(first.answer);
+    expect(page.points).toHaveLength(20);
+    expect(page).toMatchObject({
+      total_points: 23,
+      conversations: 2,
+      by_kind: { need: 1, idea: 22 },
+      next_offset: 20,
+    });
+    expect(first.answer).not.toContain(points[0]?.revision ?? "");
+    const last = await invoke("readMap", { kinds: ["idea"], offset: 20 });
+    expect(JSON.parse(last.answer)).toMatchObject({
+      total_points: 22,
+      next_offset: null,
+      points: [{ number: 22 }, { number: 23 }],
+    });
+    const views = [
+      { title: "Overview", layout: "connections" },
+      {
+        title: "Where to wait",
+        layout: "columns",
+        context: "An open question",
+        query: "STOP",
+        numbers: [1, 2, 3],
+      },
+    ];
+    const proposed = await invoke("proposeReport", { snapshot: page.snapshot, views });
+    expect(proposed.card).toMatchObject({
+      type: "map_report_proposal",
+      project_id: P,
+      views: [
+        { title: "Overview", body: null, entity: "points", indices: points.map((_, i) => i) },
+        { body: "An open question", indices: [1, 2] },
+      ],
+      refs: points.map(({ id, revision }) => ({ id, revision })),
+    });
+    expect(JSON.stringify(proposed.card)).not.toContain("Keep the shelter");
+    expect(JSON.parse(proposed.answer)).toEqual({ proposed: true, saved: false });
+    for (const filter of [{ numbers: [1, 1, 2] }, { numbers: [85] }, { query: "no match" }]) {
+      const rejected = await invoke("proposeReport", {
+        snapshot: page.snapshot,
+        views: [{ ...views[0], ...filter }],
+      });
+      expect(rejected.events.at(-1)?.type).toBe("tool-error");
+    }
+    points.shift();
+    const stale = await invoke("proposeReport", { snapshot: page.snapshot, views });
+    expect(stale.answer).toContain("selection changed");
+    expect(stale.card).toBeUndefined();
+    expect(
+      calls
+        .map((c) => c.method)
+        .every((m) =>
+          ["readMap", "memory", "projectGoal", "focusedConversations", "projectSettings"].includes(
+            m,
+          ),
+        ),
+    ).toBe(true);
   });
 
   test("a text answer streams deltas, then ends the turn", async () => {

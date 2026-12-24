@@ -47,6 +47,34 @@ export function withSources(index: MapIndex, ids: ReadonlySet<string> | null) {
 	return result;
 }
 
+/** Match the same contribution across views. A trip to the conversation and back
+ * should return to the exact point, provided it still belongs to the selection. */
+export function relatedFocus(
+	index: MapIndex,
+	allowed: ReadonlySet<string> | null,
+	to: "points" | "conversations",
+	id: string | null | undefined,
+	lastPoint?: string | null,
+) {
+	if (!id) return null;
+	const owner = index.popcorns.get(id)?.conversationId ?? id;
+	if (!index.conversations.has(owner)) return null;
+	if (to === "conversations")
+		return !allowed || allowed.has(owner) ? owner : null;
+	const point = id === owner ? lastPoint : id;
+	if (
+		point &&
+		index.popcorns.get(point)?.conversationId === owner &&
+		(!allowed || allowed.has(point))
+	)
+		return point;
+	return (
+		index.conversationMembers
+			.get(owner)
+			?.find((p) => !allowed || allowed.has(p)) ?? null
+	);
+}
+
 /** A crop belongs to the sequence it came from. Opening a title from a
  * cropped phrase must never let a hidden sibling back in. Cropping titles,
  * on the other hand, keeps the matching points from those conversations. */
@@ -74,6 +102,20 @@ export function programSelection(
 	return selection;
 }
 
+/** A short, literal opening for a summary without a title. The complete
+ * approved text stays on its slide, including any qualifications. */
+export function openingLine(summary: string) {
+	const line = (summary.trim().split(/\r?\n/, 1)[0] ?? "").replace(
+		/^[-*•]\s+/u,
+		"",
+	);
+	const chars = Array.from(line);
+	if (chars.length <= 160) return line;
+	const lead = chars.slice(0, 159).join("");
+	const end = lead.lastIndexOf(" ");
+	return `${(end >= 80 ? lead.slice(0, end) : lead).trimEnd()}…`;
+}
+
 export function piecesOf(
 	index: MapIndex,
 	entity: "points" | "conversations",
@@ -92,8 +134,24 @@ export function piecesOf(
 			marker: marker(Number(code) || 1),
 		};
 		if (entity === "conversations") {
-			if (!allowed || allowed.has(c.id))
-				result.push({ ...common, id: c.id, label, text: c.title || label });
+			if (!allowed || allowed.has(c.id)) {
+				const summary = times.get(c.id)?.summary;
+				const first = index.popcorns.get(
+					index.conversationMembers
+						.get(c.id)
+						?.find((id) => !allowed || allowed.has(id)) ?? "",
+				);
+				result.push({
+					...common,
+					id: c.id,
+					label,
+					text:
+						c.title ||
+						(summary && openingLine(summary)) ||
+						first?.phrase ||
+						label,
+				});
+			}
 		} else {
 			const members = index.conversationMembers.get(c.id) ?? [];
 			const duration = times.get(c.id)?.durationSeconds;

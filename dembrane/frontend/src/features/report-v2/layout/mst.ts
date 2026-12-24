@@ -4,6 +4,7 @@ import {
 	settleLayout,
 } from "@/components/map/cards/layout";
 import { planarGuard } from "@/components/map/cards/planar";
+import { mstFromOrderedEdges } from "@/components/map/graph/mst";
 import type { Edge } from "@/components/map/types";
 import type { EntityMode, MapIndex, MapPoint } from "../types";
 import type { CardBoxes } from "./compute";
@@ -450,6 +451,43 @@ export function computeMstPositions(
 	boxes: CardBoxes,
 ): Map<string, MapPoint> {
 	if (mode === "popcorns") {
+		const graph = index.artifact?.graph;
+		if (graph) {
+			// A relation graph may contain cycles and isolated groups. Only use
+			// the forest for placement. Draw all the recorded links, including
+			// those outside the tree, and never invent a link to join islands.
+			const nodes = graph.nodes
+				.map(({ id }) => ({ id }))
+				.sort((a, b) => a.id.localeCompare(b.id));
+			const edges = graph.links
+				.map(({ a, b, distance }) => ({ distance, source: a, target: b }))
+				.sort(
+					(a, b) =>
+						a.distance - b.distance ||
+						a.source.localeCompare(b.source) ||
+						a.target.localeCompare(b.target),
+				);
+			// Leave space for the relationship words, and clear the remaining
+			// links before packing the components. A triangle must not look
+			// like a chain just because its third edge ran under a card.
+			const box = { ...boxes.popcorn, gap: Math.max(boxes.popcorn.gap, 60) };
+			return forestLayout(
+				nodes,
+				mstFromOrderedEdges(nodes, edges),
+				box,
+				(members, tree) => {
+					const positions = flatTree(members, tree, box);
+					const links = edges.filter(
+						({ source, target }) =>
+							positions.has(source) && positions.has(target),
+					);
+					return links.length === tree.length
+						? positions
+						: clearEdges(positions, links, box);
+				},
+				graph.aspect,
+			);
+		}
 		const nodes = [...index.popcorns.values()]
 			.sort((a, b) => a.id.localeCompare(b.id))
 			.map((p) => ({ id: p.id }));

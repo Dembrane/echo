@@ -402,11 +402,14 @@
 		justify-self: start;
 		margin-left: 10px;
 	}
+	.bar:has(.transport:not(:first-child)) :global(.mantine-Switch-root) {
+		margin-inline-start: 46px;
+	}
 	.search > * {
 		width: 100%;
 	}
 	.bar .mask {
-		grid-row: 2;
+		grid-row: auto;
 		grid-column: 2;
 		justify-self: end;
 		max-width: 100%;

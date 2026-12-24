@@ -12,6 +12,7 @@ export {
   MAX_QUOTES,
   MAX_RELATIONS,
   MAX_STAKEHOLDERS,
+  relationshipKeyword,
   STAKEHOLDERS_SCHEMA,
   transcriptMessage,
 } from "./recipes/popcorn-shared";

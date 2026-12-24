@@ -152,7 +152,12 @@ export function resolveSidebarView(
 				backTo: `/w/${workspaceId}/home`,
 				params: {
 					projectId,
-					section: segs[4],
+					// Only the original editors own their progress streams. Playback
+					// under /present/map still needs the sidebar to follow both.
+					section:
+						segs[4] === "present" && segs[5] === "map"
+							? "present/map"
+							: segs[4],
 					workspaceId,
 					...(segs[4] === "canvases" && segs[5] ? { canvasId: segs[5] } : {}),
 					...(segs[4] === "conversations" && segs[5]

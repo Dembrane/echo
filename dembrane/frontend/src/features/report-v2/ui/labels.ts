@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import {
 	ArrowsSplitIcon,
 	BinocularsIcon,
@@ -73,6 +73,8 @@ export function viewLabel(view: ViewSpec): string {
 	if (titled) return titled;
 
 	switch (view.id) {
+		case "saved_time":
+			return t`Timeline`;
 		case "mst":
 			return t`Map`;
 		case "themes":
@@ -261,6 +263,28 @@ export function fallbackChapterCopy(
 	const view = index.viewById.get(chapter.viewId);
 
 	switch (chapter.template) {
+		case "selection": {
+			const n = numFact(facts, "popcorns", 0);
+			const c = numFact(facts, "conversations", 0);
+			const points = plural(n, { one: "# key point", other: "# key points" });
+			const conversations = plural(c, {
+				one: "# conversation",
+				other: "# conversations",
+			});
+			const layout = stage.savedView?.layout;
+			const title = stage.savedView?.playback
+				? t`Slides`
+				: layout === "local"
+					? t`Local Map`
+					: layout === "timeline"
+						? t`Timeline`
+						: layout === "popcorn"
+							? t`Popcorn`
+							: view
+								? viewLabel(view)
+								: t`Map`;
+			return { body: t`${points} from ${conversations}`, title };
+		}
 		case "intro": {
 			const popcorns = numFact(facts, "popcorns", counts.popcorns);
 			const conversations = numFact(

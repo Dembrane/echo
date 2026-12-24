@@ -1,14 +1,15 @@
 import { t } from "@lingui/core/macro";
-import { Button, Group, Text } from "@mantine/core";
+import { Button, Text } from "@mantine/core";
+import { ArrowBendUpLeftIcon, BookOpenIcon } from "@phosphor-icons/react";
 import {
-	ArrowBendUpLeftIcon,
-	BookOpenIcon,
-	CardsIcon,
-	ChatCircleIcon,
-	MapTrifoldIcon,
-	PopcornIcon,
-} from "@phosphor-icons/react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+	lazy,
+	type ReactNode,
+	Suspense,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import type { ReportSurface } from "@/features/report-v2/types";
 import { usePilotAccess } from "../api";
@@ -20,11 +21,44 @@ import type { RoomContent, RoomPosition } from "../room/roomFrame";
 import { reportFrame } from "../room/roomFrame";
 import { useProjector } from "../room/screenChannel";
 import { initialPilotView } from "../viewer/model";
-import { ReportQuestion } from "../workspace/ReportQuestion";
+import {
+	ReportGroupQuestion,
+	ReportQuestion,
+} from "../workspace/ReportQuestion";
 import { MapSlide } from "./MapSlide";
 import { newSessions, Popcorn, type StartingTurn } from "./Popcorn";
-import { Player } from "./player";
-import { piecesOf, programSelection } from "./sequence";
+import { PresentationBar } from "./PresentationBar";
+import { Player, stageFocusId } from "./player";
+import { piecesOf, programSelection, relatedFocus } from "./sequence";
+import { ViewSettings } from "./ViewSettings";
+
+const LocalPieces = lazy(() => import("../local/LocalPieces"));
+
+/** A published report gets the same tools to explore, without a host session,
+ * project access query, or any of the private question and projection controls. */
+export function PublishedReader({
+	surface,
+	portalHref,
+}: {
+	surface: ReportSurface;
+	portalHref: string | null;
+}) {
+	if (!usePilotCatalog()) return <BeautifulLoading quiet />;
+	return (
+		<ReportReader
+			surface={surface}
+			actions={
+				portalHref && (
+					<Button
+						component="a"
+						size="sm"
+						href={portalHref}
+					>{t`Join the conversation`}</Button>
+				)
+			}
+		/>
+	);
+}
 
 export function DashboardReader({
 	surface,
@@ -87,7 +121,11 @@ export function ReportReader({
 	receive?: RoomPosition | null;
 	broadcast?: (position: RoomPosition) => void;
 }) {
-	const { index, state, entity, matches } = surface;
+	const { index, state, shown, matches } = surface;
+	const saved =
+		surface.chapter === null || surface.picked
+			? undefined
+			: index.artifact.chapters[surface.chapter]?.stage.savedView;
 	const initial = content?.view ?? initialPilotView;
 	const [format, setFormat] = useState<RoomPosition["surface"]>(
 		content?.report
@@ -98,6 +136,10 @@ export function ReportReader({
 					? "popcorn"
 					: "map",
 	);
+	const [local, setLocal] = useState(
+		initial.layout === "local" || saved?.layout === "local",
+	);
+	const chapter = useRef<number | null | undefined>(undefined);
 	const [showRail, setRail] = useState(format === "map");
 	const [source, setSource] = useState<"points" | "conversations">(
 		initial.entity,
@@ -131,9 +173,11 @@ export function ReportReader({
 		state.selection.type === "popcorn"
 			? state.selection.id
 			: null;
+	const lastPoint = useRef<string | null>(null);
+	const both = !!shown?.includes("conversation") && shown.includes("popcorn");
 	const points =
-		entity !== "conversations" &&
-		(entity !== "both" || state.selection.type !== "conversation");
+		!shown?.includes("conversation") ||
+		(both && state.selection.type !== "conversation");
 	const activeSource =
 		format === "map" ? (points ? "points" : "conversations") : source;
 	const stageSource =
@@ -165,33 +209,49 @@ export function ReportReader({
 			.map((p) => p.id);
 	}, [activeSource, stageSource, items, index, visible]);
 	const current = focus && ordered.includes(focus) ? focus : ordered[0];
-	const changeSource = (to: "points" | "conversations", id?: string) => {
+	const stageFocus = () => {
+		const live = sessions[stageSource].player?.live ?? receive?.program;
+		return stageFocusId(live) ?? focus;
+	};
+	const changeSource = (to: RoomPosition["entity"], id: string | null) => {
 		setSource(to);
-		setFocus(id ?? null);
-		if (format === "slides") return;
+		setFocus(id);
 		setScope(null);
-		setInherited(null);
-		setFromPopcorn(to);
-		const controls = sessions[to].controls;
-		setPlaying(
-			controls
-				? { cue: null, order: controls.order, paused: controls.paused }
-				: defaults,
+		setProgram(null);
+		setFromPopcorn(format === "slides" && !fromPopcorn ? null : to);
+		setPlaying((controls) => ({ ...controls, cue: null }));
+	};
+	const show = (to: RoomPosition["entity"] | "both") => {
+		if (to === "both") {
+			surface.setEntity("both");
+			return;
+		}
+		const id =
+			format === "map" ? node : format === "slides" ? current : stageFocus();
+		if (id && index.popcorns.has(id)) lastPoint.current = id;
+		const next = relatedFocus(index, visible, to, id, lastPoint.current);
+		if (format !== "map") changeSource(to, next);
+		// Update the same map the reader will return to. Keep its filters,
+		// rather than drilling into a new single-conversation tree.
+		surface.setEntity(
+			to === "points" ? "popcorns" : "conversations",
+			next
+				? { id: next, type: to === "points" ? "popcorn" : "conversation" }
+				: node
+					? { type: "none" }
+					: undefined,
 		);
 	};
 	const swap = (to: RoomPosition["surface"]) => {
 		if (to === "map") {
 			if (current && format === "slides") {
-				if (
-					entity !== "both" &&
-					(entity === "conversations") !== (source === "conversations")
-				) {
-					surface.setEntity(source === "points" ? "popcorns" : "conversations");
-				}
-				surface.select({
-					id: current,
-					type: source === "points" ? "popcorn" : "conversation",
-				});
+				surface.setEntity(
+					both ? "both" : source === "points" ? "popcorns" : "conversations",
+					{
+						id: current,
+						type: source === "points" ? "popcorn" : "conversation",
+					},
+				);
 			}
 			setRail(true);
 			setScope(null);
@@ -199,12 +259,16 @@ export function ReportReader({
 			setFromPopcorn(null);
 		} else {
 			if (format === "map") {
-				changeSource(activeSource, node ?? undefined);
+				changeSource(
+					activeSource,
+					relatedFocus(index, visible, activeSource, node, lastPoint.current),
+				);
 				setFromPopcorn(to === "popcorn" ? activeSource : null);
 			} else if (format === "slides" && fromPopcorn) {
 				setSource(fromPopcorn);
 			} else if (format === "popcorn") {
 				setFromPopcorn(source);
+				setFocus(stageFocus());
 			}
 			setRail(false);
 		}
@@ -241,6 +305,7 @@ export function ReportReader({
 		setFormat(receive.surface);
 		if (receive.surface !== "slides")
 			setFromPopcorn(receive.surface === "popcorn" ? receive.entity : null);
+		setLocal(!!receive.local);
 		setRail(receive.rail);
 		setPlaying({
 			cue: receive.cue,
@@ -258,6 +323,7 @@ export function ReportReader({
 					? (branch?.id ?? null)
 					: null,
 			entity: activeSource,
+			...(local ? { local: true as const } : {}),
 			map: mapPosition(surface),
 			program: format === "popcorn" ? program : null,
 			rail: showRail,
@@ -271,6 +337,7 @@ export function ReportReader({
 			surface: format,
 		});
 	}, [
+		local,
 		surface,
 		node,
 		activeSource,
@@ -284,6 +351,28 @@ export function ReportReader({
 		program,
 		branch,
 	]);
+	useEffect(() => {
+		if (surface.chapter === chapter.current) return;
+		const opening = chapter.current === undefined;
+		chapter.current = surface.chapter;
+		if (remote || (opening && !saved)) return;
+		setLocal(saved?.layout === "local");
+		setFormat(
+			saved?.playback
+				? "slides"
+				: saved?.layout === "popcorn"
+					? "popcorn"
+					: "map",
+		);
+		setFocus(saved?.selectedId ?? null);
+		setSource(
+			state.entityMode === "conversations" ? "conversations" : "points",
+		);
+		setFromPopcorn(null);
+		setScope(null);
+		setInherited(null);
+		setRail(true);
+	}, [surface.chapter, saved, remote, state.entityMode]);
 	const previousSelection = useRef(state.selection);
 	useEffect(() => {
 		if (
@@ -295,95 +384,72 @@ export function ReportReader({
 			setRail(true);
 		previousSelection.current = state.selection;
 	}, [state.selection, remote, format]);
+	const settings = (
+		<ViewSettings
+			options={
+				!index.popcorns.size
+					? ["conversations"]
+					: format === "map" && surface.canCombine
+						? ["points", "conversations", "both"]
+						: ["points", "conversations"]
+			}
+			selected={format === "map" && both ? "both" : activeSource}
+			onSelect={show}
+			layouts={
+				format === "map"
+					? [...surface.layouts, { id: "local", label: t`Local Map` }]
+					: undefined
+			}
+			viewId={local ? "local" : surface.viewId}
+			onView={(id) => {
+				setLocal(id === "local");
+				if (id !== "local") surface.setView(id);
+			}}
+		/>
+	);
 	const readerControls = (
-		<header className={classes.bar}>
-			<Group
-				gap={0}
-				wrap="nowrap"
-				aria-label={t`Presentation mode`}
-				role="group"
-			>
-				{(
-					[
-						["map", MapTrifoldIcon, t`Map`],
-						["popcorn", PopcornIcon, t`Popcorn`],
-						["slides", CardsIcon, t`Slides`],
-					] as const
-				).map(([id, Icon, label]) => (
-					<Button
-						key={id}
-						size="sm"
-						color="gray"
-						variant="subtle"
-						aria-pressed={format === id}
-						leftSection={<Icon size={17} aria-hidden />}
-						data-testid={`presentation-${id}`}
-						disabled={
-							id === "slides"
-								? !ordered.length
-								: id === "popcorn" && !items.length
-						}
-						onClick={() => {
-							if (id !== format) swap(id);
-						}}
-					>
-						{label}
-					</Button>
-				))}
-			</Group>
-			{format !== "map" && (
+		<PresentationBar
+			format={format}
+			swap={swap}
+			allowSlides={!!ordered.length}
+			allowPopcorn={!!items.length}
+		>
+			{browsing && receive && (
+				<Button
+					size="sm"
+					onClick={() => {
+						last.current = null;
+						setScope(null);
+						setInherited(null);
+						setBrowsing(false);
+						rejoin((n) => n + 1);
+					}}
+					leftSection={<ArrowBendUpLeftIcon aria-hidden size={16} />}
+					data-collapse-label
+					aria-label={t`Rejoin presenter`}
+					title={t`Rejoin presenter`}
+					data-testid="room-rejoin"
+				>{t`Rejoin presenter`}</Button>
+			)}
+			{(format === "map" || saved) && (
 				<Button
 					color="gray"
-					variant="subtle"
 					size="sm"
-					leftSection={
-						source === "points" ? (
-							<ChatCircleIcon aria-hidden size={18} />
-						) : (
-							<PopcornIcon aria-hidden size={18} />
-						)
-					}
-					onClick={() =>
-						changeSource(source === "points" ? "conversations" : "points")
-					}
+					variant="subtle"
+					leftSection={<BookOpenIcon aria-hidden size={17} />}
+					data-collapse-label
+					aria-expanded={showRail}
+					aria-label={state.selection.type !== "none" ? t`Details` : t`Views`}
+					title={state.selection.type !== "none" ? t`Details` : t`Views`}
+					data-testid="presentation-story"
+					onClick={() => setRail((v) => !v)}
 				>
-					{source === "points"
-						? t`Play conversation titles`
-						: t`Play key points`}
+					{state.selection.type !== "none" ? t`Details` : t`Views`}
 				</Button>
 			)}
-			<Group gap={2} wrap="nowrap" ms="auto">
-				{browsing && receive && (
-					<Button
-						size="sm"
-						onClick={() => {
-							last.current = null;
-							setScope(null);
-							setInherited(null);
-							setBrowsing(false);
-							rejoin((n) => n + 1);
-						}}
-						leftSection={<ArrowBendUpLeftIcon aria-hidden size={16} />}
-						data-testid="room-rejoin"
-					>{t`Rejoin presenter`}</Button>
-				)}
-				{format === "map" && (
-					<Button
-						color="gray"
-						size="sm"
-						variant="subtle"
-						leftSection={<BookOpenIcon aria-hidden size={17} />}
-						aria-expanded={showRail}
-						data-testid="presentation-story"
-						onClick={() => setRail((v) => !v)}
-					>
-						{state.selection.type !== "none" ? t`Details` : t`Story`}
-					</Button>
-				)}
-				{format === "map" && actions}
-				{projector}
-			</Group>
-		</header>
+			{(format === "map" || saved) && actions}
+			{projector}
+		</PresentationBar>
 	);
 	return (
 		<div
@@ -401,79 +467,122 @@ export function ReportReader({
 			{format === "map" && hostProject && (
 				<ReportQuestion projectId={hostProject} surface={surface} />
 			)}
-			<div className={classes.sheet} hidden={format !== "map"}>
-				{surface.header}
-				<div className={classes.workspace} data-rail={showRail || undefined}>
-					{surface.map}
-					{showRail && (
-						<div className={classes.rail} key={railKey}>
-							{surface.rail}
-						</div>
+			<div className={classes.workspace} data-rail={showRail || undefined}>
+				<div className={classes.sheet} hidden={format !== "map"}>
+					{surface.map(
+						format === "map" ? settings : undefined,
+						local && format === "map" ? (
+							<Suspense fallback={<BeautifulLoading quiet />}>
+								<LocalPieces
+									key={surface.chapter}
+									index={index}
+									allowed={visible}
+									entity={both ? "both" : activeSource}
+									selected={node}
+									snapshot={liveSource}
+									colorBy={state.colorBy}
+									groupAction={
+										hostProject && index.isHost && !content
+											? (ids) => (
+													<ReportGroupQuestion
+														projectId={hostProject}
+														index={index}
+														group={ids}
+														visible={visible}
+													/>
+												)
+											: undefined
+									}
+									select={(id) => {
+										const point = index.popcorns.has(id);
+										surface.setEntity(
+											both ? "both" : point ? "popcorns" : "conversations",
+											{ id, type: point ? "popcorn" : "conversation" },
+										);
+									}}
+								/>
+							</Suspense>
+						) : undefined,
 					)}
 				</div>
-			</div>
-			{(format === "popcorn" || (format === "slides" && fromPopcorn)) && (
-				<div
-					className={classes.show}
-					inert={format === "slides"}
-					aria-hidden={format === "slides" || undefined}
-				>
-					<Popcorn
-						items={items}
-						key={stageSource + rejoined}
-						session={receive ? undefined : sessions[stageSource]}
-						startId={focus}
-						suspended={format === "slides"}
-						announce={broadcast ? setProgram : undefined}
-						follow={remote ? receive.program : null}
-						onSelect={(p) => {
-							setFromPopcorn(stageSource);
-							setFocus(p.id);
-							setFormat("slides");
-						}}
-						onScope={remote ? undefined : setScope}
-						playback={playing}
-						change={setPlaying}
-					/>
-				</div>
-			)}
-			{format === "slides" && (
-				<div className={classes.slides}>
-					{current ? (
-						<MapSlide
-							entity={source}
-							actions={
-								hostProject && (
-									<ReportQuestion
-										projectId={hostProject}
-										surface={surface}
-										slide={{ entity: source, id: current }}
-									/>
-								)
-							}
-							current={current}
-							order={ordered}
-							select={setFocus}
-							allowedPoints={visible ?? undefined}
-							remoteBranch={remote ? receive.branch : undefined}
-							onBranch={
-								broadcast
-									? (id) => setBranch({ id, subject: current })
-									: undefined
-							}
-							index={index}
-							switchTo={changeSource}
-							showOnMap={() => swap("map")}
-							exit={() => swap(fromPopcorn ? "popcorn" : "map")}
+				{(format === "popcorn" || (format === "slides" && fromPopcorn)) && (
+					<div
+						className={classes.show}
+						inert={format === "slides"}
+						aria-hidden={format === "slides" || undefined}
+					>
+						<Popcorn
+							settings={format === "popcorn" ? settings : undefined}
+							items={items}
+							key={`${stageSource}-${rejoined}-${surface.chapter}`}
+							session={remote ? undefined : sessions[stageSource]}
+							startId={focus}
+							suspended={format === "slides"}
+							announce={broadcast ? setProgram : undefined}
+							follow={remote ? receive.program : null}
+							onSelect={(p) => {
+								setFromPopcorn(stageSource);
+								setFocus(p.id);
+								setFormat("slides");
+							}}
+							onScope={remote ? undefined : setScope}
+							playback={playing}
+							change={setPlaying}
 						/>
-					) : (
-						<Text
-							p="md"
-							role="status"
-						>{t`No contributions in this selection.`}</Text>
-					)}
-				</div>
-			)}
+					</div>
+				)}
+				{format === "slides" && (
+					<div className={classes.slides}>
+						{current ? (
+							<MapSlide
+								settings={settings}
+								entity={source}
+								actions={
+									hostProject && (
+										<ReportQuestion
+											projectId={hostProject}
+											surface={surface}
+											slide={{ entity: source, id: current }}
+										/>
+									)
+								}
+								current={current}
+								order={ordered}
+								select={setFocus}
+								allowedPoints={visible ?? undefined}
+								remoteBranch={remote ? receive.branch : undefined}
+								onBranch={
+									broadcast
+										? (id) => setBranch({ id, subject: current })
+										: undefined
+								}
+								index={index}
+								switchTo={(to, id) => {
+									// Following a link is a detour. Close resumes the paused stage.
+									if (index.popcorns.has(current)) lastPoint.current = current;
+									setSource(to);
+									setFocus(id);
+								}}
+								showOnMap={() => swap("map")}
+								exit={() => swap(fromPopcorn ? "popcorn" : "map")}
+							/>
+						) : (
+							<>
+								<Text
+									p="md"
+									role="status"
+								>{t`No contributions in this selection.`}</Text>
+								{settings}
+							</>
+						)}
+					</div>
+				)}
+				{showRail && (format === "map" || saved) && (
+					<div className={classes.rail} key={railKey}>
+						{surface.rail}
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }

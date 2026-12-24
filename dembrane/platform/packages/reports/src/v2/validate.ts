@@ -564,6 +564,22 @@ export const validateSpec: ValidateSpec = (spec) => {
       errors.push(`chapters: duplicate id ${ch.id}`);
     }
     seenChapterIds.add(ch.id);
+    const savedView = ch.stage.savedView;
+    if (savedView) {
+      const ids = new Set(savedView.ids);
+      if (ids.size !== savedView.ids.length || savedView.ids.some((id) => !popcornById.has(id))) {
+        errors.push(`chapter ${ch.id}: invalid saved view selection`);
+      }
+      if (
+        savedView.selectedId &&
+        !savedView.ids.some(
+          (id) =>
+            (ch.stage.entityMode === "conversations" ? popcornById.get(id)?.conversationId : id) ===
+            savedView.selectedId,
+        )
+      )
+        errors.push(`chapter ${ch.id}: selected item outside saved view`);
+    }
 
     const view = viewById.get(ch.viewId);
     if (!view) {

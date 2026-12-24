@@ -482,6 +482,7 @@ export function stakeholdersSlide(
       id: nth ? `${ends}~${nth}` : ends,
       between: [a, b],
       label: "label" in attrs ? attrs.label : "",
+      ...(typeof attrs.keyword === "string" ? { keyword: attrs.keyword } : {}),
       intensity: pyRound(Number(attrs.intensity || 0), 2),
       sentiment: pyRound(Number(attrs.sentiment || 0), 2),
       unowned: truthy(attrs.unowned),

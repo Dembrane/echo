@@ -11,6 +11,9 @@ import {
 import { buildIndex } from "@/features/report-v2/model/index";
 import {
 	arrival,
+	carryStageSelection,
+	changeFormat,
+	formatOf,
 	inScope,
 	navigation,
 	restrict,
@@ -54,6 +57,87 @@ beforeAll(() => {
 });
 
 describe("moving between the Map and its subjects", () => {
+	it("keeps the Local Map, filter and exact point across playback and title detours", () => {
+		const place = {
+			...arrival("?view=local").trail.here,
+			focus: { points: [one.id, two.id] },
+		};
+		const stage = { ...place, ...changeFormat(place, "popcorn", two.id) };
+		const slide = { ...stage, ...changeFormat(stage, "slides") };
+		const map = { ...slide, ...changeFormat(slide, "map") };
+		expect([stage, slide, map].map(formatOf)).toEqual([
+			"popcorn",
+			"slides",
+			"map",
+		]);
+		expect(map.view).toMatchObject({
+			layout: "local",
+			playback: false,
+			selectedId: two.id,
+		});
+		const filtered = inScope(snapshot, map);
+		expect(filtered.points).toEqual([one, two]);
+		const titles = switchEntity(filtered, map.view, "conversations");
+		expect(titles.selectedId).toBe(one.conversationId);
+		expect(switchEntity(filtered, titles, "points", two.id).selectedId).toBe(
+			two.id,
+		);
+		expect(
+			switchEntity(
+				restrict(filtered, { points: [one.id] }),
+				titles,
+				"points",
+				two.id,
+			).selectedId,
+		).toBe(one.id);
+	});
+
+	it("stores the private argument cursor separately from the point on the Map", () => {
+		const place = { ...arrival("?view=arguments&id=ignored").trail.here, view };
+		expect(place.argument?.id).toBeNull();
+		const stage = { ...place, ...changeFormat(place, "popcorn", "claim-1") };
+		const slide = { ...stage, ...changeFormat(stage, "slides") };
+		expect(slide.argument).toMatchObject({ id: "claim-1", mode: "slides" });
+		expect(slide.view).toBe(view);
+		expect(formatOf({ ...slide, argument: null })).toBe("popcorn");
+	});
+
+	it("keeps a cropped set on the Map and restores the full keyboard on return", () => {
+		const source = { ...start, view };
+		const map = {
+			...source,
+			...carryStageSelection(source, { view: start.view }, "points", [one.id]),
+		};
+		expect(inScope(snapshot, map).points).toEqual([one]);
+		const returned = {
+			...map,
+			...carryStageSelection(map, { view }, "points", null),
+		};
+		expect(inScope(snapshot, returned).points).toEqual(snapshot.points);
+		expect(returned.beforeCrop).toBeNull();
+	});
+
+	it("a subset of conversation titles cannot restore excluded sibling points", () => {
+		const source = {
+			...start,
+			focus: { points: [one.id] },
+			view: { ...view, entity: "conversations" as const },
+		};
+		const map = {
+			...source,
+			...carryStageSelection(source, { view: start.view }, "conversations", [
+				one.conversationId,
+			]),
+		};
+		expect(inScope(snapshot, map).points).toEqual([one]);
+		const away = carryStageSelection(
+			map,
+			{ focus: { points: [two.id] } },
+			"points",
+			null,
+		);
+		expect(away.beforeCrop).toBeNull();
+	});
 	it("opens a named surface, ignores URL text, and keeps browser detours out of a story", () => {
 		const entry = arrival("?view=popcorn&query=secret&selectedId=anything");
 		expect(entry.trail.here.view).toMatchObject({
@@ -62,6 +146,8 @@ describe("moving between the Map and its subjects", () => {
 			selectedId: null,
 		});
 		expect(arrival("?story=a&panel=results").panel).toBe("story");
+		expect(arrival("?views=a&viewIndex=2").panel).toBe("story");
+		expect(arrival("?panel=views").panel).toBe("story");
 		const picked = navigation(entry.trail, { patch: { view }, type: "visit" });
 		const source = switchEntity(snapshot, view, "conversations");
 		expect(source.selectedId).toBe(one.conversationId);
@@ -124,8 +210,11 @@ describe("moving between the Map and its subjects", () => {
 					between: ["s", "r"],
 					detail: "Whole project",
 					id: "e",
+					intensity: 0.82,
+					keyword: "Journey",
 					label: "Journey",
 					quoteIds: ["a", "b"],
+					sentiment: 0.72,
 				},
 				{ between: ["s", "r"], id: "f", label: "Routes", quoteIds: ["b"] },
 			],
@@ -140,8 +229,26 @@ describe("moving between the Map and its subjects", () => {
 			true,
 		);
 		expect(filtered.relations).toEqual([
-			{ between: ["s", "r"], id: "e", label: "Journey", quoteIds: ["a"] },
+			{ between: ["s", "r"], id: "e", label: "", quoteIds: ["a"] },
 		]);
+		expect(
+			scopedPeople(
+				data,
+				{
+					...snapshot,
+					conversations: [
+						...snapshot.conversations,
+						{ ...snapshot.conversations[0], id: "another" },
+					],
+				},
+				true,
+			).relations[0],
+		).toMatchObject({
+			intensity: 0.82,
+			keyword: "Journey",
+			label: "Journey",
+			sentiment: 0.72,
+		});
 		expect(filtered.stakeholders[0]).toEqual({
 			id: "s",
 			name: "Neighbours",
@@ -154,6 +261,57 @@ describe("moving between the Map and its subjects", () => {
 });
 
 describe("staging a Map selection in Ask", () => {
+	it("keeps a second conversation without points available in Conversations and Ask", () => {
+		const row = {
+			id: "standalone12",
+			number: 200,
+			recordedAt: null,
+			revision: one.revision,
+			summary: "Evening service matters.",
+			title: null,
+		};
+		const mixed = {
+			...snapshot,
+			conversations: [...snapshot.conversations, row],
+		};
+		const all = { ...start.view, entity: "conversations" as const };
+		expect(resultSet(mixed, all).conversations).toContain(row);
+		expect(resultSet(mixed, start.view).conversations).not.toContain(row);
+		const hit = resultSet(mixed, { ...all, query: "Evening service" });
+		expect(hit.conversations).toEqual([row]);
+		expect(hit.points).toEqual([]);
+		expect(preparePoints(mixed, { ...all, selectedId: row.id })?.focus).toEqual(
+			{ refs: [{ id: row.id, revision: row.revision }], type: "conversations" },
+		);
+		expect(preparePoints(mixed, all)).toBeNull();
+	});
+	it("stages just the approved conversation reference before any points exist", () => {
+		const row = {
+			...snapshot.conversations[0],
+			revision: one.revision,
+			summary: "A private source.",
+		};
+		const opening = { ...snapshot, conversations: [row], points: [] };
+		const target = { entity: "conversations" as const, selectedId: row.id };
+		const selection = preparePoints(opening, target);
+		expect(selection?.focus).toEqual({
+			refs: [{ id: row.id, revision: row.revision }],
+			type: "conversations",
+		});
+		expect(selection?.count).toBe(1);
+		expect(JSON.stringify(selection)).not.toContain(row.summary);
+		expect(preparePoints({ ...opening, audience: "room" }, target)).toBeNull();
+		expect(
+			preparePoints(
+				{ ...opening, conversations: [{ ...row, revision: undefined }] },
+				target,
+			),
+		).toBeNull();
+		expect(
+			preparePoints(opening, { ...target, selectedId: "missing" }),
+		).toBeNull();
+	});
+
 	it("uses only the selected reference, with a source label and no passage", () => {
 		const selection = reportSelection(index, snapshot, ids, view);
 		expect(selection?.focus).toEqual({

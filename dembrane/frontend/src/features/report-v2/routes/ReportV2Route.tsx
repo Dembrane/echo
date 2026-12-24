@@ -137,8 +137,8 @@ function StoryFromSelect({
 	};
 	return (
 		<NativeSelect
-			label={t`Write the story from`}
-			description={t`The map stays the same. With Verified Popcorns only, no transcript text goes into the story.`}
+			label={t`Write the report from`}
+			description={t`The map stays the same. Choose verified key points to keep transcripts out of the report.`}
 			data={STORY_FROM.map((v) => ({ label: labels[v], value: v }))}
 			value={value}
 			onChange={(event) => onChange(event.currentTarget.value as StoryFrom)}
@@ -564,8 +564,8 @@ function ReportV2Dashboard() {
 						</Title>
 						<Text size="sm" c="dimmed">
 							<Trans>
-								Turn this project's verified Popcorns and conversations into an
-								interactive map with a guided story you can share.
+								Turn verified key points and conversations into a report with
+								interactive views.
 							</Trans>
 						</Text>
 						<Textarea
@@ -884,7 +884,11 @@ function ReportV2Dashboard() {
 				reportKey={String(detail.id)}
 				topBarActions={topBarActions}
 				reader={
-					ask.enabled && !coversSeveralProjects
+					(ask.enabled ||
+						detail.artifact.chapters.some(
+							(chapter) => chapter.stage.savedView,
+						)) &&
+					!coversSeveralProjects
 						? {
 								mode: "dashboard",
 								render: (surface) => (
@@ -897,11 +901,6 @@ function ReportV2Dashboard() {
 											}
 											actions={
 												<>
-													{newPopcornsMessage && !showWithdrawnNotice && (
-														<Text size="xs" className={classes.since}>
-															{newPopcornsMessage}
-														</Text>
-													)}
 													{showWithdrawnNotice && (
 														<Text
 															size="xs"

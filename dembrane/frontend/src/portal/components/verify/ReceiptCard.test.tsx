@@ -2,7 +2,7 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import type { ReceiptItemView } from "@/lib/api";
@@ -64,49 +64,51 @@ const card = (item: ReceiptItemView, draft: Draft | null = null) =>
 		</MantineProvider>,
 	).container.querySelector("[data-model-label]");
 
-it("tags a card the model wrote as Generated", () => {
-	expect(card(title("ai_fast"))?.textContent).toBe("Generated");
-	cleanup();
-	expect(card(title("ai_pro"))?.textContent).toBe("Generated");
+const popcorn = (
+	last_source: ReceiptItemView["last_source"],
+): ReceiptItemView => ({
+	...base,
+	block: "popcorn",
+	id: "p1",
+	importance_rank: 1,
+	kind: "observation",
+	last_source,
+	phrase: "The bus stop has no shelter",
+	quote: "You stand in the rain for twenty minutes.",
 });
 
-it("drops the tag once the participant edits or rewrites the card", () => {
-	expect(card(title("manual_edit"))).toBeNull();
-	cleanup();
-	// A Rewrite that changed nothing shows no Updated tag either.
-	expect(
-		card({ ...title("voice_revise"), previous: { text: "Market day" } }),
-	).toBeNull();
+const whoTookPart = (value: string): ReceiptItemView => ({
+	...base,
+	block: "demographics",
+	id: "demographics",
+	last_source: "ai_fast",
+	rows: [{ key: "age", label: "Age", value }],
+});
+
+const rewrittenFrom = (text: string): ReceiptItemView => ({
+	...title("voice_revise"),
+	previous: { text },
+});
+
+it.each([
+	["a title the model wrote", title("ai_fast"), "Generated"],
+	["a title the model reviewed", title("ai_pro"), "Generated"],
+	["a popcorn", popcorn("ai_pro"), "Extracted"],
+	["who took part", whoTookPart("40s"), "Extracted"],
+	["who took part, nothing heard yet", whoTookPart(""), undefined],
+	["a rewrite", rewrittenFrom("Market square"), "Rewritten"],
+	// Also after a hand edit: the words stay theirs, so the tag must not claim them.
+	["a rewrite with the same words", rewrittenFrom("Market day "), "No change"],
+	["a hand edit", title("manual_edit"), undefined],
+	["a popcorn edited by hand", popcorn("manual_edit"), undefined],
+])("says what the model did: %s", (_, item, tag) => {
+	expect(card(item)?.textContent).toBe(tag);
+});
+
+it("marks a hand edit as Edited, without the model's tint, and hides tags while editing", () => {
+	card(title("manual_edit"));
+	expect(screen.getByText("Edited")).toBeTruthy();
 	cleanup();
 	expect(card(title("ai_fast"), { text: "Market day" })).toBeNull();
-});
-
-it("leaves a popcorn untagged: it can quote the participant word for word", () => {
-	for (const last_source of ["ai_fast", "ai_pro"] as const) {
-		expect(
-			card({
-				...base,
-				block: "popcorn",
-				id: "p1",
-				importance_rank: 1,
-				kind: "observation",
-				last_source,
-				phrase: "The bus stop has no shelter",
-				quote: "You stand in the rain for twenty minutes.",
-			}),
-		).toBeNull();
-		cleanup();
-	}
-});
-
-it("leaves who took part untagged: its fields are the host's", () => {
-	expect(
-		card({
-			...base,
-			block: "demographics",
-			id: "demographics",
-			last_source: "ai_fast",
-			rows: [{ key: "age", label: "Age", value: "40s" }],
-		}),
-	).toBeNull();
+	expect(screen.queryByText("Edited")).toBeNull();
 });

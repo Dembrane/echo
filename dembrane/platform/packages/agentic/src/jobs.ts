@@ -21,7 +21,7 @@ import { createAgent } from "./agent";
 import type { AgentData, TurnContext } from "./agent/data";
 import type { Agent } from "./agent/types";
 import type { OpenTicket } from "./data/deps";
-import { bindAgentData } from "./runs/binding";
+import { type BindingDeps, bindAgentData } from "./runs/binding";
 import { type EndDeps, endTurn } from "./runs/end";
 import { runsStorage } from "./runs/storage";
 import { releaseStuckRuns } from "./runs/stuck";
@@ -58,6 +58,7 @@ export const releaseStuckAgentRuns = defineJob("agentic.stuck-runs", z.object({}
 });
 
 export interface AgenticWorkerDeps {
+  readonly map?: BindingDeps["map"];
   readonly db: Db;
   readonly logger: Logger;
   readonly models: Models;
@@ -108,6 +109,7 @@ export function agenticWorker(deps: AgenticWorkerDeps): {
           {
             db: deps.db,
             access,
+            ...(deps.map && { map: deps.map }),
             logger: deps.logger,
             enableCanvas: deps.config.canvas.enabled,
             participantEmail: deps.participantEmail ?? false,

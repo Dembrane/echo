@@ -14,7 +14,13 @@ import { KIND_ICON } from "@/features/report-v2/ui/labels";
 import { kindLabel } from "@/lib/receiptKind";
 import classes from "./Popcorn.module.css";
 import type { Space } from "./placement";
-import { type Appearance, type OnStage, Player, programOf } from "./player";
+import {
+	type Appearance,
+	type OnStage,
+	openingOffset,
+	Player,
+	programOf,
+} from "./player";
 import type { Piece, PlayOrder } from "./sequence";
 
 export interface Cue {
@@ -53,6 +59,10 @@ function Phrase({
 		"--marker": p.marker,
 		"--scale": scale,
 		"--tilt": `${angle}deg`,
+		animationDelay:
+			a.entering && openingOffset(a.serial)
+				? `-${openingOffset(a.serial)}ms`
+				: undefined,
 		animationPlayState: frozen ? "paused" : undefined,
 		left: x,
 		top: y,
