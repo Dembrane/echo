@@ -170,3 +170,36 @@ group("media auth", () => {
     expect(() => loadConfig({ ...base, MEDIA_AUTH: "basic" })).toThrow();
   });
 });
+
+group("popcorn embed origins", () => {
+  const base = {
+    APP_ENV: "test",
+    DATABASE_URL: "postgres://u@h/d",
+    AUTH_SECRET: "s".repeat(48),
+    INVITE_HASH_SECRET: "i".repeat(32),
+  };
+  const origins = (v: string) =>
+    loadConfig({ ...base, POPCORN_EMBED_ORIGINS: v }).values.popcorn.embedOrigins;
+
+  test("unset means no site may frame a deck", () => {
+    expect(loadConfig(base).values.popcorn.embedOrigins).toEqual([]);
+  });
+
+  test("takes origins and subdomain wildcards, comma-separated", () => {
+    expect(origins("https://openstad.dev, https://*.openstad.dev")).toEqual([
+      "https://openstad.dev",
+      "https://*.openstad.dev",
+    ]);
+  });
+
+  test("refuses anything that is not an origin, since it lands in a header", () => {
+    expect(() => origins("*")).toThrow();
+    expect(() => origins("https://openstad.dev/path")).toThrow();
+    expect(() => origins("https://openstad.dev; script-src *")).toThrow();
+  });
+
+  test("production lets OpenStad frame decks", () => {
+    const prod = loadConfig({ ...base, APP_ENV: "prod" }).values.popcorn.embedOrigins;
+    expect(prod).toContain("https://openstad.dev");
+  });
+});
