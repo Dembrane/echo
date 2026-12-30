@@ -1,0 +1,14 @@
+name: echo-local-ai
+services:
+  ai:
+    image: ghcr.io/mostlygeek/llama-swap@sha256:7b2495c7ec89085a2ca8d78fa4525cf14a3312a34e5cc6155797d6689733eb6e
+    working_dir: /tmp # whisper-server writes its temporary audio here
+    ports: ["127.0.0.1:9292:8080"]
+    volumes:
+      - ./models:/models:ro
+      - ./llama-swap.yaml:/etc/llama-swap/config/config.yaml:ro
+      - ./qwen-chat-template.jinja:/config/qwen-chat-template.jinja:ro
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]

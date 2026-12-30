@@ -6,7 +6,9 @@ import { createModels, type ModelCall } from "@dembrane/llm";
 import { createLogger } from "@dembrane/observability";
 import { renderPrompt } from "@dembrane/prompts";
 import { GeminiTranscriber } from "@dembrane/transcription";
+import { googleOnly } from "../../config/src";
 
+googleOnly();
 const args = process.argv.slice(2);
 const runsAt = args.indexOf("--runs");
 const runs = runsAt >= 0 ? Number(args.splice(runsAt, 2)[1]) : 3;

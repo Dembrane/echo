@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-import { loadSections } from "@dembrane/config";
+import { googleOnly, loadSections } from "@dembrane/config";
 import { createModels, vertexCompleter } from "@dembrane/llm";
 import type { Json } from "../src/py";
 import { pySplit } from "../src/text";
@@ -151,6 +151,7 @@ if (args.rescore) {
     results.push(next);
   }
 } else {
+  googleOnly();
   mkdirSync(outDir, { recursive: true });
   results.push(...(await runCases()));
 }

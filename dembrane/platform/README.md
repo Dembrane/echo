@@ -11,6 +11,26 @@ bun --env-file=.env.local apps/worker/src/main.ts   # worker
 bun run check        # lint, types, the layer rule, tests
 ```
 
+## Choose which AI a local run uses
+
+Add one line to `.env.local`, then restart the API and the worker:
+
+| Line | What runs the AI | You also need |
+|---|---|---|
+| `LOCAL_AI=local` | Models on your own machine | Docker and an NVIDIA card with 8 GB |
+| `LOCAL_AI=scaleway` | Scaleway, which costs credits | `LLM_API_KEY` |
+| `LOCAL_AI=google` | Google Vertex AI | `LLM_VERTEX_PROJECT` and a Google login |
+
+For `LOCAL_AI=local`, start the models first:
+
+```sh
+bun run local:models        # downloads about 4 GB the first time, then starts them
+bun run ai:check            # tests everything echo asks of them
+bun run local:models:stop
+```
+
+The mode decides the provider, the address and the models, so remove those settings (such as `LLM_PROVIDER` or `LLM_BASE_URL`) from `.env.local`. If any are left, nothing starts and the error names them. Without `LOCAL_AI` everything works as before.
+
 ## Run it without docker
 
 `bun run setup` above runs Postgres in docker. To go without docker, run Postgres natively and start everything with [mprocs](https://github.com/pvolok/mprocs) from `dembrane/mprocs.yaml`.

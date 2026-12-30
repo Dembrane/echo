@@ -101,6 +101,7 @@ export {
   checkProfileModels,
   compatibleModelsOf,
   improves,
+  OWN_MODELS_PROFILE,
   PROFILE_NAMES,
   PROFILES,
   type ProfileName,

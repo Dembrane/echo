@@ -170,3 +170,28 @@ group("media auth", () => {
     expect(() => loadConfig({ ...base, MEDIA_AUTH: "basic" })).toThrow();
   });
 });
+
+group("model limits", () => {
+  const limits = (LLM_MODEL_LIMITS: string) =>
+    loadConfig({
+      APP_ENV: "test",
+      DATABASE_URL: "postgres://u@h/d",
+      AUTH_SECRET: "s".repeat(48),
+      INVITE_HASH_SECRET: "i".repeat(32),
+      LLM_MODEL_LIMITS,
+    }).values.llm.modelLimits;
+
+  test("are read as input/total/answer per model", () => {
+    expect(limits("a=32768/32768/4096, org/b:q4=1000/2000/500")).toEqual({
+      a: { maxInput: 32_768, maxTotal: 32_768, maxOutput: 4_096 },
+      "org/b:q4": { maxInput: 1_000, maxTotal: 2_000, maxOutput: 500 },
+    });
+  });
+
+  test.each(["a", "a=1/2", "a=x/2/3", "a=0/2/1", "a=3/2/1", "a=1/2/3", "=1/2/1"])(
+    "%s is refused",
+    (v) => {
+      expect(() => limits(v)).toThrow("LLM_MODEL_LIMITS");
+    },
+  );
+});

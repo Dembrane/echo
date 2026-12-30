@@ -3,7 +3,9 @@ import {
   checkProfileModels,
   compatibleModelsOf,
   improves,
+  OWN_MODELS_PROFILE,
   PROFILES,
+  profileForProvider,
   profileGaps,
   profileOf,
 } from "../src/profiles";
@@ -180,5 +182,38 @@ test("a Scaleway default offers Google beside it only where the deployment holds
   // Every account starts on the default.
   expect(routingPolicyOf({ provider: "openai-compatible", googleKeyFile: key }).default).toBe(
     "scaleway",
+  );
+});
+
+const own = {
+  provider: "openai-compatible" as const,
+  transcriptionProfile: OWN_MODELS_PROFILE,
+  scalewayTranscriptionModels: ["my-whisper"],
+  compatTextFast: ["my-text", "other"],
+};
+
+test("the own-models profile runs the EU steps on the models from settings", () => {
+  const p = profileOf(own);
+  expect(p).toEqual({
+    ...eu,
+    name: OWN_MODELS_PROFILE,
+    live: { ...eu.live, model: "my-whisper" },
+    redo: { provider: "whisper", model: "my-whisper" },
+    cleanUp: { model: "my-text" },
+  });
+  expect(compatibleModelsOf(p)).toEqual(["my-whisper", "my-text"]);
+  expect(profileForProvider(own, "scaleway")).toEqual(p);
+});
+
+test("the own-models profile refuses to run without both models", () => {
+  expect(() => profileOf({ ...own, scalewayTranscriptionModels: [] })).toThrow(
+    "LLM_SCALEWAY_TRANSCRIPTION_MODELS",
+  );
+  expect(() => profileOf({ ...own, compatTextFast: undefined })).toThrow("LLM_COMPAT_TEXT_FAST");
+});
+
+test("an unknown profile's error lists the own-models one", () => {
+  expect(() => profileOf({ provider: "vertex", transcriptionProfile: "nope" })).toThrow(
+    OWN_MODELS_PROFILE,
   );
 });

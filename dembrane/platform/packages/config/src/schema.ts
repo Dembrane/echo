@@ -16,6 +16,24 @@ const list = z.union([
   ),
 ]);
 
+/** `model=input/total/answer` per model, comma-separated, as each model's token limits. */
+const modelLimits = z.string().transform((v, ctx) => {
+  const out: Record<string, { maxInput: number; maxTotal: number; maxOutput: number }> = {};
+  for (const item of v.split(",").map((x) => x.trim())) {
+    const m = /^([^=\s]+)=(\d+)\/(\d+)\/(\d+)$/.exec(item);
+    const [maxInput = 0, maxTotal = 0, maxOutput = 0] = (m?.slice(2) ?? []).map(Number);
+    if (!m?.[1] || !maxInput || !maxOutput || Math.max(maxInput, maxOutput) > maxTotal) {
+      ctx.addIssue({
+        code: "custom",
+        message: `"${item}" is not model=input/total/answer in tokens, with input and answer at most the total`,
+      });
+      return z.NEVER;
+    }
+    out[m[1]] = { maxInput, maxTotal, maxOutput };
+  }
+  return out;
+});
+
 /**
  * Every setting echo reads, declared once. A namespace adds its section here when it
  * moves over; code reads `config.<section>.<key>`, so an undeclared key is a type error.
@@ -197,7 +215,7 @@ export const schema = defineSchema({
     ),
     transcriptionProfile: key("TRANSCRIPTION_PROFILE", z.string().optional(), {
       description:
-        "The transcription pipeline by name, defined in code (packages/llm/src/profiles.ts): which model writes the live text, what a finished recording and a finished upload get, and which model cleans up. dembrane-26-10-whisper-eu on Scaleway, dembrane-26-12-gemini on Vertex (two 30 second pieces per call; dembrane-26-10-gemini reads one at a time). Unset picks the provider's own: gemini on vertex, whisper-eu on openai-compatible. The worker and the API refuse to start when the deployment lacks what the profile needs.",
+        "The transcription pipeline by name, defined in code (packages/llm/src/profiles.ts): which model writes the live text, what a finished recording and a finished upload get, and which model cleans up. dembrane-26-10-whisper-eu on Scaleway, dembrane-26-12-gemini on Vertex (two 30 second pieces per call; dembrane-26-10-gemini reads one at a time), dembrane-26-12-own-models on any other OpenAI-style server (the Scaleway steps, on the first model of LLM_SCALEWAY_TRANSCRIPTION_MODELS and of LLM_COMPAT_TEXT_FAST). Unset picks the provider's own: gemini on vertex, whisper-eu on openai-compatible. The worker and the API refuse to start when the deployment lacks what the profile needs.",
     }),
     transcriptionKeyTerms: key("LLM_WHISPER_KEY_TERMS", bool.default(false), {
       description:
@@ -205,7 +223,7 @@ export const schema = defineSchema({
     }),
     whisperSecondsPerMinute: key("LLM_WHISPER_SECONDS_PER_MINUTE", int.min(0).default(1500), {
       description:
-        "Seconds of audio this process sends to the speech-to-text provider per minute. Scaleway limits an organisation to 1800 (3600 once identity is verified) across every process, so with several workers set each one's share. Live recordings go first, and final passes and long uploads take only what live does not need: they always leave one live piece free, and while more live audio was sent in the last minute they leave that much free again. A 429 pauses every caller for as long as Retry-After says. 0 sends without pacing.",
+        "Seconds of audio this process sends to the speech-to-text provider per minute. Scaleway limits an organisation to 1800 (3600 once identity is verified) across every process, so with several workers set each one's share. Live recordings go first, and final passes and long uploads take only what live does not need: they always leave one live piece free, and while more live audio was sent in the last minute they leave that much free again. A 429 pauses every caller for as long as Retry-After says. 0 sets no limit per minute; LLM_WHISPER_CONCURRENCY and the order still apply.",
     }),
     whisperConcurrency: key("LLM_WHISPER_CONCURRENCY", int.min(1).default(8), {
       description:
@@ -226,6 +244,10 @@ export const schema = defineSchema({
     maxOutputTokens: key("LLM_MAX_OUTPUT_TOKENS", int.min(1).optional(), {
       description:
         "Most answer tokens the OpenAI-compatible provider accepts per call (16384 for glm-5.3 on Scaleway). A call that asks for more is sent with this limit instead of being refused. Unset sends what the call asks for.",
+    }),
+    modelLimits: key("LLM_MODEL_LIMITS", modelLimits.optional(), {
+      description:
+        "Token limits of models echo has not measured, as model=input/total/answer, comma-separated (qwen3.5-4b-local=32768/32768/4096). They win over the limits echo knows. An unlisted unknown model is taken to accept 131072.",
     }),
     searchGrounding: key("LLM_SEARCH_GROUNDING", bool.default(true), {
       description:

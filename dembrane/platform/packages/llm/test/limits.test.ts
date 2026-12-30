@@ -20,6 +20,7 @@ import {
   UNKNOWN_MODEL_LIMITS,
   utf8Bytes,
 } from "../src/limits";
+import { createModels } from "../src/models";
 import { corpus } from "./token-gap/corpus";
 
 const measured = JSON.parse(
@@ -281,5 +282,46 @@ describe("the guard on every deployment", () => {
         if (sent[0] !== options) expect(est + effective).toBeLessThanOrEqual(limits.maxTotal);
       }
     }
+  });
+});
+
+describe("limits from settings", () => {
+  const own = { m: { maxInput: 32_768, maxTotal: 32_768, maxOutput: 4_096 } };
+
+  test("win over the table and over the default for unknown models", () => {
+    expect(limitsOf("m", own)).toEqual(own.m);
+    expect(limitsOf("glm-5.3", { "glm-5.3": own.m })).toEqual(own.m);
+    expect(limitsOf("m")).toEqual(UNKNOWN_MODEL_LIMITS);
+  });
+
+  test("a prompt over them is refused before anything is sent", async () => {
+    let sent = 0;
+    const models = createModels({
+      provider: "openai-compatible",
+      openaiCompatible: {
+        baseUrl: "https://x/v1",
+        apiKey: "k",
+        transcriptionModel: "w",
+        fetch: (async () => {
+          sent++;
+          return new Response("{}");
+        }) as unknown as typeof fetch,
+      },
+      vertexProject: "",
+      vertexLocation: "eu",
+      groups: { text_fast: ["m"], multi_modal_fast: ["m"], multi_modal_pro: ["m"] },
+      embeddingModel: "e",
+      embeddingLocation: "x",
+      embeddingDimensions: 1,
+      modelLimits: own,
+    });
+    expect(await models.limits?.("multi_modal_pro")).toMatchObject({ model: "m", ...own.m });
+    const long = Promise.resolve(
+      models.model("multi_modal_pro").doGenerate({
+        prompt: [{ role: "user", content: [{ type: "text", text: "word ".repeat(40_000) }] }],
+      }),
+    );
+    await expect(long).rejects.toThrow("does not fit m");
+    expect(sent).toBe(0);
   });
 });

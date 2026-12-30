@@ -1,0 +1,38 @@
+# The models local mode runs, behind one OpenAI-style address. Names match packages/config/environments/local-ai/local.ts.
+healthCheckTimeout: 180
+# echo sends many requests at once; without a high limit the router refuses the eleventh.
+models:
+  qwen3.5-4b-local:
+    concurrencyLimit: 100
+    filters:
+      stripParams: "reasoning_effort"
+    cmd: |
+      llama-server --host 127.0.0.1 --port ${PORT}
+      --model /models/Qwen3.5-4B-Q4_K_M.gguf
+      --ctx-size 32768 --parallel 1 -ngl 99 --jinja --chat-template-file /config/qwen-chat-template.jinja --reasoning-budget 0
+  whisper-turbo-local:
+    concurrencyLimit: 100
+    checkEndpoint: /v1/audio/transcriptions/
+    cmd: |
+      whisper-server --host 127.0.0.1 --port ${PORT}
+      --model /models/ggml-large-v3-turbo-q8_0.bin
+      --request-path /v1/audio/transcriptions --inference-path ""
+      --convert --language auto --threads 8
+  qwen3-embedding-local:
+    concurrencyLimit: 100
+    cmd: |
+      llama-server --host 127.0.0.1 --port ${PORT}
+      --model /models/Qwen3-Embedding-0.6B-Q8_0.gguf
+      --embeddings --pooling last -ngl 0 --ctx-size 8192 --ubatch-size 8192 --batch-size 8192 --parallel 1
+hooks:
+  on_startup:
+    preload: [qwen3.5-4b-local, whisper-turbo-local, qwen3-embedding-local]
+routing:
+  router:
+    use: group
+    settings:
+      groups:
+        all:
+          swap: false
+          exclusive: false
+          members: [qwen3.5-4b-local, whisper-turbo-local, qwen3-embedding-local]

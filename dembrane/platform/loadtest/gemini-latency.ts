@@ -1,12 +1,13 @@
 // Real Gemini transcription latency and throughput for the portal's 30 s chunk, through
 // the worker's own transcriber and the configured Vertex location (EU by default).
 //   bun loadtest/gemini-latency.ts [serial=5] [concurrent=10]
-import { loadSections } from "../packages/config/src/index.ts";
+import { googleOnly, loadSections } from "../packages/config/src/index.ts";
 import { createModels } from "../packages/llm/src/index.ts";
 import { createLogger } from "../packages/observability/src/index.ts";
 import { GeminiTranscriber } from "../packages/transcription/src/index.ts";
 
 const [serial = 5, concurrent = 10] = process.argv.slice(2).map(Number);
+googleOnly();
 const { llm } = loadSections(["llm"]).values;
 const groups = {
   text_fast: llm.textFast,

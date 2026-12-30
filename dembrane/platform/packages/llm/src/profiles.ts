@@ -104,20 +104,42 @@ export const PROFILES = {
 export type ProfileName = keyof typeof PROFILES;
 export const PROFILE_NAMES = Object.keys(PROFILES) as ProfileName[];
 
-/** The profile a deployment names, or the stack's own when it names none: Gemini on Vertex, the EU profile on a compatible provider. */
-export function profileOf(s: {
+/** The EU steps on the models a deployment names itself; kept out of PROFILES, whose models all have a price. */
+export const OWN_MODELS_PROFILE = "dembrane-26-12-own-models";
+
+/** What naming a profile reads from the settings. */
+interface ProfileSettings {
   readonly provider: "vertex" | "openai-compatible";
   readonly transcriptionProfile?: string | undefined;
-}): TranscriptionProfile {
+  readonly scalewayTranscriptionModels?: readonly string[] | undefined;
+  readonly compatTextFast?: readonly string[] | undefined;
+}
+
+function ownModelsProfile(s: ProfileSettings): TranscriptionProfile {
+  const speech = s.scalewayTranscriptionModels?.[0];
+  const text = s.compatTextFast?.[0];
+  const missing = [
+    ...(speech ? [] : ["LLM_SCALEWAY_TRANSCRIPTION_MODELS"]),
+    ...(text ? [] : ["LLM_COMPAT_TEXT_FAST"]),
+  ];
+  if (!speech || !text)
+    throw new Error(`transcription profile ${OWN_MODELS_PROFILE} needs ${missing.join(" and ")}`);
+  const steps: TranscriptionProfile = PROFILES["dembrane-26-10-whisper-eu"];
+  return withSpeechModel({ ...steps, name: OWN_MODELS_PROFILE, cleanUp: { model: text } }, speech);
+}
+
+/** The profile a deployment names, or the stack's own when it names none: Gemini on Vertex, the EU profile on a compatible provider. */
+export function profileOf(s: ProfileSettings): TranscriptionProfile {
   const name = s.transcriptionProfile?.trim();
   if (!name)
     return s.provider === "vertex"
       ? PROFILES["dembrane-26-12-gemini"]
       : PROFILES["dembrane-26-10-whisper-eu"];
+  if (name === OWN_MODELS_PROFILE) return ownModelsProfile(s);
   const p = (PROFILES as Record<string, TranscriptionProfile>)[name];
   if (!p)
     throw new Error(
-      `TRANSCRIPTION_PROFILE ${name} is not a profile; known: ${PROFILE_NAMES.join(", ")}`,
+      `TRANSCRIPTION_PROFILE ${name} is not a profile; known: ${[...PROFILE_NAMES, OWN_MODELS_PROFILE].join(", ")}`,
     );
   return p;
 }
@@ -128,13 +150,7 @@ export function profileOf(s: {
  * provider uses its natural one: Whisper on Scaleway, Gemini with two live pieces per call
  * on Google.
  */
-export function profileForProvider(
-  s: {
-    readonly provider: "vertex" | "openai-compatible";
-    readonly transcriptionProfile?: string | undefined;
-  },
-  id: ProviderId,
-): TranscriptionProfile {
+export function profileForProvider(s: ProfileSettings, id: ProviderId): TranscriptionProfile {
   if (providerOfKind(s.provider) === id) return profileOf(s);
   return id === "google"
     ? PROFILES["dembrane-26-12-gemini"]

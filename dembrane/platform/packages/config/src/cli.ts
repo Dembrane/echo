@@ -9,13 +9,14 @@
  */
 import { Glob } from "bun";
 import { walk } from "./define";
-import { describe, type EnvironmentName, environments, schema, together } from "./index";
-import { ConfigError, load } from "./load";
+import { describe, type EnvironmentName, environments, resolve, schema, together } from "./index";
+import { ConfigError } from "./load";
 
 const names = Object.keys(environments) as EnvironmentName[];
 
 function resolveFor(env: EnvironmentName, withPlaceholders = true) {
   const processEnv: Record<string, string> = { APP_ENV: env };
+  if (env === "local" && process.env.LOCAL_AI) processEnv.LOCAL_AI = process.env.LOCAL_AI;
   if (withPlaceholders) {
     // A secret that belongs to a group stays unset: alone it would fail the group check.
     const grouped = new Set(together.flat());
@@ -23,7 +24,7 @@ function resolveFor(env: EnvironmentName, withPlaceholders = true) {
       if (k.meta.secret && !grouped.has(path)) processEnv[k.meta.env] = placeholder(k.meta.env);
     }
   }
-  return load(schema, environments[env], processEnv, together);
+  return resolve(schema, processEnv);
 }
 
 function placeholder(envName: string): string {

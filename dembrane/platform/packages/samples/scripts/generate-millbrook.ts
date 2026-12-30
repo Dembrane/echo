@@ -13,7 +13,7 @@
  * three files; the seed then puts the new text on every preview at its next deploy.
  */
 import path from "node:path";
-import { loadSections } from "@dembrane/config";
+import { googleOnly, loadSections } from "@dembrane/config";
 import { type Completer, createModels, vertexCompleter } from "@dembrane/llm";
 
 const dir = path.resolve(import.meta.dir, "../fixtures/millbrook");
@@ -284,6 +284,7 @@ const clean = (t: string) =>
     .trim();
 
 function completer(): { c: Completer; label: string } {
+  googleOnly();
   const { values } = loadSections(["llm"]);
   const groups = {
     text_fast: values.llm.textFast,

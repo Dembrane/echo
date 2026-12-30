@@ -1,3 +1,4 @@
+import type { OwnLimits } from "./limits";
 import type { ModelGroup, ModelsConfig } from "./models";
 import { profileForProvider, profileOf, type TranscriptionProfile } from "./profiles";
 import {
@@ -31,6 +32,8 @@ export interface LlmSettings {
   readonly whisperConcurrency?: number | undefined;
   readonly reasoningEffort?: string | undefined;
   readonly maxOutputTokens?: number | undefined;
+  /** LLM_MODEL_LIMITS: token limits by model id that win over the measured ones. */
+  readonly modelLimits?: OwnLimits | undefined;
   readonly searchGrounding: boolean;
   readonly textFast: readonly string[];
   readonly multiModalFast: readonly string[];
@@ -126,6 +129,7 @@ export function modelsConfigOf(
     embeddingModel: embeddingModelOf(s),
     embeddingLocation: s.embeddingLocation,
     embeddingDimensions: s.embeddingDimensions,
+    ...(s.modelLimits && { modelLimits: s.modelLimits }),
   };
 }
 

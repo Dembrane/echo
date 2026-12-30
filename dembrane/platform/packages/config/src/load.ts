@@ -1,6 +1,6 @@
 import { type Section, type Values, walk } from "./define";
 
-export type Source = "default" | "environment-file" | "process-env";
+export type Source = "default" | "environment-file" | "local-ai" | "process-env";
 
 export interface Resolved {
   readonly path: string;
@@ -25,7 +25,7 @@ export interface Loaded<T extends Section> {
 
 /**
  * Resolves every key from, in rising precedence: the schema default, the environment
- * file, the process environment. Collects every problem before failing so one boot
+ * file, the LOCAL_AI mode, the process environment. Collects every problem before failing so one boot
  * shows the whole list, and refuses secrets that arrive from a checked-in file.
  * `together` lists groups of key paths that are all set or all unset; a group whose
  * keys are not all in `schema` (a process that loads only some sections) is not checked.
@@ -35,13 +35,15 @@ export function load<T extends Section>(
   environmentFile: unknown,
   processEnv: Record<string, string | undefined>,
   together: readonly (readonly string[])[] = [],
+  localAi?: unknown,
 ): Loaded<T> {
   const problems: string[] = [];
   const resolved: Resolved[] = [];
   const values: Record<string, unknown> = {};
 
   for (const [path, k] of walk(schema)) {
-    const fromFile = get(environmentFile, path);
+    const fromMode = get(localAi, path);
+    const fromFile = fromMode ?? get(environmentFile, path);
     const fromEnv = processEnv[k.meta.env];
     if (k.meta.secret && fromFile !== undefined) {
       problems.push(
@@ -52,9 +54,11 @@ export function load<T extends Section>(
     const source: Source =
       fromEnv !== undefined
         ? "process-env"
-        : fromFile !== undefined
-          ? "environment-file"
-          : "default";
+        : fromMode !== undefined
+          ? "local-ai"
+          : fromFile !== undefined
+            ? "environment-file"
+            : "default";
     const raw = fromEnv ?? fromFile;
     const parsed = k.schema.safeParse(raw);
     if (!parsed.success) {

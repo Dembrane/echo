@@ -43,6 +43,8 @@ export const MODEL_LIMITS: Readonly<Record<string, ModelLimits>> = {
   "gemini-4-carbon": GEMINI,
 };
 
+export type OwnLimits = Readonly<Record<string, ModelLimits>>;
+
 /** A model nobody measured is treated as small: a prompt is cut too soon rather than refused. */
 export const UNKNOWN_MODEL_LIMITS: ModelLimits = {
   maxInput: 131_072,
@@ -50,8 +52,9 @@ export const UNKNOWN_MODEL_LIMITS: ModelLimits = {
   maxOutput: 8_192,
 };
 
-export const limitsOf = (modelId: string): ModelLimits =>
-  MODEL_LIMITS[modelId] ?? UNKNOWN_MODEL_LIMITS;
+/** A model's limits; `own` are the deployment's (LLM_MODEL_LIMITS) and win. */
+export const limitsOf = (modelId: string, own?: OwnLimits): ModelLimits =>
+  own?.[modelId] ?? MODEL_LIMITS[modelId] ?? UNKNOWN_MODEL_LIMITS;
 
 /**
  * Tokens the chat template adds around the messages: per message (role markers) and once per

@@ -16,7 +16,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { loadSections } from "@dembrane/config";
+import { googleOnly, loadSections } from "@dembrane/config";
 import { createModels, vertexCompleter } from "@dembrane/llm";
 import { fillCatalog } from "./fill";
 
@@ -48,6 +48,7 @@ function hasCredentials(): boolean {
 
 let completer = null;
 if (write && hasCredentials()) {
+  googleOnly();
   const { values } = loadSections(["llm"]);
   const models = createModels({
     vertexProject: values.llm.vertexProject,

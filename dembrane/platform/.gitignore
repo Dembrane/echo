@@ -18,3 +18,4 @@ loadtest/.fixtures/
 loadtest/**/__pycache__/
 .timings.tsv
 email-previews/
+local-ai/models/

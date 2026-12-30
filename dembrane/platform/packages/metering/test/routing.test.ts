@@ -547,3 +547,35 @@ describe("the account's models", () => {
     expect((await decide(resolver, catalogPolicy, "transcription", project("p"))).model).toBeNull();
   });
 });
+
+describe("LOCAL_AI on a developer's machine", () => {
+  const env = {
+    APP_ENV: "local",
+    AUTH_SECRET: "s".repeat(48),
+    INVITE_HASH_SECRET: "s".repeat(48),
+    DATABASE_URL: "postgres://u@h/d",
+    GOOGLE_APPLICATION_CREDENTIALS: "/tmp/x.json",
+    LLM_VERTEX_PROJECT: "p",
+  };
+
+  test.each([
+    ["local", "scaleway"],
+    ["scaleway", "scaleway"],
+    ["google", "google"],
+  ] as const)("%s mode has one provider even beside a Google key", (LOCAL_AI, provider) => {
+    const { llm } = loadConfig({ ...env, LOCAL_AI }).values;
+    expect(routingPolicyOf(llm)).toMatchObject({ providers: [provider], default: provider });
+  });
+
+  test("local mode boots without a key, on its own models", async () => {
+    const { bootGaps } = await import("@dembrane/llm");
+    const { llm } = loadConfig({ ...env, LOCAL_AI: "local" }).values;
+    const ai = aiRouting({ settings: llm, db: undefined as never });
+    expect(bootGaps(llm, ai.policy, ai.profileOf)).toEqual([]);
+    expect(ai.profileOf("scaleway")).toMatchObject({
+      live: { model: "whisper-turbo-local" },
+      cleanUp: { model: "qwen3.5-4b-local" },
+    });
+    expect(Object.keys(ai.registry)).toEqual(["scaleway"]);
+  });
+});

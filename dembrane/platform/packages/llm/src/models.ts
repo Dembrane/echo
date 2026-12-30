@@ -18,7 +18,7 @@ import {
 } from "./compat";
 import { GroundingUnavailableError } from "./complete";
 import { type Deployment, FallbackModel, type FallbackOptions } from "./fallback";
-import { LimitedModel, limitsOf, type ModelLimits } from "./limits";
+import { LimitedModel, limitsOf, type ModelLimits, type OwnLimits } from "./limits";
 import { observedEmbedding, observeSafely, speechCall } from "./observe";
 import type { ProviderId } from "./providers";
 import { type SpeechGate, type SpeechPriority, speechGateFor } from "./speech-gate";
@@ -38,7 +38,7 @@ export interface OpenAICompatibleConfig {
   /** Send the project's key terms as Whisper's prompt. Off by default: see LLM_WHISPER_KEY_TERMS. */
   readonly transcriptionKeyTerms?: boolean | undefined;
   readonly fetch?: typeof fetch | undefined;
-  /** Audio seconds per minute the provider takes for this process; unset or 0 sends without pacing. */
+  /** Audio seconds per minute the provider takes for this process; unset or 0 sets no such limit. */
   readonly speechSecondsPerMinute?: number | undefined;
   /** Requests in flight at once; unset keeps the gate's default. */
   readonly speechConcurrency?: number | undefined;
@@ -58,6 +58,8 @@ export interface ModelsConfig {
   /** Embedding models are regional on Vertex (prod: europe-west4); the eu multi-region does not serve them. */
   readonly embeddingLocation: string;
   readonly embeddingDimensions: number;
+  /** Token limits by model id that win over the measured ones. */
+  readonly modelLimits?: OwnLimits | undefined;
   /** Replaces how Vertex requests are sent and signed; tests hand in a stub and no credentials. */
   readonly vertexClient?: {
     readonly fetch?: typeof fetch;
@@ -215,12 +217,12 @@ export function createModels(
     chat && compat
       ? new LimitedModel(
           new CompatLanguageModel(chat.languageModel(id) as LanguageModelV4, compat),
-          limitsOf(id),
+          limitsOf(id, cfg.modelLimits),
           compat.maxOutputTokens,
         )
       : new LimitedModel(
           new LabelledVertexModel((vertex as NonNullable<typeof vertex>)(id) as LanguageModelV4),
-          limitsOf(id),
+          limitsOf(id, cfg.modelLimits),
         );
   const provider = compat ? "openai-compatible" : "vertex";
   const deployments = (group: ModelGroup): Deployment[] => [
@@ -236,7 +238,7 @@ export function createModels(
           model: new UngroundedModel(
             new LimitedModel(
               new CompatLanguageModel(tailChat.languageModel(id) as LanguageModelV4, tailCompat),
-              limitsOf(id),
+              limitsOf(id, cfg.modelLimits),
               tailCompat.maxOutputTokens,
             ),
           ),
@@ -280,7 +282,7 @@ export function createModels(
       const head = cfg.groups[g][0] ?? cfg.groups.multi_modal_pro[0] ?? "";
       return {
         model: head,
-        ...limitsOf(head),
+        ...limitsOf(head, cfg.modelLimits),
         defaultOutput: compat ? compat.maxOutputTokens : undefined,
       };
     },
