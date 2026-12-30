@@ -4,8 +4,11 @@ The Bun backend for dembrane: five programs that deploy, built from the librarie
 
 ## Run it
 
+On a Mac with an Apple chip, `./scripts/mac.sh` installs what is missing and starts everything. Elsewhere:
+
 ```sh
 bun run setup        # Postgres in docker, dependencies, migrations
+bun run start        # everything below, with the models when LOCAL_AI=local; bun run stop ends it
 bun run dev          # API on :8080
 bun --env-file=.env.local apps/worker/src/main.ts   # worker
 bun run check        # lint, types, the layer rule, tests
@@ -17,13 +20,14 @@ Add one line to `.env.local`, then restart the API and the worker:
 
 | Line | What runs the AI | You also need |
 |---|---|---|
-| `LOCAL_AI=local` | Models on your own machine | Docker and an NVIDIA card with 8 GB |
+| `LOCAL_AI=local` | Models on your own machine | A Mac with an Apple chip, or Docker and an NVIDIA card with 8 GB |
 | `LOCAL_AI=scaleway` | Scaleway, which costs credits | `LLM_API_KEY` |
 | `LOCAL_AI=google` | Google Vertex AI | `LLM_VERTEX_PROJECT` and a Google login |
 
 For `LOCAL_AI=local`, start the models first:
 
 ```sh
+bun run local:check         # says whether this computer can run them
 bun run local:models        # downloads about 4 GB the first time, then starts them
 bun run ai:check            # tests everything echo asks of them
 bun run local:models:stop

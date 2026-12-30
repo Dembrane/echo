@@ -3,7 +3,7 @@ title: Lokaal ontwikkelen
 description: dembrane op je eigen machine draaien. Eén setupcommando met Postgres in Docker, of mprocs met een native Postgres, de poorten van elk proces, wat de lokale modus anders doet, en de commando's die je elke dag gebruikt.
 audience: developer-internal
 generated_by: docs generator
-source_hash: sha256:9795f417149c9d9df90ec13bc4f72e320411bf57141870754db80aa28bd7c2a5
+source_hash: sha256:dde289a227b260722bbe65ca64428ef960df35bf0e39e3fef5e374ecfcd21ee0
 ---
 
 # Lokaal ontwikkelen
@@ -11,6 +11,30 @@ source_hash: sha256:9795f417149c9d9df90ec13bc4f72e320411bf57141870754db80aa28bd7
 Je hebt twee dingen nodig die draaien: het platform (API en worker) op Postgres, en de frontend. Eén setupcommando brengt je daar.
 
 De bron van waarheid voor deze stappen is `dembrane/platform/README.md`. Zijn deze pagina en de README het oneens, dan heeft de README gelijk.
+
+## Op een Mac, in één stap
+
+Dit is voor iedereen in het team, ook als je geen code schrijft. Je hebt een Mac met een Apple-chip nodig, macOS 15 of nieuwer, 30 GB vrije schijfruimte en liefst 16 GB geheugen. De AI draait op je Mac.
+
+1. Installeer [Homebrew](https://brew.sh): kopieer de regel op die pagina naar de app Terminal.
+2. Haal de code op, bijvoorbeeld met [GitHub Desktop](https://desktop.github.com): kloon `Dembrane/echo`.
+3. Kies in GitHub Desktop **Repository** en dan **Open in Terminal**, en draai:
+
+```sh
+./dembrane/platform/scripts/mac.sh
+```
+
+De eerste keer installeert dit wat ontbreekt en downloadt het ongeveer 4 GB aan modellen. Docker kan je een paar vragen stellen. Aan het eind opent je browser, en Terminal toont een e-mailadres en een wachtwoord om mee in te loggen. Ze werken alleen op je Mac.
+
+Draai dezelfde regel om dembrane later weer te starten. Stoppen doe je zo:
+
+```sh
+cd dembrane/platform && bun run stop
+```
+
+Je projecten blijven bewaard. Als een nieuwe versie de database wijzigt, bewaart `start` eerst een kopie in `dembrane/platform/.data/backups`.
+
+Gaat er iets mis, dan zegt de laatste regel wat je moet doen. Het log van elk onderdeel staat in `dembrane/platform/.data/run`.
 
 ## De snelle manier: Postgres in Docker
 
@@ -33,7 +57,7 @@ pnpm participant:dev # portal op :5174
 `bun run setup` doet vijf dingen:
 
 1. Het kopieert `.env.example` naar `.env.local` als dat bestand ontbreekt, en voegt een gegenereerde `AUTH_SECRET` en `INVITE_HASH_SECRET` toe.
-2. Het draait `bun install`.
+2. Het draait `bun install`. Heeft het net `.env.local` gemaakt en kan je computer de modellen draaien, dan stelt het ook `LOCAL_AI=local` in.
 3. Het start Postgres met `docker compose up -d --wait db`.
 4. Het past de migraties toe.
 5. Het vult de standaardonderwerpen voor verificatie.
@@ -75,7 +99,7 @@ Stel `LOCAL_AI` in in `.env.local` en herstart de API en de worker. Het werkt al
 
 | Waarde | Wat de AI draait | Je hebt ook nodig |
 |---|---|---|
-| `local` | Modellen op je eigen machine. Er gaat geen opname of transcript naar een AI-aanbieder. | Docker en een NVIDIA-kaart met 8 GB |
+| `local` | Modellen op je eigen machine. Er gaat geen opname of transcript naar een AI-aanbieder. | Een Mac met een Apple-chip, of Docker en een NVIDIA-kaart met 8 GB |
 | `scaleway` | Scaleway. Kost tegoed. | `LLM_API_KEY` |
 | `google` | Google Vertex AI. | `LLM_VERTEX_PROJECT` en een Google-login |
 
@@ -87,6 +111,7 @@ De modus bepaalt de aanbieder, het adres en de modellen. Haal die instellingen u
 
 ```sh
 cd dembrane/platform
+bun run local:check         # zegt of deze computer ze kan draaien
 bun run local:models        # downloadt de eerste keer ongeveer 4 GB en start ze dan
 bun run ai:check            # test alles wat dembrane van ze vraagt
 bun run local:models:stop
@@ -101,7 +126,8 @@ Goed om te weten:
 - Bouw na het wisselen van modus elke kaart opnieuw. Kaarten van een ander model passen niet.
 - De API haalt ook openbare prijslijsten en wisselkoersen op. In die verzoeken zitten geen projectgegevens.
 - Een paar ontwikkelscripts, zoals de Popcorn-eval, werken alleen met Google. Ze weigeren te draaien in de modi `local` en `scaleway`.
-- Macs en AMD-kaarten worden nog niet ondersteund. Gebruik daar `scaleway` of `google`.
+- Macs met een Intel-chip en AMD-kaarten worden niet ondersteund. Gebruik daar `scaleway` of `google`.
+- Op een Mac draaien de modellen buiten Docker, omdat Docker de grafische chip van Apple niet kan gebruiken.
 
 Voor alle modelinstellingen, zie [configuratie en aanbieders van taalmodellen](../developer-external/configuration-and-llm-providers.nl-NL.md).
 
@@ -111,6 +137,7 @@ Vanuit `dembrane/platform`:
 
 | Commando | Wat het doet |
 |---|---|
+| `bun run start`, `bun run stop` | Start alles: Postgres, de modellen, de API, de worker, het dashboard en het portal. Stopt wat het heeft gestart. |
 | `bun run check` | Lint, types, de laagregel en de tests. Draai het voordat je pusht. |
 | `bun run test` | De tests, parallel. |
 | `bun run format` | Verbetert lint en opmaak met Biome. |

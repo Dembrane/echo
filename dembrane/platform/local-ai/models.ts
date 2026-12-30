@@ -2,67 +2,24 @@
 /**
  * Runs the local models: downloads what is missing, starts the server, waits until all answer.
  *   bun run local:models
+ *   bun run local:models:stop
  */
-import { createWriteStream } from "node:fs";
-import { mkdir, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { fetchFile } from "./download";
+import { judge, thisMachine } from "./machine";
 import models from "./models.json";
-
-export interface ModelFile {
-  readonly file: string;
-  readonly url: string;
-  readonly sha256: string;
-}
+import { LOG, startNative, stopNative } from "./native";
 
 const HERE = import.meta.dir;
 const ADDRESS = "http://localhost:9292";
+const COMPOSE = ["docker", "compose", "-f", join(HERE, "compose.yml")];
+const mac = process.platform === "darwin";
 const say = (line: string) => process.stdout.write(`${line}\n`);
 
-async function sha256Of(path: string): Promise<string> {
-  const hash = new Bun.CryptoHasher("sha256");
-  for await (const piece of Bun.file(path).stream()) hash.update(piece);
-  return hash.digest("hex");
+function docker(args: string[], failure: string) {
+  const r = Bun.spawnSync([...COMPOSE, ...args], { stdout: "inherit", stderr: "inherit" });
+  if (r.exitCode !== 0) throw new Error(failure);
 }
-
-/** Downloads one model unless a verified copy is there. A cut-off download continues where it stopped. */
-export async function fetchModel(
-  m: ModelFile,
-  dir: string,
-  fetcher: typeof fetch = fetch,
-): Promise<"present" | "downloaded"> {
-  const path = join(dir, m.file);
-  if ((await Bun.file(path).exists()) && (await sha256Of(path)) === m.sha256) return "present";
-  await mkdir(dir, { recursive: true });
-  const part = `${path}.part`;
-  const have = (await Bun.file(part).exists()) ? Bun.file(part).size : 0;
-  const res = await fetcher(m.url, have ? { headers: { range: `bytes=${have}-` } } : {});
-  // 416: the part already holds the whole file.
-  if (res.status !== 416) {
-    if (!res.ok || !res.body) throw new Error(`${m.file}: the server answered ${res.status}`);
-    const out = createWriteStream(part, { flags: res.status === 206 ? "a" : "w" });
-    const failed = new Promise<never>((_, reject) => out.once("error", reject));
-    // Waited for below; without this an early disk error also prints a raw crash.
-    failed.catch(() => {});
-    for await (const piece of res.body)
-      if (!out.write(piece)) await Promise.race([new Promise((r) => out.once("drain", r)), failed]);
-    await Promise.race([new Promise<void>((r) => out.end(r)), failed]);
-  }
-  if ((await sha256Of(part)) !== m.sha256) {
-    await rm(part, { force: true });
-    await rm(path, { force: true });
-    throw new Error(`${m.file}: the download does not match its checksum, so it was removed`);
-  }
-  await rename(part, path);
-  return "downloaded";
-}
-
-const works = (cmd: string[]) => {
-  try {
-    return Bun.spawnSync(cmd, { stdout: "ignore", stderr: "ignore" }).exitCode === 0;
-  } catch {
-    return false;
-  }
-};
 
 async function ready(): Promise<number> {
   try {
@@ -74,33 +31,43 @@ async function ready(): Promise<number> {
   }
 }
 
-async function main() {
-  if (!works(["docker", "info"])) throw new Error("Docker is not running. Start it and try again.");
-  if (!works(["nvidia-smi"]))
-    throw new Error(
-      "No NVIDIA card found. Local models need one with 8 GB; use LOCAL_AI=scaleway or google instead.",
-    );
+export async function startModels(): Promise<void> {
+  if ((await ready()) === models.length) {
+    say(`Models already run at ${ADDRESS}/v1`);
+    return;
+  }
+  const machine = thisMachine();
+  const verdict = judge(machine);
+  if (verdict.fit === "no") throw new Error(verdict.notes.join(" "));
+  if (!mac && !machine.dockerRuns)
+    throw new Error("Docker is not running. Start it and try again.");
   for (const m of models) {
     say(`${m.file}: checking`);
-    say(`${m.file}: ${await fetchModel(m, join(HERE, "models"))}`);
+    say(`${m.file}: ${await fetchFile(m, join(HERE, "models"))}`);
   }
-  const compose = ["docker", "compose", "-f", join(HERE, "compose.yml"), "up", "-d"];
-  if (Bun.spawnSync(compose, { stdout: "inherit", stderr: "inherit" }).exitCode !== 0)
-    throw new Error("Docker could not start the models; its message is above.");
+  if (mac) await startNative();
+  else docker(["up", "-d"], "Docker could not start the models; its message is above.");
   const until = Date.now() + 180_000;
   let n = 0;
   while (Date.now() < until) {
     n = await ready();
-    if (n === models.length) return say(`${n} models ready at ${ADDRESS}/v1`);
+    if (n === models.length) {
+      say(`${n} models ready at ${ADDRESS}/v1`);
+      return;
+    }
     await Bun.sleep(1_000);
   }
-  throw new Error(
-    `${n} of ${models.length} models started in 3 minutes. See: docker compose -f local-ai/compose.yml logs`,
-  );
+  const log = mac ? LOG : "docker compose -f local-ai/compose.yml logs";
+  throw new Error(`${n} of ${models.length} models started in 3 minutes. See: ${log}`);
+}
+
+export async function stopModels(): Promise<void> {
+  if (mac) await stopNative();
+  else docker(["down"], "Docker could not stop the models; its message is above.");
 }
 
 if (import.meta.main)
-  main().catch((err) => {
+  (process.argv[2] === "stop" ? stopModels() : startModels()).catch((err) => {
     process.stderr.write(`${(err as Error).message}\n`);
     process.exit(1);
   });
