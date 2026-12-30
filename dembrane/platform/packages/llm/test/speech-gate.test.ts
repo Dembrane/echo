@@ -183,3 +183,28 @@ test("with every background place busy a live request still starts at once", asy
   for (const r of releases.splice(0)) r();
   await Promise.all([...background, live]);
 });
+
+test("without a budget per minute, the places in flight, the order and a pause still count", async () => {
+  const gate = new SpeechGate({ secondsPerMinute: 0, concurrency: 1 });
+  const order: string[] = [];
+  let release!: () => void;
+  const hold = new Promise<void>((r) => (release = r));
+  const first = gate.run(3600, "upload", async () => {
+    order.push("first");
+    await hold;
+  });
+  const upload = gate.run(3600, "upload", async () => void order.push("upload"));
+  const live = gate.run(30, "live", async () => void order.push("live"));
+  await tick();
+  expect(order).toEqual(["first"]);
+  release();
+  await Promise.all([first, upload, live]);
+  expect(order).toEqual(["first", "live", "upload"]);
+
+  gate.pause(40);
+  const paused = gate.run(30, "live", async () => void order.push("after the pause"));
+  await tick();
+  expect(order).toHaveLength(3);
+  await paused;
+  expect(order.at(-1)).toBe("after the pause");
+});

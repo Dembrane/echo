@@ -11,7 +11,7 @@ export type SpeechPriority = "live" | "final" | "upload";
 const RANK: Record<SpeechPriority, number> = { live: 0, final: 1, upload: 2 };
 
 export interface SpeechGateOptions {
-  /** Audio seconds the provider takes per minute for this process; 0 turns the pacing off. */
+  /** Audio seconds the provider takes per minute for this process; 0 sets no such limit, the rest still applies. */
   readonly secondsPerMinute: number;
   /** Requests in flight at once. */
   readonly concurrency?: number;
@@ -67,7 +67,6 @@ export class SpeechGate {
 
   /** Runs `fn` once the budget, the concurrency and the priority order allow it. */
   async run<T>(seconds: number, priority: SpeechPriority, fn: () => Promise<T>): Promise<T> {
-    if (this.limit <= 0) return fn();
     await new Promise<void>((go) => {
       this.waiting.push({ seconds, priority, order: this.order++, go });
       this.pump();
@@ -122,7 +121,7 @@ export class SpeechGate {
       const live = this.sent.reduce((n, s) => n + (s.live ? s.seconds : 0), 0);
       const needed = next.priority === "live" ? used : used + Math.max(live, this.liveFloor);
       // A request bigger than the whole budget still goes when the window is empty.
-      if (used > 0 && needed + next.seconds > this.limit)
+      if (this.limit > 0 && used > 0 && needed + next.seconds > this.limit)
         return this.wakeAt((this.sent[0]?.at ?? t) + this.window + 1);
       this.waiting.shift();
       if (next.priority === "live") this.liveFloor = Math.max(this.liveFloor, next.seconds);
