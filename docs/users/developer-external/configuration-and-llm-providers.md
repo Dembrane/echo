@@ -1,6 +1,6 @@
 ---
 title: Configuration & LLM providers
-description: How dembrane reads its settings, which ones a self-hoster must set, and the one language model provider it supports, Google Vertex AI.
+description: How dembrane reads its settings, which ones a self-hoster must set, and how to choose between Google Vertex AI and an OpenAI-style server for the language models.
 audience: developer-external
 generated_by: docs generator
 ---
@@ -10,7 +10,7 @@ generated_by: docs generator
 This page is for people who run dembrane themselves. Two things to know first:
 
 - Every setting is an environment variable, declared once in `dembrane/platform/packages/config/src/schema.ts`. That file is the full list, with a description of each key.
-- Language models run on Google Vertex AI only. You cannot bring another provider through configuration.
+- Language models run on Google Vertex AI by default. You can use an OpenAI-style server instead, such as Scaleway or your own.
 
 ## How a value is resolved
 
@@ -65,9 +65,9 @@ Also useful:
 
 ## Language models
 
-dembrane supports one provider: Google Vertex AI. Transcription, summaries, Ask, reports and analysis all call it.
+Transcription, summaries, Ask, reports and analysis all call the provider you set in `LLM_PROVIDER`: `vertex` (the default) or `openai-compatible`.
 
-### What you set
+### Google Vertex AI
 
 | Variable | Default | What it is |
 |---|---|---|
@@ -83,11 +83,35 @@ dembrane supports one provider: Google Vertex AI. Transcription, summaries, Ask,
 
 ### Credentials
 
-There is no API key setting for models. The code passes a project and a location, and Google's application default credentials do the rest: a key file, gcloud's file, or a metadata server.
+Vertex needs no API key. The code passes a project and a location, and Google's application default credentials do the rest: a key file, gcloud's file, or a metadata server.
+
+### An OpenAI-style server
+
+| Variable | What it is |
+|---|---|
+| `LLM_PROVIDER` | `openai-compatible` |
+| `LLM_PROVIDERS` | `scaleway`. The code uses this name for every OpenAI-style server. Set it, so that a Google key on the same machine does not add Google. |
+| `LLM_BASE_URL` | The address, such as `https://api.scaleway.ai/v1`. |
+| `LLM_API_KEY` | The key. A secret. |
+| `LLM_COMPAT_TEXT_FAST`, `LLM_COMPAT_MULTI_MODAL_FAST`, `LLM_COMPAT_MULTI_MODAL_PRO` | The models of the three groups below. |
+| `LLM_COMPAT_EMBEDDING_MODEL` | The embedding model. It must return at least 768 values. |
+| `LLM_SCALEWAY_TRANSCRIPTION_MODELS`, `LLM_SCALEWAY_FAST_MODELS`, `LLM_SCALEWAY_SMART_MODELS` | The models an organisation can choose from. The first is the default. |
+| `AGENTIC_LOOKUP_MODEL` | `off`, unless your server has the lookup model. |
+| `TRANSCRIPTION_PROFILE` | `dembrane-26-12-own-models` for models that are not Scaleway's. |
+| `LLM_MODEL_LIMITS` | The token limits of your models, as `model=input/total/answer`. |
+
+Only Scaleway is used in production. Test any other server before you rely on it. The test sends made-up text and a sample recording:
+
+```sh
+cd dembrane/platform
+AI_CHECK_KEY=<key> bun run ai:check --url <address> --chat <model> --speech <model> --embedding <model> --limits <input/total/answer>
+```
+
+To run models on a developer's machine, use [`LOCAL_AI`](../developer-internal/local-development.md) instead.
 
 ### Groups
 
-A feature asks for a group, never for a model name. Each group is a comma-separated list of Vertex model ids, tried in order.
+A feature asks for a group, never for a model name. Each group is a comma-separated list of model ids, tried in order.
 
 | Use | Group |
 |---|---|
@@ -106,8 +130,8 @@ Inside a group, each model gets 2 attempts before the next one is tried. Only ra
 
 ### What you cannot change
 
-- The provider. There is no setting for OpenAI, Azure, a local model or any other provider, and no code path for one.
-- You can choose which Vertex models each group uses, and which Google Cloud project and location they run in. That is all.
+- A provider that is neither Vertex AI nor an OpenAI-style server.
+- The jobs each group does.
 
 To use your own assistant with dembrane data, connect it over [MCP](./mcp-and-byo-llm.md). The assistant then brings its own model and reads dembrane through tools.
 

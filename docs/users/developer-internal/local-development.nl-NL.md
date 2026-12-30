@@ -3,7 +3,7 @@ title: Lokaal ontwikkelen
 description: dembrane op je eigen machine draaien. Eén setupcommando met Postgres in Docker, of mprocs met een native Postgres, de poorten van elk proces, wat de lokale modus anders doet, en de commando's die je elke dag gebruikt.
 audience: developer-internal
 generated_by: docs generator
-source_hash: sha256:e04414721b705ff9d1c09c787991a39a53e9da93a1e1e0422863e84927bc7a41
+source_hash: sha256:9795f417149c9d9df90ec13bc4f72e320411bf57141870754db80aa28bd7c2a5
 ---
 
 # Lokaal ontwikkelen
@@ -69,7 +69,41 @@ Een vijfde proces, `migrate`, start niet vanzelf. Selecteer het en druk op `s` n
 - Worden cookies niet als secure gemarkeerd, omdat lokaal op gewoon `http` draait.
 - Mogen webhooks naar privéadressen gaan, zodat je er een kunt richten op een server op je eigen machine.
 
-Functies met een taalmodel (transcriptie, samenvattingen, chat, rapporten) roepen Google Vertex AI aan met de application default credentials van Google. `LLM_VERTEX_PROJECT` noemt het Google Cloud-project dat wordt gefactureerd. Het heeft geen standaard: stel het in in `.env.local`, anders starten de API en de worker niet. Zie [configuratie en aanbieders van taalmodellen](../developer-external/configuration-and-llm-providers.nl-NL.md).
+## Kies welke AI je gebruikt
+
+Stel `LOCAL_AI` in in `.env.local` en herstart de API en de worker. Het werkt alleen met `APP_ENV=local`.
+
+| Waarde | Wat de AI draait | Je hebt ook nodig |
+|---|---|---|
+| `local` | Modellen op je eigen machine. Er gaat geen opname of transcript naar een AI-aanbieder. | Docker en een NVIDIA-kaart met 8 GB |
+| `scaleway` | Scaleway. Kost tegoed. | `LLM_API_KEY` |
+| `google` | Google Vertex AI. | `LLM_VERTEX_PROJECT` en een Google-login |
+
+Zonder `LOCAL_AI` gebruikt lokaal draaien de aanbieder uit `LLM_PROVIDER`: standaard Google Vertex AI, waarvoor `LLM_VERTEX_PROJECT` nodig is.
+
+De modus bepaalt de aanbieder, het adres en de modellen. Haal die instellingen uit `.env.local`: staan er nog, dan starten de API en de worker niet, en de fout noemt ze.
+
+### De modellen op je eigen machine draaien
+
+```sh
+cd dembrane/platform
+bun run local:models        # downloadt de eerste keer ongeveer 4 GB en start ze dan
+bun run ai:check            # test alles wat dembrane van ze vraagt
+bun run local:models:stop
+```
+
+Goed om te weten:
+
+- Antwoorden zijn zwakker en trager dan in productie. Gebruik het om te bouwen en te proberen, niet om kwaliteit te beoordelen.
+- Het model kan ongeveer 32.000 tokens tegelijk aan, zo'n 100.000 tekens. Chat en rapporten korten langere invoer in. Popcorn doet dat niet: het slaat een langer gesprek over, en laat spanningen en belanghebbenden weg als alle gesprekken samen langer zijn.
+- Popcorn, canvassen en kaarten kunnen minuten duren en mislukken soms door een zwak antwoord. Probeer het dan opnieuw.
+- De app zegt in deze modus nog steeds "Scaleway", omdat die elke server in OpenAI-stijl hetzelfde behandelt.
+- Bouw na het wisselen van modus elke kaart opnieuw. Kaarten van een ander model passen niet.
+- De API haalt ook openbare prijslijsten en wisselkoersen op. In die verzoeken zitten geen projectgegevens.
+- Een paar ontwikkelscripts, zoals de Popcorn-eval, werken alleen met Google. Ze weigeren te draaien in de modi `local` en `scaleway`.
+- Macs en AMD-kaarten worden nog niet ondersteund. Gebruik daar `scaleway` of `google`.
+
+Voor alle modelinstellingen, zie [configuratie en aanbieders van taalmodellen](../developer-external/configuration-and-llm-providers.nl-NL.md).
 
 ## Commando's die je gebruikt
 

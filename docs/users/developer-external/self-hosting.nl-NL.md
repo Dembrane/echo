@@ -3,7 +3,7 @@ title: dembrane zelf hosten
 description: Wat dembrane nodig heeft om te draaien, hoe de lokale opzet werkt, en wat niet is beschreven of niet wordt ondersteund voor wie het zelf host.
 audience: developer-external
 generated_by: docs generator
-source_hash: sha256:312dc2c1abb7380db3024750f6d2cc92f0eb117eaff4260bfc4026d7d0b55580
+source_hash: sha256:28a29feea529be5528dd9d1388c169610caf8708b7958c0aa972656f46f80dab
 ---
 
 # dembrane zelf hosten
@@ -67,7 +67,7 @@ Deze eisen komen uit de code.
 | Twee database-logins | `MIGRATION_DATABASE_URL` is de eigenaarslogin voor de migratietaak. `DATABASE_URL` is de runtime-login. Stel `APP_DB_ROLE` in en de migratietaak geeft die rol de rechten op de data. |
 | Objectopslag | Twee S3-compatibele buckets: bestanden (`FILES_S3_*`) en audio (`STORAGE_S3_*`). Buiten `local` en `test` weigeren de API en de worker te starten zonder beide. |
 | ffmpeg | Draai de media-app en stel `MEDIA_URL` in, met `MEDIA_AUTH=none` als die alleen binnen je cluster bereikbaar is. Of zet ffmpeg en ffprobe op de `PATH` van de API en de worker. Hun images bevatten geen ffmpeg. |
-| Taalmodellen | Een Google Cloud-project met Vertex AI, en application default credentials. Stel `LLM_VERTEX_PROJECT` in. |
+| Taalmodellen | Een Google Cloud-project met Vertex AI, en application default credentials. Stel `LLM_VERTEX_PROJECT` in. Of [een server in OpenAI-stijl](./configuration-and-llm-providers.nl-NL.md#een-server-in-openai-stijl). |
 | E-mail | SendGrid: `SENDGRID_API_KEY`, `SENDGRID_REGION`, `EMAIL_FROM`, `EMAIL_FROM_NAME`. |
 | Geheimen | `AUTH_SECRET` (minstens 32 tekens) en `INVITE_HASH_SECRET` (minstens 16). |
 | Publieke adressen | `API_PUBLIC_URL`, `DASHBOARD_URL`, `PORTAL_URL`. |
@@ -88,7 +88,7 @@ Elk van deze punten is de stand van de code vandaag, geen plan.
 
 - Er is geen recept dat het hele platform draait. Het compose-bestand start alleen Postgres. Er is geen compose-bestand, Helm-chart of installer voor alle vijf de apps, en de Terraform in `dembrane/infra` is voor de eigen cloudprojecten van dembrane.
 - Er is geen omgeving voor zelf hosten. `APP_ENV` moet `local`, `test`, `preview`, `staging` of `prod` zijn, en elk laadt de eigen waarden van dembrane. Die overschrijf je met omgevingsvariabelen. Met welke je begint, en de volledige lijst overschrijvingen, staat nergens beschreven.
-- Modellen draaien alleen op Vertex AI en e-mail alleen op SendGrid. Hoe je Vertex-inloggegevens buiten Google Cloud aanlevert, staat nergens beschreven.
+- Modellen draaien op Vertex AI of een server in OpenAI-stijl, en e-mail alleen op SendGrid. Hoe je Vertex-inloggegevens buiten Google Cloud aanlevert, staat nergens beschreven.
 - De eerste gebruiker wordt niet beschreven. Aanmelden vraagt een bevestigd e-mailadres, en e-mail vraagt SendGrid.
 - De eerste medewerker wordt niet beschreven. Medewerkersrechten worden gegeven met `bun run staff:access grant <email> --by <staff-email>`, wat een bestaande medewerker vraagt, en een nieuwe database heeft er geen.
 - De frontend verwacht de web-app. Geleverd door de web-app krijgt die de omgeving en de URL's tijdens het draaien. Op een andere manier geleverd, valt die voor een onbekende host terug op de eigen URL's van dembrane.

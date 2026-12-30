@@ -1,9 +1,9 @@
 ---
 title: Configuratie en LLM-aanbieders
-description: Hoe dembrane zijn instellingen leest, welke iemand die zelf host moet instellen, en de ene aanbieder van taalmodellen die het ondersteunt, Google Vertex AI.
+description: Hoe dembrane zijn instellingen leest, welke iemand die zelf host moet instellen, en hoe je voor de taalmodellen kiest tussen Google Vertex AI en een server in OpenAI-stijl.
 audience: developer-external
 generated_by: docs generator
-source_hash: sha256:fd591902855b7931db3a44608cc0237b54496dc91b7ead47755f5e28d098edcb
+source_hash: sha256:7960c9c58eb8513233e5d85b99625327e655f86e1edb3bf4476ca314979daa95
 ---
 
 # Configuratie en LLM-aanbieders
@@ -11,7 +11,7 @@ source_hash: sha256:fd591902855b7931db3a44608cc0237b54496dc91b7ead47755f5e28d098
 Deze pagina is voor mensen die dembrane zelf draaien. Twee dingen om eerst te weten:
 
 - Elke instelling is een omgevingsvariabele, één keer gedeclareerd in `dembrane/platform/packages/config/src/schema.ts`. Dat bestand is de volledige lijst, met een beschrijving van elke sleutel.
-- Taalmodellen draaien alleen op Google Vertex AI. Je kunt via configuratie geen andere aanbieder meebrengen.
+- Taalmodellen draaien standaard op Google Vertex AI. Je kunt in plaats daarvan een server in OpenAI-stijl gebruiken, zoals Scaleway of je eigen server.
 
 ## Hoe een waarde wordt bepaald
 
@@ -66,9 +66,9 @@ Ook handig:
 
 ## Taalmodellen
 
-dembrane ondersteunt één aanbieder: Google Vertex AI. Transcriptie, samenvattingen, Stel vraag, rapporten en analyse roepen die allemaal aan.
+Transcriptie, samenvattingen, Stel vraag, rapporten en analyse roepen allemaal de aanbieder aan die je instelt in `LLM_PROVIDER`: `vertex` (de standaard) of `openai-compatible`.
 
-### Wat je instelt
+### Google Vertex AI
 
 | Variabele | Standaard | Wat het is |
 |---|---|---|
@@ -84,11 +84,35 @@ dembrane ondersteunt één aanbieder: Google Vertex AI. Transcriptie, samenvatti
 
 ### Inloggegevens
 
-Er is geen instelling voor een API-sleutel voor modellen. De code geeft een project en een locatie door, en de application default credentials van Google doen de rest: een sleutelbestand, het bestand van gcloud, of een metadataserver.
+Vertex heeft geen API-sleutel nodig. De code geeft een project en een locatie door, en de application default credentials van Google doen de rest: een sleutelbestand, het bestand van gcloud, of een metadataserver.
+
+### Een server in OpenAI-stijl
+
+| Variabele | Wat het is |
+|---|---|
+| `LLM_PROVIDER` | `openai-compatible` |
+| `LLM_PROVIDERS` | `scaleway`. De code gebruikt deze naam voor elke server in OpenAI-stijl. Stel dit in, zodat een Google-sleutel op dezelfde machine Google niet toevoegt. |
+| `LLM_BASE_URL` | Het adres, zoals `https://api.scaleway.ai/v1`. |
+| `LLM_API_KEY` | De sleutel. Een geheim. |
+| `LLM_COMPAT_TEXT_FAST`, `LLM_COMPAT_MULTI_MODAL_FAST`, `LLM_COMPAT_MULTI_MODAL_PRO` | De modellen van de drie groepen hieronder. |
+| `LLM_COMPAT_EMBEDDING_MODEL` | Het embeddingmodel. Het moet minstens 768 waarden teruggeven. |
+| `LLM_SCALEWAY_TRANSCRIPTION_MODELS`, `LLM_SCALEWAY_FAST_MODELS`, `LLM_SCALEWAY_SMART_MODELS` | De modellen waaruit een organisatie kan kiezen. Het eerste is de standaard. |
+| `AGENTIC_LOOKUP_MODEL` | `off`, tenzij je server het opzoekmodel heeft. |
+| `TRANSCRIPTION_PROFILE` | `dembrane-26-12-own-models` voor modellen die niet van Scaleway zijn. |
+| `LLM_MODEL_LIMITS` | De tokenlimieten van je modellen, als `model=invoer/totaal/antwoord`. |
+
+Alleen Scaleway wordt in productie gebruikt. Test elke andere server voordat je erop vertrouwt. De test stuurt verzonnen tekst en een voorbeeldopname:
+
+```sh
+cd dembrane/platform
+AI_CHECK_KEY=<sleutel> bun run ai:check --url <adres> --chat <model> --speech <model> --embedding <model> --limits <invoer/totaal/antwoord>
+```
+
+Wil je modellen op de machine van een ontwikkelaar draaien, gebruik dan [`LOCAL_AI`](../developer-internal/local-development.nl-NL.md).
 
 ### Groepen
 
-Een functie vraagt om een groep, nooit om een modelnaam. Elke groep is een lijst Vertex-model-ID's gescheiden door komma's, in volgorde geprobeerd.
+Een functie vraagt om een groep, nooit om een modelnaam. Elke groep is een lijst model-ID's gescheiden door komma's, in volgorde geprobeerd.
 
 | Gebruik | Groep |
 |---|---|
@@ -107,8 +131,8 @@ Binnen een groep krijgt elk model 2 pogingen voordat het volgende wordt geprobee
 
 ### Wat je niet kunt wijzigen
 
-- De aanbieder. Er is geen instelling voor OpenAI, Azure, een lokaal model of een andere aanbieder, en geen codepad ervoor.
-- Je kunt kiezen welke Vertex-modellen elke groep gebruikt, en in welk Google Cloud-project en op welke locatie ze draaien. Meer niet.
+- Een aanbieder die geen Vertex AI en geen server in OpenAI-stijl is.
+- Welke taken elke groep doet.
 
 Wil je je eigen assistent met data van dembrane gebruiken, koppel die dan via [MCP](./mcp-and-byo-llm.nl-NL.md). De assistent brengt dan een eigen model mee en leest dembrane via tools.
 

@@ -68,7 +68,41 @@ A fifth process, `migrate`, does not start on its own. Select it and press `s` a
 - Cookies are not marked secure, because local runs on plain `http`.
 - Webhooks may target private addresses, so you can point one at a server on your machine.
 
-Language model features (transcription, summaries, chat, reports) call Google Vertex AI with Google application default credentials. `LLM_VERTEX_PROJECT` names the Google Cloud project that is billed. It has no default: set it in `.env.local`, or the API and worker do not start. See [configuration and language model providers](../developer-external/configuration-and-llm-providers.md).
+## Choose which AI you use
+
+Set `LOCAL_AI` in `.env.local` and restart the API and the worker. It works only with `APP_ENV=local`.
+
+| Value | What runs the AI | You also need |
+|---|---|---|
+| `local` | Models on your own machine. No recording or transcript goes to an AI provider. | Docker and an NVIDIA card with 8 GB |
+| `scaleway` | Scaleway. Costs credits. | `LLM_API_KEY` |
+| `google` | Google Vertex AI. | `LLM_VERTEX_PROJECT` and a Google login |
+
+Without `LOCAL_AI`, local runs use the provider in `LLM_PROVIDER`: Google Vertex AI by default, which needs `LLM_VERTEX_PROJECT`.
+
+The mode decides the provider, the address and the models. Remove those settings from `.env.local`: if any are left, the API and the worker do not start, and the error names them.
+
+### Run the models on your machine
+
+```sh
+cd dembrane/platform
+bun run local:models        # downloads about 4 GB the first time, then starts them
+bun run ai:check            # tests everything dembrane asks of them
+bun run local:models:stop
+```
+
+Good to know:
+
+- Answers are weaker and slower than in production. Use it to build and try things, not to judge quality.
+- The model holds about 32,000 tokens at once, roughly 100,000 characters. Chat and reports shorten longer input. Popcorn does not: it skips a longer conversation, and leaves out tensions and stakeholders when all conversations together are longer.
+- Popcorn, canvases and maps can take minutes, and sometimes fail on a weak answer. Try again.
+- The app still says "Scaleway" in this mode, because it treats every OpenAI-style server the same way.
+- After you switch modes, build each map again. Maps made with another model do not match.
+- The API also fetches public price lists and exchange rates. Those requests hold no project data.
+- A few developer scripts, such as the Popcorn eval, only work with Google. They refuse to run in the `local` and `scaleway` modes.
+- Macs and AMD cards are not supported yet. Use `scaleway` or `google` there.
+
+For all model settings, see [configuration and language model providers](../developer-external/configuration-and-llm-providers.md).
 
 ## Commands you will use
 

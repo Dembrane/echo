@@ -66,7 +66,7 @@ These requirements come from the code.
 | Two database logins | `MIGRATION_DATABASE_URL` is the owner login for the migrate job. `DATABASE_URL` is the runtime login. Set `APP_DB_ROLE` and the migrate job grants that role its data rights. |
 | Object storage | Two S3-compatible buckets: files (`FILES_S3_*`) and audio (`STORAGE_S3_*`). Outside `local` and `test`, the API and the worker refuse to start without both. |
 | ffmpeg | Run the media app and set `MEDIA_URL`, with `MEDIA_AUTH=none` when it is reachable only inside your cluster. Or put ffmpeg and ffprobe on the `PATH` of the API and the worker. Their images do not contain ffmpeg. |
-| Language models | A Google Cloud project with Vertex AI, and application default credentials. Set `LLM_VERTEX_PROJECT`. |
+| Language models | A Google Cloud project with Vertex AI, and application default credentials. Set `LLM_VERTEX_PROJECT`. Or [an OpenAI-style server](./configuration-and-llm-providers.md#an-openai-style-server). |
 | Email | SendGrid: `SENDGRID_API_KEY`, `SENDGRID_REGION`, `EMAIL_FROM`, `EMAIL_FROM_NAME`. |
 | Secrets | `AUTH_SECRET` (at least 32 characters) and `INVITE_HASH_SECRET` (at least 16). |
 | Public addresses | `API_PUBLIC_URL`, `DASHBOARD_URL`, `PORTAL_URL`. |
@@ -87,7 +87,7 @@ Each of these is the state of the code today, not a plan.
 
 - No recipe runs the whole platform. The compose file starts Postgres only. There is no compose file, Helm chart or installer for all five apps, and the Terraform in `dembrane/infra` is for dembrane's own cloud projects.
 - There is no self-hosted environment. `APP_ENV` must be `local`, `test`, `preview`, `staging` or `prod`, and each loads dembrane's own values. You override them with environment variables. Which one to start from, and the full list of overrides, is not written down.
-- Models run on Vertex AI only and email on SendGrid only. How to supply Vertex credentials outside Google Cloud is not written down.
+- Models run on Vertex AI or an OpenAI-style server, and email on SendGrid only. How to supply Vertex credentials outside Google Cloud is not written down.
 - The first user is not described. Sign-up needs a verified email, and email needs SendGrid.
 - The first staff member is not described. Staff rights are granted with `bun run staff:access grant <email> --by <staff-email>`, which needs an existing staff member, and a fresh database has none.
 - The frontend expects the web app. Served by the web app, it gets its environment and URLs at run time. Served any other way, it falls back to dembrane's own URLs for a host it does not know.
