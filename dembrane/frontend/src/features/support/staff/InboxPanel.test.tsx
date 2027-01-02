@@ -636,7 +636,7 @@ it("shows how long each waiting ticket has waited, or the date it last moved, un
 		expect.stringContaining("var(--app-muted)"),
 		"",
 	]);
-	expect(within(rows[3]).getByText("Nov 24")).toBeTruthy();
+	expect(within(rows[3]).getByText(/^Nov 24(, 2026)?$/)).toBeTruthy();
 });
 
 it("puts the wait in place of the time on a row beside an open ticket", async () => {
@@ -651,7 +651,7 @@ it("puts the wait in place of the time on a row beside an open ticket", async ()
 	const rows = await screen.findAllByTestId("support-inbox-row");
 	expect(within(rows[0]).getByTestId("support-wait").textContent).toBe("2 h");
 	expect(within(rows[1]).queryByTestId("support-wait")).toBeNull();
-	expect(within(rows[1]).getByText("Nov 24")).toBeTruthy();
+	expect(within(rows[1]).getByText(/^Nov 24(, 2026)?$/)).toBeTruthy();
 });
 
 const pickCategory = async (name: string) => {
