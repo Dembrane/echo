@@ -6,6 +6,7 @@ import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
 import {
+	useGroupingTagCategories,
 	useProjectById,
 	useVerificationTopicsQuery,
 } from "@/components/project/hooks";
@@ -36,6 +37,7 @@ export const PortalEditorRoute = () => {
 		[],
 	);
 	const projectQuery = useProjectById({ projectId: projectId ?? "", query });
+	const tagCategories = useGroupingTagCategories(projectId ?? "");
 	const wantsTopics = section === "verify";
 	const topicsQuery = useVerificationTopicsQuery(projectId);
 
@@ -66,6 +68,7 @@ export const PortalEditorRoute = () => {
 						option={option}
 						readOnly={readOnly}
 						tags={(projectQuery.data?.tags ?? []) as ProjectTag[]}
+						tagCategories={tagCategories}
 						verificationTopics={topicsQuery.data}
 						isVerificationTopicsLoading={topicsQuery.isLoading}
 					/>

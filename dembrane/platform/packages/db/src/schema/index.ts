@@ -2819,6 +2819,8 @@ export const project = pgTable(
     deleted_at: timestamp({ withTimezone: true, mode: "string" }),
     directus_user_id: uuid(),
     enable_ai_title_and_tags: boolean().default(false),
+    // Whether participants see one question per tag category instead of one list of tags.
+    tag_categories_enabled: boolean().notNull().default(false),
     get_reply_mode: varchar({ length: 255 }).default("summarize"),
     get_reply_prompt: text(),
     id: uuid().primaryKey().notNull(),
@@ -3210,9 +3212,32 @@ export const usage_insight = pgTable("usage_insight", {
   message_id: varchar({ length: 255 }).default(sql`NULL`),
 });
 
+// A host's grouping of tags. Conversations never point at a category, so switching the
+// grouping off, or deleting a category, leaves every tagged conversation as it was.
+export const project_tag_category = pgTable(
+  "project_tag_category",
+  {
+    created_at: timestamp({ withTimezone: true, mode: "string" }).default(sql`CURRENT_TIMESTAMP`),
+    id: uuid().primaryKey().notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    project_id: uuid().notNull(),
+    sort: integer(),
+    updated_at: timestamp({ withTimezone: true, mode: "string" }).default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table): PgTableExtraConfigValue[] => [
+    foreignKey({
+      columns: [table.project_id],
+      foreignColumns: [project.id],
+      name: "project_tag_category_project_id_foreign",
+    }).onDelete("cascade"),
+    index("project_tag_category_project_id_index").on(table.project_id),
+  ],
+);
+
 export const project_tag = pgTable(
   "project_tag",
   {
+    category_id: uuid(),
     created_at: timestamp({ withTimezone: true, mode: "string" }).default(sql`CURRENT_TIMESTAMP`),
     id: uuid().primaryKey().notNull(),
     project_id: uuid().notNull(),
@@ -3226,6 +3251,11 @@ export const project_tag = pgTable(
       foreignColumns: [project.id],
       name: "project_tag_project_id_foreign",
     }).onDelete("cascade"),
+    foreignKey({
+      columns: [table.category_id],
+      foreignColumns: [project_tag_category.id],
+      name: "project_tag_category_id_foreign",
+    }).onDelete("set null"),
   ],
 );
 

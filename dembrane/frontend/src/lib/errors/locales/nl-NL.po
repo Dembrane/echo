@@ -1555,6 +1555,11 @@ msgstr "We konden deze inschrijving niet vinden. Mogelijk ben je al uitgeschreve
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/tag.ts
+msgid "error.tag.category_not_found"
+msgstr "We konden deze tagcategorie niet vinden. Misschien is ze verwijderd."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/tag.ts
 msgid "error.tag.not_found"
 msgstr "We konden deze tag niet vinden. Mogelijk is deze verwijderd."
 

@@ -1,9 +1,10 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { isUuid } from "../storage";
 
-const { project_tag, workspace, org, directus_users, billing_account, conversation_reply } = schema;
+const { project_tag, project_tag_category, workspace, org } = schema;
+const { directus_users, billing_account, conversation_reply } = schema;
 
 /** The rows the portal's project page reads besides the project itself. */
 export function portalStore(db: Db) {
@@ -25,14 +26,28 @@ export function portalStore(db: Db) {
         .orderBy(asc(conversation_reply.date_created), asc(conversation_reply.id));
     },
 
-    /** `tags.id, tags.created_at, tags.text` with Directus's default o2m order (by id). */
+    /** In the host's order, which matters for tags such as age groups. */
     async projectTags(projectId: string) {
       if (!isUuid(projectId)) return [];
       return db
-        .select({ id: project_tag.id, created_at: project_tag.created_at, text: project_tag.text })
+        .select({
+          id: project_tag.id,
+          created_at: project_tag.created_at,
+          text: project_tag.text,
+          category_id: project_tag.category_id,
+        })
         .from(project_tag)
         .where(eq(project_tag.project_id, projectId))
-        .orderBy(asc(project_tag.id));
+        .orderBy(sql`${project_tag.sort} asc nulls last`, asc(project_tag.id));
+    },
+
+    async tagCategories(projectId: string) {
+      if (!isUuid(projectId)) return [];
+      return db
+        .select({ id: project_tag_category.id, name: project_tag_category.name })
+        .from(project_tag_category)
+        .where(eq(project_tag_category.project_id, projectId))
+        .orderBy(sql`${project_tag_category.sort} asc nulls last`, asc(project_tag_category.id));
     },
 
     /** fetch_cascade_rows: the workspace (not deleted), its org (not deleted) and the legacy owner. */

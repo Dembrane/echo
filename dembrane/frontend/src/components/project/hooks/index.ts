@@ -267,12 +267,14 @@ export const createProjectTag = async (payload: {
 	projectId: string;
 	text: string;
 	sort?: number;
+	categoryId?: string;
 }) => {
 	const res = await fetch(`${API_BASE_URL}/v2/bff/tags`, {
 		body: JSON.stringify({
 			project_id: payload.projectId,
 			sort: payload.sort,
 			text: payload.text,
+			...(payload.categoryId && { category_id: payload.categoryId }),
 		}),
 		credentials: "include",
 		headers: { "Content-Type": "application/json" },
@@ -295,8 +297,10 @@ export const useCreateProjectTagMutation = () => {
 			};
 			text: string;
 			sort?: number;
+			categoryId?: string;
 		}) =>
 			createProjectTag({
+				categoryId: payload.categoryId,
 				projectId: payload.project_id.id,
 				sort: payload.sort,
 				text: payload.text,
@@ -328,6 +332,95 @@ export const useReorderProjectTagsMutation = () =>
 			return (await res.json()) as ProjectTag[];
 		},
 	});
+
+const tagCategoriesRequest = async <T>(
+	path: string,
+	method: "GET" | "POST" | "PATCH" | "DELETE",
+	body?: unknown,
+): Promise<T> => {
+	const res = await fetch(`${API_BASE_URL}/v2/bff/${path}`, {
+		body: body === undefined ? undefined : JSON.stringify(body),
+		credentials: "include",
+		headers: { "Content-Type": "application/json" },
+		method,
+	});
+	if (!res.ok) {
+		const data = await res.json().catch(() => ({}));
+		throw new ApiRequestError(res.status, data);
+	}
+	return (await res.json()) as T;
+};
+
+export const useTagCategoriesQuery = (projectId: string, enabled = true) =>
+	useQuery({
+		enabled: enabled && !!projectId,
+		queryFn: () =>
+			tagCategoriesRequest<ProjectTagCategory[]>(
+				`tag-categories?project_id=${encodeURIComponent(projectId)}`,
+				"GET",
+			),
+		queryKey: ["projects", projectId, "tagCategories"],
+	});
+
+/** The categories to group a picker by: null while the project does not group its tags. */
+export const useGroupingTagCategories = (projectId: string) => {
+	const projectQuery = useProjectById({
+		projectId,
+		query: { fields: ["id", "tag_categories_enabled"] },
+	});
+	const enabled = !!projectQuery.data?.tag_categories_enabled;
+	const categoriesQuery = useTagCategoriesQuery(projectId, enabled);
+	return enabled ? (categoriesQuery.data ?? null) : null;
+};
+
+export type TagCategoryChange =
+	| { type: "create"; name: string }
+	| { type: "rename"; categoryId: string; name: string }
+	| { type: "reorder"; categoryIds: string[] }
+	| { type: "delete"; categoryId: string }
+	| { type: "moveTag"; tagId: string; categoryId: string | null };
+
+/** Every change to a project's categories, including which one a tag is in. */
+export const useTagCategoryMutation = (projectId: string) => {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (change: TagCategoryChange) => {
+			switch (change.type) {
+				case "create":
+					return tagCategoriesRequest("tag-categories", "POST", {
+						name: change.name,
+						project_id: projectId,
+					});
+				case "rename":
+					return tagCategoriesRequest(
+						`tag-categories/${change.categoryId}`,
+						"PATCH",
+						{ name: change.name },
+					);
+				case "reorder":
+					return tagCategoriesRequest("tag-categories/reorder", "POST", {
+						category_ids: change.categoryIds,
+						project_id: projectId,
+					});
+				case "delete":
+					return tagCategoriesRequest(
+						`tag-categories/${change.categoryId}`,
+						"DELETE",
+					);
+				case "moveTag":
+					return tagCategoriesRequest(`tags/${change.tagId}`, "PATCH", {
+						category_id: change.categoryId,
+					});
+			}
+		},
+		onError: (error: Error) => {
+			void notifyError(error);
+		},
+		// Awaited so the screen is never a step behind the change it just made.
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["projects", projectId] }),
+	});
+};
 
 export const useDeleteTagByIdMutation = () => {
 	const queryClient = useQueryClient();

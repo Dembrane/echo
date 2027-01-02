@@ -25,7 +25,13 @@ export interface PreviewLegal {
 
 interface Input {
 	values: PortalFormValues;
-	tags: readonly { id: string; text: string | null }[];
+	tags: readonly {
+		id: string;
+		text: string | null;
+		category_id?: string | null;
+	}[];
+	/** Only while the project groups its tags. */
+	tagCategories?: readonly ProjectTagCategory[] | null;
 	legal: PreviewLegal | null;
 	topics: VerificationTopicsResponse | undefined;
 	screen: PreviewScreen;
@@ -50,6 +56,7 @@ const cut = (s: string | null | undefined, max: number) =>
 export function buildPreviewMessage({
 	values,
 	tags,
+	tagCategories,
 	legal,
 	topics,
 	screen,
@@ -110,7 +117,19 @@ export function buildPreviewMessage({
 		tags: tags.slice(0, LIMITS.tags).map((tag) => ({
 			id: cut(tag.id, LIMITS.tagText),
 			text: cut(tag.text, LIMITS.tagText),
+			...(tagCategories &&
+				tag.category_id && {
+					category_id: cut(tag.category_id, LIMITS.tagText),
+				}),
 		})),
+		...(tagCategories && {
+			tag_categories: tagCategories
+				.slice(0, LIMITS.tagCategories)
+				.map((category) => ({
+					id: cut(category.id, LIMITS.tagText),
+					name: cut(category.name, LIMITS.tagText),
+				})),
+		}),
 	};
 
 	const selected = new Set(values.verification_topics ?? []);

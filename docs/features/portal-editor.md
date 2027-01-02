@@ -61,6 +61,21 @@ open, the preview shows a made-up excerpt before and after.
 
 Deleting a tag also removes it from the conversations that have it.
 
+### Tag categories
+
+Switch on "Group tags into categories" when your tags answer different questions, such as
+age group, gender and level. Participants then get one list per category, in your order,
+and can pick more than one tag in each. Tags without a category come last, under "Tags".
+A category without tags stays hidden.
+
+You can add, rename, reorder and delete categories, and move a tag with the menu on it.
+Deleting a category keeps its tags: they move to "Uncategorised". Switching the setting off
+brings back the single list. Your categories are kept for the next time you switch it on,
+and conversations keep their tags either way.
+
+Filters and tag pickers group by category too. Chat, Explore, reports and auto-generated
+titles read each tag with its category, for example "Age group: 30 to 50".
+
 ## Legal basis
 
 "Legal basis" sets the GDPR legal basis under which personal data is processed for the

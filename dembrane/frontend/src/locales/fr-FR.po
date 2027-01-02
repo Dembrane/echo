@@ -1634,13 +1634,17 @@ msgstr "Ajoutez un objectif de projet avant d'enregistrer."
 msgid "Add a subject"
 msgstr "Ajoutez un sujet"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx
+#: src/portal/components/start/ParticipantTagSelects.tsx
 msgid "Add all that apply"
 msgstr "Ajouter tout ce qui s'applique"
 
 #: src/components/organisation/InviteEmailList.tsx
 msgid "Add another"
 msgstr "Ajouter un autre"
+
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Add category"
+msgstr "Ajouter une catégorie"
 
 #: src/components/release/releaseHistory.ts
 msgid "Add conversation tags from the dashboard."
@@ -1692,6 +1696,7 @@ msgid "Add step"
 msgstr "Ajouter une étape"
 
 #: src/components/project/ProjectTagsInput.tsx
+#: src/components/project/ProjectTagsInput.tsx
 msgid "Add tag"
 msgstr "Ajouter une étiquette"
 
@@ -1700,6 +1705,7 @@ msgstr "Ajouter une étiquette"
 msgid "add.tag.filter.modal.title"
 msgstr "Ajouter une étiquette aux filtres"
 
+#: src/components/project/ProjectTagsInput.tsx
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Add tags"
 msgstr "Ajouter des étiquettes"
@@ -3355,6 +3361,10 @@ msgstr "Rattrapage {0}"
 msgid "Category"
 msgstr "Catégorie"
 
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Category name"
+msgstr "Nom de la catégorie"
+
 #: src/features/support/staff/InboxPanel.tsx
 #~ msgid "Category not set"
 #~ msgstr "Catégorie non définie"
@@ -4953,6 +4963,8 @@ msgstr "Déléguer une analyse multi-étapes avec l'exécution en direct des out
 #: src/routes/project/report/ProjectReportRoute.tsx
 #: src/portal/components/conversation/UserChunkMessage.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
+#: src/components/project/TagCategoryGroup.tsx
+#: src/components/project/TagCategoryGroup.tsx
 #: src/components/project/ProjectTagsInput.tsx
 #: src/components/project/ProjectDangerZone.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -4976,6 +4988,10 @@ msgstr "Supprimer la discussion"
 #: src/components/workspace/OrganisationProjectsTable.tsx
 msgid "Delete {0}?"
 msgstr "Supprimer {0} ?"
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Delete category"
+msgstr "Supprimer la catégorie"
 
 #: src/components/chat/ChatAccordion.tsx
 msgid "Delete chat"
@@ -5002,6 +5018,11 @@ msgstr "Supprimer le rapport"
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Delete tag"
 msgstr "Supprimer le tag"
+
+#. placeholder {0}: tag.text
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Delete tag {0}"
+msgstr "Supprimer le tag {0}"
 
 #: src/components/chat/TemplatesModal.tsx
 msgid "Delete template"
@@ -6926,6 +6947,10 @@ msgstr "Groupe 1, Table 3, etc."
 msgid "Group by"
 msgstr "Grouper par"
 
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Group tags into categories"
+msgstr "Regrouper les tags en catégories"
+
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
 msgstr "Guidez la rédaction du rapport avec vos propres consignes."
@@ -7631,6 +7656,10 @@ msgstr "L’italien pour vos fonctions essentielles"
 #: src/components/present/AudienceScreen.tsx
 msgid "Its link may have been switched off. Ask the host."
 msgstr "Son lien a peut-être été désactivé. Rapprochez-vous de l'hôte."
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Its tags are kept and move to Uncategorised. Conversations keep their tags."
+msgstr "Ses tags sont conservés et passent dans Sans catégorie. Les conversations gardent leurs tags."
 
 #: src/routes/auth/Register.tsx
 msgid "John"
@@ -8892,6 +8921,11 @@ msgstr "Déplacer « {0} » vers {targetWorkspaceName} ? Les membres de l'espace
 msgid "Move {0} from {1} to {tier}?"
 msgstr "Faire passer {0} de {1} à {tier} ?"
 
+#. placeholder {0}: tag.text
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Move {0} to another category"
+msgstr "Déplacer {0} vers une autre catégorie"
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Move {name} off dembrane-managed billing. Choose what happens to their plan."
 msgstr "Retirer {name} de la facturation gérée par dembrane. Choisissez ce qu'il advient de son forfait."
@@ -8907,6 +8941,10 @@ msgstr "Déplacer"
 #: src/components/release/releaseHistory.ts
 msgid "Move conversations between projects and projects between workspaces in bulk."
 msgstr "Déplacez des conversations entre projets et des projets entre espaces de travail en bloc."
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Move down"
+msgstr "Descendre"
 
 #: src/components/project/ProjectMoveWorkspace.tsx
 #: src/components/conversation/MoveConversationButton.tsx
@@ -8932,6 +8970,10 @@ msgstr "Déplacer ce projet vers l'espace de travail sélectionné ?"
 msgid "Move this project, with its conversations and reports, into a workspace you administer. You need to be an admin or owner of the destination workspace."
 msgstr "Déplacez ce projet, ainsi que ses conversations et rapports, vers un espace de travail que vous administrez. Vous devez être administrateur ou propriétaire de l'espace de travail de destination."
 
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Move to"
+msgstr "Déplacer vers"
+
 #: src/components/conversation/MoveConversationButton.tsx
 msgid "Move to another project"
 msgstr "Déplacer vers un autre projet"
@@ -8943,6 +8985,10 @@ msgstr "Déplacer vers un autre espace de travail"
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Move to Project"
 msgstr "Déplacer vers un projet"
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Move up"
+msgstr "Monter"
 
 #: src/components/chat/AgenticIntroModal.tsx
 msgid "Multi-step analysis."
@@ -9104,6 +9150,11 @@ msgstr "nouveau"
 msgid "New"
 msgstr "Nouveau"
 
+#: src/components/project/ProjectTagsInput.tsx
+#: src/components/project/ProjectTagsInput.tsx
+msgid "New category"
+msgstr "Nouvelle catégorie"
+
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "New chat about this canvas"
@@ -9151,6 +9202,14 @@ msgstr "Les nouveaux projets n'ajoutent plus dembrane comme terme de transcripti
 #: src/features/support/SupportRoute.tsx
 msgid "New reply:"
 msgstr "Nouvelle réponse :"
+
+#: src/components/project/ProjectTagsInput.tsx
+msgid "New tag"
+msgstr "Nouveau tag"
+
+#: src/components/project/ProjectTagsInput.tsx
+msgid "New tag in {name}"
+msgstr "Nouveau tag dans {name}"
 
 #: src/features/support/SupportRoute.tsx
 #: src/features/support/SupportRoute.tsx
@@ -10523,6 +10582,10 @@ msgstr "Facultatif. L'utilité de cet espace de travail."
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Options"
 msgstr "Options"
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Options for {name}"
+msgstr "Options pour {name}"
 
 #: src/routes/auth/Register.tsx
 #: src/routes/auth/Login.tsx
@@ -12362,10 +12425,18 @@ msgstr "Supprimé"
 msgid "Removed from organisation"
 msgstr "Retiré de l'organisation"
 
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Rename"
+msgstr "Renommer"
+
 #. js-lingui-explicit-id
 #: src/components/chat/ChatAccordion.tsx
 msgid "project.sidebar.chat.rename"
 msgstr "Renommer"
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Rename category"
+msgstr "Renommer la catégorie"
 
 #: src/components/chat/ChatAccordion.tsx
 #: src/components/chat/AgenticChatPanel.tsx
@@ -14960,7 +15031,7 @@ msgstr "Étiquette {0}"
 msgid "Tag deleted"
 msgstr "Étiquette supprimée"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx
+#: src/portal/components/start/ParticipantTagSelects.tsx
 #: src/components/project/ProjectTagsInput.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
 #: src/components/conversation/ProjectConversationsPanel.tsx
@@ -16893,6 +16964,14 @@ msgstr "Non assigné"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Unattributed"
 msgstr "Non attribué"
+
+#: src/components/project/TagCategoryGroup.tsx
+#: src/components/project/ProjectTagsInput.tsx
+#: src/components/project/ProjectTagsInput.tsx
+#: src/components/conversation/useConversationList.ts
+#: src/components/conversation/ConversationEdit.tsx
+msgid "Uncategorised"
+msgstr "Sans catégorie"
 
 #: src/components/ai-provider/hooks.ts
 msgid "Under {price} at last month's usage"

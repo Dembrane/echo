@@ -55,7 +55,8 @@ const updateShape = Object.fromEntries(
             : f.startsWith("is_") ||
                 f.startsWith("default_conversation_ask") ||
                 f === "anonymize_transcripts" ||
-                f === "enable_ai_title_and_tags"
+                f === "enable_ai_title_and_tags" ||
+                f === "tag_categories_enabled"
               ? bool()
               : str();
     return [f, optional(nullable(kind as p.Type<unknown>), null)];
@@ -331,6 +332,7 @@ export function projectRoutes(deps: ProjectRoutesDeps) {
         project_id: required(str()),
         text: required(str()),
         sort: optional(nullable(int()), null),
+        category_id: optional(nullable(str()), null),
       }),
     });
     return c.json(await tags.createTag(d, who, body.data));
@@ -350,9 +352,48 @@ export function projectRoutes(deps: ProjectRoutesDeps) {
       body: model({
         text: optional(nullable(str()), null),
         sort: optional(nullable(int()), null),
+        category_id: optional(nullable(str()), null),
       }),
     });
-    return c.json(await tags.updateTag(d, who, c.req.param("tag_id"), body.data));
+    return c.json(
+      await tags.updateTag(d, who, c.req.param("tag_id"), {
+        ...body.data,
+        category_id: body.fieldsSet.has("category_id") ? body.data.category_id : undefined,
+      }),
+    );
+  });
+
+  app.get("/api/v2/bff/tag-categories", async (c) => {
+    const who = requireUser(c);
+    const { query } = await p.validate(c.req, { query: { project_id: required(str()) } });
+    return c.json(await tags.listTagCategories(d, who, query.project_id));
+  });
+
+  app.post("/api/v2/bff/tag-categories", async (c) => {
+    const who = requireUser(c);
+    const { body } = await p.validate(c.req, {
+      body: model({ project_id: required(str()), name: required(str()) }),
+    });
+    return c.json(await tags.createTagCategory(d, who, body.data));
+  });
+
+  app.post("/api/v2/bff/tag-categories/reorder", async (c) => {
+    const who = requireUser(c);
+    const { body } = await p.validate(c.req, {
+      body: model({ project_id: required(str()), category_ids: required(list(str())) }),
+    });
+    return c.json(await tags.reorderTagCategories(d, who, body.data));
+  });
+
+  app.patch("/api/v2/bff/tag-categories/:category_id", async (c) => {
+    const who = requireUser(c);
+    const { body } = await p.validate(c.req, { body: model({ name: required(str()) }) });
+    return c.json(await tags.renameTagCategory(d, who, c.req.param("category_id"), body.data));
+  });
+
+  app.delete("/api/v2/bff/tag-categories/:category_id", async (c) => {
+    const who = requireUser(c);
+    return c.json(await tags.deleteTagCategory(d, who, c.req.param("category_id")));
   });
 
   app.get("/api/v2/bff/projects", async (c) => {

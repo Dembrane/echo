@@ -347,21 +347,37 @@ export async function listConversations(
   return { project_id: projectId, offset, has_more: hasMore, conversations };
 }
 
-/** Tag texts per conversation, in the link table's order. */
+/** A conversation's tags; `tag_categories` names the category of each grouped one. */
+export interface ConversationTags {
+  tags: string[];
+  /** Only while the project groups its tags into categories. */
+  tag_categories?: { tag: string; category: string }[];
+}
+
+/** Tags per conversation, in the link table's order. */
 export async function tagsByConversation(
   d: AgentDeps,
   ids: readonly string[],
-): Promise<Map<string, string[]>> {
-  const out = new Map<string, string[]>();
+): Promise<Map<string, ConversationTags>> {
+  const out = new Map<string, ConversationTags>();
   if (!ids.length) return out;
   const sql = sqlOf(d);
-  const rows = await sql`select cpt.conversation_id, t.text from conversation_project_tag cpt
+  const rows = await sql`select cpt.conversation_id, t.text, c.name as category
+    from conversation_project_tag cpt
     join project_tag t on t.id = cpt.project_tag_id
+    left join project p on p.id = t.project_id and p.tag_categories_enabled
+    left join project_tag_category c on c.id = t.category_id and p.id is not null
     where cpt.conversation_id in ${sql([...ids])} order by cpt.id`;
   for (const r of rows) {
     if (!r.text) continue;
     const cid = String(r.conversation_id);
-    out.set(cid, [...(out.get(cid) ?? []), String(r.text)]);
+    const entry = out.get(cid) ?? { tags: [] };
+    entry.tags.push(String(r.text));
+    if (r.category) {
+      entry.tag_categories ??= [];
+      entry.tag_categories.push({ tag: String(r.text), category: String(r.category) });
+    }
+    out.set(cid, entry);
   }
   return out;
 }

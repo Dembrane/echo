@@ -21,7 +21,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useParams } from "react-router";
 import { notifyError } from "@/components/error/notifyError";
-import { isFreeTierLimitError } from "@/lib/freeTier";
+import { useGroupingTagCategories } from "@/components/project/hooks";
 import {
 	AiBudgetWall,
 	useAiBudgetWall,
@@ -32,6 +32,8 @@ import {
 	generateConversationSummary,
 	generateConversationTitle,
 } from "@/lib/api";
+import { isFreeTierLimitError } from "@/lib/freeTier";
+import { tagSelectData } from "@/lib/tagCategories";
 import { testId } from "@/lib/testUtils";
 import { CloseableAlert } from "../common/ClosableAlert";
 import { toast } from "../common/Toaster";
@@ -129,6 +131,7 @@ export const ConversationEdit = ({
 	const sourceLabel = getSourceLabel(conversation.source);
 	const nameDescription = getNameDescription(conversation.source);
 
+	const tagCategories = useGroupingTagCategories(projectId ?? "");
 	const projectTagOptions = useMemo(
 		() =>
 			projectTags
@@ -481,7 +484,11 @@ export const ConversationEdit = ({
 											isDirty={!!formState.dirtyFields.tagIdList}
 										/>
 									}
-									data={projectTagOptions}
+									data={tagSelectData(
+										projectTags,
+										tagCategories,
+										t`Uncategorised`,
+									)}
 									onChange={(value) => {
 										field.onChange(value);
 										setValue("tagIdList", value, { shouldDirty: true });

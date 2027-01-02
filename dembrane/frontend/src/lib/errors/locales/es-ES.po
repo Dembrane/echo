@@ -1555,6 +1555,11 @@ msgstr "No pudimos encontrar esta suscripción. Puede que ya te hayas dado de ba
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/tag.ts
+msgid "error.tag.category_not_found"
+msgstr "No hemos encontrado esta categoría de etiquetas. Puede que se haya eliminado."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/tag.ts
 msgid "error.tag.not_found"
 msgstr "No pudimos encontrar esta etiqueta. Puede que se haya eliminado."
 

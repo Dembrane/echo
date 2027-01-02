@@ -59,7 +59,7 @@ async function chatSource(
       conversations = withContent(await d.reads.overviewConversations(projectId));
     }
   } else {
-    conversations = await d.reads.listByIds(lockedIds);
+    conversations = await d.reads.listByIds(lockedIds, { forPrompt: true });
   }
 
   const artifacts = new Map<string, Row[]>();

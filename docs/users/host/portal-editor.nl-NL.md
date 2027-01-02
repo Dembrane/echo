@@ -46,6 +46,7 @@ Voor een eerste sessie tellen drie instellingen het meest: "Taal", "Paginatitel"
 
 - "Vraag om naam?" (standaard aan): vraagt deelnemers om een "Sessienaam" voordat ze opnemen. Pas met "Waar het naamveld om vraagt" het label aan (bijvoorbeeld "Tafelnummer of groepsnaam").
 - "Tags": voeg tags toe die deelnemers op het startscherm kunnen kiezen, zoals tafelnummers of workshoprondes. Scheid meerdere tags met komma's en sleep om de volgorde te veranderen. Verwijder je een tag, dan verdwijnt die ook van alle gesprekken die hem hebben.
+- "Tags in categorieën groeperen": stel één vraag per soort tag, zoals leeftijdsgroep of niveau. Voeg een categorie toe en verplaats er tags naartoe. Zie [tagcategorieën](../../features/portal-editor.nl-NL.md#tagcategorieën).
 - "Automatisch titels genereren" (bèta): schrijft een korte titel over het onderwerp van elk gesprek nadat het is samengevat, en kent tot drie van je bestaande tags toe. Stuur de stijl met "Aangepaste titelprompt".
 - "Vraag om e-mail?": voegt een optioneel e-mailveld toe op de bedankpagina, zodat deelnemers op de hoogte kunnen blijven.
 

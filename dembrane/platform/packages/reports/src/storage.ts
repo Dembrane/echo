@@ -141,8 +141,13 @@ function queries(sql: Sql) {
       return sql`select c.id, c.participant_name, c.summary, c.created_at, c.updated_at,
           c.is_finished, c.is_over_cap, c.is_all_chunks_transcribed,
           (select count(*)::int from conversation_chunk k where k.conversation_id = c.id) as chunks_count,
-          coalesce((select array_agg(t.text order by ct.id) from conversation_project_tag ct
+          coalesce((select array_agg(
+               case when gp.id is not null then tc.name || ': ' || t.text else t.text end
+               order by ct.id)
+             from conversation_project_tag ct
              join project_tag t on t.id = ct.project_tag_id
+             left join project_tag_category tc on tc.id = t.category_id
+             left join project gp on gp.id = tc.project_id and gp.tag_categories_enabled
              where ct.conversation_id = c.id), '{}') as tag_texts
         from conversation c
         where c.project_id = ${projectId} and c.deleted_at is null

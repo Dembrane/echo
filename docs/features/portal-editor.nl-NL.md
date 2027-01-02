@@ -63,6 +63,21 @@ voorvertoning een verzonnen fragment, voor en na.
 
 Een tag verwijderen haalt hem ook weg bij de gesprekken die hem hebben.
 
+### Tagcategorieën
+
+Zet "Tags in categorieën groeperen" aan als je tags verschillende vragen beantwoorden, zoals
+leeftijdsgroep, geslacht en niveau. Deelnemers krijgen dan één lijst per categorie, in jouw
+volgorde, en kunnen in elke lijst meer dan één tag kiezen. Tags zonder categorie staan
+onderaan, onder "Tags". Een categorie zonder tags blijft verborgen.
+
+Je kunt categorieën toevoegen, hernoemen, van volgorde veranderen en verwijderen, en een tag
+verplaatsen via het menu op de tag. Verwijder je een categorie, dan blijven de tags bestaan:
+ze gaan naar "Zonder categorie". Zet je de instelling uit, dan komt de ene lijst terug. Je
+categorieën blijven bewaard voor de volgende keer, en gesprekken houden hun tags.
+
+Filters en tagkeuzes groeperen ook per categorie. Chat, Verkennen, rapporten en automatisch
+gegenereerde titels lezen elke tag met zijn categorie, bijvoorbeeld "Leeftijdsgroep: 30 tot 50".
+
 ## Rechtsgrondslag
 
 "Rechtsgrondslag" bepaalt op welke AVG-grondslag persoonsgegevens voor het project worden verwerkt.

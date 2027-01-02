@@ -86,6 +86,8 @@ interface PortalSectionEditorProps {
 	readOnly: boolean;
 	/** The project's tags as they are now (they save themselves). */
 	tags: readonly ProjectTag[];
+	/** Only while the project groups its tags. */
+	tagCategories?: readonly ProjectTagCategory[] | null;
 	verificationTopics?: VerificationTopicsResponse;
 	isVerificationTopicsLoading?: boolean;
 }
@@ -102,6 +104,7 @@ export const PortalSectionEditor = ({
 	option,
 	readOnly,
 	tags,
+	tagCategories,
 	verificationTopics,
 	isVerificationTopicsLoading,
 }: PortalSectionEditorProps) => {
@@ -175,8 +178,8 @@ export const PortalSectionEditor = ({
 	}, []);
 	// An edit is a change in what the page holds: a save that keeps the values is not one.
 	const edited = useMemo(
-		() => JSON.stringify([page.values, tags]),
-		[page.values, tags],
+		() => JSON.stringify([page.values, tags, tagCategories]),
+		[page.values, tags, tagCategories],
 	);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the open option and an edit are the moments, not their values
 	useEffect(() => showScreen(null), [open?.key, edited, showScreen]);
@@ -246,7 +249,9 @@ export const PortalSectionEditor = ({
 					: null,
 				reset,
 				screen,
+				tagCategories,
 				tags: tags.map((tag) => ({
+					category_id: tag.category_id,
 					id: tag.id,
 					text: tag.text ?? "",
 				})),
@@ -270,6 +275,7 @@ export const PortalSectionEditor = ({
 			screen,
 			open,
 			tags,
+			tagCategories,
 			verificationTopics,
 			tried,
 			reset,

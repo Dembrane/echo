@@ -80,7 +80,9 @@ export interface PreviewProject {
 	legal_basis: (typeof LEGAL_BASES)[number];
 	privacy_policy_url: string | null;
 	organiser_name: string | null;
-	tags: { id: string; text: string }[];
+	tags: { id: string; text: string; category_id?: string }[];
+	/** Sent only while the host groups tags into categories, in the host's order. */
+	tag_categories?: { id: string; name: string }[];
 }
 
 export interface PreviewTopic {
@@ -125,6 +127,7 @@ export interface PreviewMessage {
 export const LIMITS = {
 	label: 80,
 	longText: 20_000,
+	tagCategories: 100,
 	tags: 100,
 	tagText: 200,
 	title: 500,
@@ -210,9 +213,19 @@ function parseProject(v: unknown): PreviewProject | null {
 		if (!isRecord(tag)) return null;
 		const id = text(tag.id, LIMITS.tagText);
 		const tagText = text(tag.text, LIMITS.tagText);
-		if (id === null || tagText === null) return null;
-		tags.push({ id, text: tagText });
+		const category =
+			tag.category_id === undefined
+				? undefined
+				: text(tag.category_id, LIMITS.tagText);
+		if (id === null || tagText === null || category === null) return null;
+		tags.push({
+			id,
+			text: tagText,
+			...(category !== undefined && { category_id: category }),
+		});
 	}
+	const categories = parseTagCategories(v.tag_categories);
+	if (categories === null) return null;
 	return {
 		...(booleans as Pick<PreviewProject, (typeof BOOLEAN_FIELDS)[number]>),
 		conversation_ask_for_participant_name_label: nameLabel,
@@ -225,7 +238,25 @@ function parseProject(v: unknown): PreviewProject | null {
 		organiser_name: organiser,
 		privacy_policy_url: policy,
 		tags,
+		...(categories && { tag_categories: categories }),
 	};
+}
+
+/** Undefined when none were sent; null when what was sent is malformed. */
+function parseTagCategories(
+	v: unknown,
+): PreviewProject["tag_categories"] | null {
+	if (v === undefined) return undefined;
+	if (!Array.isArray(v) || v.length > LIMITS.tagCategories) return null;
+	const out: { id: string; name: string }[] = [];
+	for (const category of v) {
+		if (!isRecord(category)) return null;
+		const id = text(category.id, LIMITS.tagText);
+		const name = text(category.name, LIMITS.tagText);
+		if (id === null || name === null) return null;
+		out.push({ id, name });
+	}
+	return out;
 }
 
 function parseTopics(v: unknown): PreviewTopic[] | null {

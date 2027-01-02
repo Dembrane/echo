@@ -14,9 +14,10 @@ export async function listTags(d: ProjectDeps, who: Signed, projectId: string) {
 export async function createTag(
   d: ProjectDeps,
   who: Signed,
-  body: { project_id: string; text: string; sort: number | null },
+  body: { project_id: string; text: string; sort: number | null; category_id?: string | null },
 ) {
   await projectFor(d.access, who, body.project_id, "project:update");
+  if (body.category_id) await categoryIn(d, body.project_id, body.category_id);
   const id = newId();
   await d.store.insertTags([
     {
@@ -24,6 +25,7 @@ export async function createTag(
       project_id: body.project_id,
       text: body.text,
       ...(body.sort !== null && { sort: body.sort }),
+      ...(body.category_id && { category_id: body.category_id }),
       created_at: d.now().toISOString(),
     },
   ]);
@@ -43,12 +45,15 @@ export async function updateTag(
   d: ProjectDeps,
   who: Signed,
   tagId: string,
-  body: { text: string | null; sort: number | null },
+  /** `category_id` is left alone when absent; null takes the tag out of its category. */
+  body: { text: string | null; sort: number | null; category_id?: string | null | undefined },
 ) {
-  await tagFor(d, who, tagId);
+  const current = await tagFor(d, who, tagId);
+  if (body.category_id) await categoryIn(d, current.project_id, body.category_id);
   const payload = {
     ...(body.text !== null && { text: body.text }),
     ...(body.sort !== null && { sort: body.sort }),
+    ...(body.category_id !== undefined && { category_id: body.category_id }),
   };
   if (!Object.keys(payload).length) throw new BadRequestError("request.nothing_to_update");
   await d.store.updateTag(tagId, { ...payload, updated_at: d.now().toISOString() });
@@ -83,6 +88,90 @@ export async function reorderTags(
 
 async function tagLinks(d: ProjectDeps, tagId: string) {
   return d.store.tagLinkIds(tagId);
+}
+
+// ── BFF /api/v2/bff/tag-categories ─────────────────────────────────────
+// Categories only group tags, so each action needs what the same action on a tag needs.
+
+/** A category of this project; another project's id reads as missing. */
+async function categoryIn(d: ProjectDeps, projectId: string, categoryId: string) {
+  const category = await d.store.tagCategory(categoryId);
+  if (!category || category.project_id !== projectId)
+    throw new NotFoundError("tag.category_not_found");
+  return category;
+}
+
+async function categoryFor(d: ProjectDeps, who: Signed, categoryId: string) {
+  const category = await d.store.tagCategory(categoryId);
+  if (!category) throw new NotFoundError("tag.category_not_found");
+  await projectFor(d.access, who, category.project_id, "project:update");
+  return category;
+}
+
+export async function listTagCategories(d: ProjectDeps, who: Signed, projectId: string) {
+  await projectFor(d.access, who, projectId, "project:read");
+  return d.store.tagCategories(projectId);
+}
+
+/** Without a sort the category goes last. */
+export async function createTagCategory(
+  d: ProjectDeps,
+  who: Signed,
+  body: { project_id: string; name: string },
+) {
+  await projectFor(d.access, who, body.project_id, "project:update");
+  const name = categoryName(body.name);
+  const id = newId();
+  const current = await d.store.tagCategories(body.project_id);
+  const sort = Math.max(0, ...current.map((c) => c.sort ?? 0)) + 1;
+  await d.store.insertTagCategories([
+    { id, project_id: body.project_id, name, sort, created_at: d.now().toISOString() },
+  ]);
+  return { id, name, sort };
+}
+
+export async function renameTagCategory(
+  d: ProjectDeps,
+  who: Signed,
+  categoryId: string,
+  body: { name: string },
+) {
+  const category = await categoryFor(d, who, categoryId);
+  const name = categoryName(body.name);
+  await d.store.updateTagCategory(categoryId, { name, updated_at: d.now().toISOString() });
+  return { id: categoryId, name, sort: category.sort };
+}
+
+/** Like reorderTags, for categories. */
+export async function reorderTagCategories(
+  d: ProjectDeps,
+  who: Signed,
+  body: { project_id: string; category_ids: string[] },
+) {
+  await projectFor(d.access, who, body.project_id, "project:update");
+  return d.store.transaction(async ({ store }) => {
+    const current = await store.lockTagCategories(body.project_id);
+    const known = new Set(current.map((c) => c.id));
+    const listed = [...new Set(body.category_ids)].filter((id) => known.has(id));
+    const rest = current.filter((c) => !listed.includes(c.id)).map((c) => c.id);
+    const at = d.now().toISOString();
+    for (const [index, id] of [...listed, ...rest].entries())
+      await store.updateTagCategory(id, { sort: index + 1, updated_at: at });
+    return store.tagCategories(body.project_id);
+  });
+}
+
+export async function deleteTagCategory(d: ProjectDeps, who: Signed, categoryId: string) {
+  await categoryFor(d, who, categoryId);
+  await d.store.deleteTagCategory(categoryId);
+  return { status: "success" };
+}
+
+/** The name as stored: trimmed, not empty, within the column. */
+function categoryName(raw: string) {
+  const name = raw.trim();
+  if (!name) throw new BadRequestError("request.field_empty", { params: { field: "name" } });
+  return name.slice(0, 255);
 }
 
 // ── v1 /api/projects/{id}/tags ─────────────────────────────────────────

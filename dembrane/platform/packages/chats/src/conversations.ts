@@ -77,7 +77,7 @@ export function chatReads(db: Db) {
      * conversation_service.list_by_ids: live conversations with their tags, in primary-key
      * order (Directus's default sort), the shape lock-conversations answers with.
      */
-    async listByIds(ids: readonly string[]): Promise<Row[]> {
+    async listByIds(ids: readonly string[], opts: { forPrompt?: boolean } = {}): Promise<Row[]> {
       const valid = ids.filter(isUuid);
       if (!valid.length) return [];
       const rows = await sql`
@@ -85,8 +85,12 @@ export function chatReads(db: Db) {
                created_at, updated_at, duration, summary, source, is_finished, is_all_chunks_transcribed
         from conversation where id = any(${valid}) and deleted_at is null order by id limit 1000`;
       const tags = await sql`
-        select j.id, j.conversation_id, t.id as tid, t.text
+        select j.id, j.conversation_id, t.id as tid,
+          case when ${opts.forPrompt === true} and gp.id is not null
+            then tc.name || ': ' || t.text else t.text end as text
         from conversation_project_tag j left join project_tag t on t.id = j.project_tag_id
+        left join project_tag_category tc on tc.id = t.category_id
+        left join project gp on gp.id = tc.project_id and gp.tag_categories_enabled
         where j.conversation_id = any(${valid}) order by j.id`;
       return rows.map((r) => ({
         ...directusRow(r as Row),
@@ -192,7 +196,12 @@ export function chatReads(db: Db) {
 
     async projectTags(projectId: string): Promise<{ id: string; text: string }[]> {
       const rows = await sql`
-        select id, text from project_tag where project_id = ${projectId} order by sort`;
+        select t.id,
+          case when gp.id is not null then tc.name || ': ' || t.text else t.text end as text
+        from project_tag t
+        left join project_tag_category tc on tc.id = t.category_id
+        left join project gp on gp.id = tc.project_id and gp.tag_categories_enabled
+        where t.project_id = ${projectId} order by t.sort`;
       return rows
         .filter((r) => typeof r.text === "string" && r.text.trim())
         .map((r) => ({ id: r.id as string, text: (r.text as string).trim() }));

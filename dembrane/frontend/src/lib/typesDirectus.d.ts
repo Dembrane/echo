@@ -225,6 +225,7 @@ interface Project {
 	default_conversation_tutorial_slug: "None" | "basic" | "advanced" | null;
 	directus_user_id: string | DirectusUser<Schema> | null;
 	enable_ai_title_and_tags: boolean | null;
+	tag_categories_enabled?: boolean;
 	get_reply_mode: "summarize" | "brainstorm" | "custom" | null;
 	get_reply_prompt: string | null;
 	host_guide: Record<string, unknown> | null;
@@ -281,6 +282,8 @@ interface Project {
 }
 
 interface ParticipantProject extends Project {
+	// Sent only while the host groups tags into categories, in the host's order.
+	tag_categories?: ProjectTagCategory[];
 	whitelabel_logo_url: string | null;
 	legal_basis: "client-managed" | "consent" | "dembrane-events" | null;
 	privacy_policy_url: string | null;
@@ -419,7 +422,13 @@ interface ProjectReportNotificationParticipant {
 	sort: number | null;
 }
 
+interface ProjectTagCategory {
+	id: string;
+	name: string;
+}
+
 interface ProjectTag {
+	category_id?: string | null;
 	created_at: string | null;
 	id: string;
 	project_id: string | Project;

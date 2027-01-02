@@ -1555,6 +1555,11 @@ msgstr "Impossible de trouver cet abonnement. Vous êtes peut-être déjà désa
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/tag.ts
+msgid "error.tag.category_not_found"
+msgstr "Nous n'avons pas trouvé cette catégorie de tags. Elle a peut-être été supprimée."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/tag.ts
 msgid "error.tag.not_found"
 msgstr "Impossible de trouver ce tag. Il a peut-être été supprimé."
 

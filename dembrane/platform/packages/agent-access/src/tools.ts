@@ -14,6 +14,7 @@ import { type DocsCorpus, NO_DOCS } from "./knowledge";
 import type { Row } from "./storage";
 import {
   type ConversationSort,
+  type ConversationTags,
   chunkCount,
   grepConversation as grepChunks,
   listConversations as listPage,
@@ -305,7 +306,7 @@ export async function listConversations(
           d,
           page.conversations.map((c) => String(c.id)),
         )
-      : new Map<string, string[]>();
+      : new Map<string, ConversationTags>();
   const conversations = page.conversations.map((c) =>
     a.format === "detailed"
       ? {
@@ -317,7 +318,7 @@ export async function listConversations(
           status: c.status,
           locked: c.locked,
           summary: c.summary,
-          tags: tags.get(String(c.id)) ?? [],
+          ...(tags.get(String(c.id)) ?? { tags: [] }),
         }
       : {
           id: c.id,
@@ -419,7 +420,7 @@ export async function getConversation(d: ToolDeps, ctx: AgentContext, conversati
   return {
     ...base,
     chunk_count: count,
-    tags: tags.get(conversationId) ?? [],
+    ...(tags.get(conversationId) ?? { tags: [] }),
     status: status(base),
   };
 }

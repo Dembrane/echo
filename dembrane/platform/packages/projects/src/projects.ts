@@ -165,6 +165,7 @@ async function writeClone(
     is_dembrane_event_cta_enabled: tier === "free" || src.is_dembrane_event_cta_enabled,
     anonymize_transcripts: src.anonymize_transcripts,
     enable_ai_title_and_tags: src.enable_ai_title_and_tags,
+    tag_categories_enabled: src.tag_categories_enabled,
     conversation_title_prompt: src.conversation_title_prompt,
     host_guide: src.host_guide,
     methodology_version_id: src.methodology_version_id,
@@ -186,12 +187,26 @@ async function writeClone(
       },
       labels.map((l) => ({ languages_code: l.languages_code, label: l.label })),
     );
+  // Categories come along with the switch off too, so switching it on in the clone finds them.
+  const categories = (await store.tagCategories(src.id)).map((c) => ({ ...c, copy: newId() }));
+  await store.insertTagCategories(
+    categories.map((c) => ({
+      id: c.copy,
+      project_id: id,
+      name: c.name,
+      sort: c.sort,
+      created_at: now,
+    })),
+  );
+  const categoryCopy = new Map(categories.map((c) => [c.id, c.copy]));
   const tags = await store.tags(src.id);
   await store.insertTags(
     tags.map((t) => ({
       id: newId(),
       project_id: id,
       text: (t.text as string | null) ?? "",
+      sort: t.sort as number | null,
+      category_id: categoryCopy.get(String(t.category_id)) ?? null,
       created_at: now,
     })),
   );
@@ -737,6 +752,7 @@ export const PROJECT_UPDATE_FIELDS = [
   "is_project_notification_subscription_allowed",
   "anonymize_transcripts",
   "enable_ai_title_and_tags",
+  "tag_categories_enabled",
   "conversation_title_prompt",
   "image_generation_model",
   "tutorial_slug",

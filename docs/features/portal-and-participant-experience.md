@@ -41,8 +41,10 @@ The privacy card depends on the project's legal basis:
 | "dembrane events" | A card that says dembrane records and analyses the conversation on the basis of its legitimate interest, with a link "Read the full privacy policy". |
 
 The last card is the start form, "Ready to begin?". It shows a name field ("Session name")
-when the host asks for a name, and a "Tags" list when the project has tags. When the
-project asks for neither, the portal skips the form and starts by itself.
+when the host asks for a name, and a "Tags" list when the project has tags. A host who
+[groups tags into categories](./portal-editor.md#tag-categories) gives one list per
+category instead, named after it. Picking tags is always optional. When the project asks
+for neither a name nor tags, the portal skips the form and starts by itself.
 
 There is no microphone check and no language choice on the way in.
 
