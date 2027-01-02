@@ -12,8 +12,17 @@ const {
   conversation_reply,
   project,
   project_tag,
+  project_tag_category,
   project_report_notification_participants,
 } = schema;
+
+/** Joins a category's project only while it groups tags, so the label is bare otherwise. */
+const groupingProject = and(
+  eq(project.id, project_tag_category.project_id),
+  eq(project.tag_categories_enabled, true),
+);
+const labelledTag = sql<string>`case when ${project.id} is not null
+  then ${project_tag_category.name} || ': ' || ${project_tag.text} else ${project_tag.text} end`;
 
 /** The queries behind the v1 conversation routes, in the Directus queries' shapes and limits. */
 export function v1Store(db: Db) {
@@ -132,11 +141,13 @@ export function v1Store(db: Db) {
       return rows.map((r) => r.title).filter((t): t is string => Boolean(t));
     },
 
-    /** The project's tag vocabulary by sort (Directus puts null sorts first). */
+    /** The project's tag vocabulary by sort (Directus puts null sorts first), as prompts read it. */
     async projectTags(projectId: string) {
       return db
-        .select({ id: project_tag.id, text: project_tag.text, sort: project_tag.sort })
+        .select({ id: project_tag.id, text: labelledTag, sort: project_tag.sort })
         .from(project_tag)
+        .leftJoin(project_tag_category, eq(project_tag_category.id, project_tag.category_id))
+        .leftJoin(project, groupingProject)
         .where(eq(project_tag.project_id, projectId))
         .orderBy(sql`${project_tag.sort} asc nulls first`, asc(project_tag.id));
     },
@@ -195,14 +206,16 @@ export function v1Store(db: Db) {
       return { chunks, replies, tags: tags.get(conversationId) ?? [] };
     },
 
-    /** Tag texts per conversation, as `tags.project_tag_id.text` expanded them. */
+    /** Tags per conversation as prompts read them. */
     async tagTexts(conversationIds: readonly string[]): Promise<Map<string, (string | null)[]>> {
       const out = new Map<string, (string | null)[]>();
       if (!conversationIds.length) return out;
       const rows = await db
-        .select({ cid: conversation_project_tag.conversation_id, text: project_tag.text })
+        .select({ cid: conversation_project_tag.conversation_id, text: labelledTag })
         .from(conversation_project_tag)
         .innerJoin(project_tag, eq(project_tag.id, conversation_project_tag.project_tag_id))
+        .leftJoin(project_tag_category, eq(project_tag_category.id, project_tag.category_id))
+        .leftJoin(project, groupingProject)
         .where(inArray(conversation_project_tag.conversation_id, [...conversationIds]))
         .orderBy(asc(conversation_project_tag.id));
       for (const r of rows) {

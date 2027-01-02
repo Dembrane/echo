@@ -43,7 +43,10 @@ De privacykaart hangt af van de rechtsgrondslag van het project:
 
 De laatste kaart is het startformulier, "Klaar om te beginnen?". Het toont een naamveld
 ("Sessienaam") als de host om een naam vraagt, en een lijst "Tags" als het project tags heeft.
-Vraagt het project om geen van beide, dan slaat de portal het formulier over en begint vanzelf.
+Een host die [tags in categorieën groepeert](./portal-editor.nl-NL.md#tagcategorieën), geeft in
+plaats daarvan één lijst per categorie, met de naam van die categorie. Tags kiezen is nooit
+verplicht. Vraagt het project geen naam en zijn er geen tags, dan slaat de portal het formulier
+over en begint vanzelf.
 
 Er is onderweg geen microfooncheck en geen taalkeuze.
 

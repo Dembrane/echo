@@ -23,6 +23,7 @@ import type postgres from "postgres";
 const {
   project,
   project_tag,
+  project_tag_category,
   conversation,
   conversation_chunk,
   conversation_project_tag,
@@ -242,6 +243,7 @@ export function projectsStorage(db: Db) {
           created_at: project_tag.created_at,
           text: project_tag.text,
           sort: project_tag.sort,
+          category_id: project_tag.category_id,
         })
         .from(project_tag)
         .where(eq(project_tag.project_id, projectId))
@@ -293,6 +295,56 @@ export function projectsStorage(db: Db) {
       await db
         .delete(conversation_project_tag)
         .where(eq(conversation_project_tag.project_tag_id, tagId));
+    },
+
+    /** A project's tag categories in the host's order. */
+    async tagCategories(projectId: string) {
+      const rows = await db
+        .select({
+          id: project_tag_category.id,
+          name: project_tag_category.name,
+          sort: project_tag_category.sort,
+        })
+        .from(project_tag_category)
+        .where(eq(project_tag_category.project_id, projectId))
+        .orderBy(sql`${project_tag_category.sort} asc nulls last`, asc(project_tag_category.id));
+      return rows;
+    },
+
+    async tagCategory(id: string) {
+      if (!isUuid(id)) return null;
+      const [row] = await db
+        .select()
+        .from(project_tag_category)
+        .where(eq(project_tag_category.id, id))
+        .limit(1);
+      return row ?? null;
+    },
+
+    /** Like lockTags: call inside a transaction. */
+    async lockTagCategories(projectId: string) {
+      const rows = await db
+        .select({ id: project_tag_category.id, sort: project_tag_category.sort })
+        .from(project_tag_category)
+        .where(eq(project_tag_category.project_id, projectId))
+        .orderBy(asc(project_tag_category.id))
+        .for("update");
+      return rows.sort(
+        (a, b) => (a.sort ?? Infinity) - (b.sort ?? Infinity) || a.id.localeCompare(b.id),
+      );
+    },
+
+    async insertTagCategories(rows: (typeof project_tag_category.$inferInsert)[]) {
+      if (rows.length) await db.insert(project_tag_category).values(rows);
+    },
+
+    async updateTagCategory(id: string, values: Partial<typeof project_tag_category.$inferInsert>) {
+      await db.update(project_tag_category).set(values).where(eq(project_tag_category.id, id));
+    },
+
+    /** Its tags stay: the foreign key clears their category. */
+    async deleteTagCategory(id: string) {
+      await db.delete(project_tag_category).where(eq(project_tag_category.id, id));
     },
 
     // ── conversations ─────────────────────────────────────────────────

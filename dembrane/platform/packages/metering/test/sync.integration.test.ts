@@ -1,4 +1,13 @@
-import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  setDefaultTimeout,
+  setSystemTime,
+  test,
+} from "bun:test";
 import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type { ModelCall } from "@dembrane/llm";
 import type postgres from "postgres";
@@ -43,7 +52,10 @@ const fromModelsDev = Object.entries(loadOverrides().models)
   .filter(([, e]) => "modelsDev" in e)
   .map(([k]) => k)
   .sort();
-const day = new Date().toISOString().slice(0, 10);
+// A day before the book's scheduled Flash price, so models.dev is what prices Flash here. The
+// book reads the clock itself, so the clock is set rather than passed in.
+const NOW = new Date("2026-11-02T12:00:00Z");
+const day = NOW.toISOString().slice(0, 10);
 
 run("price sync", () => {
   setDefaultTimeout(60_000);
@@ -79,12 +91,20 @@ run("price sync", () => {
   const fx = () => sql`select day::text, usd_to_eur::text, fetched_at from ai_fx_rate order by day`;
 
   beforeAll(async () => {
+    setSystemTime(NOW);
     const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 1, onnotice: () => {} });
     db = createDb({ url, poolMax: 2 });
   });
 
+  // A stored price is keyed by the time it starts, so each test gets a later minute.
+  let minutes = 0;
+  beforeEach(() => {
+    setSystemTime(new Date(NOW.getTime() + ++minutes * 60_000));
+  });
+
   afterAll(async () => {
+    setSystemTime();
     await sql?.end();
     await db?.close();
     const a = connect(admin as string, { max: 1, onnotice: () => {} });
@@ -220,7 +240,7 @@ run("price sync", () => {
     expect(res.rejected).toEqual([]);
     const flash = await sql`
       select input_per_m::float8 as input from ai_price where model = 'gemini-3.8-flash'
-        and effective_from <= now() order by effective_from`;
+        and effective_from <= ${new Date()} order by effective_from`;
     expect(flash.map((x) => x.input)).toEqual([0.75, 3]);
     expect(posts).toHaveLength(1);
     expect(posts[0]).toStartWith("Large change: ");

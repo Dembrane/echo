@@ -45,6 +45,7 @@ For a first session, three settings matter most: "Language", "Page title" with "
 
 - "Ask for name?" (on by default): asks participants for a "Session name" before recording. Use "What the name box asks for" to customise the label (for example "Table number or group name").
 - "Tags": add tags participants can pick on the start screen, such as table numbers or workshop tracks. Separate several with commas and drag to reorder. Deleting a tag removes it from any conversations that carry it.
+- "Group tags into categories": ask one question per kind of tag, such as age group or level. Add a category, then move tags into it. See [tag categories](../../features/portal-editor.md#tag-categories).
 - "Auto-generate titles" (Beta): writes a short topic title for each conversation after it is summarised, and assigns up to three of your existing tags. Use "Custom title prompt" to steer the style.
 - "Ask for email?": adds an optional email field on the thank you page so participants can stay in the loop.
 

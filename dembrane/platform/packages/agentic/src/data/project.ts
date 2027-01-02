@@ -36,6 +36,8 @@ export async function projectSettings(d: DataDeps, who: Signed, projectId: strin
   const hidden = new Set<string>(
     d.participantEmail ? [] : PARTICIPANT_EMAIL_FIELDS.filter((f) => project[f] !== true),
   );
+  // Grouping tags into categories is done in the portal editor, where the categories are.
+  hidden.add("tag_categories_enabled");
   return Object.fromEntries(
     PROJECT_UPDATE_FIELDS.filter((f) => !hidden.has(f)).map((f) => [f, project[f] ?? null]),
   );
@@ -54,11 +56,22 @@ export async function portalAdmission(d: DataDeps, who: Signed, projectId: strin
 /** GET /v2/bff/tags?project_id=: the tag vocabulary participants pick from. */
 export async function projectTags(d: DataDeps, who: Signed, projectId: string) {
   await projectFor(d.access, who, projectId, "project:read");
-  return projectsStorage(d.db).tags(projectId);
+  return tagRows(d, projectId);
 }
 
-async function tagRows(d: DataDeps, projectId: string) {
-  return projectsStorage(d.db).tags(projectId);
+/** The tags, each with its category's name while the project groups them. */
+async function tagRows(d: DataDeps, projectId: string): Promise<Row[]> {
+  const store = projectsStorage(d.db);
+  const [project, tags] = await Promise.all([store.project(projectId), store.tags(projectId)]);
+  const names = new Map(
+    project?.tag_categories_enabled
+      ? (await store.tagCategories(projectId)).map((c) => [c.id, c.name])
+      : [],
+  );
+  return tags.map(({ category_id, ...tag }) => {
+    const category = names.get(String(category_id));
+    return category === undefined ? tag : { ...tag, category };
+  });
 }
 
 /**

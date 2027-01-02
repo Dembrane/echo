@@ -1634,13 +1634,17 @@ msgstr "Add a project goal before saving."
 msgid "Add a subject"
 msgstr "Add a subject"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx
+#: src/portal/components/start/ParticipantTagSelects.tsx
 msgid "Add all that apply"
 msgstr "Add all that apply"
 
 #: src/components/organisation/InviteEmailList.tsx
 msgid "Add another"
 msgstr "Add another"
+
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Add category"
+msgstr "Add category"
 
 #: src/components/release/releaseHistory.ts
 msgid "Add conversation tags from the dashboard."
@@ -1692,6 +1696,7 @@ msgid "Add step"
 msgstr "Add step"
 
 #: src/components/project/ProjectTagsInput.tsx
+#: src/components/project/ProjectTagsInput.tsx
 msgid "Add tag"
 msgstr "Add tag"
 
@@ -1700,6 +1705,7 @@ msgstr "Add tag"
 msgid "add.tag.filter.modal.title"
 msgstr "Add tag to filters"
 
+#: src/components/project/ProjectTagsInput.tsx
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Add tags"
 msgstr "Add tags"
@@ -3355,6 +3361,10 @@ msgstr "Catch up {0}"
 msgid "Category"
 msgstr "Category"
 
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Category name"
+msgstr "Category name"
+
 #: src/features/support/staff/InboxPanel.tsx
 #~ msgid "Category not set"
 #~ msgstr "Category not set"
@@ -4953,6 +4963,8 @@ msgstr "Delegate multi-step analysis with live tool execution"
 #: src/routes/project/report/ProjectReportRoute.tsx
 #: src/portal/components/conversation/UserChunkMessage.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
+#: src/components/project/TagCategoryGroup.tsx
+#: src/components/project/TagCategoryGroup.tsx
 #: src/components/project/ProjectTagsInput.tsx
 #: src/components/project/ProjectDangerZone.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -4976,6 +4988,10 @@ msgstr "Delete"
 #: src/components/workspace/OrganisationProjectsTable.tsx
 msgid "Delete {0}?"
 msgstr "Delete {0}?"
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Delete category"
+msgstr "Delete category"
 
 #: src/components/chat/ChatAccordion.tsx
 msgid "Delete chat"
@@ -5002,6 +5018,11 @@ msgstr "Delete report"
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Delete tag"
 msgstr "Delete tag"
+
+#. placeholder {0}: tag.text
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Delete tag {0}"
+msgstr "Delete tag {0}"
 
 #: src/components/chat/TemplatesModal.tsx
 msgid "Delete template"
@@ -6926,6 +6947,10 @@ msgstr "Group 1, Table 3, etc."
 msgid "Group by"
 msgstr "Group by"
 
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Group tags into categories"
+msgstr "Group tags into categories"
+
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
 msgstr "Guide report writing with your own instructions."
@@ -7631,6 +7656,10 @@ msgstr "Italian for your core workflows"
 #: src/components/present/AudienceScreen.tsx
 msgid "Its link may have been switched off. Ask the host."
 msgstr "Its link may have been switched off. Ask the host."
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Its tags are kept and move to Uncategorised. Conversations keep their tags."
+msgstr "Its tags are kept and move to Uncategorised. Conversations keep their tags."
 
 #: src/routes/auth/Register.tsx
 msgid "John"
@@ -8892,6 +8921,11 @@ msgstr "Move \"{0}\" to {targetWorkspaceName}? Members of the current workspace 
 msgid "Move {0} from {1} to {tier}?"
 msgstr "Move {0} from {1} to {tier}?"
 
+#. placeholder {0}: tag.text
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Move {0} to another category"
+msgstr "Move {0} to another category"
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Move {name} off dembrane-managed billing. Choose what happens to their plan."
 msgstr "Move {name} off dembrane-managed billing. Choose what happens to their plan."
@@ -8907,6 +8941,10 @@ msgstr "Move Conversation"
 #: src/components/release/releaseHistory.ts
 msgid "Move conversations between projects and projects between workspaces in bulk."
 msgstr "Move conversations between projects and projects between workspaces in bulk."
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Move down"
+msgstr "Move down"
 
 #: src/components/project/ProjectMoveWorkspace.tsx
 #: src/components/conversation/MoveConversationButton.tsx
@@ -8932,6 +8970,10 @@ msgstr "Move this project to the selected workspace?"
 msgid "Move this project, with its conversations and reports, into a workspace you administer. You need to be an admin or owner of the destination workspace."
 msgstr "Move this project, with its conversations and reports, into a workspace you administer. You need to be an admin or owner of the destination workspace."
 
+#: src/components/project/ProjectTagsInput.tsx
+msgid "Move to"
+msgstr "Move to"
+
 #: src/components/conversation/MoveConversationButton.tsx
 msgid "Move to another project"
 msgstr "Move to another project"
@@ -8943,6 +8985,10 @@ msgstr "Move to another workspace"
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Move to Project"
 msgstr "Move to Project"
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Move up"
+msgstr "Move up"
 
 #: src/components/chat/AgenticIntroModal.tsx
 msgid "Multi-step analysis."
@@ -9104,6 +9150,11 @@ msgstr "new"
 msgid "New"
 msgstr "New"
 
+#: src/components/project/ProjectTagsInput.tsx
+#: src/components/project/ProjectTagsInput.tsx
+msgid "New category"
+msgstr "New category"
+
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "New chat about this canvas"
@@ -9151,6 +9202,14 @@ msgstr "New projects no longer add dembrane as a default transcription term."
 #: src/features/support/SupportRoute.tsx
 msgid "New reply:"
 msgstr "New reply:"
+
+#: src/components/project/ProjectTagsInput.tsx
+msgid "New tag"
+msgstr "New tag"
+
+#: src/components/project/ProjectTagsInput.tsx
+msgid "New tag in {name}"
+msgstr "New tag in {name}"
 
 #: src/features/support/SupportRoute.tsx
 #: src/features/support/SupportRoute.tsx
@@ -10523,6 +10582,10 @@ msgstr "Optional. What this workspace is for."
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Options"
 msgstr "Options"
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Options for {name}"
+msgstr "Options for {name}"
 
 #: src/routes/auth/Register.tsx
 #: src/routes/auth/Login.tsx
@@ -12362,10 +12425,18 @@ msgstr "Removed"
 msgid "Removed from organisation"
 msgstr "Removed from organisation"
 
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Rename"
+msgstr "Rename"
+
 #. js-lingui-explicit-id
 #: src/components/chat/ChatAccordion.tsx
 msgid "project.sidebar.chat.rename"
 msgstr "Rename"
+
+#: src/components/project/TagCategoryGroup.tsx
+msgid "Rename category"
+msgstr "Rename category"
 
 #: src/components/chat/ChatAccordion.tsx
 #: src/components/chat/AgenticChatPanel.tsx
@@ -14960,7 +15031,7 @@ msgstr "Tag {0}"
 msgid "Tag deleted"
 msgstr "Tag deleted"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx
+#: src/portal/components/start/ParticipantTagSelects.tsx
 #: src/components/project/ProjectTagsInput.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
 #: src/components/conversation/ProjectConversationsPanel.tsx
@@ -16896,6 +16967,14 @@ msgstr "Unassigned"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Unattributed"
 msgstr "Unattributed"
+
+#: src/components/project/TagCategoryGroup.tsx
+#: src/components/project/ProjectTagsInput.tsx
+#: src/components/project/ProjectTagsInput.tsx
+#: src/components/conversation/useConversationList.ts
+#: src/components/conversation/ConversationEdit.tsx
+msgid "Uncategorised"
+msgstr "Uncategorised"
 
 #: src/components/ai-provider/hooks.ts
 msgid "Under {price} at last month's usage"

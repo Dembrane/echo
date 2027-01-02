@@ -216,8 +216,9 @@ export async function publicProject(d: PortalDeps, projectId: string) {
     throw new ForbiddenError("share_gate.awaiting_organiser");
   if (!admitsParticipants(project)) throw new ForbiddenError("conversation.not_open");
   const portal = portalStore(d.db);
-  const [tags, rows, audio] = await Promise.all([
+  const [tags, categories, rows, audio] = await Promise.all([
     portal.projectTags(project.id),
+    project.tag_categories_enabled ? portal.tagCategories(project.id) : null,
     portal.cascade(project.workspace_id, project.directus_user_id),
     audioOpen(d, project.id),
   ]);
@@ -236,7 +237,13 @@ export async function publicProject(d: PortalDeps, projectId: string) {
   return {
     id: project.id,
     language: project.language,
-    tags: tags.map((t) => ({ id: t.id, text: t.text })),
+    tags: tags.map((t) => ({
+      id: t.id,
+      text: t.text,
+      ...(categories && { category_id: t.category_id }),
+    })),
+    // Present only while the host groups tags, so older clients see the response they know.
+    ...(categories && { tag_categories: categories }),
     is_conversation_allowed: project.is_conversation_allowed,
     is_get_reply_enabled: project.is_get_reply_enabled,
     is_verify_enabled: project.is_verify_enabled,

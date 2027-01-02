@@ -1555,6 +1555,11 @@ msgstr "Non siamo riusciti a trovare questa iscrizione. Potresti già esserti di
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/tag.ts
+msgid "error.tag.category_not_found"
+msgstr "Non abbiamo trovato questa categoria di tag. Forse è stata eliminata."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/tag.ts
 msgid "error.tag.not_found"
 msgstr "Non siamo riusciti a trovare questo tag. Potrebbe essere stato eliminato."
 

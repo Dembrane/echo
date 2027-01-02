@@ -307,6 +307,41 @@ run("security holes (critical and high) against the whole API", () => {
     expect(left).toHaveLength(2);
   });
 
+  test("tag categories are changed only with project:update, and only within their project", async () => {
+    const category = await one<{ id: string }>(
+      `insert into project_tag_category (id, project_id, name) values (gen_random_uuid(), $1, 'p2') returning id`,
+      P.p2,
+    );
+    const T = "/api/v2/bff/tag-categories";
+    const attempts: [string, string, unknown?][] = [
+      ["POST", T, { project_id: P.p2, name: "x" }],
+      ["PATCH", `${T}/${category.id}`, { name: "x" }],
+      ["POST", `${T}/reorder`, { project_id: P.p2, category_ids: [category.id] }],
+      ["DELETE", `${T}/${category.id}`],
+      ["PATCH", `/api/v2/bff/projects/${P.p2}`, { tag_categories_enabled: true }],
+    ];
+    // Rita observes p2; anonymous is nobody.
+    for (const who of ["rita", "anonymous"] as const)
+      for (const [method, path, body] of attempts)
+        expect((await h.req(who, method, path, body)).status).toBeGreaterThanOrEqual(401);
+    // A tag of one's own project cannot be put in another project's category.
+    const own = await h.req("alice", "PATCH", `/api/v2/bff/tags/${TAG.p1Energy}`, {
+      category_id: category.id,
+    });
+    expect(own.status).toBe(404);
+    const made = await h.req("alice", "POST", "/api/v2/bff/tags", {
+      project_id: P.p1,
+      text: "x",
+      category_id: category.id,
+    });
+    expect(made.status).toBe(404);
+    const [row] = await h.sql`select name from project_tag_category where id = ${category.id}`;
+    expect(row?.name).toBe("p2");
+    expect(await h.sql`select 1 from project_tag where category_id = ${category.id}`).toHaveLength(
+      0,
+    );
+  });
+
   test("H-4: a chat takes context only from its own project", async () => {
     const chat = await one<{ id: string }>(
       `insert into project_chat (id, project_id, user_created, chat_mode, date_created)

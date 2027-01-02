@@ -165,5 +165,7 @@ export const PORTAL_PROJECT_FIELDS = [
 	"enable_ai_title_and_tags",
 	"conversation_title_prompt",
 	"is_dembrane_event_cta_enabled",
+	// Not a form field: the tags editor saves its switch itself.
+	"tag_categories_enabled",
 	{ tags: ["id", "created_at", "text", "sort"] },
 ] as const;

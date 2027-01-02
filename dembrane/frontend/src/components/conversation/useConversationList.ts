@@ -4,8 +4,12 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { formatDistanceToNowStrict } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { useInView } from "react-intersection-observer";
-import { useProjectById } from "@/components/project/hooks";
+import {
+	useGroupingTagCategories,
+	useProjectById,
+} from "@/components/project/hooks";
 import type { ListQuery } from "@/lib/listQuery";
+import { tagSelectData } from "@/lib/tagCategories";
 import {
 	useConversationsCountByProjectId,
 	useInfiniteConversationsByProjectId,
@@ -99,15 +103,16 @@ export const useConversationList = (
 			((projectQuery.data as Project | undefined)?.tags as ProjectTag[]) ?? [],
 		[projectQuery.data],
 	);
-	const tagOptions = useMemo(() => {
-		const options: { label: string; value: string }[] = [];
-		for (const tag of allProjectTags) {
-			if (tag.id && tag.text) {
-				options.push({ label: tag.text, value: tag.id });
-			}
-		}
-		return options;
-	}, [allProjectTags]);
+	const tagCategories = useGroupingTagCategories(projectId);
+	const tagOptions = useMemo(
+		() =>
+			tagSelectData(
+				allProjectTags.filter((tag) => tag.text),
+				tagCategories,
+				t`Uncategorised`,
+			),
+		[allProjectTags, tagCategories],
+	);
 
 	const conversationQuery = useMemo(
 		() =>

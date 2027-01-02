@@ -245,8 +245,12 @@ async function summarizeNow(d: SummarizeDeps, conv: Record<string, unknown>) {
     }
     try {
       const tags = (
-        await sql`select id, text from project_tag where project_id = ${project.id as string}
-          order by sort nulls last, id`
+        await sql`select t.id,
+            case when gp.id is not null then tc.name || ': ' || t.text else t.text end as text
+          from project_tag t
+          left join project_tag_category tc on tc.id = t.category_id
+          left join project gp on gp.id = tc.project_id and gp.tag_categories_enabled
+          where t.project_id = ${project.id as string} order by t.sort nulls last, t.id`
       )
         .filter((t) => typeof t.text === "string" && (t.text as string).trim())
         .map((t) => ({ id: String(t.id), text: (t.text as string).trim() }));

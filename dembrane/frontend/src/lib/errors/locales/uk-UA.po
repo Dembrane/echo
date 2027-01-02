@@ -1555,6 +1555,11 @@ msgstr "Не вдалося знайти цю підписку. Можливо, 
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/tag.ts
+msgid "error.tag.category_not_found"
+msgstr "Не вдалося знайти цю категорію тегів. Можливо, її видалили."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/tag.ts
 msgid "error.tag.not_found"
 msgstr "Не вдалося знайти цей тег. Можливо, його було видалено."
 

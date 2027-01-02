@@ -1555,6 +1555,11 @@ msgstr "We could not find this subscription. You may already be unsubscribed."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/tag.ts
+msgid "error.tag.category_not_found"
+msgstr "We could not find this tag category. It may have been deleted."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/tag.ts
 msgid "error.tag.not_found"
 msgstr "We could not find this tag. It may have been deleted."
 

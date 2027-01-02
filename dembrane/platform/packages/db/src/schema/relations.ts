@@ -76,6 +76,7 @@ import {
   project_report_metric,
   project_report_notification_participants,
   project_tag,
+  project_tag_category,
   project_webhook,
   prompt_template,
   recording_overage,
@@ -137,6 +138,7 @@ export const projectRelations = relations(project, ({ one, many }) => ({
   project_chats: many(project_chat),
   project_goal_revisions: many(project_goal_revision),
   project_tags: many(project_tag),
+  project_tag_categories: many(project_tag_category),
   project_webhooks: many(project_webhook),
   workspace_invites: many(workspace_invite),
   verification_topics: many(verification_topic),
@@ -813,6 +815,18 @@ export const project_tagRelations = relations(project_tag, ({ one, many }) => ({
   conversation_project_tags: many(conversation_project_tag),
   project: one(project, {
     fields: [project_tag.project_id],
+    references: [project.id],
+  }),
+  category: one(project_tag_category, {
+    fields: [project_tag.category_id],
+    references: [project_tag_category.id],
+  }),
+}));
+
+export const project_tag_categoryRelations = relations(project_tag_category, ({ one, many }) => ({
+  project_tags: many(project_tag),
+  project: one(project, {
+    fields: [project_tag_category.project_id],
     references: [project.id],
   }),
 }));

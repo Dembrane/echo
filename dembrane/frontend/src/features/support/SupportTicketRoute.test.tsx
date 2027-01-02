@@ -193,11 +193,11 @@ it("lets a teammate reply on a ticket they did not raise, but not mark it solved
 it.each([
 	[
 		"Ada Lovelace",
-		/^Gemeente Testdorp \(Testdorp\) · Opened Nov 24, \d{1,2}:\d{2}\s?[AP]M by Ada Lovelace$/,
+		/^Gemeente Testdorp \(Testdorp\) · Opened Nov 24(, 2026)?, \d{1,2}:\d{2}\s?[AP]M by Ada Lovelace$/,
 	],
 	[
 		null,
-		/^Gemeente Testdorp \(Testdorp\) · Opened Nov 24, \d{1,2}:\d{2}\s?[AP]M$/,
+		/^Gemeente Testdorp \(Testdorp\) · Opened Nov 24(, 2026)?, \d{1,2}:\d{2}\s?[AP]M$/,
 	],
 ])(
 	"heads a teammate's ticket with its place, when it opened and who raised it (%s)",

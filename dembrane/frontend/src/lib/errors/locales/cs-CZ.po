@@ -1555,6 +1555,11 @@ msgstr "Tento odběr se nám nepodařilo najít. Možná už jste odhlášeni."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/tag.ts
+msgid "error.tag.category_not_found"
+msgstr "Tuto kategorii štítků se nepodařilo najít. Možná byla smazána."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/tag.ts
 msgid "error.tag.not_found"
 msgstr "Tento štítek se nám nepodařilo najít. Možná byl smazán."
 

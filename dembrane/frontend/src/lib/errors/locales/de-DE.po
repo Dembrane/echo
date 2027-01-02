@@ -1555,6 +1555,11 @@ msgstr "Wir konnten dieses Abonnement nicht finden. Du bist möglicherweise bere
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/tag.ts
+msgid "error.tag.category_not_found"
+msgstr "Wir konnten diese Tag-Kategorie nicht finden. Vielleicht wurde sie gelöscht."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/tag.ts
 msgid "error.tag.not_found"
 msgstr "Wir konnten diesen Tag nicht finden. Er wurde möglicherweise gelöscht."
 
