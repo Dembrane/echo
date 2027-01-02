@@ -738,7 +738,7 @@ run("the models an account chose are the models called, recorded and priced, per
         routing_model: "gemini-3.8-flash",
         price_missing: false,
         price_id: flash,
-        cost_micro_eur: Math.ceil((IN * 0.75 + OUT * 3.75) * USD_TO_EUR),
+        cost_micro_eur: Math.ceil((IN * 1.5 + OUT * 7.5) * USD_TO_EUR),
       });
     // On the wire: the fast prompts went to Neon, the chat and report prompts to Flash.
     const sent = (marker: string) =>
@@ -784,7 +784,7 @@ run("the models an account chose are the models called, recorded and priced, per
       Array(4).fill(["gemini-3.8-flash", "gemini-3.8-flash", flash]),
     );
     expect(
-      after.every((r) => r.cost_micro_eur === Math.ceil((IN * 0.75 + OUT * 3.75) * USD_TO_EUR)),
+      after.every((r) => r.cost_micro_eur === Math.ceil((IN * 1.5 + OUT * 7.5) * USD_TO_EUR)),
     ).toBe(true);
   });
 
